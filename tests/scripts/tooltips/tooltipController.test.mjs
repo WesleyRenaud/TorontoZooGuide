@@ -16,7 +16,7 @@ import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 installDomTestHooks();
 
 
-function _stubTooltipDeps({ renderResult = true } = {}) {
+function _stubTooltipDeps({ renderResult = true, notice = '' } = {}) {
    const bannerSyncs = [];
    const bannerHides = [];
    const carouselCalls = [];
@@ -32,6 +32,7 @@ function _stubTooltipDeps({ renderResult = true } = {}) {
    let listenerOptions = null;
    let bannerOptions = null;
    const bannerFocusables = [];
+   const noticeState = { text: notice };
 
    const originals = {
       banners: BannerSynchronizer.createTooltipBannerSync,
@@ -49,6 +50,7 @@ function _stubTooltipDeps({ renderResult = true } = {}) {
          sync: (item) => bannerSyncs.push(item),
          hideAll: () => bannerHides.push(true),
          getFocusableElements: () => bannerFocusables,
+         getNotice: () => noticeState.text,
       };
    };
 
@@ -59,7 +61,10 @@ function _stubTooltipDeps({ renderResult = true } = {}) {
             carouselCalls.push(['render', items]);
             return renderResult;
          },
-         showFirst: () => carouselCalls.push(['showFirst']),
+         showFirst: () => {
+            carouselCalls.push(['showFirst']);
+            onIndexChange(Position.FIRST);
+         },
          clear: () => carouselCalls.push(['clear']),
          step: (delta) => carouselCalls.push(['step', delta]),
          jumpTo: (fn) => carouselCalls.push(['jumpTo', fn]),
@@ -88,6 +93,7 @@ function _stubTooltipDeps({ renderResult = true } = {}) {
       bannerSyncs,
       bannerHides,
       bannerFocusables,
+      noticeState,
       getBannerOptions: () => bannerOptions,
       carouselCalls,
       listenerCalls,
@@ -124,6 +130,11 @@ function _createApi(tooltipEl) {
       attractionClosedBanner: {},
       drinkingFountainClosedBanner: {},
    });
+}
+
+
+function _findStatusRegions(parentEl) {
+   return parentEl.children.filter((child) => child.getAttribute('role') === 'status');
 }
 
 
@@ -519,11 +530,12 @@ test('Test_CreateTooltipController_TestSyncMarkerGuards_ExpectNoop', () => {
       onIndexChange(99);
       const markerEl = document.createElement('div');
       api.open(markerEl, [{ type: ItemType.ANIMAL, species: 'African Lion' }]);
+      const callsAfterOpen = stubs.animalIconCalls.length;
       onIndexChange(99);
       api.close();
       onIndexChange(Position.FIRST);
 
-      assert.equal(stubs.animalIconCalls.length, Position.FIRST);
+      assert.equal(stubs.animalIconCalls.length, callsAfterOpen);
    } finally {
       stubs.restore();
    }
@@ -883,6 +895,135 @@ test('Test_CreateTooltipController_TestKeyboardSuspended_ExpectFocusLeaveSuspend
       await new Promise((resolve) => setTimeout(resolve, 5));
 
       assert.deepEqual(api.getOpenItems(), []);
+   } finally {
+      stubs.restore();
+   }
+});
+
+
+test('Test_CreateTooltipController_TestOpenWithNotice_ExpectNoticeInDialogName', () => {
+   const notice = 'This animal is only visible via the Zoomobile.';
+   const stubs = _stubTooltipDeps({ notice });
+   const tooltipEl = document.createElement('div');
+   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+
+   try {
+      const api = _createApi(tooltipEl);
+      api.open(document.createElement('div'), items);
+
+      assert.equal(
+         tooltipEl.getAttribute('aria-label'),
+         Strings.tooltips.detailsWithNoticeAria('African Lion', notice)
+      );
+   } finally {
+      stubs.restore();
+   }
+});
+
+
+test('Test_CreateTooltipController_TestOpenWithNotice_ExpectDialogRegionAttachedAndSilent', () => {
+   const stubs = _stubTooltipDeps({ notice: 'Closed today' });
+   const tooltipEl = document.createElement('div');
+   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+
+   try {
+      const api = _createApi(tooltipEl);
+      api.open(document.createElement('div'), items);
+      const [dialogRegion] = _findStatusRegions(tooltipEl);
+
+      assert.equal(dialogRegion.getAttribute('aria-live'), 'polite');
+      assert.equal(dialogRegion.getAttribute('aria-atomic'), 'true');
+      assert.equal(dialogRegion.className, 'sr-only');
+      assert.equal(dialogRegion.textContent, '');
+   } finally {
+      stubs.restore();
+   }
+});
+
+
+test('Test_CreateTooltipController_TestIndexChangeWithNotice_ExpectAnnouncedInDialogAndNameUpdated', () => {
+   const stubs = _stubTooltipDeps();
+   const tooltipEl = document.createElement('div');
+   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+
+   try {
+      const api = _createApi(tooltipEl);
+      api.open(document.createElement('div'), items);
+      const [dialogRegion] = _findStatusRegions(tooltipEl);
+
+      stubs.noticeState.text = 'Closed today';
+      stubs.getOnIndexChange()(Position.SECOND);
+
+      assert.equal(dialogRegion.textContent, 'Closed today');
+      assert.equal(
+         tooltipEl.getAttribute('aria-label'),
+         Strings.tooltips.detailsWithNoticeAria('African Lion', 'Closed today')
+      );
+
+      stubs.noticeState.text = '';
+      stubs.getOnIndexChange()(Position.FIRST);
+
+      assert.equal(dialogRegion.textContent, '');
+      assert.equal(tooltipEl.getAttribute('aria-label'), Strings.tooltips.detailsAria('African Lion'));
+   } finally {
+      stubs.restore();
+   }
+});
+
+
+test('Test_CreateTooltipController_TestRenderFailsWithNotice_ExpectAnnouncedInPageRegion', () => {
+   const stubs = _stubTooltipDeps({ renderResult: false, notice: 'Restroom closed' });
+   const tooltipEl = document.createElement('div');
+
+   try {
+      const api = _createApi(tooltipEl);
+      const [pageRegion] = _findStatusRegions(document.body);
+
+      assert.equal(pageRegion.textContent, '');
+
+      api.open(document.createElement('div'), [{ type: ItemType.RESTROOM }]);
+
+      assert.equal(pageRegion.textContent, 'Restroom closed');
+      assert.deepEqual(_findStatusRegions(tooltipEl), []);
+   } finally {
+      stubs.restore();
+   }
+});
+
+
+test('Test_CreateTooltipController_TestClose_ExpectRegionsCleared', () => {
+   const stubs = _stubTooltipDeps({ renderResult: false, notice: 'Restroom closed' });
+   const tooltipEl = document.createElement('div');
+
+   try {
+      const api = _createApi(tooltipEl);
+      const [pageRegion] = _findStatusRegions(document.body);
+      api.open(document.createElement('div'), [{ type: ItemType.RESTROOM }]);
+
+      api.close();
+
+      assert.equal(pageRegion.textContent, '');
+   } finally {
+      stubs.restore();
+   }
+});
+
+
+test('Test_CreateTooltipController_TestBannerDismissedWithNotice_ExpectNameWithoutNotice', () => {
+   const stubs = _stubTooltipDeps({ notice: 'Closed today' });
+   const tooltipEl = _trackFocus(document.createElement('div'));
+   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+
+   try {
+      const api = _createApi(tooltipEl);
+      api.open(document.createElement('div'), items);
+      const [dialogRegion] = _findStatusRegions(tooltipEl);
+      stubs.noticeState.text = '';
+
+      stubs.getBannerOptions().onDismiss();
+
+      assert.equal(dialogRegion.textContent, '');
+      assert.equal(tooltipEl.getAttribute('aria-label'), Strings.tooltips.detailsAria('African Lion'));
    } finally {
       stubs.restore();
    }

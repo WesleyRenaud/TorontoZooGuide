@@ -11,6 +11,7 @@ export class MessageFragment {
       let textElement = null;
       let closeButtonElement = null;
       let onDismiss = null;
+      let text = '';
 
       function createMessageElement(message) {
          const messageElement = document.createElement('p');
@@ -76,6 +77,8 @@ export class MessageFragment {
       }
 
       function hide() {
+         text = '';
+
          if (!element) return;
          element.style.display = 'none';
       }
@@ -86,6 +89,10 @@ export class MessageFragment {
          }
 
          return [closeButtonElement];
+      }
+
+      function getText() {
+         return text;
       }
 
       function setOnDismiss(handler) {
@@ -104,9 +111,10 @@ export class MessageFragment {
          renderSeason(banner, isOffDisplayForSeason(item));
          renderMessages(messages);
          banner.style.display = 'flex';
+         text = messages.join(' ');
       }
 
-      return { sync, hide, getFocusableElements, setOnDismiss };
+      return { sync, hide, getText, getFocusableElements, setOnDismiss };
    }
 
    static createSingleMessageBanner(getMessage, isOffDisplayForSeason = () => false) {
