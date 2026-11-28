@@ -1557,6 +1557,15 @@
     "snap_distance_px": 31.471
   },
   {
+    "species": "Red-Footed Tortoise",
+    "exhibit": "Americas Pavilion",
+    "enclosure_type": "Indoor",
+    "x": 68.663,
+    "y": 49.679,
+    "walk_node_id": "v-0745",
+    "snap_distance_px": 31.471
+  },
+  {
     "species": "Red-Legged Seriema",
     "exhibit": "Americas Outdoor Mayan Temple Ruins",
     "enclosure_type": "Outdoor",
