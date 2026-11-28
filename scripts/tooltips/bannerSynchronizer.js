@@ -52,6 +52,14 @@ export class BannerSynchronizer {
          return shownBanner.getFocusableElements();
       }
 
+      function getNotice() {
+         if (!BannerSynchronizer.hasMethod(shownBanner, 'getText')) {
+            return '';
+         }
+
+         return shownBanner.getText();
+      }
+
       function findBanner(type) {
          const banner = bannersByType[type];
 
@@ -78,6 +86,7 @@ export class BannerSynchronizer {
       return {
          hideAll,
          getFocusableElements,
+         getNotice,
          sync,
       };
    }

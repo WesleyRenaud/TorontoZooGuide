@@ -134,3 +134,28 @@ test('Test_CreateMessageBanner_TestClose_ExpectHiddenAndDismissHandlerCalled', (
    assert.equal(el.style.display, 'none');
    assert.equal(dismissals, Position.SECOND);
 });
+
+
+test('Test_CreateMessageBanner_TestGetText_ExpectMessagesJoinedWhileShown', () => {
+   const banner = MessageFragment.createMessageBanner({
+      getMessages: item => item.messages,
+   });
+
+   assert.equal(banner.getText(), '');
+
+   banner.sync({ messages: ['Off display.', 'Visible via the Zoomobile.'] });
+   assert.equal(banner.getText(), 'Off display. Visible via the Zoomobile.');
+
+   banner.hide();
+   assert.equal(banner.getText(), '');
+});
+
+
+test('Test_CreateMessageBanner_TestSyncEmptyAfterShown_ExpectTextCleared', () => {
+   const banner = MessageFragment.createSingleMessageBanner((item) => item.closed_message);
+   banner.sync({ closed_message: 'Closed today' });
+
+   banner.sync({});
+
+   assert.equal(banner.getText(), '');
+});

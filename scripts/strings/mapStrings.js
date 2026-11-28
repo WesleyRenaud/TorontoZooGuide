@@ -133,6 +133,7 @@ export class MapStrings {
       times: value => `Times: ${value}`,
       menu: 'MENU',
       detailsAria: label => `${label} details`,
+      detailsWithNoticeAria: (label, notice) => `${label} details. ${notice}`,
       closeDetailsAria: 'Close details',
       previousCardAria: 'Previous item',
       nextCardAria: 'Next item',

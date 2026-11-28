@@ -7,6 +7,7 @@ import { PositionFragment } from './positionFragment.js';
 import { ItemType } from '../shared/enums/itemType.js';
 import { Strings } from '../strings.js';
 import { TooltipFocusManager } from './tooltipFocusManager.js';
+import { TooltipNoticeAnnouncer } from './tooltipNoticeAnnouncer.js';
 import { TooltipRenderer } from './tooltipRenderer.js';
 
 export class TooltipController {
@@ -21,6 +22,7 @@ export class TooltipController {
    drinkingFountainClosedBanner,
    isKeyboardSuspended }) {
       let openState = createEmptyOpenState();
+      let isOpening = false;
 
       function createEmptyOpenState() {
          return {
@@ -41,6 +43,34 @@ export class TooltipController {
          return getOpenItems()[index] || null;
       }
 
+      function updateDialogName() {
+         const label = getMarkerLabel(getOpenMarker(), getOpenItems());
+         const notice = banners.getNotice();
+
+         if (!notice) {
+            tooltipEl.setAttribute('aria-label', Strings.tooltips.detailsAria(label));
+            return;
+         }
+
+         tooltipEl.setAttribute('aria-label', Strings.tooltips.detailsWithNoticeAria(label, notice));
+      }
+
+      function syncNotice() {
+         updateDialogName();
+
+         if (isOpening) {
+            return;
+         }
+
+         noticeAnnouncer.announceInDialog(banners.getNotice());
+      }
+
+      function handleBannerDismiss() {
+         noticeAnnouncer.clear();
+         updateDialogName();
+         focusManager.focusInitial();
+      }
+
       function setOpenState(marker, items) {
          openState = {
             marker,
@@ -59,8 +89,10 @@ export class TooltipController {
          giftShopClosedBanner,
          attractionClosedBanner,
          drinkingFountainClosedBanner,
-         onDismiss: () => focusManager.focusInitial(),
+         onDismiss: handleBannerDismiss,
       });
+
+      const noticeAnnouncer = TooltipNoticeAnnouncer.createTooltipNoticeAnnouncer({ tooltipEl });
 
       const carousel = CarouselView.createTooltipCarouselView({
          tooltipEl,
@@ -68,6 +100,7 @@ export class TooltipController {
          onIndexChange: (index) => {
             syncMarkerToIndex(index);
             banners.sync(getOpenItem(index));
+            syncNotice();
             focusManager.recoverFocus();
          },
          onClose: () => close(),
@@ -228,15 +261,18 @@ export class TooltipController {
 
          if (!carousel.render(getOpenItems())) {
             banners.sync(getOpenItem(0));
+            noticeAnnouncer.announceInPage(banners.getNotice());
             globalListeners.install();
             return;
          }
 
-         tooltipEl.setAttribute('aria-label', Strings.tooltips.detailsAria(getMarkerLabel(markerEl, items)));
+         noticeAnnouncer.attachToDialog();
          setTooltipVisibility(true);
          setMarkerExpanded(markerEl, true);
          globalListeners.install();
+         isOpening = true;
          carousel.showFirst();
+         isOpening = false;
          PositionFragment.positionTooltip(tooltipEl, markerEl);
 
          if (moveFocus) {
@@ -254,6 +290,7 @@ export class TooltipController {
 
          globalListeners.uninstall();
          banners.hideAll();
+         noticeAnnouncer.clear();
          setMarkerExpanded(getOpenMarker(), false);
          restoreOpenMarkerVisual();
          setTooltipVisibility(false);

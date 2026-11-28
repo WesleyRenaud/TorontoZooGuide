@@ -19,6 +19,10 @@ function _createBanner() {
       getFocusableElements() {
          return this.focusables;
       },
+      text: '',
+      getText() {
+         return this.text;
+      },
       setOnDismiss(handler) {
          this.onDismiss = handler;
       },
@@ -130,4 +134,34 @@ test('Test_CreateTooltipBannerSync_TestFocusableElements_ExpectShownBannerOnly',
 
    syncer.hideAll();
    assert.deepEqual(syncer.getFocusableElements(), []);
+});
+
+
+test('Test_CreateTooltipBannerSync_TestNotice_ExpectShownBannerTextOnly', () => {
+   const animal = _createBanner();
+   const restaurant = _createBanner();
+   restaurant.text = 'Closed today';
+   const syncer = BannerSynchronizer.createTooltipBannerSync({
+      offDisplayBanner: animal,
+      restaurantClosedBanner: restaurant,
+   });
+
+   assert.equal(syncer.getNotice(), '');
+
+   syncer.sync({ type: 'restaurant' });
+   assert.equal(syncer.getNotice(), 'Closed today');
+
+   syncer.hideAll();
+   assert.equal(syncer.getNotice(), '');
+});
+
+
+test('Test_CreateTooltipBannerSync_TestBannerWithoutGetText_ExpectEmptyNotice', () => {
+   const syncer = BannerSynchronizer.createTooltipBannerSync({
+      offDisplayBanner: { sync() {}, hide() {} },
+   });
+
+   syncer.sync({ type: 'animal' });
+
+   assert.equal(syncer.getNotice(), '');
 });
