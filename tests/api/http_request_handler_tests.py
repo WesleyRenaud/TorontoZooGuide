@@ -4,6 +4,7 @@ from api_test_support.fake_handler import FakeHandler
 from api_test_support.post_handler import make_handler
 import pytest
 
+from api.app_string_provider import AppStringProvider
 import api.http_request_handler as server
 
 
@@ -24,6 +25,10 @@ def Test_SendFile_TestMapPage_ExpectRendersPinKey() -> None:
 
    content = handler.wfile.getvalue().decode( 'utf-8' )
 
+   title = AppStringProvider.values()[ 'site.titles.map' ]
+
+   assert '<title>{}</title>'.format( title ) in content
+   assert '{{ site.titles.map }}' not in content
    assert 'class="map-pin-key"' in content
    assert 'Less likely' in content
    assert 'More likely' in content
@@ -39,8 +44,10 @@ def Test_SendFile_TestAnimalsPage_ExpectRendersSharedHtmlStrings() -> None:
 
    content = handler.wfile.getvalue().decode( 'utf-8' )
 
-   assert '<title>Toronto Zoo Guide</title>' in content
-   assert '{{ site.titles.guide }}' not in content
+   title = AppStringProvider.values()[ 'site.titles.animals' ]
+
+   assert '<title>{}</title>'.format( title ) in content
+   assert '{{ site.titles.animals }}' not in content
 
 
 def Test_SendFile_TestAnimalsPage_ExpectRendersNavInStandardOrder() -> None:
@@ -70,6 +77,10 @@ def Test_SendFile_TestItineraryPage_ExpectRendersStaticStrings() -> None:
 
    content = handler.wfile.getvalue().decode( 'utf-8' )
 
+   title = AppStringProvider.values()[ 'site.titles.itinerary' ]
+
+   assert '<title>{}</title>'.format( title ) in content
+   assert '{{ site.titles.itinerary }}' not in content
    assert 'Itinerary panel' in content
    assert '{{ itinerary.aria.panel }}' not in content
 
@@ -81,6 +92,10 @@ def Test_SendFile_TestConsoleOperationsPage_ExpectRendersOperationStrings() -> N
 
    content = handler.wfile.getvalue().decode( 'utf-8' )
 
+   title = AppStringProvider.values()[ 'site.titles.operationsConsole' ]
+
+   assert '<title>{}</title>'.format( title ) in content
+   assert '{{ site.titles.operationsConsole }}' not in content
    assert 'Operations menu' in content
    assert 'Set animal as off display' in content
    assert '{{ panelTitles.offDisplay }}' not in content

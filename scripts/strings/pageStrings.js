@@ -20,6 +20,9 @@ export class PageStrings {
       },
       titles: {
          guide: 'Toronto Zoo Guide',
+         map: 'Map – Toronto Zoo Guide',
+         animals: 'Animals – Toronto Zoo Guide',
+         itinerary: 'Itinerary – Toronto Zoo Guide',
          operationsConsole: 'Toronto Zoo Operations Console',
       },
    };
