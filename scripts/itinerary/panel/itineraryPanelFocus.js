@@ -249,7 +249,7 @@ export class ItineraryPanelFocus {
       }
 
       heading.setAttribute('tabindex', '-1');
-      heading.focus({ focusVisible: true });
+      heading.focus();
    }
 
    static restoreAfterPanelRefresh() {

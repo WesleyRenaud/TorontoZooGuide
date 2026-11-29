@@ -178,6 +178,10 @@ body > .console-operations-page {
    letter-spacing: 0.02em;
 }
 
+.side-panel-title:focus:not(:focus-visible) {
+   outline: none;
+}
+
 .side-panel-body {
    padding: 8px 5px 8px 5px;
    display: flex;
