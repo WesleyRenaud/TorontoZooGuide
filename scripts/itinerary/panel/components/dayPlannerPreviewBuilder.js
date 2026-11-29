@@ -1,6 +1,7 @@
 import { DayPlannerActionAnnouncer } from '../dayPlannerActionAnnouncer.js';
 import { DayPlannerActionFeedbackFragment } from './dayPlannerActionFeedbackFragment.js';
 import { DayPlannerActionPresenter } from '../dayPlannerActionPresenter.js';
+import { ItineraryPanelFocus } from '../itineraryPanelFocus.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { ItineraryPanelSectionBuilder } from './itineraryPanelSectionBuilder.js';
 import { ScheduleItemView } from './scheduleItemView.js';
@@ -84,6 +85,7 @@ export class DayPlannerPreviewBuilder {
             ScheduleItemView.makeScheduleItemButton({
                label: strings.scheduleItemButton,
                onClick: onScheduleItemClick,
+               focusKey: ItineraryPanelFocus.KEY_SCHEDULE_ITEM,
             })
          );
       }
@@ -92,6 +94,7 @@ export class DayPlannerPreviewBuilder {
          const rebuildScheduleButton = ScheduleItemView.makeScheduleItemButton({
             label: strings.rebuildScheduleButton,
             variant: 'secondary',
+            focusKey: ItineraryPanelFocus.KEY_REBUILD_SCHEDULE,
          });
 
          rebuildScheduleButton.addEventListener('click', () => {
@@ -109,6 +112,7 @@ export class DayPlannerPreviewBuilder {
          const unscheduleAllButton = ScheduleItemView.makeScheduleItemButton({
             label: strings.unscheduleAllButton,
             variant: 'destructive',
+            focusKey: ItineraryPanelFocus.KEY_UNSCHEDULE_ALL,
          });
 
          unscheduleAllButton.addEventListener('click', () => {

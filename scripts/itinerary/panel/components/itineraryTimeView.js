@@ -1,6 +1,7 @@
 import { ConsoleDateFactory } from '../../../datePickers/consoleDateFactory.js';
 import { FlatpickrActivationBinder } from '../../../datePickers/flatpickrActivationBinder.js';
 import { ItineraryItemFormatter } from '../itineraryItemFormatter.js';
+import { ItineraryPanelFocus } from '../itineraryPanelFocus.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { ItineraryTimeInputHelper } from './itineraryTimeInputHelper.js';
 import { Strings } from '../../../strings.js';
@@ -16,6 +17,7 @@ export class ItineraryTimeView {
       validateTime = null,
       resolveInvalidMessage = null,
       invalidMessage = '',
+      focusKey = '',
    }) {
       const field = ItineraryPanelHelper.el('label', 'itinerary-day-time-control');
       const labelText = ItineraryPanelHelper.el('span', 'itinerary-day-time-control-label', label);
@@ -37,6 +39,7 @@ export class ItineraryTimeView {
       clearButton.setAttribute('aria-label', clearAriaLabel);
       clearButton.textContent = Strings.common.closeSymbol;
       clearButton.hidden = !onChange;
+      ItineraryPanelFocus.assignFocusKey(input, focusKey);
 
       function syncClearButtonState() {
          if (!onChange) {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { ItineraryPanelFocus } from '../../../../../scripts/itinerary/panel/itineraryPanelFocus.js';
 import { ItineraryPanelFragment } from '../../../../../scripts/itinerary/panel/components/itineraryPanelFragment.js';
 import { ItineraryPanelPopupBuilder } from '../../../../../scripts/itinerary/panel/components/itineraryPanelPopupBuilder.js';
 import { Strings } from '../../../../../scripts/strings.js';
@@ -261,4 +262,188 @@ test('Test_CreateItineraryPopupLayout_TestJoinClassNames_ExpectPopupBuilder', ()
       ItineraryPanelPopupBuilder.joinClassNames = originalJoin;
       ItineraryPanelPopupBuilder.createPopupButton = originalButton;
    }
+});
+
+
+test('Test_MountDismissablePopup_TestClose_ExpectOpenerFocused', () => {
+   const opener = document.createElement('button');
+   const focused = [];
+   const root = document.createElement('div');
+   const overlay = document.createElement('div');
+
+   opener.focus = () => {
+      focused.push(opener);
+   };
+   document.body.appendChild(opener);
+   document.activeElement = opener;
+
+   const mounted = ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: document.body,
+      root,
+      overlay,
+   });
+
+   mounted.close();
+
+   assert.deepEqual(focused, [opener]);
+});
+
+
+test('Test_MountDismissablePopup_TestCloseDetachedOpener_ExpectNoFocus', () => {
+   const opener = document.createElement('button');
+   const focused = [];
+   const root = document.createElement('div');
+   const overlay = document.createElement('div');
+
+   opener.focus = () => {
+      focused.push(opener);
+   };
+   document.activeElement = opener;
+
+   const mounted = ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: document.body,
+      root,
+      overlay,
+   });
+
+   mounted.close();
+
+   assert.deepEqual(focused, []);
+});
+
+
+test('Test_MountDismissablePopup_TestCloseWithRequestedPanelKey_ExpectNoFocusOnOpenerOrHeading', () => {
+   const opener = document.createElement('button');
+   const heading = document.createElement('h2');
+   const panel = document.querySelector('.itinerary-panel');
+   const openerFocused = [];
+   const headingFocused = [];
+   const blurred = [];
+   const root = document.createElement('div');
+   const overlay = document.createElement('div');
+
+   opener.focus = () => {
+      openerFocused.push(opener);
+   };
+   opener.blur = () => {
+      blurred.push(opener);
+   };
+   heading.focus = () => {
+      headingFocused.push(heading);
+   };
+   heading.className = 'side-panel-title';
+   panel.appendChild(heading);
+   document.body.appendChild(opener);
+   document.activeElement = opener;
+   ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_ITEM_CHANGED);
+
+   const mounted = ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: document.body,
+      root,
+      overlay,
+   });
+
+   mounted.close();
+
+   assert.deepEqual(openerFocused, []);
+   assert.deepEqual(headingFocused, []);
+   assert.deepEqual(blurred, [opener]);
+   assert.equal(ItineraryPanelFocus.requestedKey, ItineraryPanelFocus.KEY_ITEM_CHANGED);
+   ItineraryPanelFocus.clear();
+});
+
+
+test('Test_MountDismissablePopup_TestCloseWithRequestedKeyAndBodyFocus_ExpectNoBlur', () => {
+   const blurred = [];
+   const originalBlur = document.body.blur;
+   const root = document.createElement('div');
+   const overlay = document.createElement('div');
+
+   document.body.blur = () => {
+      blurred.push(document.body);
+   };
+   document.activeElement = document.body;
+   ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_ITEM_CHANGED);
+
+   const mounted = ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: document.body,
+      root,
+      overlay,
+   });
+
+   mounted.close();
+   document.body.blur = originalBlur;
+
+   assert.deepEqual(blurred, []);
+   ItineraryPanelFocus.clear();
+});
+
+
+test('Test_MountDismissablePopup_TestCloseWithRequestedKeyAndDocumentElement_ExpectNoBlur', () => {
+   const documentElement = document.createElement('html');
+   const blurred = [];
+   const root = document.createElement('div');
+   const overlay = document.createElement('div');
+
+   documentElement.blur = () => {
+      blurred.push(documentElement);
+   };
+   document.documentElement = documentElement;
+   document.activeElement = documentElement;
+   ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_ITEM_CHANGED);
+
+   const mounted = ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: document.body,
+      root,
+      overlay,
+   });
+
+   mounted.close();
+   delete document.documentElement;
+
+   assert.deepEqual(blurred, []);
+   ItineraryPanelFocus.clear();
+});
+
+
+test('Test_MountDismissablePopup_TestCloseWithRequestedKeyAndMissingBlur_ExpectNoThrow', () => {
+   const active = document.createElement('button');
+   const root = document.createElement('div');
+   const overlay = document.createElement('div');
+
+   active.blur = undefined;
+   document.body.appendChild(active);
+   document.activeElement = active;
+   ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_ITEM_CHANGED);
+
+   const mounted = ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: document.body,
+      root,
+      overlay,
+   });
+
+   mounted.close();
+
+   assert.equal(ItineraryPanelFocus.requestedKey, ItineraryPanelFocus.KEY_ITEM_CHANGED);
+   ItineraryPanelFocus.clear();
+});
+
+
+test('Test_MountDismissablePopup_TestCloseWithRequestedKeyAndNoActive_ExpectNoThrow', () => {
+   const root = document.createElement('div');
+   const overlay = document.createElement('div');
+
+   document.activeElement = null;
+   ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_ITEM_CHANGED);
+
+   const mounted = ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: document.body,
+      root,
+      overlay,
+   });
+
+   mounted.close();
+
+   assert.equal(ItineraryPanelFocus.requestedKey, ItineraryPanelFocus.KEY_ITEM_CHANGED);
+   ItineraryPanelFocus.clear();
 });

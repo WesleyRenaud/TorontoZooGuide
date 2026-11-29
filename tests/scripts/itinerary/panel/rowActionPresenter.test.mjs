@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { ItineraryPanelFocus } from '../../../../scripts/itinerary/panel/itineraryPanelFocus.js';
 import { RowActionPresenter } from '../../../../scripts/itinerary/panel/rowActionPresenter.js';
 import { ScheduleItemSearcher } from '../../../../scripts/itinerary/panel/scheduleItemSearcher.js';
 import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
@@ -226,6 +227,10 @@ test('Test_BuildRemoveRowProps_TestSecondary_ExpectRemove', () => {
    props.onSecondaryAction();
 
    assert.equal(props.secondaryActionLabel, 'Remove');
+   assert.equal(
+      props.secondaryActionFocusKey,
+      ItineraryPanelFocus.removeFocusKey(itemType, ScheduleItemSearcher.getItineraryItemKey(itemType, item))
+   );
    assert.equal(requests.length, 1);
 });
 
@@ -246,6 +251,10 @@ test('Test_BuildRemoveRowProps_TestPrimary_ExpectRemove', () => {
    props.onAction();
 
    assert.equal(props.actionLabel, 'Remove');
+   assert.equal(
+      props.actionFocusKey,
+      ItineraryPanelFocus.removeFocusKey(itemType, ScheduleItemSearcher.getItineraryItemKey(itemType, item))
+   );
    assert.equal(requests.length, 1);
 });
 

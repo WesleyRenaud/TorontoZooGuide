@@ -1,4 +1,5 @@
 import { DayPlannerScheduleController } from '../dayPlannerScheduleController.js';
+import { ItineraryPanelFocus } from '../itineraryPanelFocus.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { ItineraryTimeView } from './itineraryTimeView.js';
 
@@ -27,6 +28,7 @@ export class DayPlannerController {
             value: itinerary.arrivalTime,
             onChange: onArrivalTimeChange,
             clearAriaLabel: strings.clearArrivalTimeAria,
+            focusKey: ItineraryPanelFocus.KEY_ARRIVAL_TIME,
             validateTime: (timeValue) => !DayPlannerScheduleController.resolveArrivalTimeValidationError(
                timeValue,
                arrivalBounds,
@@ -48,6 +50,7 @@ export class DayPlannerController {
             value: itinerary.departureTime,
             onChange: onDepartureTimeChange,
             clearAriaLabel: strings.clearDepartureTimeAria,
+            focusKey: ItineraryPanelFocus.KEY_DEPARTURE_TIME,
             validateTime: (timeValue) => !DayPlannerScheduleController.resolveDepartureTimeValidationError(
                timeValue,
                departureBounds,

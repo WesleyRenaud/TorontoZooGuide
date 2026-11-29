@@ -3,6 +3,7 @@ import { BuildOnlyBuilder } from './components/buildOnlyBuilder.js';
 import { DateView } from './components/dateView.js';
 import { ItineraryPanelSectionBuilder } from './components/itineraryPanelSectionBuilder.js';
 import { ItineraryPanelContentHelper } from './itineraryPanelContentHelper.js';
+import { ItineraryPanelFocus } from './itineraryPanelFocus.js';
 import { ItineraryPanelScheduleHandler } from './itineraryPanelScheduleHandler.js';
 import { ItineraryPanelViewStore } from './itineraryPanelViewStore.js';
 import { ItineraryServiceFormatter } from '../itineraryServiceFormatter.js';
@@ -24,7 +25,7 @@ export class ItineraryPanelContentView {
    itinerary,
    zooHours,
    {
-      onPanelRefresh = null,
+      onPanelRefresh,
       deps = {},
    } = {}
 ) {
@@ -79,12 +80,16 @@ export class ItineraryPanelContentView {
          itinerary,
          {
             onArrivalTimeChange: async (arrivalTime) => {
+               ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_ARRIVAL_TIME);
                await setArrivalTime(arrivalTime);
-               await onPanelRefresh?.();
+
+               await onPanelRefresh();
             },
             onDepartureTimeChange: async (departureTime) => {
+               ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_DEPARTURE_TIME);
                await setDepartureTime(departureTime);
-               await onPanelRefresh?.();
+
+               await onPanelRefresh();
             },
          },
          {
@@ -101,7 +106,7 @@ export class ItineraryPanelContentView {
    bodyEl,
    zooHours,
    {
-      onPanelRefresh = null,
+      onPanelRefresh,
       deps = {},
    } = {}
 ) {

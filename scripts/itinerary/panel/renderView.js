@@ -1,5 +1,6 @@
 import { DraftStore } from '../draftStore.js';
 import { ItineraryPanelContentView } from './itineraryPanelContentView.js';
+import { ItineraryPanelFocus } from './itineraryPanelFocus.js';
 import { ItineraryService } from '../itineraryService.js';
 import { ItineraryShape } from '../itineraryShape.js';
 import { VisitDateResolver } from '../visitDateResolver.js';
@@ -63,6 +64,7 @@ export class RenderView {
             onPanelRefresh: refreshPanel,
             deps: contentDeps,
          });
+         ItineraryPanelFocus.restoreAfterPanelRefresh();
          return;
       }
 
@@ -72,5 +74,6 @@ export class RenderView {
             deps: contentDeps,
          })
       );
+      ItineraryPanelFocus.restoreAfterPanelRefresh();
    }
 }

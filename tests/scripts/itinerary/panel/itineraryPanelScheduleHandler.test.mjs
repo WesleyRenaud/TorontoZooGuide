@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { ItineraryPanelFocus } from '../../../../scripts/itinerary/panel/itineraryPanelFocus.js';
 import { ItineraryPanelScheduleHandler } from '../../../../scripts/itinerary/panel/itineraryPanelScheduleHandler.js';
 import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { TransportationScheduleItemKey } from '../../../../scripts/itinerary/selectors/transportationSelector/transportationScheduleItemKey.js';
@@ -55,7 +56,7 @@ test('Test_OpenScheduleItemModule_TestOptions_ExpectForwarded', () => {
 });
 
 
-test('Test_BuildItineraryPanelScheduleHandlers_TestScheduleItem_ExpectModuleOpened', () => {
+test('Test_BuildItineraryPanelScheduleHandlers_TestScheduleItem_ExpectModuleOpened', async () => {
    const opened = [];
    const eventTypes = [eventType];
    const handlers = ItineraryPanelScheduleHandler.buildItineraryPanelScheduleHandlers(
@@ -74,9 +75,13 @@ test('Test_BuildItineraryPanelScheduleHandlers_TestScheduleItem_ExpectModuleOpen
    handlers.onScheduleItineraryItem({ row: animalRow });
    const openedOptions = opened.at(Position.FIRST);
 
+   await openedOptions.onScheduled();
+
    assert.equal(opened.length, Position.SECOND);
    assert.deepEqual(openedOptions.eventTypes, eventTypes);
    assert.equal(openedOptions.preselectedRow, animalRow);
+   assert.equal(ItineraryPanelFocus.requestedKey, ItineraryPanelFocus.KEY_ITEM_CHANGED);
+   ItineraryPanelFocus.clear();
 });
 
 
@@ -169,6 +174,7 @@ test('Test_BuildItineraryPanelScheduleHandlers_TestRemoveTransportation_ExpectId
    const handlers = ItineraryPanelScheduleHandler.buildItineraryPanelScheduleHandlers(
       { itineraryConfig },
       {
+         onPanelRefresh: async () => {},
          deps: {
             removeItem: async () => ({ errorType: ItineraryErrorType.SUCCESS }),
             removeAnimalDraft: () => {},
@@ -200,6 +206,7 @@ test('Test_BuildItineraryPanelScheduleHandlers_TestRemoveAnimalWithoutConfirmati
    const handlers = ItineraryPanelScheduleHandler.buildItineraryPanelScheduleHandlers(
       { itineraryConfig },
       {
+         onPanelRefresh: async () => {},
          deps: {
             removeItem: async (request) => {
                removed.push(request);

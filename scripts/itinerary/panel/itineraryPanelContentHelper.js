@@ -6,6 +6,7 @@ import { FixedTimeItemLongWaitFragment } from './fixedTimeItemLongWaitFragment.j
 import { ItineraryBuildWarningsFragment } from './itineraryBuildWarningsFragment.js';
 import { ItineraryErrorTypes } from '../itineraryErrorTypes.js';
 import { ItineraryEventTypes } from '../itineraryEventTypes.js';
+import { ItineraryPanelFocus } from './itineraryPanelFocus.js';
 import { ItineraryPanelScheduleHandler } from './itineraryPanelScheduleHandler.js';
 import { ItineraryService } from '../itineraryService.js';
 import { Strings } from '../../strings.js';
@@ -17,7 +18,7 @@ export class ItineraryPanelContentHelper {
       itinerary = {},
       timeHandlers = {},
       {
-         onPanelRefresh = null,
+         onPanelRefresh,
          deps = {},
       } = {}
    ) {
@@ -45,9 +46,7 @@ export class ItineraryPanelContentHelper {
       const queueActionFeedback = async (feedback) => {
          setActionFeedback(feedback);
 
-         if (typeof onPanelRefresh === 'function') {
-            await onPanelRefresh();
-         }
+         await onPanelRefresh();
       };
 
       dayPlannerView.appendChild(
@@ -56,7 +55,11 @@ export class ItineraryPanelContentHelper {
                openModule({
                   itinerary,
                   eventTypes: buildEventTypes(itinerary.itineraryConfig),
-                  onScheduled: onPanelRefresh,
+                  onScheduled: async () => {
+                     ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_SCHEDULE_ITEM);
+
+                     await onPanelRefresh();
+                  },
                }, deps);
             },
             onRebuildScheduleClick: async () => {
@@ -69,9 +72,7 @@ export class ItineraryPanelContentHelper {
                      return;
                   }
 
-                  if (typeof onPanelRefresh === 'function') {
-                     await onPanelRefresh();
-                  }
+                  await onPanelRefresh();
 
                   if (hasNotEnoughTimeIssue(result.issues)) {
                      await queueActionFeedback({
@@ -93,6 +94,8 @@ export class ItineraryPanelContentHelper {
                const mountEl = ItineraryPanelFragment.getItineraryPanelMountEl() ?? document.body;
                const confirmRebuildWithOptions = (confirmedOptions) => (
                   async () => {
+                     ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_REBUILD_SCHEDULE);
+
                      try {
                         await applyRebuildResult(
                            await bulkSchedule(confirmedOptions)
@@ -108,10 +111,13 @@ export class ItineraryPanelContentHelper {
                   }
                );
 
+               ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_REBUILD_SCHEDULE);
+
                try {
                   const result = await bulkSchedule();
 
                   if (hasMultipleBuildWarnings(result.issues)) {
+                     ItineraryPanelFocus.clear();
                      showBuildWarningsConfirmation({
                         issues: result.issues,
                         mountEl,
@@ -123,6 +129,7 @@ export class ItineraryPanelContentHelper {
                   }
 
                   if (requiresLongWaitConfirmation(result.errorType)) {
+                     ItineraryPanelFocus.clear();
                      showLongWaitConfirmation({
                         issues: result.issues,
                         mountEl,
@@ -144,6 +151,8 @@ export class ItineraryPanelContentHelper {
                }
             },
             onUnscheduleAllItemsClick: async () => {
+               ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_UNSCHEDULE_ALL);
+
                try {
                   const result = await unscheduleAll();
 

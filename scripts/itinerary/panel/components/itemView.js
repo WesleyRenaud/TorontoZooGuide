@@ -1,4 +1,5 @@
 import { ItemRowHelper } from './itemRowHelper.js';
+import { ItineraryPanelFocus } from '../itineraryPanelFocus.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 
 export class ItemView {
@@ -16,8 +17,10 @@ export class ItemView {
       onNameClick = null,
       actionLabel = '',
       onAction = null,
+      actionFocusKey = '',
       secondaryActionLabel = '',
       onSecondaryAction = null,
+      secondaryActionFocusKey = '',
    }) {
       const row = ItineraryPanelHelper.el('div', 'itin-panel-item');
 
@@ -67,26 +70,32 @@ export class ItemView {
       const rowActions = [];
 
       if (actionLabel && typeof onAction === 'function') {
-         rowActions.push({ label: actionLabel, onAction });
+         rowActions.push({
+            label: actionLabel,
+            onAction,
+            focusKey: actionFocusKey,
+         });
       }
 
       if (secondaryActionLabel && typeof onSecondaryAction === 'function') {
          rowActions.push({
             label: secondaryActionLabel,
             onAction: onSecondaryAction,
+            focusKey: secondaryActionFocusKey,
          });
       }
 
       if (rowActions.length) {
          const actions = ItineraryPanelHelper.el('div', 'itin-panel-item-actions');
 
-         rowActions.forEach(({ label, onAction: handleAction }) => {
+         rowActions.forEach(({ label, onAction: handleAction, focusKey }) => {
             const actionButton = document.createElement('button');
 
             actionButton.type = 'button';
             actionButton.className = 'itin-panel-item-action-btn';
             actionButton.textContent = label;
             actionButton.setAttribute('aria-label', label);
+            ItineraryPanelFocus.assignFocusKey(actionButton, focusKey);
             actionButton.addEventListener('click', (event) => {
                event.stopPropagation();
                handleAction();

@@ -1,3 +1,4 @@
+import { ItineraryPanelFocus } from './itineraryPanelFocus.js';
 import { ItineraryTransportationAnimal } from '../itineraryTransportationAnimal.js';
 import { ScheduleItemSearcher } from './scheduleItemSearcher.js';
 import { TransportationSelectorModel } from '../selectors/transportationSelector/transportationSelectorModel.js';
@@ -106,16 +107,20 @@ export class RowActionPresenter {
          key,
       });
 
+      const focusKey = ItineraryPanelFocus.removeFocusKey(itemType, key);
+
       if (useSecondaryAction) {
          return {
             secondaryActionLabel: Strings.itinerary.dayPlanner.remove,
             onSecondaryAction: onRemove,
+            secondaryActionFocusKey: focusKey,
          };
       }
 
       return {
          actionLabel: Strings.itinerary.dayPlanner.remove,
          onAction: onRemove,
+         actionFocusKey: focusKey,
       };
    }
 

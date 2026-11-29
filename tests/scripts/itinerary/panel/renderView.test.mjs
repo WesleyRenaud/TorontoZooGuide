@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { ItineraryPanelFocus } from '../../../../scripts/itinerary/panel/itineraryPanelFocus.js';
 import { ItineraryPanelView } from '../../../../scripts/itinerary/panel/components/itineraryPanelView.js';
 import { ItineraryPanelViewStore } from '../../../../scripts/itinerary/panel/itineraryPanelViewStore.js';
 import { RenderView } from '../../../../scripts/itinerary/panel/renderView.js';
@@ -31,6 +32,9 @@ const populatedItinerary = {
 installDomTestHooks({
    before: () => {
       ItineraryPanelViewStore.resetActiveItineraryPanelView(ItineraryPanelView.ITINERARY_PANEL_VIEWS.list);
+   },
+   after: () => {
+      ItineraryPanelFocus.clear();
    },
 });
 
@@ -192,4 +196,111 @@ test('Test_ClearStoredItinerary_TestClearFails_ExpectErrorSwallowed', async () =
    } finally {
       console.error = originalConsoleError;
    }
+});
+
+
+test('Test_RenderItineraryPanelInto_TestRequestedRebuildKey_ExpectFocusRestored', async (t) => {
+   const panel = document.querySelector('.itinerary-panel');
+   const heading = document.createElement('h2');
+   const bodyEl = createDomNode('div', 'side-panel-body');
+   const focusedKeys = [];
+   const originalAssign = ItineraryPanelFocus.assignFocusKey;
+
+   heading.className = 'side-panel-title';
+   panel.appendChild(heading);
+   panel.appendChild(bodyEl);
+   ItineraryPanelViewStore.resetActiveItineraryPanelView(
+      ItineraryPanelView.ITINERARY_PANEL_VIEWS.dayPlanner
+   );
+
+   ItineraryPanelFocus.assignFocusKey = (element, key) => {
+      originalAssign(element, key);
+
+      if (!element || !key) {
+         return;
+      }
+
+      element.focus = () => {
+         focusedKeys.push(key);
+      };
+   };
+   t.after(() => {
+      ItineraryPanelFocus.assignFocusKey = originalAssign;
+   });
+
+   const deps = {
+      loadItinerary: async () => populatedItinerary,
+      resolveHoursDate: async () => visitDate,
+      loadZooHours: async () => zooHours,
+      itineraryIsEmpty: () => false,
+   };
+
+   await RenderView.renderItineraryPanelInto(bodyEl, deps);
+   ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_REBUILD_SCHEDULE);
+   document.activeElement = document.body;
+
+   await RenderView.renderItineraryPanelInto(bodyEl, deps);
+
+   assert.deepEqual(focusedKeys, [ItineraryPanelFocus.KEY_REBUILD_SCHEDULE]);
+});
+
+
+test('Test_RenderItineraryPanelInto_TestStaleRender_ExpectRestoreOnlyOnKeptRender', async (t) => {
+   const panel = document.querySelector('.itinerary-panel');
+   const heading = document.createElement('h2');
+   const bodyEl = createDomNode('div', 'side-panel-body');
+   const focusedKeys = [];
+   const originalAssign = ItineraryPanelFocus.assignFocusKey;
+   let releaseFirstLoad = null;
+   const firstLoad = new Promise((resolve) => {
+      releaseFirstLoad = resolve;
+   });
+
+   heading.className = 'side-panel-title';
+   panel.appendChild(heading);
+   panel.appendChild(bodyEl);
+   ItineraryPanelViewStore.resetActiveItineraryPanelView(
+      ItineraryPanelView.ITINERARY_PANEL_VIEWS.dayPlanner
+   );
+
+   ItineraryPanelFocus.assignFocusKey = (element, key) => {
+      originalAssign(element, key);
+
+      if (!element || !key) {
+         return;
+      }
+
+      element.focus = () => {
+         focusedKeys.push(key);
+      };
+   };
+   t.after(() => {
+      ItineraryPanelFocus.assignFocusKey = originalAssign;
+   });
+
+   ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_UNSCHEDULE_ALL);
+   document.activeElement = document.body;
+
+   const firstRender = RenderView.renderItineraryPanelInto(bodyEl, {
+      loadItinerary: async () => {
+         await firstLoad;
+         return populatedItinerary;
+      },
+      resolveHoursDate: async () => visitDate,
+      loadZooHours: async () => zooHours,
+      itineraryIsEmpty: () => false,
+   });
+
+   const secondRender = RenderView.renderItineraryPanelInto(bodyEl, {
+      loadItinerary: async () => populatedItinerary,
+      resolveHoursDate: async () => visitDate,
+      loadZooHours: async () => zooHours,
+      itineraryIsEmpty: () => false,
+   });
+
+   releaseFirstLoad();
+   await firstRender;
+   await secondRender;
+
+   assert.deepEqual(focusedKeys, [ItineraryPanelFocus.KEY_UNSCHEDULE_ALL]);
 });
