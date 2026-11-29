@@ -9,6 +9,7 @@ import { ConsoleSelectFieldBuilder } from '../../../../scripts/consoleOperations
 import { ConsoleStatusBuilder } from '../../../../scripts/consoleOperations/templates/consoleStatusBuilder.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 function _installBuilderMocks() {
    const originals = {
@@ -59,36 +60,36 @@ test('Test_CreatePanel_TestExhibitConfig_ExpectShellOptionsWithDateRange', () =>
    const submitId = 'submitExhibitOpen';
    const statusId = 'exhibitOpenStatus';
 
-   try {
-      const result = AmenityOpenPanelBuilder.createPanel({
-         panelId,
-         title: Strings.panelTitles.exhibitOpen,
-         entityLabel: Strings.entityLabels.exhibit,
-         emptyOptionLabel: Strings.placeholders.exhibit,
-         idPrefix,
-         entityFieldName,
-         startHelpText,
-         endHelpText,
-         submitId,
-         statusId,
-      });
-
-      const captured = mocks.getCaptured();
-      const exhibitField = captured.bodyChildren[Position.FIRST];
-      const dateRange = captured.bodyChildren[Position.SECOND];
-      const actions = captured.bodyChildren[Position.THIRD];
-      const status = captured.bodyChildren[Position.FOURTH];
-      assert.equal(result, mocks.panel);
-      assert.equal(captured.panelId, panelId);
-      assert.equal(exhibitField.inputId, `${idPrefix}${entityFieldName}`);
-      assert.equal(dateRange.startDateId, `${idPrefix}StartDate`);
-      assert.equal(dateRange.startHelpText, startHelpText);
-      assert.equal(dateRange.endHelpText, endHelpText);
-      assert.equal(actions.submitId, submitId);
-      assert.equal(status.statusId, statusId);
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   const result = AmenityOpenPanelBuilder.createPanel({
+      panelId,
+      title: Strings.panelTitles.exhibitOpen,
+      entityLabel: Strings.entityLabels.exhibit,
+      emptyOptionLabel: Strings.placeholders.exhibit,
+      idPrefix,
+      entityFieldName,
+      startHelpText,
+      endHelpText,
+      submitId,
+      statusId,
+   });
+
+   const captured = mocks.getCaptured();
+   const exhibitField = captured.bodyChildren[Position.FIRST];
+   const dateRange = captured.bodyChildren[Position.SECOND];
+   const actions = captured.bodyChildren[Position.THIRD];
+   const status = captured.bodyChildren[Position.FOURTH];
+   assert.equal(result, mocks.panel);
+   assert.equal(captured.panelId, panelId);
+   assert.equal(exhibitField.inputId, `${idPrefix}${entityFieldName}`);
+   assert.equal(dateRange.startDateId, `${idPrefix}StartDate`);
+   assert.equal(dateRange.startHelpText, startHelpText);
+   assert.equal(dateRange.endHelpText, endHelpText);
+   assert.equal(actions.submitId, submitId);
+   assert.equal(status.statusId, statusId);
 });
 
 
@@ -99,28 +100,28 @@ test('Test_CreatePanel_TestTransportationConfig_ExpectNoDateRange', () => {
    const submitId = 'submitTransportationStationOpen';
    const statusId = 'transportationStationOpenStatus';
 
-   try {
-      AmenityOpenPanelBuilder.createPanel({
-         panelId: 'transportationStationOpenPanel',
-         title: Strings.panelTitles.transportationStationOpen,
-         entityLabel: Strings.entityLabels.transportationStation,
-         emptyOptionLabel: Strings.placeholders.transportationStation,
-         idPrefix,
-         entityFieldName,
-         includeDateRange: false,
-         submitId,
-         statusId,
-      });
-
-      const captured = mocks.getCaptured();
-      const stationField = captured.bodyChildren[Position.FIRST];
-      const actions = captured.bodyChildren[Position.SECOND];
-      const status = captured.bodyChildren[Position.THIRD];
-      assert.equal(mocks.wasDateRangeCalled(), false);
-      assert.equal(stationField.inputId, `${idPrefix}${entityFieldName}`);
-      assert.equal(actions.submitId, submitId);
-      assert.equal(status.statusId, statusId);
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   AmenityOpenPanelBuilder.createPanel({
+      panelId: 'transportationStationOpenPanel',
+      title: Strings.panelTitles.transportationStationOpen,
+      entityLabel: Strings.entityLabels.transportationStation,
+      emptyOptionLabel: Strings.placeholders.transportationStation,
+      idPrefix,
+      entityFieldName,
+      includeDateRange: false,
+      submitId,
+      statusId,
+   });
+
+   const captured = mocks.getCaptured();
+   const stationField = captured.bodyChildren[Position.FIRST];
+   const actions = captured.bodyChildren[Position.SECOND];
+   const status = captured.bodyChildren[Position.THIRD];
+   assert.equal(mocks.wasDateRangeCalled(), false);
+   assert.equal(stationField.inputId, `${idPrefix}${entityFieldName}`);
+   assert.equal(actions.submitId, submitId);
+   assert.equal(status.statusId, statusId);
 });

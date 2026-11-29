@@ -5,6 +5,7 @@ import { DraftStore } from '../../../../scripts/itinerary/draftStore.js';
 import { ItineraryShape } from '../../../../scripts/itinerary/itineraryShape.js';
 import { ItineraryWizardDraftMutator } from '../../../../scripts/itinerary/wizard/itineraryWizardDraftMutator.js';
 import { WizardDiffPresenter } from '../../../../scripts/itinerary/wizard/diff/wizardDiffPresenter.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 const _animalsKey = 'animals';
 
@@ -28,13 +29,13 @@ test('Test_BuildWizardDraftSnapshot_TestClone_ExpectShapeClone', () => {
    const state = { date };
    ItineraryShape.cloneItineraryDraft = (value) => ({ ...value, cloned: true });
 
-   try {
-      const snapshot = ItineraryWizardDraftMutator.buildWizardDraftSnapshot(state);
-
-      assert.deepEqual(snapshot, { date, cloned: true });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryShape.cloneItineraryDraft = original;
-   }
+   });
+
+   const snapshot = ItineraryWizardDraftMutator.buildWizardDraftSnapshot(state);
+
+   assert.deepEqual(snapshot, { date, cloned: true });
 });
 
 
@@ -45,13 +46,13 @@ test('Test_WriteDraftState_TestDelegates_ExpectDraftStore', () => {
    const draft = { date };
    DraftStore.writeStoredItineraryDraft = (value) => { drafts.push(value); };
 
-   try {
-      ItineraryWizardDraftMutator.writeDraftState(draft);
-
-      assert.deepEqual(drafts, [draft]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DraftStore.writeStoredItineraryDraft = original;
-   }
+   });
+
+   ItineraryWizardDraftMutator.writeDraftState(draft);
+
+   assert.deepEqual(drafts, [draft]);
 });
 
 
@@ -78,18 +79,18 @@ test('Test_AssignWizardDraft_TestNormalized_ExpectCopiedArrays', () => {
    ItineraryShape.normalizeItineraryDraft = () => normalized;
    const state = {};
 
-   try {
-      ItineraryWizardDraftMutator.assignWizardDraft(state, {});
-
-      assert.equal(state.date, date);
-      assert.equal(state.arrivalTime, normalized.arrivalTime);
-      assert.equal(state.departureTime, normalized.departureTime);
-      assert.deepEqual(state.animals, [animal]);
-      assert.deepEqual(state.attractions, [attraction]);
-      assert.notEqual(state.animals, normalized.animals);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryShape.normalizeItineraryDraft = original;
-   }
+   });
+
+   ItineraryWizardDraftMutator.assignWizardDraft(state, {});
+
+   assert.equal(state.date, date);
+   assert.equal(state.arrivalTime, normalized.arrivalTime);
+   assert.equal(state.departureTime, normalized.departureTime);
+   assert.deepEqual(state.animals, [animal]);
+   assert.deepEqual(state.attractions, [attraction]);
+   assert.notEqual(state.animals, normalized.animals);
 });
 
 
@@ -179,23 +180,7 @@ test('Test_ApplyPendingValidation_TestValidatedAndFlags_ExpectState', () => {
    ItineraryWizardDraftMutator.buildWizardDraftSnapshot = () => ({ date: 'old' });
    ItineraryWizardDraftMutator.assignWizardDraft = (...args) => { assigns.push(args); };
 
-   try {
-      const state = ItineraryWizardDraftMutator.createPendingValidationState();
-
-      ItineraryWizardDraftMutator.applyPendingValidation(state, {
-         removed,
-         unscheduled: null,
-         reducedVisibility,
-         improvedVisibility: null,
-         validated,
-      });
-
-      assert.equal(assigns.length, 1);
-      assert.deepEqual(state.pendingRemovedItems, removed);
-      assert.equal(state.pendingUnscheduledItems, null);
-      assert.equal(state.pendingReducedVisibility, null);
-      assert.equal(state.pendingValidatedEmpty, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       Object.assign(WizardDiffPresenter, {
          hasRemovedItems: originals.hasRemovedItems,
          hasUnscheduledItems: originals.hasUnscheduledItems,
@@ -205,7 +190,23 @@ test('Test_ApplyPendingValidation_TestValidatedAndFlags_ExpectState', () => {
       });
       ItineraryWizardDraftMutator.assignWizardDraft = originals.assignWizardDraft;
       ItineraryWizardDraftMutator.buildWizardDraftSnapshot = originals.buildWizardDraftSnapshot;
-   }
+   });
+
+   const state = ItineraryWizardDraftMutator.createPendingValidationState();
+
+   ItineraryWizardDraftMutator.applyPendingValidation(state, {
+      removed,
+      unscheduled: null,
+      reducedVisibility,
+      improvedVisibility: null,
+      validated,
+   });
+
+   assert.equal(assigns.length, 1);
+   assert.deepEqual(state.pendingRemovedItems, removed);
+   assert.equal(state.pendingUnscheduledItems, null);
+   assert.equal(state.pendingReducedVisibility, null);
+   assert.equal(state.pendingValidatedEmpty, true);
 });
 
 
@@ -228,14 +229,7 @@ test('Test_ApplyPendingValidation_TestEmptyPayload_ExpectFlagsCleared', () => {
    ItineraryWizardDraftMutator.buildWizardDraftSnapshot = () => ({ date: 'old' });
    ItineraryWizardDraftMutator.assignWizardDraft = () => {};
 
-   try {
-      const state = ItineraryWizardDraftMutator.createPendingValidationState();
-      state.pendingValidatedEmpty = true;
-
-      ItineraryWizardDraftMutator.applyPendingValidation(state, {});
-
-      assert.equal(state.pendingValidatedEmpty, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       Object.assign(WizardDiffPresenter, {
          hasRemovedItems: originals.hasRemovedItems,
          hasUnscheduledItems: originals.hasUnscheduledItems,
@@ -245,5 +239,12 @@ test('Test_ApplyPendingValidation_TestEmptyPayload_ExpectFlagsCleared', () => {
       });
       ItineraryWizardDraftMutator.assignWizardDraft = originals.assignWizardDraft;
       ItineraryWizardDraftMutator.buildWizardDraftSnapshot = originals.buildWizardDraftSnapshot;
-   }
+   });
+
+   const state = ItineraryWizardDraftMutator.createPendingValidationState();
+   state.pendingValidatedEmpty = true;
+
+   ItineraryWizardDraftMutator.applyPendingValidation(state, {});
+
+   assert.equal(state.pendingValidatedEmpty, false);
 });

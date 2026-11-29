@@ -6,6 +6,7 @@ import { EntityClosedFormController } from '../../../../../scripts/consoleOperat
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { RestroomClosedController } from '../../../../../scripts/consoleOperations/restrooms/controllers/restroomClosedController.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 function _captureClosedForm() {
@@ -27,13 +28,13 @@ function _captureClosedForm() {
 test('Test_CreateRestroomClosedController_TestWiring_ExpectLoadOptions', () => {
    const capture = _captureClosedForm();
 
-   try {
-      RestroomClosedController.createRestroomClosedController({ restroomEl: {} });
-
-      assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadRestrooms);
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   RestroomClosedController.createRestroomClosedController({ restroomEl: {} });
+
+   assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadRestrooms);
 });
 
 
@@ -44,25 +45,25 @@ test('Test_CreateRestroomClosedController_TestSubmitClosedStatus_ExpectPayload',
    const originalSet = ConsoleOperationsClient.setRestroomClosed;
    ConsoleOperationsClient.setRestroomClosed = async (payload) => payload;
 
-   try {
-      RestroomClosedController.createRestroomClosedController({ restroomEl: {} });
-      const payload = await capture.getCaptured().submitClosedStatus({
-         entity: restroom,
-         startDate: '',
-         endDate: '',
-         message,
-      });
-
-      assert.deepEqual(payload, {
-         restroom,
-         startDate: null,
-         endDate: null,
-         message,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.setRestroomClosed = originalSet;
       capture.restore();
-   }
+   });
+
+   RestroomClosedController.createRestroomClosedController({ restroomEl: {} });
+   const payload = await capture.getCaptured().submitClosedStatus({
+      entity: restroom,
+      startDate: '',
+      endDate: '',
+      message,
+   });
+
+   assert.deepEqual(payload, {
+      restroom,
+      startDate: null,
+      endDate: null,
+      message,
+   });
 });
 
 
@@ -70,12 +71,12 @@ test('Test_CreateRestroomClosedController_TestSuccessMessage_ExpectCatalogMessag
    const restroom = 'RR1';
    const capture = _captureClosedForm();
 
-   try {
-      RestroomClosedController.createRestroomClosedController({ restroomEl: {} });
-      const status = capture.getCaptured().successMessage({ restroom });
-
-      assert.equal(status, Strings.status.closed(restroom));
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   RestroomClosedController.createRestroomClosedController({ restroomEl: {} });
+   const status = capture.getCaptured().successMessage({ restroom });
+
+   assert.equal(status, Strings.status.closed(restroom));
 });

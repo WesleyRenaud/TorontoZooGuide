@@ -6,6 +6,7 @@ import { MarkerTypeRendererFactory } from '../../../scripts/markers/markerTypeRe
 import { MarkerVisualHelper } from '../../../scripts/markers/markerVisualHelper.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -160,25 +161,25 @@ test('Test_CreateGenericIconMarkerRenderer_TestCount_ExpectVisualHelpers', () =>
    MarkerVisualHelper.applyMarkerClass = (...args) => calls.push(['class', ...args]);
    MarkerVisualHelper.applyGenericIcon = (...args) => calls.push(['icon', ...args]);
 
-   try {
-      const render = MarkerTypeRendererFactory.createGenericIconMarkerRenderer(ItemType.PAVILION);
-      const markerEl = _markerEl();
-      render(markerEl, [{ type: ItemType.PAVILION }, { type: ItemType.PAVILION }]);
-      assert.deepEqual(calls[Position.FIRST], [
-         'class',
-         markerEl,
-         MarkerTypeRendererFactory.MARKER_CLASS_BY_TYPE[ItemType.PAVILION],
-      ]);
-      assert.deepEqual(calls[1], [
-         'icon',
-         markerEl,
-         MarkerTypeRendererFactory.GENERIC_ICON_PATHS[ItemType.PAVILION],
-         2,
-      ]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerVisualHelper.applyMarkerClass = originalClass;
       MarkerVisualHelper.applyGenericIcon = originalGeneric;
-   }
+   });
+
+   const render = MarkerTypeRendererFactory.createGenericIconMarkerRenderer(ItemType.PAVILION);
+   const markerEl = _markerEl();
+   render(markerEl, [{ type: ItemType.PAVILION }, { type: ItemType.PAVILION }]);
+   assert.deepEqual(calls[Position.FIRST], [
+      'class',
+      markerEl,
+      MarkerTypeRendererFactory.MARKER_CLASS_BY_TYPE[ItemType.PAVILION],
+   ]);
+   assert.deepEqual(calls[1], [
+      'icon',
+      markerEl,
+      MarkerTypeRendererFactory.GENERIC_ICON_PATHS[ItemType.PAVILION],
+      2,
+   ]);
 });
 
 test('Test_CreateLikelihoodIconMarkerRenderer_TestSingleAndCount_ExpectIcons', () => {
@@ -193,27 +194,27 @@ test('Test_CreateLikelihoodIconMarkerRenderer_TestSingleAndCount_ExpectIcons', (
    MarkerVisualHelper.applyBackgroundImage = (...args) => calls.push(['bg', ...args]);
    MarkerVisualHelper.getLikelihoodVisual = () => ({ colour: '#abc', iconToken: 'open' });
 
-   try {
-      const render = MarkerTypeRendererFactory.createLikelihoodIconMarkerRenderer({
-         type: ItemType.RESTAURANT,
-         getIconUrl: (_item, token) => `url-${token}`,
-         applySize: (el) => calls.push(['size', el]),
-      });
-      const markerEl = _markerEl();
-
-      render(markerEl, [{ likelihood: 100 }, { likelihood: 50 }]);
-      assert.ok(calls.some(([kind]) => kind === 'count'));
-
-      calls.length = 0;
-      render(markerEl, [{ likelihood: 100 }]);
-      assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'url-open'));
-      assert.ok(calls.some(([kind]) => kind === 'size'));
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerVisualHelper.applyMarkerClass = originalClass;
       MarkerVisualHelper.applyCountMarker = originalCount;
       MarkerVisualHelper.applyBackgroundImage = originalBg;
       MarkerVisualHelper.getLikelihoodVisual = originalLikelihood;
-   }
+   });
+
+   const render = MarkerTypeRendererFactory.createLikelihoodIconMarkerRenderer({
+      type: ItemType.RESTAURANT,
+      getIconUrl: (_item, token) => `url-${token}`,
+      applySize: (el) => calls.push(['size', el]),
+   });
+   const markerEl = _markerEl();
+
+   render(markerEl, [{ likelihood: 100 }, { likelihood: 50 }]);
+   assert.ok(calls.some(([kind]) => kind === 'count'));
+
+   calls.length = 0;
+   render(markerEl, [{ likelihood: 100 }]);
+   assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'url-open'));
+   assert.ok(calls.some(([kind]) => kind === 'size'));
 });
 
 test('Test_RenderAnimalMarker_TestCountAndLimited_ExpectVisuals', () => {
@@ -233,67 +234,67 @@ test('Test_RenderAnimalMarker_TestCountAndLimited_ExpectVisuals', () => {
       return 'animal-url';
    };
 
-   try {
-      const markerEl = _markerEl();
-      MarkerTypeRendererFactory.renderAnimalMarker(markerEl, [
-         { species: 'Lion', exhibit: 'Africa', likelihood: 80 },
-         { species: 'Tiger' },
-      ]);
-      assert.ok(calls.some(([kind]) => kind === 'count'));
-
-      calls.length = 0;
-      MarkerTypeRendererFactory.renderAnimalMarker(markerEl, [{
-         species: 'Lion',
-         exhibit: 'Africa',
-         likelihood: 80,
-         viewing_alert_messages: ['Alert'],
-      }]);
-      assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'animal-url'));
-      assert.ok(calls.some((entry) => (
-         entry[Position.FIRST] === 'class'
-         && entry[2] === MarkerTypeRendererFactory.LIMITED_VIEWING_MARKER_CLASS
-      )));
-
-      calls.length = 0;
-      MarkerTypeRendererFactory.renderAnimalMarker(markerEl, [{
-         species: 'Giraffe',
-         exhibit: 'Africa',
-         likelihood: 80,
-         added_by_transportation: true,
-         viewing_alert_messages: ['Alert'],
-      }]);
-      assert.ok(calls.some((entry) => (
-         entry[Position.FIRST] === 'class'
-         && entry[2] === MarkerTypeRendererFactory.VIEWABLE_FROM_ZOOMOBILE_MARKER_CLASS
-      )));
-      assert.equal(calls.some((entry) => (
-         entry[Position.FIRST] === 'class'
-         && entry[2] === MarkerTypeRendererFactory.LIMITED_VIEWING_MARKER_CLASS
-      )), false);
-
-      calls.length = 0;
-      MarkerTypeRendererFactory.renderAnimalMarker(markerEl, [{
-         species: 'Asian Wild Horse',
-         exhibit: 'Eurasia Wilds',
-         likelihood: 80,
-         is_zoomobile_only: true,
-         viewing_alert_messages: ['Alert'],
-      }]);
-      assert.ok(calls.some((entry) => (
-         entry[Position.FIRST] === 'class'
-         && entry[2] === MarkerTypeRendererFactory.VIEWABLE_FROM_ZOOMOBILE_MARKER_CLASS
-      )));
-      assert.equal(calls.some((entry) => (
-         entry[Position.FIRST] === 'class'
-         && entry[2] === MarkerTypeRendererFactory.LIMITED_VIEWING_MARKER_CLASS
-      )), false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerVisualHelper.applyCountMarker = originalCount;
       MarkerVisualHelper.applyBackgroundImage = originalBg;
       MarkerVisualHelper.applyMarkerClass = originalClass;
       MarkerVisualHelper.getLikelihoodVisual = originalLikelihood;
       IconUrlProvider.getAnimalIconUrl = originalAnimalUrl;
-   }
+   });
+
+   const markerEl = _markerEl();
+   MarkerTypeRendererFactory.renderAnimalMarker(markerEl, [
+      { species: 'Lion', exhibit: 'Africa', likelihood: 80 },
+      { species: 'Tiger' },
+   ]);
+   assert.ok(calls.some(([kind]) => kind === 'count'));
+
+   calls.length = 0;
+   MarkerTypeRendererFactory.renderAnimalMarker(markerEl, [{
+      species: 'Lion',
+      exhibit: 'Africa',
+      likelihood: 80,
+      viewing_alert_messages: ['Alert'],
+   }]);
+   assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'animal-url'));
+   assert.ok(calls.some((entry) => (
+      entry[Position.FIRST] === 'class'
+      && entry[2] === MarkerTypeRendererFactory.LIMITED_VIEWING_MARKER_CLASS
+   )));
+
+   calls.length = 0;
+   MarkerTypeRendererFactory.renderAnimalMarker(markerEl, [{
+      species: 'Giraffe',
+      exhibit: 'Africa',
+      likelihood: 80,
+      added_by_transportation: true,
+      viewing_alert_messages: ['Alert'],
+   }]);
+   assert.ok(calls.some((entry) => (
+      entry[Position.FIRST] === 'class'
+      && entry[2] === MarkerTypeRendererFactory.VIEWABLE_FROM_ZOOMOBILE_MARKER_CLASS
+   )));
+   assert.equal(calls.some((entry) => (
+      entry[Position.FIRST] === 'class'
+      && entry[2] === MarkerTypeRendererFactory.LIMITED_VIEWING_MARKER_CLASS
+   )), false);
+
+   calls.length = 0;
+   MarkerTypeRendererFactory.renderAnimalMarker(markerEl, [{
+      species: 'Asian Wild Horse',
+      exhibit: 'Eurasia Wilds',
+      likelihood: 80,
+      is_zoomobile_only: true,
+      viewing_alert_messages: ['Alert'],
+   }]);
+   assert.ok(calls.some((entry) => (
+      entry[Position.FIRST] === 'class'
+      && entry[2] === MarkerTypeRendererFactory.VIEWABLE_FROM_ZOOMOBILE_MARKER_CLASS
+   )));
+   assert.equal(calls.some((entry) => (
+      entry[Position.FIRST] === 'class'
+      && entry[2] === MarkerTypeRendererFactory.LIMITED_VIEWING_MARKER_CLASS
+   )), false);
 });
 
 test('Test_RenderAnimalMarker_TestOffDisplayForSeason_ExpectWinterIcon', (t) => {
@@ -352,39 +353,39 @@ test('Test_RenderRestroomMarker_TestClosedAndAlert_ExpectVisuals', () => {
    });
    IconUrlProvider.getRestroomIconUrl = (token) => `restroom-${token}`;
 
-   try {
-      const markerEl = _markerEl();
-      MarkerTypeRendererFactory.renderRestroomMarker(markerEl, [
-         { is_closed: false },
-         { is_closed: false },
-      ]);
-      assert.ok(calls.some(([kind]) => kind === 'count'));
-
-      calls.length = 0;
-      MarkerTypeRendererFactory.renderRestroomMarker(markerEl, [{
-         is_closed: true,
-      }]);
-      assert.ok(calls.some((entry) => (
-         entry[Position.FIRST] === 'bg' && entry[2] === `restroom-${MarkerTypeRendererFactory.CLOSED_RESTROOM_ICON_TOKEN}`
-      )));
-
-      calls.length = 0;
-      MarkerTypeRendererFactory.renderRestroomMarker(markerEl, [{
-         is_closed: false,
-         has_alert: true,
-         alert_message: 'Alert',
-      }]);
-      assert.ok(calls.some((entry) => (
-         entry[Position.FIRST] === 'class'
-         && entry[2] === MarkerTypeRendererFactory.LIMITED_VIEWING_MARKER_CLASS
-      )));
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerVisualHelper.applyMarkerClass = originalClass;
       MarkerVisualHelper.applyCountMarker = originalCount;
       MarkerVisualHelper.applyBackgroundImage = originalBg;
       MarkerVisualHelper.getLikelihoodVisual = originalLikelihood;
       IconUrlProvider.getRestroomIconUrl = originalUrl;
-   }
+   });
+
+   const markerEl = _markerEl();
+   MarkerTypeRendererFactory.renderRestroomMarker(markerEl, [
+      { is_closed: false },
+      { is_closed: false },
+   ]);
+   assert.ok(calls.some(([kind]) => kind === 'count'));
+
+   calls.length = 0;
+   MarkerTypeRendererFactory.renderRestroomMarker(markerEl, [{
+      is_closed: true,
+   }]);
+   assert.ok(calls.some((entry) => (
+      entry[Position.FIRST] === 'bg' && entry[2] === `restroom-${MarkerTypeRendererFactory.CLOSED_RESTROOM_ICON_TOKEN}`
+   )));
+
+   calls.length = 0;
+   MarkerTypeRendererFactory.renderRestroomMarker(markerEl, [{
+      is_closed: false,
+      has_alert: true,
+      alert_message: 'Alert',
+   }]);
+   assert.ok(calls.some((entry) => (
+      entry[Position.FIRST] === 'class'
+      && entry[2] === MarkerTypeRendererFactory.LIMITED_VIEWING_MARKER_CLASS
+   )));
 });
 
 test('Test_RenderTransportationRouteMarker_TestRouteColors_ExpectBackground', () => {
@@ -392,18 +393,18 @@ test('Test_RenderTransportationRouteMarker_TestRouteColors_ExpectBackground', ()
    const classes = [];
    MarkerVisualHelper.applyMarkerClass = (...args) => classes.push(args);
 
-   try {
-      const winter = _markerEl();
-      MarkerTypeRendererFactory.renderTransportationRouteMarker(winter, [{ route_type: 'winter' }]);
-      assert.equal(winter.style.backgroundColor, MarkerTypeRendererFactory.ZOOMOBILE_ROUTE_COLORS.winter);
-
-      const other = _markerEl();
-      MarkerTypeRendererFactory.renderTransportationRouteMarker(other, [{ route_type: 'summer' }]);
-      assert.equal(other.style.backgroundColor, MarkerTypeRendererFactory.ZOOMOBILE_ROUTE_COLORS.default);
-      assert.ok(classes.length >= 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerVisualHelper.applyMarkerClass = originalClass;
-   }
+   });
+
+   const winter = _markerEl();
+   MarkerTypeRendererFactory.renderTransportationRouteMarker(winter, [{ route_type: 'winter' }]);
+   assert.equal(winter.style.backgroundColor, MarkerTypeRendererFactory.ZOOMOBILE_ROUTE_COLORS.winter);
+
+   const other = _markerEl();
+   MarkerTypeRendererFactory.renderTransportationRouteMarker(other, [{ route_type: 'summer' }]);
+   assert.equal(other.style.backgroundColor, MarkerTypeRendererFactory.ZOOMOBILE_ROUTE_COLORS.default);
+   assert.ok(classes.length >= 2);
 });
 
 test('Test_RenderDrinkingFountainMarker_TestLikelihoodPaths_ExpectVisuals', () => {
@@ -423,35 +424,35 @@ test('Test_RenderDrinkingFountainMarker_TestLikelihoodPaths_ExpectVisuals', () =
    });
    IconUrlProvider.getDrinkingFountainIconUrl = (token) => `df-${token}`;
 
-   try {
-      const markerEl = _markerEl();
-      MarkerTypeRendererFactory.renderDrinkingFountainMarker(markerEl, [
-         { likelihood: 0.5 },
-         { likelihood: 0.2 },
-      ]);
-      assert.ok(calls.some(([kind]) => kind === 'count'));
-
-      calls.length = 0;
-      MarkerTypeRendererFactory.renderDrinkingFountainMarker(markerEl, [{ is_closed: true }]);
-      assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'df-0'));
-
-      calls.length = 0;
-      MarkerTypeRendererFactory.renderDrinkingFountainMarker(markerEl, [{ likelihood: 0.8 }]);
-      assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'df-80'));
-
-      calls.length = 0;
-      MarkerTypeRendererFactory.renderDrinkingFountainMarker(markerEl, [{
-         likelihood: 0,
-         is_closed_for_season: true,
-      }]);
-      assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'df-off-display'));
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerVisualHelper.applyMarkerClass = originalClass;
       MarkerVisualHelper.applyCountMarker = originalCount;
       MarkerVisualHelper.applyBackgroundImage = originalBg;
       MarkerVisualHelper.getLikelihoodVisual = originalLikelihood;
       IconUrlProvider.getDrinkingFountainIconUrl = originalUrl;
-   }
+   });
+
+   const markerEl = _markerEl();
+   MarkerTypeRendererFactory.renderDrinkingFountainMarker(markerEl, [
+      { likelihood: 0.5 },
+      { likelihood: 0.2 },
+   ]);
+   assert.ok(calls.some(([kind]) => kind === 'count'));
+
+   calls.length = 0;
+   MarkerTypeRendererFactory.renderDrinkingFountainMarker(markerEl, [{ is_closed: true }]);
+   assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'df-0'));
+
+   calls.length = 0;
+   MarkerTypeRendererFactory.renderDrinkingFountainMarker(markerEl, [{ likelihood: 0.8 }]);
+   assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'df-80'));
+
+   calls.length = 0;
+   MarkerTypeRendererFactory.renderDrinkingFountainMarker(markerEl, [{
+      likelihood: 0,
+      is_closed_for_season: true,
+   }]);
+   assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'df-off-display'));
 });
 
 test('Test_RenderGuestServiceMarker_TestFirstAidAndCount_ExpectVisuals', () => {
@@ -466,27 +467,27 @@ test('Test_RenderGuestServiceMarker_TestFirstAidAndCount_ExpectVisuals', () => {
    MarkerVisualHelper.applyBackgroundImage = (...args) => calls.push(['bg', ...args]);
    IconUrlProvider.getGuestServiceIconUrl = (type) => `gs-${type}`;
 
-   try {
-      const markerEl = _markerEl();
-      MarkerTypeRendererFactory.renderGuestServiceMarker(markerEl, [
-         { service_type: MarkerTypeRendererFactory.FIRST_AID_AND_FAMILY_CENTER_TYPE },
-         { service_type: 'Info' },
-      ]);
-      assert.ok(calls.some(([kind]) => kind === 'count'));
-      assert.ok(calls.some((entry) => (
-         entry[Position.FIRST] === 'class'
-         && entry[2] === MarkerTypeRendererFactory.MARKER_CLASS_BY_TYPE.firstAidGuestService
-      )));
-
-      calls.length = 0;
-      MarkerTypeRendererFactory.renderGuestServiceMarker(markerEl, [{ service_type: 'Info Desk' }]);
-      assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'gs-Info Desk'));
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerVisualHelper.applyMarkerClass = originalClass;
       MarkerVisualHelper.applyCountMarker = originalCount;
       MarkerVisualHelper.applyBackgroundImage = originalBg;
       IconUrlProvider.getGuestServiceIconUrl = originalUrl;
-   }
+   });
+
+   const markerEl = _markerEl();
+   MarkerTypeRendererFactory.renderGuestServiceMarker(markerEl, [
+      { service_type: MarkerTypeRendererFactory.FIRST_AID_AND_FAMILY_CENTER_TYPE },
+      { service_type: 'Info' },
+   ]);
+   assert.ok(calls.some(([kind]) => kind === 'count'));
+   assert.ok(calls.some((entry) => (
+      entry[Position.FIRST] === 'class'
+      && entry[2] === MarkerTypeRendererFactory.MARKER_CLASS_BY_TYPE.firstAidGuestService
+   )));
+
+   calls.length = 0;
+   MarkerTypeRendererFactory.renderGuestServiceMarker(markerEl, [{ service_type: 'Info Desk' }]);
+   assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'gs-Info Desk'));
 });
 
 test('Test_RenderEventSiteMarker_TestSingleAndCount_ExpectVisuals', () => {
@@ -501,21 +502,21 @@ test('Test_RenderEventSiteMarker_TestSingleAndCount_ExpectVisuals', () => {
    MarkerVisualHelper.applyBackgroundImage = (...args) => calls.push(['bg', ...args]);
    IconUrlProvider.getEventSiteIconUrl = (name) => `event-${name}`;
 
-   try {
-      const markerEl = _markerEl();
-      MarkerTypeRendererFactory.renderEventSiteMarker(markerEl, [
-         { name: 'Stage' },
-         { name: 'Stage 2' },
-      ]);
-      assert.ok(calls.some(([kind]) => kind === 'count'));
-
-      calls.length = 0;
-      MarkerTypeRendererFactory.renderEventSiteMarker(markerEl, [{ name: 'Stage' }]);
-      assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'event-Stage'));
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerVisualHelper.applyMarkerClass = originalClass;
       MarkerVisualHelper.applyCountMarker = originalCount;
       MarkerVisualHelper.applyBackgroundImage = originalBg;
       IconUrlProvider.getEventSiteIconUrl = originalUrl;
-   }
+   });
+
+   const markerEl = _markerEl();
+   MarkerTypeRendererFactory.renderEventSiteMarker(markerEl, [
+      { name: 'Stage' },
+      { name: 'Stage 2' },
+   ]);
+   assert.ok(calls.some(([kind]) => kind === 'count'));
+
+   calls.length = 0;
+   MarkerTypeRendererFactory.renderEventSiteMarker(markerEl, [{ name: 'Stage' }]);
+   assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'event-Stage'));
 });

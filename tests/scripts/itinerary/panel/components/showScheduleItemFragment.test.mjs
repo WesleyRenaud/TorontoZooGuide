@@ -6,6 +6,7 @@ import { ShowScheduleItemModuleHelper } from '../../../../../scripts/itinerary/p
 import { ScheduleItemSearcher } from '../../../../../scripts/itinerary/panel/scheduleItemSearcher.js';
 import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleItemKind.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks({
@@ -152,18 +153,18 @@ test('Test_ShowScheduleItemModule_TestCancel_ExpectClosed', () => {
       };
    };
 
-   try {
-      ShowScheduleItemFragment.showScheduleItemModule({ eventTypes: ['lunch'] });
-      const root = document.querySelector('.schedule-item-module');
-      capturedSearchFn();
-      root.querySelector('.itin-prev')?.listeners?.click?.();
-
-      assert.ok(root);
-      assert.equal(typeof capturedSearchFn, 'function');
-      assert.equal(document.querySelector('.schedule-item-module'), null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ShowScheduleItemModuleHelper.debounce = originalDebounce;
-   }
+   });
+
+   ShowScheduleItemFragment.showScheduleItemModule({ eventTypes: ['lunch'] });
+   const root = document.querySelector('.schedule-item-module');
+   capturedSearchFn();
+   root.querySelector('.itin-prev')?.listeners?.click?.();
+
+   assert.ok(root);
+   assert.equal(typeof capturedSearchFn, 'function');
+   assert.equal(document.querySelector('.schedule-item-module'), null);
 });
 
 
@@ -176,19 +177,19 @@ test('Test_ShowScheduleItemModule_TestClose_ExpectClosed', () => {
       return () => fn();
    };
 
-   try {
-      ShowScheduleItemFragment.showScheduleItemModule({ eventTypes: ['lunch'] });
-      const root = document.querySelector('.schedule-item-module');
-      const closeButton = root?.querySelector('.itin-close')
-         || [...(root?.querySelectorAll('button') || [])].find((button) => (
-            String(button.className || '').includes('close')
-            || button.getAttribute?.('aria-label')?.toLowerCase?.().includes('close')
-         ));
-      closeButton?.listeners?.click?.();
-
-      assert.equal(typeof capturedSearchFn, 'function');
-      assert.equal(document.querySelector('.schedule-item-module'), null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ShowScheduleItemModuleHelper.debounce = originalDebounce;
-   }
+   });
+
+   ShowScheduleItemFragment.showScheduleItemModule({ eventTypes: ['lunch'] });
+   const root = document.querySelector('.schedule-item-module');
+   const closeButton = root?.querySelector('.itin-close')
+      || [...(root?.querySelectorAll('button') || [])].find((button) => (
+         String(button.className || '').includes('close')
+         || button.getAttribute?.('aria-label')?.toLowerCase?.().includes('close')
+      ));
+   closeButton?.listeners?.click?.();
+
+   assert.equal(typeof capturedSearchFn, 'function');
+   assert.equal(document.querySelector('.schedule-item-module'), null);
 });

@@ -16,6 +16,7 @@ import { ScheduleItemNotOnItineraryFragment } from '../../../../scripts/itinerar
 import { WildEncounterUnscheduleFragment } from '../../../../scripts/itinerary/panel/wildEncounterUnscheduleFragment.js';
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 function _installConfirmationMocks({ errorType, issues, helperResult } = {}) {
    const originalRequest = ItineraryClient.scheduleItineraryItemRequest;
@@ -92,19 +93,19 @@ test('Test_ScheduleItineraryItemWithConfirmation_TestSuccess_ExpectDispatch', as
       dispatches.push(result);
    };
 
-   try {
-      const result = await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation(
-         { id: 1 },
-         { a: 1 }
-      );
-
-      assert.deepEqual(result, successResult);
-      assert.deepEqual(dispatches, [successResult]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryClient.scheduleItineraryItemRequest = originalRequest;
       ItineraryErrorTypes.isItinerarySuccess = originalIsSuccess;
       ItineraryService.dispatchScheduleItineraryItemResult = originalDispatch;
-   }
+   });
+
+   const result = await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation(
+      { id: 1 },
+      { a: 1 }
+   );
+
+   assert.deepEqual(result, successResult);
+   assert.deepEqual(dispatches, [successResult]);
 });
 
 
@@ -114,23 +115,23 @@ test('Test_ScheduleItineraryItemWithConfirmation_TestItemNotOnItinerary_ExpectCo
    });
    ItineraryErrorTypes.requiresScheduleItemNotOnItineraryConfirmation = () => true;
 
-   try {
-      await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation({ id: 1 });
-      const helperCall = mocks.helperCalls.at(Position.FIRST);
-      const confirmedOptions = helperCall.buildConfirmedOptions();
-
-      assert.equal(
-         helperCall.showConfirmation,
-         ScheduleItemNotOnItineraryFragment.showScheduleItemNotOnItineraryConfirmation
-      );
-      assert.deepEqual(confirmedOptions, {
-         confirmingScheduleItemNotOnItinerary: true,
-      });
-
-      await helperCall.beforeConfirm({ doNotShowAgain: true });
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation({ id: 1 });
+   const helperCall = mocks.helperCalls.at(Position.FIRST);
+   const confirmedOptions = helperCall.buildConfirmedOptions();
+
+   assert.equal(
+      helperCall.showConfirmation,
+      ScheduleItemNotOnItineraryFragment.showScheduleItemNotOnItineraryConfirmation
+   );
+   assert.deepEqual(confirmedOptions, {
+      confirmingScheduleItemNotOnItinerary: true,
+   });
+
+   await helperCall.beforeConfirm({ doNotShowAgain: true });
 });
 
 
@@ -140,21 +141,21 @@ test('Test_ScheduleItineraryItemWithConfirmation_TestAttractionOutsideHours_Expe
    });
    ItineraryErrorTypes.requiresAttractionOutsideOperatingHoursConfirmation = () => true;
 
-   try {
-      await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation({ id: 1 });
-      const helperCall = mocks.helperCalls.at(Position.FIRST);
-      const confirmedOptions = helperCall.buildConfirmedOptions();
-
-      assert.equal(
-         helperCall.showConfirmation,
-         AttractionOutsideOperatingHoursFragment.showAttractionOutsideOperatingHoursConfirmation
-      );
-      assert.deepEqual(confirmedOptions, {
-         confirmingAttractionOutsideOperatingHours: true,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation({ id: 1 });
+   const helperCall = mocks.helperCalls.at(Position.FIRST);
+   const confirmedOptions = helperCall.buildConfirmedOptions();
+
+   assert.equal(
+      helperCall.showConfirmation,
+      AttractionOutsideOperatingHoursFragment.showAttractionOutsideOperatingHoursConfirmation
+   );
+   assert.deepEqual(confirmedOptions, {
+      confirmingAttractionOutsideOperatingHours: true,
+   });
 });
 
 
@@ -166,19 +167,19 @@ test('Test_ScheduleItineraryItemWithConfirmation_TestMultipleBuildWarnings_Expec
    });
    ItineraryBuildWarningsFragment.hasMultipleItineraryBuildWarnings = () => true;
 
-   try {
-      await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation({ id: 1 });
-      const helperCall = mocks.helperCalls.at(Position.FIRST);
-      const confirmedOptions = helperCall.buildConfirmedOptions();
-
-      assert.equal(
-         helperCall.showConfirmation,
-         ItineraryBuildWarningsFragment.showItineraryBuildWarningsConfirmation
-      );
-      assert.deepEqual(confirmedOptions, { multi: true });
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation({ id: 1 });
+   const helperCall = mocks.helperCalls.at(Position.FIRST);
+   const confirmedOptions = helperCall.buildConfirmedOptions();
+
+   assert.equal(
+      helperCall.showConfirmation,
+      ItineraryBuildWarningsFragment.showItineraryBuildWarningsConfirmation
+   );
+   assert.deepEqual(confirmedOptions, { multi: true });
 });
 
 
@@ -189,21 +190,21 @@ test('Test_ScheduleItineraryItemWithConfirmation_TestGuardiansTalkUnschedule_Exp
    });
    ItineraryErrorTypes.requiresGuardiansTalkUnscheduleConfirmation = () => true;
 
-   try {
-      await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation({ id: 1 });
-      const helperCall = mocks.helperCalls.at(Position.FIRST);
-      const confirmedOptions = helperCall.buildConfirmedOptions();
-
-      assert.equal(
-         helperCall.showConfirmation,
-         GuardiansTalkUnscheduleFragment.showGuardiansTalkUnscheduleConfirmation
-      );
-      assert.deepEqual(confirmedOptions, {
-         confirmingGuardiansTalkUnschedule: true,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation({ id: 1 });
+   const helperCall = mocks.helperCalls.at(Position.FIRST);
+   const confirmedOptions = helperCall.buildConfirmedOptions();
+
+   assert.equal(
+      helperCall.showConfirmation,
+      GuardiansTalkUnscheduleFragment.showGuardiansTalkUnscheduleConfirmation
+   );
+   assert.deepEqual(confirmedOptions, {
+      confirmingGuardiansTalkUnschedule: true,
+   });
 });
 
 
@@ -214,21 +215,21 @@ test('Test_ScheduleItineraryItemWithConfirmation_TestGuardiansTalkWithoutAnimal_
    });
    ItineraryErrorTypes.requiresGuardiansTalkWithoutAnimalConfirmation = () => true;
 
-   try {
-      await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation({ id: 1 });
-      const helperCall = mocks.helperCalls.at(Position.FIRST);
-      const confirmedOptions = helperCall.buildConfirmedOptions();
-
-      assert.equal(
-         helperCall.showConfirmation,
-         GuardiansTalkWithoutAnimalFragment.showGuardiansTalkWithoutAnimalConfirmation
-      );
-      assert.deepEqual(confirmedOptions, {
-         confirmingGuardiansTalkWithoutAnimal: true,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation({ id: 1 });
+   const helperCall = mocks.helperCalls.at(Position.FIRST);
+   const confirmedOptions = helperCall.buildConfirmedOptions();
+
+   assert.equal(
+      helperCall.showConfirmation,
+      GuardiansTalkWithoutAnimalFragment.showGuardiansTalkWithoutAnimalConfirmation
+   );
+   assert.deepEqual(confirmedOptions, {
+      confirmingGuardiansTalkWithoutAnimal: true,
+   });
 });
 
 
@@ -239,21 +240,21 @@ test('Test_ScheduleItineraryItemWithConfirmation_TestFixedTimeItemLongWait_Expec
    });
    ItineraryErrorTypes.requiresFixedTimeItemLongWaitConfirmation = () => true;
 
-   try {
-      await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation({ id: 1 });
-      const helperCall = mocks.helperCalls.at(Position.FIRST);
-      const confirmedOptions = helperCall.buildConfirmedOptions();
-
-      assert.equal(
-         helperCall.showConfirmation,
-         FixedTimeItemLongWaitFragment.showFixedTimeItemLongWaitConfirmation
-      );
-      assert.deepEqual(confirmedOptions, {
-         confirmingFixedTimeItemLongWait: true,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation({ id: 1 });
+   const helperCall = mocks.helperCalls.at(Position.FIRST);
+   const confirmedOptions = helperCall.buildConfirmedOptions();
+
+   assert.equal(
+      helperCall.showConfirmation,
+      FixedTimeItemLongWaitFragment.showFixedTimeItemLongWaitConfirmation
+   );
+   assert.deepEqual(confirmedOptions, {
+      confirmingFixedTimeItemLongWait: true,
+   });
 });
 
 
@@ -264,21 +265,21 @@ test('Test_ScheduleItineraryItemWithConfirmation_TestWildEncounterUnschedule_Exp
    });
    ItineraryErrorTypes.requiresWildEncounterUnscheduleConfirmation = () => true;
 
-   try {
-      await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation({ id: 1 });
-      const helperCall = mocks.helperCalls.at(Position.FIRST);
-      const confirmedOptions = helperCall.buildConfirmedOptions();
-
-      assert.equal(
-         helperCall.showConfirmation,
-         WildEncounterUnscheduleFragment.showWildEncounterUnscheduleConfirmation
-      );
-      assert.deepEqual(confirmedOptions, {
-         confirmingWildEncounterUnschedule: true,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation({ id: 1 });
+   const helperCall = mocks.helperCalls.at(Position.FIRST);
+   const confirmedOptions = helperCall.buildConfirmedOptions();
+
+   assert.equal(
+      helperCall.showConfirmation,
+      WildEncounterUnscheduleFragment.showWildEncounterUnscheduleConfirmation
+   );
+   assert.deepEqual(confirmedOptions, {
+      confirmingWildEncounterUnschedule: true,
+   });
 });
 
 
@@ -286,11 +287,11 @@ test('Test_ScheduleItineraryItemWithConfirmation_TestUnhandledError_ExpectReturn
    const errorResult = { errorType: ItineraryErrorType.SAVE_FAILED };
    const mocks = _installConfirmationMocks(errorResult);
 
-   try {
-      const result = await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation({ id: 2 });
-
-      assert.deepEqual(result, errorResult);
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   const result = await ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation({ id: 2 });
+
+   assert.deepEqual(result, errorResult);
 });

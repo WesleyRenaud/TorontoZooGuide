@@ -7,6 +7,7 @@ import { ItineraryItemFormatter } from '../../../../scripts/itinerary/panel/itin
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 const issueType = ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS;
 
@@ -30,15 +31,15 @@ test('Test_GetPrimaryGuardiansTalkFromUnscheduleIssues_TestWithTime_ExpectTalk',
    const talkTime = '11:00 AM';
    ItineraryItemFormatter.formatClockTime = () => talkTime;
 
-   try {
-      const talk = GuardiansTalkUnscheduleFragment.getPrimaryGuardiansTalkFromUnscheduleIssues([
-         { type: issueType, items: [{ name: talkName, start_time: talkTime }] },
-      ]);
-
-      assert.deepEqual(talk, { talkName, talkTime });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryItemFormatter.formatClockTime = original;
-   }
+   });
+
+   const talk = GuardiansTalkUnscheduleFragment.getPrimaryGuardiansTalkFromUnscheduleIssues([
+      { type: issueType, items: [{ name: talkName, start_time: talkTime }] },
+   ]);
+
+   assert.deepEqual(talk, { talkName, talkTime });
 });
 
 
@@ -51,24 +52,24 @@ test('Test_ShowGuardiansTalkUnscheduleConfirmation_TestIssues_ExpectPopup', () =
    ConfirmFragment.showItineraryConfirmPopup = (args) => { calls.push(args); };
    ItineraryItemFormatter.formatClockTime = () => '';
 
-   try {
-      GuardiansTalkUnscheduleFragment.showGuardiansTalkUnscheduleConfirmation({
-         issues: [{ type: issueType, items: [{ name: talkName }] }],
-         mountEl,
-      });
-
-      const confirmation = calls.at(Position.FIRST);
-
-      assert.equal(calls.length, 1);
-      assert.equal(confirmation.title, Strings.itinerary.confirmation.guardiansTalkRescheduleTitle);
-      assert.equal(
-         confirmation.message,
-         Strings.itinerary.confirmation.guardiansTalkRescheduleMessageWithoutTime(talkName)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConfirmFragment.showItineraryConfirmPopup = originalShow;
       ItineraryItemFormatter.formatClockTime = originalFormat;
-   }
+   });
+
+   GuardiansTalkUnscheduleFragment.showGuardiansTalkUnscheduleConfirmation({
+      issues: [{ type: issueType, items: [{ name: talkName }] }],
+      mountEl,
+   });
+
+   const confirmation = calls.at(Position.FIRST);
+
+   assert.equal(calls.length, 1);
+   assert.equal(confirmation.title, Strings.itinerary.confirmation.guardiansTalkRescheduleTitle);
+   assert.equal(
+      confirmation.message,
+      Strings.itinerary.confirmation.guardiansTalkRescheduleMessageWithoutTime(talkName)
+   );
 });
 
 
@@ -80,15 +81,15 @@ test('Test_ShowGuardiansTalkUnscheduleConfirmation_TestEmptyIssues_ExpectNoPopup
    ConfirmFragment.showItineraryConfirmPopup = (args) => { calls.push(args); };
    ItineraryItemFormatter.formatClockTime = () => '';
 
-   try {
-      GuardiansTalkUnscheduleFragment.showGuardiansTalkUnscheduleConfirmation({
-         issues: [],
-         mountEl,
-      });
-
-      assert.equal(calls.length, 0);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConfirmFragment.showItineraryConfirmPopup = originalShow;
       ItineraryItemFormatter.formatClockTime = originalFormat;
-   }
+   });
+
+   GuardiansTalkUnscheduleFragment.showGuardiansTalkUnscheduleConfirmation({
+      issues: [],
+      mountEl,
+   });
+
+   assert.equal(calls.length, 0);
 });

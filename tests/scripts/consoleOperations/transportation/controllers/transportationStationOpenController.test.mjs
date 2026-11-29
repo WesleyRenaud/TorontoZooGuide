@@ -7,6 +7,7 @@ import { ConsoleDropdownPopulator } from '../../../../../scripts/consoleOperatio
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { TransportationStationOpenController } from '../../../../../scripts/consoleOperations/transportation/controllers/transportationStationOpenController.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 function _captureOpenForm() {
@@ -30,21 +31,21 @@ test('Test_CreateTransportationStationOpenController_TestWiring_ExpectOpenForm',
    const extra = 1;
    const capture = _captureOpenForm();
 
-   try {
-      const created = TransportationStationOpenController.createTransportationStationOpenController({
-         transportationStationEl: entityEl,
-         extra,
-      });
-
-      assert.deepEqual(created, { created: true });
-      assert.equal(capture.getCaptured().entityEl, entityEl);
-      assert.equal(capture.getCaptured().extra, extra);
-      assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadClosedTransportationStations);
-      assert.equal(capture.getCaptured().populateOptions, ConsoleDropdownPopulator.populateTransportationStationDropdown);
-      assert.equal(capture.getCaptured().entityLabel, Strings.entityLabels.transportationStation);
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   const created = TransportationStationOpenController.createTransportationStationOpenController({
+      transportationStationEl: entityEl,
+      extra,
+   });
+
+   assert.deepEqual(created, { created: true });
+   assert.equal(capture.getCaptured().entityEl, entityEl);
+   assert.equal(capture.getCaptured().extra, extra);
+   assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadClosedTransportationStations);
+   assert.equal(capture.getCaptured().populateOptions, ConsoleDropdownPopulator.populateTransportationStationDropdown);
+   assert.equal(capture.getCaptured().entityLabel, Strings.entityLabels.transportationStation);
 });
 
 
@@ -54,17 +55,17 @@ test('Test_CreateTransportationStationOpenController_TestSubmitOpenStatus_Expect
    const originalSet = ConsoleOperationsClient.setTransportationStationOpen;
    ConsoleOperationsClient.setTransportationStationOpen = async (payload) => payload;
 
-   try {
-      TransportationStationOpenController.createTransportationStationOpenController({
-         transportationStationEl: { id: 'station' },
-      });
-      const payload = await capture.getCaptured().submitOpenStatus({ entity: station });
-
-      assert.deepEqual(payload, { transportationStation: station });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.setTransportationStationOpen = originalSet;
       capture.restore();
-   }
+   });
+
+   TransportationStationOpenController.createTransportationStationOpenController({
+      transportationStationEl: { id: 'station' },
+   });
+   const payload = await capture.getCaptured().submitOpenStatus({ entity: station });
+
+   assert.deepEqual(payload, { transportationStation: station });
 });
 
 
@@ -72,14 +73,14 @@ test('Test_CreateTransportationStationOpenController_TestSuccessMessage_ExpectCa
    const station = 'Main Station';
    const capture = _captureOpenForm();
 
-   try {
-      TransportationStationOpenController.createTransportationStationOpenController({
-         transportationStationEl: { id: 'station' },
-      });
-      const status = capture.getCaptured().successMessage({ transportation_station: station });
-
-      assert.equal(status, Strings.status.open(station));
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   TransportationStationOpenController.createTransportationStationOpenController({
+      transportationStationEl: { id: 'station' },
+   });
+   const status = capture.getCaptured().successMessage({ transportation_station: station });
+
+   assert.equal(status, Strings.status.open(station));
 });

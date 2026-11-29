@@ -5,6 +5,7 @@ import { ValidationFragment } from '../../../../scripts/itinerary/wizard/validat
 import { RemovedItemsFragment } from '../../../../scripts/itinerary/panel/components/removedItemsFragment.js';
 import { ItineraryService } from '../../../../scripts/itinerary/itineraryService.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_ShowWizardValidationPopupIfNeeded_TestEmpty_ExpectNoPopup', () => {
@@ -14,16 +15,16 @@ test('Test_ShowWizardValidationPopupIfNeeded_TestEmpty_ExpectNoPopup', () => {
    const mountEl = {};
    const pendingValidation = {};
 
-   try {
-      ValidationFragment.showWizardValidationPopupIfNeeded({
-         mountEl,
-         pendingValidation,
-      });
-
-      assert.deepEqual(calls, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       RemovedItemsFragment.showRemovedItemsPopup = original;
-   }
+   });
+
+   ValidationFragment.showWizardValidationPopupIfNeeded({
+      mountEl,
+      pendingValidation,
+   });
+
+   assert.deepEqual(calls, []);
 });
 
 
@@ -39,27 +40,27 @@ test('Test_ShowWizardValidationPopupIfNeeded_TestRemoved_ExpectPopupAndAccept', 
    const species = 'African Lion';
    const acceptPayload = { animalsToKeep: [species], attractionsToKeep: [] };
 
-   try {
-      ValidationFragment.showWizardValidationPopupIfNeeded({
-         mountEl: { id: mountId },
-         pendingValidation: {
-            removed: { animals: [{ species }] },
-            adjustments: [],
-         },
-         onViewAlternatives,
-      });
-
-      assert.equal(calls.length, 1);
-      assert.equal(calls[Position.FIRST].mountEl.id, mountId);
-      assert.equal(calls[Position.FIRST].onViewAlternatives, onViewAlternatives);
-
-      calls[Position.FIRST].onAccept(acceptPayload);
-
-      assert.deepEqual(accepts, [acceptPayload]);
-
-      calls[Position.FIRST].onDismiss();
-   } finally {
+   using cleanup = deferCleanup(() => {
       RemovedItemsFragment.showRemovedItemsPopup = originalShow;
       ItineraryService.acceptItinerary = originalAccept;
-   }
+   });
+
+   ValidationFragment.showWizardValidationPopupIfNeeded({
+      mountEl: { id: mountId },
+      pendingValidation: {
+         removed: { animals: [{ species }] },
+         adjustments: [],
+      },
+      onViewAlternatives,
+   });
+
+   assert.equal(calls.length, 1);
+   assert.equal(calls[Position.FIRST].mountEl.id, mountId);
+   assert.equal(calls[Position.FIRST].onViewAlternatives, onViewAlternatives);
+
+   calls[Position.FIRST].onAccept(acceptPayload);
+
+   assert.deepEqual(accepts, [acceptPayload]);
+
+   calls[Position.FIRST].onDismiss();
 });

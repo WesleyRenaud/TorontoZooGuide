@@ -4,6 +4,7 @@ import { mock } from 'node:test';
 
 import { FocusRequest } from '../../../scripts/map/focusRequest.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 test('Test_NormalizeSearchFocusRequest_TestNull_ExpectNull', () => {
@@ -121,30 +122,30 @@ test('Test_ScheduleFocusRequest_TestRow_ExpectDeferredFocus', () => {
    const type = ItemType.ANIMAL;
    const row = { species: 'Lion' };
 
-   try {
-      FocusRequest.scheduleFocusRequest({
-         focus: (args) => { focuses.push(args); },
-      }, {
-         type,
-         row,
-      });
-      mock.timers.tick(0);
-
-      assert.deepEqual(focuses, [{ row, type }]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       mock.timers.reset();
-   }
+   });
+
+   FocusRequest.scheduleFocusRequest({
+      focus: (args) => { focuses.push(args); },
+   }, {
+      type,
+      row,
+   });
+   mock.timers.tick(0);
+
+   assert.deepEqual(focuses, [{ row, type }]);
 });
 
 
 test('Test_ScheduleFocusRequest_TestEmpty_ExpectNoThrow', () => {
    mock.timers.enable({ apis: ['setTimeout'] });
 
-   try {
-      const schedule = () => FocusRequest.scheduleFocusRequest({ focus: () => {} }, {});
-
-      assert.doesNotThrow(schedule);
-   } finally {
+   using cleanup = deferCleanup(() => {
       mock.timers.reset();
-   }
+   });
+
+   const schedule = () => FocusRequest.scheduleFocusRequest({ focus: () => {} }, {});
+
+   assert.doesNotThrow(schedule);
 });

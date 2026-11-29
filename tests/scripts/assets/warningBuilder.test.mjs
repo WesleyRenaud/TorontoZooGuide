@@ -4,6 +4,7 @@ import test from 'node:test';
 import { WarningBuilder } from '../../../scripts/assets/warningBuilder.js';
 import { WarningIconHelper } from '../../../scripts/assets/warningIconHelper.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 function _createDocument() {
@@ -34,18 +35,18 @@ test('Test_CreateWarningIcon_TestDefaults_ExpectSvgChildren', () => {
    const className = 'itin-warning-icon';
    const viewBox = '0 0 24 24';
 
-   try {
-      const svg = WarningBuilder.createWarningIcon();
-
-      assert.equal(svg.tagName, 'svg');
-      assert.equal(svg.attrs.class, className);
-      assert.equal(svg.attrs.viewBox, viewBox);
-      assert.equal(svg.attrs['aria-hidden'], undefined);
-      assert.equal(svg.children.length, Position.FOURTH);
-      assert.equal(created.at(Position.FIRST).ns, WarningIconHelper.SVG_NS);
-   } finally {
+   using cleanup = deferCleanup(() => {
       delete globalThis.document;
-   }
+   });
+
+   const svg = WarningBuilder.createWarningIcon();
+
+   assert.equal(svg.tagName, 'svg');
+   assert.equal(svg.attrs.class, className);
+   assert.equal(svg.attrs.viewBox, viewBox);
+   assert.equal(svg.attrs['aria-hidden'], undefined);
+   assert.equal(svg.children.length, Position.FOURTH);
+   assert.equal(created.at(Position.FIRST).ns, WarningIconHelper.SVG_NS);
 });
 
 
@@ -54,17 +55,17 @@ test('Test_CreateWarningIcon_TestAriaAndFocusable_ExpectAttributes', () => {
    const className = 'custom-warning';
    const focusable = 'false';
 
-   try {
-      const svg = WarningBuilder.createWarningIcon({
-         className,
-         ariaHidden: true,
-         focusable,
-      });
-
-      assert.equal(svg.attrs.class, className);
-      assert.equal(svg.attrs['aria-hidden'], String(true));
-      assert.equal(svg.attrs.focusable, focusable);
-   } finally {
+   using cleanup = deferCleanup(() => {
       delete globalThis.document;
-   }
+   });
+
+   const svg = WarningBuilder.createWarningIcon({
+      className,
+      ariaHidden: true,
+      focusable,
+   });
+
+   assert.equal(svg.attrs.class, className);
+   assert.equal(svg.attrs['aria-hidden'], String(true));
+   assert.equal(svg.attrs.focusable, focusable);
 });

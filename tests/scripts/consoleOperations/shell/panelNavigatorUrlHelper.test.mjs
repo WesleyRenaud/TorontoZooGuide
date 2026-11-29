@@ -4,6 +4,7 @@ import test from 'node:test';
 import { PanelNavigator } from '../../../../scripts/consoleOperations/shell/panelNavigator.js';
 import { PanelNavigatorUrlHelper } from '../../../../scripts/consoleOperations/shell/panelNavigatorUrlHelper.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -92,14 +93,14 @@ test('Test_GetDefaultLocation_TestGlobals_ExpectValue', () => {
    const originalLocation = globalThis.location;
    const location = { href: 'https://example.test/' };
 
-   try {
-      globalThis.location = location;
-      const resolved = PanelNavigatorUrlHelper.getDefaultLocation();
-
-      assert.equal(resolved, location);
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.location = originalLocation;
-   }
+   });
+
+   globalThis.location = location;
+   const resolved = PanelNavigatorUrlHelper.getDefaultLocation();
+
+   assert.equal(resolved, location);
 });
 
 
@@ -107,14 +108,14 @@ test('Test_GetDefaultHistory_TestGlobals_ExpectValue', () => {
    const originalHistory = globalThis.history;
    const history = { replaceState() {} };
 
-   try {
-      globalThis.history = history;
-      const resolved = PanelNavigatorUrlHelper.getDefaultHistory();
-
-      assert.equal(resolved, history);
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.history = originalHistory;
-   }
+   });
+
+   globalThis.history = history;
+   const resolved = PanelNavigatorUrlHelper.getDefaultHistory();
+
+   assert.equal(resolved, history);
 });
 
 

@@ -4,6 +4,7 @@ import test from 'node:test';
 import { LayerRequestBuilder } from '../../../scripts/map/layerRequestBuilder.js';
 import { TransportationSelectorModel } from '../../../scripts/itinerary/selectors/transportationSelector/transportationSelectorModel.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 const africanLion = 'African Lion';
 const peaksCafe = 'Peaks Cafe';
@@ -78,17 +79,17 @@ test('Test_IsFullyUnscheduledTransportationName_TestMissingName_ExpectFalse', ()
    TransportationSelectorModel.getTransportationName = (row) => row.name;
    const missingName = 'Missing';
 
-   try {
-      const isUnscheduled = LayerRequestBuilder.isFullyUnscheduledTransportationName(
-         missingName,
-         [{ name: 'Zoomobile' }],
-         new Set()
-      );
-
-      assert.equal(isUnscheduled, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       TransportationSelectorModel.getTransportationName = originalName;
-   }
+   });
+
+   const isUnscheduled = LayerRequestBuilder.isFullyUnscheduledTransportationName(
+      missingName,
+      [{ name: 'Zoomobile' }],
+      new Set()
+   );
+
+   assert.equal(isUnscheduled, false);
 });
 
 
@@ -97,17 +98,17 @@ test('Test_IsFullyUnscheduledTransportationName_TestEmptyRows_ExpectFalse', () =
    TransportationSelectorModel.getTransportationName = (row) => row.name;
    const missingName = 'Missing';
 
-   try {
-      const isUnscheduled = LayerRequestBuilder.isFullyUnscheduledTransportationName(
-         missingName,
-         [],
-         new Set()
-      );
-
-      assert.equal(isUnscheduled, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       TransportationSelectorModel.getTransportationName = originalName;
-   }
+   });
+
+   const isUnscheduled = LayerRequestBuilder.isFullyUnscheduledTransportationName(
+      missingName,
+      [],
+      new Set()
+   );
+
+   assert.equal(isUnscheduled, false);
 });
 
 
@@ -120,15 +121,15 @@ test('Test_BuildFullyUnscheduledTransportationRows_TestMix_ExpectUnscheduledOnly
    const shuttle = { name: 'Shuttle', scheduled: true };
    const boat = { name: 'Boat', scheduled: false };
 
-   try {
-      const rows = LayerRequestBuilder.buildFullyUnscheduledTransportationRows(
-         [zoomobile, zoomobile, shuttle, boat],
-         [{ transportation: boat.name }]
-      );
-
-      assert.deepEqual(rows, [{ ...zoomobile, type: ItemType.TRANSPORTATION }]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       TransportationSelectorModel.isTransportationScheduled = originalScheduled;
       TransportationSelectorModel.getTransportationName = originalName;
-   }
+   });
+
+   const rows = LayerRequestBuilder.buildFullyUnscheduledTransportationRows(
+      [zoomobile, zoomobile, shuttle, boat],
+      [{ transportation: boat.name }]
+   );
+
+   assert.deepEqual(rows, [{ ...zoomobile, type: ItemType.TRANSPORTATION }]);
 });

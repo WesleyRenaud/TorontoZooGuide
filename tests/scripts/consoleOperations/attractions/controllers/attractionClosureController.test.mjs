@@ -6,6 +6,7 @@ import { AttractionClosureController } from '../../../../../scripts/consoleOpera
 import { EntityClosedFormController } from '../../../../../scripts/consoleOperations/forms/entityClosedFormController.js';
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 function _captureClosedForm() {
@@ -27,13 +28,13 @@ function _captureClosedForm() {
 test('Test_CreateAttractionClosureOverrideController_TestWiring_ExpectLoadOptions', () => {
    const capture = _captureClosedForm();
 
-   try {
-      AttractionClosureController.createAttractionClosureOverrideController({ attractionEl: {} });
-
-      assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadAttractions);
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   AttractionClosureController.createAttractionClosureOverrideController({ attractionEl: {} });
+
+   assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadAttractions);
 });
 
 
@@ -44,25 +45,25 @@ test('Test_CreateAttractionClosureOverrideController_TestSubmitClosedStatus_Expe
    const originalSet = ConsoleOperationsClient.setAttractionClosureOverride;
    ConsoleOperationsClient.setAttractionClosureOverride = async (payload) => payload;
 
-   try {
-      AttractionClosureController.createAttractionClosureOverrideController({ attractionEl: {} });
-      const payload = await capture.getCaptured().submitClosedStatus({
-         entity: attraction,
-         startDate: '',
-         endDate: '',
-         message,
-      });
-
-      assert.deepEqual(payload, {
-         attraction,
-         startDate: null,
-         endDate: null,
-         message,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.setAttractionClosureOverride = originalSet;
       capture.restore();
-   }
+   });
+
+   AttractionClosureController.createAttractionClosureOverrideController({ attractionEl: {} });
+   const payload = await capture.getCaptured().submitClosedStatus({
+      entity: attraction,
+      startDate: '',
+      endDate: '',
+      message,
+   });
+
+   assert.deepEqual(payload, {
+      attraction,
+      startDate: null,
+      endDate: null,
+      message,
+   });
 });
 
 
@@ -70,12 +71,12 @@ test('Test_CreateAttractionClosureOverrideController_TestSuccessMessage_ExpectCa
    const attraction = 'Carousel';
    const capture = _captureClosedForm();
 
-   try {
-      AttractionClosureController.createAttractionClosureOverrideController({ attractionEl: {} });
-      const status = capture.getCaptured().successMessage({ attraction });
-
-      assert.equal(status, Strings.status.closureOverrideSaved(attraction));
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   AttractionClosureController.createAttractionClosureOverrideController({ attractionEl: {} });
+   const status = capture.getCaptured().successMessage({ attraction });
+
+   assert.equal(status, Strings.status.closureOverrideSaved(attraction));
 });

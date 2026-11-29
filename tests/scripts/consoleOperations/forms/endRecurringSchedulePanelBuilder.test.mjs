@@ -10,6 +10,7 @@ import { ConsoleSelectFieldBuilder } from '../../../../scripts/consoleOperations
 import { ConsoleStatusBuilder } from '../../../../scripts/consoleOperations/templates/consoleStatusBuilder.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 function _installBuilderMocks() {
    const originals = {
@@ -61,47 +62,47 @@ test('Test_CreatePanel_TestGuardiansTalkConfig_ExpectLocationTalkFields', () => 
    const submitId = 'submitEndGuardiansTalkSchedule';
    const statusId = 'endGuardiansTalkScheduleStatus';
 
-   try {
-      const result = EndRecurringSchedulePanelBuilder.createPanel({
-         panelId,
-         title: Strings.panelTitles.endGuardiansTalkSchedule,
-         locationLabel: Strings.labels.location,
-         locationInputId,
-         locationEmptyOptionLabel: Strings.placeholders.location,
-         talkLabel: Strings.labels.talkName,
-         talkInputId,
-         talkEmptyOptionLabel: Strings.placeholders.talk,
-         timesLabel: Strings.labels.talkTimes,
-         timesInputId,
-         timesHelpText: Strings.help.endScheduleTimes,
-         endDateLabel: Strings.labels.stopsBeingOfferedOn,
-         endDateInputId,
-         endDatePlaceholder: Strings.placeholders.stopsBeingOfferedOn,
-         endDateHelpText: Strings.help.endScheduleToday,
-         submitId,
-         statusId,
-      });
-
-      const captured = mocks.getCaptured();
-      const [
-         locationField,
-         talkField,
-         timesField,
-         endDateField,
-         actions,
-         status,
-      ] = captured.bodyChildren;
-      assert.equal(result, mocks.panel);
-      assert.equal(captured.panelId, panelId);
-      assert.equal(locationField.inputId, locationInputId);
-      assert.equal(talkField.inputId, talkInputId);
-      assert.equal(timesField.inputId, timesInputId);
-      assert.equal(endDateField.inputId, endDateInputId);
-      assert.equal(actions.submitId, submitId);
-      assert.equal(status.statusId, statusId);
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   const result = EndRecurringSchedulePanelBuilder.createPanel({
+      panelId,
+      title: Strings.panelTitles.endGuardiansTalkSchedule,
+      locationLabel: Strings.labels.location,
+      locationInputId,
+      locationEmptyOptionLabel: Strings.placeholders.location,
+      talkLabel: Strings.labels.talkName,
+      talkInputId,
+      talkEmptyOptionLabel: Strings.placeholders.talk,
+      timesLabel: Strings.labels.talkTimes,
+      timesInputId,
+      timesHelpText: Strings.help.endScheduleTimes,
+      endDateLabel: Strings.labels.stopsBeingOfferedOn,
+      endDateInputId,
+      endDatePlaceholder: Strings.placeholders.stopsBeingOfferedOn,
+      endDateHelpText: Strings.help.endScheduleToday,
+      submitId,
+      statusId,
+   });
+
+   const captured = mocks.getCaptured();
+   const [
+      locationField,
+      talkField,
+      timesField,
+      endDateField,
+      actions,
+      status,
+   ] = captured.bodyChildren;
+   assert.equal(result, mocks.panel);
+   assert.equal(captured.panelId, panelId);
+   assert.equal(locationField.inputId, locationInputId);
+   assert.equal(talkField.inputId, talkInputId);
+   assert.equal(timesField.inputId, timesInputId);
+   assert.equal(endDateField.inputId, endDateInputId);
+   assert.equal(actions.submitId, submitId);
+   assert.equal(status.statusId, statusId);
 });
 
 
@@ -113,36 +114,36 @@ test('Test_CreatePanel_TestWildEncounterConfig_ExpectEntityField', () => {
    const submitId = 'submitEndWildEncounterSchedule';
    const statusId = 'endWildEncounterScheduleStatus';
 
-   try {
-      EndRecurringSchedulePanelBuilder.createPanel({
-         panelId: 'endWildEncounterSchedulePanel',
-         title: Strings.panelTitles.endWildEncounterSchedule,
-         entityLabel: Strings.entityLabels.wildEncounter,
-         entityInputId,
-         entityEmptyOptionLabel: Strings.placeholders.wildEncounter,
-         timesLabel: Strings.labels.encounterTimes,
-         timesInputId,
-         timesHelpText: Strings.help.endScheduleTimes,
-         endDateLabel: Strings.labels.stopsBeingOfferedOn,
-         endDateInputId,
-         endDatePlaceholder: Strings.placeholders.stopsBeingOfferedOn,
-         endDateHelpText: Strings.help.endScheduleToday,
-         submitId,
-         statusId,
-      });
-
-      const captured = mocks.getCaptured();
-      const entityField = captured.bodyChildren[Position.FIRST];
-      const timesField = captured.bodyChildren[Position.SECOND];
-      const endDateField = captured.bodyChildren[Position.THIRD];
-      const actions = captured.bodyChildren[Position.FOURTH];
-      const status = captured.bodyChildren.at(Position.LAST);
-      assert.equal(entityField.inputId, entityInputId);
-      assert.equal(timesField.inputId, timesInputId);
-      assert.equal(endDateField.inputId, endDateInputId);
-      assert.equal(actions.submitId, submitId);
-      assert.equal(status.statusId, statusId);
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   EndRecurringSchedulePanelBuilder.createPanel({
+      panelId: 'endWildEncounterSchedulePanel',
+      title: Strings.panelTitles.endWildEncounterSchedule,
+      entityLabel: Strings.entityLabels.wildEncounter,
+      entityInputId,
+      entityEmptyOptionLabel: Strings.placeholders.wildEncounter,
+      timesLabel: Strings.labels.encounterTimes,
+      timesInputId,
+      timesHelpText: Strings.help.endScheduleTimes,
+      endDateLabel: Strings.labels.stopsBeingOfferedOn,
+      endDateInputId,
+      endDatePlaceholder: Strings.placeholders.stopsBeingOfferedOn,
+      endDateHelpText: Strings.help.endScheduleToday,
+      submitId,
+      statusId,
+   });
+
+   const captured = mocks.getCaptured();
+   const entityField = captured.bodyChildren[Position.FIRST];
+   const timesField = captured.bodyChildren[Position.SECOND];
+   const endDateField = captured.bodyChildren[Position.THIRD];
+   const actions = captured.bodyChildren[Position.FOURTH];
+   const status = captured.bodyChildren.at(Position.LAST);
+   assert.equal(entityField.inputId, entityInputId);
+   assert.equal(timesField.inputId, timesInputId);
+   assert.equal(endDateField.inputId, endDateInputId);
+   assert.equal(actions.submitId, submitId);
+   assert.equal(status.statusId, statusId);
 });

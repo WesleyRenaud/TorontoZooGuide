@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { OverlayModal } from '../../../scripts/overlays/overlayModal.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { createDomNode } from '../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
@@ -185,12 +186,12 @@ test('Test_CreateOverlayModal_TestTabRepairWithoutTimeout_ExpectStaysOnControl',
    const originalSetTimeout = globalThis.setTimeout;
    globalThis.setTimeout = undefined;
 
-   try {
-      page.modal.handleKeydown(_key('Tab'));
-      assert.equal(document.activeElement, page.closeButton);
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.setTimeout = originalSetTimeout;
-   }
+   });
+
+   page.modal.handleKeydown(_key('Tab'));
+   assert.equal(document.activeElement, page.closeButton);
 });
 
 

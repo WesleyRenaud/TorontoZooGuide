@@ -9,6 +9,7 @@ import { ConsoleSelectFieldBuilder } from '../../../../scripts/consoleOperations
 import { ConsoleStatusBuilder } from '../../../../scripts/consoleOperations/templates/consoleStatusBuilder.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 function _installBuilderMocks() {
    const originals = {
@@ -57,46 +58,46 @@ test('Test_CreatePanel_TestGuardiansTalkConfig_ExpectLocationTalkFields', () => 
    const submitId = 'submitCancelGuardiansTalkOccurrence';
    const statusId = 'cancelGuardiansTalkOccurrenceStatus';
 
-   try {
-      const result = CancelOccurrencePanelBuilder.createPanel({
-         panelId,
-         title: Strings.panelTitles.cancelGuardiansTalkOccurrence,
-         locationLabel: Strings.labels.location,
-         locationInputId,
-         locationEmptyOptionLabel: Strings.placeholders.location,
-         talkLabel: Strings.labels.talkName,
-         talkInputId,
-         talkEmptyOptionLabel: Strings.placeholders.talk,
-         dateLabel: Strings.labels.date,
-         dateInputId,
-         dateEmptyOptionLabel: Strings.placeholders.date,
-         timesLabel: Strings.labels.talkTimes,
-         timesInputId,
-         timesHelpText: Strings.help.cancelOccurrenceTimes,
-         submitId,
-         statusId,
-      });
-
-      const captured = mocks.getCaptured();
-      const [
-         locationField,
-         talkField,
-         dateField,
-         timesField,
-         actions,
-         status,
-      ] = captured.bodyChildren;
-      assert.equal(result, mocks.panel);
-      assert.equal(captured.panelId, panelId);
-      assert.equal(locationField.inputId, locationInputId);
-      assert.equal(talkField.inputId, talkInputId);
-      assert.equal(dateField.inputId, dateInputId);
-      assert.equal(timesField.inputId, timesInputId);
-      assert.equal(actions.submitId, submitId);
-      assert.equal(status.statusId, statusId);
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   const result = CancelOccurrencePanelBuilder.createPanel({
+      panelId,
+      title: Strings.panelTitles.cancelGuardiansTalkOccurrence,
+      locationLabel: Strings.labels.location,
+      locationInputId,
+      locationEmptyOptionLabel: Strings.placeholders.location,
+      talkLabel: Strings.labels.talkName,
+      talkInputId,
+      talkEmptyOptionLabel: Strings.placeholders.talk,
+      dateLabel: Strings.labels.date,
+      dateInputId,
+      dateEmptyOptionLabel: Strings.placeholders.date,
+      timesLabel: Strings.labels.talkTimes,
+      timesInputId,
+      timesHelpText: Strings.help.cancelOccurrenceTimes,
+      submitId,
+      statusId,
+   });
+
+   const captured = mocks.getCaptured();
+   const [
+      locationField,
+      talkField,
+      dateField,
+      timesField,
+      actions,
+      status,
+   ] = captured.bodyChildren;
+   assert.equal(result, mocks.panel);
+   assert.equal(captured.panelId, panelId);
+   assert.equal(locationField.inputId, locationInputId);
+   assert.equal(talkField.inputId, talkInputId);
+   assert.equal(dateField.inputId, dateInputId);
+   assert.equal(timesField.inputId, timesInputId);
+   assert.equal(actions.submitId, submitId);
+   assert.equal(status.statusId, statusId);
 });
 
 
@@ -108,35 +109,35 @@ test('Test_CreatePanel_TestWildEncounterConfig_ExpectEntityField', () => {
    const submitId = 'submitCancelWildEncounterOccurrence';
    const statusId = 'cancelWildEncounterOccurrenceStatus';
 
-   try {
-      CancelOccurrencePanelBuilder.createPanel({
-         panelId: 'cancelWildEncounterOccurrencePanel',
-         title: Strings.panelTitles.cancelWildEncounterOccurrence,
-         entityLabel: Strings.entityLabels.wildEncounter,
-         entityInputId,
-         entityEmptyOptionLabel: Strings.placeholders.wildEncounter,
-         dateLabel: Strings.labels.date,
-         dateInputId,
-         dateEmptyOptionLabel: Strings.placeholders.date,
-         timesLabel: Strings.labels.encounterTimes,
-         timesInputId,
-         timesHelpText: Strings.help.cancelOccurrenceTimes,
-         submitId,
-         statusId,
-      });
-
-      const captured = mocks.getCaptured();
-      const entityField = captured.bodyChildren[Position.FIRST];
-      const dateField = captured.bodyChildren[Position.SECOND];
-      const timesField = captured.bodyChildren[Position.THIRD];
-      const actions = captured.bodyChildren[Position.FOURTH];
-      const status = captured.bodyChildren.at(Position.LAST);
-      assert.equal(entityField.inputId, entityInputId);
-      assert.equal(dateField.inputId, dateInputId);
-      assert.equal(timesField.inputId, timesInputId);
-      assert.equal(actions.submitId, submitId);
-      assert.equal(status.statusId, statusId);
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   CancelOccurrencePanelBuilder.createPanel({
+      panelId: 'cancelWildEncounterOccurrencePanel',
+      title: Strings.panelTitles.cancelWildEncounterOccurrence,
+      entityLabel: Strings.entityLabels.wildEncounter,
+      entityInputId,
+      entityEmptyOptionLabel: Strings.placeholders.wildEncounter,
+      dateLabel: Strings.labels.date,
+      dateInputId,
+      dateEmptyOptionLabel: Strings.placeholders.date,
+      timesLabel: Strings.labels.encounterTimes,
+      timesInputId,
+      timesHelpText: Strings.help.cancelOccurrenceTimes,
+      submitId,
+      statusId,
+   });
+
+   const captured = mocks.getCaptured();
+   const entityField = captured.bodyChildren[Position.FIRST];
+   const dateField = captured.bodyChildren[Position.SECOND];
+   const timesField = captured.bodyChildren[Position.THIRD];
+   const actions = captured.bodyChildren[Position.FOURTH];
+   const status = captured.bodyChildren.at(Position.LAST);
+   assert.equal(entityField.inputId, entityInputId);
+   assert.equal(dateField.inputId, dateInputId);
+   assert.equal(timesField.inputId, timesInputId);
+   assert.equal(actions.submitId, submitId);
+   assert.equal(status.statusId, statusId);
 });

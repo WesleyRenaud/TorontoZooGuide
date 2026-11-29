@@ -9,6 +9,7 @@ import { ConsoleStatusBuilder } from '../../../../scripts/consoleOperations/temp
 import { ConsoleTextareaFieldBuilder } from '../../../../scripts/consoleOperations/templates/consoleTextareaFieldBuilder.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 function _installBuilderMocks() {
    const originals = {
@@ -58,33 +59,33 @@ test('Test_CreatePanel_TestOpenConfig_ExpectDateRangeOnly', () => {
    const submitId = 'submitDrinkingFountainsOpen';
    const statusId = 'drinkingFountainsOpenStatus';
 
-   try {
-      const result = GlobalAmenityStatusPanelBuilder.createPanel({
-         panelId,
-         title,
-         idPrefix,
-         endHelpText,
-         submitId,
-         statusId,
-      });
-
-      const captured = mocks.getCaptured();
-      const dateRange = captured.bodyChildren[Position.FIRST];
-      const actions = captured.bodyChildren[Position.SECOND];
-      const status = captured.bodyChildren[Position.THIRD];
-      assert.equal(result, mocks.panel);
-      assert.equal(captured.panelId, panelId);
-      assert.equal(captured.title, title);
-      assert.equal(dateRange.startDateId, `${idPrefix}StartDate`);
-      assert.equal(dateRange.startHelpText, Strings.help.startImmediately);
-      assert.equal(dateRange.endDateId, `${idPrefix}EndDate`);
-      assert.equal(dateRange.endHelpText, endHelpText);
-      assert.equal(actions.submitId, submitId);
-      assert.equal(status.statusId, statusId);
-      assert.equal(mocks.getTextareaCalls(), 0);
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   const result = GlobalAmenityStatusPanelBuilder.createPanel({
+      panelId,
+      title,
+      idPrefix,
+      endHelpText,
+      submitId,
+      statusId,
+   });
+
+   const captured = mocks.getCaptured();
+   const dateRange = captured.bodyChildren[Position.FIRST];
+   const actions = captured.bodyChildren[Position.SECOND];
+   const status = captured.bodyChildren[Position.THIRD];
+   assert.equal(result, mocks.panel);
+   assert.equal(captured.panelId, panelId);
+   assert.equal(captured.title, title);
+   assert.equal(dateRange.startDateId, `${idPrefix}StartDate`);
+   assert.equal(dateRange.startHelpText, Strings.help.startImmediately);
+   assert.equal(dateRange.endDateId, `${idPrefix}EndDate`);
+   assert.equal(dateRange.endHelpText, endHelpText);
+   assert.equal(actions.submitId, submitId);
+   assert.equal(status.statusId, statusId);
+   assert.equal(mocks.getTextareaCalls(), 0);
 });
 
 
@@ -97,32 +98,32 @@ test('Test_CreatePanel_TestClosedConfig_ExpectDateRangeAndMessage', () => {
    const submitId = 'submitDrinkingFountainsClosed';
    const statusId = 'drinkingFountainsClosedStatus';
 
-   try {
-      GlobalAmenityStatusPanelBuilder.createPanel({
-         panelId: 'drinkingFountainsClosedPanel',
-         title: Strings.panelTitles.drinkingFountainsClosed,
-         idPrefix,
-         endHelpText,
-         includeMessage: true,
-         messageLabel,
-         messagePlaceholder,
-         submitId,
-         statusId,
-      });
-
-      const captured = mocks.getCaptured();
-      const dateRange = captured.bodyChildren[Position.FIRST];
-      const messageField = captured.bodyChildren[Position.SECOND];
-      const actions = captured.bodyChildren[Position.THIRD];
-      const status = captured.bodyChildren[Position.FOURTH];
-      assert.equal(dateRange.startDateId, `${idPrefix}StartDate`);
-      assert.equal(dateRange.endHelpText, endHelpText);
-      assert.equal(messageField.label, messageLabel);
-      assert.equal(messageField.inputId, `${idPrefix}Message`);
-      assert.equal(messageField.placeholder, messagePlaceholder);
-      assert.equal(actions.submitId, submitId);
-      assert.equal(status.statusId, statusId);
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   GlobalAmenityStatusPanelBuilder.createPanel({
+      panelId: 'drinkingFountainsClosedPanel',
+      title: Strings.panelTitles.drinkingFountainsClosed,
+      idPrefix,
+      endHelpText,
+      includeMessage: true,
+      messageLabel,
+      messagePlaceholder,
+      submitId,
+      statusId,
+   });
+
+   const captured = mocks.getCaptured();
+   const dateRange = captured.bodyChildren[Position.FIRST];
+   const messageField = captured.bodyChildren[Position.SECOND];
+   const actions = captured.bodyChildren[Position.THIRD];
+   const status = captured.bodyChildren[Position.FOURTH];
+   assert.equal(dateRange.startDateId, `${idPrefix}StartDate`);
+   assert.equal(dateRange.endHelpText, endHelpText);
+   assert.equal(messageField.label, messageLabel);
+   assert.equal(messageField.inputId, `${idPrefix}Message`);
+   assert.equal(messageField.placeholder, messagePlaceholder);
+   assert.equal(actions.submitId, submitId);
+   assert.equal(status.statusId, statusId);
 });

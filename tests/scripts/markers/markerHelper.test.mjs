@@ -6,6 +6,7 @@ import { MarkerTypeRenderer } from '../../../scripts/markers/markerTypeRenderer.
 import { MarkerVisualHelper } from '../../../scripts/markers/markerVisualHelper.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 test('Test_ApplyMarkerVisual_TestMissingMarker_ExpectNoOp', () => {
@@ -15,13 +16,13 @@ test('Test_ApplyMarkerVisual_TestMissingMarker_ExpectNoOp', () => {
       resets.push(el);
    };
 
-   try {
-      MarkerHelper.applyMarkerVisual(null, [{ type: ItemType.ANIMAL }]);
-
-      assert.equal(resets.length, Position.FIRST);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerVisualHelper.resetMarkerVisual = originalReset;
-   }
+   });
+
+   MarkerHelper.applyMarkerVisual(null, [{ type: ItemType.ANIMAL }]);
+
+   assert.equal(resets.length, Position.FIRST);
 });
 
 
@@ -38,15 +39,15 @@ test('Test_ApplyMarkerVisual_TestEmptyItems_ExpectReset', () => {
    MarkerVisualHelper.applyCountMarker = () => {};
    MarkerTypeRenderer.renderMarkerByType = () => false;
 
-   try {
-      MarkerHelper.applyMarkerVisual(markerEl, []);
-
-      assert.deepEqual(resets, [markerEl]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerVisualHelper.resetMarkerVisual = originalReset;
       MarkerVisualHelper.applyCountMarker = originalCount;
       MarkerTypeRenderer.renderMarkerByType = originalRender;
-   }
+   });
+
+   MarkerHelper.applyMarkerVisual(markerEl, []);
+
+   assert.deepEqual(resets, [markerEl]);
 });
 
 
@@ -64,15 +65,15 @@ test('Test_ApplyMarkerVisual_TestUnknownTypes_ExpectCount', () => {
    };
    MarkerTypeRenderer.renderMarkerByType = () => false;
 
-   try {
-      MarkerHelper.applyMarkerVisual(markerEl, items);
-
-      assert.deepEqual(counts, [{ el: markerEl, count: items.length }]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerVisualHelper.resetMarkerVisual = originalReset;
       MarkerVisualHelper.applyCountMarker = originalCount;
       MarkerTypeRenderer.renderMarkerByType = originalRender;
-   }
+   });
+
+   MarkerHelper.applyMarkerVisual(markerEl, items);
+
+   assert.deepEqual(counts, [{ el: markerEl, count: items.length }]);
 });
 
 
@@ -88,15 +89,15 @@ test('Test_ApplyMarkerVisual_TestTypeRendererHandles_ExpectNoCount', () => {
    };
    MarkerTypeRenderer.renderMarkerByType = () => true;
 
-   try {
-      MarkerHelper.applyMarkerVisual({ id: 'm1' }, [{ type: ItemType.ANIMAL }]);
-
-      assert.deepEqual(counts, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerVisualHelper.resetMarkerVisual = originalReset;
       MarkerVisualHelper.applyCountMarker = originalCount;
       MarkerTypeRenderer.renderMarkerByType = originalRender;
-   }
+   });
+
+   MarkerHelper.applyMarkerVisual({ id: 'm1' }, [{ type: ItemType.ANIMAL }]);
+
+   assert.deepEqual(counts, []);
 });
 
 
@@ -111,14 +112,14 @@ test('Test_SetMarkerToAnimalIcon_TestMissingMarker_ExpectNoOp', () => {
    };
    MarkerTypeRenderer.renderAnimalIcon = () => {};
 
-   try {
-      MarkerHelper.setMarkerToAnimalIcon(null, animal);
-
-      assert.deepEqual(resets, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerVisualHelper.resetMarkerVisual = originalReset;
       MarkerTypeRenderer.renderAnimalIcon = originalRender;
-   }
+   });
+
+   MarkerHelper.setMarkerToAnimalIcon(null, animal);
+
+   assert.deepEqual(resets, []);
 });
 
 
@@ -133,14 +134,14 @@ test('Test_SetMarkerToAnimalIcon_TestMissingAnimal_ExpectNoOp', () => {
    };
    MarkerTypeRenderer.renderAnimalIcon = () => {};
 
-   try {
-      MarkerHelper.setMarkerToAnimalIcon(markerEl, null);
-
-      assert.deepEqual(resets, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerVisualHelper.resetMarkerVisual = originalReset;
       MarkerTypeRenderer.renderAnimalIcon = originalRender;
-   }
+   });
+
+   MarkerHelper.setMarkerToAnimalIcon(markerEl, null);
+
+   assert.deepEqual(resets, []);
 });
 
 
@@ -159,13 +160,13 @@ test('Test_SetMarkerToAnimalIcon_TestValid_ExpectRendered', () => {
       rendered.push({ el, animal: nextAnimal });
    };
 
-   try {
-      MarkerHelper.setMarkerToAnimalIcon(markerEl, animal);
-
-      assert.deepEqual(resets, [markerEl]);
-      assert.deepEqual(rendered, [{ el: markerEl, animal }]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerVisualHelper.resetMarkerVisual = originalReset;
       MarkerTypeRenderer.renderAnimalIcon = originalRender;
-   }
+   });
+
+   MarkerHelper.setMarkerToAnimalIcon(markerEl, animal);
+
+   assert.deepEqual(resets, [markerEl]);
+   assert.deepEqual(rendered, [{ el: markerEl, animal }]);
 });

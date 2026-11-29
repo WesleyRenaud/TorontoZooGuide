@@ -4,6 +4,7 @@ import test from 'node:test';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 import { VisitDateRuleHelper } from '../../../scripts/visitDates/visitDateRuleHelper.js';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { makeNoonDate } from '../helpers/visitDateMock.mjs';
 
 const year = 2026;
@@ -629,13 +630,13 @@ test('Test_ParseLocalDate_TestInvalidParsedDate_ExpectInvalidDate', () => {
    const original = VisitDateRuleHelper.isValidDate;
    VisitDateRuleHelper.isValidDate = () => false;
 
-   try {
-      const visitDate = VisitDateValidator.parseLocalDate(iso);
-
-      assert.equal(Number.isNaN(visitDate.getTime()), true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       VisitDateRuleHelper.isValidDate = original;
-   }
+   });
+
+   const visitDate = VisitDateValidator.parseLocalDate(iso);
+
+   assert.equal(Number.isNaN(visitDate.getTime()), true);
 });
 
 

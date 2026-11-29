@@ -6,6 +6,7 @@ import { SearchBuilder } from '../../../scripts/search/searchBuilder.js';
 import { SearchQueryRunner } from '../../../scripts/search/searchQueryRunner.js';
 import { SearchResultsRenderer } from '../../../scripts/search/searchResultsRenderer.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -91,13 +92,13 @@ test('Test_LogSearchError_TestError_ExpectWarn', () => {
    const originalWarn = console.warn;
    console.warn = (...args) => warns.push(args);
 
-   try {
-      SearchQueryRunner.logSearchError('boom');
-
-      assert.match(String(warns.at(Position.FIRST).at(Position.FIRST)), /failed to fetch results/);
-   } finally {
+   using cleanup = deferCleanup(() => {
       console.warn = originalWarn;
-   }
+   });
+
+   SearchQueryRunner.logSearchError('boom');
+
+   assert.match(String(warns.at(Position.FIRST).at(Position.FIRST)), /failed to fetch results/);
 });
 
 
@@ -133,26 +134,26 @@ test('Test_CreateSearchRunner_TestSuccess_ExpectRendered', async () => {
       renders.push(rows);
    };
 
-   try {
-      const inputEl = document.createElement('input');
-      inputEl.value = 'lion';
-      const runSearch = SearchQueryRunner.createSearchRunner({
-         inputEl,
-         resultsEl: document.createElement('div'),
-         getIncludeFlags: () => ({ includeAnimals: true }),
-         getContext: async () => ({}),
-         onFocusRow: () => {},
-         allowEmptyQuery: false,
-         onError: () => {},
-      });
-      await runSearch();
-
-      assert.deepEqual(renders, [[lion]]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SearchClient.searchZoo = originalSearch;
       SearchBuilder.flattenSearchRows = originalFlatten;
       SearchResultsRenderer.renderSearchResults = originalRender;
-   }
+   });
+
+   const inputEl = document.createElement('input');
+   inputEl.value = 'lion';
+   const runSearch = SearchQueryRunner.createSearchRunner({
+      inputEl,
+      resultsEl: document.createElement('div'),
+      getIncludeFlags: () => ({ includeAnimals: true }),
+      getContext: async () => ({}),
+      onFocusRow: () => {},
+      allowEmptyQuery: false,
+      onError: () => {},
+   });
+   await runSearch();
+
+   assert.deepEqual(renders, [[lion]]);
 });
 
 
@@ -164,28 +165,28 @@ test('Test_CreateSearchRunner_TestEmptyQuery_ExpectCleared', async () => {
    SearchBuilder.flattenSearchRows = (response) => response.animals;
    SearchResultsRenderer.renderSearchResults = () => {};
 
-   try {
-      const inputEl = document.createElement('input');
-      const resultsEl = document.createElement('div');
-      resultsEl.appendChild(document.createElement('div'));
-      inputEl.value = '';
-      const runSearch = SearchQueryRunner.createSearchRunner({
-         inputEl,
-         resultsEl,
-         getIncludeFlags: () => ({}),
-         getContext: async () => ({}),
-         onFocusRow: () => {},
-         allowEmptyQuery: false,
-         onError: () => {},
-      });
-      await runSearch();
-
-      assert.equal(resultsEl.children.length, Position.FIRST);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SearchClient.searchZoo = originalSearch;
       SearchBuilder.flattenSearchRows = originalFlatten;
       SearchResultsRenderer.renderSearchResults = originalRender;
-   }
+   });
+
+   const inputEl = document.createElement('input');
+   const resultsEl = document.createElement('div');
+   resultsEl.appendChild(document.createElement('div'));
+   inputEl.value = '';
+   const runSearch = SearchQueryRunner.createSearchRunner({
+      inputEl,
+      resultsEl,
+      getIncludeFlags: () => ({}),
+      getContext: async () => ({}),
+      onFocusRow: () => {},
+      allowEmptyQuery: false,
+      onError: () => {},
+   });
+   await runSearch();
+
+   assert.equal(resultsEl.children.length, Position.FIRST);
 });
 
 
@@ -202,35 +203,35 @@ test('Test_CreateSearchRunner_TestStaleThenFresh_ExpectFreshOnly', async () => {
       renders.push(rows);
    };
 
-   try {
-      const inputEl = document.createElement('input');
-      const runSearch = SearchQueryRunner.createSearchRunner({
-         inputEl,
-         resultsEl: document.createElement('div'),
-         getIncludeFlags: () => ({}),
-         getContext: async () => ({}),
-         onFocusRow: () => {},
-         allowEmptyQuery: false,
-         onError: () => {},
-      });
-      inputEl.value = 'stale';
-      SearchClient.searchZoo = () => new Promise((resolve) => {
-         resolveFirst = resolve;
-      });
-      const firstRun = runSearch();
-      inputEl.value = 'fresh';
-      SearchClient.searchZoo = async () => ({ animals: [fresh] });
-      await runSearch();
-      resolveFirst({ animals: [{ species: 'Stale' }] });
-      await firstRun;
-
-      assert.deepEqual(renders.at(Position.LAST), [fresh]);
-      assert.equal(renders.some((rows) => rows.at(Position.FIRST)?.species === 'Stale'), false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SearchClient.searchZoo = originalSearch;
       SearchBuilder.flattenSearchRows = originalFlatten;
       SearchResultsRenderer.renderSearchResults = originalRender;
-   }
+   });
+
+   const inputEl = document.createElement('input');
+   const runSearch = SearchQueryRunner.createSearchRunner({
+      inputEl,
+      resultsEl: document.createElement('div'),
+      getIncludeFlags: () => ({}),
+      getContext: async () => ({}),
+      onFocusRow: () => {},
+      allowEmptyQuery: false,
+      onError: () => {},
+   });
+   inputEl.value = 'stale';
+   SearchClient.searchZoo = () => new Promise((resolve) => {
+      resolveFirst = resolve;
+   });
+   const firstRun = runSearch();
+   inputEl.value = 'fresh';
+   SearchClient.searchZoo = async () => ({ animals: [fresh] });
+   await runSearch();
+   resolveFirst({ animals: [{ species: 'Stale' }] });
+   await firstRun;
+
+   assert.deepEqual(renders.at(Position.LAST), [fresh]);
+   assert.equal(renders.some((rows) => rows.at(Position.FIRST)?.species === 'Stale'), false);
 });
 
 
@@ -245,26 +246,26 @@ test('Test_CreateSearchRunner_TestError_ExpectOnError', async () => {
    SearchBuilder.flattenSearchRows = (response) => response.animals;
    SearchResultsRenderer.renderSearchResults = () => {};
 
-   try {
-      const inputEl = document.createElement('input');
-      inputEl.value = 'tiger';
-      const runSearch = SearchQueryRunner.createSearchRunner({
-         inputEl,
-         resultsEl: document.createElement('div'),
-         getIncludeFlags: () => ({}),
-         getContext: async () => ({}),
-         onFocusRow: () => {},
-         allowEmptyQuery: false,
-         onError: (error) => errors.push(error),
-      });
-      await runSearch();
-
-      assert.equal(errors.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SearchClient.searchZoo = originalSearch;
       SearchBuilder.flattenSearchRows = originalFlatten;
       SearchResultsRenderer.renderSearchResults = originalRender;
-   }
+   });
+
+   const inputEl = document.createElement('input');
+   inputEl.value = 'tiger';
+   const runSearch = SearchQueryRunner.createSearchRunner({
+      inputEl,
+      resultsEl: document.createElement('div'),
+      getIncludeFlags: () => ({}),
+      getContext: async () => ({}),
+      onFocusRow: () => {},
+      allowEmptyQuery: false,
+      onError: (error) => errors.push(error),
+   });
+   await runSearch();
+
+   assert.equal(errors.length, Position.SECOND);
 });
 
 
@@ -293,29 +294,29 @@ test('Test_CreateSearchRunner_TestStaleSuccess_ExpectSkipRender', async () => {
       renders.push(rows);
    };
 
-   try {
-      const inputEl = document.createElement('input');
-      inputEl.value = lionQuery;
-      const runSearch = SearchQueryRunner.createSearchRunner({
-         inputEl,
-         resultsEl: document.createElement('div'),
-         getIncludeFlags: () => ({}),
-         getContext: async () => ({}),
-         onFocusRow: () => {},
-         allowEmptyQuery: false,
-         onError: () => {},
-      });
-      const firstSearch = runSearch();
-      inputEl.value = tigerQuery;
-      const secondSearch = runSearch();
-      resolveFirstSearch({ animals: [{ species: 'African Lion' }] });
-      await firstSearch;
-      await secondSearch;
-
-      assert.deepEqual(renders, [[tiger]]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SearchClient.searchZoo = originalSearch;
       SearchBuilder.flattenSearchRows = originalFlatten;
       SearchResultsRenderer.renderSearchResults = originalRender;
-   }
+   });
+
+   const inputEl = document.createElement('input');
+   inputEl.value = lionQuery;
+   const runSearch = SearchQueryRunner.createSearchRunner({
+      inputEl,
+      resultsEl: document.createElement('div'),
+      getIncludeFlags: () => ({}),
+      getContext: async () => ({}),
+      onFocusRow: () => {},
+      allowEmptyQuery: false,
+      onError: () => {},
+   });
+   const firstSearch = runSearch();
+   inputEl.value = tigerQuery;
+   const secondSearch = runSearch();
+   resolveFirstSearch({ animals: [{ species: 'African Lion' }] });
+   await firstSearch;
+   await secondSearch;
+
+   assert.deepEqual(renders, [[tiger]]);
 });

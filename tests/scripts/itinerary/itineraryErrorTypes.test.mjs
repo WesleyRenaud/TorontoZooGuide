@@ -4,15 +4,16 @@ import test from 'node:test';
 import { ItineraryErrorTypes } from '../../../scripts/itinerary/itineraryErrorTypes.js';
 import { ItineraryErrorType } from '../../../scripts/shared/enums/itineraryErrorType.js';
 import { Strings } from '../../../scripts/strings.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 function _withSuppressedErrorTypes(suppressedErrorTypes, run) {
    const originalSuppressed = ItineraryErrorTypes.suppressedItineraryErrorTypes;
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({ suppressedErrorTypes });
-   try {
-      return run();
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryErrorTypes.suppressedItineraryErrorTypes = originalSuppressed;
-   }
+   });
+
+   return run();
 }
 
 
@@ -43,13 +44,13 @@ test('Test_SyncSuppressedItineraryErrorTypes_TestMissingConfig_ExpectEmptySuppre
    const originalSuppressed = ItineraryErrorTypes.suppressedItineraryErrorTypes;
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes();
 
-   try {
-      const suppressed = ItineraryErrorTypes.suppressedItineraryErrorTypes;
-
-      assert.deepEqual(suppressed, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryErrorTypes.suppressedItineraryErrorTypes = originalSuppressed;
-   }
+   });
+
+   const suppressed = ItineraryErrorTypes.suppressedItineraryErrorTypes;
+
+   assert.deepEqual(suppressed, []);
 });
 
 
@@ -310,14 +311,14 @@ test('Test_NormalizeItineraryErrorTypeFromResponse_TestDelegates_ExpectNormalize
       `${nextStatus}:${nextSuccess}`
    );
 
-   try {
-      const normalized = ItineraryErrorTypes.normalizeItineraryErrorTypeFromResponse({
-         status,
-         success,
-      });
-
-      assert.equal(normalized, `${status}:${success}`);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryErrorTypes.normalizeItineraryErrorType = original;
-   }
+   });
+
+   const normalized = ItineraryErrorTypes.normalizeItineraryErrorTypeFromResponse({
+      status,
+      success,
+   });
+
+   assert.equal(normalized, `${status}:${success}`);
 });

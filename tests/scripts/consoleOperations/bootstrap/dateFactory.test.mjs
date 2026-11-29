@@ -4,6 +4,7 @@ import test from 'node:test';
 import { DateFactory } from '../../../../scripts/consoleOperations/bootstrap/dateFactory.js';
 import { DatePickersBindingHelper } from '../../../../scripts/consoleOperations/bootstrap/datePickersBindingHelper.js';
 import { ConsoleDateFactory } from '../../../../scripts/datePickers/consoleDateFactory.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_WireConsoleOperationDatePickers_TestBindings_ExpectHelpersCalled', () => {
@@ -30,17 +31,17 @@ test('Test_WireConsoleOperationDatePickers_TestBindings_ExpectHelpersCalled', ()
    };
    ConsoleDateFactory.initAttractionHoursSchedulePickers = () => ({ wired: true });
 
-   try {
-      DateFactory.wireConsoleOperationDatePickers(refs);
-
-      assert.equal(rangeCalls.length, DateFactory.DATE_PICKER_BINDINGS.dateRanges.length);
-      assert.equal(singleCalls.length, DateFactory.DATE_PICKER_BINDINGS.singleDates.length);
-      assert.equal(dateTimeCalls.length, DateFactory.DATE_PICKER_BINDINGS.dateTimes.length);
-      assert.equal(refs.attractions.hoursSchedule.wired, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DatePickersBindingHelper.initDateRangePickerBinding = originalRange;
       DatePickersBindingHelper.initSingleDatePickerBinding = originalSingle;
       DatePickersBindingHelper.initDateTimePickerBinding = originalDateTime;
       ConsoleDateFactory.initAttractionHoursSchedulePickers = originalHours;
-   }
+   });
+
+   DateFactory.wireConsoleOperationDatePickers(refs);
+
+   assert.equal(rangeCalls.length, DateFactory.DATE_PICKER_BINDINGS.dateRanges.length);
+   assert.equal(singleCalls.length, DateFactory.DATE_PICKER_BINDINGS.singleDates.length);
+   assert.equal(dateTimeCalls.length, DateFactory.DATE_PICKER_BINDINGS.dateTimes.length);
+   assert.equal(refs.attractions.hoursSchedule.wired, true);
 });

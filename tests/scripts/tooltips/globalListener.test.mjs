@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { GlobalListener } from '../../../scripts/tooltips/globalListener.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -65,17 +66,17 @@ test('Test_CreateTooltipGlobalListeners_TestInstall_ExpectHandlers', () => {
       listeners[type] = null;
    };
 
-   try {
-      const api = _createApi();
-      api.install();
-      api.install();
-
-      assert.ok(listeners.click);
-      assert.ok(listeners.keydown);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.addEventListener = originalAdd;
       document.removeEventListener = originalRemove;
-   }
+   });
+
+   const api = _createApi();
+   api.install();
+   api.install();
+
+   assert.ok(listeners.click);
+   assert.ok(listeners.keydown);
 });
 
 
@@ -92,23 +93,23 @@ test('Test_CreateTooltipGlobalListeners_TestExternalLink_ExpectOpened', () => {
       opens.push(args);
    };
 
-   try {
-      const api = _createApi();
-      api.install();
-      listeners.click({
-         target: {
-            closest: (selector) => (selector === '.species-link'
-               ? { dataset: { externalHref: href } }
-               : null),
-         },
-         stopPropagation() {},
-      });
-
-      assert.deepEqual(opens, [[href, '_blank']]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.addEventListener = originalAdd;
       window.open = originalOpen;
-   }
+   });
+
+   const api = _createApi();
+   api.install();
+   listeners.click({
+      target: {
+         closest: (selector) => (selector === '.species-link'
+            ? { dataset: { externalHref: href } }
+            : null),
+      },
+      stopPropagation() {},
+   });
+
+   assert.deepEqual(opens, [[href, '_blank']]);
 });
 
 
@@ -121,27 +122,27 @@ test('Test_CreateTooltipGlobalListeners_TestSpeciesLink_ExpectAnimalClick', () =
       listeners[type] = handler;
    };
 
-   try {
-      const api = _createApi({
-         getItemAtIndex: (index) => (index === Position.SECOND ? tiger : null),
-         onAnimalCardClick: (item) => {
-            animalClicks.push(item);
-         },
-      });
-      api.install();
-      listeners.click({
-         target: {
-            closest: (selector) => (selector === '.species-link'
-               ? { dataset: { index: String(Position.SECOND), externalHref: '' } }
-               : null),
-         },
-         stopPropagation() {},
-      });
-
-      assert.deepEqual(animalClicks, [tiger]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.addEventListener = originalAdd;
-   }
+   });
+
+   const api = _createApi({
+      getItemAtIndex: (index) => (index === Position.SECOND ? tiger : null),
+      onAnimalCardClick: (item) => {
+         animalClicks.push(item);
+      },
+   });
+   api.install();
+   listeners.click({
+      target: {
+         closest: (selector) => (selector === '.species-link'
+            ? { dataset: { index: String(Position.SECOND), externalHref: '' } }
+            : null),
+      },
+      stopPropagation() {},
+   });
+
+   assert.deepEqual(animalClicks, [tiger]);
 });
 
 
@@ -153,24 +154,24 @@ test('Test_CreateTooltipGlobalListeners_TestOutsideClick_ExpectClose', () => {
       listeners[type] = handler;
    };
 
-   try {
-      const api = _createApi({
-         close: () => {
-            closes.push(true);
-         },
-      });
-      api.install();
-      listeners.click({
-         target: {
-            closest: () => null,
-            inTooltip: false,
-         },
-      });
-
-      assert.equal(closes.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.addEventListener = originalAdd;
-   }
+   });
+
+   const api = _createApi({
+      close: () => {
+         closes.push(true);
+      },
+   });
+   api.install();
+   listeners.click({
+      target: {
+         closest: () => null,
+         inTooltip: false,
+      },
+   });
+
+   assert.equal(closes.length, Position.SECOND);
 });
 
 
@@ -183,25 +184,25 @@ test('Test_CreateTooltipGlobalListeners_TestKeys_ExpectCloseAndStep', () => {
       listeners[type] = handler;
    };
 
-   try {
-      const api = _createApi({
-         close: () => {
-            closes.push(true);
-         },
-         step: (delta) => {
-            steps.push(delta);
-         },
-      });
-      api.install();
-      listeners.keydown({ key: 'Escape', preventDefault() {} });
-      listeners.keydown({ key: 'ArrowRight', preventDefault() {} });
-      listeners.keydown({ key: 'ArrowLeft', preventDefault() {} });
-
-      assert.ok(closes.length >= 1);
-      assert.deepEqual(steps, [Position.SECOND, Position.LAST]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.addEventListener = originalAdd;
-   }
+   });
+
+   const api = _createApi({
+      close: () => {
+         closes.push(true);
+      },
+      step: (delta) => {
+         steps.push(delta);
+      },
+   });
+   api.install();
+   listeners.keydown({ key: 'Escape', preventDefault() {} });
+   listeners.keydown({ key: 'ArrowRight', preventDefault() {} });
+   listeners.keydown({ key: 'ArrowLeft', preventDefault() {} });
+
+   assert.ok(closes.length >= 1);
+   assert.deepEqual(steps, [Position.SECOND, Position.LAST]);
 });
 
 
@@ -216,18 +217,18 @@ test('Test_CreateTooltipGlobalListeners_TestUninstall_ExpectCleared', () => {
       listeners[type] = null;
    };
 
-   try {
-      const api = _createApi();
-      api.install();
-      api.uninstall();
-      api.uninstall();
-
-      assert.equal(listeners.click, null);
-      assert.equal(listeners.keydown, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.addEventListener = originalAdd;
       document.removeEventListener = originalRemove;
-   }
+   });
+
+   const api = _createApi();
+   api.install();
+   api.uninstall();
+   api.uninstall();
+
+   assert.equal(listeners.click, null);
+   assert.equal(listeners.keydown, null);
 });
 
 
@@ -240,29 +241,29 @@ test('Test_CreateTooltipGlobalListeners_TestClosedState_ExpectNoClose', () => {
       listeners[type] = handler;
    };
 
-   try {
-      const api = _createApi({
-         tooltipEl: { contains: () => false },
-         isOpen: () => false,
-         close: () => {
-            closes.push(true);
-         },
-         step: (delta) => {
-            steps.push(delta);
-         },
-      });
-      api.install();
-      listeners.click({
-         target: { closest: () => null },
-      });
-      listeners.keydown({ key: 'Escape', preventDefault() {} });
-      listeners.keydown({ key: 'ArrowRight', preventDefault() {} });
-
-      assert.deepEqual(closes, []);
-      assert.deepEqual(steps, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.addEventListener = originalAdd;
-   }
+   });
+
+   const api = _createApi({
+      tooltipEl: { contains: () => false },
+      isOpen: () => false,
+      close: () => {
+         closes.push(true);
+      },
+      step: (delta) => {
+         steps.push(delta);
+      },
+   });
+   api.install();
+   listeners.click({
+      target: { closest: () => null },
+   });
+   listeners.keydown({ key: 'Escape', preventDefault() {} });
+   listeners.keydown({ key: 'ArrowRight', preventDefault() {} });
+
+   assert.deepEqual(closes, []);
+   assert.deepEqual(steps, []);
 });
 
 
@@ -271,21 +272,21 @@ test('Test_CreateTooltipGlobalListeners_TestEnterOnSpeciesLink_ExpectActivated',
    const item = { type: 'animal', species: 'African Lion' };
    const clicked = [];
 
-   try {
-      const api = _createApi({
-         getItemAtIndex: () => item,
-         onAnimalCardClick: (value) => clicked.push(value),
-      });
-      api.install();
-      const enterEvent = _speciesKeyEvent('Enter');
-      captured.listeners.keydown(enterEvent);
-      captured.listeners.keydown(_speciesKeyEvent(' '));
-
-      assert.equal(enterEvent.defaultPrevented, true);
-      assert.deepEqual(clicked, [item, item]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       captured.restore();
-   }
+   });
+
+   const api = _createApi({
+      getItemAtIndex: () => item,
+      onAnimalCardClick: (value) => clicked.push(value),
+   });
+   api.install();
+   const enterEvent = _speciesKeyEvent('Enter');
+   captured.listeners.keydown(enterEvent);
+   captured.listeners.keydown(_speciesKeyEvent(' '));
+
+   assert.equal(enterEvent.defaultPrevented, true);
+   assert.deepEqual(clicked, [item, item]);
 });
 
 
@@ -294,22 +295,22 @@ test('Test_CreateTooltipGlobalListeners_TestEnterOutsideTooltip_ExpectIgnored', 
    const clicked = [];
    let closes = 0;
 
-   try {
-      const api = _createApi({
-         getItemAtIndex: () => ({ type: 'animal' }),
-         onAnimalCardClick: (value) => clicked.push(value),
-         close: () => { closes += 1; },
-      });
-      api.install();
-      const event = _speciesKeyEvent('Enter', { inTooltip: false });
-      captured.listeners.keydown(event);
-
-      assert.equal(event.defaultPrevented, false);
-      assert.deepEqual(clicked, []);
-      assert.equal(closes, 0);
-   } finally {
+   using cleanup = deferCleanup(() => {
       captured.restore();
-   }
+   });
+
+   const api = _createApi({
+      getItemAtIndex: () => ({ type: 'animal' }),
+      onAnimalCardClick: (value) => clicked.push(value),
+      close: () => { closes += 1; },
+   });
+   api.install();
+   const event = _speciesKeyEvent('Enter', { inTooltip: false });
+   captured.listeners.keydown(event);
+
+   assert.equal(event.defaultPrevented, false);
+   assert.deepEqual(clicked, []);
+   assert.equal(closes, 0);
 });
 
 
@@ -319,30 +320,30 @@ test('Test_CreateTooltipGlobalListeners_TestKeyboardSuspended_ExpectKeysIgnored'
    const clicked = [];
    let closes = 0;
 
-   try {
-      const api = _createApi({
-         isKeyboardSuspended: () => true,
-         step: (delta) => steps.push(delta),
-         close: () => { closes += 1; },
-         getItemAtIndex: () => ({ type: 'animal' }),
-         onAnimalCardClick: (value) => clicked.push(value),
-      });
-      api.install();
-      const escapeEvent = { key: 'Escape', preventDefault() { this.defaultPrevented = true; } };
-      const arrowEvent = { key: 'ArrowRight', preventDefault() { this.defaultPrevented = true; } };
-      captured.listeners.keydown(escapeEvent);
-      captured.listeners.keydown(arrowEvent);
-      captured.listeners.keydown({ ...arrowEvent, key: 'ArrowLeft' });
-      captured.listeners.keydown(_speciesKeyEvent('Enter'));
-
-      assert.equal(closes, 0);
-      assert.deepEqual(steps, []);
-      assert.deepEqual(clicked, []);
-      assert.equal(escapeEvent.defaultPrevented, undefined);
-      assert.equal(arrowEvent.defaultPrevented, undefined);
-   } finally {
+   using cleanup = deferCleanup(() => {
       captured.restore();
-   }
+   });
+
+   const api = _createApi({
+      isKeyboardSuspended: () => true,
+      step: (delta) => steps.push(delta),
+      close: () => { closes += 1; },
+      getItemAtIndex: () => ({ type: 'animal' }),
+      onAnimalCardClick: (value) => clicked.push(value),
+   });
+   api.install();
+   const escapeEvent = { key: 'Escape', preventDefault() { this.defaultPrevented = true; } };
+   const arrowEvent = { key: 'ArrowRight', preventDefault() { this.defaultPrevented = true; } };
+   captured.listeners.keydown(escapeEvent);
+   captured.listeners.keydown(arrowEvent);
+   captured.listeners.keydown({ ...arrowEvent, key: 'ArrowLeft' });
+   captured.listeners.keydown(_speciesKeyEvent('Enter'));
+
+   assert.equal(closes, 0);
+   assert.deepEqual(steps, []);
+   assert.deepEqual(clicked, []);
+   assert.equal(escapeEvent.defaultPrevented, undefined);
+   assert.equal(arrowEvent.defaultPrevented, undefined);
 });
 
 
@@ -350,15 +351,15 @@ test('Test_CreateTooltipGlobalListeners_TestDefaultPreventedEscape_ExpectNotClos
    const captured = _captureDocumentListeners();
    let closes = 0;
 
-   try {
-      const api = _createApi({ close: () => { closes += 1; } });
-      api.install();
-      captured.listeners.keydown({ key: 'Escape', defaultPrevented: true, preventDefault() {} });
-
-      assert.equal(closes, 0);
-   } finally {
+   using cleanup = deferCleanup(() => {
       captured.restore();
-   }
+   });
+
+   const api = _createApi({ close: () => { closes += 1; } });
+   api.install();
+   captured.listeners.keydown({ key: 'Escape', defaultPrevented: true, preventDefault() {} });
+
+   assert.equal(closes, 0);
 });
 
 
@@ -366,16 +367,16 @@ test('Test_CreateTooltipGlobalListeners_TestKeyboardNotSuspended_ExpectEscapeClo
    const captured = _captureDocumentListeners();
    let closes = 0;
 
-   try {
-      const api = _createApi({
-         isKeyboardSuspended: () => false,
-         close: () => { closes += 1; },
-      });
-      api.install();
-      captured.listeners.keydown({ key: 'Escape', preventDefault() {} });
-
-      assert.equal(closes, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       captured.restore();
-   }
+   });
+
+   const api = _createApi({
+      isKeyboardSuspended: () => false,
+      close: () => { closes += 1; },
+   });
+   api.install();
+   captured.listeners.keydown({ key: 'Escape', preventDefault() {} });
+
+   assert.equal(closes, 1);
 });

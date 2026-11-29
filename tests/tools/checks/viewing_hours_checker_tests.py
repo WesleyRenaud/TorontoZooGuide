@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import closing, ExitStack
 from datetime import date
 from pathlib import Path
 import sqlite3
@@ -258,17 +259,14 @@ def Test_CheckSchedules_TestFeaturedHours_ExpectMonthAligned(
    if ( Paths.ROOT / photo ).is_file():
       assert photo in output
 
-   connection = DatabaseConnectionProvider.open( str( database ) )
-   RequestConnectionProvider.set( connection )
-
-   try:
+   with ExitStack() as cleanup:
+      connection = cleanup.enter_context( closing( DatabaseConnectionProvider.open( str( database ) ) ) )
+      RequestConnectionProvider.set( connection )
+      cleanup.callback( RequestConnectionProvider.clear )
       rows = {
          item.species: item
          for item in AnimalCoordinator.get_animal_visibility_schedules()
       }
-   finally:
-      RequestConnectionProvider.clear()
-      connection.close()
 
    assert set( rows ) == { HIPPO, OTTER, WOMBAT, CAMEL }
    assert rows[ HIPPO ].start_date == '2026-10-20'

@@ -13,6 +13,7 @@ import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/o
 import { ConsoleStatusPresenter } from '../../../../../scripts/consoleOperations/shell/consoleStatusPresenter.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -139,17 +140,17 @@ test('Test_CreateAnimalOffDisplayController_TestShow_ExpectPanelActivated', asyn
    const originals = _installBaseStubs({ activations, autofillArgs });
    const panelEl = { id: 'animal-off' };
 
-   try {
-      const { controller } = _createController({ panelEl });
-
-      await controller.show();
-
-      assert.deepEqual(activations, [panelEl]);
-      assert.equal(autofillArgs[Position.FIRST].loadExhibits, ConsoleOptionsLoader.loadExhibits);
-      assert.equal(autofillArgs[Position.FIRST].loadExhibitsForSpecies, ConsoleOptionsLoader.loadExhibitsForSpecies);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { controller } = _createController({ panelEl });
+
+   await controller.show();
+
+   assert.deepEqual(activations, [panelEl]);
+   assert.equal(autofillArgs[Position.FIRST].loadExhibits, ConsoleOptionsLoader.loadExhibits);
+   assert.equal(autofillArgs[Position.FIRST].loadExhibitsForSpecies, ConsoleOptionsLoader.loadExhibitsForSpecies);
 });
 
 
@@ -180,28 +181,28 @@ test('Test_CreateAnimalOffDisplayController_TestSubmitSuccess_ExpectStatus', asy
       return { success: true, species, exhibit };
    };
 
-   try {
-      const { submitButtonEl } = _createController({
-         species,
-         exhibit,
-         startDate,
-         message,
-         closureUpdateEl: document.createElement('select'),
-      });
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(
-         statuses.some((entry) => (
-            entry[Position.SECOND] === Strings.status.animalOffDisplay({ species, exhibit })
-            && entry[Position.THIRD] === 'is-success'
-         ))
-      );
-      assert.ok(resets.length >= 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       UpdateOptions.loadActiveUpdates = originalLoadUpdates;
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl } = _createController({
+      species,
+      exhibit,
+      startDate,
+      message,
+      closureUpdateEl: document.createElement('select'),
+   });
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(
+      statuses.some((entry) => (
+         entry[Position.SECOND] === Strings.status.animalOffDisplay({ species, exhibit })
+         && entry[Position.THIRD] === 'is-success'
+      ))
+   );
+   assert.ok(resets.length >= 1);
 });
 
 
@@ -237,37 +238,37 @@ test('Test_CreateAnimalOffDisplayController_TestClosureUpdate_ExpectUpdateDates'
       return { success: true, species, exhibit };
    };
 
-   try {
-      const { submitButtonEl, startDateEl, endDateEl } = _createController({
-         species,
-         exhibit,
-         closureUpdateEl,
-      });
-
-      closureUpdateEl.listeners.change();
-
-      assert.equal(startDateEl.disabled, true);
-      assert.equal(startDateEl.value, startDate);
-      assert.equal(endDateEl.disabled, true);
-      assert.equal(endDateEl.value, endDate);
-
-      await submitButtonEl.listeners.click();
-
-      assert.deepEqual(payloads, [{
-         species,
-         exhibit,
-         viewingScopes,
-         startDate,
-         endDate,
-         message: 'Vet care',
-         isOffDisplayForSeason: false,
-         closureUpdateTitle: title,
-         closureUpdateStartDate: startDate,
-      }]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       UpdateOptions.loadActiveUpdates = originalLoad;
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl, startDateEl, endDateEl } = _createController({
+      species,
+      exhibit,
+      closureUpdateEl,
+   });
+
+   closureUpdateEl.listeners.change();
+
+   assert.equal(startDateEl.disabled, true);
+   assert.equal(startDateEl.value, startDate);
+   assert.equal(endDateEl.disabled, true);
+   assert.equal(endDateEl.value, endDate);
+
+   await submitButtonEl.listeners.click();
+
+   assert.deepEqual(payloads, [{
+      species,
+      exhibit,
+      viewingScopes,
+      startDate,
+      endDate,
+      message: 'Vet care',
+      isOffDisplayForSeason: false,
+      closureUpdateTitle: title,
+      closureUpdateStartDate: startDate,
+   }]);
 });
 
 
@@ -275,20 +276,20 @@ test('Test_CreateAnimalOffDisplayController_TestMissingSpecies_ExpectErrorStatus
    const statuses = [];
    const originals = _installBaseStubs({ statuses });
 
-   try {
-      const { submitButtonEl } = _createController({ species: '', exhibit: '' });
-      ControllerHelper.getFieldValue = () => '';
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(
-         statuses.some((entry) => (
-            entry[Position.SECOND] === Strings.validation.entityRequired(Strings.labels.species)
-         ))
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl } = _createController({ species: '', exhibit: '' });
+   ControllerHelper.getFieldValue = () => '';
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(
+      statuses.some((entry) => (
+         entry[Position.SECOND] === Strings.validation.entityRequired(Strings.labels.species)
+      ))
+   );
 });
 
 
@@ -297,20 +298,20 @@ test('Test_CreateAnimalOffDisplayController_TestMissingExhibit_ExpectErrorStatus
    const species = 'Lion';
    const originals = _installBaseStubs({ statuses });
 
-   try {
-      const { submitButtonEl, speciesEl } = _createController({ species, exhibit: '' });
-      ControllerHelper.getFieldValue = (el) => (el === speciesEl ? species : '');
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(
-         statuses.some((entry) => (
-            entry[Position.SECOND] === Strings.validation.entityRequired(Strings.entityLabels.exhibit)
-         ))
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl, speciesEl } = _createController({ species, exhibit: '' });
+   ControllerHelper.getFieldValue = (el) => (el === speciesEl ? species : '');
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(
+      statuses.some((entry) => (
+         entry[Position.SECOND] === Strings.validation.entityRequired(Strings.entityLabels.exhibit)
+      ))
+   );
 });
 
 
@@ -320,15 +321,15 @@ test('Test_CreateAnimalOffDisplayController_TestInvalidDateRange_ExpectErrorStat
    const originals = _installBaseStubs({ statuses });
    ControllerHelper.validateOptionalDateRange = () => badRange;
 
-   try {
-      const { submitButtonEl } = _createController();
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(statuses.some((entry) => entry[Position.SECOND] === badRange));
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl } = _createController();
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(statuses.some((entry) => entry[Position.SECOND] === badRange));
 });
 
 
@@ -339,15 +340,15 @@ test('Test_CreateAnimalOffDisplayController_TestMutationFailure_ExpectErrorStatu
    ApiErrorMessageResolver.resolveConsoleMutationError = () => mutationFailed;
    ConsoleOperationsClient.setAnimalOffDisplay = async () => ({ success: false });
 
-   try {
-      const { submitButtonEl } = _createController();
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(statuses.some((entry) => entry[Position.SECOND] === mutationFailed));
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl } = _createController();
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(statuses.some((entry) => entry[Position.SECOND] === mutationFailed));
 });
 
 
@@ -358,15 +359,15 @@ test('Test_CreateAnimalOffDisplayController_TestNetworkError_ExpectRequestFailed
       throw new Error('network');
    };
 
-   try {
-      const { submitButtonEl } = _createController();
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(statuses.some((entry) => entry[Position.SECOND] === Strings.common.requestFailed));
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl } = _createController();
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(statuses.some((entry) => entry[Position.SECOND] === Strings.common.requestFailed));
 });
 
 
@@ -374,16 +375,16 @@ test('Test_CreateAnimalOffDisplayController_TestHideAndCancel_ExpectPanelHidden'
    const hides = [];
    const originals = _installBaseStubs({ hides });
 
-   try {
-      const { controller, cancelButtonEl } = _createController();
-
-      controller.hide();
-      cancelButtonEl.listeners.click();
-
-      assert.equal(hides.length, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { controller, cancelButtonEl } = _createController();
+
+   controller.hide();
+   cancelButtonEl.listeners.click();
+
+   assert.equal(hides.length, 2);
 });
 
 

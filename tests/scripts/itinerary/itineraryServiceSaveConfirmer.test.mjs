@@ -18,6 +18,7 @@ import { VisitWindowOverflowFragment } from '../../../scripts/itinerary/panel/vi
 import { WildEncounterUnscheduleFragment } from '../../../scripts/itinerary/panel/wildEncounterUnscheduleFragment.js';
 import { WildEncounterConflictResolver } from '../../../scripts/itinerary/wizard/wildEncounterConflictResolver.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 function _stubErrorTypeChecks(activeType) {
    const originals = {
@@ -105,16 +106,16 @@ async function _assertConfirmationFlagPath({
       return { result: { errorType: 'success' }, diffBaseline: options.diffBaseline };
    };
 
-   try {
-      await ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations({ date });
-
-      assert.equal(payloads[Position.FIRST][expectedFlag], true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryClient.setItineraryRequest = originalRequest;
       fragment[showMethod] = originalShow;
       ItineraryServiceSaveConfirmer.requestSetItineraryConfirmation = originalConfirm;
       restore();
-   }
+   });
+
+   await ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations({ date });
+
+   assert.equal(payloads[Position.FIRST][expectedFlag], true);
 }
 
 
@@ -138,15 +139,15 @@ test('Test_GetSetItineraryResultPayload_TestWithItinerary_ExpectPayload', () => 
    const date = '2026-06-15';
    ItineraryShape.toSetItineraryPayload = (itinerary) => ({ date: itinerary.date });
 
-   try {
-      const payload = ItineraryServiceSaveConfirmer.getSetItineraryResultPayload({
-         itinerary: { date },
-      });
-
-      assert.equal(payload.date, date);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryShape.toSetItineraryPayload = original;
-   }
+   });
+
+   const payload = ItineraryServiceSaveConfirmer.getSetItineraryResultPayload({
+      itinerary: { date },
+   });
+
+   assert.equal(payload.date, date);
 });
 
 
@@ -154,13 +155,13 @@ test('Test_GetSetItineraryResultPayload_TestEmpty_ExpectEmptyObject', () => {
    const original = ItineraryShape.toSetItineraryPayload;
    ItineraryShape.toSetItineraryPayload = (itinerary) => ({ date: itinerary.date });
 
-   try {
-      const payload = ItineraryServiceSaveConfirmer.getSetItineraryResultPayload({});
-
-      assert.deepEqual(payload, {});
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryShape.toSetItineraryPayload = original;
-   }
+   });
+
+   const payload = ItineraryServiceSaveConfirmer.getSetItineraryResultPayload({});
+
+   assert.deepEqual(payload, {});
 });
 
 
@@ -181,32 +182,32 @@ test('Test_RequestSetItineraryConfirmation_TestConfirm_ExpectConfirmedResult', a
       issues,
    });
 
-   try {
-      const confirmedPromise = ItineraryServiceSaveConfirmer.requestSetItineraryConfirmation({
-         showConfirmation: ({ onConfirm }) => {
-            confirmHandler = onConfirm;
-         },
-         initialResult: { issues: ['a'] },
-         payload: { date },
-         diffBaseline,
-         buildConfirmedPayload: () => confirmedPayload,
-         beforeConfirm: async (...args) => {
-            beforeConfirmCalls.push(args);
-         },
-      });
-      const doNotShowAgain = true;
-      await confirmHandler({ doNotShowAgain });
-      const confirmed = await confirmedPromise;
-
-      assert.equal(beforeConfirmCalls.length, 1);
-      assert.deepEqual(beforeConfirmCalls[Position.FIRST], [{ doNotShowAgain }]);
-      assert.equal(confirmed.result.confirmed, true);
-      assert.deepEqual(confirmed.result.payload, confirmedPayload);
-      assert.equal(confirmed.diffBaseline, diffBaseline);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations = originalRequest;
       ItineraryConfirmationResult.createItineraryConfirmationCancelledResult = originalCancelled;
-   }
+   });
+
+   const confirmedPromise = ItineraryServiceSaveConfirmer.requestSetItineraryConfirmation({
+      showConfirmation: ({ onConfirm }) => {
+         confirmHandler = onConfirm;
+      },
+      initialResult: { issues: ['a'] },
+      payload: { date },
+      diffBaseline,
+      buildConfirmedPayload: () => confirmedPayload,
+      beforeConfirm: async (...args) => {
+         beforeConfirmCalls.push(args);
+      },
+   });
+   const doNotShowAgain = true;
+   await confirmHandler({ doNotShowAgain });
+   const confirmed = await confirmedPromise;
+
+   assert.equal(beforeConfirmCalls.length, 1);
+   assert.deepEqual(beforeConfirmCalls[Position.FIRST], [{ doNotShowAgain }]);
+   assert.equal(confirmed.result.confirmed, true);
+   assert.deepEqual(confirmed.result.payload, confirmedPayload);
+   assert.equal(confirmed.diffBaseline, diffBaseline);
 });
 
 
@@ -225,24 +226,24 @@ test('Test_RequestSetItineraryConfirmation_TestCancel_ExpectCancelledResult', as
       issues: nextIssues,
    });
 
-   try {
-      const cancelledPromise = ItineraryServiceSaveConfirmer.requestSetItineraryConfirmation({
-         showConfirmation: ({ onCancel }) => {
-            cancelHandler = onCancel;
-         },
-         initialResult: { issues },
-         payload: {},
-         diffBaseline: null,
-         buildConfirmedPayload: () => ({}),
-      });
-      cancelHandler();
-      const cancelled = await cancelledPromise;
-
-      assert.deepEqual(cancelled, cancelledResult);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations = originalRequest;
       ItineraryConfirmationResult.createItineraryConfirmationCancelledResult = originalCancelled;
-   }
+   });
+
+   const cancelledPromise = ItineraryServiceSaveConfirmer.requestSetItineraryConfirmation({
+      showConfirmation: ({ onCancel }) => {
+         cancelHandler = onCancel;
+      },
+      initialResult: { issues },
+      payload: {},
+      diffBaseline: null,
+      buildConfirmedPayload: () => ({}),
+   });
+   cancelHandler();
+   const cancelled = await cancelledPromise;
+
+   assert.deepEqual(cancelled, cancelledResult);
 });
 
 
@@ -254,18 +255,18 @@ test('Test_RequestSetItineraryWithConfirmations_TestSuccess_ExpectConfirmed', as
    const apiResult = { errorType: 'success', itinerary: {} };
    ItineraryClient.setItineraryRequest = async () => apiResult;
 
-   try {
-      const confirmed = await ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations(
-         { date },
-         diffBaseline
-      );
-
-      assert.equal(confirmed.result, apiResult);
-      assert.equal(confirmed.diffBaseline, diffBaseline);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryClient.setItineraryRequest = originalRequest;
       restore();
-   }
+   });
+
+   const confirmed = await ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations(
+      { date },
+      diffBaseline
+   );
+
+   assert.equal(confirmed.result, apiResult);
+   assert.equal(confirmed.diffBaseline, diffBaseline);
 });
 
 
@@ -316,23 +317,23 @@ test('Test_RequestSetItineraryWithConfirmations_TestConflictPath_ExpectConfirmat
       return { result: { errorType: 'success' }, diffBaseline: null };
    };
 
-   try {
-      const result = await ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations({
-         guardiansTalks: [],
-         wildEncounters: [],
-      });
-
-      assert.equal(confirmCalls, 1);
-      assert.equal(result.result.errorType, 'success');
-      assert.ok(shown);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryClient.setItineraryRequest = originalRequest;
       ScheduleTimeConflictFragment.showScheduleTimeConflictConfirmation = originalShow;
       WildEncounterConflictResolver.applyConflictSelectionToItineraryDraft = originalApply;
       ItineraryServiceSaveConfirmer.getSetItineraryResultPayload = originalPayload;
       ItineraryServiceSaveConfirmer.requestSetItineraryConfirmation = originalConfirm;
       restore();
-   }
+   });
+
+   const result = await ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations({
+      guardiansTalks: [],
+      wildEncounters: [],
+   });
+
+   assert.equal(confirmCalls, 1);
+   assert.equal(result.result.errorType, 'success');
+   assert.ok(shown);
 });
 
 
@@ -448,18 +449,18 @@ test('Test_RequestSetItineraryWithConfirmations_TestMultiWarnings_ExpectMergedOp
       return { result: { errorType: 'success' }, diffBaseline: null };
    };
 
-   try {
-      await ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations({ date });
-
-      assert.equal(payload.confirmingGuardiansTalkUnschedule, confirmingGuardiansTalkUnschedule);
-      assert.equal(payload.confirmingFixedTimeItemLongWait, confirmingFixedTimeItemLongWait);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryClient.setItineraryRequest = originalRequest;
       ItineraryBuildWarningsFragment.showItineraryBuildWarningsConfirmation = originalShow;
       ItineraryBuildWarningsFragment.buildConfirmedOptionsFromBuildWarnings = originalBuild;
       ItineraryServiceSaveConfirmer.requestSetItineraryConfirmation = originalConfirm;
       restore();
-   }
+   });
+
+   await ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations({ date });
+
+   assert.equal(payload.confirmingGuardiansTalkUnschedule, confirmingGuardiansTalkUnschedule);
+   assert.equal(payload.confirmingFixedTimeItemLongWait, confirmingFixedTimeItemLongWait);
 });
 
 
@@ -471,16 +472,16 @@ test('Test_RequestSetItineraryWithConfirmations_TestUnhandledError_ExpectPassthr
    const apiResult = { errorType: 'unknown', issues: [] };
    ItineraryClient.setItineraryRequest = async () => apiResult;
 
-   try {
-      const confirmed = await ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations(
-         { date },
-         diffBaseline
-      );
-
-      assert.equal(confirmed.result, apiResult);
-      assert.equal(confirmed.diffBaseline, diffBaseline);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryClient.setItineraryRequest = originalRequest;
       restore();
-   }
+   });
+
+   const confirmed = await ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations(
+      { date },
+      diffBaseline
+   );
+
+   assert.equal(confirmed.result, apiResult);
+   assert.equal(confirmed.diffBaseline, diffBaseline);
 });

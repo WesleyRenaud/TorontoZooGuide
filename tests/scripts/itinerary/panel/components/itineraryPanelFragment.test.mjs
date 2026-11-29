@@ -5,6 +5,7 @@ import { ItineraryPanelFocus } from '../../../../../scripts/itinerary/panel/itin
 import { ItineraryPanelFragment } from '../../../../../scripts/itinerary/panel/components/itineraryPanelFragment.js';
 import { ItineraryPanelPopupBuilder } from '../../../../../scripts/itinerary/panel/components/itineraryPanelPopupBuilder.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks({
@@ -37,14 +38,14 @@ test('Test_GetItineraryOverlayMountEl_TestMissingFlow_ExpectMap', () => {
       selector === `.${map.className}` ? map : originalQuery(selector)
    );
 
-   try {
-      const mount = ItineraryPanelFragment.getItineraryOverlayMountEl();
-
-      assert.equal(mount, map);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.getElementById = originalGet;
       document.querySelector = originalQuery;
-   }
+   });
+
+   const mount = ItineraryPanelFragment.getItineraryOverlayMountEl();
+
+   assert.equal(mount, map);
 });
 
 
@@ -180,23 +181,23 @@ test('Test_MountDismissablePopup_TestEscape_ExpectDismiss', () => {
    };
    document.removeEventListener = () => {};
 
-   try {
-      const mounted = ItineraryPanelFragment.mountDismissablePopup({
-         mountEl: document.body,
-         root,
-         overlay,
-         onDismiss: () => {
-            dismissals.push('escape');
-         },
-      });
-      keyHandler?.({ key: 'Escape', preventDefault() {} });
-      mounted.close();
-
-      assert.ok(dismissals.includes('escape'));
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.addEventListener = originalAdd;
       document.removeEventListener = originalRemove;
-   }
+   });
+
+   const mounted = ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: document.body,
+      root,
+      overlay,
+      onDismiss: () => {
+         dismissals.push('escape');
+      },
+   });
+   keyHandler?.({ key: 'Escape', preventDefault() {} });
+   mounted.close();
+
+   assert.ok(dismissals.includes('escape'));
 });
 
 
@@ -213,24 +214,24 @@ test('Test_MountDismissablePopup_TestDismissFlagsOff_ExpectNoOverlayOrEscape', (
       }
    };
 
-   try {
-      ItineraryPanelFragment.mountDismissablePopup({
-         mountEl: document.body,
-         root,
-         overlay,
-         dismissOnOverlayClick: false,
-         dismissOnEscape: false,
-         onDismiss: () => {
-            dismissals.push(true);
-         },
-      });
-      keyHandler?.({ key: 'Escape', preventDefault() {} });
-
-      assert.equal(overlay.listeners.click, undefined);
-      assert.deepEqual(dismissals, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.addEventListener = originalAdd;
-   }
+   });
+
+   ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: document.body,
+      root,
+      overlay,
+      dismissOnOverlayClick: false,
+      dismissOnEscape: false,
+      onDismiss: () => {
+         dismissals.push(true);
+      },
+   });
+   keyHandler?.({ key: 'Escape', preventDefault() {} });
+
+   assert.equal(overlay.listeners.click, undefined);
+   assert.deepEqual(dismissals, []);
 });
 
 
@@ -250,18 +251,18 @@ test('Test_CreateItineraryPopupLayout_TestJoinClassNames_ExpectPopupBuilder', ()
       return button;
    };
 
-   try {
-      ItineraryPanelFragment.createItineraryPopupLayout({
-         popupClassName,
-         actionsClassName: 'actions-extra',
-         actionButtons: [{ key: 'ok', label: 'OK' }],
-      });
-
-      assert.ok(joins.some((args) => args.includes('tzg-popup')));
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPanelPopupBuilder.joinClassNames = originalJoin;
       ItineraryPanelPopupBuilder.createPopupButton = originalButton;
-   }
+   });
+
+   ItineraryPanelFragment.createItineraryPopupLayout({
+      popupClassName,
+      actionsClassName: 'actions-extra',
+      actionButtons: [{ key: 'ok', label: 'OK' }],
+   });
+
+   assert.ok(joins.some((args) => args.includes('tzg-popup')));
 });
 
 

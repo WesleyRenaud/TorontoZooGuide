@@ -9,6 +9,7 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { RegionColors } from '../../../../../scripts/shared/regionColors.js';
 import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineLayoutConstants.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -25,16 +26,16 @@ test('Test_ApplyScheduledPillRegionColors_TestItem_ExpectDelegate', () => {
       applies.push(args);
    };
 
-   try {
-      const pill = document.createElement('div');
-      ScheduledTimelinePillBuilder.applyScheduledPillRegionColors(pill, { region: 'Africa' });
-
-      assert.equal(applies.length, 1);
-      assert.equal(applies.at(Position.FIRST).at(Position.SECOND), regionSlug);
-   } finally {
+   using cleanup = deferCleanup(() => {
       RegionColors.resolveRegionColorSlugForScheduledItem = originalResolve;
       RegionColors.applyRegionColorsToElement = originalApply;
-   }
+   });
+
+   const pill = document.createElement('div');
+   ScheduledTimelinePillBuilder.applyScheduledPillRegionColors(pill, { region: 'Africa' });
+
+   assert.equal(applies.length, 1);
+   assert.equal(applies.at(Position.FIRST).at(Position.SECOND), regionSlug);
 });
 
 
@@ -103,22 +104,22 @@ test('Test_ReplaceGroupedScheduledPillLabel_TestSuffix_ExpectCount', () => {
       return el;
    };
 
-   try {
-      const mount = document.createElement('div');
-      mount.appendChild(document.createElement('span'));
-      ScheduledTimelinePillBuilder.replaceGroupedScheduledPillLabel(mount, {
-         label,
-         suffixCount,
-      });
-
-      assert.equal(mount.querySelector('.label')?.textContent, label);
-      assert.equal(
-         mount.querySelector('.itinerary-day-scheduled-pill-count')?.textContent,
-         Strings.itinerary.dayPlanner.scheduledPillMoreCount(suffixCount)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       OpenTimelineView.createPillLabelNode = originalCreate;
-   }
+   });
+
+   const mount = document.createElement('div');
+   mount.appendChild(document.createElement('span'));
+   ScheduledTimelinePillBuilder.replaceGroupedScheduledPillLabel(mount, {
+      label,
+      suffixCount,
+   });
+
+   assert.equal(mount.querySelector('.label')?.textContent, label);
+   assert.equal(
+      mount.querySelector('.itinerary-day-scheduled-pill-count')?.textContent,
+      Strings.itinerary.dayPlanner.scheduledPillMoreCount(suffixCount)
+   );
 });
 
 
@@ -191,31 +192,31 @@ test('Test_BuildGroupedScheduledPill_TestNavigation_ExpectActiveIndex', () => {
    });
    ItineraryPillView.bindPillMenu = () => {};
 
-   try {
-      const pill = ScheduledTimelinePillBuilder.buildGroupedScheduledPill(
-         groupItems,
-         durationMinutes,
-         { menuAriaLabel: 'Menu' }
-      );
-      pill.querySelector('.itinerary-day-scheduled-pill-toggle--next')?.listeners.click({
-         stopPropagation() {},
-      });
-      const afterNext = pill.getAttribute('data-active-group-index');
-      pill.querySelector('.itinerary-day-scheduled-pill-toggle--previous')?.listeners.click({
-         stopPropagation() {},
-      });
-
-      assert.ok(pill.classList.contains('itinerary-day-scheduled-pill--grouped'));
-      assert.ok(pill.classList.contains('itinerary-day-scheduled-pill--extended'));
-      assert.equal(pill.getAttribute('data-group-size'), String(groupItems.length));
-      assert.equal(afterNext, String(Position.SECOND));
-      assert.equal(pill.getAttribute('data-active-group-index'), String(Position.FIRST));
-   } finally {
+   using cleanup = deferCleanup(() => {
       OpenTimelineView.createPillLabelNode = originalCreate;
       ScheduledPillPresenter.isExtendedScheduledPill = originalExtended;
       ItineraryPillView.buildPillMenuNodes = originalBuild;
       ItineraryPillView.bindPillMenu = originalBind;
-   }
+   });
+
+   const pill = ScheduledTimelinePillBuilder.buildGroupedScheduledPill(
+      groupItems,
+      durationMinutes,
+      { menuAriaLabel: 'Menu' }
+   );
+   pill.querySelector('.itinerary-day-scheduled-pill-toggle--next')?.listeners.click({
+      stopPropagation() {},
+   });
+   const afterNext = pill.getAttribute('data-active-group-index');
+   pill.querySelector('.itinerary-day-scheduled-pill-toggle--previous')?.listeners.click({
+      stopPropagation() {},
+   });
+
+   assert.ok(pill.classList.contains('itinerary-day-scheduled-pill--grouped'));
+   assert.ok(pill.classList.contains('itinerary-day-scheduled-pill--extended'));
+   assert.equal(pill.getAttribute('data-group-size'), String(groupItems.length));
+   assert.equal(afterNext, String(Position.SECOND));
+   assert.equal(pill.getAttribute('data-active-group-index'), String(Position.FIRST));
 });
 
 
@@ -243,23 +244,23 @@ test('Test_BuildScheduledPillWithMenu_TestExtended_ExpectMenuBound', () => {
       binds.push(args);
    };
 
-   try {
-      const pill = ScheduledTimelinePillBuilder.buildScheduledPillWithMenu(label, durationMinutes, {
-         startTime: '10:00',
-         endTime: '10:40',
-         menuItems: [{ label: 'Unschedule', onAction: () => {} }],
-         menuAriaLabel: 'Menu',
-      });
-
-      assert.ok(pill.classList.contains('itinerary-day-scheduled-pill--with-menu'));
-      assert.ok(pill.classList.contains('itinerary-day-scheduled-pill--extended'));
-      assert.equal(binds.length, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       OpenTimelineView.createPillLabelNode = originalCreate;
       ScheduledPillPresenter.isExtendedScheduledPill = originalExtended;
       ItineraryPillView.buildPillMenuNodes = originalBuild;
       ItineraryPillView.bindPillMenu = originalBind;
-   }
+   });
+
+   const pill = ScheduledTimelinePillBuilder.buildScheduledPillWithMenu(label, durationMinutes, {
+      startTime: '10:00',
+      endTime: '10:40',
+      menuItems: [{ label: 'Unschedule', onAction: () => {} }],
+      menuAriaLabel: 'Menu',
+   });
+
+   assert.ok(pill.classList.contains('itinerary-day-scheduled-pill--with-menu'));
+   assert.ok(pill.classList.contains('itinerary-day-scheduled-pill--extended'));
+   assert.equal(binds.length, 1);
 });
 
 
@@ -277,18 +278,18 @@ test('Test_BuildScheduledPillWithoutMenu_TestCompact_ExpectSpan', () => {
    };
    ScheduledPillPresenter.isExtendedScheduledPill = () => false;
 
-   try {
-      const compact = ScheduledTimelinePillBuilder.buildScheduledPillWithoutMenu(label, durationMinutes, {
-         startTime: '10:00',
-         endTime: '10:15',
-      });
-
-      assert.equal(compact.tagName, 'span');
-      assert.equal(compact.className, 'itinerary-day-scheduled-pill');
-   } finally {
+   using cleanup = deferCleanup(() => {
       OpenTimelineView.createPillLabelNode = originalCreate;
       ScheduledPillPresenter.isExtendedScheduledPill = originalExtended;
-   }
+   });
+
+   const compact = ScheduledTimelinePillBuilder.buildScheduledPillWithoutMenu(label, durationMinutes, {
+      startTime: '10:00',
+      endTime: '10:15',
+   });
+
+   assert.equal(compact.tagName, 'span');
+   assert.equal(compact.className, 'itinerary-day-scheduled-pill');
 });
 
 
@@ -306,16 +307,16 @@ test('Test_BuildScheduledPillWithoutMenu_TestExtended_ExpectHeader', () => {
    };
    ScheduledPillPresenter.isExtendedScheduledPill = () => true;
 
-   try {
-      const extended = ScheduledTimelinePillBuilder.buildScheduledPillWithoutMenu(label, durationMinutes, {
-         startTime: '10:00',
-         endTime: '10:40',
-      });
-
-      assert.ok(extended.classList.contains('itinerary-day-scheduled-pill--extended'));
-      assert.ok(extended.querySelector('.itinerary-day-scheduled-pill-header'));
-   } finally {
+   using cleanup = deferCleanup(() => {
       OpenTimelineView.createPillLabelNode = originalCreate;
       ScheduledPillPresenter.isExtendedScheduledPill = originalExtended;
-   }
+   });
+
+   const extended = ScheduledTimelinePillBuilder.buildScheduledPillWithoutMenu(label, durationMinutes, {
+      startTime: '10:00',
+      endTime: '10:40',
+   });
+
+   assert.ok(extended.classList.contains('itinerary-day-scheduled-pill--extended'));
+   assert.ok(extended.querySelector('.itinerary-day-scheduled-pill-header'));
 });

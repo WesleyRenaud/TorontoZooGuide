@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { ConsoleOperationRefsCollector } from '../../../../scripts/consoleOperations/bootstrap/consoleOperationRefsCollector.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -185,17 +186,17 @@ test('Test_CollectConsoleOperationRefs_TestConfig_ExpectAllGroups', () => {
    const originalGet = ConsoleOperationRefsCollector.getById;
    ConsoleOperationRefsCollector.getById = (_doc, id) => ({ id });
 
-   try {
-      const refs = ConsoleOperationRefsCollector.collectConsoleOperationRefs({});
-      const expectedGroups = Object.keys(ConsoleOperationRefsCollector.CONSOLE_OPERATION_REF_CONFIG);
-
-      assert.deepEqual(Object.keys(refs).sort(), expectedGroups.slice().sort());
-      assert.ok(refs.animals.offDisplay.showButtonEl);
-      assert.ok(refs.wildEncounters.cancelOccurrence.wildEncounterEl);
-      assert.equal(refs.wildEncounters.cancelOccurrence.wildEncounterEl.id, 'cancelWildEncounterOccurrenceName');
-      assert.ok(refs.restaurants.openingSchedule.presetEl);
-      assert.ok(refs.updates.edit.updateEl);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationRefsCollector.getById = originalGet;
-   }
+   });
+
+   const refs = ConsoleOperationRefsCollector.collectConsoleOperationRefs({});
+   const expectedGroups = Object.keys(ConsoleOperationRefsCollector.CONSOLE_OPERATION_REF_CONFIG);
+
+   assert.deepEqual(Object.keys(refs).sort(), expectedGroups.slice().sort());
+   assert.ok(refs.animals.offDisplay.showButtonEl);
+   assert.ok(refs.wildEncounters.cancelOccurrence.wildEncounterEl);
+   assert.equal(refs.wildEncounters.cancelOccurrence.wildEncounterEl.id, 'cancelWildEncounterOccurrenceName');
+   assert.ok(refs.restaurants.openingSchedule.presetEl);
+   assert.ok(refs.updates.edit.updateEl);
 });

@@ -9,6 +9,7 @@ import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/o
 import { ConsoleDropdownPopulator } from '../../../../../scripts/consoleOperations/options/consoleDropdownPopulator.js';
 import { ConsoleStatusPresenter } from '../../../../../scripts/consoleOperations/shell/consoleStatusPresenter.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -41,36 +42,36 @@ test('Test_CreateRemoveRestroomAlertController_TestShowAndSubmitSuccess_ExpectSt
       return { success: true, restroom };
    };
 
-   try {
-      const showButtonEl = document.createElement('button');
-      const submitButtonEl = document.createElement('button');
-      const controller = RemoveRestroomController.createRemoveRestroomAlertController({
-         showButtonEl,
-         submitButtonEl,
-         cancelButtonEl: document.createElement('button'),
-         panelEl: { id: 'remove-restroom' },
-         statusEl: {},
-         restroomEl: document.createElement('select'),
-         activatePanel: () => {},
-      });
-
-      await controller.show();
-      assert.deepEqual(activations, [{ id: 'remove-restroom' }]);
-
-      await submitButtonEl.listeners.click();
-      assert.ok(
-         statuses.some((entry) => (
-            entry[1] === Strings.status.restroomAlertRemoved({ restroom }) && entry[2] === 'is-success'
-         ))
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ControllerHelper.loadOptionsAndShowPanel = originalLoad;
       ControllerHelper.reloadOptions = originalReload;
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.getFieldValue = originalGet;
       ControllerHelper.resetFormFields = originalReset;
       ConsoleOperationsClient.removeRestroomAlert = originalRemove;
-   }
+   });
+
+   const showButtonEl = document.createElement('button');
+   const submitButtonEl = document.createElement('button');
+   const controller = RemoveRestroomController.createRemoveRestroomAlertController({
+      showButtonEl,
+      submitButtonEl,
+      cancelButtonEl: document.createElement('button'),
+      panelEl: { id: 'remove-restroom' },
+      statusEl: {},
+      restroomEl: document.createElement('select'),
+      activatePanel: () => {},
+   });
+
+   await controller.show();
+   assert.deepEqual(activations, [{ id: 'remove-restroom' }]);
+
+   await submitButtonEl.listeners.click();
+   assert.ok(
+      statuses.some((entry) => (
+         entry[1] === Strings.status.restroomAlertRemoved({ restroom }) && entry[2] === 'is-success'
+      ))
+   );
 });
 
 
@@ -93,50 +94,50 @@ test('Test_CreateRemoveRestroomAlertController_TestValidationAndFailures_ExpectE
    };
    ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
 
-   try {
-      const submitButtonEl = document.createElement('button');
-      const cancelButtonEl = document.createElement('button');
-      const controller = RemoveRestroomController.createRemoveRestroomAlertController({
-         showButtonEl: document.createElement('button'),
-         submitButtonEl,
-         cancelButtonEl,
-         panelEl: {},
-         statusEl: {},
-         restroomEl: document.createElement('select'),
-         activatePanel: () => {},
-      });
-
-      ControllerHelper.getFieldValue = () => '';
-      await submitButtonEl.listeners.click();
-      assert.ok(
-         statuses.some((entry) => (
-            entry[1] === Strings.validation.entityRequired(Strings.entityLabels.restroom)
-            && entry[2] === 'is-error'
-         ))
-      );
-
-      statuses.length = 0;
-      ControllerHelper.getFieldValue = () => 'Near Cafe';
-      ConsoleOperationsClient.removeRestroomAlert = async () => ({ success: false });
-      await submitButtonEl.listeners.click();
-      assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
-
-      statuses.length = 0;
-      ConsoleOperationsClient.removeRestroomAlert = async () => {
-         throw new Error('network');
-      };
-      await submitButtonEl.listeners.click();
-      assert.ok(statuses.some((entry) => entry[1] === Strings.common.requestFailed));
-
-      controller.hide();
-      cancelButtonEl.listeners.click();
-      assert.equal(hides.length, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.getFieldValue = originalGet;
       ControllerHelper.resetFormFields = originalReset;
       ControllerHelper.hideConsolePanel = originalHide;
       ConsoleOperationsClient.removeRestroomAlert = originalRemove;
       ApiErrorMessageResolver.resolveConsoleMutationError = originalResolve;
-   }
+   });
+
+   const submitButtonEl = document.createElement('button');
+   const cancelButtonEl = document.createElement('button');
+   const controller = RemoveRestroomController.createRemoveRestroomAlertController({
+      showButtonEl: document.createElement('button'),
+      submitButtonEl,
+      cancelButtonEl,
+      panelEl: {},
+      statusEl: {},
+      restroomEl: document.createElement('select'),
+      activatePanel: () => {},
+   });
+
+   ControllerHelper.getFieldValue = () => '';
+   await submitButtonEl.listeners.click();
+   assert.ok(
+      statuses.some((entry) => (
+         entry[1] === Strings.validation.entityRequired(Strings.entityLabels.restroom)
+         && entry[2] === 'is-error'
+      ))
+   );
+
+   statuses.length = 0;
+   ControllerHelper.getFieldValue = () => 'Near Cafe';
+   ConsoleOperationsClient.removeRestroomAlert = async () => ({ success: false });
+   await submitButtonEl.listeners.click();
+   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+
+   statuses.length = 0;
+   ConsoleOperationsClient.removeRestroomAlert = async () => {
+      throw new Error('network');
+   };
+   await submitButtonEl.listeners.click();
+   assert.ok(statuses.some((entry) => entry[1] === Strings.common.requestFailed));
+
+   controller.hide();
+   cancelButtonEl.listeners.click();
+   assert.equal(hides.length, 2);
 });

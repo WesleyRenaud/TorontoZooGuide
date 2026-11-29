@@ -4,6 +4,7 @@ import test from 'node:test';
 import { GuardiansTalkLinkedAnimalOpener } from '../../../../scripts/guardians/guardiansTalkLinkedAnimalOpener.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { GuardiansTalkTooltipRenderer } from '../../../../scripts/tooltips/renderers/guardiansTalkTooltipRenderer.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -35,17 +36,17 @@ test('Test_CreateCard_TestLinkedAnimal_ExpectSpeciesLinkTitle', () => {
       exhibit: location,
    });
 
-   try {
-      const card = GuardiansTalkTooltipRenderer.createCard({
-         name,
-         location,
-      }, Position.THIRD);
-
-      assert.match(card.textContent, new RegExp(name));
-      const titleLink = card.querySelector('.species-link');
-
-      assert.equal(titleLink.textContent, name);
-   } finally {
+   using cleanup = deferCleanup(() => {
       GuardiansTalkLinkedAnimalOpener.getGuardiansTalkLinkedAnimal = original;
-   }
+   });
+
+   const card = GuardiansTalkTooltipRenderer.createCard({
+      name,
+      location,
+   }, Position.THIRD);
+
+   assert.match(card.textContent, new RegExp(name));
+   const titleLink = card.querySelector('.species-link');
+
+   assert.equal(titleLink.textContent, name);
 });

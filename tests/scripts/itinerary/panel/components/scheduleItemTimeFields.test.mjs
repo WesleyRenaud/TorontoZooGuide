@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { ScheduleItemTimeFields } from '../../../../../scripts/itinerary/panel/components/scheduleItemTimeFields.js';
 import { ConsoleDateFactory } from '../../../../../scripts/datePickers/consoleDateFactory.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 function _getTimeInput(fields) {
@@ -173,25 +174,25 @@ test('Test_MakeScheduleItemTimeFields_TestPickerChange_ExpectSynced', () => {
       return instance;
    };
 
-   try {
-      const fields = ScheduleItemTimeFields.makeScheduleItemTimeFields({
-         timeLabel: 'Schedule time',
-         durationLabel: 'Duration',
-      });
-      capturedOptions.onChange([], changedTime, instance);
-      const options = fields.getScheduleTimeOptions();
-      const timeInput = _getTimeInput(fields);
-
-      assert.equal(capturedOptions.clickOpens, false);
-      assert.equal(timeInput.getAttribute('aria-haspopup'), 'dialog');
-      assert.equal(timeInput.getAttribute('aria-expanded'), 'false');
-      assert.deepEqual(options, {
-         startTime: changedTime,
-         durationMinutes: null,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDateFactory.initTimePicker = originalInit;
-   }
+   });
+
+   const fields = ScheduleItemTimeFields.makeScheduleItemTimeFields({
+      timeLabel: 'Schedule time',
+      durationLabel: 'Duration',
+   });
+   capturedOptions.onChange([], changedTime, instance);
+   const options = fields.getScheduleTimeOptions();
+   const timeInput = _getTimeInput(fields);
+
+   assert.equal(capturedOptions.clickOpens, false);
+   assert.equal(timeInput.getAttribute('aria-haspopup'), 'dialog');
+   assert.equal(timeInput.getAttribute('aria-expanded'), 'false');
+   assert.deepEqual(options, {
+      startTime: changedTime,
+      durationMinutes: null,
+   });
 });
 
 
@@ -212,20 +213,20 @@ test('Test_MakeScheduleItemTimeFields_TestPickerChangeWhileLocked_ExpectEmpty', 
       return instance;
    };
 
-   try {
-      const fields = ScheduleItemTimeFields.makeScheduleItemTimeFields({
-         timeLabel: 'Schedule time',
-         durationLabel: 'Duration',
-      });
-      fields.setFixedTimeScheduleMode({ lockTimes: true });
-      capturedOptions.onChange([], '3:00 PM', instance);
-      const options = fields.getScheduleTimeOptions();
-
-      assert.deepEqual(options, {
-         startTime: '',
-         durationMinutes: null,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDateFactory.initTimePicker = originalInit;
-   }
+   });
+
+   const fields = ScheduleItemTimeFields.makeScheduleItemTimeFields({
+      timeLabel: 'Schedule time',
+      durationLabel: 'Duration',
+   });
+   fields.setFixedTimeScheduleMode({ lockTimes: true });
+   capturedOptions.onChange([], '3:00 PM', instance);
+   const options = fields.getScheduleTimeOptions();
+
+   assert.deepEqual(options, {
+      startTime: '',
+      durationMinutes: null,
+   });
 });

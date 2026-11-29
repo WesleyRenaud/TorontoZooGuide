@@ -5,6 +5,7 @@ import { ExploreFilter } from '../../../scripts/search/exploreFilter.js';
 import { Strings } from '../../../scripts/strings.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { createDomNode } from '../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
@@ -229,21 +230,21 @@ test('Test_InitExploreTypeFilter_TestDropdownToggle_ExpectOpenClose', () => {
       selected: [ItemType.ANIMAL],
    });
 
-   try {
-      ExploreFilter.initExploreTypeFilter({
-         multiSelect,
-         getTransportationRoute: () => 'none',
-      });
-      button.listeners.click?.({
-         stopPropagation() {},
-      });
-      const opened = multiSelect.classList.contains('open');
-      documentListeners.click?.();
-      const closed = multiSelect.classList.contains('open');
-
-      assert.equal(opened, true);
-      assert.equal(closed, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.addEventListener = originalAddEventListener;
-   }
+   });
+
+   ExploreFilter.initExploreTypeFilter({
+      multiSelect,
+      getTransportationRoute: () => 'none',
+   });
+   button.listeners.click?.({
+      stopPropagation() {},
+   });
+   const opened = multiSelect.classList.contains('open');
+   documentListeners.click?.();
+   const closed = multiSelect.classList.contains('open');
+
+   assert.equal(opened, true);
+   assert.equal(closed, false);
 });

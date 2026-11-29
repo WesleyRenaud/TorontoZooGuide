@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
 import { ItineraryCardModal } from '../../../scripts/itinerary/itineraryCardModal.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { createDomNode } from '../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
@@ -248,11 +249,11 @@ test('Test_GetGearButton_TestPresent_ExpectGear', () => {
       return originalGetElementById(id);
    };
 
-   try {
-      assert.equal(ItineraryCardModal.getGearButton(), gear);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.getElementById = originalGetElementById;
-   }
+   });
+
+   assert.equal(ItineraryCardModal.getGearButton(), gear);
 });
 
 

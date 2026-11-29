@@ -5,6 +5,7 @@ import { ItineraryPathCalculator } from '../../../scripts/map/itineraryPathCalcu
 import { ItineraryPathFragment } from '../../../scripts/map/itineraryPathFragment.js';
 import { ZooMapConstants } from '../../../scripts/shared/zooMapConstants.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { createDomNode } from '../helpers/domNodeMock.mjs';
 import { querySelectorInNode } from '../helpers/domSelectorMock.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
@@ -134,19 +135,19 @@ test('Test_RenderItineraryPathOverlay_TestMissingSvgRoot_ExpectNoOp', async () =
    const originalGet = ItineraryPathOverlayRenderer.getSvgRoot;
    ItineraryPathOverlayRenderer.getSvgRoot = () => null;
 
-   try {
-      const render = () => {
-         ItineraryPathFragment.renderItineraryPathOverlay({
-            legs: [],
-            points: [
-               { xPx: 100, yPx: 200 },
-               { xPx: 300, yPx: 400 },
-            ],
-         });
-      };
-
-      assert.doesNotThrow(render);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPathOverlayRenderer.getSvgRoot = originalGet;
-   }
+   });
+
+   const render = () => {
+      ItineraryPathFragment.renderItineraryPathOverlay({
+         legs: [],
+         points: [
+            { xPx: 100, yPx: 200 },
+            { xPx: 300, yPx: 400 },
+         ],
+      });
+   };
+
+   assert.doesNotThrow(render);
 });

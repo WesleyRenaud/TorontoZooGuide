@@ -8,6 +8,7 @@ import { ExploreUpdateView } from '../../../scripts/updates/exploreUpdateView.js
 import { ExploreUpdatesHelper } from '../../../scripts/updates/exploreUpdatesHelper.js';
 import { ExploreUpdatesView } from '../../../scripts/updates/exploreUpdatesView.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -122,16 +123,16 @@ test('Test_CreateExploreUpdates_TestMissingOptions_ExpectNull', () => {
 test('Test_CreateExploreUpdates_TestMissingDate_ExpectHidden', async () => {
    const stubs = _installExploreStubs();
 
-   try {
-      const listEl = document.createElement('div');
-      const controller = ExploreFragment.createExploreUpdates({ listEl });
-      ExploreUpdatesHelper.buildTodayDatePayload = () => ({ month: null, day: null, year: null });
-      await controller.refresh();
-
-      assert.ok(stubs.visibility.some((entry) => entry.at(Position.SECOND) === false));
-   } finally {
+   using cleanup = deferCleanup(() => {
       stubs.restore();
-   }
+   });
+
+   const listEl = document.createElement('div');
+   const controller = ExploreFragment.createExploreUpdates({ listEl });
+   ExploreUpdatesHelper.buildTodayDatePayload = () => ({ month: null, day: null, year: null });
+   await controller.refresh();
+
+   assert.ok(stubs.visibility.some((entry) => entry.at(Position.SECOND) === false));
 });
 
 
@@ -139,38 +140,38 @@ test('Test_CreateExploreUpdates_TestRefresh_ExpectCards', async () => {
    const stubs = _installExploreStubs();
    const expectedCount = 3;
 
-   try {
-      const listEl = document.createElement('div');
-      const controller = ExploreFragment.createExploreUpdates({ listEl });
-      await controller.refresh();
-
-      assert.equal(listEl.children.length, expectedCount);
-      assert.equal(stubs.tabs.at(Position.LAST).updatesCount, 2);
-      assert.equal(stubs.navs.at(Position.LAST).itemCount, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       stubs.restore();
-   }
+   });
+
+   const listEl = document.createElement('div');
+   const controller = ExploreFragment.createExploreUpdates({ listEl });
+   await controller.refresh();
+
+   assert.equal(listEl.children.length, expectedCount);
+   assert.equal(stubs.tabs.at(Position.LAST).updatesCount, 2);
+   assert.equal(stubs.navs.at(Position.LAST).itemCount, 2);
 });
 
 
 test('Test_CreateExploreUpdates_TestStepAndTabs_ExpectActive', async () => {
    const stubs = _installExploreStubs();
 
-   try {
-      const listEl = document.createElement('div');
-      const controller = ExploreFragment.createExploreUpdates({ listEl });
-      await controller.refresh();
-      stubs.navs.at(Position.LAST).onStep(1);
-      const alertActive = listEl.children.at(Position.SECOND).textContent;
-      stubs.eventsTabEl.click();
-      stubs.updatesTabEl.click();
-      stubs.toggleEl.click();
-
-      assert.match(alertActive, /Alert:true/);
-      assert.equal(stubs.collapsed.at(Position.LAST).isCollapsed, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       stubs.restore();
-   }
+   });
+
+   const listEl = document.createElement('div');
+   const controller = ExploreFragment.createExploreUpdates({ listEl });
+   await controller.refresh();
+   stubs.navs.at(Position.LAST).onStep(1);
+   const alertActive = listEl.children.at(Position.SECOND).textContent;
+   stubs.eventsTabEl.click();
+   stubs.updatesTabEl.click();
+   stubs.toggleEl.click();
+
+   assert.match(alertActive, /Alert:true/);
+   assert.equal(stubs.collapsed.at(Position.LAST).isCollapsed, true);
 });
 
 
@@ -181,35 +182,35 @@ test('Test_CreateExploreUpdates_TestEventsRefresh_ExpectParade', async () => {
       resolveActive: () => ExploreFragment.EXPLORE_TAB.EVENTS,
    });
 
-   try {
-      const listEl = document.createElement('div');
-      const controller = ExploreFragment.createExploreUpdates({ listEl });
-      await controller.refresh();
-      stubs.navs.at(Position.LAST).onStep(1);
-
-      assert.equal(stubs.tabs.at(Position.LAST).activeTab, ExploreFragment.EXPLORE_TAB.EVENTS);
-      assert.match(listEl.children.at(Position.SECOND).textContent, /Parade:true/);
-   } finally {
+   using cleanup = deferCleanup(() => {
       stubs.restore();
-   }
+   });
+
+   const listEl = document.createElement('div');
+   const controller = ExploreFragment.createExploreUpdates({ listEl });
+   await controller.refresh();
+   stubs.navs.at(Position.LAST).onStep(1);
+
+   assert.equal(stubs.tabs.at(Position.LAST).activeTab, ExploreFragment.EXPLORE_TAB.EVENTS);
+   assert.match(listEl.children.at(Position.SECOND).textContent, /Parade:true/);
 });
 
 
 test('Test_CreateExploreUpdates_TestFetchFailure_ExpectCleared', async () => {
    const stubs = _installExploreStubs();
 
-   try {
-      const listEl = document.createElement('div');
-      const controller = ExploreFragment.createExploreUpdates({ listEl });
-      MapClient.getUpdates = async () => {
-         throw new Error('fail');
-      };
-      await controller.refresh();
-
-      assert.equal(listEl.children.length, Position.FIRST);
-   } finally {
+   using cleanup = deferCleanup(() => {
       stubs.restore();
-   }
+   });
+
+   const listEl = document.createElement('div');
+   const controller = ExploreFragment.createExploreUpdates({ listEl });
+   MapClient.getUpdates = async () => {
+      throw new Error('fail');
+   };
+   await controller.refresh();
+
+   assert.equal(listEl.children.length, Position.FIRST);
 });
 
 
@@ -221,21 +222,21 @@ test('Test_CreateExploreUpdates_TestTabGuardsAndSingleStep_ExpectNoop', async ()
    });
    ExploreUpdatesView.getExploreToggleEl = () => null;
 
-   try {
-      const listEl = document.createElement('div');
-      const controller = ExploreFragment.createExploreUpdates({ listEl });
-      await controller.refresh();
-      const before = stubs.tabs.length;
-      stubs.eventsTabEl.click();
-      stubs.updatesTabEl.click();
-      stubs.navs.at(Position.LAST).onStep(1);
-
-      assert.equal(stubs.tabs.length, before);
-      assert.equal(stubs.tabs.at(Position.LAST).activeTab, ExploreFragment.EXPLORE_TAB.UPDATES);
-      assert.equal(listEl.children.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       stubs.restore();
-   }
+   });
+
+   const listEl = document.createElement('div');
+   const controller = ExploreFragment.createExploreUpdates({ listEl });
+   await controller.refresh();
+   const before = stubs.tabs.length;
+   stubs.eventsTabEl.click();
+   stubs.updatesTabEl.click();
+   stubs.navs.at(Position.LAST).onStep(1);
+
+   assert.equal(stubs.tabs.length, before);
+   assert.equal(stubs.tabs.at(Position.LAST).activeTab, ExploreFragment.EXPLORE_TAB.UPDATES);
+   assert.equal(listEl.children.length, Position.SECOND);
 });
 
 
@@ -247,18 +248,18 @@ test('Test_CreateExploreUpdates_TestEmptyUpdatesTab_ExpectNoop', async () => {
    });
    ExploreUpdatesView.getExploreToggleEl = () => null;
 
-   try {
-      const listEl = document.createElement('div');
-      const controller = ExploreFragment.createExploreUpdates({ listEl });
-      await controller.refresh();
-      const before = stubs.tabs.length;
-      stubs.updatesTabEl.click();
-
-      assert.equal(stubs.tabs.length, before);
-      assert.equal(stubs.tabs.at(Position.LAST).activeTab, ExploreFragment.EXPLORE_TAB.EVENTS);
-   } finally {
+   using cleanup = deferCleanup(() => {
       stubs.restore();
-   }
+   });
+
+   const listEl = document.createElement('div');
+   const controller = ExploreFragment.createExploreUpdates({ listEl });
+   await controller.refresh();
+   const before = stubs.tabs.length;
+   stubs.updatesTabEl.click();
+
+   assert.equal(stubs.tabs.length, before);
+   assert.equal(stubs.tabs.at(Position.LAST).activeTab, ExploreFragment.EXPLORE_TAB.EVENTS);
 });
 
 
@@ -287,22 +288,22 @@ test('Test_CreateExploreUpdates_TestInvalidTab_ExpectNoop', async () => {
       tab === originalUpdatesTab ? stubs.updatesTabEl : stubs.eventsTabEl
    );
 
-   try {
-      const listEl = document.createElement('div');
-      const controller = ExploreFragment.createExploreUpdates({ listEl });
-      await controller.refresh();
-      allowInvalidReads = true;
-      updatesTabReads = 0;
-      const before = stubs.tabs.length;
-      stubs.updatesTabEl.click();
-
-      assert.equal(stubs.tabs.length, before);
-      assert.equal(stubs.tabs.at(Position.LAST).activeTab, ExploreFragment.EXPLORE_TAB.EVENTS);
-   } finally {
+   using cleanup = deferCleanup(() => {
       Object.defineProperty(ExploreFragment.EXPLORE_TAB, 'UPDATES', {
          configurable: true,
          value: originalUpdatesTab,
       });
       stubs.restore();
-   }
+   });
+
+   const listEl = document.createElement('div');
+   const controller = ExploreFragment.createExploreUpdates({ listEl });
+   await controller.refresh();
+   allowInvalidReads = true;
+   updatesTabReads = 0;
+   const before = stubs.tabs.length;
+   stubs.updatesTabEl.click();
+
+   assert.equal(stubs.tabs.length, before);
+   assert.equal(stubs.tabs.at(Position.LAST).activeTab, ExploreFragment.EXPLORE_TAB.EVENTS);
 });

@@ -6,6 +6,7 @@ import { EntityClosedFormController } from '../../../../../scripts/consoleOperat
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { RestaurantController } from '../../../../../scripts/consoleOperations/restaurants/controllers/restaurantController.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 function _captureClosedForm() {
@@ -27,13 +28,13 @@ function _captureClosedForm() {
 test('Test_CreateRestaurantClosedController_TestWiring_ExpectLoadOptions', () => {
    const capture = _captureClosedForm();
 
-   try {
-      RestaurantController.createRestaurantClosedController({ restaurantEl: {} });
-
-      assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadRestaurants);
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   RestaurantController.createRestaurantClosedController({ restaurantEl: {} });
+
+   assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadRestaurants);
 });
 
 
@@ -46,25 +47,25 @@ test('Test_CreateRestaurantClosedController_TestSubmitClosedStatus_ExpectPayload
    const originalSet = ConsoleOperationsClient.setRestaurantClosed;
    ConsoleOperationsClient.setRestaurantClosed = async (payload) => payload;
 
-   try {
-      RestaurantController.createRestaurantClosedController({ restaurantEl: {} });
-      const payload = await capture.getCaptured().submitClosedStatus({
-         entity: restaurant,
-         startDate,
-         endDate,
-         message,
-      });
-
-      assert.deepEqual(payload, {
-         restaurant,
-         startDate,
-         endDate,
-         message,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.setRestaurantClosed = originalSet;
       capture.restore();
-   }
+   });
+
+   RestaurantController.createRestaurantClosedController({ restaurantEl: {} });
+   const payload = await capture.getCaptured().submitClosedStatus({
+      entity: restaurant,
+      startDate,
+      endDate,
+      message,
+   });
+
+   assert.deepEqual(payload, {
+      restaurant,
+      startDate,
+      endDate,
+      message,
+   });
 });
 
 
@@ -72,14 +73,14 @@ test('Test_CreateRestaurantClosedController_TestSuccessMessage_ExpectCatalogMess
    const restaurant = 'Peaks';
    const capture = _captureClosedForm();
 
-   try {
-      RestaurantController.createRestaurantClosedController({ restaurantEl: {} });
-      const status = capture.getCaptured().successMessage({ restaurant });
-
-      assert.equal(status, Strings.status.closed(restaurant));
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   RestaurantController.createRestaurantClosedController({ restaurantEl: {} });
+   const status = capture.getCaptured().successMessage({ restaurant });
+
+   assert.equal(status, Strings.status.closed(restaurant));
 });
 
 

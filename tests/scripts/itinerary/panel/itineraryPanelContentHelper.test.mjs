@@ -5,6 +5,7 @@ import { ItineraryPanelContentHelper } from '../../../../scripts/itinerary/panel
 import { ItineraryPanelFocus } from '../../../../scripts/itinerary/panel/itineraryPanelFocus.js';
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 function _appendDayPlanner(deps) {
@@ -196,14 +197,14 @@ test('Test_AppendDayPlannerViewWithHours_TestRebuildThrows_ExpectErrorFeedback',
       buildScheduleHandlers: () => ({}),
    });
 
-   try {
-      await capturedOptions.onRebuildScheduleClick();
-      const errorFeedback = feedback.find((entry) => entry?.message === failure.message);
-
-      assert.ok(errorFeedback);
-   } finally {
+   using cleanup = deferCleanup(() => {
       console.error = originalError;
-   }
+   });
+
+   await capturedOptions.onRebuildScheduleClick();
+   const errorFeedback = feedback.find((entry) => entry?.message === failure.message);
+
+   assert.ok(errorFeedback);
 });
 
 
@@ -225,15 +226,15 @@ test('Test_AppendDayPlannerViewWithHours_TestConfirmThrows_ExpectErrorFeedback',
       buildScheduleHandlers: () => ({}),
    });
 
-   try {
-      await capturedOptions.onRebuildScheduleClick();
-      await warnings.at(Position.LAST).onConfirm();
-      const errorFeedback = feedback.find((entry) => entry?.message === failure.message);
-
-      assert.ok(errorFeedback);
-   } finally {
+   using cleanup = deferCleanup(() => {
       console.error = originalError;
-   }
+   });
+
+   await capturedOptions.onRebuildScheduleClick();
+   await warnings.at(Position.LAST).onConfirm();
+   const errorFeedback = feedback.find((entry) => entry?.message === failure.message);
+
+   assert.ok(errorFeedback);
 });
 
 
@@ -281,12 +282,12 @@ test('Test_AppendDayPlannerViewWithHours_TestUnscheduleThrows_ExpectErrorFeedbac
       buildScheduleHandlers: () => ({}),
    });
 
-   try {
-      await capturedOptions.onUnscheduleAllItemsClick();
-      const errorFeedback = feedback.find((entry) => entry?.message === failure.message);
-
-      assert.ok(errorFeedback);
-   } finally {
+   using cleanup = deferCleanup(() => {
       console.error = originalError;
-   }
+   });
+
+   await capturedOptions.onUnscheduleAllItemsClick();
+   const errorFeedback = feedback.find((entry) => entry?.message === failure.message);
+
+   assert.ok(errorFeedback);
 });

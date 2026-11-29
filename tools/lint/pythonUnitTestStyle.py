@@ -271,7 +271,7 @@ def check_helper_grouping( test_path: Path ) -> list[ str ]:
    return violations
 
 
-def check_definitions_inside_tests( test_path: Path ) -> list[ str ]:
+def check_test_syntax( test_path: Path, *, check_nested_definitions: bool ) -> list[ str ]:
    display_path = get_display_path( test_path )
 
    try:
@@ -279,7 +279,15 @@ def check_definitions_inside_tests( test_path: Path ) -> list[ str ]:
    except SyntaxError as error:
       return [ f'{ display_path }: { error }' ]
 
-   violations: list[ str ] = []
+   violations = [
+      f'{ display_path }:{ node.lineno }: test files must not use try blocks. '
+      'Use pytest.raises for expected errors and fixtures or context managers for teardown.'
+      for node in ast.walk( tree )
+      if isinstance( node, ( ast.Try, ast.TryStar ) )
+   ]
+
+   if not check_nested_definitions:
+      return violations
 
    def visit( node: ast.AST, test_name: str ) -> None:
       for child in ast.iter_child_nodes( node ):
@@ -329,7 +337,11 @@ def main() -> int:
       violations.extend( check_test_function_names( path ) )
       violations.extend( check_test_spacing( path ) )
       violations.extend( check_helper_grouping( path ) )
-      violations.extend( check_definitions_inside_tests( path ) )
+
+   named_test_paths = set( test_paths )
+
+   for path in iter_test_files( [ 'tests/**/*.py' ] ):
+      violations.extend( check_test_syntax( path, check_nested_definitions=path in named_test_paths ) )
 
    if not violations:
       return 0

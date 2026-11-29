@@ -290,7 +290,7 @@ test('Test_CreateAttractionHoursScheduleController_TestSubmit_ExpectBackendError
 });
 
 
-test('Test_CreateAttractionHoursScheduleController_TestBoundsFailureHideOverlapAndValidation_ExpectBranches', async () => {
+test('Test_CreateAttractionHoursScheduleController_TestBoundsFailureHideOverlapAndValidation_ExpectBranches', async (context) => {
    const statusEl = _createStatusEl();
 
    const boundsFail = _createController({
@@ -329,59 +329,55 @@ test('Test_CreateAttractionHoursScheduleController_TestBoundsFailureHideOverlapA
 
    assert.ok(statusEl.textContent);
 
-   const originalShow = OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog;
-   const originalHasOverlap = OpeningScheduleChecker.resultHasOpeningScheduleOverlap;
+   const hasOverlap = context.mock.method(OpeningScheduleChecker, 'resultHasOpeningScheduleOverlap', () => true);
+   const showOverlap = context.mock.method(
+      OpeningScheduleOverlapFragment,
+      'showOpeningScheduleOverlapDialog',
+      async () => OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
+   );
 
-   try {
-      OpeningScheduleChecker.resultHasOpeningScheduleOverlap = () => true;
-      OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-         OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
-      );
+   const overlapReplace = _createController({
+      statusEl,
+      saveSchedule: async () => ({ success: false }),
+      replaceScheduleOverlaps: async () => ({
+         success: true,
+         attraction: 'Conservation Carousel',
+      }),
+   });
+   await overlapReplace.submit();
 
-      const overlapReplace = _createController({
-         statusEl,
-         saveSchedule: async () => ({ success: false }),
-         replaceScheduleOverlaps: async () => ({
-            success: true,
-            attraction: 'Conservation Carousel',
-         }),
-      });
-      await overlapReplace.submit();
+   showOverlap.mock.mockImplementation(
+      async () => OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
+   );
+   const overlapTrimFail = _createController({
+      statusEl,
+      saveSchedule: async () => ({ success: false }),
+      trimScheduleOverlaps: async () => ({
+         success: false,
+         apiErrorType: ApiErrorType.INVALID_ATTRACTION_HOURS,
+      }),
+   });
+   await overlapTrimFail.submit();
+   assert.ok(statusEl.textContent);
 
-      OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-         OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
-      );
-      const overlapTrimFail = _createController({
-         statusEl,
-         saveSchedule: async () => ({ success: false }),
-         trimScheduleOverlaps: async () => ({
-            success: false,
-            apiErrorType: ApiErrorType.INVALID_ATTRACTION_HOURS,
-         }),
-      });
-      await overlapTrimFail.submit();
-      assert.ok(statusEl.textContent);
+   showOverlap.mock.mockImplementation(async () => null);
+   const overlapCancel = _createController({
+      statusEl,
+      saveSchedule: async () => ({ success: false }),
+   });
+   await overlapCancel.submit();
 
-      OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => null;
-      const overlapCancel = _createController({
-         statusEl,
-         saveSchedule: async () => ({ success: false }),
-      });
-      await overlapCancel.submit();
-
-      OpeningScheduleChecker.resultHasOpeningScheduleOverlap = () => false;
-      const submitThrow = _createController({
-         statusEl,
-         saveSchedule: async () => {
-            throw new Error('network');
-         },
-      });
-      await submitThrow.submit();
-      assert.equal(statusEl.textContent, Strings.common.requestFailed);
-   } finally {
-      OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = originalShow;
-      OpeningScheduleChecker.resultHasOpeningScheduleOverlap = originalHasOverlap;
-   }
+   hasOverlap.mock.mockImplementation(() => false);
+   const submitThrow = _createController({
+      statusEl,
+      saveSchedule: async () => {
+         throw new Error('network');
+      },
+   });
+   await submitThrow.submit();
+   assert.equal(statusEl.textContent, Strings.common.requestFailed);
+   showOverlap.mock.restore();
+   hasOverlap.mock.restore();
 
    const showButtonEl = { listeners: {}, addEventListener(name, handler) { this.listeners[name] = handler; } };
    const cancelButtonEl = { listeners: {}, addEventListener(name, handler) { this.listeners[name] = handler; } };

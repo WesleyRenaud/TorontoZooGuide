@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { FocusFromParser } from '../../../scripts/focus/focusFromParser.js';
 import { FocusFromQueryHelper } from '../../../scripts/focus/focusFromQueryHelper.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -13,13 +14,13 @@ test('Test_InitFocusFromQuery_TestMissingRequest_ExpectNoOp', () => {
    FocusFromQueryHelper.getFocusRequestFromQuery = () => null;
    const focuses = [];
 
-   try {
-      FocusFromParser.initFocusFromQuery({ onFocus: (request) => focuses.push(request) });
-
-      assert.deepEqual(focuses, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       FocusFromQueryHelper.getFocusRequestFromQuery = original;
-   }
+   });
+
+   FocusFromParser.initFocusFromQuery({ onFocus: (request) => focuses.push(request) });
+
+   assert.deepEqual(focuses, []);
 });
 
 
@@ -35,15 +36,15 @@ test('Test_InitFocusFromQuery_TestRequest_ExpectFocusAndReplaceState', () => {
    };
    globalThis.window.location = { pathname };
 
-   try {
-      FocusFromParser.initFocusFromQuery({
-         onFocus: (nextRequest) => focuses.push(nextRequest),
-      });
-
-      assert.deepEqual(focuses, [request]);
-      assert.deepEqual(replaces, [[{}, '', pathname]]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       FocusFromQueryHelper.getFocusRequestFromQuery = originalGet;
       delete globalThis.history;
-   }
+   });
+
+   FocusFromParser.initFocusFromQuery({
+      onFocus: (nextRequest) => focuses.push(nextRequest),
+   });
+
+   assert.deepEqual(focuses, [request]);
+   assert.deepEqual(replaces, [[{}, '', pathname]]);
 });

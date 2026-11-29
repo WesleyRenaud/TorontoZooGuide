@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { RegionSelectorView } from '../../../../scripts/itinerary/selectors/regionSelectorView.js';
 import { RegionSelectorShellBuilder } from '../../../../scripts/itinerary/selectors/regionSelector/regionSelectorShellBuilder.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_CreateRegionSelectorElements_TestShell_ExpectMappedParts', () => {
@@ -22,16 +23,16 @@ test('Test_CreateRegionSelectorElements_TestShell_ExpectMappedParts', () => {
       closeButton: close,
    });
 
-   try {
-      const elements = RegionSelectorView.createRegionSelectorElements();
-
-      assert.equal(elements.rootEl, root);
-      assert.equal(elements.resultsEl, results);
-      assert.equal(elements.prevButtonEl, prev);
-      assert.equal(elements.nextButtonEl, next);
-      assert.equal(elements.finishButtonEl, finish);
-      assert.equal(elements.closeButtonEl, close);
-   } finally {
+   using cleanup = deferCleanup(() => {
       RegionSelectorShellBuilder.buildRegionSelectorShell = original;
-   }
+   });
+
+   const elements = RegionSelectorView.createRegionSelectorElements();
+
+   assert.equal(elements.rootEl, root);
+   assert.equal(elements.resultsEl, results);
+   assert.equal(elements.prevButtonEl, prev);
+   assert.equal(elements.nextButtonEl, next);
+   assert.equal(elements.finishButtonEl, finish);
+   assert.equal(elements.closeButtonEl, close);
 });

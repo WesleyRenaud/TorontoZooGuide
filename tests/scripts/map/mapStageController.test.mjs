@@ -4,6 +4,7 @@ import test from 'node:test';
 import { MapStageController } from '../../../scripts/map/mapStageController.js';
 import { ZooMapConstants } from '../../../scripts/shared/zooMapConstants.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 const WIDE_CONTAINER_WIDTH = 2000;
@@ -45,14 +46,14 @@ function _withReferenceFrame(mapInner, run, { properties = {}, probe = null } = 
       };
    }
 
-   try {
-      return run();
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.getComputedStyle = originalGetComputedStyle;
       document.createElement = originalCreateElement;
       delete window.innerWidth;
       delete document.documentElement;
-   }
+   });
+
+   return run();
 }
 
 installDomTestHooks();
@@ -280,22 +281,22 @@ test('Test_Mount_TestPrepend_ExpectCoverSizedStage', () => {
       mapInner.children.unshift(stage);
    };
 
-   try {
-      const stage = MapStageController.mount(mapInner);
-      const height = WIDE_CONTAINER_WIDTH / _contentAspect();
-
-      assert.equal(stage.id, MapStageController.STAGE_ID);
-      assert.equal(mapInner.children.at(Position.FIRST), stage);
-      assert.equal(zooMapMount.parentElement, stage);
-      assert.equal(stage.style.width, `${WIDE_CONTAINER_WIDTH}px`);
-      assert.equal(stage.style.height, `${height + MapStageController.COVER_SLACK_PX}px`);
-      assert.equal(stage.style.left, `${Position.FIRST}px`);
-      assert.equal(stage.style.top, `${Position.FIRST}px`);
-      assert.equal(observed.at(Position.FIRST), mapInner);
-      assert.equal(observed.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.ResizeObserver = originalObserver;
-   }
+   });
+
+   const stage = MapStageController.mount(mapInner);
+   const height = WIDE_CONTAINER_WIDTH / _contentAspect();
+
+   assert.equal(stage.id, MapStageController.STAGE_ID);
+   assert.equal(mapInner.children.at(Position.FIRST), stage);
+   assert.equal(zooMapMount.parentElement, stage);
+   assert.equal(stage.style.width, `${WIDE_CONTAINER_WIDTH}px`);
+   assert.equal(stage.style.height, `${height + MapStageController.COVER_SLACK_PX}px`);
+   assert.equal(stage.style.left, `${Position.FIRST}px`);
+   assert.equal(stage.style.top, `${Position.FIRST}px`);
+   assert.equal(observed.at(Position.FIRST), mapInner);
+   assert.equal(observed.length, Position.SECOND);
 });
 
 
@@ -310,21 +311,21 @@ test('Test_Mount_TestExistingStage_ExpectReuse', () => {
       mapInner.children.unshift(stage);
    };
 
-   try {
-      const firstStage = MapStageController.mount(mapInner);
-      mapInner.clientWidth = NARROW_CONTAINER_WIDTH;
-      mapInner.clientHeight = NARROW_CONTAINER_HEIGHT;
-      const secondStage = MapStageController.mount(mapInner);
-      const width = NARROW_CONTAINER_HEIGHT * _contentAspect();
-
-      assert.equal(secondStage, firstStage);
-      assert.equal(secondStage.style.height, `${NARROW_CONTAINER_HEIGHT}px`);
-      assert.equal(secondStage.style.top, `${Position.FIRST}px`);
-      assert.equal(secondStage.style.left, `${Position.FIRST}px`);
-      assert.equal(secondStage.style.width, `${width + MapStageController.COVER_SLACK_PX}px`);
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.ResizeObserver = originalObserver;
-   }
+   });
+
+   const firstStage = MapStageController.mount(mapInner);
+   mapInner.clientWidth = NARROW_CONTAINER_WIDTH;
+   mapInner.clientHeight = NARROW_CONTAINER_HEIGHT;
+   const secondStage = MapStageController.mount(mapInner);
+   const width = NARROW_CONTAINER_HEIGHT * _contentAspect();
+
+   assert.equal(secondStage, firstStage);
+   assert.equal(secondStage.style.height, `${NARROW_CONTAINER_HEIGHT}px`);
+   assert.equal(secondStage.style.top, `${Position.FIRST}px`);
+   assert.equal(secondStage.style.left, `${Position.FIRST}px`);
+   assert.equal(secondStage.style.width, `${width + MapStageController.COVER_SLACK_PX}px`);
 });
 
 
@@ -333,14 +334,14 @@ test('Test_Mount_TestWithoutPrepend_ExpectAppended', () => {
    delete globalThis.ResizeObserver;
    const mapInner = _stageBox(document.createElement('div'));
 
-   try {
-      const stage = MapStageController.mount(mapInner);
-
-      assert.equal(mapInner.children.at(Position.LAST), stage);
-      assert.equal(stage.style.width, `${WIDE_CONTAINER_WIDTH}px`);
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.ResizeObserver = originalObserver;
-   }
+   });
+
+   const stage = MapStageController.mount(mapInner);
+
+   assert.equal(mapInner.children.at(Position.LAST), stage);
+   assert.equal(stage.style.width, `${WIDE_CONTAINER_WIDTH}px`);
 });
 
 
@@ -406,20 +407,20 @@ test('Test_Mount_TestMarkerLayer_ExpectAnchoredToFirstFrame', () => {
    delete globalThis.ResizeObserver;
    const mapInner = _stageBox(document.createElement('div'));
 
-   try {
-      const stage = MapStageController.mount(mapInner);
-      const layer = stage.querySelector(`#${MapStageController.MARKER_LAYER_ID}`);
-      const rect = MapStageController.frameFor(mapInner);
-      const stageWidth = rect.width + MapStageController.COVER_SLACK_PX;
-      const stageHeight = rect.height + MapStageController.COVER_SLACK_PX;
-
-      assert.equal(layer.style.left, `${(-rect.left / stageWidth) * 100}%`);
-      assert.equal(layer.style.top, `${(-rect.top / stageHeight) * 100}%`);
-      assert.equal(layer.style.width, `${(mapInner.clientWidth / stageWidth) * 100}%`);
-      assert.equal(layer.style.height, `${(mapInner.clientHeight / stageHeight) * 100}%`);
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.ResizeObserver = originalObserver;
-   }
+   });
+
+   const stage = MapStageController.mount(mapInner);
+   const layer = stage.querySelector(`#${MapStageController.MARKER_LAYER_ID}`);
+   const rect = MapStageController.frameFor(mapInner);
+   const stageWidth = rect.width + MapStageController.COVER_SLACK_PX;
+   const stageHeight = rect.height + MapStageController.COVER_SLACK_PX;
+
+   assert.equal(layer.style.left, `${(-rect.left / stageWidth) * 100}%`);
+   assert.equal(layer.style.top, `${(-rect.top / stageHeight) * 100}%`);
+   assert.equal(layer.style.width, `${(mapInner.clientWidth / stageWidth) * 100}%`);
+   assert.equal(layer.style.height, `${(mapInner.clientHeight / stageHeight) * 100}%`);
 });
 
 
@@ -475,16 +476,16 @@ test('Test_Mount_TestOnFrame_ExpectRect', () => {
       mapInner.children.unshift(stage);
    };
 
-   try {
-      MapStageController.mount(mapInner, (rect) => {
-         frames.push(rect);
-      });
-      const height = WIDE_CONTAINER_WIDTH / _contentAspect();
-
-      assert.equal(frames.at(Position.FIRST).width, WIDE_CONTAINER_WIDTH);
-      assert.equal(frames.at(Position.FIRST).height, height + MapStageController.COVER_SLACK_PX);
-      assert.equal(frames.at(Position.FIRST).top, (WIDE_CONTAINER_HEIGHT - height) / 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.ResizeObserver = originalObserver;
-   }
+   });
+
+   MapStageController.mount(mapInner, (rect) => {
+      frames.push(rect);
+   });
+   const height = WIDE_CONTAINER_WIDTH / _contentAspect();
+
+   assert.equal(frames.at(Position.FIRST).width, WIDE_CONTAINER_WIDTH);
+   assert.equal(frames.at(Position.FIRST).height, height + MapStageController.COVER_SLACK_PX);
+   assert.equal(frames.at(Position.FIRST).top, (WIDE_CONTAINER_HEIGHT - height) / 2);
 });

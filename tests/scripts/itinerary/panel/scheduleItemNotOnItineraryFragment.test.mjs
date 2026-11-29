@@ -6,6 +6,7 @@ import { ItineraryPanelFragment } from '../../../../scripts/itinerary/panel/comp
 import { ScheduleItemNotOnItineraryFragment } from '../../../../scripts/itinerary/panel/scheduleItemNotOnItineraryFragment.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -18,23 +19,23 @@ test('Test_ShowScheduleItemNotOnItineraryConfirmation_TestDefaults_ExpectPopup',
    ConfirmFragment.showItineraryConfirmPopup = (args) => { calls.push(args); };
    ItineraryPanelFragment.getItineraryPanelMountEl = () => null;
 
-   try {
-      ScheduleItemNotOnItineraryFragment.showScheduleItemNotOnItineraryConfirmation({});
-
-      const confirmation = calls.at(Position.FIRST);
-
-      assert.equal(calls.length, 1);
-      assert.equal(
-         confirmation.title,
-         Strings.itinerary.confirmation.scheduleItemNotOnItineraryTitle
-      );
-      assert.equal(
-         confirmation.confirmText,
-         Strings.itinerary.confirmation.scheduleItemNotOnItineraryConfirm
-      );
-      assert.equal(confirmation.mountEl, document.body);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConfirmFragment.showItineraryConfirmPopup = originalShow;
       ItineraryPanelFragment.getItineraryPanelMountEl = originalMount;
-   }
+   });
+
+   ScheduleItemNotOnItineraryFragment.showScheduleItemNotOnItineraryConfirmation({});
+
+   const confirmation = calls.at(Position.FIRST);
+
+   assert.equal(calls.length, 1);
+   assert.equal(
+      confirmation.title,
+      Strings.itinerary.confirmation.scheduleItemNotOnItineraryTitle
+   );
+   assert.equal(
+      confirmation.confirmText,
+      Strings.itinerary.confirmation.scheduleItemNotOnItineraryConfirm
+   );
+   assert.equal(confirmation.mountEl, document.body);
 });

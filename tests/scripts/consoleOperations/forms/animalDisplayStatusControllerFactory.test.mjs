@@ -10,6 +10,7 @@ import { ConsoleDropdownPopulator } from '../../../../scripts/consoleOperations/
 import { ConsoleStatusPresenter } from '../../../../scripts/consoleOperations/shell/consoleStatusPresenter.js';
 import { UpdateOptions } from '../../../../scripts/consoleOperations/updates/controllers/updateOptions.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -50,53 +51,7 @@ test('Test_CreateAnimalDisplayStatusController_TestShowAndSubmitSuccess_ExpectSt
       selectedEnclosureNames: () => viewingScopes,
    });
 
-   try {
-      const species = 'Lion';
-      const exhibit = 'Savanna';
-      const panelEl = { id: 'animal-display' };
-      const showButtonEl = document.createElement('button');
-      const submitButtonEl = document.createElement('button');
-      const speciesEl = document.createElement('input');
-      const exhibitEl = document.createElement('select');
-      speciesEl.value = species;
-      exhibitEl.value = exhibit;
-
-      const controller = AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
-         showButtonEl,
-         submitButtonEl,
-         cancelButtonEl: document.createElement('button'),
-         panelEl,
-         statusEl: {},
-         speciesEl,
-         exhibitEl,
-         viewingScopeEl: document.createElement('select'),
-         activatePanel: () => {},
-         submitDisplayStatus: async (payload) => {
-            assert.deepEqual(payload, {
-               species,
-               exhibit,
-               viewingScopes,
-               startDate: '',
-               endDate: '',
-               message: '',
-            });
-            return { success: true, species, exhibit };
-         },
-         successMessage: result => `On display: ${result.species}`,
-      });
-
-      await controller.show();
-      await submitButtonEl.listeners.click();
-
-      assert.deepEqual(activations, [panelEl]);
-      assert.ok(
-         statuses.some((entry) => (
-            entry[1] === `On display: ${species}`
-            && entry[2] === 'is-success'
-         ))
-      );
-      assert.ok(resets.length >= 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ControllerHelper.loadOptionsAndShowPanel = originalLoad;
       ControllerHelper.reloadOptions = originalReload;
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -104,7 +59,53 @@ test('Test_CreateAnimalDisplayStatusController_TestShowAndSubmitSuccess_ExpectSt
       ControllerHelper.resetFormFields = originalReset;
       ControllerHelper.bindResetValueOnChange = originalBind;
       AnimalViewingScopeController.createAnimalViewingScopeControl = originalScope;
-   }
+   });
+
+   const species = 'Lion';
+   const exhibit = 'Savanna';
+   const panelEl = { id: 'animal-display' };
+   const showButtonEl = document.createElement('button');
+   const submitButtonEl = document.createElement('button');
+   const speciesEl = document.createElement('input');
+   const exhibitEl = document.createElement('select');
+   speciesEl.value = species;
+   exhibitEl.value = exhibit;
+
+   const controller = AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
+      showButtonEl,
+      submitButtonEl,
+      cancelButtonEl: document.createElement('button'),
+      panelEl,
+      statusEl: {},
+      speciesEl,
+      exhibitEl,
+      viewingScopeEl: document.createElement('select'),
+      activatePanel: () => {},
+      submitDisplayStatus: async (payload) => {
+         assert.deepEqual(payload, {
+            species,
+            exhibit,
+            viewingScopes,
+            startDate: '',
+            endDate: '',
+            message: '',
+         });
+         return { success: true, species, exhibit };
+      },
+      successMessage: result => `On display: ${result.species}`,
+   });
+
+   await controller.show();
+   await submitButtonEl.listeners.click();
+
+   assert.deepEqual(activations, [panelEl]);
+   assert.ok(
+      statuses.some((entry) => (
+         entry[1] === `On display: ${species}`
+         && entry[2] === 'is-success'
+      ))
+   );
+   assert.ok(resets.length >= 1);
 });
 
 
@@ -137,46 +138,7 @@ test('Test_CreateAnimalDisplayStatusController_TestDateRangeAndFailures_ExpectEr
    });
    ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
 
-   try {
-      const submitButtonEl = document.createElement('button');
-      const cancelButtonEl = document.createElement('button');
-      const speciesEl = document.createElement('input');
-      const exhibitEl = document.createElement('select');
-      const startDateEl = document.createElement('input');
-      const endDateEl = document.createElement('input');
-      speciesEl.value = 'Lion';
-      exhibitEl.value = 'Savanna';
-      startDateEl.value = '2026-07-02';
-      endDateEl.value = '2026-07-01';
-
-      const controller = AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
-         submitButtonEl,
-         cancelButtonEl,
-         panelEl: { id: 'animal-off' },
-         statusEl: {},
-         speciesEl,
-         exhibitEl,
-         viewingScopeEl: document.createElement('select'),
-         startDateEl,
-         endDateEl,
-         messageEl: document.createElement('textarea'),
-         activatePanel: () => {},
-         submitDisplayStatus: async () => ({ success: false }),
-         successMessage: () => 'ok',
-      });
-
-      await submitButtonEl.listeners.click();
-      assert.ok(statuses.some((entry) => entry[1] === 'bad dates' && entry[2] === 'is-error'));
-
-      ControllerHelper.validateOptionalDateRange = () => null;
-      statuses.length = 0;
-      await submitButtonEl.listeners.click();
-      assert.ok(statuses.some((entry) => entry[1] === 'mutation failed' && entry[2] === 'is-error'));
-
-      await cancelButtonEl.listeners.click();
-      assert.equal(hides.length, 1);
-      assert.equal(hides[0].panelEl.id, 'animal-off');
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.getFieldValue = originalGet;
       ControllerHelper.resetFormFields = originalReset;
@@ -185,7 +147,46 @@ test('Test_CreateAnimalDisplayStatusController_TestDateRangeAndFailures_ExpectEr
       ControllerHelper.hideConsolePanel = originalHide;
       AnimalViewingScopeController.createAnimalViewingScopeControl = originalScope;
       ApiErrorMessageResolver.resolveConsoleMutationError = originalResolve;
-   }
+   });
+
+   const submitButtonEl = document.createElement('button');
+   const cancelButtonEl = document.createElement('button');
+   const speciesEl = document.createElement('input');
+   const exhibitEl = document.createElement('select');
+   const startDateEl = document.createElement('input');
+   const endDateEl = document.createElement('input');
+   speciesEl.value = 'Lion';
+   exhibitEl.value = 'Savanna';
+   startDateEl.value = '2026-07-02';
+   endDateEl.value = '2026-07-01';
+
+   const controller = AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
+      submitButtonEl,
+      cancelButtonEl,
+      panelEl: { id: 'animal-off' },
+      statusEl: {},
+      speciesEl,
+      exhibitEl,
+      viewingScopeEl: document.createElement('select'),
+      startDateEl,
+      endDateEl,
+      messageEl: document.createElement('textarea'),
+      activatePanel: () => {},
+      submitDisplayStatus: async () => ({ success: false }),
+      successMessage: () => 'ok',
+   });
+
+   await submitButtonEl.listeners.click();
+   assert.ok(statuses.some((entry) => entry[1] === 'bad dates' && entry[2] === 'is-error'));
+
+   ControllerHelper.validateOptionalDateRange = () => null;
+   statuses.length = 0;
+   await submitButtonEl.listeners.click();
+   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed' && entry[2] === 'is-error'));
+
+   await cancelButtonEl.listeners.click();
+   assert.equal(hides.length, 1);
+   assert.equal(hides[0].panelEl.id, 'animal-off');
 });
 
 
@@ -209,37 +210,37 @@ test('Test_CreateAnimalDisplayStatusController_TestMissingSpecies_ExpectValidati
       selectedEnclosureNames: () => [ 'Male Herd' ],
    });
 
-   try {
-      const submitButtonEl = document.createElement('button');
-      const speciesEl = document.createElement('input');
-      const exhibitEl = document.createElement('select');
-      exhibitEl.value = 'Savanna';
-
-      AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
-         submitButtonEl,
-         panelEl: {},
-         statusEl: {},
-         speciesEl,
-         exhibitEl,
-         viewingScopeEl: document.createElement('select'),
-         submitDisplayStatus: async () => ({ success: true }),
-         successMessage: () => 'ok',
-      });
-
-      await submitButtonEl.listeners.click();
-      assert.ok(
-         statuses.some((entry) => (
-            entry[1] === Strings.validation.entityRequired(Strings.labels.species)
-            && entry[2] === 'is-error'
-         ))
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.getFieldValue = originalGet;
       ControllerHelper.resetFormFields = originalReset;
       ControllerHelper.bindResetValueOnChange = originalBind;
       AnimalViewingScopeController.createAnimalViewingScopeControl = originalScope;
-   }
+   });
+
+   const submitButtonEl = document.createElement('button');
+   const speciesEl = document.createElement('input');
+   const exhibitEl = document.createElement('select');
+   exhibitEl.value = 'Savanna';
+
+   AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
+      submitButtonEl,
+      panelEl: {},
+      statusEl: {},
+      speciesEl,
+      exhibitEl,
+      viewingScopeEl: document.createElement('select'),
+      submitDisplayStatus: async () => ({ success: true }),
+      successMessage: () => 'ok',
+   });
+
+   await submitButtonEl.listeners.click();
+   assert.ok(
+      statuses.some((entry) => (
+         entry[1] === Strings.validation.entityRequired(Strings.labels.species)
+         && entry[2] === 'is-error'
+      ))
+   );
 });
 
 
@@ -263,38 +264,38 @@ test('Test_CreateAnimalDisplayStatusController_TestMissingViewingScope_ExpectVal
       selectedEnclosureNames: () => [],
    });
 
-   try {
-      const submitButtonEl = document.createElement('button');
-      const speciesEl = document.createElement('input');
-      const exhibitEl = document.createElement('select');
-      speciesEl.value = 'Lion';
-      exhibitEl.value = 'Savanna';
-
-      AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
-         submitButtonEl,
-         panelEl: {},
-         statusEl: {},
-         speciesEl,
-         exhibitEl,
-         viewingScopeEl: document.createElement('div'),
-         submitDisplayStatus: async () => ({ success: true }),
-         successMessage: () => 'ok',
-      });
-
-      await submitButtonEl.listeners.click();
-      assert.ok(
-         statuses.some((entry) => (
-            entry[1] === Strings.validation.entityRequired(Strings.labels.viewingScope)
-            && entry[2] === 'is-error'
-         ))
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.getFieldValue = originalGet;
       ControllerHelper.resetFormFields = originalReset;
       ControllerHelper.bindResetValueOnChange = originalBind;
       AnimalViewingScopeController.createAnimalViewingScopeControl = originalScope;
-   }
+   });
+
+   const submitButtonEl = document.createElement('button');
+   const speciesEl = document.createElement('input');
+   const exhibitEl = document.createElement('select');
+   speciesEl.value = 'Lion';
+   exhibitEl.value = 'Savanna';
+
+   AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
+      submitButtonEl,
+      panelEl: {},
+      statusEl: {},
+      speciesEl,
+      exhibitEl,
+      viewingScopeEl: document.createElement('div'),
+      submitDisplayStatus: async () => ({ success: true }),
+      successMessage: () => 'ok',
+   });
+
+   await submitButtonEl.listeners.click();
+   assert.ok(
+      statuses.some((entry) => (
+         entry[1] === Strings.validation.entityRequired(Strings.labels.viewingScope)
+         && entry[2] === 'is-error'
+      ))
+   );
 });
 
 
@@ -319,28 +320,28 @@ test('Test_CreateAnimalDisplayStatusController_TestInjectedLoadExhibits_ExpectUs
       selectedEnclosureNames: () => [ 'Male Herd' ],
    });
 
-   try {
-      const controller = AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
-         panelEl: {},
-         statusEl: {},
-         speciesEl: document.createElement('input'),
-         exhibitEl: document.createElement('select'),
-         viewingScopeEl: document.createElement('select'),
-         activatePanel: () => {},
-         submitDisplayStatus: async () => ({ success: true }),
-         successMessage: () => 'ok',
-         loadExhibits,
-      });
-
-      await controller.show();
-      assert.equal(usedLoader, loadExhibits);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ControllerHelper.loadOptionsAndShowPanel = originalLoad;
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.resetFormFields = originalReset;
       ControllerHelper.bindResetValueOnChange = originalBind;
       AnimalViewingScopeController.createAnimalViewingScopeControl = originalScope;
-   }
+   });
+
+   const controller = AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
+      panelEl: {},
+      statusEl: {},
+      speciesEl: document.createElement('input'),
+      exhibitEl: document.createElement('select'),
+      viewingScopeEl: document.createElement('select'),
+      activatePanel: () => {},
+      submitDisplayStatus: async () => ({ success: true }),
+      successMessage: () => 'ok',
+      loadExhibits,
+   });
+
+   await controller.show();
+   assert.equal(usedLoader, loadExhibits);
 });
 
 
@@ -357,35 +358,35 @@ test('Test_CreateAnimalDisplayStatusController_TestUniqueSpecies_ExpectFillsExhi
       },
    });
 
-   try {
-      const speciesEl = document.createElement('input');
-      const exhibitEl = document.createElement('select');
-      speciesEl.value = 'African Lion';
-
-      AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
-         panelEl: {},
-         statusEl: {},
-         speciesEl,
-         exhibitEl,
-         viewingScopeEl: document.createElement('select'),
-         activatePanel: () => {},
-         submitDisplayStatus: async () => ({ success: true }),
-         successMessage: () => 'ok',
-         loadExhibits: async () => ['Africa Savanna', 'Eurasia Wilds'],
-         loadExhibitsForSpecies: async (species) => {
-            assert.equal(species, 'African Lion');
-            return ['Africa Savanna'];
-         },
-      });
-
-      await speciesEl.listeners.change();
-      assert.equal(exhibitEl.value, 'Africa Savanna');
-      assert.equal(speciesEl.value, 'African Lion');
-      assert.deepEqual(refreshes, [true]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
       AnimalViewingScopeController.createAnimalViewingScopeControl = originalScope;
-   }
+   });
+
+   const speciesEl = document.createElement('input');
+   const exhibitEl = document.createElement('select');
+   speciesEl.value = 'African Lion';
+
+   AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
+      panelEl: {},
+      statusEl: {},
+      speciesEl,
+      exhibitEl,
+      viewingScopeEl: document.createElement('select'),
+      activatePanel: () => {},
+      submitDisplayStatus: async () => ({ success: true }),
+      successMessage: () => 'ok',
+      loadExhibits: async () => ['Africa Savanna', 'Eurasia Wilds'],
+      loadExhibitsForSpecies: async (species) => {
+         assert.equal(species, 'African Lion');
+         return ['Africa Savanna'];
+      },
+   });
+
+   await speciesEl.listeners.change();
+   assert.equal(exhibitEl.value, 'Africa Savanna');
+   assert.equal(speciesEl.value, 'African Lion');
+   assert.deepEqual(refreshes, [true]);
 });
 
 
@@ -411,33 +412,33 @@ test('Test_CreateAnimalDisplayStatusController_TestReloadOptionsThrows_ExpectCle
       selectedEnclosureNames: () => [ 'Male Herd' ],
    });
 
-   try {
-      const submitButtonEl = document.createElement('button');
-      const speciesEl = document.createElement('input');
-      const exhibitEl = document.createElement('select');
-      speciesEl.value = 'Lion';
-      exhibitEl.value = 'Savanna';
-
-      AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
-         submitButtonEl,
-         panelEl: {},
-         statusEl: {},
-         speciesEl,
-         exhibitEl,
-         viewingScopeEl: document.createElement('select'),
-         submitDisplayStatus: async () => ({ success: true, species: 'Lion' }),
-         successMessage: () => 'ok',
-      });
-
-      await submitButtonEl.listeners.click();
-      assert.equal(resets.length, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.reloadOptions = originalReload;
       ControllerHelper.resetFormFields = originalReset;
       ControllerHelper.bindResetValueOnChange = originalBind;
       AnimalViewingScopeController.createAnimalViewingScopeControl = originalScope;
-   }
+   });
+
+   const submitButtonEl = document.createElement('button');
+   const speciesEl = document.createElement('input');
+   const exhibitEl = document.createElement('select');
+   speciesEl.value = 'Lion';
+   exhibitEl.value = 'Savanna';
+
+   AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
+      submitButtonEl,
+      panelEl: {},
+      statusEl: {},
+      speciesEl,
+      exhibitEl,
+      viewingScopeEl: document.createElement('select'),
+      submitDisplayStatus: async () => ({ success: true, species: 'Lion' }),
+      successMessage: () => 'ok',
+   });
+
+   await submitButtonEl.listeners.click();
+   assert.equal(resets.length, 1);
 });
 
 
@@ -461,32 +462,32 @@ test('Test_CreateAnimalDisplayStatusController_TestClosureUpdatesFailOnShow_Expe
       selectedEnclosureNames: () => [ 'Male Herd' ],
    });
 
-   try {
-      const controller = AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
-         panelEl: {},
-         statusEl: {},
-         speciesEl: document.createElement('input'),
-         exhibitEl: document.createElement('select'),
-         viewingScopeEl: document.createElement('select'),
-         closureUpdateEl: document.createElement('select'),
-         activatePanel: () => {},
-         submitDisplayStatus: async () => ({ success: true }),
-         successMessage: () => 'ok',
-      });
-
-      await controller.show();
-      assert.ok(
-         statuses.some((entry) => (
-            entry[1] === Strings.loadErrors.updates
-            && entry[2] === 'is-error'
-         ))
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.loadOptionsAndShowPanel = originalLoad;
       UpdateOptions.loadActiveUpdates = originalUpdates;
       AnimalViewingScopeController.createAnimalViewingScopeControl = originalScope;
-   }
+   });
+
+   const controller = AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
+      panelEl: {},
+      statusEl: {},
+      speciesEl: document.createElement('input'),
+      exhibitEl: document.createElement('select'),
+      viewingScopeEl: document.createElement('select'),
+      closureUpdateEl: document.createElement('select'),
+      activatePanel: () => {},
+      submitDisplayStatus: async () => ({ success: true }),
+      successMessage: () => 'ok',
+   });
+
+   await controller.show();
+   assert.ok(
+      statuses.some((entry) => (
+         entry[1] === Strings.loadErrors.updates
+         && entry[2] === 'is-error'
+      ))
+   );
 });
 
 
@@ -516,34 +517,7 @@ test('Test_CreateAnimalDisplayStatusController_TestClosureUpdatesFailOnReset_Exp
       selectedEnclosureNames: () => [ 'Male Herd' ],
    });
 
-   try {
-      const submitButtonEl = document.createElement('button');
-      const speciesEl = document.createElement('input');
-      const exhibitEl = document.createElement('select');
-      speciesEl.value = 'Lion';
-      exhibitEl.value = 'Savanna';
-
-      AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
-         submitButtonEl,
-         panelEl: {},
-         statusEl: {},
-         speciesEl,
-         exhibitEl,
-         viewingScopeEl: document.createElement('select'),
-         closureUpdateEl: document.createElement('select'),
-         activatePanel: () => {},
-         submitDisplayStatus: async () => ({ success: true, species: 'Lion' }),
-         successMessage: () => 'ok',
-      });
-
-      await submitButtonEl.listeners.click();
-      assert.ok(
-         statuses.some((entry) => (
-            entry[1] === Strings.loadErrors.updates
-            && entry[2] === 'is-error'
-         ))
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.getFieldValue = originalGet;
       ControllerHelper.reloadOptions = originalReload;
@@ -551,5 +525,32 @@ test('Test_CreateAnimalDisplayStatusController_TestClosureUpdatesFailOnReset_Exp
       ControllerHelper.bindResetValueOnChange = originalBind;
       UpdateOptions.loadActiveUpdates = originalUpdates;
       AnimalViewingScopeController.createAnimalViewingScopeControl = originalScope;
-   }
+   });
+
+   const submitButtonEl = document.createElement('button');
+   const speciesEl = document.createElement('input');
+   const exhibitEl = document.createElement('select');
+   speciesEl.value = 'Lion';
+   exhibitEl.value = 'Savanna';
+
+   AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
+      submitButtonEl,
+      panelEl: {},
+      statusEl: {},
+      speciesEl,
+      exhibitEl,
+      viewingScopeEl: document.createElement('select'),
+      closureUpdateEl: document.createElement('select'),
+      activatePanel: () => {},
+      submitDisplayStatus: async () => ({ success: true, species: 'Lion' }),
+      successMessage: () => 'ok',
+   });
+
+   await submitButtonEl.listeners.click();
+   assert.ok(
+      statuses.some((entry) => (
+         entry[1] === Strings.loadErrors.updates
+         && entry[2] === 'is-error'
+      ))
+   );
 });

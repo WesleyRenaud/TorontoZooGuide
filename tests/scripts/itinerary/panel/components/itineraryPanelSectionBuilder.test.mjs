@@ -5,6 +5,7 @@ import { ItineraryPanelSectionBuilder } from '../../../../../scripts/itinerary/p
 import { ItineraryPanelSectionBuilderHelper } from '../../../../../scripts/itinerary/panel/components/itineraryPanelSectionBuilderHelper.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks({
@@ -61,42 +62,42 @@ test('Test_MakeSection_TestHeaderToggleEditCleanup_ExpectSection', () => {
       }
    };
 
-   try {
-      const child = document.createElement('div');
-      const image = document.createElement('img');
-      child.appendChild(image);
-      const section = ItineraryPanelSectionBuilder.makeSection({
-         title,
-         count,
-         children: [child],
-         stepKey,
-         showEditButton: true,
-      });
-      image.listeners?.load?.();
-      image.listeners?.error?.();
-      resizeCallbacks.at(Position.FIRST)?.();
-      const editBtn = section.querySelector('.itin-panel-section-edit-btn');
-      editBtn.listeners.click({
-         preventDefault() {},
-         stopPropagation() {},
-      });
-      section.querySelector('.itin-panel-section-header').listeners.click();
-      section.querySelector('.itin-panel-toggle').listeners.click({ stopPropagation() {} });
-      section.__tzgCleanup();
-
-      assert.equal(section.className, 'itin-panel-section');
-      assert.match(section.textContent, new RegExp(title));
-      assert.match(section.textContent, new RegExp(`\\(${count}\\)`));
-      assert.equal(observed.length, 1);
-      assert.equal(events.at(Position.FIRST).type, 'tzg:editItinerarySection');
-      assert.deepEqual(events.at(Position.FIRST).detail, { step: stepKey });
-      assert.equal(section.__tzgCleanup, undefined);
-      assert.ok(heights.length >= 1);
-      assert.equal(editBtn.getAttribute('aria-label'), Strings.itinerary.panel.editSectionAria(title));
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPanelSectionBuilderHelper.updateSectionBodyHeight = originalUpdate;
       globalThis.window.dispatchEvent = originalDispatch;
-   }
+   });
+
+   const child = document.createElement('div');
+   const image = document.createElement('img');
+   child.appendChild(image);
+   const section = ItineraryPanelSectionBuilder.makeSection({
+      title,
+      count,
+      children: [child],
+      stepKey,
+      showEditButton: true,
+   });
+   image.listeners?.load?.();
+   image.listeners?.error?.();
+   resizeCallbacks.at(Position.FIRST)?.();
+   const editBtn = section.querySelector('.itin-panel-section-edit-btn');
+   editBtn.listeners.click({
+      preventDefault() {},
+      stopPropagation() {},
+   });
+   section.querySelector('.itin-panel-section-header').listeners.click();
+   section.querySelector('.itin-panel-toggle').listeners.click({ stopPropagation() {} });
+   section.__tzgCleanup();
+
+   assert.equal(section.className, 'itin-panel-section');
+   assert.match(section.textContent, new RegExp(title));
+   assert.match(section.textContent, new RegExp(`\\(${count}\\)`));
+   assert.equal(observed.length, 1);
+   assert.equal(events.at(Position.FIRST).type, 'tzg:editItinerarySection');
+   assert.deepEqual(events.at(Position.FIRST).detail, { step: stepKey });
+   assert.equal(section.__tzgCleanup, undefined);
+   assert.ok(heights.length >= 1);
+   assert.equal(editBtn.getAttribute('aria-label'), Strings.itinerary.panel.editSectionAria(title));
 });
 
 
@@ -105,15 +106,15 @@ test('Test_MakeSection_TestDefaultHeadingTag_ExpectH3Title', () => {
 
    ItineraryPanelSectionBuilderHelper.updateSectionBodyHeight = () => {};
 
-   try {
-      const section = ItineraryPanelSectionBuilder.makeSection({ title: 'Animals', count: 0 });
-      const titleEl = section.querySelector('.itin-panel-section-title');
-
-      assert.equal(titleEl.tagName.toLowerCase(), 'h3');
-      section.__tzgCleanup?.();
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPanelSectionBuilderHelper.updateSectionBodyHeight = originalUpdate;
-   }
+   });
+
+   const section = ItineraryPanelSectionBuilder.makeSection({ title: 'Animals', count: 0 });
+   const titleEl = section.querySelector('.itin-panel-section-title');
+
+   assert.equal(titleEl.tagName.toLowerCase(), 'h3');
+   section.__tzgCleanup?.();
 });
 
 
@@ -123,15 +124,15 @@ test('Test_MakeSection_TestCustomHeadingTag_ExpectThatTagTitle', () => {
 
    ItineraryPanelSectionBuilderHelper.updateSectionBodyHeight = () => {};
 
-   try {
-      const section = ItineraryPanelSectionBuilder.makeSection({ title: 'Animals', count: 0, headingTag });
-      const titleEl = section.querySelector('.itin-panel-section-title');
-
-      assert.equal(titleEl.tagName.toLowerCase(), headingTag);
-      section.__tzgCleanup?.();
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPanelSectionBuilderHelper.updateSectionBodyHeight = originalUpdate;
-   }
+   });
+
+   const section = ItineraryPanelSectionBuilder.makeSection({ title: 'Animals', count: 0, headingTag });
+   const titleEl = section.querySelector('.itin-panel-section-title');
+
+   assert.equal(titleEl.tagName.toLowerCase(), headingTag);
+   section.__tzgCleanup?.();
 });
 
 
@@ -141,16 +142,16 @@ test('Test_MakeSection_TestHideEditButton_ExpectNoEdit', () => {
 
    ItineraryPanelSectionBuilderHelper.updateSectionBodyHeight = () => {};
 
-   try {
-      const section = ItineraryPanelSectionBuilder.makeSection({
-         title,
-         count: 0,
-         showEditButton: false,
-      });
-
-      assert.equal(section.querySelector('.itin-panel-section-edit-btn'), null);
-      section.__tzgCleanup?.();
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPanelSectionBuilderHelper.updateSectionBodyHeight = originalUpdate;
-   }
+   });
+
+   const section = ItineraryPanelSectionBuilder.makeSection({
+      title,
+      count: 0,
+      showEditButton: false,
+   });
+
+   assert.equal(section.querySelector('.itin-panel-section-edit-btn'), null);
+   section.__tzgCleanup?.();
 });

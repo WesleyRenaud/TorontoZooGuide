@@ -5,6 +5,7 @@ import { ItineraryClient } from '../../../scripts/api/itineraryClient.js';
 import { ItineraryServiceFormatter } from '../../../scripts/itinerary/itineraryServiceFormatter.js';
 import { ItineraryServiceTimeRunner } from '../../../scripts/itinerary/itineraryServiceTimeRunner.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 test('Test_SetItineraryArrivalTime_TestValue_ExpectTimeRunner', async () => {
@@ -17,16 +18,16 @@ test('Test_SetItineraryArrivalTime_TestValue_ExpectTimeRunner', async () => {
       return dispatched;
    };
 
-   try {
-      const result = await ItineraryServiceFormatter.setItineraryArrivalTime(time);
-
-      assert.deepEqual(result, dispatched);
-      assert.equal(calls.length, 1);
-      assert.equal(calls[Position.FIRST].requestFn, ItineraryClient.setItineraryArrivalTimeRequest);
-      assert.equal(calls[Position.FIRST].time, time);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryServiceTimeRunner.setItineraryTimeAndDispatch = original;
-   }
+   });
+
+   const result = await ItineraryServiceFormatter.setItineraryArrivalTime(time);
+
+   assert.deepEqual(result, dispatched);
+   assert.equal(calls.length, 1);
+   assert.equal(calls[Position.FIRST].requestFn, ItineraryClient.setItineraryArrivalTimeRequest);
+   assert.equal(calls[Position.FIRST].time, time);
 });
 
 
@@ -40,14 +41,14 @@ test('Test_SetItineraryDepartureTime_TestValue_ExpectTimeRunner', async () => {
       return dispatched;
    };
 
-   try {
-      const result = await ItineraryServiceFormatter.setItineraryDepartureTime(time);
-
-      assert.deepEqual(result, dispatched);
-      assert.equal(calls.length, 1);
-      assert.equal(calls[Position.FIRST].requestFn, ItineraryClient.setItineraryDepartureTimeRequest);
-      assert.equal(calls[Position.FIRST].time, time);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryServiceTimeRunner.setItineraryTimeAndDispatch = original;
-   }
+   });
+
+   const result = await ItineraryServiceFormatter.setItineraryDepartureTime(time);
+
+   assert.deepEqual(result, dispatched);
+   assert.equal(calls.length, 1);
+   assert.equal(calls[Position.FIRST].requestFn, ItineraryClient.setItineraryDepartureTimeRequest);
+   assert.equal(calls[Position.FIRST].time, time);
 });

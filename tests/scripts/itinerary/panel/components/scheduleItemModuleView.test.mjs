@@ -12,6 +12,7 @@ import { GuardiansTalkSelectorModel } from '../../../../../scripts/itinerary/sel
 import { TransportationSelectorModel } from '../../../../../scripts/itinerary/selectors/transportationSelector/transportationSelectorModel.js';
 import { WildEncounterSelectorModel } from '../../../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterSelectorModel.js';
 import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleItemKind.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 function _stubRowRenderer() {
@@ -32,75 +33,75 @@ installDomTestHooks();
 test('Test_BuildSearchRowRenderer_TestAnimal_ExpectAnimalTitle', () => {
    const { originalCreate } = _stubRowRenderer();
 
-   try {
-      const renderer = ScheduleItemModuleView.buildSearchRowRenderer(
-         ScheduleItemKind.ANIMAL.itemType
-      );
-
-      assert.equal(renderer().getTitle, AnimalSelectorModel.getAnimalTitleLine);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ResultRenderer.createDefaultSelectorRowLeftRenderer = originalCreate;
-   }
+   });
+
+   const renderer = ScheduleItemModuleView.buildSearchRowRenderer(
+      ScheduleItemKind.ANIMAL.itemType
+   );
+
+   assert.equal(renderer().getTitle, AnimalSelectorModel.getAnimalTitleLine);
 });
 
 
 test('Test_BuildSearchRowRenderer_TestGuardiansTalk_ExpectTalkTitle', () => {
    const { originalCreate } = _stubRowRenderer();
 
-   try {
-      const renderer = ScheduleItemModuleView.buildSearchRowRenderer(
-         ScheduleItemKind.GUARDIANS_TALK.itemType
-      );
-
-      assert.equal(renderer().getTitle, GuardiansTalkSelectorModel.getGuardiansTalkDisplayName);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ResultRenderer.createDefaultSelectorRowLeftRenderer = originalCreate;
-   }
+   });
+
+   const renderer = ScheduleItemModuleView.buildSearchRowRenderer(
+      ScheduleItemKind.GUARDIANS_TALK.itemType
+   );
+
+   assert.equal(renderer().getTitle, GuardiansTalkSelectorModel.getGuardiansTalkDisplayName);
 });
 
 
 test('Test_BuildSearchRowRenderer_TestWildEncounter_ExpectEncounterTitle', () => {
    const { originalCreate } = _stubRowRenderer();
 
-   try {
-      const renderer = ScheduleItemModuleView.buildSearchRowRenderer(
-         ScheduleItemKind.WILD_ENCOUNTER.itemType
-      );
-
-      assert.equal(renderer().getTitle, WildEncounterSelectorModel.getWildEncounterName);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ResultRenderer.createDefaultSelectorRowLeftRenderer = originalCreate;
-   }
+   });
+
+   const renderer = ScheduleItemModuleView.buildSearchRowRenderer(
+      ScheduleItemKind.WILD_ENCOUNTER.itemType
+   );
+
+   assert.equal(renderer().getTitle, WildEncounterSelectorModel.getWildEncounterName);
 });
 
 
 test('Test_BuildSearchRowRenderer_TestTransportation_ExpectRideTitle', () => {
    const { originalCreate } = _stubRowRenderer();
 
-   try {
-      const renderer = ScheduleItemModuleView.buildSearchRowRenderer(
-         ScheduleItemKind.TRANSPORTATION.itemType
-      );
-
-      assert.equal(renderer().getTitle, TransportationSelectorModel.getTransportationName);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ResultRenderer.createDefaultSelectorRowLeftRenderer = originalCreate;
-   }
+   });
+
+   const renderer = ScheduleItemModuleView.buildSearchRowRenderer(
+      ScheduleItemKind.TRANSPORTATION.itemType
+   );
+
+   assert.equal(renderer().getTitle, TransportationSelectorModel.getTransportationName);
 });
 
 
 test('Test_BuildSearchRowRenderer_TestAttraction_ExpectAttractionTitle', () => {
    const { originalCreate } = _stubRowRenderer();
 
-   try {
-      const renderer = ScheduleItemModuleView.buildSearchRowRenderer(
-         ScheduleItemKind.ATTRACTION.itemType
-      );
-
-      assert.equal(renderer().getTitle, AttractionSelectorModel.getAttractionTitle);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ResultRenderer.createDefaultSelectorRowLeftRenderer = originalCreate;
-   }
+   });
+
+   const renderer = ScheduleItemModuleView.buildSearchRowRenderer(
+      ScheduleItemKind.ATTRACTION.itemType
+   );
+
+   assert.equal(renderer().getTitle, AttractionSelectorModel.getAttractionTitle);
 });
 
 
@@ -114,19 +115,19 @@ test('Test_BuildSearchRowRenderer_TestAnimalParts_ExpectSpeciesAndEnclosure', ()
    AnimalSelectorModel.getAnimalSpecies = () => species;
    AnimalSelectorModel.getAnimalEnclosureName = () => enclosureName;
 
-   try {
-      ScheduleItemModuleView.buildSearchRowRenderer(ScheduleItemKind.ANIMAL.itemType);
-      const animalConfig = configs.find(
-         (config) => config.getTitle === AnimalSelectorModel.getAnimalTitleLine
-      );
-      const titleParts = animalConfig.getTitleParts({});
-
-      assert.deepEqual(titleParts, { species, enclosureName });
-   } finally {
+   using cleanup = deferCleanup(() => {
       AnimalSelectorModel.getAnimalSpecies = originalSpecies;
       AnimalSelectorModel.getAnimalEnclosureName = originalEnclosure;
       ResultRenderer.createDefaultSelectorRowLeftRenderer = originalCreate;
-   }
+   });
+
+   ScheduleItemModuleView.buildSearchRowRenderer(ScheduleItemKind.ANIMAL.itemType);
+   const animalConfig = configs.find(
+      (config) => config.getTitle === AnimalSelectorModel.getAnimalTitleLine
+   );
+   const titleParts = animalConfig.getTitleParts({});
+
+   assert.deepEqual(titleParts, { species, enclosureName });
 });
 
 
@@ -140,20 +141,20 @@ test('Test_BuildSearchRowRenderer_TestTransportationClick_ExpectOpensLink', () =
    window.open = (...args) => opens.push(args);
    TransportationSelectorModel.getTransportationInfoLink = () => infoLink;
 
-   try {
-      ScheduleItemModuleView.buildSearchRowRenderer(ScheduleItemKind.TRANSPORTATION.itemType);
-      const transportationConfig = configs.find(
-         (config) => config.getTitle === TransportationSelectorModel.getTransportationName
-      );
-      transportationConfig.onTitleClick({});
-
-      assert.equal(transportationConfig.shouldEnableTitleClick({}), true);
-      assert.deepEqual(opens, [[infoLink, '_blank']]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       TransportationSelectorModel.getTransportationInfoLink = originalLink;
       window.open = originalOpen;
       ResultRenderer.createDefaultSelectorRowLeftRenderer = originalCreate;
-   }
+   });
+
+   ScheduleItemModuleView.buildSearchRowRenderer(ScheduleItemKind.TRANSPORTATION.itemType);
+   const transportationConfig = configs.find(
+      (config) => config.getTitle === TransportationSelectorModel.getTransportationName
+   );
+   transportationConfig.onTitleClick({});
+
+   assert.equal(transportationConfig.shouldEnableTitleClick({}), true);
+   assert.deepEqual(opens, [[infoLink, '_blank']]);
 });
 
 
@@ -166,19 +167,19 @@ test('Test_BuildSearchRowRenderer_TestTransportationMissingLink_ExpectNoOpen', (
    window.open = (...args) => opens.push(args);
    TransportationSelectorModel.getTransportationInfoLink = () => null;
 
-   try {
-      ScheduleItemModuleView.buildSearchRowRenderer(ScheduleItemKind.TRANSPORTATION.itemType);
-      const transportationConfig = configs.find(
-         (config) => config.getTitle === TransportationSelectorModel.getTransportationName
-      );
-      transportationConfig.onTitleClick({});
-
-      assert.deepEqual(opens, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       TransportationSelectorModel.getTransportationInfoLink = originalLink;
       window.open = originalOpen;
       ResultRenderer.createDefaultSelectorRowLeftRenderer = originalCreate;
-   }
+   });
+
+   ScheduleItemModuleView.buildSearchRowRenderer(ScheduleItemKind.TRANSPORTATION.itemType);
+   const transportationConfig = configs.find(
+      (config) => config.getTitle === TransportationSelectorModel.getTransportationName
+   );
+   transportationConfig.onTitleClick({});
+
+   assert.deepEqual(opens, []);
 });
 
 
@@ -192,20 +193,20 @@ test('Test_BuildSearchRowRenderer_TestAttractionClick_ExpectOpensLink', () => {
    window.open = (...args) => opens.push(args);
    AttractionSelectorModel.getAttractionInfoLink = () => infoLink;
 
-   try {
-      ScheduleItemModuleView.buildSearchRowRenderer(ScheduleItemKind.ATTRACTION.itemType);
-      const attractionConfig = configs.find(
-         (config) => config.getTitle === AttractionSelectorModel.getAttractionTitle
-      );
-      attractionConfig.onTitleClick({});
-
-      assert.equal(attractionConfig.shouldEnableTitleClick({}), true);
-      assert.deepEqual(opens, [[infoLink, '_blank']]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       AttractionSelectorModel.getAttractionInfoLink = originalLink;
       window.open = originalOpen;
       ResultRenderer.createDefaultSelectorRowLeftRenderer = originalCreate;
-   }
+   });
+
+   ScheduleItemModuleView.buildSearchRowRenderer(ScheduleItemKind.ATTRACTION.itemType);
+   const attractionConfig = configs.find(
+      (config) => config.getTitle === AttractionSelectorModel.getAttractionTitle
+   );
+   attractionConfig.onTitleClick({});
+
+   assert.equal(attractionConfig.shouldEnableTitleClick({}), true);
+   assert.deepEqual(opens, [[infoLink, '_blank']]);
 });
 
 
@@ -218,19 +219,19 @@ test('Test_BuildSearchRowRenderer_TestAttractionMissingLink_ExpectNoOpen', () =>
    window.open = (...args) => opens.push(args);
    AttractionSelectorModel.getAttractionInfoLink = () => null;
 
-   try {
-      ScheduleItemModuleView.buildSearchRowRenderer(ScheduleItemKind.ATTRACTION.itemType);
-      const attractionConfig = configs.find(
-         (config) => config.getTitle === AttractionSelectorModel.getAttractionTitle
-      );
-      attractionConfig.onTitleClick({});
-
-      assert.deepEqual(opens, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       AttractionSelectorModel.getAttractionInfoLink = originalLink;
       window.open = originalOpen;
       ResultRenderer.createDefaultSelectorRowLeftRenderer = originalCreate;
-   }
+   });
+
+   ScheduleItemModuleView.buildSearchRowRenderer(ScheduleItemKind.ATTRACTION.itemType);
+   const attractionConfig = configs.find(
+      (config) => config.getTitle === AttractionSelectorModel.getAttractionTitle
+   );
+   attractionConfig.onTitleClick({});
+
+   assert.deepEqual(opens, []);
 });
 
 
@@ -256,26 +257,26 @@ test('Test_BuildScheduleItemModuleBody_TestStrings_ExpectFields', () => {
       fields: [document.createElement('div')],
    });
 
-   try {
-      const bodyParts = ScheduleItemModuleView.buildScheduleItemModuleBody({
-         typeLabel: 'Type',
-         searchLabel: 'Search',
-         searchPlaceholder,
-         onlyItineraryItemsLabel: 'Only itinerary',
-      }, ['lunch']);
-
-      assert.ok(bodyParts.body.classList.contains('schedule-item-module-body'));
-      assert.equal(bodyParts.typeSelect.tagName.toLowerCase(), 'select');
-      assert.equal(bodyParts.searchInput.className, 'schedule-item-search-input');
-      assert.equal(bodyParts.searchInput.placeholder, searchPlaceholder);
-      assert.ok(bodyParts.resultsEl.classList.contains('schedule-item-results'));
-      assert.equal(bodyParts.resultsEl.getAttribute('aria-live'), 'polite');
-      assert.ok(bodyParts.scheduleTimeFields);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleItemModuleFormBuilder.createSelectField = originalSelect;
       ScheduleItemModuleFormBuilder.createFieldLabel = originalLabel;
       ScheduleItemModuleFormBuilder.createOnlyItineraryItemsCheckbox = originalCheckbox;
       ScheduleItemTypes.buildScheduleItemTypeOptions = originalTypes;
       ScheduleItemTimeFields.makeScheduleItemTimeFields = originalTimes;
-   }
+   });
+
+   const bodyParts = ScheduleItemModuleView.buildScheduleItemModuleBody({
+      typeLabel: 'Type',
+      searchLabel: 'Search',
+      searchPlaceholder,
+      onlyItineraryItemsLabel: 'Only itinerary',
+   }, ['lunch']);
+
+   assert.ok(bodyParts.body.classList.contains('schedule-item-module-body'));
+   assert.equal(bodyParts.typeSelect.tagName.toLowerCase(), 'select');
+   assert.equal(bodyParts.searchInput.className, 'schedule-item-search-input');
+   assert.equal(bodyParts.searchInput.placeholder, searchPlaceholder);
+   assert.ok(bodyParts.resultsEl.classList.contains('schedule-item-results'));
+   assert.equal(bodyParts.resultsEl.getAttribute('aria-live'), 'polite');
+   assert.ok(bodyParts.scheduleTimeFields);
 });

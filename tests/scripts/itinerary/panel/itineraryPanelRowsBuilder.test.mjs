@@ -16,6 +16,7 @@ import { WildEncounterSelectorModel } from '../../../../scripts/itinerary/select
 import { SpeciesFragment } from '../../../../scripts/overlays/speciesFragment.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 function _captureNamedRowConfig(methodName, items, options) {
@@ -32,13 +33,13 @@ function _captureNamedRowConfig(methodName, items, options) {
       return ['named-row'];
    };
 
-   try {
-      const result = ItineraryPanelRowsBuilder[methodName](items, options);
-      return { result, captured };
-   } finally {
+   using cleanup = deferCleanup(() => {
       RowBuilder.buildRows = originalBuildRows;
       RowBuilder.buildNamedRows = originalBuildNamedRows;
-   }
+   });
+
+   const result = ItineraryPanelRowsBuilder[methodName](items, options);
+   return { result, captured };
 }
 
 installDomTestHooks();
@@ -79,26 +80,7 @@ test('Test_BuildAnimalRows_TestConfig_ExpectRowPropsWired', () => {
       opens.push(animal);
    };
 
-   try {
-      const { result, captured } = _captureNamedRowConfig('buildAnimalRows', [{ species }], {
-         onUnscheduleItem: () => {},
-         onScheduleItem: () => {},
-         onRemoveItem: () => {},
-      });
-      const props = captured.config.buildRowProps({ species, exhibit: enclosureName, link: '/a' });
-
-      assert.deepEqual(result, [animalRow]);
-      assert.equal(captured.via, 'buildRows');
-      assert.equal(props.species, species);
-      assert.equal(props.enclosureName, enclosureName);
-      assert.equal(props.imageSrc, imageSrc);
-      assert.equal(props.alertLine, alertLine);
-      assert.equal(props.linkHref, linkHref);
-      assert.equal(props.actionArgs.at(Position.FIRST), ScheduleItemKind.ANIMAL.itemType);
-      props.onNameClick();
-      assert.equal(opens.length, Position.SECOND);
-      assert.equal(captured.config.normalizeItem, ItineraryItemFormatter.normalizeAnimal);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryItemFormatter.normalizeAnimal = originalNormalize;
       RowBuilder.buildUniqueAnimals = originalUnique;
       ScheduledOccurrenceSorter.sortScheduledOccurrencesByStartTime = originalSort;
@@ -111,7 +93,26 @@ test('Test_BuildAnimalRows_TestConfig_ExpectRowPropsWired', () => {
       RowPresenter.buildLinkRowProps = originalLink;
       RowActionPresenter.buildRowScheduleActionProps = originalActions;
       SpeciesFragment.openAnimalSpeciesOverlay = originalOpen;
-   }
+   });
+
+   const { result, captured } = _captureNamedRowConfig('buildAnimalRows', [{ species }], {
+      onUnscheduleItem: () => {},
+      onScheduleItem: () => {},
+      onRemoveItem: () => {},
+   });
+   const props = captured.config.buildRowProps({ species, exhibit: enclosureName, link: '/a' });
+
+   assert.deepEqual(result, [animalRow]);
+   assert.equal(captured.via, 'buildRows');
+   assert.equal(props.species, species);
+   assert.equal(props.enclosureName, enclosureName);
+   assert.equal(props.imageSrc, imageSrc);
+   assert.equal(props.alertLine, alertLine);
+   assert.equal(props.linkHref, linkHref);
+   assert.equal(props.actionArgs.at(Position.FIRST), ScheduleItemKind.ANIMAL.itemType);
+   props.onNameClick();
+   assert.equal(opens.length, Position.SECOND);
+   assert.equal(captured.config.normalizeItem, ItineraryItemFormatter.normalizeAnimal);
 });
 
 
@@ -147,29 +148,7 @@ test('Test_BuildAttractionRows_TestConfig_ExpectNamedRows', () => {
    RowPresenter.buildTitleLinkRowProps = () => ({ titleLink: true });
    RowActionPresenter.buildRowScheduleActionProps = () => ({ actions: true });
 
-   try {
-      const { result, captured } = _captureNamedRowConfig(
-         'buildAttractionRows',
-         [{ name, subtitle, region, price, infoLink }],
-         { onRemoveItem: () => {} }
-      );
-      const metaLines = captured.config.getMetaLines({ subtitle, region, price });
-      const extended = captured.config.extendRowProps({ infoLink });
-
-      assert.deepEqual(result, ['named-row']);
-      assert.equal(captured.via, 'buildNamedRows');
-      assert.equal(captured.config.getName({ name }), name);
-      assert.deepEqual(metaLines, [
-         subtitle,
-         RowPresenter.buildFieldLine('Location', region),
-         RowPresenter.buildFieldLine('Price', price),
-         approx,
-      ]);
-      assert.deepEqual(extended, {
-         titleLink: true,
-         actions: true,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryItemFormatter.normalizeAttraction = originalNormalize;
       ScheduledOccurrenceSorter.sortScheduledOccurrencesByStartTime = originalSort;
       RowPresenter.buildFieldLine = originalField;
@@ -177,7 +156,29 @@ test('Test_BuildAttractionRows_TestConfig_ExpectNamedRows', () => {
       RowAlertPresenter.buildAttractionRemovalReasonLine = originalAlert;
       RowPresenter.buildTitleLinkRowProps = originalTitleLink;
       RowActionPresenter.buildRowScheduleActionProps = originalActions;
-   }
+   });
+
+   const { result, captured } = _captureNamedRowConfig(
+      'buildAttractionRows',
+      [{ name, subtitle, region, price, infoLink }],
+      { onRemoveItem: () => {} }
+   );
+   const metaLines = captured.config.getMetaLines({ subtitle, region, price });
+   const extended = captured.config.extendRowProps({ infoLink });
+
+   assert.deepEqual(result, ['named-row']);
+   assert.equal(captured.via, 'buildNamedRows');
+   assert.equal(captured.config.getName({ name }), name);
+   assert.deepEqual(metaLines, [
+      subtitle,
+      RowPresenter.buildFieldLine('Location', region),
+      RowPresenter.buildFieldLine('Price', price),
+      approx,
+   ]);
+   assert.deepEqual(extended, {
+      titleLink: true,
+      actions: true,
+   });
 });
 
 
@@ -202,13 +203,7 @@ test('Test_BuildTransportationRows_TestConfig_ExpectNamedRows', () => {
    RowPresenter.buildTitleLinkRowProps = () => ({ titleLink: true });
    RowActionPresenter.buildRowScheduleActionProps = () => ({ actions: true });
 
-   try {
-      const { captured } = _captureNamedRowConfig('buildTransportationRows', [{ name }]);
-      const metaLines = captured.config.getMetaLines({});
-
-      assert.equal(captured.config.getName({}), name);
-      assert.deepEqual(metaLines, [stationsLine, approx]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryItemFormatter.normalizeTransportation = originalNormalize;
       ScheduledOccurrenceSorter.sortScheduledOccurrencesByStartTime = originalSort;
       TransportationSelectorModel.getTransportationName = originalName;
@@ -217,7 +212,13 @@ test('Test_BuildTransportationRows_TestConfig_ExpectNamedRows', () => {
       RowAlertPresenter.buildAttractionRemovalReasonLine = originalAlert;
       RowPresenter.buildTitleLinkRowProps = originalTitleLink;
       RowActionPresenter.buildRowScheduleActionProps = originalActions;
-   }
+   });
+
+   const { captured } = _captureNamedRowConfig('buildTransportationRows', [{ name }]);
+   const metaLines = captured.config.getMetaLines({});
+
+   assert.equal(captured.config.getName({}), name);
+   assert.deepEqual(metaLines, [stationsLine, approx]);
 });
 
 
@@ -247,23 +248,7 @@ test('Test_BuildGuardiansRows_TestLinkedAnimal_ExpectOnNameClick', () => {
       opens.push(talk);
    };
 
-   try {
-      const { captured } = _captureNamedRowConfig(
-         'buildGuardiansRows',
-         [{ name: talkName, location: 'Eurasia Wilds', link: '/t' }],
-         { onRemoveItem: () => {} }
-      );
-      const props = captured.config.buildRowProps({
-         name: talkName,
-         location: 'Eurasia Wilds',
-         link: '/t',
-      });
-
-      assert.equal(typeof props.onNameClick, 'function');
-      props.onNameClick();
-      assert.equal(opens.length, Position.SECOND);
-      assert.equal(props.remove, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryItemFormatter.normalizeTalk = originalNormalize;
       ScheduledOccurrenceSorter.sortScheduledOccurrencesByStartTime = originalSort;
       GuardiansTalkSelectorModel.getGuardiansTalkName = originalName;
@@ -274,7 +259,23 @@ test('Test_BuildGuardiansRows_TestLinkedAnimal_ExpectOnNameClick', () => {
       RowActionPresenter.buildRemoveRowProps = originalRemove;
       GuardiansTalkLinkedAnimalOpener.getGuardiansTalkLinkedAnimal = originalLinked;
       GuardiansTalkLinkedAnimalOpener.openGuardiansTalkLinkedAnimal = originalOpen;
-   }
+   });
+
+   const { captured } = _captureNamedRowConfig(
+      'buildGuardiansRows',
+      [{ name: talkName, location: 'Eurasia Wilds', link: '/t' }],
+      { onRemoveItem: () => {} }
+   );
+   const props = captured.config.buildRowProps({
+      name: talkName,
+      location: 'Eurasia Wilds',
+      link: '/t',
+   });
+
+   assert.equal(typeof props.onNameClick, 'function');
+   props.onNameClick();
+   assert.equal(opens.length, Position.SECOND);
+   assert.equal(props.remove, true);
 });
 
 
@@ -301,22 +302,7 @@ test('Test_BuildWildRows_TestConfig_ExpectNamedRows', () => {
    RowPresenter.buildTitleLinkRowProps = () => ({ titleLink: true });
    RowActionPresenter.buildRemoveRowProps = () => ({ remove: true });
 
-   try {
-      const { captured } = _captureNamedRowConfig(
-         'buildWildRows',
-         [{ name: encounterName, meeting_spot: meetingSpot, link }],
-         { onRemoveItem: () => {} }
-      );
-      const metaLines = captured.config.getMetaLines({ meeting_spot: meetingSpot });
-      const extended = captured.config.extendRowProps({ link });
-
-      assert.equal(captured.config.getName({}), encounterName);
-      assert.equal(metaLines.at(Position.FIRST).includes(meetingSpot), true);
-      assert.deepEqual(extended, {
-         titleLink: true,
-         remove: true,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryItemFormatter.normalizeWild = originalNormalize;
       ScheduledOccurrenceSorter.sortScheduledOccurrencesByStartTime = originalSort;
       WildEncounterSelectorModel.getWildEncounterName = originalName;
@@ -326,5 +312,20 @@ test('Test_BuildWildRows_TestConfig_ExpectNamedRows', () => {
       RowAlertPresenter.buildWildRemovalReasonLine = originalAlert;
       RowPresenter.buildTitleLinkRowProps = originalTitleLink;
       RowActionPresenter.buildRemoveRowProps = originalRemove;
-   }
+   });
+
+   const { captured } = _captureNamedRowConfig(
+      'buildWildRows',
+      [{ name: encounterName, meeting_spot: meetingSpot, link }],
+      { onRemoveItem: () => {} }
+   );
+   const metaLines = captured.config.getMetaLines({ meeting_spot: meetingSpot });
+   const extended = captured.config.extendRowProps({ link });
+
+   assert.equal(captured.config.getName({}), encounterName);
+   assert.equal(metaLines.at(Position.FIRST).includes(meetingSpot), true);
+   assert.deepEqual(extended, {
+      titleLink: true,
+      remove: true,
+   });
 });

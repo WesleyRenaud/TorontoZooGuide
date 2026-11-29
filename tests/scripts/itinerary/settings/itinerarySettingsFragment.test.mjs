@@ -6,6 +6,7 @@ import { ItineraryCardModal } from '../../../../scripts/itinerary/itineraryCardM
 import { ItinerarySettingsFragment } from '../../../../scripts/itinerary/settings/itinerarySettingsFragment.js';
 import { ItinerarySettingsView } from '../../../../scripts/itinerary/settings/itinerarySettingsView.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks({
@@ -59,40 +60,40 @@ test('Test_ShowItinerarySettingsOverlay_TestMount_ExpectSaveAndCloseCallbacks', 
       };
    };
 
-   try {
-      const view = ItinerarySettingsFragment.showItinerarySettingsOverlay({
-         mountEl,
-         statuses,
-         onClose: ({ close, view: overlayView }) => {
-            closes.push(onCloseEvent);
-            closedView = overlayView;
-            close();
-         },
-         onSave: ({ close, view: overlayView }) => {
-            saves.push(onSaveEvent);
-            savedView = overlayView;
-            close();
-         },
-      });
-      closeButtonEl.listeners.click();
-      saveButtonEl.listeners.click();
-
-      assert.equal(builtArgs.statuses, statuses);
-      assert.equal(mountedArgs.mountEl, mountEl);
-      assert.equal(mountedArgs.root, root);
-      assert.equal(mountedArgs.overlay, root);
-      assert.equal(mountedArgs.initialFocusEl, null);
-      assert.equal(mountedArgs.dismissOnOverlayClick, dismissOnOverlayClick);
-      assert.equal(mountedArgs.dismissOnEscape, dismissOnEscape);
-      assert.equal(view.closeButtonEl, closeButtonEl);
-      assert.equal(closedView.closeButtonEl, closeButtonEl);
-      assert.equal(savedView.saveButtonEl, saveButtonEl);
-      assert.deepEqual(saves, [onSaveEvent]);
-      assert.deepEqual(closes, [onCloseEvent, closed, closed]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItinerarySettingsView.buildItinerarySettingsView = originalBuild;
       ItineraryPanelFragment.mountDismissablePopup = originalMount;
-   }
+   });
+
+   const view = ItinerarySettingsFragment.showItinerarySettingsOverlay({
+      mountEl,
+      statuses,
+      onClose: ({ close, view: overlayView }) => {
+         closes.push(onCloseEvent);
+         closedView = overlayView;
+         close();
+      },
+      onSave: ({ close, view: overlayView }) => {
+         saves.push(onSaveEvent);
+         savedView = overlayView;
+         close();
+      },
+   });
+   closeButtonEl.listeners.click();
+   saveButtonEl.listeners.click();
+
+   assert.equal(builtArgs.statuses, statuses);
+   assert.equal(mountedArgs.mountEl, mountEl);
+   assert.equal(mountedArgs.root, root);
+   assert.equal(mountedArgs.overlay, root);
+   assert.equal(mountedArgs.initialFocusEl, null);
+   assert.equal(mountedArgs.dismissOnOverlayClick, dismissOnOverlayClick);
+   assert.equal(mountedArgs.dismissOnEscape, dismissOnEscape);
+   assert.equal(view.closeButtonEl, closeButtonEl);
+   assert.equal(closedView.closeButtonEl, closeButtonEl);
+   assert.equal(savedView.saveButtonEl, saveButtonEl);
+   assert.deepEqual(saves, [onSaveEvent]);
+   assert.deepEqual(closes, [onCloseEvent, closed, closed]);
 });
 
 
@@ -117,19 +118,19 @@ test('Test_ShowItinerarySettingsOverlay_TestWithoutCallbacks_ExpectCloses', () =
       dismiss: () => {},
    });
 
-   try {
-      const view = ItinerarySettingsFragment.showItinerarySettingsOverlay({
-         mountEl,
-      });
-      closeButtonEl.listeners.click();
-      saveButtonEl.listeners.click();
-
-      assert.equal(view.closeButtonEl, closeButtonEl);
-      assert.deepEqual(closes, [closed, closed]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItinerarySettingsView.buildItinerarySettingsView = originalBuild;
       ItineraryPanelFragment.mountDismissablePopup = originalMount;
-   }
+   });
+
+   const view = ItinerarySettingsFragment.showItinerarySettingsOverlay({
+      mountEl,
+   });
+   closeButtonEl.listeners.click();
+   saveButtonEl.listeners.click();
+
+   assert.equal(view.closeButtonEl, closeButtonEl);
+   assert.deepEqual(closes, [closed, closed]);
 });
 
 

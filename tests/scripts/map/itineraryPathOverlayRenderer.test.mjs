@@ -6,6 +6,7 @@ import { ItineraryPathOverlayRenderer } from '../../../scripts/map/itineraryPath
 import { ItineraryPathRenderer } from '../../../scripts/map/itineraryPathRenderer.js';
 import { ZooMapConstants } from '../../../scripts/shared/zooMapConstants.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 
@@ -67,15 +68,15 @@ test('Test_BuildPathD_TestLegs_ExpectDelegated', () => {
    ItineraryPathCalculator.buildRouteMapPoints = () => [{ x: 1, y: 1 }];
    ItineraryPathCalculator.buildItineraryPathD = () => 'points-d';
 
-   try {
-      const pathD = ItineraryPathOverlayRenderer.buildPathD({ legs: [{ id: 1 }], points: [] });
-
-      assert.equal(pathD, legsD);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPathCalculator.buildItineraryPathDFromWalkLegs = originalFromLegs;
       ItineraryPathCalculator.buildRouteMapPoints = originalRoutePoints;
       ItineraryPathCalculator.buildItineraryPathD = originalBuildD;
-   }
+   });
+
+   const pathD = ItineraryPathOverlayRenderer.buildPathD({ legs: [{ id: 1 }], points: [] });
+
+   assert.equal(pathD, legsD);
 });
 
 
@@ -89,15 +90,15 @@ test('Test_BuildPathD_TestPoints_ExpectDelegated', () => {
    ItineraryPathCalculator.buildRouteMapPoints = () => [{ x: 1, y: 1 }];
    ItineraryPathCalculator.buildItineraryPathD = () => pointsD;
 
-   try {
-      const pathD = ItineraryPathOverlayRenderer.buildPathD({ legs: [], points: [{ x: 1, y: 1 }] });
-
-      assert.equal(pathD, pointsD);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPathCalculator.buildItineraryPathDFromWalkLegs = originalFromLegs;
       ItineraryPathCalculator.buildRouteMapPoints = originalRoutePoints;
       ItineraryPathCalculator.buildItineraryPathD = originalBuildD;
-   }
+   });
+
+   const pathD = ItineraryPathOverlayRenderer.buildPathD({ legs: [], points: [{ x: 1, y: 1 }] });
+
+   assert.equal(pathD, pointsD);
 });
 
 
@@ -125,21 +126,21 @@ test('Test_CreatePathLayer_TestPathD_ExpectPathAndArrows', () => {
    ItineraryPathRenderer.buildPathArrowPlacements = () => [{ x: 1, y: 2, angleDeg: 0 }];
    ItineraryPathRenderer.offsetArrowPlacement = (placement) => placement;
 
-   try {
-      const layer = ItineraryPathOverlayRenderer.createPathLayer(pathD);
-      const path = layer.children.at(Position.FIRST);
-      const arrows = layer.children.at(Position.SECOND);
-
-      assert.equal(layer.id, ItineraryPathOverlayRenderer.ITINERARY_PATH_LAYER_ID);
-      assert.equal(layer.getAttribute('aria-hidden'), 'true');
-      assert.equal(path.classList.contains(ItineraryPathOverlayRenderer.PATH_CLASS), true);
-      assert.equal(path.getAttribute('d'), pathD);
-      assert.equal(arrows.classList.contains(ItineraryPathOverlayRenderer.ARROWS_CLASS), true);
-      assert.ok(arrows.children.length >= Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPathRenderer.buildPathArrowPlacements = originalPlacements;
       ItineraryPathRenderer.offsetArrowPlacement = originalOffset;
-   }
+   });
+
+   const layer = ItineraryPathOverlayRenderer.createPathLayer(pathD);
+   const path = layer.children.at(Position.FIRST);
+   const arrows = layer.children.at(Position.SECOND);
+
+   assert.equal(layer.id, ItineraryPathOverlayRenderer.ITINERARY_PATH_LAYER_ID);
+   assert.equal(layer.getAttribute('aria-hidden'), 'true');
+   assert.equal(path.classList.contains(ItineraryPathOverlayRenderer.PATH_CLASS), true);
+   assert.equal(path.getAttribute('d'), pathD);
+   assert.equal(arrows.classList.contains(ItineraryPathOverlayRenderer.ARROWS_CLASS), true);
+   assert.ok(arrows.children.length >= Position.SECOND);
 });
 
 

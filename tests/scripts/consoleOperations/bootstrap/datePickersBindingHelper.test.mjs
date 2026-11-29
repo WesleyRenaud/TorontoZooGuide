@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { DatePickersBindingHelper } from '../../../../scripts/consoleOperations/bootstrap/datePickersBindingHelper.js';
 import { ConsoleDateFactory } from '../../../../scripts/datePickers/consoleDateFactory.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_GetNestedValue_TestPath_ExpectValue', () => {
@@ -38,13 +39,13 @@ test('Test_InitDateRangePickerBinding_TestPath_ExpectFactory', () => {
       calls.push(args);
    };
 
-   try {
-      DatePickersBindingHelper.initDateRangePickerBinding(refs, ['form']);
-
-      assert.deepEqual(calls, [[startDateEl, endDateEl]]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDateFactory.initDateRangePickers = original;
-   }
+   });
+
+   DatePickersBindingHelper.initDateRangePickerBinding(refs, ['form']);
+
+   assert.deepEqual(calls, [[startDateEl, endDateEl]]);
 });
 
 
@@ -57,13 +58,13 @@ test('Test_InitSingleDatePickerBinding_TestPath_ExpectNullEnd', () => {
       calls.push(args);
    };
 
-   try {
-      DatePickersBindingHelper.initSingleDatePickerBinding(refs, ['dateEl']);
-
-      assert.deepEqual(calls, [[dateEl, null]]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDateFactory.initDateRangePickers = original;
-   }
+   });
+
+   DatePickersBindingHelper.initSingleDatePickerBinding(refs, ['dateEl']);
+
+   assert.deepEqual(calls, [[dateEl, null]]);
 });
 
 
@@ -81,17 +82,17 @@ test('Test_InitDateTimePickerBinding_TestTimeFieldKeys_ExpectTimePickers', () =>
    };
    ConsoleDateFactory.initScheduleDateTimePickers = () => assert.fail('should not schedule');
 
-   try {
-      DatePickersBindingHelper.initDateTimePickerBinding(refs, {
-         path: ['times'],
-         timeFieldKeys: ['open', 'close'],
-      });
-
-      assert.deepEqual(timeCalls, [open, close]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDateFactory.initTimePicker = originalTime;
       ConsoleDateFactory.initScheduleDateTimePickers = originalSchedule;
-   }
+   });
+
+   DatePickersBindingHelper.initDateTimePickerBinding(refs, {
+      path: ['times'],
+      timeFieldKeys: ['open', 'close'],
+   });
+
+   assert.deepEqual(timeCalls, [open, close]);
 });
 
 
@@ -114,15 +115,15 @@ test('Test_InitDateTimePickerBinding_TestSchedule_ExpectSchedulePickers', () => 
       calls.push(args);
    };
 
-   try {
-      DatePickersBindingHelper.initDateTimePickerBinding(refs, {
-         path: ['schedule'],
-         startTimeKey: 'startTimeEl',
-         endTimeKey: 'endTimeEl',
-      });
-
-      assert.deepEqual(calls, [[startDateEl, endDateEl, startTimeEl, endTimeEl]]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDateFactory.initScheduleDateTimePickers = original;
-   }
+   });
+
+   DatePickersBindingHelper.initDateTimePickerBinding(refs, {
+      path: ['schedule'],
+      startTimeKey: 'startTimeEl',
+      endTimeKey: 'endTimeEl',
+   });
+
+   assert.deepEqual(calls, [[startDateEl, endDateEl, startTimeEl, endTimeEl]]);
 });

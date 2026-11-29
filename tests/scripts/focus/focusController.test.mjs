@@ -5,6 +5,7 @@ import { FocusController } from '../../../scripts/focus/focusController.js';
 import { FocusAnimator } from '../../../scripts/focus/focusAnimator.js';
 import { FocusTargetFinder } from '../../../scripts/focus/focusTargetFinder.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 const species = 'Amur Tiger';
 
@@ -28,17 +29,17 @@ test('Test_CreateFocusController_TestMissingRow_ExpectNoFocus', () => {
       focuses.push(options);
    };
 
-   try {
-      const controller = _createController({
-         getViewportEl: () => ({ id: 'viewport' }),
-      });
-
-      controller.focus({ row: null, type: 'animal' });
-
-      assert.equal(focuses.length, Position.FIRST);
-   } finally {
+   using cleanup = deferCleanup(() => {
       FocusAnimator.focusMarker = originalFocus;
-   }
+   });
+
+   const controller = _createController({
+      getViewportEl: () => ({ id: 'viewport' }),
+   });
+
+   controller.focus({ row: null, type: 'animal' });
+
+   assert.equal(focuses.length, Position.FIRST);
 });
 
 
@@ -49,17 +50,17 @@ test('Test_CreateFocusController_TestMissingViewport_ExpectNoFocus', () => {
       focuses.push(options);
    };
 
-   try {
-      const controller = _createController({
-         getViewportEl: () => null,
-      });
-
-      controller.focus({ row: { species }, type: 'animal' });
-
-      assert.equal(focuses.length, Position.FIRST);
-   } finally {
+   using cleanup = deferCleanup(() => {
       FocusAnimator.focusMarker = originalFocus;
-   }
+   });
+
+   const controller = _createController({
+      getViewportEl: () => null,
+   });
+
+   controller.focus({ row: { species }, type: 'animal' });
+
+   assert.equal(focuses.length, Position.FIRST);
 });
 
 
@@ -89,21 +90,21 @@ test('Test_CreateFocusController_TestCoordinates_ExpectCoordMarker', () => {
       items: [{ type: 'animal' }],
    });
 
-   try {
-      const controller = _createController();
-
-      controller.focus({
-         row: { x_coord: xCoord, y_coord: yCoord, species },
-         type: 'animal',
-      });
-
-      assert.equal(focuses.at(Position.FIRST).marker.id, coordMarkerId);
-   } finally {
+   using cleanup = deferCleanup(() => {
       FocusAnimator.focusMarker = originalFocus;
       FocusTargetFinder.createFocusMatch = originalMatch;
       FocusTargetFinder.findMarkerByCoordinates = originalByCoord;
       FocusTargetFinder.findBestMarkerByScan = originalScan;
-   }
+   });
+
+   const controller = _createController();
+
+   controller.focus({
+      row: { x_coord: xCoord, y_coord: yCoord, species },
+      type: 'animal',
+   });
+
+   assert.equal(focuses.at(Position.FIRST).marker.id, coordMarkerId);
 });
 
 
@@ -128,21 +129,21 @@ test('Test_CreateFocusController_TestScan_ExpectScanMarker', () => {
       items: [{ type: 'animal' }],
    });
 
-   try {
-      const controller = _createController();
-
-      controller.focus({
-         row: { species },
-         type: 'animal',
-      });
-
-      assert.equal(focuses.at(Position.FIRST).marker.id, scanMarkerId);
-   } finally {
+   using cleanup = deferCleanup(() => {
       FocusAnimator.focusMarker = originalFocus;
       FocusTargetFinder.createFocusMatch = originalMatch;
       FocusTargetFinder.findMarkerByCoordinates = originalByCoord;
       FocusTargetFinder.findBestMarkerByScan = originalScan;
-   }
+   });
+
+   const controller = _createController();
+
+   controller.focus({
+      row: { species },
+      type: 'animal',
+   });
+
+   assert.equal(focuses.at(Position.FIRST).marker.id, scanMarkerId);
 });
 
 
@@ -163,18 +164,18 @@ test('Test_CreateFocusController_TestScanMiss_ExpectNoFocus', () => {
    FocusTargetFinder.findMarkerByCoordinates = () => null;
    FocusTargetFinder.findBestMarkerByScan = () => null;
 
-   try {
-      const controller = _createController();
-
-      controller.focus({ row: { species }, type: 'animal' });
-
-      assert.equal(focuses.length, Position.FIRST);
-   } finally {
+   using cleanup = deferCleanup(() => {
       FocusAnimator.focusMarker = originalFocus;
       FocusTargetFinder.createFocusMatch = originalMatch;
       FocusTargetFinder.findMarkerByCoordinates = originalByCoord;
       FocusTargetFinder.findBestMarkerByScan = originalScan;
-   }
+   });
+
+   const controller = _createController();
+
+   controller.focus({ row: { species }, type: 'animal' });
+
+   assert.equal(focuses.length, Position.FIRST);
 });
 
 
@@ -200,21 +201,21 @@ test('Test_CreateFocusController_TestCoordMiss_ExpectNoFocus', () => {
       items: [{ type: 'animal' }],
    });
 
-   try {
-      const controller = _createController();
-
-      controller.focus({
-         row: { x_coord: xCoord, y_coord: yCoord, species },
-         type: 'animal',
-      });
-
-      assert.equal(focuses.length, Position.FIRST);
-   } finally {
+   using cleanup = deferCleanup(() => {
       FocusAnimator.focusMarker = originalFocus;
       FocusTargetFinder.createFocusMatch = originalMatch;
       FocusTargetFinder.findMarkerByCoordinates = originalByCoord;
       FocusTargetFinder.findBestMarkerByScan = originalScan;
-   }
+   });
+
+   const controller = _createController();
+
+   controller.focus({
+      row: { x_coord: xCoord, y_coord: yCoord, species },
+      type: 'animal',
+   });
+
+   assert.equal(focuses.length, Position.FIRST);
 });
 
 
@@ -238,20 +239,20 @@ test('Test_CreateFocusController_TestEmptyMarkers_ExpectNoFocus', () => {
       items: [{ type: 'animal' }],
    });
 
-   try {
-      const controller = _createController({
-         getAllMarkers: () => [],
-      });
-
-      controller.focus({ row: { species }, type: 'animal' });
-
-      assert.equal(focuses.length, Position.FIRST);
-   } finally {
+   using cleanup = deferCleanup(() => {
       FocusAnimator.focusMarker = originalFocus;
       FocusTargetFinder.createFocusMatch = originalMatch;
       FocusTargetFinder.findMarkerByCoordinates = originalByCoord;
       FocusTargetFinder.findBestMarkerByScan = originalScan;
-   }
+   });
+
+   const controller = _createController({
+      getAllMarkers: () => [],
+   });
+
+   controller.focus({ row: { species }, type: 'animal' });
+
+   assert.equal(focuses.length, Position.FIRST);
 });
 
 
@@ -274,16 +275,16 @@ test('Test_CreateFocusController_TestScanWithoutMarker_ExpectNoFocus', () => {
       items: [{ type: 'animal' }],
    });
 
-   try {
-      const controller = _createController();
-
-      controller.focus({ row: { species }, type: 'animal' });
-
-      assert.equal(focuses.length, Position.FIRST);
-   } finally {
+   using cleanup = deferCleanup(() => {
       FocusAnimator.focusMarker = originalFocus;
       FocusTargetFinder.createFocusMatch = originalMatch;
       FocusTargetFinder.findMarkerByCoordinates = originalByCoord;
       FocusTargetFinder.findBestMarkerByScan = originalScan;
-   }
+   });
+
+   const controller = _createController();
+
+   controller.focus({ row: { species }, type: 'animal' });
+
+   assert.equal(focuses.length, Position.FIRST);
 });

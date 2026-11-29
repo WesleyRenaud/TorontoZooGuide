@@ -7,6 +7,7 @@ import { WildEncounterUnscheduleFragment } from '../../../../scripts/itinerary/p
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 const issueType = ItineraryErrorType.WILD_ENCOUNTER_WILL_UNSCHEDULE_ITEMS;
 
@@ -29,15 +30,15 @@ test('Test_GetPrimaryWildEncounterFromUnscheduleIssues_TestWithTime_ExpectEncoun
    const encounterTime = '1:00 PM';
    ItineraryItemFormatter.formatClockTime = () => encounterTime;
 
-   try {
-      const encounter = WildEncounterUnscheduleFragment.getPrimaryWildEncounterFromUnscheduleIssues([
-         { type: issueType, items: [{ name: encounterName, start_time: encounterTime }] },
-      ]);
-
-      assert.deepEqual(encounter, { encounterName, encounterTime });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryItemFormatter.formatClockTime = original;
-   }
+   });
+
+   const encounter = WildEncounterUnscheduleFragment.getPrimaryWildEncounterFromUnscheduleIssues([
+      { type: issueType, items: [{ name: encounterName, start_time: encounterTime }] },
+   ]);
+
+   assert.deepEqual(encounter, { encounterName, encounterTime });
 });
 
 
@@ -51,24 +52,24 @@ test('Test_ShowWildEncounterUnscheduleConfirmation_TestIssues_ExpectPopup', () =
    ConfirmFragment.showItineraryConfirmPopup = (args) => { calls.push(args); };
    ItineraryItemFormatter.formatClockTime = () => encounterTime;
 
-   try {
-      WildEncounterUnscheduleFragment.showWildEncounterUnscheduleConfirmation({
-         issues: [{ type: issueType, items: [{ name: encounterName, start_time: encounterTime }] }],
-         mountEl,
-      });
-
-      const confirmation = calls.at(Position.FIRST);
-
-      assert.equal(calls.length, 1);
-      assert.equal(confirmation.title, Strings.itinerary.confirmation.wildEncounterRescheduleTitle);
-      assert.equal(
-         confirmation.message,
-         Strings.itinerary.confirmation.wildEncounterRescheduleMessage(encounterName, encounterTime)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConfirmFragment.showItineraryConfirmPopup = originalShow;
       ItineraryItemFormatter.formatClockTime = originalFormat;
-   }
+   });
+
+   WildEncounterUnscheduleFragment.showWildEncounterUnscheduleConfirmation({
+      issues: [{ type: issueType, items: [{ name: encounterName, start_time: encounterTime }] }],
+      mountEl,
+   });
+
+   const confirmation = calls.at(Position.FIRST);
+
+   assert.equal(calls.length, 1);
+   assert.equal(confirmation.title, Strings.itinerary.confirmation.wildEncounterRescheduleTitle);
+   assert.equal(
+      confirmation.message,
+      Strings.itinerary.confirmation.wildEncounterRescheduleMessage(encounterName, encounterTime)
+   );
 });
 
 
@@ -88,15 +89,15 @@ test('Test_GetPrimaryWildEncounterFromUnscheduleIssues_TestMissingTime_ExpectNam
    const encounterName = 'Giraffe Encounter';
    ItineraryItemFormatter.formatClockTime = () => '';
 
-   try {
-      const encounter = WildEncounterUnscheduleFragment.getPrimaryWildEncounterFromUnscheduleIssues([
-         { type: issueType, items: [{ name: encounterName }] },
-      ]);
-
-      assert.deepEqual(encounter, { encounterName });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryItemFormatter.formatClockTime = original;
-   }
+   });
+
+   const encounter = WildEncounterUnscheduleFragment.getPrimaryWildEncounterFromUnscheduleIssues([
+      { type: issueType, items: [{ name: encounterName }] },
+   ]);
+
+   assert.deepEqual(encounter, { encounterName });
 });
 
 
@@ -106,14 +107,14 @@ test('Test_ShowWildEncounterUnscheduleConfirmation_TestNoEncounter_ExpectNoPopup
    const mountEl = { id: 'mount' };
    ConfirmFragment.showItineraryConfirmPopup = (args) => { calls.push(args); };
 
-   try {
-      WildEncounterUnscheduleFragment.showWildEncounterUnscheduleConfirmation({
-         issues: [],
-         mountEl,
-      });
-
-      assert.equal(calls.length, 0);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConfirmFragment.showItineraryConfirmPopup = originalShow;
-   }
+   });
+
+   WildEncounterUnscheduleFragment.showWildEncounterUnscheduleConfirmation({
+      issues: [],
+      mountEl,
+   });
+
+   assert.equal(calls.length, 0);
 });

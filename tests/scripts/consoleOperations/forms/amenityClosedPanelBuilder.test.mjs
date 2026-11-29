@@ -10,6 +10,7 @@ import { ConsoleStatusBuilder } from '../../../../scripts/consoleOperations/temp
 import { ConsoleTextareaFieldBuilder } from '../../../../scripts/consoleOperations/templates/consoleTextareaFieldBuilder.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 function _installBuilderMocks() {
    const originals = {
@@ -59,40 +60,40 @@ test('Test_CreatePanel_TestGiftShopConfig_ExpectShellOptions', () => {
    const submitId = 'submitGiftShopClosed';
    const statusId = 'giftShopClosedStatus';
 
-   try {
-      const result = AmenityClosedPanelBuilder.createPanel({
-         panelId,
-         title: Strings.panelTitles.giftShopClosed,
-         entityLabel: Strings.entityLabels.giftShop,
-         emptyOptionLabel: Strings.placeholders.giftShop,
-         idPrefix,
-         entityFieldName,
-         endHelpText,
-         messageLabel,
-         messagePlaceholder,
-         submitId,
-         statusId,
-      });
-
-      const captured = mocks.getCaptured();
-      const entityField = captured.bodyChildren[Position.FIRST];
-      const dateRange = captured.bodyChildren[Position.SECOND];
-      const messageField = captured.bodyChildren[Position.THIRD];
-      const actions = captured.bodyChildren[Position.FOURTH];
-      const status = captured.bodyChildren.at(Position.LAST);
-      assert.equal(result, mocks.panel);
-      assert.equal(captured.panelId, panelId);
-      assert.equal(entityField.inputId, `${idPrefix}${entityFieldName}`);
-      assert.equal(dateRange.startDateId, `${idPrefix}StartDate`);
-      assert.equal(dateRange.startHelpText, undefined);
-      assert.equal(dateRange.endHelpText, endHelpText);
-      assert.equal(messageField.label, messageLabel);
-      assert.equal(messageField.placeholder, messagePlaceholder);
-      assert.equal(actions.submitId, submitId);
-      assert.equal(status.statusId, statusId);
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   const result = AmenityClosedPanelBuilder.createPanel({
+      panelId,
+      title: Strings.panelTitles.giftShopClosed,
+      entityLabel: Strings.entityLabels.giftShop,
+      emptyOptionLabel: Strings.placeholders.giftShop,
+      idPrefix,
+      entityFieldName,
+      endHelpText,
+      messageLabel,
+      messagePlaceholder,
+      submitId,
+      statusId,
+   });
+
+   const captured = mocks.getCaptured();
+   const entityField = captured.bodyChildren[Position.FIRST];
+   const dateRange = captured.bodyChildren[Position.SECOND];
+   const messageField = captured.bodyChildren[Position.THIRD];
+   const actions = captured.bodyChildren[Position.FOURTH];
+   const status = captured.bodyChildren.at(Position.LAST);
+   assert.equal(result, mocks.panel);
+   assert.equal(captured.panelId, panelId);
+   assert.equal(entityField.inputId, `${idPrefix}${entityFieldName}`);
+   assert.equal(dateRange.startDateId, `${idPrefix}StartDate`);
+   assert.equal(dateRange.startHelpText, undefined);
+   assert.equal(dateRange.endHelpText, endHelpText);
+   assert.equal(messageField.label, messageLabel);
+   assert.equal(messageField.placeholder, messagePlaceholder);
+   assert.equal(actions.submitId, submitId);
+   assert.equal(status.statusId, statusId);
 });
 
 
@@ -103,30 +104,30 @@ test('Test_CreatePanel_TestAttractionConfig_ExpectStartHelpText', () => {
    const messageLabel = Strings.labels.closureMessage;
    const messagePlaceholder = Strings.textareas.closureMessage;
 
-   try {
-      AmenityClosedPanelBuilder.createPanel({
-         panelId: 'attractionClosedPanel',
-         title: Strings.panelTitles.attractionClosed,
-         entityLabel: Strings.entityLabels.attraction,
-         emptyOptionLabel: Strings.placeholders.attraction,
-         idPrefix: 'attractionClosed',
-         entityFieldName: 'Attraction',
-         startHelpText,
-         endHelpText,
-         messageLabel,
-         messagePlaceholder,
-         submitId: 'submitAttractionClosed',
-         statusId: 'attractionClosedStatus',
-      });
-
-      const captured = mocks.getCaptured();
-      const dateRange = captured.bodyChildren[Position.SECOND];
-      const messageField = captured.bodyChildren[Position.THIRD];
-      assert.equal(dateRange.startHelpText, startHelpText);
-      assert.equal(dateRange.endHelpText, endHelpText);
-      assert.equal(messageField.label, messageLabel);
-      assert.equal(messageField.placeholder, messagePlaceholder);
-   } finally {
+   using cleanup = deferCleanup(() => {
       mocks.restore();
-   }
+   });
+
+   AmenityClosedPanelBuilder.createPanel({
+      panelId: 'attractionClosedPanel',
+      title: Strings.panelTitles.attractionClosed,
+      entityLabel: Strings.entityLabels.attraction,
+      emptyOptionLabel: Strings.placeholders.attraction,
+      idPrefix: 'attractionClosed',
+      entityFieldName: 'Attraction',
+      startHelpText,
+      endHelpText,
+      messageLabel,
+      messagePlaceholder,
+      submitId: 'submitAttractionClosed',
+      statusId: 'attractionClosedStatus',
+   });
+
+   const captured = mocks.getCaptured();
+   const dateRange = captured.bodyChildren[Position.SECOND];
+   const messageField = captured.bodyChildren[Position.THIRD];
+   assert.equal(dateRange.startHelpText, startHelpText);
+   assert.equal(dateRange.endHelpText, endHelpText);
+   assert.equal(messageField.label, messageLabel);
+   assert.equal(messageField.placeholder, messagePlaceholder);
 });

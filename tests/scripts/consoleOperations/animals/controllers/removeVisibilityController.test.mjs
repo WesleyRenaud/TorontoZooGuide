@@ -11,6 +11,7 @@ import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/o
 import { ConsoleStatusPresenter } from '../../../../../scripts/consoleOperations/shell/consoleStatusPresenter.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -110,23 +111,23 @@ test('Test_CreateRemoveVisibilityScheduleController_TestShow_ExpectPanelActivate
    const originals = _installBaseStubs({ activations, autofillArgs });
    const panelEl = { id: 'remove-visibility' };
 
-   try {
-      const { controller } = _createController({ panelEl });
-
-      await controller.show();
-
-      assert.deepEqual(activations, [panelEl]);
-      assert.equal(
-         autofillArgs[Position.FIRST].loadExhibits,
-         ConsoleOptionsLoader.loadVisibilityScheduleExhibits
-      );
-      assert.equal(
-         autofillArgs[Position.FIRST].loadExhibitsForSpecies,
-         ConsoleOptionsLoader.loadVisibilityScheduleExhibits
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { controller } = _createController({ panelEl });
+
+   await controller.show();
+
+   assert.deepEqual(activations, [panelEl]);
+   assert.equal(
+      autofillArgs[Position.FIRST].loadExhibits,
+      ConsoleOptionsLoader.loadVisibilityScheduleExhibits
+   );
+   assert.equal(
+      autofillArgs[Position.FIRST].loadExhibitsForSpecies,
+      ConsoleOptionsLoader.loadVisibilityScheduleExhibits
+   );
 });
 
 
@@ -141,20 +142,20 @@ test('Test_CreateRemoveVisibilityScheduleController_TestSubmitSuccess_ExpectStat
       return { success: true, species, exhibit };
    };
 
-   try {
-      const { submitButtonEl } = _createController({ species, exhibit });
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(
-         statuses.some((entry) => (
-            entry[Position.SECOND] === Strings.status.animalVisibilityScheduleRemoved({ species, exhibit })
-            && entry[Position.THIRD] === 'is-success'
-         ))
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl } = _createController({ species, exhibit });
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(
+      statuses.some((entry) => (
+         entry[Position.SECOND] === Strings.status.animalVisibilityScheduleRemoved({ species, exhibit })
+         && entry[Position.THIRD] === 'is-success'
+      ))
+   );
 });
 
 
@@ -162,20 +163,20 @@ test('Test_CreateRemoveVisibilityScheduleController_TestMissingSpecies_ExpectErr
    const statuses = [];
    const originals = _installBaseStubs({ statuses });
 
-   try {
-      const { submitButtonEl } = _createController({ species: '', exhibit: '' });
-      ControllerHelper.getFieldValue = () => '';
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(
-         statuses.some((entry) => (
-            entry[Position.SECOND] === Strings.validation.entityRequired(Strings.labels.species)
-         ))
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl } = _createController({ species: '', exhibit: '' });
+   ControllerHelper.getFieldValue = () => '';
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(
+      statuses.some((entry) => (
+         entry[Position.SECOND] === Strings.validation.entityRequired(Strings.labels.species)
+      ))
+   );
 });
 
 
@@ -184,20 +185,20 @@ test('Test_CreateRemoveVisibilityScheduleController_TestMissingExhibit_ExpectErr
    const species = 'Lion';
    const originals = _installBaseStubs({ statuses });
 
-   try {
-      const { submitButtonEl, speciesEl } = _createController({ species, exhibit: '' });
-      ControllerHelper.getFieldValue = (el) => (el === speciesEl ? species : '');
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(
-         statuses.some((entry) => (
-            entry[Position.SECOND] === Strings.validation.entityRequired(Strings.entityLabels.exhibit)
-         ))
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl, speciesEl } = _createController({ species, exhibit: '' });
+   ControllerHelper.getFieldValue = (el) => (el === speciesEl ? species : '');
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(
+      statuses.some((entry) => (
+         entry[Position.SECOND] === Strings.validation.entityRequired(Strings.entityLabels.exhibit)
+      ))
+   );
 });
 
 
@@ -208,15 +209,15 @@ test('Test_CreateRemoveVisibilityScheduleController_TestMutationFailure_ExpectEr
    ApiErrorMessageResolver.resolveConsoleMutationError = () => mutationFailed;
    ConsoleOperationsClient.removeAnimalVisibilitySchedule = async () => ({ success: false });
 
-   try {
-      const { submitButtonEl } = _createController();
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(statuses.some((entry) => entry[Position.SECOND] === mutationFailed));
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl } = _createController();
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(statuses.some((entry) => entry[Position.SECOND] === mutationFailed));
 });
 
 
@@ -227,15 +228,15 @@ test('Test_CreateRemoveVisibilityScheduleController_TestNetworkError_ExpectReque
       throw new Error('network');
    };
 
-   try {
-      const { submitButtonEl } = _createController();
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(statuses.some((entry) => entry[Position.SECOND] === Strings.common.requestFailed));
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl } = _createController();
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(statuses.some((entry) => entry[Position.SECOND] === Strings.common.requestFailed));
 });
 
 
@@ -243,14 +244,14 @@ test('Test_CreateRemoveVisibilityScheduleController_TestHideAndCancel_ExpectPane
    const hides = [];
    const originals = _installBaseStubs({ hides });
 
-   try {
-      const { controller, cancelButtonEl } = _createController();
-
-      controller.hide();
-      cancelButtonEl.listeners.click();
-
-      assert.equal(hides.length, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { controller, cancelButtonEl } = _createController();
+
+   controller.hide();
+   cancelButtonEl.listeners.click();
+
+   assert.equal(hides.length, 2);
 });

@@ -9,6 +9,7 @@ import { WildEncounterScheduleItemKey } from '../../../../scripts/itinerary/sele
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { TransportationScheduleItemKey } from '../../../../scripts/itinerary/selectors/transportationSelector/transportationScheduleItemKey.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 test('Test_BuildScheduleItemSearchPayload_TestAnimalModule_ExpectAnimalsOnly', () => {
    const query = 'panda';
@@ -949,16 +950,16 @@ test('Test_FilterScheduleItemRowsExcludingScheduledOccurrences_TestUnknownKind_E
    const originalKind = ScheduleItemSearcher.getScheduleItemRowKind;
    ScheduleItemSearcher.getScheduleItemRowKind = () => 'unknown';
 
-   try {
-
-      assert.deepEqual(
-         ScheduleItemSearcher.filterScheduleItemRowsExcludingScheduledOccurrences(
-            [{ name: 'Mystery' }],
-            {}
-         ),
-         [{ name: 'Mystery' }]
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleItemSearcher.getScheduleItemRowKind = originalKind;
-   }
+   });
+
+
+   assert.deepEqual(
+      ScheduleItemSearcher.filterScheduleItemRowsExcludingScheduledOccurrences(
+         [{ name: 'Mystery' }],
+         {}
+      ),
+      [{ name: 'Mystery' }]
+   );
 });

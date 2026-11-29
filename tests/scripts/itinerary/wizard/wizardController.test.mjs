@@ -5,6 +5,7 @@ import { WizardController } from '../../../../scripts/itinerary/wizard/wizardCon
 import { ItineraryWizardStore } from '../../../../scripts/itinerary/wizard/itineraryWizardStore.js';
 import { WizardStepConfigs } from '../../../../scripts/itinerary/wizard/wizardStepConfigs.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
@@ -205,47 +206,47 @@ test('Test_OpenItineraryWizard_TestFinishOverrideNullSelection_ExpectSkipsUpdate
       return originalBuild(options);
    };
 
-   try {
-      await WizardController.openItineraryWizard({
-         mountEl,
-         startAt: _animalsStep,
-         deps: {
-            loadItinerary: async () => null,
-            resolveEarliestVisitDate: async () => makeNoonDate(_year, _juneIndex, _day),
-            createWizardState: () => {
-               wizard = ItineraryWizardStore.createItineraryWizardState({
-                  date: visitDate,
-                  animals: [animal],
-               });
-               return wizard;
-            },
-            createDateStepController: () => ({ show() {} }),
-            selectionStepConfigs: [
-               {
-                  stepKey: _animalsStep,
-                  selectionKey: _animalsStep,
-                  factory: ({ onFinish }) => {
-                     finishHandler = onFinish;
-                     return {
-                        show() {},
-                        getSelectionSnapshot: async () => wizard.state.animals,
-                        shouldSkipClosingSelectionSync: () => false,
-                     };
-                  },
-               },
-            ],
-            finalizeWizard: async () => ({}),
-            showConfirmPopup: () => {},
-            syncAnimalDraft: () => {},
-         },
-      });
-
-      await capturedFinish({ animals: null });
-
-      assert.equal(typeof capturedFinish, 'function');
-      assert.deepEqual(wizard.state.animals, [animal]);
-      assert.equal(typeof finishHandler, 'function');
-   } finally {
+   using cleanup = deferCleanup(() => {
       WizardStepConfigs.buildSelectionStepHandlers = originalBuild;
-   }
+   });
+
+   await WizardController.openItineraryWizard({
+      mountEl,
+      startAt: _animalsStep,
+      deps: {
+         loadItinerary: async () => null,
+         resolveEarliestVisitDate: async () => makeNoonDate(_year, _juneIndex, _day),
+         createWizardState: () => {
+            wizard = ItineraryWizardStore.createItineraryWizardState({
+               date: visitDate,
+               animals: [animal],
+            });
+            return wizard;
+         },
+         createDateStepController: () => ({ show() {} }),
+         selectionStepConfigs: [
+            {
+               stepKey: _animalsStep,
+               selectionKey: _animalsStep,
+               factory: ({ onFinish }) => {
+                  finishHandler = onFinish;
+                  return {
+                     show() {},
+                     getSelectionSnapshot: async () => wizard.state.animals,
+                     shouldSkipClosingSelectionSync: () => false,
+                  };
+               },
+            },
+         ],
+         finalizeWizard: async () => ({}),
+         showConfirmPopup: () => {},
+         syncAnimalDraft: () => {},
+      },
+   });
+
+   await capturedFinish({ animals: null });
+
+   assert.equal(typeof capturedFinish, 'function');
+   assert.deepEqual(wizard.state.animals, [animal]);
+   assert.equal(typeof finishHandler, 'function');
 });

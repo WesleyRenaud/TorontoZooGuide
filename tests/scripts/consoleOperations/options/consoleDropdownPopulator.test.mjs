@@ -5,6 +5,7 @@ import { ConsoleDropdownOptionBuilder } from '../../../../scripts/consoleOperati
 import { ConsoleDropdownPopulator } from '../../../../scripts/consoleOperations/options/consoleDropdownPopulator.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -26,13 +27,13 @@ test('Test_PopulateDropdown_TestDiv_ExpectNoOp', () => {
       return document.createElement('option');
    };
 
-   try {
-      ConsoleDropdownPopulator.populateDropdown(document.createElement('div'), ['A']);
-
-      assert.equal(called, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDropdownOptionBuilder.createPlaceholderOption = originalPlaceholder;
-   }
+   });
+
+   ConsoleDropdownPopulator.populateDropdown(document.createElement('div'), ['A']);
+
+   assert.equal(called, false);
 });
 
 
@@ -44,13 +45,13 @@ test('Test_PopulateDropdown_TestNull_ExpectNoOp', () => {
       return document.createElement('option');
    };
 
-   try {
-      ConsoleDropdownPopulator.populateDropdown(null, ['A']);
-
-      assert.equal(called, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDropdownOptionBuilder.createPlaceholderOption = originalPlaceholder;
-   }
+   });
+
+   ConsoleDropdownPopulator.populateDropdown(null, ['A']);
+
+   assert.equal(called, false);
 });
 
 
@@ -100,15 +101,15 @@ test('Test_PopulateValueDropdown_TestValues_ExpectDelegates', () => {
       captured = { el, items, options };
    };
 
-   try {
-      ConsoleDropdownPopulator.populateValueDropdown(selectEl, values, emptyOptionLabel);
-
-      assert.equal(captured.el, selectEl);
-      assert.deepEqual(captured.items, values);
-      assert.deepEqual(captured.options, { emptyOptionLabel });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDropdownPopulator.populateDropdown = original;
-   }
+   });
+
+   ConsoleDropdownPopulator.populateValueDropdown(selectEl, values, emptyOptionLabel);
+
+   assert.equal(captured.el, selectEl);
+   assert.deepEqual(captured.items, values);
+   assert.deepEqual(captured.options, { emptyOptionLabel });
 });
 
 
@@ -122,15 +123,15 @@ test('Test_PopulateExhibitDropdown_TestEntities_ExpectPlaceholder', () => {
       captured = { el, namedItems, emptyOptionLabel };
    };
 
-   try {
-      ConsoleDropdownPopulator.populateExhibitDropdown(selectEl, items);
-
-      assert.equal(captured.el, selectEl);
-      assert.deepEqual(captured.namedItems, items);
-      assert.equal(captured.emptyOptionLabel, Strings.placeholders.exhibit);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDropdownOptionBuilder.populateNamedDropdown = original;
-   }
+   });
+
+   ConsoleDropdownPopulator.populateExhibitDropdown(selectEl, items);
+
+   assert.equal(captured.el, selectEl);
+   assert.deepEqual(captured.namedItems, items);
+   assert.equal(captured.emptyOptionLabel, Strings.placeholders.exhibit);
 });
 
 
@@ -144,15 +145,15 @@ test('Test_PopulateRestaurantDropdown_TestEntities_ExpectPlaceholder', () => {
       captured = { el, namedItems, emptyOptionLabel };
    };
 
-   try {
-      ConsoleDropdownPopulator.populateRestaurantDropdown(selectEl, items);
-
-      assert.equal(captured.el, selectEl);
-      assert.deepEqual(captured.namedItems, items);
-      assert.equal(captured.emptyOptionLabel, Strings.placeholders.restaurant);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDropdownOptionBuilder.populateNamedDropdown = original;
-   }
+   });
+
+   ConsoleDropdownPopulator.populateRestaurantDropdown(selectEl, items);
+
+   assert.equal(captured.el, selectEl);
+   assert.deepEqual(captured.namedItems, items);
+   assert.equal(captured.emptyOptionLabel, Strings.placeholders.restaurant);
 });
 
 
@@ -166,15 +167,15 @@ test('Test_PopulateRestroomDropdown_TestEntities_ExpectPlaceholder', () => {
       captured = { el, namedItems, emptyOptionLabel };
    };
 
-   try {
-      ConsoleDropdownPopulator.populateRestroomDropdown(selectEl, items);
-
-      assert.equal(captured.el, selectEl);
-      assert.deepEqual(captured.namedItems, items);
-      assert.equal(captured.emptyOptionLabel, Strings.placeholders.restroom);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDropdownOptionBuilder.populateNamedDropdown = original;
-   }
+   });
+
+   ConsoleDropdownPopulator.populateRestroomDropdown(selectEl, items);
+
+   assert.equal(captured.el, selectEl);
+   assert.deepEqual(captured.namedItems, items);
+   assert.equal(captured.emptyOptionLabel, Strings.placeholders.restroom);
 });
 
 
@@ -188,15 +189,15 @@ test('Test_PopulateGiftShopDropdown_TestEntities_ExpectPlaceholder', () => {
       captured = { el, namedItems, emptyOptionLabel };
    };
 
-   try {
-      ConsoleDropdownPopulator.populateGiftShopDropdown(selectEl, items);
-
-      assert.equal(captured.el, selectEl);
-      assert.deepEqual(captured.namedItems, items);
-      assert.equal(captured.emptyOptionLabel, Strings.placeholders.giftShop);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDropdownOptionBuilder.populateNamedDropdown = original;
-   }
+   });
+
+   ConsoleDropdownPopulator.populateGiftShopDropdown(selectEl, items);
+
+   assert.equal(captured.el, selectEl);
+   assert.deepEqual(captured.namedItems, items);
+   assert.equal(captured.emptyOptionLabel, Strings.placeholders.giftShop);
 });
 
 
@@ -210,15 +211,15 @@ test('Test_PopulateAttractionDropdown_TestEntities_ExpectPlaceholder', () => {
       captured = { el, namedItems, emptyOptionLabel };
    };
 
-   try {
-      ConsoleDropdownPopulator.populateAttractionDropdown(selectEl, items);
-
-      assert.equal(captured.el, selectEl);
-      assert.deepEqual(captured.namedItems, items);
-      assert.equal(captured.emptyOptionLabel, Strings.placeholders.attraction);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDropdownOptionBuilder.populateNamedDropdown = original;
-   }
+   });
+
+   ConsoleDropdownPopulator.populateAttractionDropdown(selectEl, items);
+
+   assert.equal(captured.el, selectEl);
+   assert.deepEqual(captured.namedItems, items);
+   assert.equal(captured.emptyOptionLabel, Strings.placeholders.attraction);
 });
 
 
@@ -232,15 +233,15 @@ test('Test_PopulateTransportationStationDropdown_TestEntities_ExpectPlaceholder'
       captured = { el, namedItems, emptyOptionLabel };
    };
 
-   try {
-      ConsoleDropdownPopulator.populateTransportationStationDropdown(selectEl, items);
-
-      assert.equal(captured.el, selectEl);
-      assert.deepEqual(captured.namedItems, items);
-      assert.equal(captured.emptyOptionLabel, Strings.placeholders.transportationStation);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDropdownOptionBuilder.populateNamedDropdown = original;
-   }
+   });
+
+   ConsoleDropdownPopulator.populateTransportationStationDropdown(selectEl, items);
+
+   assert.equal(captured.el, selectEl);
+   assert.deepEqual(captured.namedItems, items);
+   assert.equal(captured.emptyOptionLabel, Strings.placeholders.transportationStation);
 });
 
 
@@ -254,15 +255,15 @@ test('Test_PopulateGuardiansTalkDropdown_TestEntities_ExpectPlaceholder', () => 
       captured = { el, namedItems, emptyOptionLabel };
    };
 
-   try {
-      ConsoleDropdownPopulator.populateGuardiansTalkDropdown(selectEl, items);
-
-      assert.equal(captured.el, selectEl);
-      assert.deepEqual(captured.namedItems, items);
-      assert.equal(captured.emptyOptionLabel, Strings.placeholders.talk);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDropdownOptionBuilder.populateNamedDropdown = original;
-   }
+   });
+
+   ConsoleDropdownPopulator.populateGuardiansTalkDropdown(selectEl, items);
+
+   assert.equal(captured.el, selectEl);
+   assert.deepEqual(captured.namedItems, items);
+   assert.equal(captured.emptyOptionLabel, Strings.placeholders.talk);
 });
 
 
@@ -276,13 +277,13 @@ test('Test_PopulateWildEncounterDropdown_TestEntities_ExpectPlaceholder', () => 
       captured = { el, namedItems, emptyOptionLabel };
    };
 
-   try {
-      ConsoleDropdownPopulator.populateWildEncounterDropdown(selectEl, items);
-
-      assert.equal(captured.el, selectEl);
-      assert.deepEqual(captured.namedItems, items);
-      assert.equal(captured.emptyOptionLabel, Strings.placeholders.wildEncounter);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDropdownOptionBuilder.populateNamedDropdown = original;
-   }
+   });
+
+   ConsoleDropdownPopulator.populateWildEncounterDropdown(selectEl, items);
+
+   assert.equal(captured.el, selectEl);
+   assert.deepEqual(captured.namedItems, items);
+   assert.equal(captured.emptyOptionLabel, Strings.placeholders.wildEncounter);
 });

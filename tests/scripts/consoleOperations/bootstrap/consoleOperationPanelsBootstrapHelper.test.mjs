@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { ConsoleOperationPanelsBootstrapHelper } from '../../../../scripts/consoleOperations/bootstrap/consoleOperationPanelsBootstrapHelper.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -36,15 +37,15 @@ test('Test_CreateConsoleOperationPanelsFragment_TestStubbedCreators_ExpectFragme
       },
    ];
 
-   try {
-      const fragment = ConsoleOperationPanelsBootstrapHelper.createConsoleOperationPanelsFragment();
-
-      assert.equal(fragment.children.length, 2);
-      assert.equal(fragment.children.at(Position.FIRST).id, firstId);
-      assert.equal(fragment.children.at(Position.LAST).id, secondId);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationPanelsBootstrapHelper.getPanelCreators = originalGet;
-   }
+   });
+
+   const fragment = ConsoleOperationPanelsBootstrapHelper.createConsoleOperationPanelsFragment();
+
+   assert.equal(fragment.children.length, 2);
+   assert.equal(fragment.children.at(Position.FIRST).id, firstId);
+   assert.equal(fragment.children.at(Position.LAST).id, secondId);
 });
 
 
@@ -67,13 +68,13 @@ test('Test_CreateConsoleOperationPanelsFragment_TestImportNode_ExpectImported', 
       return cloned;
    };
 
-   try {
-      const fragment = ConsoleOperationPanelsBootstrapHelper.createConsoleOperationPanelsFragment();
-
-      assert.deepEqual(imports, [{ id: panelId, deep: true }]);
-      assert.equal(fragment.children.at(Position.FIRST).id, `${panelId}-imported`);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationPanelsBootstrapHelper.getPanelCreators = originalGet;
       delete document.importNode;
-   }
+   });
+
+   const fragment = ConsoleOperationPanelsBootstrapHelper.createConsoleOperationPanelsFragment();
+
+   assert.deepEqual(imports, [{ id: panelId, deep: true }]);
+   assert.equal(fragment.children.at(Position.FIRST).id, `${panelId}-imported`);
 });

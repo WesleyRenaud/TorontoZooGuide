@@ -4,6 +4,7 @@ import test from 'node:test';
 import { RecurringScheduleRowsBuilder } from '../../../../scripts/consoleOperations/forms/recurringScheduleRowsBuilder.js';
 import { ConsoleDateFactory } from '../../../../scripts/datePickers/consoleDateFactory.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -36,21 +37,21 @@ test('Test_CreateScheduleRow_TestAllowRemove_ExpectRowParts', () => {
       inits.push(el);
    };
 
-   try {
-      const row = RecurringScheduleRowsBuilder.createScheduleRow({
-         rowIndex: 0,
-         initialRow: { time, monday: true },
-         allowRemove: true,
-      });
-
-      assert.equal(row.rowEl.className, 'console-operations-schedule-row');
-      assert.equal(row.timeInputEl.placeholder, Strings.placeholders.time);
-      assert.equal(row.dayInputEls.monday.checked, true);
-      assert.ok(row.removeButtonEl);
-      assert.equal(inits.length, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDateFactory.initTimePicker = original;
-   }
+   });
+
+   const row = RecurringScheduleRowsBuilder.createScheduleRow({
+      rowIndex: 0,
+      initialRow: { time, monday: true },
+      allowRemove: true,
+   });
+
+   assert.equal(row.rowEl.className, 'console-operations-schedule-row');
+   assert.equal(row.timeInputEl.placeholder, Strings.placeholders.time);
+   assert.equal(row.dayInputEls.monday.checked, true);
+   assert.ok(row.removeButtonEl);
+   assert.equal(inits.length, 1);
 });
 
 
@@ -58,14 +59,14 @@ test('Test_CreateScheduleRow_TestDisallowRemove_ExpectNoRemoveButton', () => {
    const original = ConsoleDateFactory.initTimePicker;
    ConsoleDateFactory.initTimePicker = () => {};
 
-   try {
-      const row = RecurringScheduleRowsBuilder.createScheduleRow({
-         rowIndex: 2,
-         allowRemove: false,
-      });
-
-      assert.equal(row.removeButtonEl, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDateFactory.initTimePicker = original;
-   }
+   });
+
+   const row = RecurringScheduleRowsBuilder.createScheduleRow({
+      rowIndex: 2,
+      allowRemove: false,
+   });
+
+   assert.equal(row.removeButtonEl, null);
 });

@@ -6,6 +6,7 @@ import { ItineraryPanelView } from '../../../../scripts/itinerary/panel/componen
 import { ItineraryPanelViewStore } from '../../../../scripts/itinerary/panel/itineraryPanelViewStore.js';
 import { RenderView } from '../../../../scripts/itinerary/panel/renderView.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
@@ -179,23 +180,23 @@ test('Test_ClearStoredItinerary_TestClearFails_ExpectErrorSwallowed', async () =
       errors.push(args);
    };
 
-   try {
-      await RenderView.clearStoredItinerary({
-         clearSavedItinerary: async () => {
-            throw failure;
-         },
-         clearDraftStorage: () => {
-            throw new Error('should not run');
-         },
-      });
-
-      const loggedError = errors.at(Position.FIRST);
-
-      assert.equal(errors.length, Position.SECOND);
-      assert.match(String(loggedError.at(Position.FIRST)), /Failed to clear itinerary/);
-   } finally {
+   using cleanup = deferCleanup(() => {
       console.error = originalConsoleError;
-   }
+   });
+
+   await RenderView.clearStoredItinerary({
+      clearSavedItinerary: async () => {
+         throw failure;
+      },
+      clearDraftStorage: () => {
+         throw new Error('should not run');
+      },
+   });
+
+   const loggedError = errors.at(Position.FIRST);
+
+   assert.equal(errors.length, Position.SECOND);
+   assert.match(String(loggedError.at(Position.FIRST)), /Failed to clear itinerary/);
 });
 
 

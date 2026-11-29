@@ -6,6 +6,7 @@ import { ItineraryPanelFragment } from '../../../../scripts/itinerary/panel/comp
 import { AttractionOutsideOperatingHoursFragment } from '../../../../scripts/itinerary/panel/attractionOutsideOperatingHoursFragment.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -18,20 +19,20 @@ test('Test_ShowAttractionOutsideOperatingHoursConfirmation_TestDefaults_ExpectPo
    ConfirmFragment.showItineraryConfirmPopup = (args) => { calls.push(args); };
    ItineraryPanelFragment.getItineraryPanelMountEl = () => null;
 
-   try {
-      AttractionOutsideOperatingHoursFragment.showAttractionOutsideOperatingHoursConfirmation({});
-
-      const confirmation = calls.at(Position.FIRST);
-
-      assert.equal(calls.length, 1);
-      assert.equal(
-         confirmation.title,
-         Strings.itinerary.confirmation.attractionOutsideOperatingHoursTitle
-      );
-      assert.equal(confirmation.confirmText, Strings.itinerary.actions.adjust);
-      assert.equal(confirmation.mountEl, document.body);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConfirmFragment.showItineraryConfirmPopup = originalShow;
       ItineraryPanelFragment.getItineraryPanelMountEl = originalMount;
-   }
+   });
+
+   AttractionOutsideOperatingHoursFragment.showAttractionOutsideOperatingHoursConfirmation({});
+
+   const confirmation = calls.at(Position.FIRST);
+
+   assert.equal(calls.length, 1);
+   assert.equal(
+      confirmation.title,
+      Strings.itinerary.confirmation.attractionOutsideOperatingHoursTitle
+   );
+   assert.equal(confirmation.confirmText, Strings.itinerary.actions.adjust);
+   assert.equal(confirmation.mountEl, document.body);
 });

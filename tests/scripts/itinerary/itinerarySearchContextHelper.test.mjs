@@ -4,6 +4,7 @@ import test from 'node:test';
 import { DraftStore } from '../../../scripts/itinerary/draftStore.js';
 import { ItinerarySearchContextHelper } from '../../../scripts/itinerary/itinerarySearchContextHelper.js';
 import { VisitDateResolver } from '../../../scripts/itinerary/visitDateResolver.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { createLocalStorageMock } from '../helpers/localStorageMock.mjs';
 
 
@@ -35,11 +36,11 @@ test('Test_ResolveItinerarySearchDate_TestFallback_ExpectResolvedDate', async ()
    const fallbackDate = '2026-09-10';
    VisitDateResolver.resolveEffectiveItineraryHoursDateIso = async () => fallbackDate;
 
-   try {
-      const resolved = await ItinerarySearchContextHelper.resolveItinerarySearchDate('');
-
-      assert.equal(resolved, fallbackDate);
-   } finally {
+   using cleanup = deferCleanup(() => {
       VisitDateResolver.resolveEffectiveItineraryHoursDateIso = original;
-   }
+   });
+
+   const resolved = await ItinerarySearchContextHelper.resolveItinerarySearchDate('');
+
+   assert.equal(resolved, fallbackDate);
 });

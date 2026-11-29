@@ -5,6 +5,7 @@ import { CoordinateEditingStore } from '../../../scripts/markers/coordinateEditi
 import { CoordinateEditor } from '../../../scripts/markers/coordinateEditor.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 function _createMarkerEl() {
@@ -42,15 +43,15 @@ test('Test_EnableMarkerCoordinateEditing_TestStyles_ExpectApplied', () => {
       styles.push(el);
    };
 
-   try {
-      const markerEl = _createMarkerEl();
-
-      CoordinateEditor.enableMarkerCoordinateEditing(markerEl, [{ type: ItemType.ANIMAL }], { id: 'map' });
-
-      assert.deepEqual(styles, [markerEl]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       Object.assign(CoordinateEditingStore, originals);
-   }
+   });
+
+   const markerEl = _createMarkerEl();
+
+   CoordinateEditor.enableMarkerCoordinateEditing(markerEl, [{ type: ItemType.ANIMAL }], { id: 'map' });
+
+   assert.deepEqual(styles, [markerEl]);
 });
 
 
@@ -65,16 +66,16 @@ test('Test_EnableMarkerCoordinateEditing_TestNonPrimaryPointer_ExpectNoBegin', (
       begins.push(args);
    };
 
-   try {
-      const markerEl = _createMarkerEl();
-      CoordinateEditor.enableMarkerCoordinateEditing(markerEl, [{ type: ItemType.ANIMAL }], { id: 'map' });
-
-      markerEl.listeners.pointerdown({ button: 1, pointerId: 1 });
-
-      assert.equal(begins.length, Position.FIRST);
-   } finally {
+   using cleanup = deferCleanup(() => {
       Object.assign(CoordinateEditingStore, originals);
-   }
+   });
+
+   const markerEl = _createMarkerEl();
+   CoordinateEditor.enableMarkerCoordinateEditing(markerEl, [{ type: ItemType.ANIMAL }], { id: 'map' });
+
+   markerEl.listeners.pointerdown({ button: 1, pointerId: 1 });
+
+   assert.equal(begins.length, Position.FIRST);
 });
 
 
@@ -89,16 +90,16 @@ test('Test_EnableMarkerCoordinateEditing_TestPrimaryPointer_ExpectBegin', () => 
       begins.push(args);
    };
 
-   try {
-      const markerEl = _createMarkerEl();
-      CoordinateEditor.enableMarkerCoordinateEditing(markerEl, [{ type: ItemType.ANIMAL }], { id: 'map' });
-
-      markerEl.listeners.pointerdown({ button: 0, pointerId: 1 });
-
-      assert.equal(begins.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       Object.assign(CoordinateEditingStore, originals);
-   }
+   });
+
+   const markerEl = _createMarkerEl();
+   CoordinateEditor.enableMarkerCoordinateEditing(markerEl, [{ type: ItemType.ANIMAL }], { id: 'map' });
+
+   markerEl.listeners.pointerdown({ button: 0, pointerId: 1 });
+
+   assert.equal(begins.length, Position.SECOND);
 });
 
 
@@ -116,16 +117,16 @@ test('Test_EnableMarkerCoordinateEditing_TestMove_ExpectDragged', () => {
       stops.push(event);
    };
 
-   try {
-      const markerEl = _createMarkerEl();
-      CoordinateEditor.enableMarkerCoordinateEditing(markerEl, [{ type: ItemType.ANIMAL }], { id: 'map' });
-      markerEl.listeners.pointermove({ pointerId: 1 });
-
-      assert.equal(state.didDrag, true);
-      assert.equal(stops.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       Object.assign(CoordinateEditingStore, originals);
-   }
+   });
+
+   const markerEl = _createMarkerEl();
+   CoordinateEditor.enableMarkerCoordinateEditing(markerEl, [{ type: ItemType.ANIMAL }], { id: 'map' });
+   markerEl.listeners.pointermove({ pointerId: 1 });
+
+   assert.equal(state.didDrag, true);
+   assert.equal(stops.length, Position.SECOND);
 });
 
 
@@ -141,17 +142,17 @@ test('Test_EnableMarkerCoordinateEditing_TestUpAndCancel_ExpectFinish', () => {
       finishes.push(args);
    };
 
-   try {
-      const markerEl = _createMarkerEl();
-      CoordinateEditor.enableMarkerCoordinateEditing(markerEl, itemsAtPoint, { id: 'map' });
-      markerEl.listeners.pointerup({ pointerId: 1 });
-      markerEl.listeners.pointercancel({ pointerId: 1 });
-
-      assert.equal(finishes.length, 2);
-      assert.equal(finishes.at(Position.FIRST).itemsAtPoint, itemsAtPoint);
-   } finally {
+   using cleanup = deferCleanup(() => {
       Object.assign(CoordinateEditingStore, originals);
-   }
+   });
+
+   const markerEl = _createMarkerEl();
+   CoordinateEditor.enableMarkerCoordinateEditing(markerEl, itemsAtPoint, { id: 'map' });
+   markerEl.listeners.pointerup({ pointerId: 1 });
+   markerEl.listeners.pointercancel({ pointerId: 1 });
+
+   assert.equal(finishes.length, 2);
+   assert.equal(finishes.at(Position.FIRST).itemsAtPoint, itemsAtPoint);
 });
 
 
@@ -166,15 +167,15 @@ test('Test_EnableMarkerCoordinateEditing_TestClickAfterDrag_ExpectStopped', () =
       stops.push(event);
    };
 
-   try {
-      const markerEl = _createMarkerEl();
-      CoordinateEditor.enableMarkerCoordinateEditing(markerEl, [{ type: ItemType.ANIMAL }], { id: 'map' });
-      markerEl.listeners.click({ type: 'click' });
-
-      assert.equal(stops.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       Object.assign(CoordinateEditingStore, originals);
-   }
+   });
+
+   const markerEl = _createMarkerEl();
+   CoordinateEditor.enableMarkerCoordinateEditing(markerEl, [{ type: ItemType.ANIMAL }], { id: 'map' });
+   markerEl.listeners.click({ type: 'click' });
+
+   assert.equal(stops.length, Position.SECOND);
 });
 
 
@@ -192,15 +193,15 @@ test('Test_EnableMarkerCoordinateEditing_TestInactivePointer_ExpectNoStop', () =
    CoordinateEditingStore.isActivePointer = () => false;
    CoordinateEditingStore.updateMarkerPosition = () => ({ x: 1, y: 2 });
 
-   try {
-      const markerEl = _createMarkerEl();
-      CoordinateEditor.enableMarkerCoordinateEditing(markerEl, [], {});
-      markerEl.listeners.pointermove({ pointerId: 9 });
-
-      assert.equal(stopCalls, Position.FIRST);
-   } finally {
+   using cleanup = deferCleanup(() => {
       Object.assign(CoordinateEditingStore, originals);
-   }
+   });
+
+   const markerEl = _createMarkerEl();
+   CoordinateEditor.enableMarkerCoordinateEditing(markerEl, [], {});
+   markerEl.listeners.pointermove({ pointerId: 9 });
+
+   assert.equal(stopCalls, Position.FIRST);
 });
 
 
@@ -216,13 +217,13 @@ test('Test_EnableMarkerCoordinateEditing_TestMissingPosition_ExpectNoStop', () =
    CoordinateEditingStore.isActivePointer = () => true;
    CoordinateEditingStore.updateMarkerPosition = () => null;
 
-   try {
-      const markerEl = _createMarkerEl();
-      CoordinateEditor.enableMarkerCoordinateEditing(markerEl, [], {});
-      markerEl.listeners.pointermove({ pointerId: 9 });
-
-      assert.equal(stopCalls, Position.FIRST);
-   } finally {
+   using cleanup = deferCleanup(() => {
       Object.assign(CoordinateEditingStore, originals);
-   }
+   });
+
+   const markerEl = _createMarkerEl();
+   CoordinateEditor.enableMarkerCoordinateEditing(markerEl, [], {});
+   markerEl.listeners.pointermove({ pointerId: 9 });
+
+   assert.equal(stopCalls, Position.FIRST);
 });

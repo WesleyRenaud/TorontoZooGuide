@@ -6,6 +6,7 @@ import { MarkerHelper } from '../../../scripts/markers/markerHelper.js';
 import { MarkerHoverFormatter } from '../../../scripts/markers/markerHoverFormatter.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -30,26 +31,26 @@ test('Test_CreateMarkerElement_TestGroup_ExpectPositionedMarker', () => {
       return el;
    };
 
-   try {
-      const group = {
-         x,
-         y,
-         items: [{ type: ItemType.ANIMAL, species: hoverText }],
-      };
-
-      const markerEl = MarkerBuilder.createMarkerElement(group);
-
-      assert.equal(markerEl.className, 'marker');
-      assert.equal(markerEl.style.left, `${x}%`);
-      assert.equal(markerEl.style.top, `${y}%`);
-      assert.equal(markerEl.dataset.hover, hoverText);
-      assert.equal(markerEl.__items, group.items);
-      assert.equal(visualCalls.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.createElement = originalCreateElement;
       MarkerHoverFormatter.buildHoverText = originalHover;
       MarkerHelper.applyMarkerVisual = originalVisual;
-   }
+   });
+
+   const group = {
+      x,
+      y,
+      items: [{ type: ItemType.ANIMAL, species: hoverText }],
+   };
+
+   const markerEl = MarkerBuilder.createMarkerElement(group);
+
+   assert.equal(markerEl.className, 'marker');
+   assert.equal(markerEl.style.left, `${x}%`);
+   assert.equal(markerEl.style.top, `${y}%`);
+   assert.equal(markerEl.dataset.hover, hoverText);
+   assert.equal(markerEl.__items, group.items);
+   assert.equal(visualCalls.length, Position.SECOND);
 });
 
 

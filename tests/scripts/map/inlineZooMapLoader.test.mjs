@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { InlineZooMapLoader } from '../../../scripts/map/inlineZooMapLoader.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -23,15 +24,15 @@ test('Test_GetZooMapMountAndMountedSvg_TestDom_ExpectNodes', () => {
    const originalGet = document.getElementById;
    document.getElementById = (id) => (id === mount.id ? mount : null);
 
-   try {
-      const foundMount = InlineZooMapLoader.getZooMapMount();
-      const foundSvg = InlineZooMapLoader.getMountedSvg(mount);
-
-      assert.equal(foundMount, mount);
-      assert.equal(foundSvg, svg);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.getElementById = originalGet;
-   }
+   });
+
+   const foundMount = InlineZooMapLoader.getZooMapMount();
+   const foundSvg = InlineZooMapLoader.getMountedSvg(mount);
+
+   assert.equal(foundMount, mount);
+   assert.equal(foundSvg, svg);
 });
 
 
@@ -61,17 +62,17 @@ test('Test_FetchZooMapSvgText_TestFetch_ExpectCachedText', async () => {
    };
    InlineZooMapLoader.cachedSvgTextPromise = null;
 
-   try {
-      const first = await InlineZooMapLoader.fetchZooMapSvgText();
-      const second = await InlineZooMapLoader.fetchZooMapSvgText();
-
-      assert.equal(first, svgText);
-      assert.equal(second, svgText);
-      assert.equal(calls, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.fetch = originalFetch;
       InlineZooMapLoader.cachedSvgTextPromise = originalCache;
-   }
+   });
+
+   const first = await InlineZooMapLoader.fetchZooMapSvgText();
+   const second = await InlineZooMapLoader.fetchZooMapSvgText();
+
+   assert.equal(first, svgText);
+   assert.equal(second, svgText);
+   assert.equal(calls, Position.SECOND);
 });
 
 
@@ -85,14 +86,14 @@ test('Test_MountInlineSvg_TestMount_ExpectInnerHtmlAndSvg', async () => {
       selector === 'svg' ? { id: mapId } : null
    );
 
-   try {
-      const svg = await InlineZooMapLoader.mountInlineSvg(mount);
-
-      assert.equal(mount.innerHTML, svgMarkup);
-      assert.equal(svg.id, mapId);
-   } finally {
+   using cleanup = deferCleanup(() => {
       InlineZooMapLoader.fetchZooMapSvgText = originalFetch;
-   }
+   });
+
+   const svg = await InlineZooMapLoader.mountInlineSvg(mount);
+
+   assert.equal(mount.innerHTML, svgMarkup);
+   assert.equal(svg.id, mapId);
 });
 
 
@@ -106,12 +107,12 @@ test('Test_FetchZooMapSvgText_TestFailedResponse_ExpectClearsCacheAndThrows', as
       text: async () => '',
    });
 
-   try {
-      await assert.rejects(() => InlineZooMapLoader.fetchZooMapSvgText());
-
-      assert.equal(InlineZooMapLoader.cachedSvgTextPromise, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.fetch = originalFetch;
       InlineZooMapLoader.cachedSvgTextPromise = originalCache;
-   }
+   });
+
+   await assert.rejects(() => InlineZooMapLoader.fetchZooMapSvgText());
+
+   assert.equal(InlineZooMapLoader.cachedSvgTextPromise, null);
 });

@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { FlatpickrAdapter } from '../../../scripts/datePickers/flatpickrAdapter.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -52,13 +53,13 @@ test('Test_InitFlatpickr_TestLibraryThrows_ExpectNull', () => {
       throw new Error('flatpickr boom');
    };
 
-   try {
-      const instance = FlatpickrAdapter.initFlatpickr(document.createElement('input'));
-
-      assert.equal(instance, null);
-      assert.equal(errors.length, Position.SECOND);
-      assert.match(String(errors.at(Position.FIRST).at(Position.FIRST)), /flatpickr/);
-   } finally {
+   using cleanup = deferCleanup(() => {
       console.error = originalError;
-   }
+   });
+
+   const instance = FlatpickrAdapter.initFlatpickr(document.createElement('input'));
+
+   assert.equal(instance, null);
+   assert.equal(errors.length, Position.SECOND);
+   assert.match(String(errors.at(Position.FIRST).at(Position.FIRST)), /flatpickr/);
 });

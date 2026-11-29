@@ -6,6 +6,7 @@ import { ItineraryPathCalculator } from '../../../scripts/map/itineraryPathCalcu
 import { SvgPathParser } from '../../../scripts/map/svgPathParser.js';
 import { WalkGraphPathCalculator } from '../../../scripts/map/walkGraphPathCalculator.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 const start = { x: 2515.53, y: 2434.92 };
 const curveEnd = { x: 2511.03, y: 2411.92 };
@@ -207,14 +208,14 @@ test('Test_BuildItineraryPathD_TestWalkGraph_ExpectPath', () => {
    WalkGraphPathCalculator.getWalkGraphPathSegments = () => [{ tag: 'M' }];
    WalkGraphPathCalculator.buildPathDFromWalkGraphSegments = () => walkPath;
 
-   try {
-      const pathD = ItineraryPathCalculator.buildItineraryPathD(routePoints);
-
-      assert.equal(pathD, walkPath);
-   } finally {
+   using cleanup = deferCleanup(() => {
       WalkGraphPathCalculator.getWalkGraphPathSegments = originalGet;
       WalkGraphPathCalculator.buildPathDFromWalkGraphSegments = originalBuild;
-   }
+   });
+
+   const pathD = ItineraryPathCalculator.buildItineraryPathD(routePoints);
+
+   assert.equal(pathD, walkPath);
 });
 
 

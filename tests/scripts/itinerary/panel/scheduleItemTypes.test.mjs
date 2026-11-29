@@ -6,6 +6,7 @@ import { ScheduleItemTypes } from '../../../../scripts/itinerary/panel/scheduleI
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_IsScheduleItemTypeUnset_TestPlaceholder_ExpectTrue', () => {
@@ -52,24 +53,24 @@ test('Test_BuildScheduleItemTypeOptions_TestEvents_ExpectOptions', () => {
    const typePlaceholder = 'Pick type';
    ScheduleItemEventFormatter.formatItineraryEventTypeLabel = (value) => `Label:${value}`;
 
-   try {
-      const options = ScheduleItemTypes.buildScheduleItemTypeOptions([eventType], {
-         typePlaceholder,
-      });
-
-      assert.equal(options.at(Position.FIRST).value, ScheduleItemTypes.SCHEDULE_ITEM_TYPE_PLACEHOLDER);
-      assert.equal(options.at(Position.FIRST).label, typePlaceholder);
-      assert.equal(options.at(Position.FIRST).selected, true);
-      assert.deepEqual(options.at(Position.SECOND), {
-         value: eventType,
-         label: `Label:${eventType}`,
-      });
-      assert.ok(options.some((option) => option.value === ScheduleItemKind.ANIMAL.itemType
-         && option.label === Strings.entityLabels.animal));
-      assert.ok(options.some((option) => option.value === ScheduleItemKind.WILD_ENCOUNTER.itemType));
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleItemEventFormatter.formatItineraryEventTypeLabel = original;
-   }
+   });
+
+   const options = ScheduleItemTypes.buildScheduleItemTypeOptions([eventType], {
+      typePlaceholder,
+   });
+
+   assert.equal(options.at(Position.FIRST).value, ScheduleItemTypes.SCHEDULE_ITEM_TYPE_PLACEHOLDER);
+   assert.equal(options.at(Position.FIRST).label, typePlaceholder);
+   assert.equal(options.at(Position.FIRST).selected, true);
+   assert.deepEqual(options.at(Position.SECOND), {
+      value: eventType,
+      label: `Label:${eventType}`,
+   });
+   assert.ok(options.some((option) => option.value === ScheduleItemKind.ANIMAL.itemType
+      && option.label === Strings.entityLabels.animal));
+   assert.ok(options.some((option) => option.value === ScheduleItemKind.WILD_ENCOUNTER.itemType));
 });
 
 
@@ -77,16 +78,16 @@ test('Test_BuildScheduleItemTypeOptions_TestDefaults_ExpectEmptyPlaceholder', ()
    const original = ScheduleItemEventFormatter.formatItineraryEventTypeLabel;
    ScheduleItemEventFormatter.formatItineraryEventTypeLabel = (value) => value;
 
-   try {
-      const options = ScheduleItemTypes.buildScheduleItemTypeOptions();
-
-      assert.equal(options.at(Position.FIRST).label, '');
-      assert.equal(options.at(Position.FIRST).value, ScheduleItemTypes.SCHEDULE_ITEM_TYPE_PLACEHOLDER);
-      assert.equal(
-         options.some((option) => option.value === ScheduleItemKind.ATTRACTION.itemType),
-         true
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleItemEventFormatter.formatItineraryEventTypeLabel = original;
-   }
+   });
+
+   const options = ScheduleItemTypes.buildScheduleItemTypeOptions();
+
+   assert.equal(options.at(Position.FIRST).label, '');
+   assert.equal(options.at(Position.FIRST).value, ScheduleItemTypes.SCHEDULE_ITEM_TYPE_PLACEHOLDER);
+   assert.equal(
+      options.some((option) => option.value === ScheduleItemKind.ATTRACTION.itemType),
+      true
+   );
 });

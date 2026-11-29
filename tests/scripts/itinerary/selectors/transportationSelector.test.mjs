@@ -8,6 +8,7 @@ import { TransportationSelectorModel } from '../../../../scripts/itinerary/selec
 import { TransportationSelectorPrompter } from '../../../../scripts/itinerary/selectors/transportationSelectorPrompter.js';
 import { StorageKeys } from '../../../../scripts/itinerary/storageKeys.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -24,29 +25,29 @@ test('Test_CreateItineraryTransportationSelectorController_TestWiring_ExpectFact
    };
    const zoomobile = { name: 'Zoomobile' };
 
-   try {
-      const controller = TransportationSelector.createItineraryTransportationSelectorController({
-         mountEl,
-      });
-
-      assert.deepEqual(controller, controllerResult);
-      assert.equal(TransportationSelector.STORAGE_KEY, StorageKeys.TRANSPORTATIONS_KEY);
-      assert.equal(captured.storageKey, TransportationSelector.STORAGE_KEY);
-      assert.equal(captured.hideNextButton, true);
-      assert.equal(captured.migrateSelected, TransportationSelectorModel.migrateStoredTransportations);
-      assert.equal(captured.getId, TransportationSelectorModel.getTransportationId);
-      assert.equal(captured.h1, Strings.itinerary.selectors.titleTransportations);
-      assert.deepEqual(captured.extractRows({ transportations: [zoomobile] }), [zoomobile]);
-      assert.deepEqual(captured.extractRows({}), []);
-      const query = 'bus';
-      assert.deepEqual(captured.buildSearchPayload(query), {
-         query,
-         includeTransportations: true,
-      });
-      assert.equal(captured.getInfoLink(), null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = original;
-   }
+   });
+
+   const controller = TransportationSelector.createItineraryTransportationSelectorController({
+      mountEl,
+   });
+
+   assert.deepEqual(controller, controllerResult);
+   assert.equal(TransportationSelector.STORAGE_KEY, StorageKeys.TRANSPORTATIONS_KEY);
+   assert.equal(captured.storageKey, TransportationSelector.STORAGE_KEY);
+   assert.equal(captured.hideNextButton, true);
+   assert.equal(captured.migrateSelected, TransportationSelectorModel.migrateStoredTransportations);
+   assert.equal(captured.getId, TransportationSelectorModel.getTransportationId);
+   assert.equal(captured.h1, Strings.itinerary.selectors.titleTransportations);
+   assert.deepEqual(captured.extractRows({ transportations: [zoomobile] }), [zoomobile]);
+   assert.deepEqual(captured.extractRows({}), []);
+   const query = 'bus';
+   assert.deepEqual(captured.buildSearchPayload(query), {
+      query,
+      includeTransportations: true,
+   });
+   assert.equal(captured.getInfoLink(), null);
 });
 
 
@@ -61,17 +62,17 @@ test('Test_ShouldEnableTitleClick_TestLink_ExpectTrue', () => {
    TransportationSelectorModel.getTransportationInfoLink = (row) => row.link || null;
    const href = '/info';
 
-   try {
-      TransportationSelector.createItineraryTransportationSelectorController();
-
-      const enabled = captured.shouldEnableTitleClick({ link: href });
-
-      assert.equal(enabled, true);
-      assert.equal(captured.shouldEnableTitleClick({}), false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalFactory;
       TransportationSelectorModel.getTransportationInfoLink = originalLink;
-   }
+   });
+
+   TransportationSelector.createItineraryTransportationSelectorController();
+
+   const enabled = captured.shouldEnableTitleClick({ link: href });
+
+   assert.equal(enabled, true);
+   assert.equal(captured.shouldEnableTitleClick({}), false);
 });
 
 
@@ -89,17 +90,17 @@ test('Test_OnTitleClick_TestLink_ExpectWindowOpen', () => {
    globalThis.window.open = (...args) => { opens.push(args); };
    const href = '/info';
 
-   try {
-      TransportationSelector.createItineraryTransportationSelectorController();
-      captured.onTitleClick({ link: href });
-      captured.onTitleClick({});
-
-      assert.deepEqual(opens, [[href, '_blank']]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalFactory;
       TransportationSelectorModel.getTransportationInfoLink = originalLink;
       globalThis.window.open = originalOpen;
-   }
+   });
+
+   TransportationSelector.createItineraryTransportationSelectorController();
+   captured.onTitleClick({ link: href });
+   captured.onTitleClick({});
+
+   assert.deepEqual(opens, [[href, '_blank']]);
 });
 
 
@@ -119,21 +120,21 @@ test('Test_OnBeforeToggleAdd_TestAlreadySelected_ExpectProceed', () => {
    };
    let proceeded = 0;
 
-   try {
-      TransportationSelector.createItineraryTransportationSelectorController();
-      captured.onBeforeToggleAdd({
-         row: { name: 'Zoomobile' },
-         isSelected: true,
-         proceed: () => { proceeded += 1; },
-      });
-
-      assert.equal(proceeded, 1);
-      assert.equal(prompts.length, 0);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalFactory;
       TransportationSelectorModel.shouldConfirmAddAsTransportation = originalShouldConfirm;
       TransportationSelectorPrompter.promptForAddAsTransportationSelection = originalPrompt;
-   }
+   });
+
+   TransportationSelector.createItineraryTransportationSelectorController();
+   captured.onBeforeToggleAdd({
+      row: { name: 'Zoomobile' },
+      isSelected: true,
+      proceed: () => { proceeded += 1; },
+   });
+
+   assert.equal(proceeded, 1);
+   assert.equal(prompts.length, 0);
 });
 
 
@@ -154,20 +155,20 @@ test('Test_OnBeforeToggleAdd_TestAdding_ExpectPrompt', () => {
       prompts.push(args);
    };
 
-   try {
-      TransportationSelector.createItineraryTransportationSelectorController();
-      captured.onBeforeToggleAdd({
-         row: { name: 'Zoomobile' },
-         isSelected: false,
-         proceed: () => {},
-      });
-
-      assert.equal(prompts.length, 1);
-      assert.equal(typeof captured.getContext, 'function');
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalFactory;
       ItinerarySearchContext.getItineraryDateSearchContext = originalContext;
       TransportationSelectorModel.shouldConfirmAddAsTransportation = originalShouldConfirm;
       TransportationSelectorPrompter.promptForAddAsTransportationSelection = originalPrompt;
-   }
+   });
+
+   TransportationSelector.createItineraryTransportationSelectorController();
+   captured.onBeforeToggleAdd({
+      row: { name: 'Zoomobile' },
+      isSelected: false,
+      proceed: () => {},
+   });
+
+   assert.equal(prompts.length, 1);
+   assert.equal(typeof captured.getContext, 'function');
 });

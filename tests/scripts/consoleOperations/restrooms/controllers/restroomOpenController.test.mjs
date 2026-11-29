@@ -6,6 +6,7 @@ import { EntityOpenFormController } from '../../../../../scripts/consoleOperatio
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { RestroomOpenController } from '../../../../../scripts/consoleOperations/restrooms/controllers/restroomOpenController.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 function _captureOpenForm() {
@@ -27,13 +28,13 @@ function _captureOpenForm() {
 test('Test_CreateRestroomOpenController_TestWiring_ExpectLoadOptions', () => {
    const capture = _captureOpenForm();
 
-   try {
-      RestroomOpenController.createRestroomOpenController({ restroomEl: { id: 'rr' } });
-
-      assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadClosedRestrooms);
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   RestroomOpenController.createRestroomOpenController({ restroomEl: { id: 'rr' } });
+
+   assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadClosedRestrooms);
 });
 
 
@@ -44,23 +45,23 @@ test('Test_CreateRestroomOpenController_TestSubmitOpenStatus_ExpectPayload', asy
    const originalSet = ConsoleOperationsClient.setRestroomOpen;
    ConsoleOperationsClient.setRestroomOpen = async (payload) => payload;
 
-   try {
-      RestroomOpenController.createRestroomOpenController({ restroomEl: { id: 'rr' } });
-      const payload = await capture.getCaptured().submitOpenStatus({
-         entity: restroom,
-         startDate: '',
-         endDate,
-      });
-
-      assert.deepEqual(payload, {
-         restroom,
-         startDate: null,
-         endDate,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.setRestroomOpen = originalSet;
       capture.restore();
-   }
+   });
+
+   RestroomOpenController.createRestroomOpenController({ restroomEl: { id: 'rr' } });
+   const payload = await capture.getCaptured().submitOpenStatus({
+      entity: restroom,
+      startDate: '',
+      endDate,
+   });
+
+   assert.deepEqual(payload, {
+      restroom,
+      startDate: null,
+      endDate,
+   });
 });
 
 
@@ -68,12 +69,12 @@ test('Test_CreateRestroomOpenController_TestSuccessMessage_ExpectCatalogMessage'
    const restroom = 'Near Cafe';
    const capture = _captureOpenForm();
 
-   try {
-      RestroomOpenController.createRestroomOpenController({ restroomEl: { id: 'rr' } });
-      const message = capture.getCaptured().successMessage({ restroom });
-
-      assert.equal(message, Strings.status.explicitlyOpen(restroom));
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   RestroomOpenController.createRestroomOpenController({ restroomEl: { id: 'rr' } });
+   const message = capture.getCaptured().successMessage({ restroom });
+
+   assert.equal(message, Strings.status.explicitlyOpen(restroom));
 });

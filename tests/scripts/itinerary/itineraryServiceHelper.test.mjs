@@ -4,6 +4,7 @@ import test from 'node:test';
 import { ItineraryClient } from '../../../scripts/api/itineraryClient.js';
 import { DraftStore } from '../../../scripts/itinerary/draftStore.js';
 import { ItineraryServiceHelper } from '../../../scripts/itinerary/itineraryServiceHelper.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { createLocalStorageMock } from '../helpers/localStorageMock.mjs';
 
 
@@ -13,12 +14,12 @@ test('Test_FetchSavedItineraryVisitDate_TestResponse_ExpectStored', async () => 
    const date = '2026-09-08';
    ItineraryClient.getItineraryDateRequest = async () => ({ date });
 
-   try {
-      const fetched = await ItineraryServiceHelper.fetchSavedItineraryVisitDate();
-
-      assert.equal(fetched, date);
-      assert.equal(DraftStore.getStoredItineraryDate(), date);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryClient.getItineraryDateRequest = original;
-   }
+   });
+
+   const fetched = await ItineraryServiceHelper.fetchSavedItineraryVisitDate();
+
+   assert.equal(fetched, date);
+   assert.equal(DraftStore.getStoredItineraryDate(), date);
 });

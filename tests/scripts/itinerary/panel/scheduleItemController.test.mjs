@@ -10,6 +10,7 @@ import { ScheduleItemTypes } from '../../../../scripts/itinerary/panel/scheduleI
 import { AnimalSelectorModel } from '../../../../scripts/itinerary/selectors/animalSelector/animalSelectorModel.js';
 import { AttractionSelectorModel } from '../../../../scripts/itinerary/selectors/attractionSelector/attractionSelectorModel.js';
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_BuildAnimalDraftEntry_TestMissingSpecies_ExpectNull', () => {
@@ -22,13 +23,13 @@ test('Test_BuildAnimalDraftEntry_TestMissingSpecies_ExpectNull', () => {
    AnimalSelectorModel.getAnimalExhibit = () => 'Africa Savanna';
    AnimalSelectorModel.getAnimalStoredEnclosureName = () => '';
 
-   try {
-      const entry = ScheduleItemController.buildAnimalDraftEntry({});
-
-      assert.equal(entry, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       Object.assign(AnimalSelectorModel, originals);
-   }
+   });
+
+   const entry = ScheduleItemController.buildAnimalDraftEntry({});
+
+   assert.equal(entry, null);
 });
 
 
@@ -44,13 +45,13 @@ test('Test_BuildAnimalDraftEntry_TestSpeciesAndExhibit_ExpectEntry', () => {
    AnimalSelectorModel.getAnimalExhibit = () => exhibit;
    AnimalSelectorModel.getAnimalStoredEnclosureName = () => '';
 
-   try {
-      const entry = ScheduleItemController.buildAnimalDraftEntry({});
-
-      assert.deepEqual(entry, { species, exhibit });
-   } finally {
+   using cleanup = deferCleanup(() => {
       Object.assign(AnimalSelectorModel, originals);
-   }
+   });
+
+   const entry = ScheduleItemController.buildAnimalDraftEntry({});
+
+   assert.deepEqual(entry, { species, exhibit });
 });
 
 
@@ -67,13 +68,13 @@ test('Test_BuildAnimalDraftEntry_TestEnclosure_ExpectEnclosureName', () => {
    AnimalSelectorModel.getAnimalExhibit = () => exhibit;
    AnimalSelectorModel.getAnimalStoredEnclosureName = () => enclosureName;
 
-   try {
-      const entry = ScheduleItemController.buildAnimalDraftEntry({});
-
-      assert.deepEqual(entry, { species, exhibit, enclosure_name: enclosureName });
-   } finally {
+   using cleanup = deferCleanup(() => {
       Object.assign(AnimalSelectorModel, originals);
-   }
+   });
+
+   const entry = ScheduleItemController.buildAnimalDraftEntry({});
+
+   assert.deepEqual(entry, { species, exhibit, enclosure_name: enclosureName });
 });
 
 
@@ -81,13 +82,13 @@ test('Test_BuildAttractionDraftEntry_TestBlankName_ExpectNull', () => {
    const original = AttractionSelectorModel.getAttractionName;
    AttractionSelectorModel.getAttractionName = () => '';
 
-   try {
-      const entry = ScheduleItemController.buildAttractionDraftEntry({});
-
-      assert.equal(entry, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       AttractionSelectorModel.getAttractionName = original;
-   }
+   });
+
+   const entry = ScheduleItemController.buildAttractionDraftEntry({});
+
+   assert.equal(entry, null);
 });
 
 
@@ -96,13 +97,13 @@ test('Test_BuildAttractionDraftEntry_TestName_ExpectName', () => {
    const name = 'Conservation Carousel';
    AttractionSelectorModel.getAttractionName = () => name;
 
-   try {
-      const entry = ScheduleItemController.buildAttractionDraftEntry({});
-
-      assert.equal(entry, name);
-   } finally {
+   using cleanup = deferCleanup(() => {
       AttractionSelectorModel.getAttractionName = original;
-   }
+   });
+
+   const entry = ScheduleItemController.buildAttractionDraftEntry({});
+
+   assert.equal(entry, name);
 });
 
 
@@ -115,21 +116,21 @@ test('Test_BuildScheduleItemRequest_TestEventType_ExpectPayload', () => {
    const durationMinutes = 30;
    ItineraryEventTypes.isScheduleItemEventType = () => true;
 
-   try {
-      const request = ScheduleItemController.buildScheduleItemRequest(itemType, null, [itemType], {
-         startTime,
-         durationMinutes,
-      });
-
-      assert.deepEqual(request, {
-         itemType,
-         key: '',
-         startTime,
-         durationMinutes,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryEventTypes.isScheduleItemEventType = originals.isScheduleItemEventType;
-   }
+   });
+
+   const request = ScheduleItemController.buildScheduleItemRequest(itemType, null, [itemType], {
+      startTime,
+      durationMinutes,
+   });
+
+   assert.deepEqual(request, {
+      itemType,
+      key: '',
+      startTime,
+      durationMinutes,
+   });
 });
 
 
@@ -141,18 +142,18 @@ test('Test_BuildScheduleItemRequest_TestSearchDisabled_ExpectNull', () => {
    ItineraryEventTypes.isScheduleItemEventType = () => false;
    ScheduleItemTypes.isScheduleItemSearchEnabled = () => false;
 
-   try {
-      const request = ScheduleItemController.buildScheduleItemRequest(
-         ScheduleItemKind.ANIMAL.itemType,
-         null,
-         []
-      );
-
-      assert.equal(request, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryEventTypes.isScheduleItemEventType = originals.isScheduleItemEventType;
       ScheduleItemTypes.isScheduleItemSearchEnabled = originals.isScheduleItemSearchEnabled;
-   }
+   });
+
+   const request = ScheduleItemController.buildScheduleItemRequest(
+      ScheduleItemKind.ANIMAL.itemType,
+      null,
+      []
+   );
+
+   assert.equal(request, null);
 });
 
 
@@ -164,18 +165,18 @@ test('Test_BuildScheduleItemRequest_TestMissingRow_ExpectNull', () => {
    ItineraryEventTypes.isScheduleItemEventType = () => false;
    ScheduleItemTypes.isScheduleItemSearchEnabled = () => true;
 
-   try {
-      const request = ScheduleItemController.buildScheduleItemRequest(
-         ScheduleItemKind.ANIMAL.itemType,
-         null,
-         []
-      );
-
-      assert.equal(request, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryEventTypes.isScheduleItemEventType = originals.isScheduleItemEventType;
       ScheduleItemTypes.isScheduleItemSearchEnabled = originals.isScheduleItemSearchEnabled;
-   }
+   });
+
+   const request = ScheduleItemController.buildScheduleItemRequest(
+      ScheduleItemKind.ANIMAL.itemType,
+      null,
+      []
+   );
+
+   assert.equal(request, null);
 });
 
 
@@ -193,21 +194,21 @@ test('Test_BuildScheduleItemRequest_TestSelectedRow_ExpectPayload', () => {
    ScheduleItemSearcher.getScheduleItemRowKind = () => itemType;
    ScheduleItemSearcher.getScheduleItemRowId = () => key;
 
-   try {
-      const request = ScheduleItemController.buildScheduleItemRequest(
-         ScheduleItemKind.ANIMAL.itemType,
-         { id: 1 },
-         [],
-         {}
-      );
-
-      assert.deepEqual(request, { itemType, key });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryEventTypes.isScheduleItemEventType = originals.isScheduleItemEventType;
       ScheduleItemTypes.isScheduleItemSearchEnabled = originals.isScheduleItemSearchEnabled;
       ScheduleItemSearcher.getScheduleItemRowKind = originals.getScheduleItemRowKind;
       ScheduleItemSearcher.getScheduleItemRowId = originals.getScheduleItemRowId;
-   }
+   });
+
+   const request = ScheduleItemController.buildScheduleItemRequest(
+      ScheduleItemKind.ANIMAL.itemType,
+      { id: 1 },
+      [],
+      {}
+   );
+
+   assert.deepEqual(request, { itemType, key });
 });
 
 
@@ -222,20 +223,20 @@ test('Test_ScheduleSelectedItineraryItem_TestMissingRequest_ExpectFailed', async
    ScheduleItemController.buildScheduleItemRequest = () => null;
    ScheduleItemConfirmationController.createScheduleItemSaveFailedResult = () => failed;
 
-   try {
-      const result = await ScheduleItemController.scheduleSelectedItineraryItem(
-         {},
-         ScheduleItemKind.ANIMAL.itemType,
-         null,
-         []
-      );
-
-      assert.equal(result, failed);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleItemSearcher.resolveEffectiveScheduleItemSelection = originals.resolveEffectiveScheduleItemSelection;
       ScheduleItemController.buildScheduleItemRequest = originals.buildScheduleItemRequest;
       ScheduleItemConfirmationController.createScheduleItemSaveFailedResult = originals.createScheduleItemSaveFailedResult;
-   }
+   });
+
+   const result = await ScheduleItemController.scheduleSelectedItineraryItem(
+      {},
+      ScheduleItemKind.ANIMAL.itemType,
+      null,
+      []
+   );
+
+   assert.equal(result, failed);
 });
 
 
@@ -255,21 +256,21 @@ test('Test_ScheduleSelectedItineraryItem_TestMissingDate_ExpectFailed', async ()
       throw new Error('no date');
    };
 
-   try {
-      const result = await ScheduleItemController.scheduleSelectedItineraryItem(
-         {},
-         ScheduleItemKind.ANIMAL.itemType,
-         {},
-         []
-      );
-
-      assert.equal(result, failed);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleItemSearcher.resolveEffectiveScheduleItemSelection = originals.resolveEffectiveScheduleItemSelection;
       ScheduleItemController.buildScheduleItemRequest = originals.buildScheduleItemRequest;
       ScheduleItemConfirmationController.createScheduleItemSaveFailedResult = originals.createScheduleItemSaveFailedResult;
       ItineraryVisitDateResolver.ensureItineraryVisitDate = originals.ensureItineraryVisitDate;
-   }
+   });
+
+   const result = await ScheduleItemController.scheduleSelectedItineraryItem(
+      {},
+      ScheduleItemKind.ANIMAL.itemType,
+      {},
+      []
+   );
+
+   assert.equal(result, failed);
 });
 
 
@@ -289,20 +290,20 @@ test('Test_ScheduleSelectedItineraryItem_TestSuccess_ExpectScheduled', async () 
       request: nextRequest,
    });
 
-   try {
-      const result = await ScheduleItemController.scheduleSelectedItineraryItem(
-         {},
-         ScheduleItemKind.ANIMAL.itemType,
-         {},
-         [],
-         { startTime: '11:00' }
-      );
-
-      assert.deepEqual(result, { ok: true, request });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleItemSearcher.resolveEffectiveScheduleItemSelection = originals.resolveEffectiveScheduleItemSelection;
       ScheduleItemController.buildScheduleItemRequest = originals.buildScheduleItemRequest;
       ItineraryVisitDateResolver.ensureItineraryVisitDate = originals.ensureItineraryVisitDate;
       ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation = originals.scheduleItineraryItemWithConfirmation;
-   }
+   });
+
+   const result = await ScheduleItemController.scheduleSelectedItineraryItem(
+      {},
+      ScheduleItemKind.ANIMAL.itemType,
+      {},
+      [],
+      { startTime: '11:00' }
+   );
+
+   assert.deepEqual(result, { ok: true, request });
 });

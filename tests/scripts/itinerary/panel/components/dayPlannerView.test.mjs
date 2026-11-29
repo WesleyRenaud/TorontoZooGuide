@@ -12,6 +12,7 @@ import { DayPlannerScheduledItems } from '../../../../../scripts/itinerary/panel
 import { DayPlannerTimelineRenderer } from '../../../../../scripts/itinerary/panel/dayPlannerTimelineRenderer.js';
 import { VisitDateFormatter } from '../../../../../scripts/visitDates/visitDateFormatter.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 const _MORNING_SLOT = ZooClockTimeHelper.parseMinutes('9:30');
@@ -130,26 +131,24 @@ function _stubPreviewDeps({
 test('Test_MakeDayPlannerPreview_TestNoSlots_ExpectUnavailableMessage', () => {
    const restore = _stubPreviewDeps({ timelineSlotStarts: [] });
 
-   try {
-      const root = DayPlannerView.makeDayPlannerPreview(
-         { date: '2026-06-15' },
-         {},
-         {},
-         {
-            onScheduleItemClick: () => {},
-            onRebuildScheduleClick: () => {},
-         }
-      );
-      const scheduleActions = root.querySelector('.itinerary-day-module-schedule-actions');
+   using cleanup = deferCleanup(() => restore());
 
-      assert.equal(root.className, 'itinerary-day-planner-content');
-      assert.ok(root.querySelector('.unavailable'));
-      assert.ok(scheduleActions);
-      assert.ok(scheduleActions.children.length > 0);
-      assert.equal(root.querySelector('.itinerary-day-timeline'), null);
-   } finally {
-      restore();
-   }
+   const root = DayPlannerView.makeDayPlannerPreview(
+      { date: '2026-06-15' },
+      {},
+      {},
+      {
+         onScheduleItemClick: () => {},
+         onRebuildScheduleClick: () => {},
+      }
+   );
+   const scheduleActions = root.querySelector('.itinerary-day-module-schedule-actions');
+
+   assert.equal(root.className, 'itinerary-day-planner-content');
+   assert.ok(root.querySelector('.unavailable'));
+   assert.ok(scheduleActions);
+   assert.ok(scheduleActions.children.length > 0);
+   assert.equal(root.querySelector('.itinerary-day-timeline'), null);
 });
 
 
@@ -164,40 +163,36 @@ test('Test_MakeDayPlannerPreview_TestSlots_ExpectTimelineAndLists', () => {
       unscheduledSection: unscheduled,
    });
 
-   try {
-      const root = DayPlannerView.makeDayPlannerPreview(
-         {
-            date: '2026-06-15',
-            earlyAdmissionTime: '09:00',
-            openTime: '09:30',
-            lastAdmissionTime: '18:00',
-            closeTime: '19:00',
-         },
-         { itineraryConfig: { visitBoundaryEventTypes: {} } },
-         {},
-         { scheduleHandlers: { onRemoveItineraryItem: () => {} } }
-      );
+   using cleanup = deferCleanup(() => restore());
 
-      assert.ok(root.querySelector('.itinerary-day-timeline'));
-      assert.ok(root.querySelector('.scheduled-list'));
-      assert.ok(root.querySelector('.unscheduled-list'));
-      assert.ok(root.querySelector('.controls'));
-   } finally {
-      restore();
-   }
+   const root = DayPlannerView.makeDayPlannerPreview(
+      {
+         date: '2026-06-15',
+         earlyAdmissionTime: '09:00',
+         openTime: '09:30',
+         lastAdmissionTime: '18:00',
+         closeTime: '19:00',
+      },
+      { itineraryConfig: { visitBoundaryEventTypes: {} } },
+      {},
+      { scheduleHandlers: { onRemoveItineraryItem: () => {} } }
+   );
+
+   assert.ok(root.querySelector('.itinerary-day-timeline'));
+   assert.ok(root.querySelector('.scheduled-list'));
+   assert.ok(root.querySelector('.unscheduled-list'));
+   assert.ok(root.querySelector('.controls'));
 });
 
 
 test('Test_MakeDayPlannerPreview_TestInvalidHoursObject_ExpectUsesEmptyHours', () => {
    const restore = _stubPreviewDeps({ timelineSlotStarts: [] });
 
-   try {
-      const root = DayPlannerView.makeDayPlannerPreview('not-an-object', {});
+   using cleanup = deferCleanup(() => restore());
 
-      assert.ok(root.querySelector('.unavailable'));
-   } finally {
-      restore();
-   }
+   const root = DayPlannerView.makeDayPlannerPreview('not-an-object', {});
+
+   assert.ok(root.querySelector('.unavailable'));
 });
 
 
@@ -210,16 +205,14 @@ test('Test_MakeDayPlannerPreview_TestNoItineraryDate_ExpectDoesNotUseHoursDate',
       return value ? `formatted:${value}` : '';
    };
 
-   try {
-      DayPlannerView.makeDayPlannerPreview(
-         { date: '2026-09-11', openTime: '09:30', closeTime: '16:30' },
-         { date: '' }
-      );
+   using cleanup = deferCleanup(() => restore());
 
-      assert.deepEqual(formatCalls, [{ value: '', locale: 'en-CA' }]);
-   } finally {
-      restore();
-   }
+   DayPlannerView.makeDayPlannerPreview(
+      { date: '2026-09-11', openTime: '09:30', closeTime: '16:30' },
+      { date: '' }
+   );
+
+   assert.deepEqual(formatCalls, [{ value: '', locale: 'en-CA' }]);
 });
 
 
@@ -233,14 +226,12 @@ test('Test_MakeDayPlannerPreview_TestItineraryDate_ExpectFormatsItineraryDate', 
       return `formatted:${value}`;
    };
 
-   try {
-      DayPlannerView.makeDayPlannerPreview(
-         { date: '2026-09-11', openTime: '09:30', closeTime: '16:30' },
-         { date: itineraryDate }
-      );
+   using cleanup = deferCleanup(() => restore());
 
-      assert.deepEqual(formatCalls, [{ value: itineraryDate, locale: 'en-CA' }]);
-   } finally {
-      restore();
-   }
+   DayPlannerView.makeDayPlannerPreview(
+      { date: '2026-09-11', openTime: '09:30', closeTime: '16:30' },
+      { date: itineraryDate }
+   );
+
+   assert.deepEqual(formatCalls, [{ value: itineraryDate, locale: 'en-CA' }]);
 });

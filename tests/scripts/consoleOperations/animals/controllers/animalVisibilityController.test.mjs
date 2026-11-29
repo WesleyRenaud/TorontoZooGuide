@@ -11,6 +11,7 @@ import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/o
 import { ConsoleStatusPresenter } from '../../../../../scripts/consoleOperations/shell/consoleStatusPresenter.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 const SPECIES = 'Lion';
 const EXHIBIT = 'Savanna';
@@ -152,19 +153,19 @@ test('Test_CreateAnimalVisibilityScheduleController_TestMissingSpecies_ExpectErr
    const statusCalls = [];
    const originals = _installBaseStubs({ statusCalls });
 
-   try {
-      const missingSpecies = _createController({ species: '' });
-
-      await missingSpecies.submitButtonEl.listeners.click();
-
-      assert.equal(statusCalls.at(Position.LAST).tone, 'is-error');
-      assert.equal(
-         statusCalls.at(Position.LAST).message,
-         Strings.validation.entityRequired(Strings.labels.species)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const missingSpecies = _createController({ species: '' });
+
+   await missingSpecies.submitButtonEl.listeners.click();
+
+   assert.equal(statusCalls.at(Position.LAST).tone, 'is-error');
+   assert.equal(
+      statusCalls.at(Position.LAST).message,
+      Strings.validation.entityRequired(Strings.labels.species)
+   );
 });
 
 
@@ -172,18 +173,18 @@ test('Test_CreateAnimalVisibilityScheduleController_TestMissingExhibit_ExpectErr
    const statusCalls = [];
    const originals = _installBaseStubs({ statusCalls });
 
-   try {
-      const missingExhibit = _createController({ exhibit: '' });
-
-      await missingExhibit.submitButtonEl.listeners.click();
-
-      assert.equal(
-         statusCalls.at(Position.LAST).message,
-         Strings.validation.entityRequired(Strings.entityLabels.exhibit)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const missingExhibit = _createController({ exhibit: '' });
+
+   await missingExhibit.submitButtonEl.listeners.click();
+
+   assert.equal(
+      statusCalls.at(Position.LAST).message,
+      Strings.validation.entityRequired(Strings.entityLabels.exhibit)
+   );
 });
 
 
@@ -191,15 +192,15 @@ test('Test_CreateAnimalVisibilityScheduleController_TestMissingTimes_ExpectError
    const statusCalls = [];
    const originals = _installBaseStubs({ statusCalls });
 
-   try {
-      const missingTimes = _createController({ dailyStartTime: '', dailyEndTime: '' });
-
-      await missingTimes.submitButtonEl.listeners.click();
-
-      assert.equal(statusCalls.at(Position.LAST).message, Strings.validation.dailyViewingTimes);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const missingTimes = _createController({ dailyStartTime: '', dailyEndTime: '' });
+
+   await missingTimes.submitButtonEl.listeners.click();
+
+   assert.equal(statusCalls.at(Position.LAST).message, Strings.validation.dailyViewingTimes);
 });
 
 
@@ -207,16 +208,16 @@ test('Test_CreateAnimalVisibilityScheduleController_TestShow_ExpectPanelActivate
    const resets = [];
    const originals = _installBaseStubs({ resets });
 
-   try {
-      const ok = _createController();
-
-      await ok.showButtonEl.listeners.click();
-
-      assert.equal(ok.activateCalls[Position.FIRST].id, 'panel');
-      assert.ok(resets.length >= 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const ok = _createController();
+
+   await ok.showButtonEl.listeners.click();
+
+   assert.equal(ok.activateCalls[Position.FIRST].id, 'panel');
+   assert.ok(resets.length >= 1);
 });
 
 
@@ -225,28 +226,28 @@ test('Test_CreateAnimalVisibilityScheduleController_TestSubmitSuccess_ExpectStat
    const payloads = [];
    const originals = _installBaseStubs({ statusCalls, payloads });
 
-   try {
-      const ok = _createController();
-
-      await ok.submitButtonEl.listeners.click();
-
-      assert.deepEqual(payloads.at(Position.LAST), {
-         species: SPECIES,
-         exhibit: EXHIBIT,
-         startDate: START_DATE,
-         endDate: END_DATE,
-         dailyStartTime: DAILY_START_TIME,
-         dailyEndTime: DAILY_END_TIME,
-         message: MESSAGE,
-      });
-      assert.equal(statusCalls.at(Position.LAST).tone, 'is-success');
-      assert.equal(
-         statusCalls.at(Position.LAST).message,
-         Strings.status.animalVisibilityScheduleSaved({ species: SPECIES, exhibit: EXHIBIT })
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const ok = _createController();
+
+   await ok.submitButtonEl.listeners.click();
+
+   assert.deepEqual(payloads.at(Position.LAST), {
+      species: SPECIES,
+      exhibit: EXHIBIT,
+      startDate: START_DATE,
+      endDate: END_DATE,
+      dailyStartTime: DAILY_START_TIME,
+      dailyEndTime: DAILY_END_TIME,
+      message: MESSAGE,
+   });
+   assert.equal(statusCalls.at(Position.LAST).tone, 'is-success');
+   assert.equal(
+      statusCalls.at(Position.LAST).message,
+      Strings.status.animalVisibilityScheduleSaved({ species: SPECIES, exhibit: EXHIBIT })
+   );
 });
 
 
@@ -256,15 +257,15 @@ test('Test_CreateAnimalVisibilityScheduleController_TestMutationFailure_ExpectEr
    const originals = _installBaseStubs({ statusCalls });
    ConsoleOperationsClient.setAnimalVisibilitySchedule = async () => ({ success: false });
 
-   try {
-      const ok = _createController();
-
-      await ok.submitButtonEl.listeners.click();
-
-      assert.equal(statusCalls.at(Position.LAST).message, resolvedError);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const ok = _createController();
+
+   await ok.submitButtonEl.listeners.click();
+
+   assert.equal(statusCalls.at(Position.LAST).message, resolvedError);
 });
 
 
@@ -275,15 +276,15 @@ test('Test_CreateAnimalVisibilityScheduleController_TestNetworkError_ExpectReque
       throw new Error('network');
    };
 
-   try {
-      const ok = _createController();
-
-      await ok.submitButtonEl.listeners.click();
-
-      assert.equal(statusCalls.at(Position.LAST).message, Strings.common.requestFailed);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const ok = _createController();
+
+   await ok.submitButtonEl.listeners.click();
+
+   assert.equal(statusCalls.at(Position.LAST).message, Strings.common.requestFailed);
 });
 
 
@@ -291,16 +292,16 @@ test('Test_CreateAnimalVisibilityScheduleController_TestHideAndCancel_ExpectPane
    const hides = [];
    const originals = _installBaseStubs({ hides });
 
-   try {
-      const ok = _createController();
-
-      ok.cancelButtonEl.listeners.click();
-      ok.controller.hide();
-
-      assert.ok(hides.length >= 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const ok = _createController();
+
+   ok.cancelButtonEl.listeners.click();
+   ok.controller.hide();
+
+   assert.ok(hides.length >= 1);
 });
 
 
@@ -320,23 +321,23 @@ test('Test_CreateAnimalVisibilityScheduleController_TestShow_ExpectExhibitLoader
       return originalAutofill(args);
    };
 
-   try {
-      const { showButtonEl } = _createController();
-
-      await showButtonEl.listeners.click();
-
-      assert.equal(captured.loadOptions, ConsoleOptionsLoader.loadExhibits);
-      assert.equal(captured.populateOptions, ConsoleDropdownPopulator.populateExhibitDropdown);
-      assert.equal(captured.setStatus, ConsoleStatusPresenter.setStatus);
-      assert.equal(captured.errorMessage, Strings.loadErrors.exhibits);
-      assert.equal(autofillArgs.length, 1);
-      assert.equal(autofillArgs[Position.FIRST].loadExhibits, ConsoleOptionsLoader.loadExhibits);
-      assert.equal(autofillArgs[Position.FIRST].loadExhibitsForSpecies, ConsoleOptionsLoader.loadExhibitsForSpecies);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ControllerHelper.loadOptionsAndShowPanel = originalLoad;
       ControllerHelper.bindResetValueOnChange = originalBind;
       AnimalExhibitAutofillController.createAnimalExhibitAutofillController = originalAutofill;
-   }
+   });
+
+   const { showButtonEl } = _createController();
+
+   await showButtonEl.listeners.click();
+
+   assert.equal(captured.loadOptions, ConsoleOptionsLoader.loadExhibits);
+   assert.equal(captured.populateOptions, ConsoleDropdownPopulator.populateExhibitDropdown);
+   assert.equal(captured.setStatus, ConsoleStatusPresenter.setStatus);
+   assert.equal(captured.errorMessage, Strings.loadErrors.exhibits);
+   assert.equal(autofillArgs.length, 1);
+   assert.equal(autofillArgs[Position.FIRST].loadExhibits, ConsoleOptionsLoader.loadExhibits);
+   assert.equal(autofillArgs[Position.FIRST].loadExhibitsForSpecies, ConsoleOptionsLoader.loadExhibitsForSpecies);
 });
 
 
@@ -362,17 +363,17 @@ test('Test_CreateAnimalVisibilityScheduleController_TestReloadOptionsThrows_Expe
       exhibit: EXHIBIT,
    });
 
-   try {
-      const { submitButtonEl } = _createController();
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(resets.length >= 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.reloadOptions = originalReload;
       ControllerHelper.resetFormFields = originalReset;
       ControllerHelper.bindResetValueOnChange = originalBind;
       ConsoleOperationsClient.setAnimalVisibilitySchedule = originalClient;
-   }
+   });
+
+   const { submitButtonEl } = _createController();
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(resets.length >= 1);
 });

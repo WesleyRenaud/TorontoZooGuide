@@ -7,6 +7,7 @@ import { StoredSelectionNormalizer } from '../../../scripts/itinerary/selectors/
 import { SearchResultPresenter } from '../../../scripts/search/searchResultPresenter.js';
 import { Strings } from '../../../scripts/strings.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -22,17 +23,17 @@ test('Test_BuildSearchDetailImageSrc_TestDirectory_ExpectDetailBuilder', () => {
       options,
    });
 
-   try {
-      const src = SearchResultPresenter.buildSearchDetailImageSrc(directory, name);
-
-      assert.deepEqual(src, {
-         directory,
-         name,
-         options: { basePath: SearchResultPresenter.SEARCH_DETAIL_IMAGE_BASE_PATH },
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       DetailImageBuilder.buildDetailImageSrc = original;
-   }
+   });
+
+   const src = SearchResultPresenter.buildSearchDetailImageSrc(directory, name);
+
+   assert.deepEqual(src, {
+      directory,
+      name,
+      options: { basePath: SearchResultPresenter.SEARCH_DETAIL_IMAGE_BASE_PATH },
+   });
 });
 
 
@@ -120,23 +121,23 @@ test('Test_CreateSearchImageRowRenderer_TestPresentation_ExpectRendererConfig', 
       return config;
    };
 
-   try {
-      const imageDirectory = 'wild-encounters';
-      const name = 'African Rainforest';
-      const renderer = SearchResultPresenter.createSearchImageRowRenderer({
-         presentation: SearchResultPresenter.SEARCH_RESULT_PRESENTATIONS.wildEncounter,
-         imageDirectory,
-      });
-      const imageSrc = captured.getImageSrc({ name });
-
-      assert.equal(renderer.getTitle, captured.getTitle);
-      assert.equal(
-         imageSrc,
-         SearchResultPresenter.buildSearchDetailImageSrc(imageDirectory, name)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ResultRenderer.createDefaultSelectorRowLeftRenderer = original;
-   }
+   });
+
+   const imageDirectory = 'wild-encounters';
+   const name = 'African Rainforest';
+   const renderer = SearchResultPresenter.createSearchImageRowRenderer({
+      presentation: SearchResultPresenter.SEARCH_RESULT_PRESENTATIONS.wildEncounter,
+      imageDirectory,
+   });
+   const imageSrc = captured.getImageSrc({ name });
+
+   assert.equal(renderer.getTitle, captured.getTitle);
+   assert.equal(
+      imageSrc,
+      SearchResultPresenter.buildSearchDetailImageSrc(imageDirectory, name)
+   );
 });
 
 
@@ -149,17 +150,17 @@ test('Test_CreateSearchImageRowRenderers_TestConfigs_ExpectMap', () => {
       imageDirectory,
    });
 
-   try {
-      const renderers = SearchResultPresenter.createSearchImageRowRenderers([
-         { type: ItemType.ATTRACTION, imageDirectory: attractionsDirectory },
-         { type: ItemType.GIFT_SHOP, imageDirectory: giftShopsDirectory },
-      ]);
-
-      assert.equal(renderers[ItemType.ATTRACTION].imageDirectory, attractionsDirectory);
-      assert.equal(renderers[ItemType.GIFT_SHOP].imageDirectory, giftShopsDirectory);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SearchResultPresenter.createSearchImageRowRenderer = original;
-   }
+   });
+
+   const renderers = SearchResultPresenter.createSearchImageRowRenderers([
+      { type: ItemType.ATTRACTION, imageDirectory: attractionsDirectory },
+      { type: ItemType.GIFT_SHOP, imageDirectory: giftShopsDirectory },
+   ]);
+
+   assert.equal(renderers[ItemType.ATTRACTION].imageDirectory, attractionsDirectory);
+   assert.equal(renderers[ItemType.GIFT_SHOP].imageDirectory, giftShopsDirectory);
 });
 
 
@@ -168,11 +169,11 @@ test('Test_GetRestaurantMenuLink_TestRow_ExpectNormalized', () => {
    const menuLink = 'menu.pdf';
    StoredSelectionNormalizer.normalizeStoredLink = (link) => `normalized:${link}`;
 
-   try {
-      const link = SearchResultPresenter.getRestaurantMenuLink({ menu_link: menuLink });
-
-      assert.equal(link, `normalized:${menuLink}`);
-   } finally {
+   using cleanup = deferCleanup(() => {
       StoredSelectionNormalizer.normalizeStoredLink = original;
-   }
+   });
+
+   const link = SearchResultPresenter.getRestaurantMenuLink({ menu_link: menuLink });
+
+   assert.equal(link, `normalized:${menuLink}`);
 });

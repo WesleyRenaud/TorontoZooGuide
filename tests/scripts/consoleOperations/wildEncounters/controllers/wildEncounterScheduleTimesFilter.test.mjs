@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { ScheduleTimesCheckboxField } from '../../../../../scripts/consoleOperations/forms/scheduleTimesCheckboxField.js';
 import { WildEncounterScheduleTimesFilter } from '../../../../../scripts/consoleOperations/wildEncounters/controllers/wildEncounterScheduleTimesFilter.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { ConsoleScheduleTimesCheckboxFieldBuilder } from '../../../../../scripts/consoleOperations/templates/consoleScheduleTimesCheckboxFieldBuilder.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
@@ -86,34 +87,34 @@ test('Test_CreateWildEncounterScheduleTimesFilterController_TestDefaultLoaderCle
       return { times: [ '4:00 PM' ] };
    };
 
-   try {
-      const controller = WildEncounterScheduleTimesFilter.createWildEncounterScheduleTimesFilterController({
-         wildEncounterEl,
-         timesEl,
-      });
-
-      wildEncounterEl.value = 'Giraffe';
-      await controller.refresh();
-      assert.deepEqual(ScheduleTimesCheckboxField.getSelectedScheduleTimes(timesEl), [ '4:00 PM' ]);
-
-      controller.clear();
-      assert.deepEqual(ScheduleTimesCheckboxField.getSelectedScheduleTimes(timesEl), []);
-
-      wildEncounterEl.value = '';
-      await controller.refresh();
-      assert.deepEqual(ScheduleTimesCheckboxField.getSelectedScheduleTimes(timesEl), []);
-
-      const failing = WildEncounterScheduleTimesFilter.createWildEncounterScheduleTimesFilterController({
-         wildEncounterEl,
-         timesEl,
-         loadScheduleTimes: async () => {
-            throw new Error('load failed');
-         },
-      });
-      wildEncounterEl.value = 'Giraffe';
-      await failing.refresh();
-      assert.deepEqual(ScheduleTimesCheckboxField.getSelectedScheduleTimes(timesEl), []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getWildEncounterScheduleTimes = originalGet;
-   }
+   });
+
+   const controller = WildEncounterScheduleTimesFilter.createWildEncounterScheduleTimesFilterController({
+      wildEncounterEl,
+      timesEl,
+   });
+
+   wildEncounterEl.value = 'Giraffe';
+   await controller.refresh();
+   assert.deepEqual(ScheduleTimesCheckboxField.getSelectedScheduleTimes(timesEl), [ '4:00 PM' ]);
+
+   controller.clear();
+   assert.deepEqual(ScheduleTimesCheckboxField.getSelectedScheduleTimes(timesEl), []);
+
+   wildEncounterEl.value = '';
+   await controller.refresh();
+   assert.deepEqual(ScheduleTimesCheckboxField.getSelectedScheduleTimes(timesEl), []);
+
+   const failing = WildEncounterScheduleTimesFilter.createWildEncounterScheduleTimesFilterController({
+      wildEncounterEl,
+      timesEl,
+      loadScheduleTimes: async () => {
+         throw new Error('load failed');
+      },
+   });
+   wildEncounterEl.value = 'Giraffe';
+   await failing.refresh();
+   assert.deepEqual(ScheduleTimesCheckboxField.getSelectedScheduleTimes(timesEl), []);
 });

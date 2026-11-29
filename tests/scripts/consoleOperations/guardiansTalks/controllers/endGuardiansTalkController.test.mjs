@@ -8,6 +8,7 @@ import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOpera
 import { ConsoleDropdownPopulator } from '../../../../../scripts/consoleOperations/options/consoleDropdownPopulator.js';
 import { ControllerHelper } from '../../../../../scripts/consoleOperations/helpers/controllerHelper.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 
@@ -50,85 +51,85 @@ test('Test_CreateEndGuardiansTalkScheduleController_TestWiring_ExpectFormCallbac
       clear: () => { filterCalls.push('clearTimes'); },
    };
 
-   try {
-      const result = EndGuardiansTalkController.createEndGuardiansTalkScheduleController({
-         talkNameEl,
-         locationEl,
-         enclosureEl,
-         timesEl: {},
-         endDateEl: {},
-         talkLocationFilterController,
-         scheduleTimesFilterController,
-      });
-
-      assert.deepEqual(result, { controller: true });
-      assert.equal(captured.loadErrorMessage, Strings.loadErrors.locations);
-      assert.deepEqual(captured.getSelectionValues(), {
-         talk: 'Tiger Talk',
-         location: 'Eurasia',
-         times: ['11:00 AM'],
-         enclosure_name: '',
-      });
-      assert.equal(
-         captured.validateSelection({ talk: '', location: '', times: [] }),
-         Strings.validation.entityRequired(Strings.labels.location)
-      );
-      assert.equal(
-         captured.validateSelection({ talk: '', location: 'Eurasia', times: [] }),
-         Strings.validation.entityRequired(Strings.labels.talkName)
-      );
-      assert.equal(
-         captured.validateSelection({ talk: 'Tiger', location: 'Eurasia', times: [] }),
-         Strings.validation.entityRequired(Strings.labels.talkTimes)
-      );
-      assert.equal(
-         captured.validateSelection({ talk: 'Tiger', location: 'Eurasia', times: ['11:00 AM'] }),
-         null
-      );
-
-      await captured.prepareForm();
-      assert.ok(filterCalls.includes('refreshLocations'));
-      assert.ok(filterCalls.includes('refreshTimes'));
-
-      captured.resetSelection();
-      assert.ok(filterCalls.includes('clearTalk'));
-      assert.ok(filterCalls.includes('clearTimes'));
-      assert.deepEqual(
-         await captured.submitEndSchedule({
-            talk: 'Tiger',
-            location: 'Eurasia',
-            times: ['11:00 AM'],
-            endDate: '',
-            enclosure_name: '',
-         }),
-         {
-            talk: 'Tiger',
-            location: 'Eurasia',
-            times: ['11:00 AM'],
-            endDate: null,
-            enclosure_name: '',
-         }
-      );
-
-      filterCalls.length = 0;
-      await locationEl.listeners.change();
-      assert.deepEqual(filterCalls, ['clearTimes']);
-
-      filterCalls.length = 0;
-      await talkNameEl.listeners.change();
-      assert.deepEqual(filterCalls, ['clearTimes', 'refreshTimes']);
-      assert.equal(
-         captured.successMessage({ talk: 'Tiger', location: 'Eurasia' }),
-         Strings.status.guardiansTalkScheduleEnded({ talk: 'Tiger', location: 'Eurasia' })
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       EndRecurringScheduleFormController.createEndRecurringScheduleFormController = originalCreate;
       ScheduleTimesCheckboxField.getSelectedScheduleTimes = originalGetTimes;
       ControllerHelper.getFieldValue = originalGetField;
       ControllerHelper.resetFormFields = originalReset;
       ConsoleDropdownPopulator.populateGuardiansTalkDropdown = originalPopulate;
       ConsoleOperationsClient.endGuardiansTalkSchedule = originalEnd;
-   }
+   });
+
+   const result = EndGuardiansTalkController.createEndGuardiansTalkScheduleController({
+      talkNameEl,
+      locationEl,
+      enclosureEl,
+      timesEl: {},
+      endDateEl: {},
+      talkLocationFilterController,
+      scheduleTimesFilterController,
+   });
+
+   assert.deepEqual(result, { controller: true });
+   assert.equal(captured.loadErrorMessage, Strings.loadErrors.locations);
+   assert.deepEqual(captured.getSelectionValues(), {
+      talk: 'Tiger Talk',
+      location: 'Eurasia',
+      times: ['11:00 AM'],
+      enclosure_name: '',
+   });
+   assert.equal(
+      captured.validateSelection({ talk: '', location: '', times: [] }),
+      Strings.validation.entityRequired(Strings.labels.location)
+   );
+   assert.equal(
+      captured.validateSelection({ talk: '', location: 'Eurasia', times: [] }),
+      Strings.validation.entityRequired(Strings.labels.talkName)
+   );
+   assert.equal(
+      captured.validateSelection({ talk: 'Tiger', location: 'Eurasia', times: [] }),
+      Strings.validation.entityRequired(Strings.labels.talkTimes)
+   );
+   assert.equal(
+      captured.validateSelection({ talk: 'Tiger', location: 'Eurasia', times: ['11:00 AM'] }),
+      null
+   );
+
+   await captured.prepareForm();
+   assert.ok(filterCalls.includes('refreshLocations'));
+   assert.ok(filterCalls.includes('refreshTimes'));
+
+   captured.resetSelection();
+   assert.ok(filterCalls.includes('clearTalk'));
+   assert.ok(filterCalls.includes('clearTimes'));
+   assert.deepEqual(
+      await captured.submitEndSchedule({
+         talk: 'Tiger',
+         location: 'Eurasia',
+         times: ['11:00 AM'],
+         endDate: '',
+         enclosure_name: '',
+      }),
+      {
+         talk: 'Tiger',
+         location: 'Eurasia',
+         times: ['11:00 AM'],
+         endDate: null,
+         enclosure_name: '',
+      }
+   );
+
+   filterCalls.length = 0;
+   await locationEl.listeners.change();
+   assert.deepEqual(filterCalls, ['clearTimes']);
+
+   filterCalls.length = 0;
+   await talkNameEl.listeners.change();
+   assert.deepEqual(filterCalls, ['clearTimes', 'refreshTimes']);
+   assert.equal(
+      captured.successMessage({ talk: 'Tiger', location: 'Eurasia' }),
+      Strings.status.guardiansTalkScheduleEnded({ talk: 'Tiger', location: 'Eurasia' })
+   );
 });
 
 
@@ -152,34 +153,34 @@ test('Test_CreateEndGuardiansTalkScheduleController_TestResetWithoutFilter_Expec
    ControllerHelper.getFieldValue = () => '';
    ControllerHelper.resetFormFields = () => {};
 
-   try {
-      const talkNameEl = document.createElement('select');
-      EndGuardiansTalkController.createEndGuardiansTalkScheduleController({
-         talkNameEl,
-         locationEl: document.createElement('select'),
-         timesEl: {},
-         endDateEl: {},
-      });
-
-      captured.resetSelection();
-      assert.equal(populateCalls.length, 1);
-      assert.deepEqual(populateCalls.at(Position.FIRST)[Position.SECOND], []);
-
-      const talkInputEl = document.createElement('input');
-      talkInputEl.value = 'Old Talk';
-      EndGuardiansTalkController.createEndGuardiansTalkScheduleController({
-         talkNameEl: talkInputEl,
-         locationEl: document.createElement('select'),
-         timesEl: {},
-         endDateEl: {},
-      });
-      captured.resetSelection();
-      assert.equal(talkInputEl.value, '');
-   } finally {
+   using cleanup = deferCleanup(() => {
       EndRecurringScheduleFormController.createEndRecurringScheduleFormController = originalCreate;
       ConsoleDropdownPopulator.populateGuardiansTalkDropdown = originalPopulate;
       ScheduleTimesCheckboxField.getSelectedScheduleTimes = originalGetTimes;
       ControllerHelper.getFieldValue = originalGetField;
       ControllerHelper.resetFormFields = originalReset;
-   }
+   });
+
+   const talkNameEl = document.createElement('select');
+   EndGuardiansTalkController.createEndGuardiansTalkScheduleController({
+      talkNameEl,
+      locationEl: document.createElement('select'),
+      timesEl: {},
+      endDateEl: {},
+   });
+
+   captured.resetSelection();
+   assert.equal(populateCalls.length, 1);
+   assert.deepEqual(populateCalls.at(Position.FIRST)[Position.SECOND], []);
+
+   const talkInputEl = document.createElement('input');
+   talkInputEl.value = 'Old Talk';
+   EndGuardiansTalkController.createEndGuardiansTalkScheduleController({
+      talkNameEl: talkInputEl,
+      locationEl: document.createElement('select'),
+      timesEl: {},
+      endDateEl: {},
+   });
+   captured.resetSelection();
+   assert.equal(talkInputEl.value, '');
 });

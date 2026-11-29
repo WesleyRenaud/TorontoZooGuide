@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { HoverTooltipPositioner } from '../../../scripts/markers/hoverTooltipPositioner.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 function _installTooltipUnit(width) {
@@ -175,26 +176,26 @@ test('Test_PageZoom_TestNoStyleReader_ExpectOne', () => {
       },
    };
 
-   try {
-      const zoom = HoverTooltipPositioner.pageZoom(hoverTooltipEl);
-
-      assert.equal(zoom, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.getComputedStyle = originalGetComputedStyle;
-   }
+   });
+
+   const zoom = HoverTooltipPositioner.pageZoom(hoverTooltipEl);
+
+   assert.equal(zoom, 1);
 });
 
 
 test('Test_PageZoom_TestOutsidePage_ExpectOne', () => {
    const installed = _withPageZoom('2', null);
 
-   try {
-      const zoom = HoverTooltipPositioner.pageZoom(installed.hoverTooltipEl);
-
-      assert.equal(zoom, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       installed.restore();
-   }
+   });
+
+   const zoom = HoverTooltipPositioner.pageZoom(installed.hoverTooltipEl);
+
+   assert.equal(zoom, 1);
 });
 
 
@@ -202,26 +203,26 @@ test('Test_PageZoom_TestScaledPage_ExpectZoom', () => {
    const zoomText = '2';
    const installed = _withPageZoom(zoomText, {});
 
-   try {
-      const zoom = HoverTooltipPositioner.pageZoom(installed.hoverTooltipEl);
-
-      assert.equal(zoom, Number(zoomText));
-   } finally {
+   using cleanup = deferCleanup(() => {
       installed.restore();
-   }
+   });
+
+   const zoom = HoverTooltipPositioner.pageZoom(installed.hoverTooltipEl);
+
+   assert.equal(zoom, Number(zoomText));
 });
 
 
 test('Test_PageZoom_TestUnreadableZoom_ExpectOne', () => {
    const installed = _withPageZoom('normal', {});
 
-   try {
-      const zoom = HoverTooltipPositioner.pageZoom(installed.hoverTooltipEl);
-
-      assert.equal(zoom, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       installed.restore();
-   }
+   });
+
+   const zoom = HoverTooltipPositioner.pageZoom(installed.hoverTooltipEl);
+
+   assert.equal(zoom, 1);
 });
 
 

@@ -10,6 +10,7 @@ import { ItineraryServiceHelper } from '../../../scripts/itinerary/itineraryServ
 import { ItineraryShape } from '../../../scripts/itinerary/itineraryShape.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installItineraryServiceTestHooks } from '../helpers/itineraryServiceTestSetup.mjs';
 
 installItineraryServiceTestHooks();
@@ -39,13 +40,13 @@ test('Test_DispatchScheduleItineraryItemResult_TestMissingItinerary_ExpectNoOp',
       calls.push(args);
    };
 
-   try {
-      ItineraryService.dispatchScheduleItineraryItemResult({});
-
-      assert.deepEqual(calls, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryService.dispatchItineraryUpdated = original;
-   }
+   });
+
+   ItineraryService.dispatchScheduleItineraryItemResult({});
+
+   assert.deepEqual(calls, []);
 });
 
 
@@ -62,16 +63,16 @@ test('Test_DispatchScheduleItineraryItemResult_TestWithItinerary_ExpectNormalize
       calls.push(itinerary);
    };
 
-   try {
-      ItineraryService.dispatchScheduleItineraryItemResult({
-         itinerary: { date },
-      });
-
-      assert.deepEqual(calls, [{ date, normalized: true }]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryNormalizer.normalizeItineraryFromApiResult = originalNormalize;
       ItineraryService.dispatchItineraryUpdated = originalDispatch;
-   }
+   });
+
+   ItineraryService.dispatchScheduleItineraryItemResult({
+      itinerary: { date },
+   });
+
+   assert.deepEqual(calls, [{ date, normalized: true }]);
 });
 
 
@@ -90,16 +91,16 @@ test('Test_GetItinerary_TestApiResult_ExpectNormalized', async () => {
    };
    ItineraryNormalizer.normalizeItineraryFromApiResult = () => normalized;
 
-   try {
-      const itinerary = await ItineraryService.getItinerary();
-
-      assert.deepEqual(itinerary, normalized);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryServiceHelper.fetchSavedItineraryVisitDate = originalFetchDate;
       ItinerarySearchContext.getItineraryDateSearchContext = originalContext;
       ItineraryClient.getItineraryRequest = originalRequest;
       ItineraryNormalizer.normalizeItineraryFromApiResult = originalNormalize;
-   }
+   });
+
+   const itinerary = await ItineraryService.getItinerary();
+
+   assert.deepEqual(itinerary, normalized);
 });
 
 
@@ -130,15 +131,15 @@ test('Test_GetZooHours_TestInvalidMonth_ExpectNull', async () => {
    VisitDateValidator.getDay = () => 15;
    VisitDateValidator.getYear = () => 2026;
 
-   try {
-      const hours = await ItineraryService.getZooHours(date);
-
-      assert.equal(hours, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       VisitDateValidator.getMonth = originalMonth;
       VisitDateValidator.getDay = originalDay;
       VisitDateValidator.getYear = originalYear;
-   }
+   });
+
+   const hours = await ItineraryService.getZooHours(date);
+
+   assert.equal(hours, null);
 });
 
 
@@ -161,16 +162,16 @@ test('Test_GetZooHours_TestValidDate_ExpectHours', async () => {
       return { hours: { openTime, closeTime } };
    };
 
-   try {
-      const hours = await ItineraryService.getZooHours(date);
-
-      assert.deepEqual(hours, { openTime, closeTime });
-   } finally {
+   using cleanup = deferCleanup(() => {
       VisitDateValidator.getMonth = originalMonth;
       VisitDateValidator.getDay = originalDay;
       VisitDateValidator.getYear = originalYear;
       ItineraryClient.getZooHoursRequest = originalRequest;
-   }
+   });
+
+   const hours = await ItineraryService.getZooHours(date);
+
+   assert.deepEqual(hours, { openTime, closeTime });
 });
 
 
@@ -192,17 +193,17 @@ test('Test_ClearItinerary_TestSuccess_ExpectClearedEvents', async () => {
       return true;
    };
 
-   try {
-      const result = await ItineraryService.clearItinerary();
-
-      assert.deepEqual(result, cleared);
-      assert.deepEqual(events, ['tzg:itineraryCleared']);
-      assert.deepEqual(dispatches, [emptyItinerary]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryClient.clearItineraryRequest = originalRequest;
       ItineraryNormalizer.createEmptyItinerary = originalEmpty;
       ItineraryService.dispatchItineraryUpdated = originalDispatch;
-   }
+   });
+
+   const result = await ItineraryService.clearItinerary();
+
+   assert.deepEqual(result, cleared);
+   assert.deepEqual(events, ['tzg:itineraryCleared']);
+   assert.deepEqual(dispatches, [emptyItinerary]);
 });
 
 
@@ -225,21 +226,21 @@ test('Test_BulkScheduleItinerary_TestError_ExpectMessagePayload', async () => {
    ItineraryErrorTypes.isItinerarySuccess = () => false;
    ItineraryErrorTypes.resolveItineraryErrorMessage = () => message;
 
-   try {
-      const result = await ItineraryService.bulkScheduleItinerary({
-         confirmingFixedTimeItemLongWait: true,
-      });
-
-      assert.equal(result.errorType, errorType);
-      assert.equal(result.message, message);
-      assert.deepEqual(result.issues, issues);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryServiceHelper.fetchSavedItineraryVisitDate = originalFetchDate;
       ItinerarySearchContext.getItineraryDateSearchContext = originalContext;
       ItineraryClient.bulkScheduleItineraryRequest = originalRequest;
       ItineraryErrorTypes.isItinerarySuccess = originalSuccess;
       ItineraryErrorTypes.resolveItineraryErrorMessage = originalResolve;
-   }
+   });
+
+   const result = await ItineraryService.bulkScheduleItinerary({
+      confirmingFixedTimeItemLongWait: true,
+   });
+
+   assert.equal(result.errorType, errorType);
+   assert.equal(result.message, message);
+   assert.deepEqual(result.issues, issues);
 });
 
 
@@ -267,20 +268,20 @@ test('Test_BulkScheduleItinerary_TestSuccess_ExpectNormalizedItinerary', async (
       dispatches.push(itinerary);
    };
 
-   try {
-      const result = await ItineraryService.bulkScheduleItinerary();
-
-      assert.equal(result.itinerary, normalized);
-      assert.deepEqual(result.issues, issues);
-      assert.equal(dispatches.length, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryServiceHelper.fetchSavedItineraryVisitDate = originalFetchDate;
       ItinerarySearchContext.getItineraryDateSearchContext = originalContext;
       ItineraryClient.bulkScheduleItineraryRequest = originalRequest;
       ItineraryErrorTypes.isItinerarySuccess = originalSuccess;
       ItineraryNormalizer.normalizeItineraryFromApiResult = originalNormalize;
       ItineraryService.dispatchItineraryUpdated = originalDispatch;
-   }
+   });
+
+   const result = await ItineraryService.bulkScheduleItinerary();
+
+   assert.equal(result.itinerary, normalized);
+   assert.deepEqual(result.issues, issues);
+   assert.equal(dispatches.length, 1);
 });
 
 
@@ -299,18 +300,18 @@ test('Test_UnscheduleAllItineraryItems_TestError_ExpectMessagePayload', async ()
    ItineraryErrorTypes.isItinerarySuccess = () => false;
    ItineraryErrorTypes.resolveItineraryErrorMessage = () => message;
 
-   try {
-      const result = await ItineraryService.unscheduleAllItineraryItems();
-
-      assert.equal(result.errorType, errorType);
-      assert.equal(result.message, message);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryServiceHelper.fetchSavedItineraryVisitDate = originalFetchDate;
       ItinerarySearchContext.getItineraryDateSearchContext = originalContext;
       ItineraryClient.unscheduleAllItineraryItemsRequest = originalRequest;
       ItineraryErrorTypes.isItinerarySuccess = originalSuccess;
       ItineraryErrorTypes.resolveItineraryErrorMessage = originalResolve;
-   }
+   });
+
+   const result = await ItineraryService.unscheduleAllItineraryItems();
+
+   assert.equal(result.errorType, errorType);
+   assert.equal(result.message, message);
 });
 
 
@@ -333,18 +334,18 @@ test('Test_UnscheduleAllItineraryItems_TestSuccess_ExpectNormalizedItinerary', a
       itinerary: { date },
    });
 
-   try {
-      const result = await ItineraryService.unscheduleAllItineraryItems();
-
-      assert.deepEqual(result, { itinerary: normalized });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryServiceHelper.fetchSavedItineraryVisitDate = originalFetchDate;
       ItinerarySearchContext.getItineraryDateSearchContext = originalContext;
       ItineraryClient.unscheduleAllItineraryItemsRequest = originalRequest;
       ItineraryErrorTypes.isItinerarySuccess = originalSuccess;
       ItineraryNormalizer.normalizeItineraryFromApiResult = originalNormalize;
       ItineraryService.dispatchItineraryUpdated = originalDispatch;
-   }
+   });
+
+   const result = await ItineraryService.unscheduleAllItineraryItems();
+
+   assert.deepEqual(result, { itinerary: normalized });
 });
 
 
@@ -371,21 +372,21 @@ test('Test_AcceptItinerary_TestKeepLists_ExpectNormalized', async () => {
       dispatches.push(itinerary);
    };
 
-   try {
-      const itinerary = await ItineraryService.acceptItinerary({
-         animalsToKeep,
-         attractionsToKeep,
-      });
-
-      assert.deepEqual(itinerary, normalized);
-      assert.equal(dispatches.length, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryServiceHelper.fetchSavedItineraryVisitDate = originalFetchDate;
       ItinerarySearchContext.getItineraryDateSearchContext = originalContext;
       ItineraryClient.acceptItineraryRequest = originalRequest;
       ItineraryNormalizer.normalizeItineraryFromApiResult = originalNormalize;
       ItineraryService.dispatchItineraryUpdated = originalDispatch;
-   }
+   });
+
+   const itinerary = await ItineraryService.acceptItinerary({
+      animalsToKeep,
+      attractionsToKeep,
+   });
+
+   assert.deepEqual(itinerary, normalized);
+   assert.equal(dispatches.length, 1);
 });
 
 
@@ -395,14 +396,14 @@ test('Test_HasActiveItinerary_TestActiveWithContent_ExpectTrue', async () => {
    ItineraryService.getItinerary = async () => ({ isActive: true });
    ItineraryShape.hasSavedItineraryContent = () => true;
 
-   try {
-      const isActive = await ItineraryService.hasActiveItinerary();
-
-      assert.equal(isActive, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryService.getItinerary = originalGet;
       ItineraryShape.hasSavedItineraryContent = originalHas;
-   }
+   });
+
+   const isActive = await ItineraryService.hasActiveItinerary();
+
+   assert.equal(isActive, true);
 });
 
 
@@ -412,14 +413,14 @@ test('Test_HasActiveItinerary_TestNoContent_ExpectFalse', async () => {
    ItineraryService.getItinerary = async () => ({ isActive: true });
    ItineraryShape.hasSavedItineraryContent = () => false;
 
-   try {
-      const isActive = await ItineraryService.hasActiveItinerary();
-
-      assert.equal(isActive, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryService.getItinerary = originalGet;
       ItineraryShape.hasSavedItineraryContent = originalHas;
-   }
+   });
+
+   const isActive = await ItineraryService.hasActiveItinerary();
+
+   assert.equal(isActive, false);
 });
 
 
@@ -429,12 +430,12 @@ test('Test_HasActiveItinerary_TestInactiveWithContent_ExpectFalse', async () => 
    ItineraryService.getItinerary = async () => ({ isActive: false });
    ItineraryShape.hasSavedItineraryContent = () => true;
 
-   try {
-      const isActive = await ItineraryService.hasActiveItinerary();
-
-      assert.equal(isActive, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryService.getItinerary = originalGet;
       ItineraryShape.hasSavedItineraryContent = originalHas;
-   }
+   });
+
+   const isActive = await ItineraryService.hasActiveItinerary();
+
+   assert.equal(isActive, false);
 });

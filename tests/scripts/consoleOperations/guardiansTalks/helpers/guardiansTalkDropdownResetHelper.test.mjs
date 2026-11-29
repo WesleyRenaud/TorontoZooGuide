@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { GuardiansTalkDropdownResetHelper } from '../../../../../scripts/consoleOperations/guardiansTalks/helpers/guardiansTalkDropdownResetHelper.js';
 import { ConsoleDropdownPopulator } from '../../../../../scripts/consoleOperations/options/consoleDropdownPopulator.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -16,20 +17,20 @@ test('Test_ResetTalkDropdown_TestFilterControllerClear_ExpectDelegates', () => {
       calls.push('populate');
    };
 
-   try {
-      GuardiansTalkDropdownResetHelper.resetTalkDropdown({
-         talkNameEl,
-         talkLocationFilterController: {
-            clear: () => {
-               calls.push('clear');
-            },
-         },
-      });
-
-      assert.deepEqual(calls, ['clear']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDropdownPopulator.populateGuardiansTalkDropdown = originalPopulate;
-   }
+   });
+
+   GuardiansTalkDropdownResetHelper.resetTalkDropdown({
+      talkNameEl,
+      talkLocationFilterController: {
+         clear: () => {
+            calls.push('clear');
+         },
+      },
+   });
+
+   assert.deepEqual(calls, ['clear']);
 });
 
 
@@ -41,13 +42,13 @@ test('Test_ResetTalkDropdown_TestSelectWithoutFilter_ExpectEmptyPopulate', () =>
       captured = { el, talks };
    };
 
-   try {
-      GuardiansTalkDropdownResetHelper.resetTalkDropdown({ talkNameEl });
-
-      assert.deepEqual(captured, { el: talkNameEl, talks: [] });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleDropdownPopulator.populateGuardiansTalkDropdown = originalPopulate;
-   }
+   });
+
+   GuardiansTalkDropdownResetHelper.resetTalkDropdown({ talkNameEl });
+
+   assert.deepEqual(captured, { el: talkNameEl, talks: [] });
 });
 
 

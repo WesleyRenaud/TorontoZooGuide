@@ -12,6 +12,7 @@ import { MarkerController } from '../../../scripts/markers/markerController.js';
 import { SpeciesFragment } from '../../../scripts/overlays/speciesFragment.js';
 import { PanzoomAdapter } from '../../../scripts/map/panzoomAdapter.js';
 import { AppConfig } from '../../../scripts/config/appConfig.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -21,13 +22,13 @@ test('Test_CreateMapRuntime_TestMissingElements_ExpectNull', () => {
    const originalHas = MapRuntimeFactory.hasRequiredRuntimeElements;
    MapRuntimeFactory.hasRequiredRuntimeElements = () => false;
 
-   try {
-      const runtime = MapFactory.createMapRuntime({ mapInner: {} });
-
-      assert.equal(runtime, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MapRuntimeFactory.hasRequiredRuntimeElements = originalHas;
-   }
+   });
+
+   const runtime = MapFactory.createMapRuntime({ mapInner: {} });
+
+   assert.equal(runtime, null);
 });
 
 
@@ -85,32 +86,7 @@ test('Test_CreateMapRuntime_TestWiredDeps_ExpectRuntimeParts', () => {
    MapUpdater.createMapUpdater = (options) => ({ updater: true, options });
    MapRuntimeFactory.createTooltipRepositioner = () => () => repositioned;
 
-   try {
-      const parent = document.createElement('div');
-      const mapInner = document.createElement('div');
-      mapInner.clientWidth = 2000;
-      mapInner.clientHeight = 800;
-      parent.appendChild(mapInner);
-
-      const runtime = MapFactory.createMapRuntime({
-         mapInner,
-         tooltipEl: { id: 'tip' },
-         hoverTooltipEl: { id: 'hover' },
-         showMapLabelsCheckbox: checkbox,
-      });
-
-      assert.equal(runtime.panzoom.panzoom, true);
-      assert.equal(runtime.store.store, true);
-      assert.equal(runtime.sources.sources, true);
-      assert.equal(runtime.hover.hover, true);
-      assert.equal(runtime.tooltip.tooltip, true);
-      assert.equal(runtime.markers.markers, true);
-      assert.equal(runtime.focus.focus, true);
-      assert.equal(runtime.updater.updater, true);
-      resizeMap();
-      assert.equal(runtime.repositionTooltips(), repositioned);
-      assert.deepEqual(labelInits, [checkbox]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.ResizeObserver = originalObserver;
       MapRuntimeFactory.hasRequiredRuntimeElements = originalHas;
       PanzoomAdapter.createPanzoom = originalPanzoom;
@@ -124,5 +100,30 @@ test('Test_CreateMapRuntime_TestWiredDeps_ExpectRuntimeParts', () => {
       MapRuntimeFactory.createMapFocus = originalFocus;
       MapUpdater.createMapUpdater = originalUpdater;
       MapRuntimeFactory.createTooltipRepositioner = originalRepositioner;
-   }
+   });
+
+   const parent = document.createElement('div');
+   const mapInner = document.createElement('div');
+   mapInner.clientWidth = 2000;
+   mapInner.clientHeight = 800;
+   parent.appendChild(mapInner);
+
+   const runtime = MapFactory.createMapRuntime({
+      mapInner,
+      tooltipEl: { id: 'tip' },
+      hoverTooltipEl: { id: 'hover' },
+      showMapLabelsCheckbox: checkbox,
+   });
+
+   assert.equal(runtime.panzoom.panzoom, true);
+   assert.equal(runtime.store.store, true);
+   assert.equal(runtime.sources.sources, true);
+   assert.equal(runtime.hover.hover, true);
+   assert.equal(runtime.tooltip.tooltip, true);
+   assert.equal(runtime.markers.markers, true);
+   assert.equal(runtime.focus.focus, true);
+   assert.equal(runtime.updater.updater, true);
+   resizeMap();
+   assert.equal(runtime.repositionTooltips(), repositioned);
+   assert.deepEqual(labelInits, [checkbox]);
 });

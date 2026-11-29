@@ -6,6 +6,7 @@ import { TransportationSelectorModel } from '../../../../scripts/itinerary/selec
 import { RemovedItems } from '../../../../scripts/itinerary/wizard/diff/removedItems.js';
 import { AnimalPresenter } from '../../../../scripts/itinerary/wizard/diff/animalPresenter.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_ValidatedAttractionPresenceItems_TestTransportAsAttraction_ExpectIncluded', () => {
@@ -19,13 +20,13 @@ test('Test_ValidatedAttractionPresenceItems_TestTransportAsAttraction_ExpectIncl
       transportations: [zoomobile, shuttle],
    };
 
-   try {
-      const items = ItineraryDiffBuilder.validatedAttractionPresenceItems(validated);
-
-      assert.deepEqual(items, [carousel, zoomobile]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       TransportationSelectorModel.isTransportationAddedAsAttraction = original;
-   }
+   });
+
+   const items = ItineraryDiffBuilder.validatedAttractionPresenceItems(validated);
+
+   assert.deepEqual(items, [carousel, zoomobile]);
 });
 
 
@@ -114,17 +115,17 @@ test('Test_BuildRemovedItems_TestDelegation_ExpectCalls', () => {
    };
    const backendRemoved = {};
 
-   try {
-      const removed = ItineraryDiffBuilder.buildRemovedItems(
-         previous,
-         validated,
-         backendRemoved
-      );
-
-      assert.equal(removed.animals.merged, speciesKey);
-   } finally {
+   using cleanup = deferCleanup(() => {
       RemovedItems.mergeRemovedItems = originalMerge;
-   }
+   });
+
+   const removed = ItineraryDiffBuilder.buildRemovedItems(
+      previous,
+      validated,
+      backendRemoved
+   );
+
+   assert.equal(removed.animals.merged, speciesKey);
 });
 
 
@@ -138,18 +139,18 @@ test('Test_BuildAnimalVisibilityDiff_TestDelegation_ExpectCalls', () => {
    const removed = { animals: [] };
    const minDelta = 0.2;
 
-   try {
-      const visibility = ItineraryDiffBuilder.buildAnimalVisibilityDiff(
-         previous,
-         validated,
-         removed,
-         minDelta
-      );
-
-      assert.deepEqual(visibility.improved, improved);
-   } finally {
+   using cleanup = deferCleanup(() => {
       AnimalPresenter.buildAnimalVisibilityChanges = originalVisibility;
-   }
+   });
+
+   const visibility = ItineraryDiffBuilder.buildAnimalVisibilityDiff(
+      previous,
+      validated,
+      removed,
+      minDelta
+   );
+
+   assert.deepEqual(visibility.improved, improved);
 });
 
 

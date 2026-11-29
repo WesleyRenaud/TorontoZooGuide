@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { DayPlannerBuilder } from '../../../../../scripts/itinerary/panel/components/dayPlannerBuilder.js';
 import { DayPlannerView } from '../../../../../scripts/itinerary/panel/components/dayPlannerView.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 test('Test_MakeDayPlannerPreview_TestArgs_ExpectDelegatesToView', () => {
@@ -18,12 +19,12 @@ test('Test_MakeDayPlannerPreview_TestArgs_ExpectDelegatesToView', () => {
       return preview;
    };
 
-   try {
-      const result = DayPlannerBuilder.makeDayPlannerPreview(hours, itinerary, handlers);
-
-      assert.equal(result, preview);
-      assert.deepEqual(calls, [[hours, itinerary, handlers]]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerView.makeDayPlannerPreview = original;
-   }
+   });
+
+   const result = DayPlannerBuilder.makeDayPlannerPreview(hours, itinerary, handlers);
+
+   assert.equal(result, preview);
+   assert.deepEqual(calls, [[hours, itinerary, handlers]]);
 });

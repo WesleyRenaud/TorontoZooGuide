@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { DayPlannerTimelineMetrics } from '../../../../scripts/itinerary/panel/dayPlannerTimelineMetrics.js';
 import { DayPlannerTimelinePlacer } from '../../../../scripts/itinerary/panel/dayPlannerTimelinePlacer.js';
 import { TimelineLayoutConstants } from '../../../../scripts/shared/timelineLayoutConstants.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
@@ -274,16 +275,16 @@ test('Test_GetPointPillVerticalSpanFraction_TestExistingOpenPill_ExpectFallbackH
    });
    gridLine.appendChild(pill);
 
-   try {
-      const span = DayPlannerTimelineMetrics.getPointPillVerticalSpanFraction(gridLine);
-
-      assert.equal(
-         span,
-         TimelineLayoutConstants.TIMELINE_POINT_PILL_HEIGHT_PX / TimelineLayoutConstants.TIMELINE_SLOT_HEIGHT_PX
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerTimelineMetrics.measurePointPillHeightPx = originalMeasure;
-   }
+   });
+
+   const span = DayPlannerTimelineMetrics.getPointPillVerticalSpanFraction(gridLine);
+
+   assert.equal(
+      span,
+      TimelineLayoutConstants.TIMELINE_POINT_PILL_HEIGHT_PX / TimelineLayoutConstants.TIMELINE_SLOT_HEIGHT_PX
+   );
 });
 
 
@@ -366,13 +367,13 @@ test('Test_GetTimelineSlotHeightPx_TestOffsetHeightFallback_ExpectMeasured', () 
       get: () => fallbackHeight,
    });
 
-   try {
-      const slotHeight = DayPlannerTimelineMetrics.getTimelineSlotHeightPx(gridLine);
-
-      assert.equal(slotHeight, fallbackHeight);
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.getComputedStyle = originalGetComputedStyle;
-   }
+   });
+
+   const slotHeight = DayPlannerTimelineMetrics.getTimelineSlotHeightPx(gridLine);
+
+   assert.equal(slotHeight, fallbackHeight);
 });
 
 
@@ -390,13 +391,13 @@ test('Test_MeasurePointPillStripTopOffsetPx_TestNegativeProbeTop_ExpectOffset', 
       },
    });
 
-   try {
-      const stripOffset = DayPlannerTimelineMetrics.measurePointPillStripTopOffsetPx(gridLine);
-
-      assert.equal(stripOffset, Math.abs(probeTop));
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.getComputedStyle = originalGetComputedStyle;
-   }
+   });
+
+   const stripOffset = DayPlannerTimelineMetrics.measurePointPillStripTopOffsetPx(gridLine);
+
+   assert.equal(stripOffset, Math.abs(probeTop));
 });
 
 
@@ -412,15 +413,15 @@ test('Test_MeasurePointPillStripTopOffsetPx_TestMissingDocument_ExpectNull', () 
       },
    });
 
-   try {
-      delete globalThis.document;
-      const stripOffset = DayPlannerTimelineMetrics.measurePointPillStripTopOffsetPx(gridLine);
-
-      assert.equal(stripOffset, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.document = originalDocument;
       globalThis.getComputedStyle = originalGetComputedStyle;
-   }
+   });
+
+   delete globalThis.document;
+   const stripOffset = DayPlannerTimelineMetrics.measurePointPillStripTopOffsetPx(gridLine);
+
+   assert.equal(stripOffset, null);
 });
 
 
@@ -438,13 +439,13 @@ test('Test_MeasurePointPillHeightPx_TestZeroProbe_ExpectNull', () => {
       return node;
    };
 
-   try {
-      const pillHeight = DayPlannerTimelineMetrics.measurePointPillHeightPx(gridLine);
-
-      assert.equal(pillHeight, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.createElement = originalCreate;
-   }
+   });
+
+   const pillHeight = DayPlannerTimelineMetrics.measurePointPillHeightPx(gridLine);
+
+   assert.equal(pillHeight, null);
 });
 
 
@@ -459,11 +460,11 @@ test('Test_GetPointPillVerticalSpanFraction_TestEmptyOpenPill_ExpectNull', () =>
    });
    gridLine.appendChild(emptyPill);
 
-   try {
-      const span = DayPlannerTimelineMetrics.getPointPillVerticalSpanFraction(gridLine);
-
-      assert.equal(span, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerTimelineMetrics.measurePointPillHeightPx = originalMeasure;
-   }
+   });
+
+   const span = DayPlannerTimelineMetrics.getPointPillVerticalSpanFraction(gridLine);
+
+   assert.equal(span, null);
 });

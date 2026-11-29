@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { TransportationRouteFragment } from '../../../scripts/map/transportationRouteFragment.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 function _createCircle(id, { cx = 0, cy = 0 } = {}) {
@@ -141,22 +142,22 @@ test('Test_ShowTransportationRouteMarkers_TestSelectedCircles_ExpectVisibleOnly'
    });
    _installSvgDocument(svgRoot);
 
-   try {
-      TransportationRouteFragment.showTransportationRouteMarkers('summer', [[first.id, second.id]]);
-      const arrowsLayer = svgRoot.children.find(
-         (child) => child.id === 'transportation-route-arrows'
-      );
-
-      assert.equal(summerGroup.style.values.get('display'), '');
-      assert.equal(winterGroup.style.values.get('display'), 'none');
-      assert.equal(first.style.values.get('display'), '');
-      assert.equal(second.style.values.get('display'), '');
-      assert.equal(hidden.style.values.get('display'), 'none');
-      assert.ok(arrowsLayer);
-      assert.ok(arrowsLayer.childNodes.length > Position.FIRST);
-   } finally {
+   using cleanup = deferCleanup(() => {
       delete globalThis.document;
-   }
+   });
+
+   TransportationRouteFragment.showTransportationRouteMarkers('summer', [[first.id, second.id]]);
+   const arrowsLayer = svgRoot.children.find(
+      (child) => child.id === 'transportation-route-arrows'
+   );
+
+   assert.equal(summerGroup.style.values.get('display'), '');
+   assert.equal(winterGroup.style.values.get('display'), 'none');
+   assert.equal(first.style.values.get('display'), '');
+   assert.equal(second.style.values.get('display'), '');
+   assert.equal(hidden.style.values.get('display'), 'none');
+   assert.ok(arrowsLayer);
+   assert.ok(arrowsLayer.childNodes.length > Position.FIRST);
 });
 
 
@@ -175,20 +176,20 @@ test('Test_ShowTransportationRouteLayer_TestAfterMarkers_ExpectFiltersCleared', 
    });
    _installSvgDocument(svgRoot);
 
-   try {
-      TransportationRouteFragment.showTransportationRouteMarkers('summer', [[first.id]]);
-      TransportationRouteFragment.showTransportationRouteLayer('summer');
-
-      assert.equal(summerGroup.style.values.get('display'), '');
-      assert.equal(first.style.values.has('display'), false);
-      assert.equal(hidden.style.values.has('display'), false);
-      assert.equal(
-         svgRoot.children.some((child) => child.id === 'transportation-route-arrows'),
-         false
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       delete globalThis.document;
-   }
+   });
+
+   TransportationRouteFragment.showTransportationRouteMarkers('summer', [[first.id]]);
+   TransportationRouteFragment.showTransportationRouteLayer('summer');
+
+   assert.equal(summerGroup.style.values.get('display'), '');
+   assert.equal(first.style.values.has('display'), false);
+   assert.equal(hidden.style.values.has('display'), false);
+   assert.equal(
+      svgRoot.children.some((child) => child.id === 'transportation-route-arrows'),
+      false
+   );
 });
 
 
@@ -205,15 +206,15 @@ test('Test_HideTransportationRouteLayers_TestShown_ExpectHidden', () => {
    });
    _installSvgDocument(svgRoot);
 
-   try {
-      TransportationRouteFragment.showTransportationRouteLayer('summer');
-      TransportationRouteFragment.hideTransportationRouteLayers();
-
-      assert.equal(summerGroup.style.values.get('display'), 'none');
-      assert.equal(winterGroup.style.values.get('display'), 'none');
-   } finally {
+   using cleanup = deferCleanup(() => {
       delete globalThis.document;
-   }
+   });
+
+   TransportationRouteFragment.showTransportationRouteLayer('summer');
+   TransportationRouteFragment.hideTransportationRouteLayers();
+
+   assert.equal(summerGroup.style.values.get('display'), 'none');
+   assert.equal(winterGroup.style.values.get('display'), 'none');
 });
 
 
@@ -228,14 +229,14 @@ test('Test_ShowTransportationRouteLayer_TestMissingRoute_ExpectHiddenOnly', () =
    });
    _installSvgDocument(svgRoot);
 
-   try {
-      TransportationRouteFragment.showTransportationRouteLayer('');
-
-      assert.equal(summerGroup.style.values.get('display'), 'none');
-      assert.equal(winterGroup.style.values.get('display'), 'none');
-   } finally {
+   using cleanup = deferCleanup(() => {
       delete globalThis.document;
-   }
+   });
+
+   TransportationRouteFragment.showTransportationRouteLayer('');
+
+   assert.equal(summerGroup.style.values.get('display'), 'none');
+   assert.equal(winterGroup.style.values.get('display'), 'none');
 });
 
 
@@ -252,15 +253,15 @@ test('Test_ShowTransportationRouteMarkers_TestMissingRouteOrGroup_ExpectEarlyRet
    });
    _installSvgDocument(svgRoot);
 
-   try {
-      TransportationRouteFragment.showTransportationRouteMarkers('', [['zm-s-005']]);
-      TransportationRouteFragment.showTransportationRouteMarkers('summer', []);
-      TransportationRouteFragment.showTransportationRouteMarkers('missing', [['zm-s-005']]);
-
-      assert.equal(summerGroup.style.values.get('display'), 'none');
-   } finally {
+   using cleanup = deferCleanup(() => {
       delete globalThis.document;
-   }
+   });
+
+   TransportationRouteFragment.showTransportationRouteMarkers('', [['zm-s-005']]);
+   TransportationRouteFragment.showTransportationRouteMarkers('summer', []);
+   TransportationRouteFragment.showTransportationRouteMarkers('missing', [['zm-s-005']]);
+
+   assert.equal(summerGroup.style.values.get('display'), 'none');
 });
 
 
@@ -282,26 +283,26 @@ test('Test_ShowTransportationRouteMarkers_TestMarkerPairs_ExpectArrows', () => {
    });
    _installSvgDocument(svgRoot);
 
-   try {
-      TransportationRouteFragment.showTransportationRouteMarkers('summer', [
-         [first.id, second.id, third.id, fourth.id],
-         [southFirst.id, southSecond.id],
-      ]);
-      const arrowsLayer = svgRoot.children.find(
-         (child) => child.id === 'transportation-route-arrows'
-      );
-      const transforms = arrowsLayer.childNodes.map(
-         (child) => child.attributes.get('transform')
-      );
-
-      assert.ok(arrowsLayer);
-      assert.equal(arrowsLayer.childNodes.length, 3);
-      assert.deepEqual(transforms, [
-         `translate(${first.getAttribute('cx')} ${first.getAttribute('cy')}) rotate(0)`,
-         `translate(${third.getAttribute('cx')} ${third.getAttribute('cy')}) rotate(0)`,
-         `translate(${southFirst.getAttribute('cx')} ${southFirst.getAttribute('cy')}) rotate(0)`,
-      ]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       delete globalThis.document;
-   }
+   });
+
+   TransportationRouteFragment.showTransportationRouteMarkers('summer', [
+      [first.id, second.id, third.id, fourth.id],
+      [southFirst.id, southSecond.id],
+   ]);
+   const arrowsLayer = svgRoot.children.find(
+      (child) => child.id === 'transportation-route-arrows'
+   );
+   const transforms = arrowsLayer.childNodes.map(
+      (child) => child.attributes.get('transform')
+   );
+
+   assert.ok(arrowsLayer);
+   assert.equal(arrowsLayer.childNodes.length, 3);
+   assert.deepEqual(transforms, [
+      `translate(${first.getAttribute('cx')} ${first.getAttribute('cy')}) rotate(0)`,
+      `translate(${third.getAttribute('cx')} ${third.getAttribute('cy')}) rotate(0)`,
+      `translate(${southFirst.getAttribute('cx')} ${southFirst.getAttribute('cy')}) rotate(0)`,
+   ]);
 });

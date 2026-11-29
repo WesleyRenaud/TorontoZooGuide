@@ -3,19 +3,20 @@ import test from 'node:test';
 
 import { InlineZooMapLoader } from '../../../scripts/map/inlineZooMapLoader.js';
 import { LoadInlineZooMapLoader } from '../../../scripts/map/loadInlineZooMapLoader.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 test('Test_LoadInlineZooMap_TestMissingMount_ExpectNull', async () => {
    const original = InlineZooMapLoader.getZooMapMount;
    InlineZooMapLoader.getZooMapMount = () => null;
 
-   try {
-      const loaded = await LoadInlineZooMapLoader.loadInlineZooMap();
-
-      assert.equal(loaded, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       InlineZooMapLoader.getZooMapMount = original;
-   }
+   });
+
+   const loaded = await LoadInlineZooMapLoader.loadInlineZooMap();
+
+   assert.equal(loaded, null);
 });
 
 
@@ -28,15 +29,15 @@ test('Test_LoadInlineZooMap_TestExistingSvg_ExpectConfigured', async () => {
    InlineZooMapLoader.getMountedSvg = () => ({ id: svgId });
    InlineZooMapLoader.configureInlineSvg = (svg) => ({ configured: svg.id });
 
-   try {
-      const loaded = await LoadInlineZooMapLoader.loadInlineZooMap();
-
-      assert.deepEqual(loaded, { configured: svgId });
-   } finally {
+   using cleanup = deferCleanup(() => {
       InlineZooMapLoader.getZooMapMount = originalMount;
       InlineZooMapLoader.getMountedSvg = originalExisting;
       InlineZooMapLoader.configureInlineSvg = originalConfigure;
-   }
+   });
+
+   const loaded = await LoadInlineZooMapLoader.loadInlineZooMap();
+
+   assert.deepEqual(loaded, { configured: svgId });
 });
 
 
@@ -48,15 +49,15 @@ test('Test_LoadInlineZooMap_TestMountFails_ExpectNull', async () => {
    InlineZooMapLoader.getMountedSvg = () => null;
    InlineZooMapLoader.mountInlineSvg = async () => null;
 
-   try {
-      const loaded = await LoadInlineZooMapLoader.loadInlineZooMap();
-
-      assert.equal(loaded, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       InlineZooMapLoader.getZooMapMount = originalMount;
       InlineZooMapLoader.getMountedSvg = originalExisting;
       InlineZooMapLoader.mountInlineSvg = originalInline;
-   }
+   });
+
+   const loaded = await LoadInlineZooMapLoader.loadInlineZooMap();
+
+   assert.equal(loaded, null);
 });
 
 
@@ -71,14 +72,14 @@ test('Test_LoadInlineZooMap_TestMountNewSvg_ExpectConfigured', async () => {
    InlineZooMapLoader.mountInlineSvg = async () => ({ id: svgId });
    InlineZooMapLoader.configureInlineSvg = (svg) => ({ configured: svg.id });
 
-   try {
-      const loaded = await LoadInlineZooMapLoader.loadInlineZooMap();
-
-      assert.deepEqual(loaded, { configured: svgId });
-   } finally {
+   using cleanup = deferCleanup(() => {
       InlineZooMapLoader.getZooMapMount = originalMount;
       InlineZooMapLoader.getMountedSvg = originalExisting;
       InlineZooMapLoader.mountInlineSvg = originalInline;
       InlineZooMapLoader.configureInlineSvg = originalConfigure;
-   }
+   });
+
+   const loaded = await LoadInlineZooMapLoader.loadInlineZooMap();
+
+   assert.deepEqual(loaded, { configured: svgId });
 });

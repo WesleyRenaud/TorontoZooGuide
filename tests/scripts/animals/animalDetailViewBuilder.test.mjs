@@ -5,6 +5,7 @@ import { AnimalDetailViewBuilder } from '../../../scripts/animals/animalDetailVi
 import { AssetKeyNormalizer } from '../../../scripts/assets/assetKeyNormalizer.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../scripts/strings.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -97,26 +98,26 @@ test('Test_BuildViewOnMapButton_TestClick_ExpectNavigation', () => {
       },
    });
 
-   try {
-      const button = AnimalDetailViewBuilder.buildViewOnMapButton(
-         { species, exhibit: 'Savanna' },
-         exhibit
-      );
-      button.listeners.click();
-      const href = hrefs.at(Position.FIRST);
-
-      const query = new URL(href).searchParams;
-
-      assert.equal(hrefs.length, Position.SECOND);
-      assert.match(href, /map\.html/);
-      assert.equal(query.get('focus'), species);
-      assert.equal(query.get('exhibit'), exhibit);
-   } finally {
+   using cleanup = deferCleanup(() => {
       Object.defineProperty(window, 'location', {
          configurable: true,
          value: originalLocation,
       });
-   }
+   });
+
+   const button = AnimalDetailViewBuilder.buildViewOnMapButton(
+      { species, exhibit: 'Savanna' },
+      exhibit
+   );
+   button.listeners.click();
+   const href = hrefs.at(Position.FIRST);
+
+   const query = new URL(href).searchParams;
+
+   assert.equal(hrefs.length, Position.SECOND);
+   assert.match(href, /map\.html/);
+   assert.equal(query.get('focus'), species);
+   assert.equal(query.get('exhibit'), exhibit);
 });
 
 

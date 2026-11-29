@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { FlatpickrActivationBinder } from '../../../scripts/datePickers/flatpickrActivationBinder.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -568,15 +569,15 @@ test('Test_ShouldRestoreFocus_TestMissingDocument_ExpectFalse', () => {
    const originalDocument = globalThis.document;
    const inputEl = document.createElement('input');
 
-   try {
-      globalThis.document = undefined;
-      assert.equal(
-         FlatpickrActivationBinder.shouldRestoreFocus(inputEl, {}),
-         false
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.document = originalDocument;
-   }
+   });
+
+   globalThis.document = undefined;
+   assert.equal(
+      FlatpickrActivationBinder.shouldRestoreFocus(inputEl, {}),
+      false
+   );
 });
 
 

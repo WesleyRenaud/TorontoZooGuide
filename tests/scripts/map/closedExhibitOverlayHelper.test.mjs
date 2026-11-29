@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { AssetKeyNormalizer } from '../../../scripts/assets/assetKeyNormalizer.js';
 import { ClosedExhibitOverlayHelper } from '../../../scripts/map/closedExhibitOverlayHelper.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -51,15 +52,15 @@ test('Test_HideClosedExhibitOverlays_TestDisplay_ExpectHidden', () => {
          : []
    );
 
-   try {
-      const found = ClosedExhibitOverlayHelper.getClosedExhibitOverlays();
-
-      ClosedExhibitOverlayHelper.hideClosedExhibitOverlays(found);
-
-      assert.equal(overlay.style.display, 'none');
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.querySelectorAll = originalQueryAll;
-   }
+   });
+
+   const found = ClosedExhibitOverlayHelper.getClosedExhibitOverlays();
+
+   ClosedExhibitOverlayHelper.hideClosedExhibitOverlays(found);
+
+   assert.equal(overlay.style.display, 'none');
 });
 
 
@@ -72,13 +73,13 @@ test('Test_ShowClosedExhibitOverlay_TestKnown_ExpectVisible', () => {
    const originalGet = document.getElementById;
    document.getElementById = (id) => overlaysById.get(id) ?? null;
 
-   try {
-      ClosedExhibitOverlayHelper.showClosedExhibitOverlay(exhibitKey);
-
-      assert.equal(overlay.style.display, '');
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.getElementById = originalGet;
-   }
+   });
+
+   ClosedExhibitOverlayHelper.showClosedExhibitOverlay(exhibitKey);
+
+   assert.equal(overlay.style.display, '');
 });
 
 
@@ -86,11 +87,11 @@ test('Test_ShowClosedExhibitOverlay_TestMissing_ExpectNoThrow', () => {
    const originalGet = document.getElementById;
    document.getElementById = () => null;
 
-   try {
-      const show = () => ClosedExhibitOverlayHelper.showClosedExhibitOverlay('missing');
-
-      assert.doesNotThrow(show);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.getElementById = originalGet;
-   }
+   });
+
+   const show = () => ClosedExhibitOverlayHelper.showClosedExhibitOverlay('missing');
+
+   assert.doesNotThrow(show);
 });

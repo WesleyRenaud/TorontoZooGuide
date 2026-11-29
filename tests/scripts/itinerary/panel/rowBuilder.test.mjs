@@ -5,6 +5,7 @@ import { ItemView } from '../../../../scripts/itinerary/panel/components/itemVie
 import { RowBuilder } from '../../../../scripts/itinerary/panel/rowBuilder.js';
 import { RowPresenter } from '../../../../scripts/itinerary/panel/rowPresenter.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -35,19 +36,19 @@ test('Test_BuildRows_TestNormalizeAndProps_ExpectItemRows', () => {
    const name = 'Conservation Carousel';
    ItemView.makeItemRow = (props) => ({ props });
 
-   try {
-      const rows = RowBuilder.buildRows(
-         [{ name }],
-         {
-            normalizeItem: (item) => ({ ...item, normalized: true }),
-            buildRowProps: (item) => ({ title: item.name, normalized: item.normalized }),
-         }
-      );
-
-      assert.deepEqual(rows, [{ props: { title: name, normalized: true } }]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItemView.makeItemRow = original;
-   }
+   });
+
+   const rows = RowBuilder.buildRows(
+      [{ name }],
+      {
+         normalizeItem: (item) => ({ ...item, normalized: true }),
+         buildRowProps: (item) => ({ title: item.name, normalized: item.normalized }),
+      }
+   );
+
+   assert.deepEqual(rows, [{ props: { title: name, normalized: true } }]);
 });
 
 
@@ -59,26 +60,26 @@ test('Test_BuildNamedRows_TestImageAndMeta_ExpectRowProps', () => {
    const alertLine = 'Alert';
    ItemView.makeItemRow = (props) => props;
 
-   try {
-      const rows = RowBuilder.buildNamedRows(
-         [{ name, region }],
-         {
-            normalizeItem: (item) => item,
-            defaultName: 'Attraction',
-            imageDirectory,
-            getName: (item) => item.name,
-            getMetaLines: (item) => [`Region: ${item.region}`],
-            getAlertLine: () => alertLine,
-            getLink: () => null,
-         }
-      );
-      const row = rows.at(Position.FIRST);
-
-      assert.equal(row.name, name);
-      assert.equal(row.imageSrc, RowPresenter.buildImageSrc(imageDirectory, name));
-      assert.deepEqual(row.metaLines, [`Region: ${region}`]);
-      assert.equal(row.alertLine, alertLine);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItemView.makeItemRow = original;
-   }
+   });
+
+   const rows = RowBuilder.buildNamedRows(
+      [{ name, region }],
+      {
+         normalizeItem: (item) => item,
+         defaultName: 'Attraction',
+         imageDirectory,
+         getName: (item) => item.name,
+         getMetaLines: (item) => [`Region: ${item.region}`],
+         getAlertLine: () => alertLine,
+         getLink: () => null,
+      }
+   );
+   const row = rows.at(Position.FIRST);
+
+   assert.equal(row.name, name);
+   assert.equal(row.imageSrc, RowPresenter.buildImageSrc(imageDirectory, name));
+   assert.deepEqual(row.metaLines, [`Region: ${region}`]);
+   assert.equal(row.alertLine, alertLine);
 });

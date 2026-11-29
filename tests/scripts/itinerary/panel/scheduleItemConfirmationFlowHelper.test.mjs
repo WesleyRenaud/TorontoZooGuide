@@ -4,6 +4,7 @@ import test from 'node:test';
 import { ItineraryPanelFragment } from '../../../../scripts/itinerary/panel/components/itineraryPanelFragment.js';
 import { ScheduleItemConfirmationController } from '../../../../scripts/itinerary/panel/scheduleItemConfirmationController.js';
 import { ScheduleItemConfirmationFlowHelper } from '../../../../scripts/itinerary/panel/scheduleItemConfirmationFlowHelper.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -13,13 +14,13 @@ test('Test_GetConfirmationMountEl_TestMissingPanel_ExpectBody', () => {
    const original = ItineraryPanelFragment.getItineraryPanelMountEl;
    ItineraryPanelFragment.getItineraryPanelMountEl = () => null;
 
-   try {
-      const mountEl = ScheduleItemConfirmationFlowHelper.getConfirmationMountEl();
-
-      assert.equal(mountEl, document.body);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPanelFragment.getItineraryPanelMountEl = original;
-   }
+   });
+
+   const mountEl = ScheduleItemConfirmationFlowHelper.getConfirmationMountEl();
+
+   assert.equal(mountEl, document.body);
 });
 
 
@@ -28,13 +29,13 @@ test('Test_GetConfirmationMountEl_TestPanel_ExpectMount', () => {
    const mount = document.createElement('div');
    ItineraryPanelFragment.getItineraryPanelMountEl = () => mount;
 
-   try {
-      const mountEl = ScheduleItemConfirmationFlowHelper.getConfirmationMountEl();
-
-      assert.equal(mountEl, mount);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPanelFragment.getItineraryPanelMountEl = original;
-   }
+   });
+
+   const mountEl = ScheduleItemConfirmationFlowHelper.getConfirmationMountEl();
+
+   assert.equal(mountEl, mount);
 });
 
 
@@ -43,19 +44,19 @@ test('Test_RequestScheduleItemConfirmation_TestConfirm_ExpectConfirmedResult', a
    const scheduled = { ok: true };
    ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation = async () => scheduled;
 
-   try {
-      const result = await ScheduleItemConfirmationFlowHelper.requestScheduleItemConfirmation({
-         showConfirmation: ({ onConfirm }) => onConfirm({ note: 'yes' }),
-         initialResult: { draft: true },
-         request: { id: 1 },
-         confirmationOptions: { a: 1 },
-         buildConfirmedOptions: (args) => ({ confirmedNote: args.note }),
-      });
-
-      assert.deepEqual(result, scheduled);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation = original;
-   }
+   });
+
+   const result = await ScheduleItemConfirmationFlowHelper.requestScheduleItemConfirmation({
+      showConfirmation: ({ onConfirm }) => onConfirm({ note: 'yes' }),
+      initialResult: { draft: true },
+      request: { id: 1 },
+      confirmationOptions: { a: 1 },
+      buildConfirmedOptions: (args) => ({ confirmedNote: args.note }),
+   });
+
+   assert.deepEqual(result, scheduled);
 });
 
 
@@ -83,19 +84,19 @@ test('Test_RequestScheduleItemConfirmation_TestConfirmErrorAsSaveFailed_ExpectFa
    };
    ScheduleItemConfirmationController.createScheduleItemSaveFailedResult = () => failed;
 
-   try {
-      const result = await ScheduleItemConfirmationFlowHelper.requestScheduleItemConfirmation({
-         showConfirmation: ({ onConfirm }) => onConfirm({}),
-         initialResult: {},
-         request: {},
-         confirmationOptions: {},
-         buildConfirmedOptions: () => ({}),
-         resolveConfirmErrorAsSaveFailed: true,
-      });
-
-      assert.deepEqual(result, failed);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleItemConfirmationController.scheduleItineraryItemWithConfirmation = originalSchedule;
       ScheduleItemConfirmationController.createScheduleItemSaveFailedResult = originalFailed;
-   }
+   });
+
+   const result = await ScheduleItemConfirmationFlowHelper.requestScheduleItemConfirmation({
+      showConfirmation: ({ onConfirm }) => onConfirm({}),
+      initialResult: {},
+      request: {},
+      confirmationOptions: {},
+      buildConfirmedOptions: () => ({}),
+      resolveConfirmErrorAsSaveFailed: true,
+   });
+
+   assert.deepEqual(result, failed);
 });

@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { WheelBlocker } from '../../../../scripts/itinerary/wizard/wheelBlocker.js';
 import { WheelBlockerHelper } from '../../../../scripts/itinerary/wizard/wheelBlockerHelper.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -29,19 +30,19 @@ test('Test_BlockMapWheelWhileWizardOpen_TestOverlayWheel_ExpectStopped', () => {
    const prevented = [];
    const stopped = [];
 
-   try {
-      WheelBlocker.blockMapWheelWhileWizardOpen(mountEl);
-      mountEl.listeners.wheel({
-         target,
-         preventDefault: () => { prevented.push(true); },
-         stopPropagation: () => { stopped.push(true); },
-      });
-
-      assert.deepEqual(prevented, [true]);
-      assert.deepEqual(stopped, [true]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       WheelBlockerHelper.findScrollableAncestor = originalFind;
-   }
+   });
+
+   WheelBlocker.blockMapWheelWhileWizardOpen(mountEl);
+   mountEl.listeners.wheel({
+      target,
+      preventDefault: () => { prevented.push(true); },
+      stopPropagation: () => { stopped.push(true); },
+   });
+
+   assert.deepEqual(prevented, [true]);
+   assert.deepEqual(stopped, [true]);
 });
 
 
@@ -57,17 +58,17 @@ test('Test_BlockMapWheelWhileWizardOpen_TestScrollableTarget_ExpectPropagationSt
    const prevented = [];
    const stopped = [];
 
-   try {
-      WheelBlocker.blockMapWheelWhileWizardOpen(mountEl);
-      mountEl.listeners.wheel({
-         target,
-         preventDefault: () => { prevented.push(true); },
-         stopPropagation: () => { stopped.push(true); },
-      });
-
-      assert.deepEqual(prevented, []);
-      assert.deepEqual(stopped, [true]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       WheelBlockerHelper.findScrollableAncestor = originalFind;
-   }
+   });
+
+   WheelBlocker.blockMapWheelWhileWizardOpen(mountEl);
+   mountEl.listeners.wheel({
+      target,
+      preventDefault: () => { prevented.push(true); },
+      stopPropagation: () => { stopped.push(true); },
+   });
+
+   assert.deepEqual(prevented, []);
+   assert.deepEqual(stopped, [true]);
 });

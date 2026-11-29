@@ -10,6 +10,7 @@ import { ConsoleStatusBuilder } from '../../../../scripts/consoleOperations/temp
 import { ConsoleTextareaFieldBuilder } from '../../../../scripts/consoleOperations/templates/consoleTextareaFieldBuilder.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_CreatePanel_TestGiftShopConfig_ExpectShellOptions', () => {
@@ -43,45 +44,45 @@ test('Test_CreatePanel_TestGiftShopConfig_ExpectShellOptions', () => {
    ConsoleActionsBuilder.createActions = (options) => ({ kind: 'createActions', ...options });
    ConsoleStatusBuilder.createStatus = (options) => ({ kind: 'createStatus', ...options });
 
-   try {
-      const result = AmenityClosureOverridePanelBuilder.createPanel({
-         panelId,
-         title,
-         entityLabel: Strings.entityLabels.giftShop,
-         emptyOptionLabel: Strings.placeholders.giftShop,
-         idPrefix,
-         entityFieldName,
-         endHelpText,
-         messageLabel,
-         messagePlaceholder,
-         submitId,
-         statusId,
-      });
-
-      const entityField = captured.bodyChildren[Position.FIRST];
-      const dateRange = captured.bodyChildren[Position.SECOND];
-      const messageField = captured.bodyChildren[Position.THIRD];
-      const actions = captured.bodyChildren[Position.FOURTH];
-      const status = captured.bodyChildren.at(Position.LAST);
-      assert.equal(result, panel);
-      assert.equal(captured.panelId, panelId);
-      assert.equal(captured.title, title);
-      assert.equal(entityField.inputId, `${idPrefix}${entityFieldName}`);
-      assert.equal(dateRange.startDateId, `${idPrefix}StartDate`);
-      assert.equal(dateRange.startHelpText, Strings.help.startImmediately);
-      assert.equal(dateRange.endDateId, `${idPrefix}EndDate`);
-      assert.equal(dateRange.endHelpText, endHelpText);
-      assert.equal(messageField.inputId, `${idPrefix}Message`);
-      assert.equal(messageField.label, messageLabel);
-      assert.equal(messageField.placeholder, messagePlaceholder);
-      assert.equal(actions.submitId, submitId);
-      assert.equal(status.statusId, statusId);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsolePanelShellBuilder.createPanelShell = originals.createPanelShell;
       ConsoleSelectFieldBuilder.createSelectField = originals.createSelectField;
       ConsoleDateRangeFieldsBuilder.createDateRangeFields = originals.createDateRangeFields;
       ConsoleTextareaFieldBuilder.createTextareaField = originals.createTextareaField;
       ConsoleActionsBuilder.createActions = originals.createActions;
       ConsoleStatusBuilder.createStatus = originals.createStatus;
-   }
+   });
+
+   const result = AmenityClosureOverridePanelBuilder.createPanel({
+      panelId,
+      title,
+      entityLabel: Strings.entityLabels.giftShop,
+      emptyOptionLabel: Strings.placeholders.giftShop,
+      idPrefix,
+      entityFieldName,
+      endHelpText,
+      messageLabel,
+      messagePlaceholder,
+      submitId,
+      statusId,
+   });
+
+   const entityField = captured.bodyChildren[Position.FIRST];
+   const dateRange = captured.bodyChildren[Position.SECOND];
+   const messageField = captured.bodyChildren[Position.THIRD];
+   const actions = captured.bodyChildren[Position.FOURTH];
+   const status = captured.bodyChildren.at(Position.LAST);
+   assert.equal(result, panel);
+   assert.equal(captured.panelId, panelId);
+   assert.equal(captured.title, title);
+   assert.equal(entityField.inputId, `${idPrefix}${entityFieldName}`);
+   assert.equal(dateRange.startDateId, `${idPrefix}StartDate`);
+   assert.equal(dateRange.startHelpText, Strings.help.startImmediately);
+   assert.equal(dateRange.endDateId, `${idPrefix}EndDate`);
+   assert.equal(dateRange.endHelpText, endHelpText);
+   assert.equal(messageField.inputId, `${idPrefix}Message`);
+   assert.equal(messageField.label, messageLabel);
+   assert.equal(messageField.placeholder, messagePlaceholder);
+   assert.equal(actions.submitId, submitId);
+   assert.equal(status.statusId, statusId);
 });

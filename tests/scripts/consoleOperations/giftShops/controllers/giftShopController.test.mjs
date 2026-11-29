@@ -6,6 +6,7 @@ import { EntityClosedFormController } from '../../../../../scripts/consoleOperat
 import { GiftShopController } from '../../../../../scripts/consoleOperations/giftShops/controllers/giftShopController.js';
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 function _captureClosedForm() {
@@ -27,13 +28,13 @@ function _captureClosedForm() {
 test('Test_CreateGiftShopClosedController_TestWiring_ExpectLoadOptions', () => {
    const capture = _captureClosedForm();
 
-   try {
-      GiftShopController.createGiftShopClosedController({ giftShopEl: {} });
-
-      assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadGiftShops);
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   GiftShopController.createGiftShopClosedController({ giftShopEl: {} });
+
+   assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadGiftShops);
 });
 
 
@@ -44,25 +45,25 @@ test('Test_CreateGiftShopClosedController_TestSubmitClosedStatus_ExpectPayload',
    const originalSet = ConsoleOperationsClient.setGiftShopClosed;
    ConsoleOperationsClient.setGiftShopClosed = async (payload) => payload;
 
-   try {
-      GiftShopController.createGiftShopClosedController({ giftShopEl: {} });
-      const payload = await capture.getCaptured().submitClosedStatus({
-         entity: giftShop,
-         startDate: '',
-         endDate: '',
-         message,
-      });
-
-      assert.deepEqual(payload, {
-         giftShop,
-         startDate: null,
-         endDate: null,
-         message,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.setGiftShopClosed = originalSet;
       capture.restore();
-   }
+   });
+
+   GiftShopController.createGiftShopClosedController({ giftShopEl: {} });
+   const payload = await capture.getCaptured().submitClosedStatus({
+      entity: giftShop,
+      startDate: '',
+      endDate: '',
+      message,
+   });
+
+   assert.deepEqual(payload, {
+      giftShop,
+      startDate: null,
+      endDate: null,
+      message,
+   });
 });
 
 
@@ -70,14 +71,14 @@ test('Test_CreateGiftShopClosedController_TestSuccessMessage_ExpectCatalogMessag
    const giftShop = 'Zootique';
    const capture = _captureClosedForm();
 
-   try {
-      GiftShopController.createGiftShopClosedController({ giftShopEl: {} });
-      const status = capture.getCaptured().successMessage({ gift_shop: giftShop });
-
-      assert.equal(status, Strings.status.closed(giftShop));
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   GiftShopController.createGiftShopClosedController({ giftShopEl: {} });
+   const status = capture.getCaptured().successMessage({ gift_shop: giftShop });
+
+   assert.equal(status, Strings.status.closed(giftShop));
 });
 
 

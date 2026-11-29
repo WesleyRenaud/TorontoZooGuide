@@ -4,6 +4,7 @@ import test from 'node:test';
 import { DateContext } from '../../../scripts/map/dateContext.js';
 import { SearchContext } from '../../../scripts/search/searchContext.js';
 import { Strings } from '../../../scripts/strings.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 test('Test_BuildMapDateContext_TestSummerAnchor_ExpectPresetYear', async () => {
@@ -49,17 +50,17 @@ test('Test_BuildMapDateContext_TestCustomDate_ExpectSearchContext', async () => 
       year,
    });
 
-   try {
-      const context = await DateContext.buildMapDateContext(preset, dateStr);
-
-      assert.deepEqual(context, {
-         preset,
-         date: dateStr,
-         month,
-         day,
-         year,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       SearchContext.buildDateSearchContext = originalBuild;
-   }
+   });
+
+   const context = await DateContext.buildMapDateContext(preset, dateStr);
+
+   assert.deepEqual(context, {
+      preset,
+      date: dateStr,
+      month,
+      day,
+      year,
+   });
 });

@@ -11,6 +11,7 @@ import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/o
 import { ConsoleStatusPresenter } from '../../../../../scripts/consoleOperations/shell/consoleStatusPresenter.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -110,17 +111,17 @@ test('Test_CreateRemoveViewingAlertController_TestShow_ExpectPanelActivated', as
    const originals = _installBaseStubs({ activations, autofillArgs });
    const panelEl = { id: 'remove-viewing' };
 
-   try {
-      const { controller } = _createController({ panelEl });
-
-      await controller.show();
-
-      assert.deepEqual(activations, [panelEl]);
-      assert.equal(autofillArgs[Position.FIRST].loadExhibits, ConsoleOptionsLoader.loadViewingAlertExhibits);
-      assert.equal(autofillArgs[Position.FIRST].loadExhibitsForSpecies, ConsoleOptionsLoader.loadViewingAlertExhibits);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { controller } = _createController({ panelEl });
+
+   await controller.show();
+
+   assert.deepEqual(activations, [panelEl]);
+   assert.equal(autofillArgs[Position.FIRST].loadExhibits, ConsoleOptionsLoader.loadViewingAlertExhibits);
+   assert.equal(autofillArgs[Position.FIRST].loadExhibitsForSpecies, ConsoleOptionsLoader.loadViewingAlertExhibits);
 });
 
 
@@ -135,20 +136,20 @@ test('Test_CreateRemoveViewingAlertController_TestSubmitSuccess_ExpectStatus', a
       return { success: true, species, exhibit };
    };
 
-   try {
-      const { submitButtonEl } = _createController({ species, exhibit });
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(
-         statuses.some((entry) => (
-            entry[Position.SECOND] === Strings.status.animalViewingAlertRemoved({ species, exhibit })
-            && entry[Position.THIRD] === 'is-success'
-         ))
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl } = _createController({ species, exhibit });
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(
+      statuses.some((entry) => (
+         entry[Position.SECOND] === Strings.status.animalViewingAlertRemoved({ species, exhibit })
+         && entry[Position.THIRD] === 'is-success'
+      ))
+   );
 });
 
 
@@ -156,20 +157,20 @@ test('Test_CreateRemoveViewingAlertController_TestMissingSpecies_ExpectErrorStat
    const statuses = [];
    const originals = _installBaseStubs({ statuses });
 
-   try {
-      const { submitButtonEl } = _createController({ species: '', exhibit: '' });
-      ControllerHelper.getFieldValue = () => '';
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(
-         statuses.some((entry) => (
-            entry[Position.SECOND] === Strings.validation.entityRequired(Strings.labels.species)
-         ))
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl } = _createController({ species: '', exhibit: '' });
+   ControllerHelper.getFieldValue = () => '';
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(
+      statuses.some((entry) => (
+         entry[Position.SECOND] === Strings.validation.entityRequired(Strings.labels.species)
+      ))
+   );
 });
 
 
@@ -178,20 +179,20 @@ test('Test_CreateRemoveViewingAlertController_TestMissingExhibit_ExpectErrorStat
    const species = 'Lion';
    const originals = _installBaseStubs({ statuses });
 
-   try {
-      const { submitButtonEl, speciesEl } = _createController({ species, exhibit: '' });
-      ControllerHelper.getFieldValue = (el) => (el === speciesEl ? species : '');
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(
-         statuses.some((entry) => (
-            entry[Position.SECOND] === Strings.validation.entityRequired(Strings.entityLabels.exhibit)
-         ))
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl, speciesEl } = _createController({ species, exhibit: '' });
+   ControllerHelper.getFieldValue = (el) => (el === speciesEl ? species : '');
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(
+      statuses.some((entry) => (
+         entry[Position.SECOND] === Strings.validation.entityRequired(Strings.entityLabels.exhibit)
+      ))
+   );
 });
 
 
@@ -202,15 +203,15 @@ test('Test_CreateRemoveViewingAlertController_TestMutationFailure_ExpectErrorSta
    ApiErrorMessageResolver.resolveConsoleMutationError = () => mutationFailed;
    ConsoleOperationsClient.removeAnimalViewingAlert = async () => ({ success: false });
 
-   try {
-      const { submitButtonEl } = _createController();
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(statuses.some((entry) => entry[Position.SECOND] === mutationFailed));
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl } = _createController();
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(statuses.some((entry) => entry[Position.SECOND] === mutationFailed));
 });
 
 
@@ -221,15 +222,15 @@ test('Test_CreateRemoveViewingAlertController_TestNetworkError_ExpectRequestFail
       throw new Error('network');
    };
 
-   try {
-      const { submitButtonEl } = _createController();
-
-      await submitButtonEl.listeners.click();
-
-      assert.ok(statuses.some((entry) => entry[Position.SECOND] === Strings.common.requestFailed));
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { submitButtonEl } = _createController();
+
+   await submitButtonEl.listeners.click();
+
+   assert.ok(statuses.some((entry) => entry[Position.SECOND] === Strings.common.requestFailed));
 });
 
 
@@ -237,14 +238,14 @@ test('Test_CreateRemoveViewingAlertController_TestHideAndCancel_ExpectPanelHidde
    const hides = [];
    const originals = _installBaseStubs({ hides });
 
-   try {
-      const { controller, cancelButtonEl } = _createController();
-
-      controller.hide();
-      cancelButtonEl.listeners.click();
-
-      assert.equal(hides.length, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const { controller, cancelButtonEl } = _createController();
+
+   controller.hide();
+   cancelButtonEl.listeners.click();
+
+   assert.equal(hides.length, 2);
 });

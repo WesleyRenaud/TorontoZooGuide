@@ -8,6 +8,7 @@ import { ConsoleStatusPresenter } from '../../../../../scripts/consoleOperations
 import { ControllerHelper } from '../../../../../scripts/consoleOperations/helpers/controllerHelper.js';
 import { ApiErrorMessageResolver } from '../../../../../scripts/consoleOperations/apiErrorMessageResolver.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -50,30 +51,7 @@ test('Test_CreateEndUpdateController_TestShowAndSubmitSuccess_ExpectStatus', asy
       return { success: true };
    };
 
-   try {
-      const showButtonEl = document.createElement('button');
-      const submitButtonEl = document.createElement('button');
-      const controller = UpdateEndController.createEndUpdateController({
-         showButtonEl,
-         submitButtonEl,
-         cancelButtonEl: document.createElement('button'),
-         panelEl: { id: 'end-update' },
-         statusEl: {},
-         updateEl: document.createElement('select'),
-         endDateEl: document.createElement('input'),
-         activatePanel: () => {},
-      });
-
-      await controller.show();
-      assert.deepEqual(activations, [{ id: 'end-update' }]);
-
-      await submitButtonEl.listeners.click();
-      assert.ok(
-         statuses.some((entry) => (
-            entry[1] === Strings.status.updateEnded && entry[2] === 'is-success'
-         ))
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ControllerHelper.loadOptionsAndShowPanel = originalLoad;
       ControllerHelper.reloadOptions = originalReload;
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -81,7 +59,30 @@ test('Test_CreateEndUpdateController_TestShowAndSubmitSuccess_ExpectStatus', asy
       ControllerHelper.getFieldValue = originalGetField;
       ControllerHelper.resetFormFields = originalReset;
       ConsoleOperationsClient.endUpdate = originalEnd;
-   }
+   });
+
+   const showButtonEl = document.createElement('button');
+   const submitButtonEl = document.createElement('button');
+   const controller = UpdateEndController.createEndUpdateController({
+      showButtonEl,
+      submitButtonEl,
+      cancelButtonEl: document.createElement('button'),
+      panelEl: { id: 'end-update' },
+      statusEl: {},
+      updateEl: document.createElement('select'),
+      endDateEl: document.createElement('input'),
+      activatePanel: () => {},
+   });
+
+   await controller.show();
+   assert.deepEqual(activations, [{ id: 'end-update' }]);
+
+   await submitButtonEl.listeners.click();
+   assert.ok(
+      statuses.some((entry) => (
+         entry[1] === Strings.status.updateEnded && entry[2] === 'is-success'
+      ))
+   );
 });
 
 
@@ -105,51 +106,7 @@ test('Test_CreateEndUpdateController_TestValidationAndFailures_ExpectErrorStatus
    };
    ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
 
-   try {
-      const submitButtonEl = document.createElement('button');
-      const cancelButtonEl = document.createElement('button');
-      const controller = UpdateEndController.createEndUpdateController({
-         showButtonEl: document.createElement('button'),
-         submitButtonEl,
-         cancelButtonEl,
-         panelEl: {},
-         statusEl: {},
-         updateEl: document.createElement('select'),
-         endDateEl: document.createElement('input'),
-         activatePanel: () => {},
-      });
-
-      UpdateOptions.getSelectedUpdateIdentity = () => ({ title: '', startDate: '' });
-      ControllerHelper.getFieldValue = () => '';
-      await submitButtonEl.listeners.click();
-      assert.ok(
-         statuses.some((entry) => (
-            entry[1] === Strings.validation.entityRequired(Strings.labels.update)
-            && entry[2] === 'is-error'
-         ))
-      );
-
-      statuses.length = 0;
-      UpdateOptions.getSelectedUpdateIdentity = () => ({
-         title: 'Notice',
-         startDate: '2026-01-01',
-      });
-      ControllerHelper.getFieldValue = () => '2026-02-01';
-      ConsoleOperationsClient.endUpdate = async () => ({ success: false });
-      await submitButtonEl.listeners.click();
-      assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
-
-      statuses.length = 0;
-      ConsoleOperationsClient.endUpdate = async () => {
-         throw new Error('network');
-      };
-      await submitButtonEl.listeners.click();
-      assert.ok(statuses.some((entry) => entry[1] === Strings.common.requestFailed));
-
-      controller.hide();
-      cancelButtonEl.listeners.click();
-      assert.equal(hides.length, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
       UpdateOptions.getSelectedUpdateIdentity = originalIdentity;
       ControllerHelper.getFieldValue = originalGetField;
@@ -157,7 +114,51 @@ test('Test_CreateEndUpdateController_TestValidationAndFailures_ExpectErrorStatus
       ControllerHelper.hideConsolePanel = originalHide;
       ConsoleOperationsClient.endUpdate = originalEnd;
       ApiErrorMessageResolver.resolveConsoleMutationError = originalResolve;
-   }
+   });
+
+   const submitButtonEl = document.createElement('button');
+   const cancelButtonEl = document.createElement('button');
+   const controller = UpdateEndController.createEndUpdateController({
+      showButtonEl: document.createElement('button'),
+      submitButtonEl,
+      cancelButtonEl,
+      panelEl: {},
+      statusEl: {},
+      updateEl: document.createElement('select'),
+      endDateEl: document.createElement('input'),
+      activatePanel: () => {},
+   });
+
+   UpdateOptions.getSelectedUpdateIdentity = () => ({ title: '', startDate: '' });
+   ControllerHelper.getFieldValue = () => '';
+   await submitButtonEl.listeners.click();
+   assert.ok(
+      statuses.some((entry) => (
+         entry[1] === Strings.validation.entityRequired(Strings.labels.update)
+         && entry[2] === 'is-error'
+      ))
+   );
+
+   statuses.length = 0;
+   UpdateOptions.getSelectedUpdateIdentity = () => ({
+      title: 'Notice',
+      startDate: '2026-01-01',
+   });
+   ControllerHelper.getFieldValue = () => '2026-02-01';
+   ConsoleOperationsClient.endUpdate = async () => ({ success: false });
+   await submitButtonEl.listeners.click();
+   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+
+   statuses.length = 0;
+   ConsoleOperationsClient.endUpdate = async () => {
+      throw new Error('network');
+   };
+   await submitButtonEl.listeners.click();
+   assert.ok(statuses.some((entry) => entry[1] === Strings.common.requestFailed));
+
+   controller.hide();
+   cancelButtonEl.listeners.click();
+   assert.equal(hides.length, 2);
 });
 
 
@@ -184,28 +185,28 @@ test('Test_CreateEndUpdateController_TestReloadOptionsThrows_ExpectClearsFields'
    };
    ConsoleOperationsClient.endUpdate = async () => ({ success: true });
 
-   try {
-      const submitButtonEl = document.createElement('button');
-
-      UpdateEndController.createEndUpdateController({
-         showButtonEl: document.createElement('button'),
-         submitButtonEl,
-         cancelButtonEl: document.createElement('button'),
-         panelEl: {},
-         statusEl: {},
-         updateEl: document.createElement('select'),
-         endDateEl: document.createElement('input'),
-         activatePanel: () => {},
-      });
-
-      await submitButtonEl.listeners.click();
-      assert.equal(resets.length, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
       UpdateOptions.getSelectedUpdateIdentity = originalIdentity;
       ControllerHelper.getFieldValue = originalGetField;
       ControllerHelper.reloadOptions = originalReload;
       ControllerHelper.resetFormFields = originalReset;
       ConsoleOperationsClient.endUpdate = originalEnd;
-   }
+   });
+
+   const submitButtonEl = document.createElement('button');
+
+   UpdateEndController.createEndUpdateController({
+      showButtonEl: document.createElement('button'),
+      submitButtonEl,
+      cancelButtonEl: document.createElement('button'),
+      panelEl: {},
+      statusEl: {},
+      updateEl: document.createElement('select'),
+      endDateEl: document.createElement('input'),
+      activatePanel: () => {},
+   });
+
+   await submitButtonEl.listeners.click();
+   assert.equal(resets.length, 1);
 });

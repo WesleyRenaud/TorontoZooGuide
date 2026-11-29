@@ -6,6 +6,7 @@ import { AnimalsClient } from '../../../scripts/api/animalsClient.js';
 import { AnimalsRouter } from '../../../scripts/animals/animalsRouter.js';
 import { ListView } from '../../../scripts/animals/listView.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 async function _flush() {
@@ -84,18 +85,18 @@ test('Test_CreateAnimalsRouter_TestStart_ExpectRegions', async () => {
       setDetailHandlers: (handlers) => { detailHandlers = handlers; },
    });
 
-   try {
-      const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
-
-      await router.start();
-      await _flush();
-
-      assert.equal(renders.regions.length, Position.SECOND);
-      assert.ok(listHandlers);
-      assert.equal(detailHandlers, undefined);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreRouterStubs(originals);
-   }
+   });
+
+   const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
+
+   await router.start();
+   await _flush();
+
+   assert.equal(renders.regions.length, Position.SECOND);
+   assert.ok(listHandlers);
+   assert.equal(detailHandlers, undefined);
 });
 
 
@@ -109,18 +110,18 @@ test('Test_CreateAnimalsRouter_TestRegionSelected_ExpectExhibits', async () => {
       setDetailHandlers: () => {},
    });
 
-   try {
-      const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
-      await router.start();
-      await _flush();
-
-      listHandlers.onRegionSelected(region);
-      await _flush();
-
-      assert.equal(renders.exhibits.at(Position.FIRST).regionName, region.name);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreRouterStubs(originals);
-   }
+   });
+
+   const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
+   await router.start();
+   await _flush();
+
+   listHandlers.onRegionSelected(region);
+   await _flush();
+
+   assert.equal(renders.exhibits.at(Position.FIRST).regionName, region.name);
 });
 
 
@@ -135,20 +136,20 @@ test('Test_CreateAnimalsRouter_TestExhibitSelected_ExpectAnimals', async () => {
       setDetailHandlers: () => {},
    });
 
-   try {
-      const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
-      await router.start();
-      await _flush();
-      listHandlers.onRegionSelected(region);
-      await _flush();
-
-      listHandlers.onExhibitSelected(exhibitName);
-      await _flush();
-
-      assert.equal(renders.animals.at(Position.FIRST).exhibitName, exhibitName);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreRouterStubs(originals);
-   }
+   });
+
+   const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
+   await router.start();
+   await _flush();
+   listHandlers.onRegionSelected(region);
+   await _flush();
+
+   listHandlers.onExhibitSelected(exhibitName);
+   await _flush();
+
+   assert.equal(renders.animals.at(Position.FIRST).exhibitName, exhibitName);
 });
 
 
@@ -164,22 +165,22 @@ test('Test_CreateAnimalsRouter_TestAnimalSelected_ExpectDetail', async () => {
       setDetailHandlers: () => {},
    });
 
-   try {
-      const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
-      await router.start();
-      await _flush();
-      listHandlers.onRegionSelected(region);
-      await _flush();
-      listHandlers.onExhibitSelected(exhibitName);
-      await _flush();
-
-      listHandlers.onAnimalSelected(species);
-      await _flush();
-
-      assert.equal(renders.detail.at(Position.FIRST).animalInfo.species, species);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreRouterStubs(originals);
-   }
+   });
+
+   const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
+   await router.start();
+   await _flush();
+   listHandlers.onRegionSelected(region);
+   await _flush();
+   listHandlers.onExhibitSelected(exhibitName);
+   await _flush();
+
+   listHandlers.onAnimalSelected(species);
+   await _flush();
+
+   assert.equal(renders.detail.at(Position.FIRST).animalInfo.species, species);
 });
 
 
@@ -195,24 +196,24 @@ test('Test_CreateAnimalsRouter_TestBackFromDetail_ExpectAnimalsRerendered', asyn
       setDetailHandlers: (handlers) => { detailHandlers = handlers; },
    });
 
-   try {
-      const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
-      await router.start();
-      await _flush();
-      listHandlers.onRegionSelected(region);
-      await _flush();
-      listHandlers.onExhibitSelected(exhibitName);
-      await _flush();
-      listHandlers.onAnimalSelected('Lion');
-      await _flush();
-
-      detailHandlers.onBack();
-      await _flush();
-
-      assert.equal(renders.animals.length, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreRouterStubs(originals);
-   }
+   });
+
+   const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
+   await router.start();
+   await _flush();
+   listHandlers.onRegionSelected(region);
+   await _flush();
+   listHandlers.onExhibitSelected(exhibitName);
+   await _flush();
+   listHandlers.onAnimalSelected('Lion');
+   await _flush();
+
+   detailHandlers.onBack();
+   await _flush();
+
+   assert.equal(renders.animals.length, 2);
 });
 
 
@@ -227,22 +228,22 @@ test('Test_CreateAnimalsRouter_TestBackFromAnimals_ExpectExhibitsRerendered', as
       setDetailHandlers: () => {},
    });
 
-   try {
-      const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
-      await router.start();
-      await _flush();
-      listHandlers.onRegionSelected(region);
-      await _flush();
-      listHandlers.onExhibitSelected(exhibitName);
-      await _flush();
-
-      listHandlers.onBack();
-      await _flush();
-
-      assert.equal(renders.exhibits.length, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreRouterStubs(originals);
-   }
+   });
+
+   const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
+   await router.start();
+   await _flush();
+   listHandlers.onRegionSelected(region);
+   await _flush();
+   listHandlers.onExhibitSelected(exhibitName);
+   await _flush();
+
+   listHandlers.onBack();
+   await _flush();
+
+   assert.equal(renders.exhibits.length, 2);
 });
 
 
@@ -256,20 +257,20 @@ test('Test_CreateAnimalsRouter_TestBackFromExhibits_ExpectRegionsRerendered', as
       setDetailHandlers: () => {},
    });
 
-   try {
-      const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
-      await router.start();
-      await _flush();
-      listHandlers.onRegionSelected(region);
-      await _flush();
-
-      listHandlers.onBack();
-      await _flush();
-
-      assert.equal(renders.regions.length, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreRouterStubs(originals);
-   }
+   });
+
+   const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
+   await router.start();
+   await _flush();
+   listHandlers.onRegionSelected(region);
+   await _flush();
+
+   listHandlers.onBack();
+   await _flush();
+
+   assert.equal(renders.regions.length, 2);
 });
 
 
@@ -283,20 +284,20 @@ test('Test_CreateAnimalsRouter_TestRegionWithoutExhibits_ExpectAnimals', async (
       setDetailHandlers: () => {},
    });
 
-   try {
-      const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
-      await router.start();
-      await _flush();
-
-      listHandlers.onRegionSelected(region);
-      await _flush();
-      const lastAnimals = renders.animals.at(Position.LAST);
-
-      assert.equal(lastAnimals.regionName, region.name);
-      assert.equal(lastAnimals.exhibitName, region.name);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreRouterStubs(originals);
-   }
+   });
+
+   const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
+   await router.start();
+   await _flush();
+
+   listHandlers.onRegionSelected(region);
+   await _flush();
+   const lastAnimals = renders.animals.at(Position.LAST);
+
+   assert.equal(lastAnimals.regionName, region.name);
+   assert.equal(lastAnimals.exhibitName, region.name);
 });
 
 
@@ -310,20 +311,20 @@ test('Test_CreateAnimalsRouter_TestBackFromRegionWithoutExhibits_ExpectRegions',
       setDetailHandlers: () => {},
    });
 
-   try {
-      const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
-      await router.start();
-      await _flush();
-      listHandlers.onRegionSelected(region);
-      await _flush();
-
-      listHandlers.onBack();
-      await _flush();
-
-      assert.equal(renders.regions.length, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreRouterStubs(originals);
-   }
+   });
+
+   const router = AnimalsRouter.createAnimalsRouter({ listEl: { id: 'list' } });
+   await router.start();
+   await _flush();
+   listHandlers.onRegionSelected(region);
+   await _flush();
+
+   listHandlers.onBack();
+   await _flush();
+
+   assert.equal(renders.regions.length, 2);
 });
 
 
@@ -350,18 +351,18 @@ test('Test_CreateAnimalsRouter_TestStaleNavigation_ExpectSkippedRender', async (
       resolveFirst = resolve;
    });
 
-   try {
-      const router = AnimalsRouter.createAnimalsRouter({ listEl: {} });
-      const first = router.start();
-      AnimalsClient.getRegions = async () => secondRegions;
-      await router.start();
-      resolveFirst(firstRegions);
-      await first;
-
-      assert.deepEqual(renders, [secondRegions]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ListView.createAnimalsListView = originals.createAnimalsListView;
       AnimalDetailView.createAnimalDetailView = originals.createAnimalDetailView;
       AnimalsClient.getRegions = originals.getRegions;
-   }
+   });
+
+   const router = AnimalsRouter.createAnimalsRouter({ listEl: {} });
+   const first = router.start();
+   AnimalsClient.getRegions = async () => secondRegions;
+   await router.start();
+   resolveFirst(firstRegions);
+   await first;
+
+   assert.deepEqual(renders, [secondRegions]);
 });

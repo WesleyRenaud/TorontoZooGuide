@@ -6,6 +6,7 @@ import { SelectorResultRowBuilder } from '../../../../../scripts/itinerary/selec
 import { SpeciesLinkTitleBuilder } from '../../../../../scripts/animals/speciesLinkTitleBuilder.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
@@ -81,16 +82,16 @@ test('Test_CreateSelectorTextColumn_TestTitleParts_ExpectSpecies', () => {
       return el;
    };
 
-   try {
-      const column = ResultRenderer.createSelectorTextColumn({
-         titleParts: { species, enclosureName: 'Yard' },
-         onTitleClick: () => {},
-      });
-
-      assert.equal(column.querySelector('.animal-result-species')?.textContent, species);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SpeciesLinkTitleBuilder.createAnimalTitleLinkElement = originalParts;
-   }
+   });
+
+   const column = ResultRenderer.createSelectorTextColumn({
+      titleParts: { species, enclosureName: 'Yard' },
+      onTitleClick: () => {},
+   });
+
+   assert.equal(column.querySelector('.animal-result-species')?.textContent, species);
 });
 
 
@@ -247,19 +248,19 @@ test('Test_RenderSelectorResults_TestHasRowsFalse_ExpectEmptyViaBuilder', () => 
    const emptyText = 'None';
    SelectorResultRowBuilder.hasRows = () => false;
 
-   try {
-      ResultRenderer.renderSelectorResults({
-         resultsEl,
-         rows: [{ id: 'x' }],
-         emptyText,
-         getId: () => 'x',
-         isSelected: () => false,
-         renderRowLeft: () => createDomNode('div'),
-         onToggle: () => {},
-      });
-
-      assert.equal(resultsEl.children.at(Position.FIRST).textContent, emptyText);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorResultRowBuilder.hasRows = originalHasRows;
-   }
+   });
+
+   ResultRenderer.renderSelectorResults({
+      resultsEl,
+      rows: [{ id: 'x' }],
+      emptyText,
+      getId: () => 'x',
+      isSelected: () => false,
+      renderRowLeft: () => createDomNode('div'),
+      onToggle: () => {},
+   });
+
+   assert.equal(resultsEl.children.at(Position.FIRST).textContent, emptyText);
 });

@@ -5,6 +5,7 @@ import { RegionSelectorStoreHelper } from '../../../../../scripts/itinerary/sele
 import { ItinerarySearchContext } from '../../../../../scripts/itinerary/itinerarySearchContext.js';
 import { SearchContext } from '../../../../../scripts/search/searchContext.js';
 import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 test('Test_ResolveAnimalsByExhibitQueryContext_TestExistingDate_ExpectSameContext', async () => {
@@ -15,13 +16,13 @@ test('Test_ResolveAnimalsByExhibitQueryContext_TestExistingDate_ExpectSameContex
    };
    ItinerarySearchContext.getItineraryDateSearchContext = async () => existingContext;
 
-   try {
-      const context = await RegionSelectorStoreHelper.resolveAnimalsByExhibitQueryContext();
-
-      assert.deepEqual(context, existingContext);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItinerarySearchContext.getItineraryDateSearchContext = original;
-   }
+   });
+
+   const context = await RegionSelectorStoreHelper.resolveAnimalsByExhibitQueryContext();
+
+   assert.deepEqual(context, existingContext);
 });
 
 
@@ -42,16 +43,16 @@ test('Test_ResolveAnimalsByExhibitQueryContext_TestMissingDate_ExpectBuiltContex
       isoDate: value,
    });
 
-   try {
-      const context = await RegionSelectorStoreHelper.resolveAnimalsByExhibitQueryContext();
-
-      assert.equal(context.month, month);
-      assert.equal(context.day, day);
-      assert.equal(context.isoDate, isoDate);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItinerarySearchContext.getItineraryDateSearchContext = originalItinerary;
       SearchContext.buildDateSearchContext = originalSearch;
       VisitDateValidator.getToday = originalToday;
       VisitDateValidator.toISODate = originalIso;
-   }
+   });
+
+   const context = await RegionSelectorStoreHelper.resolveAnimalsByExhibitQueryContext();
+
+   assert.equal(context.month, month);
+   assert.equal(context.day, day);
+   assert.equal(context.isoDate, isoDate);
 });

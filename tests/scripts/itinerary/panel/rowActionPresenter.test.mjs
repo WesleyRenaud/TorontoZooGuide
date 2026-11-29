@@ -7,6 +7,7 @@ import { ScheduleItemSearcher } from '../../../../scripts/itinerary/panel/schedu
 import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_CanShowItineraryItemScheduleControls_TestPureTransportation_ExpectFalse', () => {
@@ -158,13 +159,13 @@ test('Test_BuildUnscheduleRowProps_TestMissingKey_ExpectEmpty', () => {
    const item = { species: 'Giant Panda', start_time: '1:00 PM', end_time: '1:30 PM' };
    ScheduleItemSearcher.getItineraryItemKey = () => '';
 
-   try {
-      const props = RowActionPresenter.buildUnscheduleRowProps(itemType, item, () => {});
-
-      assert.deepEqual(props, {});
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleItemSearcher.getItineraryItemKey = originalKey;
-   }
+   });
+
+   const props = RowActionPresenter.buildUnscheduleRowProps(itemType, item, () => {});
+
+   assert.deepEqual(props, {});
 });
 
 
@@ -174,13 +175,13 @@ test('Test_BuildScheduleRowProps_TestMissingTaggedRow_ExpectEmpty', () => {
    const item = { species: 'Giant Panda', exhibit: 'Bamboo' };
    ScheduleItemSearcher.tagScheduleItemRow = () => null;
 
-   try {
-      const props = RowActionPresenter.buildScheduleRowProps(itemType, item, () => {});
-
-      assert.deepEqual(props, {});
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleItemSearcher.tagScheduleItemRow = originalTag;
-   }
+   });
+
+   const props = RowActionPresenter.buildScheduleRowProps(itemType, item, () => {});
+
+   assert.deepEqual(props, {});
 });
 
 
@@ -275,13 +276,13 @@ test('Test_BuildRemoveRowProps_TestMissingKey_ExpectEmpty', () => {
    const item = { species: 'Giant Panda', exhibit: 'Bamboo' };
    ScheduleItemSearcher.getItineraryItemKey = () => '';
 
-   try {
-      const props = RowActionPresenter.buildRemoveRowProps(itemType, item, () => {});
-
-      assert.deepEqual(props, {});
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleItemSearcher.getItineraryItemKey = originalKey;
-   }
+   });
+
+   const props = RowActionPresenter.buildRemoveRowProps(itemType, item, () => {});
+
+   assert.deepEqual(props, {});
 });
 
 

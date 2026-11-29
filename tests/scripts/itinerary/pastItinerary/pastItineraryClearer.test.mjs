@@ -4,6 +4,7 @@ import test from 'node:test';
 import { PastItineraryClearer } from '../../../../scripts/itinerary/pastItinerary/pastItineraryClearer.js';
 import { RenderView } from '../../../../scripts/itinerary/panel/renderView.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_ClearPastItinerary_TestInjectedClear_ExpectCalled', async () => {
@@ -27,12 +28,12 @@ test('Test_ClearPastItinerary_TestDefaultClear_ExpectRenderView', async () => {
    const source = 'test';
    RenderView.clearStoredItinerary = async (deps) => { calls.push(deps); };
 
-   try {
-      await PastItineraryClearer.clearPastItinerary({ source });
-
-      assert.equal(calls.length, 1);
-      assert.equal(calls[Position.FIRST].source, source);
-   } finally {
+   using cleanup = deferCleanup(() => {
       RenderView.clearStoredItinerary = original;
-   }
+   });
+
+   await PastItineraryClearer.clearPastItinerary({ source });
+
+   assert.equal(calls.length, 1);
+   assert.equal(calls[Position.FIRST].source, source);
 });

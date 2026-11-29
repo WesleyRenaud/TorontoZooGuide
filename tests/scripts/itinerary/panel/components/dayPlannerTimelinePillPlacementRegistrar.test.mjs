@@ -5,6 +5,7 @@ import { DayPlannerTimelineMetrics } from '../../../../../scripts/itinerary/pane
 import { DayPlannerTimelinePillPlacementRegistrar } from '../../../../../scripts/itinerary/panel/components/dayPlannerTimelinePillPlacementRegistrar.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineLayoutConstants.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
@@ -125,21 +126,21 @@ test('Test_ResolveStripPlacementBand_TestDuration_ExpectFraction', () => {
       durationFraction: 0,
    });
 
-   try {
-      const band = DayPlannerTimelinePillPlacementRegistrar.resolveStripPlacementBand(
-         {},
-         offsetFraction,
-         durationMinutes,
-         slotMinutes
-      );
-
-      assert.deepEqual(band, {
-         offsetFraction,
-         durationFraction: durationMinutes / slotMinutes,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerTimelineMetrics.getPointPillStripPlacementBand = original;
-   }
+   });
+
+   const band = DayPlannerTimelinePillPlacementRegistrar.resolveStripPlacementBand(
+      {},
+      offsetFraction,
+      durationMinutes,
+      slotMinutes
+   );
+
+   assert.deepEqual(band, {
+      offsetFraction,
+      durationFraction: durationMinutes / slotMinutes,
+   });
 });
 
 
@@ -154,21 +155,21 @@ test('Test_ResolveStripPlacementBand_TestZeroSlot_ExpectDurationOverDefault', ()
       durationFraction: 0,
    });
 
-   try {
-      const band = DayPlannerTimelinePillPlacementRegistrar.resolveStripPlacementBand(
-         {},
-         offsetFraction,
-         durationMinutes,
-         slotMinutes
-      );
-
-      assert.deepEqual(band, {
-         offsetFraction,
-         durationFraction: durationMinutes / TimelineLayoutConstants.TIMELINE_SLOT_MINUTES,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerTimelineMetrics.getPointPillStripPlacementBand = original;
-   }
+   });
+
+   const band = DayPlannerTimelinePillPlacementRegistrar.resolveStripPlacementBand(
+      {},
+      offsetFraction,
+      durationMinutes,
+      slotMinutes
+   );
+
+   assert.deepEqual(band, {
+      offsetFraction,
+      durationFraction: durationMinutes / TimelineLayoutConstants.TIMELINE_SLOT_MINUTES,
+   });
 });
 
 
@@ -182,14 +183,14 @@ test('Test_ResolveStripPlacementBand_TestPoint_ExpectZeroDuration', () => {
 
    DayPlannerTimelineMetrics.getPointPillStripPlacementBand = () => pointBand;
 
-   try {
-      const band = DayPlannerTimelinePillPlacementRegistrar.resolveStripPlacementBand(
-         {},
-         offsetFraction
-      );
-
-      assert.deepEqual(band, pointBand);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerTimelineMetrics.getPointPillStripPlacementBand = original;
-   }
+   });
+
+   const band = DayPlannerTimelinePillPlacementRegistrar.resolveStripPlacementBand(
+      {},
+      offsetFraction
+   );
+
+   assert.deepEqual(band, pointBand);
 });

@@ -5,6 +5,7 @@ import { MapClient } from '../../../scripts/api/mapClient.js';
 import { TransportationRouteControlsController } from '../../../scripts/map/transportationRouteControlsController.js';
 import { Strings } from '../../../scripts/strings.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { createDomNode } from '../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
@@ -72,15 +73,15 @@ test('Test_InitTransportationRouteControls_TestRoutes_ExpectRenderedAndReturned'
    const routes = [{ name: transportation, routes: ['summer'] }];
    MapClient.getTransportationRoutes = async () => routes;
 
-   try {
-      const result = await TransportationRouteControlsController.initTransportationRouteControls(
-         container,
-      );
-
-      assert.equal(result, routes);
-      assert.equal(container.children.length, Position.SECOND);
-      assert.equal(container.children.at(Position.FIRST).dataset.transportation, transportation);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MapClient.getTransportationRoutes = originalGet;
-   }
+   });
+
+   const result = await TransportationRouteControlsController.initTransportationRouteControls(
+      container,
+   );
+
+   assert.equal(result, routes);
+   assert.equal(container.children.length, Position.SECOND);
+   assert.equal(container.children.at(Position.FIRST).dataset.transportation, transportation);
 });

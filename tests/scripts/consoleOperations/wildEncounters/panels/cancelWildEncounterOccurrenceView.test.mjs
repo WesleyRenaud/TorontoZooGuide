@@ -9,6 +9,7 @@ import { ConsoleSelectFieldBuilder } from '../../../../../scripts/consoleOperati
 import { ConsoleStatusBuilder } from '../../../../../scripts/consoleOperations/templates/consoleStatusBuilder.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 test('Test_CreateCancelWildEncounterOccurrencePanel_TestWiring_ExpectShellOptions', () => {
    const originals = {
@@ -29,24 +30,24 @@ test('Test_CreateCancelWildEncounterOccurrencePanel_TestWiring_ExpectShellOption
    ConsoleActionsBuilder.createActions = (options) => ({ kind: 'createActions', ...options });
    ConsoleStatusBuilder.createStatus = (options) => ({ kind: 'createStatus', ...options });
 
-   try {
-      const result = CancelWildEncounterOccurrenceView.createCancelWildEncounterOccurrencePanel();
-
-      assert.deepEqual(result, { panel: true });
-      assert.equal(captured.panelId, 'cancelWildEncounterOccurrencePanel');
-      assert.equal(captured.title, Strings.panelTitles.cancelWildEncounterOccurrence);
-      assert.equal(captured.bodyChildren.length, 5);
-      assert.equal(captured.bodyChildren.at(Position.FIRST).inputId, 'cancelWildEncounterOccurrenceName');
-      assert.equal(captured.bodyChildren.at(Position.SECOND).inputId, 'cancelWildEncounterOccurrenceDate');
-      assert.equal(captured.bodyChildren.at(Position.THIRD).inputId, 'cancelWildEncounterOccurrenceTimes');
-      assert.equal(captured.bodyChildren.at(Position.THIRD).helpText, Strings.help.cancelOccurrenceTimes);
-      assert.equal(captured.bodyChildren.at(Position.FOURTH).submitId, 'submitCancelWildEncounterOccurrence');
-      assert.equal(captured.bodyChildren[4].statusId, 'cancelWildEncounterOccurrenceStatus');
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsolePanelShellBuilder.createPanelShell = originals.createPanelShell;
       ConsoleSelectFieldBuilder.createSelectField = originals.createSelectField;
       ConsoleScheduleTimesCheckboxFieldBuilder.createScheduleTimesCheckboxField = originals.createScheduleTimesCheckboxField;
       ConsoleActionsBuilder.createActions = originals.createActions;
       ConsoleStatusBuilder.createStatus = originals.createStatus;
-   }
+   });
+
+   const result = CancelWildEncounterOccurrenceView.createCancelWildEncounterOccurrencePanel();
+
+   assert.deepEqual(result, { panel: true });
+   assert.equal(captured.panelId, 'cancelWildEncounterOccurrencePanel');
+   assert.equal(captured.title, Strings.panelTitles.cancelWildEncounterOccurrence);
+   assert.equal(captured.bodyChildren.length, 5);
+   assert.equal(captured.bodyChildren.at(Position.FIRST).inputId, 'cancelWildEncounterOccurrenceName');
+   assert.equal(captured.bodyChildren.at(Position.SECOND).inputId, 'cancelWildEncounterOccurrenceDate');
+   assert.equal(captured.bodyChildren.at(Position.THIRD).inputId, 'cancelWildEncounterOccurrenceTimes');
+   assert.equal(captured.bodyChildren.at(Position.THIRD).helpText, Strings.help.cancelOccurrenceTimes);
+   assert.equal(captured.bodyChildren.at(Position.FOURTH).submitId, 'submitCancelWildEncounterOccurrence');
+   assert.equal(captured.bodyChildren[4].statusId, 'cancelWildEncounterOccurrenceStatus');
 });
