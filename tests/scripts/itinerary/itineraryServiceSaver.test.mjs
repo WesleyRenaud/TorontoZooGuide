@@ -12,6 +12,7 @@ import { ItineraryServiceSaver } from '../../../scripts/itinerary/itineraryServi
 import { ItineraryShape } from '../../../scripts/itinerary/itineraryShape.js';
 import { ItineraryValidationResult } from '../../../scripts/itinerary/itineraryValidationResult.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 test('Test_SaveItinerary_TestCancelledConfirmation_ExpectCancelledResult', async () => {
@@ -27,19 +28,19 @@ test('Test_SaveItinerary_TestCancelledConfirmation_ExpectCancelledResult', async
    ItineraryClient.getItineraryDateRequest = async () => ({ date });
    ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations = async () => cancelled;
 
-   try {
-      const result = await ItineraryServiceSaver.saveItinerary({ date }, {
-         selectedExhibits,
-         overridingConflictingGuardiansTalks: true,
-      });
-
-      assert.equal(result, cancelled);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryShape.toSetItineraryPayload = originalPayload;
       ItinerarySearchContext.getItineraryDateSearchContext = originalContext;
       ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations = originalConfirm;
       ItineraryClient.getItineraryDateRequest = originalDateRequest;
-   }
+   });
+
+   const result = await ItineraryServiceSaver.saveItinerary({ date }, {
+      selectedExhibits,
+      overridingConflictingGuardiansTalks: true,
+   });
+
+   assert.equal(result, cancelled);
 });
 
 
@@ -60,20 +61,20 @@ test('Test_SaveItinerary_TestVisitTimeConfirmations_ExpectPayloadFlags', async (
       return { cancelled: true };
    };
 
-   try {
-      await ItineraryServiceSaver.saveItinerary({ date }, {
-         confirmingShortVisit,
-         confirmingEarlyAdmission,
-      });
-
-      assert.equal(payloads[Position.FIRST].confirmingShortVisit, confirmingShortVisit);
-      assert.equal(payloads[Position.FIRST].confirmingEarlyAdmission, confirmingEarlyAdmission);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryShape.toSetItineraryPayload = originalPayload;
       ItinerarySearchContext.getItineraryDateSearchContext = originalContext;
       ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations = originalConfirm;
       ItineraryClient.getItineraryDateRequest = originalDateRequest;
-   }
+   });
+
+   await ItineraryServiceSaver.saveItinerary({ date }, {
+      confirmingShortVisit,
+      confirmingEarlyAdmission,
+   });
+
+   assert.equal(payloads[Position.FIRST].confirmingShortVisit, confirmingShortVisit);
+   assert.equal(payloads[Position.FIRST].confirmingEarlyAdmission, confirmingEarlyAdmission);
 });
 
 
@@ -97,19 +98,19 @@ test('Test_SaveItinerary_TestErrorType_ExpectThrowsResolvedMessage', async () =>
    ItineraryErrorTypes.isItinerarySuccess = () => false;
    ItineraryErrorTypes.resolveItineraryErrorMessage = () => message;
 
-   try {
-      await assert.rejects(
-         () => ItineraryServiceSaver.saveItinerary({ date }),
-         new RegExp(message)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryShape.toSetItineraryPayload = originalPayload;
       ItinerarySearchContext.getItineraryDateSearchContext = originalContext;
       ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations = originalConfirm;
       ItineraryClient.getItineraryDateRequest = originalDateRequest;
       ItineraryErrorTypes.isItinerarySuccess = originalSuccess;
       ItineraryErrorTypes.resolveItineraryErrorMessage = originalResolve;
-   }
+   });
+
+   await assert.rejects(
+      () => ItineraryServiceSaver.saveItinerary({ date }),
+      new RegExp(message)
+   );
 });
 
 
@@ -157,14 +158,7 @@ test('Test_SaveItinerary_TestDateChanged_ExpectDiffAppliedAndDispatched', async 
       dispatches.push(itinerary);
    };
 
-   try {
-      const result = await ItineraryServiceSaver.saveItinerary({ date });
-
-      assert.equal(result, normalized);
-      assert.deepEqual(result.saveIssues, issues);
-      assert.equal(dispatches.length, 1);
-      assert.deepEqual(applyCalls[Position.FIRST][Position.THIRD], { adjustments: [adjustment] });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryShape.toSetItineraryPayload = originalPayload;
       ItinerarySearchContext.getItineraryDateSearchContext = originalContext;
       ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations = originalConfirm;
@@ -175,7 +169,14 @@ test('Test_SaveItinerary_TestDateChanged_ExpectDiffAppliedAndDispatched', async 
       ItineraryDiff.buildItineraryDiff = originalDiff;
       ItineraryValidationResult.applyItineraryDiffToValidation = originalApply;
       ItineraryService.dispatchItineraryUpdated = originalDispatch;
-   }
+   });
+
+   const result = await ItineraryServiceSaver.saveItinerary({ date });
+
+   assert.equal(result, normalized);
+   assert.deepEqual(result.saveIssues, issues);
+   assert.equal(dispatches.length, 1);
+   assert.deepEqual(applyCalls[Position.FIRST][Position.THIRD], { adjustments: [adjustment] });
 });
 
 

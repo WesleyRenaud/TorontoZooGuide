@@ -10,6 +10,7 @@ import { WildEncounterUnscheduleFragment } from '../../../../scripts/itinerary/p
 import { ItineraryErrorTypes } from '../../../../scripts/itinerary/itineraryErrorTypes.js';
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
@@ -115,17 +116,17 @@ test('Test_BuildGuardiansTalkUnscheduleSection_TestWithTime_ExpectSection', () =
       talkTime,
    });
 
-   try {
-      const section = ItineraryBuildWarningsContentBuilder.buildGuardiansTalkUnscheduleSection([], strings);
-
-      assert.deepEqual(section, {
-         type: ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS,
-         title: strings.buildWarningScheduleOverlapTitle,
-         message: strings.buildWarningScheduleOverlapMessage(talkName, talkTime),
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       GuardiansTalkUnscheduleFragment.getPrimaryGuardiansTalkFromUnscheduleIssues = original;
-   }
+   });
+
+   const section = ItineraryBuildWarningsContentBuilder.buildGuardiansTalkUnscheduleSection([], strings);
+
+   assert.deepEqual(section, {
+      type: ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS,
+      title: strings.buildWarningScheduleOverlapTitle,
+      message: strings.buildWarningScheduleOverlapMessage(talkName, talkTime),
+   });
 });
 
 
@@ -136,13 +137,13 @@ test('Test_BuildGuardiansTalkUnscheduleSection_TestWithoutTime_ExpectOverlapMess
       talkName,
    });
 
-   try {
-      const section = ItineraryBuildWarningsContentBuilder.buildGuardiansTalkUnscheduleSection([], strings);
-
-      assert.equal(section.message, strings.buildWarningScheduleOverlapMessageWithoutTime(talkName));
-   } finally {
+   using cleanup = deferCleanup(() => {
       GuardiansTalkUnscheduleFragment.getPrimaryGuardiansTalkFromUnscheduleIssues = original;
-   }
+   });
+
+   const section = ItineraryBuildWarningsContentBuilder.buildGuardiansTalkUnscheduleSection([], strings);
+
+   assert.equal(section.message, strings.buildWarningScheduleOverlapMessageWithoutTime(talkName));
 });
 
 
@@ -150,13 +151,13 @@ test('Test_BuildGuardiansTalkUnscheduleSection_TestMissingTalk_ExpectNull', () =
    const original = GuardiansTalkUnscheduleFragment.getPrimaryGuardiansTalkFromUnscheduleIssues;
    GuardiansTalkUnscheduleFragment.getPrimaryGuardiansTalkFromUnscheduleIssues = () => null;
 
-   try {
-      const section = ItineraryBuildWarningsContentBuilder.buildGuardiansTalkUnscheduleSection([], strings);
-
-      assert.equal(section, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       GuardiansTalkUnscheduleFragment.getPrimaryGuardiansTalkFromUnscheduleIssues = original;
-   }
+   });
+
+   const section = ItineraryBuildWarningsContentBuilder.buildGuardiansTalkUnscheduleSection([], strings);
+
+   assert.equal(section, null);
 });
 
 
@@ -169,16 +170,16 @@ test('Test_BuildWildEncounterUnscheduleSection_TestWithTime_ExpectMessage', () =
       encounterTime,
    });
 
-   try {
-      const section = ItineraryBuildWarningsContentBuilder.buildWildEncounterUnscheduleSection([], strings);
-
-      assert.equal(
-         section.message,
-         strings.buildWarningWildEncounterOverlapMessage(encounterName, encounterTime)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       WildEncounterUnscheduleFragment.getPrimaryWildEncounterFromUnscheduleIssues = original;
-   }
+   });
+
+   const section = ItineraryBuildWarningsContentBuilder.buildWildEncounterUnscheduleSection([], strings);
+
+   assert.equal(
+      section.message,
+      strings.buildWarningWildEncounterOverlapMessage(encounterName, encounterTime)
+   );
 });
 
 
@@ -189,16 +190,16 @@ test('Test_BuildWildEncounterUnscheduleSection_TestWithoutTime_ExpectMessage', (
       encounterName,
    });
 
-   try {
-      const section = ItineraryBuildWarningsContentBuilder.buildWildEncounterUnscheduleSection([], strings);
-
-      assert.equal(
-         section.message,
-         strings.buildWarningWildEncounterOverlapMessageWithoutTime(encounterName)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       WildEncounterUnscheduleFragment.getPrimaryWildEncounterFromUnscheduleIssues = original;
-   }
+   });
+
+   const section = ItineraryBuildWarningsContentBuilder.buildWildEncounterUnscheduleSection([], strings);
+
+   assert.equal(
+      section.message,
+      strings.buildWarningWildEncounterOverlapMessageWithoutTime(encounterName)
+   );
 });
 
 
@@ -212,17 +213,17 @@ test('Test_BuildGuardiansTalkWithoutAnimalSections_TestTalks_ExpectMessages', ()
       { talkName: secondTalkName },
    ];
 
-   try {
-      const talkSections = ItineraryBuildWarningsContentBuilder.buildGuardiansTalkWithoutAnimalSections([], strings);
-
-      assert.equal(talkSections.length, Position.THIRD);
-      assert.equal(
-         talkSections.at(Position.FIRST).message,
-         strings.buildWarningWithoutAnimalMessage(talkName, talkTime)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       GuardiansTalkWithoutAnimalFragment.getGuardiansTalksFromWithoutAnimalIssues = originalTalks;
-   }
+   });
+
+   const talkSections = ItineraryBuildWarningsContentBuilder.buildGuardiansTalkWithoutAnimalSections([], strings);
+
+   assert.equal(talkSections.length, Position.THIRD);
+   assert.equal(
+      talkSections.at(Position.FIRST).message,
+      strings.buildWarningWithoutAnimalMessage(talkName, talkTime)
+   );
 });
 
 
@@ -235,14 +236,14 @@ test('Test_BuildAttractionWithoutAnimalSections_TestAttraction_ExpectMessage', (
    ];
    AttractionWithoutAnimalFragment.attractionWithoutAnimalMessage = () => attractionMessage;
 
-   try {
-      const attractionSections = ItineraryBuildWarningsContentBuilder.buildAttractionWithoutAnimalSections([], strings);
-
-      assert.equal(attractionSections.at(Position.FIRST).message, attractionMessage);
-   } finally {
+   using cleanup = deferCleanup(() => {
       AttractionWithoutAnimalFragment.getAttractionsFromWithoutAnimalIssues = originalAttractions;
       AttractionWithoutAnimalFragment.attractionWithoutAnimalMessage = originalMessage;
-   }
+   });
+
+   const attractionSections = ItineraryBuildWarningsContentBuilder.buildAttractionWithoutAnimalSections([], strings);
+
+   assert.equal(attractionSections.at(Position.FIRST).message, attractionMessage);
 });
 
 
@@ -258,21 +259,21 @@ test('Test_BuildFixedTimeItemLongWaitSections_TestItems_ExpectMessages', () => {
       { itemName: encounterName, typePhrase: encounterPhrase },
    ];
 
-   try {
-      const waitSections = ItineraryBuildWarningsContentBuilder.buildFixedTimeItemLongWaitSections([], strings);
-
-      assert.equal(waitSections.length, Position.THIRD);
-      assert.equal(
-         waitSections.at(Position.FIRST).message,
-         strings.buildWarningLongWaitMessage(talkName, talkTime, talkPhrase)
-      );
-      assert.equal(
-         waitSections.at(Position.SECOND).message,
-         strings.buildWarningLongWaitMessageWithoutTime(encounterName, encounterPhrase)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       FixedTimeItemLongWaitFragment.getFixedTimeItemsFromLongWaitIssues = originalLongWait;
-   }
+   });
+
+   const waitSections = ItineraryBuildWarningsContentBuilder.buildFixedTimeItemLongWaitSections([], strings);
+
+   assert.equal(waitSections.length, Position.THIRD);
+   assert.equal(
+      waitSections.at(Position.FIRST).message,
+      strings.buildWarningLongWaitMessage(talkName, talkTime, talkPhrase)
+   );
+   assert.equal(
+      waitSections.at(Position.SECOND).message,
+      strings.buildWarningLongWaitMessageWithoutTime(encounterName, encounterPhrase)
+   );
 });
 
 

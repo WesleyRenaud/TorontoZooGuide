@@ -5,6 +5,7 @@ import { SvgPathParser } from '../../../scripts/map/svgPathParser.js';
 import { WalkGraphPathCalculator } from '../../../scripts/map/walkGraphPathCalculator.js';
 import { WalkGraphPathGeometryHelper } from '../../../scripts/map/walkGraphPathGeometryHelper.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks({
@@ -44,19 +45,19 @@ test('Test_GetWalkGraphPathSegments_TestCachesParsedSegments_ExpectReuse', () =>
       selector === '#walk-graph-path' ? pathEl : null
    );
 
-   try {
-      WalkGraphPathCalculator.resetWalkGraphPathCache();
-      const first = WalkGraphPathCalculator.getWalkGraphPathSegments();
-      const second = WalkGraphPathCalculator.getWalkGraphPathSegments();
-
-      assert.equal(first, segments);
-      assert.equal(second, segments);
-      assert.equal(parseCalls, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SvgPathParser.parseSvgPathD = originalParse;
       document.querySelector = originalQuery;
       WalkGraphPathCalculator.resetWalkGraphPathCache();
-   }
+   });
+
+   WalkGraphPathCalculator.resetWalkGraphPathCache();
+   const first = WalkGraphPathCalculator.getWalkGraphPathSegments();
+   const second = WalkGraphPathCalculator.getWalkGraphPathSegments();
+
+   assert.equal(first, segments);
+   assert.equal(second, segments);
+   assert.equal(parseCalls, Position.SECOND);
 });
 
 
@@ -100,18 +101,18 @@ test('Test_BuildPathDFromWalkGraphSegments_TestFallbackThenSlice_ExpectJoinedPat
       pathParts.push(curve);
    };
 
-   try {
-      const pathD = WalkGraphPathCalculator.buildPathDFromWalkGraphSegments(segments, [
-         start,
-         mid,
-         { x: 10, y: 10 },
-      ]);
-
-      assert.equal(pathD, `M ${start.x} ${start.y} L ${mid.x} ${mid.y} ${curve}`);
-   } finally {
+   using cleanup = deferCleanup(() => {
       WalkGraphPathGeometryHelper.findSliceBetweenPoints = originalFind;
       WalkGraphPathGeometryHelper.appendSlice = originalAppend;
-   }
+   });
+
+   const pathD = WalkGraphPathCalculator.buildPathDFromWalkGraphSegments(segments, [
+      start,
+      mid,
+      { x: 10, y: 10 },
+   ]);
+
+   assert.equal(pathD, `M ${start.x} ${start.y} L ${mid.x} ${mid.y} ${curve}`);
 });
 
 
@@ -127,20 +128,20 @@ test('Test_BuildPathDFromWalkGraphSegments_TestAllFallback_ExpectPolyline', () =
    WalkGraphPathGeometryHelper.findSliceBetweenPoints = () => null;
    WalkGraphPathGeometryHelper.appendSlice = () => {};
 
-   try {
-      const pathD = WalkGraphPathCalculator.buildPathDFromWalkGraphSegments(
-         [{ tag: 'M' }, { tag: 'L' }],
-         points
-      );
-
-      assert.equal(
-         pathD,
-         `M ${points.at(Position.FIRST).x} ${points.at(Position.FIRST).y} L ${points.at(Position.SECOND).x} ${points.at(Position.SECOND).y} L ${points.at(Position.THIRD).x} ${points.at(Position.THIRD).y}`
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       WalkGraphPathGeometryHelper.findSliceBetweenPoints = originalFind;
       WalkGraphPathGeometryHelper.appendSlice = originalAppend;
-   }
+   });
+
+   const pathD = WalkGraphPathCalculator.buildPathDFromWalkGraphSegments(
+      [{ tag: 'M' }, { tag: 'L' }],
+      points
+   );
+
+   assert.equal(
+      pathD,
+      `M ${points.at(Position.FIRST).x} ${points.at(Position.FIRST).y} L ${points.at(Position.SECOND).x} ${points.at(Position.SECOND).y} L ${points.at(Position.THIRD).x} ${points.at(Position.THIRD).y}`
+   );
 });
 
 
@@ -154,15 +155,15 @@ test('Test_BuildPathDFromWalkGraphSegments_TestNoParts_ExpectEmpty', () => {
    });
    WalkGraphPathGeometryHelper.appendSlice = () => {};
 
-   try {
-      const pathD = WalkGraphPathCalculator.buildPathDFromWalkGraphSegments(
-         [{ tag: 'M' }],
-         [{ x: 0, y: 0 }, { x: 1, y: 1 }]
-      );
-
-      assert.equal(pathD, '');
-   } finally {
+   using cleanup = deferCleanup(() => {
       WalkGraphPathGeometryHelper.findSliceBetweenPoints = originalFind;
       WalkGraphPathGeometryHelper.appendSlice = originalAppend;
-   }
+   });
+
+   const pathD = WalkGraphPathCalculator.buildPathDFromWalkGraphSegments(
+      [{ tag: 'M' }],
+      [{ x: 0, y: 0 }, { x: 1, y: 1 }]
+   );
+
+   assert.equal(pathD, '');
 });

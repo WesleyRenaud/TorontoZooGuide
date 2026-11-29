@@ -6,6 +6,7 @@ import { AnimalsClient } from '../../../scripts/api/animalsClient.js';
 import { SpeciesOverlayBuilder } from '../../../scripts/overlays/speciesOverlayBuilder.js';
 import { Strings } from '../../../scripts/strings.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { createDomNode } from '../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 import { createFetchMock } from '../helpers/fetchMock.mjs';
@@ -219,7 +220,7 @@ test('Test_Species_TestSpeciesOverlayNextArrowFetchesAndSwapsTo_ExpectOk', async
    );
 });
 
-test('Test_InitSpeciesOverlay_TestCloseMissingRenderNavigateGuards_ExpectHandled', async () => {
+test('Test_InitSpeciesOverlay_TestCloseMissingRenderNavigateGuards_ExpectHandled', async (context) => {
    const overlay = document.getElementById('speciesOverlay');
    const closeButton = overlay?.querySelector('.species-close');
    const controller = SpeciesFragment.initSpeciesOverlay();
@@ -237,37 +238,30 @@ test('Test_InitSpeciesOverlay_TestCloseMissingRenderNavigateGuards_ExpectHandled
    controller.openFromAnimal(null);
    assert.equal(overlay?.classList.contains('hidden'), true);
 
-   const originalResolve = SpeciesOverlayBuilder.resolveOverlayElements;
-   SpeciesOverlayBuilder.resolveOverlayElements = () => ({
+   const resolveOverlayElements = context.mock.method(SpeciesOverlayBuilder, 'resolveOverlayElements', () => ({
       overlay: null,
       content: null,
       closeButton: null,
+   }));
+   controller.openFromAnimal({
+      species: 'African Lion',
+      exhibit: 'Africa Savanna',
    });
-   try {
-      controller.openFromAnimal({
-         species: 'African Lion',
-         exhibit: 'Africa Savanna',
-      });
-   } finally {
-      SpeciesOverlayBuilder.resolveOverlayElements = originalResolve;
-   }
+   resolveOverlayElements.mock.restore();
 
    const originalHeader = SpeciesOverlayBuilder.createOverlayHeader;
-   SpeciesOverlayBuilder.createOverlayHeader = (options) => {
+   const createOverlayHeader = context.mock.method(SpeciesOverlayBuilder, 'createOverlayHeader', (options) => {
       const header = originalHeader(options);
       if (options.linkedAnimals.length < 2) {
          void options.onNavigate(1);
       }
       return header;
-   };
-   try {
-      controller.openFromAnimal({
-         species: 'African Lion',
-         exhibit: 'Africa Savanna',
-      });
-   } finally {
-      SpeciesOverlayBuilder.createOverlayHeader = originalHeader;
-   }
+   });
+   controller.openFromAnimal({
+      species: 'African Lion',
+      exhibit: 'Africa Savanna',
+   });
+   createOverlayHeader.mock.restore();
 
    const originalGet = AnimalsClient.getAnimalInformation;
    let resolveSlow;
@@ -285,47 +279,47 @@ test('Test_InitSpeciesOverlay_TestCloseMissingRenderNavigateGuards_ExpectHandled
          };
    };
 
-   try {
-      controller.openFromAnimal(
-         {
-            species: 'Golden Lion Tamarin',
-            exhibit: 'Americas Pavilion',
-         },
-         {
-            linkedAnimals: [
-               { species: 'Golden Lion Tamarin', exhibit: 'Americas Pavilion' },
-               { species: 'Two-Toed Sloth', exhibit: 'Americas Pavilion' },
-            ],
-         }
-      );
+   using cleanup = deferCleanup(() => {
+      AnimalsClient.getAnimalInformation = originalGet;
+   });
 
-      const nextButton = document.getElementById('speciesOverlay')
-         ?.querySelector('.species-overlay-nav-next');
-      nextButton.click();
-      nextButton.click();
-      resolveSlow();
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      let resolveStale;
-      AnimalsClient.getAnimalInformation = async () => {
-         await new Promise((resolve) => {
-            resolveStale = resolve;
-         });
-         return {
-            species: 'Stale Animal',
-            exhibit: 'Americas Pavilion',
-         };
-      };
-      nextButton.click();
-      controller.openFromAnimal({
+   controller.openFromAnimal(
+      {
          species: 'Golden Lion Tamarin',
          exhibit: 'Americas Pavilion',
+      },
+      {
+         linkedAnimals: [
+            { species: 'Golden Lion Tamarin', exhibit: 'Americas Pavilion' },
+            { species: 'Two-Toed Sloth', exhibit: 'Americas Pavilion' },
+         ],
+      }
+   );
+
+   const nextButton = document.getElementById('speciesOverlay')
+      ?.querySelector('.species-overlay-nav-next');
+   nextButton.click();
+   nextButton.click();
+   resolveSlow();
+   await new Promise((resolve) => setTimeout(resolve, 0));
+
+   let resolveStale;
+   AnimalsClient.getAnimalInformation = async () => {
+      await new Promise((resolve) => {
+         resolveStale = resolve;
       });
-      resolveStale();
-      await new Promise((resolve) => setTimeout(resolve, 0));
-   } finally {
-      AnimalsClient.getAnimalInformation = originalGet;
-   }
+      return {
+         species: 'Stale Animal',
+         exhibit: 'Americas Pavilion',
+      };
+   };
+   nextButton.click();
+   controller.openFromAnimal({
+      species: 'Golden Lion Tamarin',
+      exhibit: 'Americas Pavilion',
+   });
+   resolveStale();
+   await new Promise((resolve) => setTimeout(resolve, 0));
 });
 
 test('Test_InitSpeciesOverlay_TestEscapeWhileOpen_ExpectClosedAndEventConsumed', () => {

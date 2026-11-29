@@ -4,6 +4,7 @@ import test from 'node:test';
 import { ClosedExhibitFragment } from '../../../scripts/map/closedExhibitFragment.js';
 import { ClosedExhibitOverlayHelper } from '../../../scripts/map/closedExhibitOverlayHelper.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 const africanRainforest = 'african-rainforest';
 const malayanWoods = 'malayan-woods';
@@ -26,20 +27,20 @@ test('Test_SetClosedExhibitOverlaysVisible_TestKeys_ExpectHideAndShow', () => {
       calls.push(['show', key]);
    };
 
-   try {
-      ClosedExhibitFragment.setClosedExhibitOverlaysVisible([africanRainforest, malayanWoods]);
-
-      assert.deepEqual(calls, [
-         ['hide', overlays],
-         ['show', africanRainforest],
-         ['show', malayanWoods],
-      ]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ClosedExhibitOverlayHelper.getClosedExhibitOverlays = originalGet;
       ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys = originalNormalize;
       ClosedExhibitOverlayHelper.hideClosedExhibitOverlays = originalHide;
       ClosedExhibitOverlayHelper.showClosedExhibitOverlay = originalShow;
-   }
+   });
+
+   ClosedExhibitFragment.setClosedExhibitOverlaysVisible([africanRainforest, malayanWoods]);
+
+   assert.deepEqual(calls, [
+      ['hide', overlays],
+      ['show', africanRainforest],
+      ['show', malayanWoods],
+   ]);
 });
 
 
@@ -52,15 +53,15 @@ test('Test_SyncClosedExhibitOverlays_TestMissingFetch_ExpectEmpty', async () => 
    };
    ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys = (rows) => rows;
 
-   try {
-      const keys = await ClosedExhibitFragment.syncClosedExhibitOverlays({}, {});
-
-      assert.deepEqual(keys, []);
-      assert.deepEqual(visible.at(Position.LAST), []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSet;
       ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys = originalNormalize;
-   }
+   });
+
+   const keys = await ClosedExhibitFragment.syncClosedExhibitOverlays({}, {});
+
+   assert.deepEqual(keys, []);
+   assert.deepEqual(visible.at(Position.LAST), []);
 });
 
 
@@ -74,18 +75,18 @@ test('Test_SyncClosedExhibitOverlays_TestFetchKeys_ExpectReturned', async () => 
    };
    ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys = (rows) => rows;
 
-   try {
-      const keys = await ClosedExhibitFragment.syncClosedExhibitOverlays({
-         closedExhibit: {
-            fetch: async () => closedKeys,
-         },
-      }, { day: 1 });
-
-      assert.deepEqual(keys, closedKeys);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSet;
       ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys = originalNormalize;
-   }
+   });
+
+   const keys = await ClosedExhibitFragment.syncClosedExhibitOverlays({
+      closedExhibit: {
+         fetch: async () => closedKeys,
+      },
+   }, { day: 1 });
+
+   assert.deepEqual(keys, closedKeys);
 });
 
 
@@ -95,18 +96,18 @@ test('Test_SyncClosedExhibitOverlays_TestFetchFailure_ExpectEmpty', async () => 
    ClosedExhibitFragment.setClosedExhibitOverlaysVisible = () => {};
    ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys = (rows) => rows;
 
-   try {
-      const keys = await ClosedExhibitFragment.syncClosedExhibitOverlays({
-         closedExhibit: {
-            fetch: async () => {
-               throw new Error('fail');
-            },
-         },
-      }, {});
-
-      assert.deepEqual(keys, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSet;
       ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys = originalNormalize;
-   }
+   });
+
+   const keys = await ClosedExhibitFragment.syncClosedExhibitOverlays({
+      closedExhibit: {
+         fetch: async () => {
+            throw new Error('fail');
+         },
+      },
+   }, {});
+
+   assert.deepEqual(keys, []);
 });

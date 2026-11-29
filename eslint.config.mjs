@@ -21,5 +21,21 @@ export default [
          'no-unused-vars': [ 'error', { args: 'none', caughtErrors: 'none', ignoreRestSiblings: true } ],
          'no-trailing-spaces': [ 'error', { skipBlankLines: false, ignoreComments: false } ]
       }
+   },
+   {
+      files: [ 'tests/**/*.{js,mjs,cjs}' ],
+      rules: {
+         'no-restricted-syntax': [
+            'error',
+            {
+               selector: 'TryStatement',
+               message: 'Test files must not use try blocks. Use assertions for expected errors and scoped cleanup for teardown.'
+            },
+            {
+               selector: ':matches(Program, BlockStatement, StaticBlock, SwitchCase) > BlockStatement',
+               message: 'Test files must not use standalone blocks.'
+            }
+         ]
+      }
    }
 ];

@@ -11,6 +11,7 @@ import { ScheduleOverrideSelectionFragment } from '../../../../scripts/itinerary
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 const wildItem = {
@@ -45,17 +46,17 @@ test('Test_RefreshConflictSelectionButtons_TestEntries_ExpectStoreApplied', () =
    };
    const button = document.createElement('button');
 
-   try {
-      ScheduleTimeConflictContentBuilder.refreshConflictSelectionButtons(
-         [{ button, item: wildItem }],
-         { items: [] }
-      );
-
-      assert.deepEqual(applies, [[button, selectedState]]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleTimeConflictButtonStore.getConflictSelectionButtonState = originalState;
       ScheduleTimeConflictButtonStore.applyConflictSelectionButtonState = originalApply;
-   }
+   });
+
+   ScheduleTimeConflictContentBuilder.refreshConflictSelectionButtons(
+      [{ button, item: wildItem }],
+      { items: [] }
+   );
+
+   assert.deepEqual(applies, [[button, selectedState]]);
 });
 
 
@@ -73,20 +74,20 @@ test('Test_HandleConflictItemButtonClick_TestSelectedToggle_ExpectRefresh', () =
       refreshes.push(args);
    };
 
-   try {
-      ScheduleTimeConflictContentBuilder.handleConflictItemButtonClick(
-         { items: [wildItem] },
-         wildItem,
-         []
-      );
-
-      assert.equal(toggles.length, Position.SECOND);
-      assert.equal(refreshes.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleConflictChecker.isConflictItemSelected = originalSelected;
       ScheduleConflictChecker.toggleConflictItemSelection = originalToggle;
       ScheduleTimeConflictContentBuilder.refreshConflictSelectionButtons = originalRefresh;
-   }
+   });
+
+   ScheduleTimeConflictContentBuilder.handleConflictItemButtonClick(
+      { items: [wildItem] },
+      wildItem,
+      []
+   );
+
+   assert.equal(toggles.length, Position.SECOND);
+   assert.equal(refreshes.length, Position.SECOND);
 });
 
 
@@ -108,21 +109,21 @@ test('Test_HandleConflictItemButtonClick_TestTrimOverride_ExpectConfirmation', (
    };
    ScheduleTimeConflictContentBuilder.refreshConflictSelectionButtons = () => {};
 
-   try {
-      ScheduleTimeConflictContentBuilder.handleConflictItemButtonClick({ items: [] }, talkItem, []);
-
-      assert.equal(typeof confirmHandler, 'function');
-
-      confirmHandler();
-
-      assert.equal(toggles.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleConflictChecker.isConflictItemSelected = originalSelected;
       ScheduleConflictChecker.conflictItemRequiresTrimOverride = originalRequires;
       ScheduleOverrideSelectionFragment.showScheduleOverrideSelectionConfirmation = originalShow;
       ScheduleConflictChecker.toggleConflictItemSelection = originalToggle;
       ScheduleTimeConflictContentBuilder.refreshConflictSelectionButtons = originalRefresh;
-   }
+   });
+
+   ScheduleTimeConflictContentBuilder.handleConflictItemButtonClick({ items: [] }, talkItem, []);
+
+   assert.equal(typeof confirmHandler, 'function');
+
+   confirmHandler();
+
+   assert.equal(toggles.length, Position.SECOND);
 });
 
 
@@ -139,16 +140,16 @@ test('Test_HandleConflictItemButtonClick_TestDirectSelect_ExpectToggle', () => {
    };
    ScheduleTimeConflictContentBuilder.refreshConflictSelectionButtons = () => {};
 
-   try {
-      ScheduleTimeConflictContentBuilder.handleConflictItemButtonClick({ items: [] }, wildItem, []);
-
-      assert.equal(toggles.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleConflictChecker.isConflictItemSelected = originalSelected;
       ScheduleConflictChecker.conflictItemRequiresTrimOverride = originalRequires;
       ScheduleConflictChecker.toggleConflictItemSelection = originalToggle;
       ScheduleTimeConflictContentBuilder.refreshConflictSelectionButtons = originalRefresh;
-   }
+   });
+
+   ScheduleTimeConflictContentBuilder.handleConflictItemButtonClick({ items: [] }, wildItem, []);
+
+   assert.equal(toggles.length, Position.SECOND);
 });
 
 
@@ -157,14 +158,14 @@ test('Test_CreateScheduleConflictSubtitle_TestTalk_ExpectLocation', () => {
    const scheduledTime = '1:00 PM – 1:30 PM';
    RowPresenter.buildScheduledTimeFieldLine = () => scheduledTime;
 
-   try {
-      const talkSubtitle = ScheduleTimeConflictContentBuilder.createScheduleConflictSubtitle(talkItem);
-
-      assert.match(talkSubtitle.textContent, new RegExp(Strings.labels.location));
-      assert.match(talkSubtitle.textContent, new RegExp(talkItem.location));
-   } finally {
+   using cleanup = deferCleanup(() => {
       RowPresenter.buildScheduledTimeFieldLine = originalField;
-   }
+   });
+
+   const talkSubtitle = ScheduleTimeConflictContentBuilder.createScheduleConflictSubtitle(talkItem);
+
+   assert.match(talkSubtitle.textContent, new RegExp(Strings.labels.location));
+   assert.match(talkSubtitle.textContent, new RegExp(talkItem.location));
 });
 
 
@@ -173,14 +174,14 @@ test('Test_CreateScheduleConflictSubtitle_TestWildEncounter_ExpectMeetingSpot', 
    const scheduledTime = '1:00 PM – 1:30 PM';
    RowPresenter.buildScheduledTimeFieldLine = () => scheduledTime;
 
-   try {
-      const wildSubtitle = ScheduleTimeConflictContentBuilder.createScheduleConflictSubtitle(wildItem);
-
-      assert.match(wildSubtitle.textContent, new RegExp(Strings.itinerary.selectors.meetingSpot));
-      assert.match(wildSubtitle.textContent, new RegExp(wildItem.meeting_spot));
-   } finally {
+   using cleanup = deferCleanup(() => {
       RowPresenter.buildScheduledTimeFieldLine = originalField;
-   }
+   });
+
+   const wildSubtitle = ScheduleTimeConflictContentBuilder.createScheduleConflictSubtitle(wildItem);
+
+   assert.match(wildSubtitle.textContent, new RegExp(Strings.itinerary.selectors.meetingSpot));
+   assert.match(wildSubtitle.textContent, new RegExp(wildItem.meeting_spot));
 });
 
 
@@ -209,27 +210,27 @@ test('Test_CreateWildEncounterConflictRowAndSection_TestIssues_ExpectRows', () =
       clicks.push(args);
    };
 
-   try {
-      const { section, conflictGroups } = ScheduleTimeConflictContentBuilder.createWildEncounterConflictSection([
-         { items: [wildItem, talkItem] },
-      ]);
-      const title = section.querySelector('.itin-save-issue-section-title')?.textContent;
-      const rows = section.querySelectorAll('.itin-save-issue-conflict-row');
-
-      assert.equal(section.className, 'itin-save-issue-section');
-      assert.equal(title, Strings.itinerary.confirmation.scheduleConflictsTitle);
-      assert.equal(rows.length, Position.THIRD);
-      assert.equal(conflictGroups.length, Position.SECOND);
-
-      section.querySelector('.itin-save-issue-select-btn')?.click();
-
-      assert.equal(clicks.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduledOccurrenceSorter.sortScheduledOccurrencesByStartTime = originalSort;
       ResultRenderer.createSelectorRowContent = originalContent;
       ResultRenderer.createSelectorTextColumn = originalText;
       ScheduleConflictChecker.createConflictSelection = originalCreateSelection;
       ScheduleTimeConflictContentBuilder.refreshConflictSelectionButtons = originalRefresh;
       ScheduleTimeConflictContentBuilder.handleConflictItemButtonClick = originalHandle;
-   }
+   });
+
+   const { section, conflictGroups } = ScheduleTimeConflictContentBuilder.createWildEncounterConflictSection([
+      { items: [wildItem, talkItem] },
+   ]);
+   const title = section.querySelector('.itin-save-issue-section-title')?.textContent;
+   const rows = section.querySelectorAll('.itin-save-issue-conflict-row');
+
+   assert.equal(section.className, 'itin-save-issue-section');
+   assert.equal(title, Strings.itinerary.confirmation.scheduleConflictsTitle);
+   assert.equal(rows.length, Position.THIRD);
+   assert.equal(conflictGroups.length, Position.SECOND);
+
+   section.querySelector('.itin-save-issue-select-btn')?.click();
+
+   assert.equal(clicks.length, Position.SECOND);
 });

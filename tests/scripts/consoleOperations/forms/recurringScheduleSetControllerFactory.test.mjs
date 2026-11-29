@@ -6,6 +6,7 @@ import { RecurringScheduleFormController } from '../../../../scripts/consoleOper
 import { RecurringScheduleRowsController } from '../../../../scripts/consoleOperations/forms/recurringScheduleRowsController.js';
 import { OpeningScheduleOverlapFragment } from '../../../../scripts/consoleOperations/forms/openingScheduleOverlapFragment.js';
 import { OpeningScheduleChecker } from '../../../../scripts/consoleOperations/forms/openingScheduleChecker.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 test('Test_CreateRecurringScheduleSetController_TestWiring_ExpectRowsFormAndOverlap', async () => {
    const originalForm = RecurringScheduleFormController.createRecurringScheduleFormController;
@@ -31,100 +32,100 @@ test('Test_CreateRecurringScheduleSetController_TestWiring_ExpectRowsFormAndOver
       return scheduleRowsController;
    };
 
-   try {
-      const controller = RecurringScheduleSetControllerFactory.createRecurringScheduleSetController({
-         scheduleRowsEl: { rows: true },
-         addScheduleRowEl: { add: true },
-         startDateEl: {},
-         endDateEl: {},
-         messageEl: {},
-         getSelectionValues: () => ({ entity: 'A' }),
-         validateSelection: () => null,
-         resetSelection: () => {},
-         prepareForm: async () => {},
-         loadErrorMessage: 'load failed',
-         successMessage: () => 'saved',
-         setSchedule: async (payload) => setScheduleImpl(payload),
-         replaceOverlaps: async (payload) => ({ replaced: true, ...payload }),
-         trimOverlaps: async (payload) => ({ trimmed: true, ...payload }),
-      });
-
-      assert.deepEqual(controller, { created: true });
-      assert.deepEqual(rowCalls[0], [
-         'createRows',
-         {
-            rowsEl: { rows: true },
-            addRowButtonEl: { add: true },
-         },
-      ]);
-      assert.equal(captured.loadErrorMessage, 'load failed');
-      assert.equal(captured.validateRecurringSchedule(), 'row-error');
-      assert.equal(captured.shouldReportSubmitFailure({ dismissed: true }), false);
-
-      captured.resetScheduleTimes();
-      assert.ok(rowCalls.includes('reset'));
-
-      const successPayload = await captured.submitSchedule({
-         entity: 'A',
-         startDate: '',
-         endDate: '',
-         message: 'hi',
-         time: 'ignored',
-      });
-      assert.deepEqual(successPayload, {
-         success: true,
-         entity: 'A',
-         startDate: null,
-         endDate: null,
-         message: 'hi',
-         scheduleRows: [{ time: '11:00 AM', monday: true }],
-      });
-      assert.equal('time' in successPayload, false);
-
-      setScheduleImpl = async () => ({
-         success: false,
-         errorType: OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_ERROR_TYPE,
-      });
-
-      OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-         OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
-      );
-      assert.equal(
-         (await captured.submitSchedule({
-            entity: 'B',
-            startDate: '2026-01-01',
-            endDate: '',
-            message: '',
-         })).replaced,
-         true
-      );
-
-      OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-         OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
-      );
-      assert.equal(
-         (await captured.submitSchedule({
-            entity: 'B',
-            startDate: '2026-01-01',
-            endDate: '',
-            message: '',
-         })).trimmed,
-         true
-      );
-
-      OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => null;
-      assert.deepEqual(
-         await captured.submitSchedule({
-            entity: 'B',
-            startDate: '2026-01-01',
-            endDate: '',
-            message: '',
-         }),
-         { success: false, dismissed: true }
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       RecurringScheduleFormController.createRecurringScheduleFormController = originalForm;
       RecurringScheduleRowsController.createRecurringScheduleRowsController = originalRows;
       OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = originalShow;
-   }
+   });
+
+   const controller = RecurringScheduleSetControllerFactory.createRecurringScheduleSetController({
+      scheduleRowsEl: { rows: true },
+      addScheduleRowEl: { add: true },
+      startDateEl: {},
+      endDateEl: {},
+      messageEl: {},
+      getSelectionValues: () => ({ entity: 'A' }),
+      validateSelection: () => null,
+      resetSelection: () => {},
+      prepareForm: async () => {},
+      loadErrorMessage: 'load failed',
+      successMessage: () => 'saved',
+      setSchedule: async (payload) => setScheduleImpl(payload),
+      replaceOverlaps: async (payload) => ({ replaced: true, ...payload }),
+      trimOverlaps: async (payload) => ({ trimmed: true, ...payload }),
+   });
+
+   assert.deepEqual(controller, { created: true });
+   assert.deepEqual(rowCalls[0], [
+      'createRows',
+      {
+         rowsEl: { rows: true },
+         addRowButtonEl: { add: true },
+      },
+   ]);
+   assert.equal(captured.loadErrorMessage, 'load failed');
+   assert.equal(captured.validateRecurringSchedule(), 'row-error');
+   assert.equal(captured.shouldReportSubmitFailure({ dismissed: true }), false);
+
+   captured.resetScheduleTimes();
+   assert.ok(rowCalls.includes('reset'));
+
+   const successPayload = await captured.submitSchedule({
+      entity: 'A',
+      startDate: '',
+      endDate: '',
+      message: 'hi',
+      time: 'ignored',
+   });
+   assert.deepEqual(successPayload, {
+      success: true,
+      entity: 'A',
+      startDate: null,
+      endDate: null,
+      message: 'hi',
+      scheduleRows: [{ time: '11:00 AM', monday: true }],
+   });
+   assert.equal('time' in successPayload, false);
+
+   setScheduleImpl = async () => ({
+      success: false,
+      errorType: OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_ERROR_TYPE,
+   });
+
+   OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
+      OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
+   );
+   assert.equal(
+      (await captured.submitSchedule({
+         entity: 'B',
+         startDate: '2026-01-01',
+         endDate: '',
+         message: '',
+      })).replaced,
+      true
+   );
+
+   OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
+      OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
+   );
+   assert.equal(
+      (await captured.submitSchedule({
+         entity: 'B',
+         startDate: '2026-01-01',
+         endDate: '',
+         message: '',
+      })).trimmed,
+      true
+   );
+
+   OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => null;
+   assert.deepEqual(
+      await captured.submitSchedule({
+         entity: 'B',
+         startDate: '2026-01-01',
+         endDate: '',
+         message: '',
+      }),
+      { success: false, dismissed: true }
+   );
 });

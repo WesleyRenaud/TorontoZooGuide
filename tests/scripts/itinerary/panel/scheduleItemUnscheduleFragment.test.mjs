@@ -7,6 +7,7 @@ import { ScheduleItemUnscheduleFragment } from '../../../../scripts/itinerary/pa
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 const guardiansTalkConfig = Object.freeze({
    issueType: ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS,
@@ -46,15 +47,15 @@ test('Test_GetPrimaryFromUnscheduleIssues_TestWithTime_ExpectItem', () => {
    const talkTime = '11:00 AM';
    ItineraryItemFormatter.formatClockTime = () => talkTime;
 
-   try {
-      const item = ScheduleItemUnscheduleFragment.getPrimaryFromUnscheduleIssues([
-         { type: guardiansTalkConfig.issueType, items: [{ name: talkName, start_time: talkTime }] },
-      ], guardiansTalkConfig);
-
-      assert.deepEqual(item, { [guardiansTalkConfig.nameKey]: talkName, [guardiansTalkConfig.timeKey]: talkTime });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryItemFormatter.formatClockTime = original;
-   }
+   });
+
+   const item = ScheduleItemUnscheduleFragment.getPrimaryFromUnscheduleIssues([
+      { type: guardiansTalkConfig.issueType, items: [{ name: talkName, start_time: talkTime }] },
+   ], guardiansTalkConfig);
+
+   assert.deepEqual(item, { [guardiansTalkConfig.nameKey]: talkName, [guardiansTalkConfig.timeKey]: talkTime });
 });
 
 
@@ -74,15 +75,15 @@ test('Test_GetPrimaryFromUnscheduleIssues_TestMissingTime_ExpectNameOnly', () =>
    const encounterName = 'Giraffe Encounter';
    ItineraryItemFormatter.formatClockTime = () => '';
 
-   try {
-      const item = ScheduleItemUnscheduleFragment.getPrimaryFromUnscheduleIssues([
-         { type: wildEncounterConfig.issueType, items: [{ name: encounterName }] },
-      ], wildEncounterConfig);
-
-      assert.deepEqual(item, { [wildEncounterConfig.nameKey]: encounterName });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryItemFormatter.formatClockTime = original;
-   }
+   });
+
+   const item = ScheduleItemUnscheduleFragment.getPrimaryFromUnscheduleIssues([
+      { type: wildEncounterConfig.issueType, items: [{ name: encounterName }] },
+   ], wildEncounterConfig);
+
+   assert.deepEqual(item, { [wildEncounterConfig.nameKey]: encounterName });
 });
 
 
@@ -96,21 +97,21 @@ test('Test_ShowUnscheduleConfirmation_TestIssues_ExpectPopup', () => {
    ConfirmFragment.showItineraryConfirmPopup = (args) => { calls.push(args); };
    ItineraryItemFormatter.formatClockTime = () => encounterTime;
 
-   try {
-      ScheduleItemUnscheduleFragment.showUnscheduleConfirmation({
-         issues: [{ type: wildEncounterConfig.issueType, items: [{ name: encounterName, start_time: encounterTime }] }],
-         mountEl,
-      }, wildEncounterConfig);
-
-      const confirmation = calls.at(Position.FIRST);
-
-      assert.equal(calls.length, 1);
-      assert.equal(confirmation.title, wildEncounterConfig.getTitle());
-      assert.equal(confirmation.message, wildEncounterConfig.getMessage(encounterName, encounterTime));
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConfirmFragment.showItineraryConfirmPopup = originalShow;
       ItineraryItemFormatter.formatClockTime = originalFormat;
-   }
+   });
+
+   ScheduleItemUnscheduleFragment.showUnscheduleConfirmation({
+      issues: [{ type: wildEncounterConfig.issueType, items: [{ name: encounterName, start_time: encounterTime }] }],
+      mountEl,
+   }, wildEncounterConfig);
+
+   const confirmation = calls.at(Position.FIRST);
+
+   assert.equal(calls.length, 1);
+   assert.equal(confirmation.title, wildEncounterConfig.getTitle());
+   assert.equal(confirmation.message, wildEncounterConfig.getMessage(encounterName, encounterTime));
 });
 
 
@@ -122,17 +123,17 @@ test('Test_ShowUnscheduleConfirmation_TestEmptyIssues_ExpectNoPopup', () => {
    ConfirmFragment.showItineraryConfirmPopup = (args) => { calls.push(args); };
    ItineraryItemFormatter.formatClockTime = () => '1:00 PM';
 
-   try {
-      ScheduleItemUnscheduleFragment.showUnscheduleConfirmation({
-         issues: [],
-         mountEl,
-      }, wildEncounterConfig);
-
-      assert.equal(calls.length, 0);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConfirmFragment.showItineraryConfirmPopup = originalShow;
       ItineraryItemFormatter.formatClockTime = originalFormat;
-   }
+   });
+
+   ScheduleItemUnscheduleFragment.showUnscheduleConfirmation({
+      issues: [],
+      mountEl,
+   }, wildEncounterConfig);
+
+   assert.equal(calls.length, 0);
 });
 
 
@@ -145,18 +146,18 @@ test('Test_ShowUnscheduleConfirmation_TestWithoutTime_ExpectMessageWithoutTime',
    ConfirmFragment.showItineraryConfirmPopup = (args) => { calls.push(args); };
    ItineraryItemFormatter.formatClockTime = () => '';
 
-   try {
-      ScheduleItemUnscheduleFragment.showUnscheduleConfirmation({
-         issues: [{ type: guardiansTalkConfig.issueType, items: [{ name: talkName }] }],
-         mountEl,
-      }, guardiansTalkConfig);
-
-      const confirmation = calls.at(Position.FIRST);
-
-      assert.equal(calls.length, 1);
-      assert.equal(confirmation.message, guardiansTalkConfig.getMessageWithoutTime(talkName));
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConfirmFragment.showItineraryConfirmPopup = originalShow;
       ItineraryItemFormatter.formatClockTime = originalFormat;
-   }
+   });
+
+   ScheduleItemUnscheduleFragment.showUnscheduleConfirmation({
+      issues: [{ type: guardiansTalkConfig.issueType, items: [{ name: talkName }] }],
+      mountEl,
+   }, guardiansTalkConfig);
+
+   const confirmation = calls.at(Position.FIRST);
+
+   assert.equal(calls.length, 1);
+   assert.equal(confirmation.message, guardiansTalkConfig.getMessageWithoutTime(talkName));
 });

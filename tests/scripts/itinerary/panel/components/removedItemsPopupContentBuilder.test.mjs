@@ -5,6 +5,7 @@ import { RemovedItemsPopupContentBuilder } from '../../../../../scripts/itinerar
 import { RemovedItemsPopupKeepButtonStore } from '../../../../../scripts/itinerary/panel/components/removedItemsPopupKeepButtonStore.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -84,25 +85,25 @@ test('Test_AddKeepOverrideButton_TestToggle_ExpectSynced', () => {
       btn.textContent = state.textContent;
    };
 
-   try {
-      const button = RemovedItemsPopupContentBuilder.addKeepOverrideButton(
-         { species },
-         (item) => item.species,
-         (item) => {
-            toggles.push(item.species);
-            selected = !selected;
-         },
-         () => selected
-      );
-      button.click();
-
-      assert.equal(applies.at(Position.FIRST).textContent, keepLabel);
-      assert.deepEqual(toggles, [species]);
-      assert.equal(applies.at(Position.LAST).textContent, removeLabel);
-   } finally {
+   using cleanup = deferCleanup(() => {
       RemovedItemsPopupKeepButtonStore.applyKeepOverrideButtonState = originalApply;
       RemovedItemsPopupKeepButtonStore.getKeepOverrideButtonState = originalGet;
-   }
+   });
+
+   const button = RemovedItemsPopupContentBuilder.addKeepOverrideButton(
+      { species },
+      (item) => item.species,
+      (item) => {
+         toggles.push(item.species);
+         selected = !selected;
+      },
+      () => selected
+   );
+   button.click();
+
+   assert.equal(applies.at(Position.FIRST).textContent, keepLabel);
+   assert.deepEqual(toggles, [species]);
+   assert.equal(applies.at(Position.LAST).textContent, removeLabel);
 });
 
 

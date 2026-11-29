@@ -9,6 +9,7 @@ import { AnimalSpeciesAutocompleteHelper } from '../../../../../scripts/consoleO
 import { AnimalSpeciesController } from '../../../../../scripts/consoleOperations/animals/controllers/animalSpeciesController.js';
 import { ControllerHelper } from '../../../../../scripts/consoleOperations/helpers/controllerHelper.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -75,21 +76,21 @@ test('Test_CreateAnimalSpeciesAutocompleteController_TestEmptyInput_ExpectCleare
    const clears = [];
    const originals = _installAutocompleteStubs({ clears });
 
-   try {
-      const inputEl = document.createElement('input');
-      AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
-         inputEl,
-         resultsEl: document.createElement('div'),
-         exhibitEl: document.createElement('select'),
-      });
-      inputEl.value = '';
-
-      inputEl.listeners.input();
-
-      assert.ok(clears.length >= 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const inputEl = document.createElement('input');
+   AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
+      inputEl,
+      resultsEl: document.createElement('div'),
+      exhibitEl: document.createElement('select'),
+   });
+   inputEl.value = '';
+
+   inputEl.listeners.input();
+
+   assert.ok(clears.length >= 1);
 });
 
 
@@ -107,22 +108,22 @@ test('Test_CreateAnimalSpeciesAutocompleteController_TestSearch_ExpectResults', 
       },
    });
 
-   try {
-      const inputEl = document.createElement('input');
-      AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
-         inputEl,
-         resultsEl: document.createElement('div'),
-         exhibitEl: document.createElement('select'),
-      });
-      inputEl.value = query;
-
-      await inputEl.listeners.input();
-
-      assert.equal(loadCalls, 1);
-      assert.deepEqual(renders.at(Position.LAST), matches);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const inputEl = document.createElement('input');
+   AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
+      inputEl,
+      resultsEl: document.createElement('div'),
+      exhibitEl: document.createElement('select'),
+   });
+   inputEl.value = query;
+
+   await inputEl.listeners.input();
+
+   assert.equal(loadCalls, 1);
+   assert.deepEqual(renders.at(Position.LAST), matches);
 });
 
 
@@ -138,22 +139,22 @@ test('Test_CreateAnimalSpeciesAutocompleteController_TestFocus_ExpectReload', as
       },
    });
 
-   try {
-      const inputEl = document.createElement('input');
-      AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
-         inputEl,
-         resultsEl: document.createElement('div'),
-         exhibitEl: document.createElement('select'),
-      });
-      inputEl.value = 'Li';
-      await inputEl.listeners.input();
-
-      inputEl.listeners.focus();
-
-      assert.equal(loadCalls, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const inputEl = document.createElement('input');
+   AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
+      inputEl,
+      resultsEl: document.createElement('div'),
+      exhibitEl: document.createElement('select'),
+   });
+   inputEl.value = 'Li';
+   await inputEl.listeners.input();
+
+   inputEl.listeners.focus();
+
+   assert.equal(loadCalls, 2);
 });
 
 
@@ -162,21 +163,21 @@ test('Test_CreateAnimalSpeciesAutocompleteController_TestKeydown_ExpectForwarded
    const originals = _installAutocompleteStubs({ keydowns });
    const event = { key: 'ArrowDown' };
 
-   try {
-      const inputEl = document.createElement('input');
-      AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
-         inputEl,
-         resultsEl: document.createElement('div'),
-         exhibitEl: document.createElement('select'),
-      });
-
-      inputEl.listeners.keydown(event);
-
-      assert.equal(keydowns.length, 1);
-      assert.equal(keydowns[Position.FIRST], event);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const inputEl = document.createElement('input');
+   AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
+      inputEl,
+      resultsEl: document.createElement('div'),
+      exhibitEl: document.createElement('select'),
+   });
+
+   inputEl.listeners.keydown(event);
+
+   assert.equal(keydowns.length, 1);
+   assert.equal(keydowns[Position.FIRST], event);
 });
 
 
@@ -184,21 +185,21 @@ test('Test_CreateAnimalSpeciesAutocompleteController_TestBlur_ExpectCleared', as
    const clears = [];
    const originals = _installAutocompleteStubs({ clears });
 
-   try {
-      const inputEl = document.createElement('input');
-      AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
-         inputEl,
-         resultsEl: document.createElement('div'),
-         exhibitEl: document.createElement('select'),
-      });
-
-      inputEl.listeners.blur();
-      await new Promise((resolve) => setTimeout(resolve, 160));
-
-      assert.ok(clears.length >= 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const inputEl = document.createElement('input');
+   AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
+      inputEl,
+      resultsEl: document.createElement('div'),
+      exhibitEl: document.createElement('select'),
+   });
+
+   inputEl.listeners.blur();
+   await new Promise((resolve) => setTimeout(resolve, 160));
+
+   assert.ok(clears.length >= 1);
 });
 
 
@@ -207,24 +208,24 @@ test('Test_CreateAnimalSpeciesAutocompleteController_TestExhibitChange_ExpectKee
    const clears = [];
    const originals = _installAutocompleteStubs({ clears });
 
-   try {
-      const inputEl = document.createElement('input');
-      const exhibitEl = document.createElement('select');
-      const controller = AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
-         inputEl,
-         resultsEl: document.createElement('div'),
-         exhibitEl,
-      });
-      inputEl.value = keptValue;
-
-      exhibitEl.listeners.change();
-      controller.clear();
-
-      assert.equal(inputEl.value, keptValue);
-      assert.ok(clears.length >= 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const inputEl = document.createElement('input');
+   const exhibitEl = document.createElement('select');
+   const controller = AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
+      inputEl,
+      resultsEl: document.createElement('div'),
+      exhibitEl,
+   });
+   inputEl.value = keptValue;
+
+   exhibitEl.listeners.change();
+   controller.clear();
+
+   assert.equal(inputEl.value, keptValue);
+   assert.ok(clears.length >= 1);
 });
 
 
@@ -259,29 +260,29 @@ test('Test_CreateAnimalSpeciesAutocompleteController_TestInjectedSpeciesSource_E
    ControllerHelper.getFieldValue = () => 'Savanna';
    ValueNormalizer.asTrimmedString = (value) => String(value || '').trim();
 
-   try {
-      const inputEl = document.createElement('input');
-      AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
-         inputEl,
-         resultsEl: document.createElement('div'),
-         exhibitEl: document.createElement('select'),
-         speciesSource: {
-            loadForExhibit: async () => {
-               injectedLoads += 1;
-               return [lion];
-            },
-         },
-      });
-      inputEl.value = query;
-
-      await inputEl.listeners.input();
-
-      assert.equal(defaultSourceCalls, 0);
-      assert.equal(injectedLoads, 1);
-      assert.deepEqual(renders.at(Position.LAST), [lion]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const inputEl = document.createElement('input');
+   AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
+      inputEl,
+      resultsEl: document.createElement('div'),
+      exhibitEl: document.createElement('select'),
+      speciesSource: {
+         loadForExhibit: async () => {
+            injectedLoads += 1;
+            return [lion];
+         },
+      },
+   });
+   inputEl.value = query;
+
+   await inputEl.listeners.input();
+
+   assert.equal(defaultSourceCalls, 0);
+   assert.equal(injectedLoads, 1);
+   assert.deepEqual(renders.at(Position.LAST), [lion]);
 });
 
 
@@ -294,21 +295,21 @@ test('Test_CreateAnimalSpeciesAutocompleteController_TestEmptyFocus_ExpectIgnore
       },
    });
 
-   try {
-      const inputEl = document.createElement('input');
-      AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
-         inputEl,
-         resultsEl: document.createElement('div'),
-         exhibitEl: document.createElement('select'),
-      });
-      inputEl.value = '';
-
-      inputEl.listeners.focus();
-
-      assert.equal(loadCalls, 0);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const inputEl = document.createElement('input');
+   AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
+      inputEl,
+      resultsEl: document.createElement('div'),
+      exhibitEl: document.createElement('select'),
+   });
+   inputEl.value = '';
+
+   inputEl.listeners.focus();
+
+   assert.equal(loadCalls, 0);
 });
 
 
@@ -333,25 +334,25 @@ test('Test_CreateAnimalSpeciesAutocompleteController_TestStaleSuccess_ExpectIgno
    });
    SpeciesMatcher.filterSpeciesMatches = (list) => list;
 
-   try {
-      const inputEl = document.createElement('input');
-      AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
-         inputEl,
-         resultsEl: document.createElement('div'),
-         exhibitEl: document.createElement('select'),
-      });
-      inputEl.value = 'Li';
-      const staleSearch = inputEl.listeners.input();
-      await inputEl.listeners.input();
-      const renderCountAfterFresh = renders.length;
-      resolveSlow();
-      await staleSearch;
-
-      assert.deepEqual(renders.at(Position.LAST), [fresh]);
-      assert.equal(renders.length, renderCountAfterFresh);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const inputEl = document.createElement('input');
+   AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
+      inputEl,
+      resultsEl: document.createElement('div'),
+      exhibitEl: document.createElement('select'),
+   });
+   inputEl.value = 'Li';
+   const staleSearch = inputEl.listeners.input();
+   await inputEl.listeners.input();
+   const renderCountAfterFresh = renders.length;
+   resolveSlow();
+   await staleSearch;
+
+   assert.deepEqual(renders.at(Position.LAST), [fresh]);
+   assert.equal(renders.length, renderCountAfterFresh);
 });
 
 
@@ -364,21 +365,21 @@ test('Test_CreateAnimalSpeciesAutocompleteController_TestLookupError_ExpectClear
       },
    });
 
-   try {
-      const inputEl = document.createElement('input');
-      AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
-         inputEl,
-         resultsEl: document.createElement('div'),
-         exhibitEl: document.createElement('select'),
-      });
-      inputEl.value = 'Er';
-
-      await inputEl.listeners.input();
-
-      assert.ok(clears.length >= 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const inputEl = document.createElement('input');
+   AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
+      inputEl,
+      resultsEl: document.createElement('div'),
+      exhibitEl: document.createElement('select'),
+   });
+   inputEl.value = 'Er';
+
+   await inputEl.listeners.input();
+
+   assert.ok(clears.length >= 1);
 });
 
 
@@ -405,23 +406,23 @@ test('Test_CreateAnimalSpeciesAutocompleteController_TestStaleError_ExpectIgnore
    });
    SpeciesMatcher.filterSpeciesMatches = (list) => list;
 
-   try {
-      const inputEl = document.createElement('input');
-      AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
-         inputEl,
-         resultsEl: document.createElement('div'),
-         exhibitEl: document.createElement('select'),
-      });
-      inputEl.value = 'Er';
-      const staleErrorSearch = inputEl.listeners.input();
-      await inputEl.listeners.input();
-      const clearCountAfterOk = clears.length;
-      resolveThrowing();
-      await staleErrorSearch;
-
-      assert.deepEqual(renders.at(Position.LAST), [ok]);
-      assert.equal(clears.length, clearCountAfterOk);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restore(originals);
-   }
+   });
+
+   const inputEl = document.createElement('input');
+   AnimalSpeciesController.createAnimalSpeciesAutocompleteController({
+      inputEl,
+      resultsEl: document.createElement('div'),
+      exhibitEl: document.createElement('select'),
+   });
+   inputEl.value = 'Er';
+   const staleErrorSearch = inputEl.listeners.input();
+   await inputEl.listeners.input();
+   const clearCountAfterOk = clears.length;
+   resolveThrowing();
+   await staleErrorSearch;
+
+   assert.deepEqual(renders.at(Position.LAST), [ok]);
+   assert.equal(clears.length, clearCountAfterOk);
 });

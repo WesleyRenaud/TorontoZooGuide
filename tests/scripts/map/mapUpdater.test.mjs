@@ -13,6 +13,7 @@ import { SourceHelper } from '../../../scripts/map/sourceHelper.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { TransportationRouteFragment } from '../../../scripts/map/transportationRouteFragment.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 function _createUpdaterDeps(overrides = {}) {
    const rendered = [];
@@ -118,35 +119,35 @@ test('Test_CreateMapUpdater_TestUpdateMapLayers_ExpectRenderAndFocus', async () 
    ItineraryPathFragment.clearItineraryPathOverlay = () => { pathClears.push(true); };
    TransportationRouteFragment.hideTransportationRouteLayers = () => { routeHides.push(true); };
 
-   try {
-      const updater = MapUpdater.createMapUpdater({
-         ...deps,
-         onDateContextChange: (ctx) => dateContexts.push(ctx),
-      });
-
-      const focus = { type: ItemType.ANIMAL, row: { species: 'African Lion' } };
-      await updater.updateMap('today', null, { focus });
-
-      assert.equal(dateContexts.length, Position.SECOND);
-      assert.equal(closedSyncs.length, 1);
-      assert.ok(pathClears.length >= 1);
-      assert.ok(routeHides.length >= 1);
-      assert.deepEqual(deps.rendered.at(Position.LAST), [
-         { species: 'Fetched Lion', type: 'animal' },
-         { name: 'Stored Peaks', type: 'restaurant' },
-      ]);
-      assert.deepEqual(focusCalls.at(Position.LAST)[Position.SECOND], focus);
-
-      await updater.refetchWithCurrentControls(null);
-      assert.equal(deps.rendered.length, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DateContext.buildMapDateContext = originalBuildDate;
       ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
       LayerRequest.buildLayerRequest = originalBuildLayer;
       FocusRequest.scheduleFocusRequest = originalSchedule;
       ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
       TransportationRouteFragment.hideTransportationRouteLayers = originalHideRoute;
-   }
+   });
+
+   const updater = MapUpdater.createMapUpdater({
+      ...deps,
+      onDateContextChange: (ctx) => dateContexts.push(ctx),
+   });
+
+   const focus = { type: ItemType.ANIMAL, row: { species: 'African Lion' } };
+   await updater.updateMap('today', null, { focus });
+
+   assert.equal(dateContexts.length, Position.SECOND);
+   assert.equal(closedSyncs.length, 1);
+   assert.ok(pathClears.length >= 1);
+   assert.ok(routeHides.length >= 1);
+   assert.deepEqual(deps.rendered.at(Position.LAST), [
+      { species: 'Fetched Lion', type: 'animal' },
+      { name: 'Stored Peaks', type: 'restaurant' },
+   ]);
+   assert.deepEqual(focusCalls.at(Position.LAST)[Position.SECOND], focus);
+
+   await updater.refetchWithCurrentControls(null);
+   assert.equal(deps.rendered.length, 2);
 });
 
 test('Test_CreateMapUpdater_TestTransportationRouteNone_ExpectRouteLayersHidden', async () => {
@@ -186,23 +187,23 @@ test('Test_CreateMapUpdater_TestTransportationRouteNone_ExpectRouteLayersHidden'
    ItineraryPathFragment.clearItineraryPathOverlay = () => {};
    TransportationRouteFragment.hideTransportationRouteLayers = () => { routeHides.push(true); };
 
-   try {
-      const updater = MapUpdater.createMapUpdater(deps);
-      await updater.updateMap(Strings.map.presetIds.summer, null);
-
-      assert.ok(routeHides.length >= 1);
-      assert.deepEqual(deps.store.byType[ItemType.TRANSPORTATION_STATION], []);
-      assert.deepEqual(deps.store.byType[ItemType.TRANSPORTATION_ROUTE], []);
-      assert.deepEqual(deps.rendered.at(Position.LAST), [
-         { species: 'Stored Lion', type: ItemType.ANIMAL },
-      ]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DateContext.buildMapDateContext = originalBuildDate;
       ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
       LayerRequest.buildLayerRequest = originalBuildLayer;
       TransportationRouteFragment.hideTransportationRouteLayers = originalHideRoute;
       ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
-   }
+   });
+
+   const updater = MapUpdater.createMapUpdater(deps);
+   await updater.updateMap(Strings.map.presetIds.summer, null);
+
+   assert.ok(routeHides.length >= 1);
+   assert.deepEqual(deps.store.byType[ItemType.TRANSPORTATION_STATION], []);
+   assert.deepEqual(deps.store.byType[ItemType.TRANSPORTATION_ROUTE], []);
+   assert.deepEqual(deps.rendered.at(Position.LAST), [
+      { species: 'Stored Lion', type: ItemType.ANIMAL },
+   ]);
 });
 
 test('Test_CreateMapUpdater_TestEmptySelectedTypes_ExpectCleared', async () => {
@@ -227,19 +228,19 @@ test('Test_CreateMapUpdater_TestEmptySelectedTypes_ExpectCleared', async () => {
    ItineraryPathFragment.clearItineraryPathOverlay = () => { pathClears.push(true); };
    TransportationRouteFragment.hideTransportationRouteLayers = () => { routeHides.push(true); };
 
-   try {
-      const updater = MapUpdater.createMapUpdater(deps);
-      await updater.updateMap('today', null);
-      assert.deepEqual(deps.rendered.at(Position.LAST), []);
-      assert.ok(routeHides.length >= 1);
-      assert.ok(pathClears.length >= 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DateContext.buildMapDateContext = originalBuildDate;
       ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
       LayerRequest.buildLayerRequest = originalBuildLayer;
       ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
       TransportationRouteFragment.hideTransportationRouteLayers = originalHideRoute;
-   }
+   });
+
+   const updater = MapUpdater.createMapUpdater(deps);
+   await updater.updateMap('today', null);
+   assert.deepEqual(deps.rendered.at(Position.LAST), []);
+   assert.ok(routeHides.length >= 1);
+   assert.ok(pathClears.length >= 1);
 });
 
 test('Test_CreateMapUpdater_TestItineraryMode_ExpectPathAndRoute', async () => {
@@ -271,24 +272,7 @@ test('Test_CreateMapUpdater_TestItineraryMode_ExpectPathAndRoute', async () => {
    ItineraryPathFragment.renderItineraryPathOverlay = (path) => { pathRenders.push(path); };
    FocusRequest.scheduleFocusRequest = (...args) => focusCalls.push(args);
 
-   try {
-      const updater = MapUpdater.createMapUpdater(deps);
-      await updater.updateMap('today', null, {
-         itinerary: { animals: [] },
-         focus: { type: 'animal' },
-      });
-
-      assert.deepEqual(shownRoutes, [['summer', [[1, 2]]]]);
-      assert.deepEqual(deps.rendered.at(Position.LAST), [{ type: 'animal', species: 'Lion' }]);
-      assert.deepEqual(pathRenders, [{ path: true }]);
-      assert.equal(focusCalls.length, 1);
-
-      LayerRequest.resolveItineraryTransportationRouteMarkers = () => null;
-      const hides = [];
-      TransportationRouteFragment.hideTransportationRouteLayers = () => hides.push(true);
-      await updater.updateMap('today', null, { itinerary: { animals: [] } });
-      assert.equal(hides.length, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DateContext.buildMapDateContext = originalBuildDate;
       LayerRequest.resolveItineraryTransportationRouteMarkers = originalResolveRoute;
       LayerRequest.buildItineraryRows = originalBuildRows;
@@ -297,7 +281,24 @@ test('Test_CreateMapUpdater_TestItineraryMode_ExpectPathAndRoute', async () => {
       ItineraryPathModel.resolveItineraryPath = originalResolvePath;
       ItineraryPathFragment.renderItineraryPathOverlay = originalRenderPath;
       FocusRequest.scheduleFocusRequest = originalSchedule;
-   }
+   });
+
+   const updater = MapUpdater.createMapUpdater(deps);
+   await updater.updateMap('today', null, {
+      itinerary: { animals: [] },
+      focus: { type: 'animal' },
+   });
+
+   assert.deepEqual(shownRoutes, [['summer', [[1, 2]]]]);
+   assert.deepEqual(deps.rendered.at(Position.LAST), [{ type: 'animal', species: 'Lion' }]);
+   assert.deepEqual(pathRenders, [{ path: true }]);
+   assert.equal(focusCalls.length, 1);
+
+   LayerRequest.resolveItineraryTransportationRouteMarkers = () => null;
+   const hides = [];
+   TransportationRouteFragment.hideTransportationRouteLayers = () => hides.push(true);
+   await updater.updateMap('today', null, { itinerary: { animals: [] } });
+   assert.equal(hides.length, 1);
 });
 
 test('Test_CreateMapUpdater_TestItineraryFailure_ExpectCleared', async () => {
@@ -317,18 +318,18 @@ test('Test_CreateMapUpdater_TestItineraryFailure_ExpectCleared', async () => {
    ItineraryPathFragment.clearItineraryPathOverlay = () => {};
    console.warn = (...args) => warnings.push(args);
 
-   try {
-      const updater = MapUpdater.createMapUpdater(deps);
-      await updater.updateMap('today', null, { itinerary: { animals: [] } });
-      assert.deepEqual(deps.rendered.at(Position.LAST), []);
-      assert.equal(warnings.length, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DateContext.buildMapDateContext = originalBuildDate;
       LayerRequest.resolveItineraryTransportationRouteMarkers = originalResolveRoute;
       TransportationRouteFragment.hideTransportationRouteLayers = originalHideRoute;
       ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
       console.warn = originalWarn;
-   }
+   });
+
+   const updater = MapUpdater.createMapUpdater(deps);
+   await updater.updateMap('today', null, { itinerary: { animals: [] } });
+   assert.deepEqual(deps.rendered.at(Position.LAST), []);
+   assert.equal(warnings.length, 1);
 });
 
 test('Test_CreateMapUpdater_TestPendingAndFocusHelpers_ExpectDeferredAndDirect', async () => {
@@ -360,51 +361,7 @@ test('Test_CreateMapUpdater_TestPendingAndFocusHelpers_ExpectDeferredAndDirect',
    FocusRequest.resolveDeepLinkFocus = (payload) => payload?.resolved || null;
    FocusRequest.scheduleFocusRequest = (...args) => directFocus.push(args);
 
-   try {
-      const updater = MapUpdater.createMapUpdater({
-         ...deps,
-         sources: {
-            animal: {
-               fetch: async () => SourceHelper.setSourceRows(deps.store, 'animal', [
-                  { species: 'Lion', type: 'animal' },
-               ]),
-            },
-         },
-         getSelectedTypes: () => ['animal', 'missing'],
-      });
-
-      assert.equal(updater.refetchWithCurrentControls({ pending: true }), null);
-      updater.focusFromSearchRow({ ok: false });
-      updater.focusFromDeepLink({ resolved: null });
-
-      await updater.updateMap('today', '2026-06-01', null);
-      assert.equal(dateCalls.length, 1);
-
-      const searchResult = updater.focusFromSearchRow({
-         ok: true,
-         focus: { type: 'animal', row: { species: 'Lion' } },
-      });
-      assert.ok(searchResult);
-      await searchResult;
-
-      const direct = updater.focusFromDeepLink({
-         resolved: {
-            mode: 'direct',
-            focusRequest: { type: 'animal' },
-         },
-      });
-      assert.equal(direct, null);
-      assert.deepEqual(directFocus.at(Position.LAST)[Position.SECOND], { type: 'animal' });
-
-      const refetchDeep = updater.focusFromDeepLink({
-         resolved: {
-            mode: 'refetch',
-            focusRequest: { type: 'restaurant' },
-         },
-      });
-      assert.ok(refetchDeep);
-      await refetchDeep;
-   } finally {
+   using cleanup = deferCleanup(() => {
       DateContext.buildMapDateContext = originalBuildDate;
       ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
       LayerRequest.buildLayerRequest = originalBuildLayer;
@@ -413,7 +370,51 @@ test('Test_CreateMapUpdater_TestPendingAndFocusHelpers_ExpectDeferredAndDirect',
       FocusRequest.scheduleFocusRequest = originalSchedule;
       ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
       TransportationRouteFragment.hideTransportationRouteLayers = originalHideRoute;
-   }
+   });
+
+   const updater = MapUpdater.createMapUpdater({
+      ...deps,
+      sources: {
+         animal: {
+            fetch: async () => SourceHelper.setSourceRows(deps.store, 'animal', [
+               { species: 'Lion', type: 'animal' },
+            ]),
+         },
+      },
+      getSelectedTypes: () => ['animal', 'missing'],
+   });
+
+   assert.equal(updater.refetchWithCurrentControls({ pending: true }), null);
+   updater.focusFromSearchRow({ ok: false });
+   updater.focusFromDeepLink({ resolved: null });
+
+   await updater.updateMap('today', '2026-06-01', null);
+   assert.equal(dateCalls.length, 1);
+
+   const searchResult = updater.focusFromSearchRow({
+      ok: true,
+      focus: { type: 'animal', row: { species: 'Lion' } },
+   });
+   assert.ok(searchResult);
+   await searchResult;
+
+   const direct = updater.focusFromDeepLink({
+      resolved: {
+         mode: 'direct',
+         focusRequest: { type: 'animal' },
+      },
+   });
+   assert.equal(direct, null);
+   assert.deepEqual(directFocus.at(Position.LAST)[Position.SECOND], { type: 'animal' });
+
+   const refetchDeep = updater.focusFromDeepLink({
+      resolved: {
+         mode: 'refetch',
+         focusRequest: { type: 'restaurant' },
+      },
+   });
+   assert.ok(refetchDeep);
+   await refetchDeep;
 });
 
 test('Test_CreateMapUpdater_TestMissingSource_ExpectStoredRows', async () => {
@@ -435,16 +436,16 @@ test('Test_CreateMapUpdater_TestMissingSource_ExpectStoredRows', async () => {
    });
    ItineraryPathFragment.clearItineraryPathOverlay = () => {};
 
-   try {
-      const updater = MapUpdater.createMapUpdater(deps);
-      await updater.updateMap('today', null);
-      assert.deepEqual(deps.rendered.at(Position.LAST), [
-         { species: 'Stored Lion', type: 'animal' },
-      ]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DateContext.buildMapDateContext = originalBuildDate;
       ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
       LayerRequest.buildLayerRequest = originalBuildLayer;
       ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
-   }
+   });
+
+   const updater = MapUpdater.createMapUpdater(deps);
+   await updater.updateMap('today', null);
+   assert.deepEqual(deps.rendered.at(Position.LAST), [
+      { species: 'Stored Lion', type: 'animal' },
+   ]);
 });

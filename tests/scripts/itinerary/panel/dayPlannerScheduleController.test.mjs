@@ -5,6 +5,7 @@ import { DayPlannerScheduleController } from '../../../../scripts/itinerary/pane
 import { DayPlannerScheduleHelper } from '../../../../scripts/itinerary/panel/dayPlannerScheduleHelper.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { TimelineLayoutConstants } from '../../../../scripts/shared/timelineLayoutConstants.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -278,14 +279,14 @@ test('Test_IsArrivalTimeWithinBounds_TestDelegates_ExpectTrue', () => {
       return true;
    };
 
-   try {
-      const isWithin = DayPlannerScheduleController.isArrivalTimeWithinBounds(timeValue, bounds);
-
-      assert.equal(isWithin, true);
-      assert.deepEqual(calls.at(Position.FIRST), [timeValue, bounds]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleHelper.isTimeWithinBounds = original;
-   }
+   });
+
+   const isWithin = DayPlannerScheduleController.isArrivalTimeWithinBounds(timeValue, bounds);
+
+   assert.equal(isWithin, true);
+   assert.deepEqual(calls.at(Position.FIRST), [timeValue, bounds]);
 });
 
 
@@ -295,13 +296,13 @@ test('Test_IsDepartureTimeWithinBounds_TestDelegates_ExpectTrue', () => {
    const bounds = { minMinutes: 9 * 60, maxMinutes: 18 * 60 };
    DayPlannerScheduleHelper.isTimeWithinBounds = () => true;
 
-   try {
-      const isWithin = DayPlannerScheduleController.isDepartureTimeWithinBounds(timeValue, bounds);
-
-      assert.equal(isWithin, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleHelper.isTimeWithinBounds = original;
-   }
+   });
+
+   const isWithin = DayPlannerScheduleController.isDepartureTimeWithinBounds(timeValue, bounds);
+
+   assert.equal(isWithin, true);
 });
 
 
@@ -351,19 +352,19 @@ test('Test_ResolveArrivalTimeValidationError_TestOutOfBounds_ExpectArrivalError'
    DayPlannerScheduleController.isArrivalTimeWithinBounds = () => false;
    DayPlannerScheduleController.areItineraryScheduleTimesOrdered = () => true;
 
-   try {
-      const error = DayPlannerScheduleController.resolveArrivalTimeValidationError(
-         '08:00',
-         {},
-         '16:00',
-         { arrivalTimeInvalid }
-      );
-
-      assert.equal(error, arrivalTimeInvalid);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleController.isArrivalTimeWithinBounds = originalArrival;
       DayPlannerScheduleController.areItineraryScheduleTimesOrdered = originalOrdered;
-   }
+   });
+
+   const error = DayPlannerScheduleController.resolveArrivalTimeValidationError(
+      '08:00',
+      {},
+      '16:00',
+      { arrivalTimeInvalid }
+   );
+
+   assert.equal(error, arrivalTimeInvalid);
 });
 
 
@@ -374,19 +375,19 @@ test('Test_ResolveArrivalTimeValidationError_TestOrder_ExpectOrderError', () => 
    DayPlannerScheduleController.isArrivalTimeWithinBounds = () => true;
    DayPlannerScheduleController.areItineraryScheduleTimesOrdered = () => false;
 
-   try {
-      const error = DayPlannerScheduleController.resolveArrivalTimeValidationError(
-         '17:00',
-         {},
-         '16:00',
-         { timeOrderInvalid }
-      );
-
-      assert.equal(error, timeOrderInvalid);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleController.isArrivalTimeWithinBounds = originalArrival;
       DayPlannerScheduleController.areItineraryScheduleTimesOrdered = originalOrdered;
-   }
+   });
+
+   const error = DayPlannerScheduleController.resolveArrivalTimeValidationError(
+      '17:00',
+      {},
+      '16:00',
+      { timeOrderInvalid }
+   );
+
+   assert.equal(error, timeOrderInvalid);
 });
 
 
@@ -396,19 +397,19 @@ test('Test_ResolveArrivalTimeValidationError_TestValid_ExpectNull', () => {
    DayPlannerScheduleController.isArrivalTimeWithinBounds = () => true;
    DayPlannerScheduleController.areItineraryScheduleTimesOrdered = () => true;
 
-   try {
-      const error = DayPlannerScheduleController.resolveArrivalTimeValidationError(
-         '10:00',
-         {},
-         '16:00',
-         {}
-      );
-
-      assert.equal(error, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleController.isArrivalTimeWithinBounds = originalArrival;
       DayPlannerScheduleController.areItineraryScheduleTimesOrdered = originalOrdered;
-   }
+   });
+
+   const error = DayPlannerScheduleController.resolveArrivalTimeValidationError(
+      '10:00',
+      {},
+      '16:00',
+      {}
+   );
+
+   assert.equal(error, null);
 });
 
 
@@ -419,19 +420,19 @@ test('Test_ResolveDepartureTimeValidationError_TestOutOfBounds_ExpectDepartureEr
    DayPlannerScheduleController.isDepartureTimeWithinBounds = () => false;
    DayPlannerScheduleController.areItineraryScheduleTimesOrdered = () => true;
 
-   try {
-      const error = DayPlannerScheduleController.resolveDepartureTimeValidationError(
-         '20:00',
-         {},
-         '10:00',
-         { departureTimeInvalid }
-      );
-
-      assert.equal(error, departureTimeInvalid);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleController.isDepartureTimeWithinBounds = originalDeparture;
       DayPlannerScheduleController.areItineraryScheduleTimesOrdered = originalOrdered;
-   }
+   });
+
+   const error = DayPlannerScheduleController.resolveDepartureTimeValidationError(
+      '20:00',
+      {},
+      '10:00',
+      { departureTimeInvalid }
+   );
+
+   assert.equal(error, departureTimeInvalid);
 });
 
 
@@ -442,19 +443,19 @@ test('Test_ResolveDepartureTimeValidationError_TestOrder_ExpectAfterArrivalError
    DayPlannerScheduleController.isDepartureTimeWithinBounds = () => true;
    DayPlannerScheduleController.areItineraryScheduleTimesOrdered = () => false;
 
-   try {
-      const error = DayPlannerScheduleController.resolveDepartureTimeValidationError(
-         '09:00',
-         {},
-         '10:00',
-         { departureTimeAfterArrivalInvalid }
-      );
-
-      assert.equal(error, departureTimeAfterArrivalInvalid);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleController.isDepartureTimeWithinBounds = originalDeparture;
       DayPlannerScheduleController.areItineraryScheduleTimesOrdered = originalOrdered;
-   }
+   });
+
+   const error = DayPlannerScheduleController.resolveDepartureTimeValidationError(
+      '09:00',
+      {},
+      '10:00',
+      { departureTimeAfterArrivalInvalid }
+   );
+
+   assert.equal(error, departureTimeAfterArrivalInvalid);
 });
 
 
@@ -464,19 +465,19 @@ test('Test_ResolveDepartureTimeValidationError_TestValid_ExpectNull', () => {
    DayPlannerScheduleController.isDepartureTimeWithinBounds = () => true;
    DayPlannerScheduleController.areItineraryScheduleTimesOrdered = () => true;
 
-   try {
-      const error = DayPlannerScheduleController.resolveDepartureTimeValidationError(
-         '16:00',
-         {},
-         '10:00',
-         {}
-      );
-
-      assert.equal(error, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleController.isDepartureTimeWithinBounds = originalDeparture;
       DayPlannerScheduleController.areItineraryScheduleTimesOrdered = originalOrdered;
-   }
+   });
+
+   const error = DayPlannerScheduleController.resolveDepartureTimeValidationError(
+      '16:00',
+      {},
+      '10:00',
+      {}
+   );
+
+   assert.equal(error, null);
 });
 
 

@@ -5,6 +5,7 @@ import { TransportationStationNameResolver } from '../../../../../scripts/itiner
 import { TransportationSelectorModel } from '../../../../../scripts/itinerary/selectors/transportationSelector/transportationSelectorModel.js';
 import { ItineraryTransportationStationRole } from '../../../../../scripts/shared/enums/itineraryTransportationStationRole.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 test('Test_AsObject_TestNull_ExpectEmptyObject', () => {
@@ -58,15 +59,15 @@ test('Test_BoardingStationNames_TestStations_ExpectOnboarding', () => {
    ItineraryTransportationStationRole.onboardingRoleValues = () => [boardRole];
    ItineraryTransportationStationRole.offboardingRoleValues = () => [exitRole];
 
-   try {
-      const names = TransportationStationNameResolver.boardingStationNames({ name: 'Zoomobile' });
-
-      assert.deepEqual(names, [board]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       TransportationSelectorModel.getTransportationStations = originalStations;
       ItineraryTransportationStationRole.onboardingRoleValues = originalOn;
       ItineraryTransportationStationRole.offboardingRoleValues = originalOff;
-   }
+   });
+
+   const names = TransportationStationNameResolver.boardingStationNames({ name: 'Zoomobile' });
+
+   assert.deepEqual(names, [board]);
 });
 
 
@@ -85,15 +86,15 @@ test('Test_OffboardingStationNames_TestStations_ExpectOffboarding', () => {
    ItineraryTransportationStationRole.onboardingRoleValues = () => [boardRole];
    ItineraryTransportationStationRole.offboardingRoleValues = () => [exitRole];
 
-   try {
-      const names = TransportationStationNameResolver.offboardingStationNames({ name: 'Zoomobile' });
-
-      assert.deepEqual(names, [exit]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       TransportationSelectorModel.getTransportationStations = originalStations;
       ItineraryTransportationStationRole.onboardingRoleValues = originalOn;
       ItineraryTransportationStationRole.offboardingRoleValues = originalOff;
-   }
+   });
+
+   const names = TransportationStationNameResolver.offboardingStationNames({ name: 'Zoomobile' });
+
+   assert.deepEqual(names, [exit]);
 });
 
 
@@ -104,16 +105,16 @@ test('Test_FallbackStationNames_TestLegs_ExpectFromStation', () => {
    const toStation = 'B';
    const row = { legs: [{ from_station: fromStation, to_station: toStation }] };
 
-   try {
-      const names = TransportationStationNameResolver.fallbackStationNames(
-         row,
-         (legs) => legs.at(Position.FIRST).from_station
-      );
-
-      assert.deepEqual(names, [fromStation]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       TransportationSelectorModel.isTransportationAddedAsAttraction = originalAdded;
-   }
+   });
+
+   const names = TransportationStationNameResolver.fallbackStationNames(
+      row,
+      (legs) => legs.at(Position.FIRST).from_station
+   );
+
+   assert.deepEqual(names, [fromStation]);
 });
 
 
@@ -123,16 +124,16 @@ test('Test_FallbackStationNames_TestMainStation_ExpectHub', () => {
    const hub = 'Hub';
    const row = { main_station: hub };
 
-   try {
-      const names = TransportationStationNameResolver.fallbackStationNames(
-         row,
-         () => ''
-      );
-
-      assert.deepEqual(names, [hub]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       TransportationSelectorModel.isTransportationAddedAsAttraction = originalAdded;
-   }
+   });
+
+   const names = TransportationStationNameResolver.fallbackStationNames(
+      row,
+      () => ''
+   );
+
+   assert.deepEqual(names, [hub]);
 });
 
 

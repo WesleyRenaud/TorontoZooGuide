@@ -4,6 +4,7 @@ import test from 'node:test';
 import { MultiTimePickerHelper } from '../../../scripts/datePickers/multiTimePickerHelper.js';
 import { TimePickerEnterHandler } from '../../../scripts/datePickers/timePickerEnterHandler.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -70,19 +71,19 @@ test('Test_CreateMultiTimeCommitController_TestCommitResolvedTime_ExpectUsesReso
    const original = TimePickerEnterHandler.resolveOpenTimePickerValue;
    TimePickerEnterHandler.resolveOpenTimePickerValue = () => time;
 
-   try {
-      const controller = MultiTimePickerHelper.createMultiTimeCommitController({
-         inputEl,
-         onCommitTime: (nextTime) => { commits.push(nextTime); },
-      });
-
-      const committed = controller.commitResolvedTime({ setDate() {} });
-
-      assert.equal(committed, true);
-      assert.deepEqual(commits, [time]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       TimePickerEnterHandler.resolveOpenTimePickerValue = original;
-   }
+   });
+
+   const controller = MultiTimePickerHelper.createMultiTimeCommitController({
+      inputEl,
+      onCommitTime: (nextTime) => { commits.push(nextTime); },
+   });
+
+   const committed = controller.commitResolvedTime({ setDate() {} });
+
+   assert.equal(committed, true);
+   assert.deepEqual(commits, [time]);
 });
 
 
@@ -123,20 +124,20 @@ test('Test_CreateMultiTimeCommitController_TestCommitAfterInputSettlesEmpty_Expe
    const original = TimePickerEnterHandler.resolveOpenTimePickerValue;
    TimePickerEnterHandler.resolveOpenTimePickerValue = () => '6:00 PM';
 
-   try {
-      const controller = MultiTimePickerHelper.createMultiTimeCommitController({
-         inputEl,
-         onCommitTime: (time) => { commits.push(time); },
-      });
-      inputEl.value = '';
-
-      controller.commitAfterInputSettles({ setDate() {} }, fallback);
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      assert.deepEqual(commits, [fallback]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       TimePickerEnterHandler.resolveOpenTimePickerValue = original;
-   }
+   });
+
+   const controller = MultiTimePickerHelper.createMultiTimeCommitController({
+      inputEl,
+      onCommitTime: (time) => { commits.push(time); },
+   });
+   inputEl.value = '';
+
+   controller.commitAfterInputSettles({ setDate() {} }, fallback);
+   await new Promise((resolve) => setTimeout(resolve, 0));
+
+   assert.deepEqual(commits, [fallback]);
 });
 
 
@@ -147,20 +148,20 @@ test('Test_CreateMultiTimeCommitController_TestCommitAfterInputSettlesTyped_Expe
    const original = TimePickerEnterHandler.resolveOpenTimePickerValue;
    TimePickerEnterHandler.resolveOpenTimePickerValue = () => resolved;
 
-   try {
-      const controller = MultiTimePickerHelper.createMultiTimeCommitController({
-         inputEl,
-         onCommitTime: (time) => { commits.push(time); },
-      });
-      inputEl.value = 'typed';
-
-      controller.commitAfterInputSettles({ setDate() {} }, '4:00 PM');
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      assert.deepEqual(commits, [resolved]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       TimePickerEnterHandler.resolveOpenTimePickerValue = original;
-   }
+   });
+
+   const controller = MultiTimePickerHelper.createMultiTimeCommitController({
+      inputEl,
+      onCommitTime: (time) => { commits.push(time); },
+   });
+   inputEl.value = 'typed';
+
+   controller.commitAfterInputSettles({ setDate() {} }, '4:00 PM');
+   await new Promise((resolve) => setTimeout(resolve, 0));
+
+   assert.deepEqual(commits, [resolved]);
 });
 
 

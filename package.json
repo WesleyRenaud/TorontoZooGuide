@@ -14,7 +14,7 @@
       "fix": "python3 -m tools.fix",
       "fix:preview": "python3 -m tools.fix --preview",
       "lint": "node tools/lint/mapSvgIntegrity.js && npm run lint:js && npm run lint:py",
-      "lint:js": "node tools/lint/jsFilenameStyle.js && node tools/lint/jsImportStyle.js && node tools/lint/jsOneClassPerFile.js && node tools/lint/jsClassOnlyFile.js && node tools/lint/jsUnitTestStyle.js && eslint scripts && echo 'All checks passed!'",
+      "lint:js": "node tools/lint/jsFilenameStyle.js && node tools/lint/jsImportStyle.js && node tools/lint/jsOneClassPerFile.js && node tools/lint/jsClassOnlyFile.js && node tools/lint/jsUnitTestStyle.js && eslint scripts tests && echo 'All checks passed!'",
       "lint:py": "python3 tools/checkSharedEnums.py && python3 tools/lint/pythonImportStyle.py && python3 tools/lint/pythonHouseStyle.py && python3 tools/lint/pythonOneClassPerFile.py && python3 tools/lint/pythonNamespaceStyle.py && python3 tools/lint/pythonUnitTestStyle.py && python3 tools/lint/jsonSeedStyle.py && ruff check .",
       "manual-tests:build": "node scripts/manualTests/buildSuitePages.mjs",
       "migrate": "python3 -m api.seed.migrations.migration_runner",

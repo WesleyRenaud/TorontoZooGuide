@@ -5,6 +5,7 @@ import { ScheduleTimesCheckboxField } from '../../../../scripts/consoleOperation
 import { ConsoleScheduleTimesCheckboxFieldBuilder } from '../../../../scripts/consoleOperations/templates/consoleScheduleTimesCheckboxFieldBuilder.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 function _getCheckboxEls(listEl) {
@@ -151,13 +152,13 @@ test('Test_ResolveScheduleTimesListEl_TestSameElement_ExpectSameReference', () =
       id === listEl.id ? listEl : originalGetById.call(document, id)
    );
 
-   try {
-      const resolved = ScheduleTimesCheckboxField.resolveScheduleTimesListEl(listEl);
-
-      assert.equal(resolved, listEl);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.getElementById = originalGetById;
-   }
+   });
+
+   const resolved = ScheduleTimesCheckboxField.resolveScheduleTimesListEl(listEl);
+
+   assert.equal(resolved, listEl);
 });
 
 
@@ -172,13 +173,13 @@ test('Test_ResolveScheduleTimesListEl_TestWrapperId_ExpectListById', () => {
       id === listEl.id ? listEl : originalGetById.call(document, id)
    );
 
-   try {
-      const resolved = ScheduleTimesCheckboxField.resolveScheduleTimesListEl(wrapper);
-
-      assert.equal(resolved, listEl);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.getElementById = originalGetById;
-   }
+   });
+
+   const resolved = ScheduleTimesCheckboxField.resolveScheduleTimesListEl(wrapper);
+
+   assert.equal(resolved, listEl);
 });
 
 
@@ -203,15 +204,15 @@ test('Test_ResolveScheduleTimesListEl_TestMissingHost_ExpectFallback', () => {
       id === fallback.id ? fallback : originalGetById.call(document, id)
    );
 
-   try {
-      const resolved = ScheduleTimesCheckboxField.resolveScheduleTimesListEl(
-         document.createElement('div')
-      );
-
-      assert.equal(resolved, fallback);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.getElementById = originalGetById;
-   }
+   });
+
+   const resolved = ScheduleTimesCheckboxField.resolveScheduleTimesListEl(
+      document.createElement('div')
+   );
+
+   assert.equal(resolved, fallback);
 });
 
 
@@ -221,24 +222,24 @@ test('Test_ScheduleTimesCheckboxField_TestMissingListEl_ExpectNoOps', () => {
    const message = 'msg';
    const time = '1:00 PM';
 
-   try {
-      assert.doesNotThrow(() => {
-         ScheduleTimesCheckboxField.setScheduleTimesCheckboxListMessage(null, message);
-         ScheduleTimesCheckboxField.resetScheduleTimesCheckboxList(null);
-         ScheduleTimesCheckboxField.populateScheduleTimesCheckboxList(null, [time]);
-         ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList(null, {
-            times: [time],
-            hasSelectedEntity: true,
-            hasDate: true,
-         });
-         ScheduleTimesCheckboxField.clearScheduleTimesCheckboxList(null);
-      });
-
-      const selected = ScheduleTimesCheckboxField.getSelectedScheduleTimes(null);
-      assert.deepEqual(selected, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.getElementById = originalGet;
-   }
+   });
+
+   assert.doesNotThrow(() => {
+      ScheduleTimesCheckboxField.setScheduleTimesCheckboxListMessage(null, message);
+      ScheduleTimesCheckboxField.resetScheduleTimesCheckboxList(null);
+      ScheduleTimesCheckboxField.populateScheduleTimesCheckboxList(null, [time]);
+      ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList(null, {
+         times: [time],
+         hasSelectedEntity: true,
+         hasDate: true,
+      });
+      ScheduleTimesCheckboxField.clearScheduleTimesCheckboxList(null);
+   });
+
+   const selected = ScheduleTimesCheckboxField.getSelectedScheduleTimes(null);
+   assert.deepEqual(selected, []);
 });
 
 

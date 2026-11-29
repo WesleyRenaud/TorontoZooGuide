@@ -4,6 +4,7 @@ import test from 'node:test';
 import { ItinerarySelectorClient } from '../../../scripts/api/itinerarySelectorClient.js';
 import { ApiClient } from '../../../scripts/api/apiClient.js';
 import { ItinerarySelectorApiNormalizer } from '../../../scripts/api/itinerarySelectorApiNormalizer.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 test('Test_GetExhibitsByRegion_TestResponse_ExpectNormalizedRegions', async () => {
@@ -22,14 +23,14 @@ test('Test_GetExhibitsByRegion_TestResponse_ExpectNormalizedRegions', async () =
    };
    ItinerarySelectorApiNormalizer.normalizeRegion = (region) => region;
 
-   try {
-      const regions = await ItinerarySelectorClient.getExhibitsByRegion({ month });
-
-      assert.deepEqual(regions, [africa]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ApiClient.postJson = originalPost;
       ItinerarySelectorApiNormalizer.normalizeRegion = originalNormalize;
-   }
+   });
+
+   const regions = await ItinerarySelectorClient.getExhibitsByRegion({ month });
+
+   assert.deepEqual(regions, [africa]);
 });
 
 
@@ -51,12 +52,12 @@ test('Test_GetAnimalsByExhibit_TestResponse_ExpectNormalizedAnimals', async () =
    };
    ItinerarySelectorApiNormalizer.normalizeAnimal = (animal) => animal;
 
-   try {
-      const animals = await ItinerarySelectorClient.getAnimalsByExhibit(exhibitsToInclude, { day });
-
-      assert.deepEqual(animals, [lion]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ApiClient.postJson = originalPost;
       ItinerarySelectorApiNormalizer.normalizeAnimal = originalNormalize;
-   }
+   });
+
+   const animals = await ItinerarySelectorClient.getAnimalsByExhibit(exhibitsToInclude, { day });
+
+   assert.deepEqual(animals, [lion]);
 });

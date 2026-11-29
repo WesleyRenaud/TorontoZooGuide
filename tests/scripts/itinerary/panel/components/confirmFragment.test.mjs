@@ -5,6 +5,7 @@ import { ConfirmFragment } from '../../../../../scripts/itinerary/panel/componen
 import { ConfirmPopupHelper } from '../../../../../scripts/itinerary/panel/components/confirmPopupHelper.js';
 import { ItineraryPanelFragment } from '../../../../../scripts/itinerary/panel/components/itineraryPanelFragment.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -41,20 +42,20 @@ test('Test_ShowItineraryConfirmPopup_TestConfirm_ExpectDoNotShowAgain', () => {
       dismiss: () => {},
    });
 
-   try {
-      ConfirmFragment.showItineraryConfirmPopup({
-         message,
-         onConfirm: (args) => { confirms.push(args); },
-      });
-      confirmButton.listeners.click();
-
-      assert.deepEqual(confirms, [{ doNotShowAgain }]);
-      assert.deepEqual(closes, [true]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPanelFragment.createItineraryPopupLayout = originalCreate;
       ItineraryPanelFragment.mountDismissablePopup = originalMount;
       ConfirmPopupHelper.createConfirmPopupBody = originalBody;
-   }
+   });
+
+   ConfirmFragment.showItineraryConfirmPopup({
+      message,
+      onConfirm: (args) => { confirms.push(args); },
+   });
+   confirmButton.listeners.click();
+
+   assert.deepEqual(confirms, [{ doNotShowAgain }]);
+   assert.deepEqual(closes, [true]);
 });
 
 
@@ -80,17 +81,17 @@ test('Test_ShowItineraryConfirmPopup_TestCancel_ExpectOnCancel', () => {
       dismiss: () => onDismiss?.(),
    });
 
-   try {
-      ConfirmFragment.showItineraryConfirmPopup({
-         message,
-         onCancel: () => { cancels.push(true); },
-      });
-      cancelButton.listeners.click();
-
-      assert.deepEqual(cancels, [true]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPanelFragment.createItineraryPopupLayout = originalCreate;
       ItineraryPanelFragment.mountDismissablePopup = originalMount;
       ConfirmPopupHelper.createConfirmPopupBody = originalBody;
-   }
+   });
+
+   ConfirmFragment.showItineraryConfirmPopup({
+      message,
+      onCancel: () => { cancels.push(true); },
+   });
+   cancelButton.listeners.click();
+
+   assert.deepEqual(cancels, [true]);
 });

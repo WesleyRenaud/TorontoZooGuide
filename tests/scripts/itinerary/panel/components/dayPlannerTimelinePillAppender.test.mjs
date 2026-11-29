@@ -6,6 +6,7 @@ import { OpenTimelineView } from '../../../../../scripts/itinerary/panel/compone
 import { ScheduledTimelineView } from '../../../../../scripts/itinerary/panel/components/scheduledTimelineView.js';
 import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineLayoutConstants.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
@@ -126,13 +127,13 @@ test('Test_AppendTimelinePill_TestMissingOpenPill_ExpectNoOp', () => {
 
    OpenTimelineView.makeOpenPill = () => null;
 
-   try {
-      DayPlannerTimelinePillAppender.appendTimelinePill(gridLine, 'Tundra Grill', 0);
-
-      assert.equal(gridLine.querySelector('.itinerary-day-pill-strip'), null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       OpenTimelineView.makeOpenPill = originalOpenPill;
-   }
+   });
+
+   DayPlannerTimelinePillAppender.appendTimelinePill(gridLine, 'Tundra Grill', 0);
+
+   assert.equal(gridLine.querySelector('.itinerary-day-pill-strip'), null);
 });
 
 
@@ -143,14 +144,14 @@ test('Test_AppendScheduledDurationPill_TestMissingPill_ExpectNoOp', () => {
 
    ScheduledTimelineView.makeScheduledPill = () => null;
 
-   try {
-      DayPlannerTimelinePillAppender.appendScheduledDurationPill(gridLine, {
-         label: 'African Lion',
-         durationMinutes,
-      });
-
-      assert.equal(gridLine.querySelector('.itinerary-day-pill-strip'), null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduledTimelineView.makeScheduledPill = originalScheduledPill;
-   }
+   });
+
+   DayPlannerTimelinePillAppender.appendScheduledDurationPill(gridLine, {
+      label: 'African Lion',
+      durationMinutes,
+   });
+
+   assert.equal(gridLine.querySelector('.itinerary-day-pill-strip'), null);
 });

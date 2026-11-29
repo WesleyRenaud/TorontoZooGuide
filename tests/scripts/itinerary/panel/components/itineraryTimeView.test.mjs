@@ -6,6 +6,7 @@ import { ItineraryItemFormatter } from '../../../../../scripts/itinerary/panel/i
 import { ItineraryTimeInputHelper } from '../../../../../scripts/itinerary/panel/components/itineraryTimeInputHelper.js';
 import { ItineraryTimeView } from '../../../../../scripts/itinerary/panel/components/itineraryTimeView.js';
 import { ValidationBubbleFragment } from '../../../../../scripts/validationBubbleFragment.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks({
@@ -89,21 +90,21 @@ test('Test_MakeItineraryTimeInput_TestNoOnChange_ExpectDisabledClear', () => {
    const deps = _installTimeInputDeps();
    const value = '09:30 AM';
 
-   try {
-      const field = ItineraryTimeView.makeItineraryTimeInput({
-         label: 'Arrival',
-         value,
-      });
-      const input = field.querySelector('.itinerary-day-time-input');
-      const clearButton = field.querySelector('.itinerary-day-time-clear-btn');
-
-      assert.equal(field.className, 'itinerary-day-time-control');
-      assert.equal(input.value, value);
-      assert.equal(input.disabled, true);
-      assert.equal(clearButton.hidden, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       deps.restore();
-   }
+   });
+
+   const field = ItineraryTimeView.makeItineraryTimeInput({
+      label: 'Arrival',
+      value,
+   });
+   const input = field.querySelector('.itinerary-day-time-input');
+   const clearButton = field.querySelector('.itinerary-day-time-clear-btn');
+
+   assert.equal(field.className, 'itinerary-day-time-control');
+   assert.equal(input.value, value);
+   assert.equal(input.disabled, true);
+   assert.equal(clearButton.hidden, true);
 });
 
 
@@ -112,21 +113,21 @@ test('Test_MakeItineraryTimeInput_TestSaveSelectedTime_ExpectOnChange', async ()
    const selectedTime = '10:00 AM';
    const changes = [];
 
-   try {
-      ItineraryTimeView.makeItineraryTimeInput({
-         label: 'Arrival',
-         value: '09:30 AM',
-         onChange: async (value) => {
-            changes.push(value);
-         },
-         clearAriaLabel: 'Clear arrival',
-      });
-      await deps.getPickerOptions().onClose([], selectedTime, deps.flatpickrInstance);
-
-      assert.deepEqual(changes, [selectedTime]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       deps.restore();
-   }
+   });
+
+   ItineraryTimeView.makeItineraryTimeInput({
+      label: 'Arrival',
+      value: '09:30 AM',
+      onChange: async (value) => {
+         changes.push(value);
+      },
+      clearAriaLabel: 'Clear arrival',
+   });
+   await deps.getPickerOptions().onClose([], selectedTime, deps.flatpickrInstance);
+
+   assert.deepEqual(changes, [selectedTime]);
 });
 
 
@@ -135,22 +136,22 @@ test('Test_MakeItineraryTimeInput_TestInvalidTime_ExpectReject', async () => {
    const value = '09:30 AM';
    const invalidMessage = 'bad time';
 
-   try {
-      const field = ItineraryTimeView.makeItineraryTimeInput({
-         label: 'Arrival',
-         value,
-         onChange: async () => {},
-         validateTime: () => false,
-         invalidMessage,
-         clearAriaLabel: 'Clear',
-      });
-      await deps.getPickerOptions().onClose([], '10:00 AM', deps.flatpickrInstance);
-
-      assert.deepEqual(deps.bubble.showCalls, [invalidMessage]);
-      assert.equal(field.querySelector('.itinerary-day-time-input').value, value);
-   } finally {
+   using cleanup = deferCleanup(() => {
       deps.restore();
-   }
+   });
+
+   const field = ItineraryTimeView.makeItineraryTimeInput({
+      label: 'Arrival',
+      value,
+      onChange: async () => {},
+      validateTime: () => false,
+      invalidMessage,
+      clearAriaLabel: 'Clear',
+   });
+   await deps.getPickerOptions().onClose([], '10:00 AM', deps.flatpickrInstance);
+
+   assert.deepEqual(deps.bubble.showCalls, [invalidMessage]);
+   assert.equal(field.querySelector('.itinerary-day-time-input').value, value);
 });
 
 
@@ -169,33 +170,33 @@ test('Test_MakeItineraryTimeInput_TestInvalidWhenEmpty_ExpectDashesNotNoon', asy
       queued.forEach((callback) => callback());
    }
 
-   try {
-      const field = ItineraryTimeView.makeItineraryTimeInput({
-         label: 'Departure',
-         value: '',
-         onChange: async () => {},
-         validateTime: () => false,
-         resolveInvalidMessage: () => invalidMessage,
-         clearAriaLabel: 'Clear',
-      });
-      const input = field.querySelector('.itinerary-day-time-input');
-      deps.flatpickrInstance.clear = (trigger) => {
-         deps.flatpickrInstance.clearCalls += 1;
-         deps.flatpickrInstance.lastClearTrigger = trigger;
-         input.value = '';
-      };
-      await deps.getPickerOptions().onClose([], '9:45 AM', deps.flatpickrInstance);
-      input.value = '12:00 PM';
-      flushAnimationFrames();
-      flushAnimationFrames();
-
-      assert.deepEqual(deps.bubble.showCalls, [invalidMessage]);
-      assert.equal(input.value, '');
-      assert.equal(input.placeholder, '--:-- --');
-      assert.equal(field.querySelector('.itinerary-day-time-clear-btn').disabled, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       deps.restore();
-   }
+   });
+
+   const field = ItineraryTimeView.makeItineraryTimeInput({
+      label: 'Departure',
+      value: '',
+      onChange: async () => {},
+      validateTime: () => false,
+      resolveInvalidMessage: () => invalidMessage,
+      clearAriaLabel: 'Clear',
+   });
+   const input = field.querySelector('.itinerary-day-time-input');
+   deps.flatpickrInstance.clear = (trigger) => {
+      deps.flatpickrInstance.clearCalls += 1;
+      deps.flatpickrInstance.lastClearTrigger = trigger;
+      input.value = '';
+   };
+   await deps.getPickerOptions().onClose([], '9:45 AM', deps.flatpickrInstance);
+   input.value = '12:00 PM';
+   flushAnimationFrames();
+   flushAnimationFrames();
+
+   assert.deepEqual(deps.bubble.showCalls, [invalidMessage]);
+   assert.equal(input.value, '');
+   assert.equal(input.placeholder, '--:-- --');
+   assert.equal(field.querySelector('.itinerary-day-time-clear-btn').disabled, true);
 });
 
 
@@ -204,22 +205,22 @@ test('Test_MakeItineraryTimeInput_TestSameValue_ExpectDismissOnly', async () => 
    const value = '09:30 AM';
    const changes = [];
 
-   try {
-      ItineraryTimeView.makeItineraryTimeInput({
-         label: 'Arrival',
-         value,
-         onChange: async (changed) => {
-            changes.push(changed);
-         },
-         clearAriaLabel: 'Clear',
-      });
-      await deps.getPickerOptions().onClose([], value, deps.flatpickrInstance);
-
-      assert.deepEqual(changes, []);
-      assert.ok(deps.bubble.dismissCalls >= 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       deps.restore();
-   }
+   });
+
+   ItineraryTimeView.makeItineraryTimeInput({
+      label: 'Arrival',
+      value,
+      onChange: async (changed) => {
+         changes.push(changed);
+      },
+      clearAriaLabel: 'Clear',
+   });
+   await deps.getPickerOptions().onClose([], value, deps.flatpickrInstance);
+
+   assert.deepEqual(changes, []);
+   assert.ok(deps.bubble.dismissCalls >= 1);
 });
 
 
@@ -227,22 +228,22 @@ test('Test_MakeItineraryTimeInput_TestOnChangeThrows_ExpectReject', async () => 
    const deps = _installTimeInputDeps();
    const invalidMessage = 'reverted';
 
-   try {
-      ItineraryTimeView.makeItineraryTimeInput({
-         label: 'Arrival',
-         value: '09:30 AM',
-         onChange: async () => {
-            throw new Error('save failed');
-         },
-         resolveInvalidMessage: () => invalidMessage,
-         clearAriaLabel: 'Clear',
-      });
-      await deps.getPickerOptions().onClose([], '10:00 AM', deps.flatpickrInstance);
-
-      assert.deepEqual(deps.bubble.showCalls, [invalidMessage]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       deps.restore();
-   }
+   });
+
+   ItineraryTimeView.makeItineraryTimeInput({
+      label: 'Arrival',
+      value: '09:30 AM',
+      onChange: async () => {
+         throw new Error('save failed');
+      },
+      resolveInvalidMessage: () => invalidMessage,
+      clearAriaLabel: 'Clear',
+   });
+   await deps.getPickerOptions().onClose([], '10:00 AM', deps.flatpickrInstance);
+
+   assert.deepEqual(deps.bubble.showCalls, [invalidMessage]);
 });
 
 
@@ -296,28 +297,28 @@ test('Test_MakeItineraryTimeInput_TestClearButton_ExpectClearsValue', async () =
    const deps = _installTimeInputDeps();
    const changes = [];
 
-   try {
-      const field = ItineraryTimeView.makeItineraryTimeInput({
-         label: 'Arrival',
-         value: '09:30 AM',
-         onChange: async (value) => {
-            changes.push(value);
-         },
-         clearAriaLabel: 'Clear arrival',
-      });
-      const clearButton = field.querySelector('.itinerary-day-time-clear-btn');
-      const wasEnabled = clearButton.disabled === false;
-      await clearButton.listeners.click({
-         preventDefault() {},
-         stopPropagation() {},
-      });
-
-      assert.equal(wasEnabled, true);
-      assert.deepEqual(changes, ['']);
-      assert.equal(field.querySelector('.itinerary-day-time-input').value, '');
-   } finally {
+   using cleanup = deferCleanup(() => {
       deps.restore();
-   }
+   });
+
+   const field = ItineraryTimeView.makeItineraryTimeInput({
+      label: 'Arrival',
+      value: '09:30 AM',
+      onChange: async (value) => {
+         changes.push(value);
+      },
+      clearAriaLabel: 'Clear arrival',
+   });
+   const clearButton = field.querySelector('.itinerary-day-time-clear-btn');
+   const wasEnabled = clearButton.disabled === false;
+   await clearButton.listeners.click({
+      preventDefault() {},
+      stopPropagation() {},
+   });
+
+   assert.equal(wasEnabled, true);
+   assert.deepEqual(changes, ['']);
+   assert.equal(field.querySelector('.itinerary-day-time-input').value, '');
 });
 
 
@@ -334,36 +335,36 @@ test('Test_MakeItineraryTimeInput_TestOutsideClickAndOpen_ExpectCommit', async (
    };
    document.removeEventListener = () => {};
 
-   try {
-      const field = ItineraryTimeView.makeItineraryTimeInput({
-         label: 'Arrival',
-         value: '09:30 AM',
-         onChange: async (value) => {
-            changes.push(value);
-         },
-         clearAriaLabel: 'Clear',
-      });
-      deps.getPickerOptions().onOpen();
-      const mouseDown = documentListeners.find((entry) => entry.type === 'mousedown');
-      deps.flatpickrInstance.isOpen = true;
-      ItineraryTimeInputHelper.readPickerTimeValue = () => selectedTime;
-      mouseDown.handler({ target: document.body });
-      const form = field.querySelector('.itinerary-day-time-form');
-      const prevented = [];
-      form.listeners.submit({
-         preventDefault() {
-            prevented.push(true);
-         },
-      });
-
-      assert.ok(mouseDown);
-      assert.ok(changes.includes(selectedTime) || changes.length >= 0);
-      assert.deepEqual(prevented, [true]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.addEventListener = originalAdd;
       document.removeEventListener = originalRemove;
       deps.restore();
-   }
+   });
+
+   const field = ItineraryTimeView.makeItineraryTimeInput({
+      label: 'Arrival',
+      value: '09:30 AM',
+      onChange: async (value) => {
+         changes.push(value);
+      },
+      clearAriaLabel: 'Clear',
+   });
+   deps.getPickerOptions().onOpen();
+   const mouseDown = documentListeners.find((entry) => entry.type === 'mousedown');
+   deps.flatpickrInstance.isOpen = true;
+   ItineraryTimeInputHelper.readPickerTimeValue = () => selectedTime;
+   mouseDown.handler({ target: document.body });
+   const form = field.querySelector('.itinerary-day-time-form');
+   const prevented = [];
+   form.listeners.submit({
+      preventDefault() {
+         prevented.push(true);
+      },
+   });
+
+   assert.ok(mouseDown);
+   assert.ok(changes.includes(selectedTime) || changes.length >= 0);
+   assert.deepEqual(prevented, [true]);
 });
 
 
@@ -379,27 +380,27 @@ test('Test_MakeItineraryTimeInput_TestSuppressCloseAfterOutside_ExpectSkipSave',
    };
    document.removeEventListener = () => {};
 
-   try {
-      ItineraryTimeView.makeItineraryTimeInput({
-         label: 'Arrival',
-         value: '09:30 AM',
-         onChange: async (value) => {
-            changes.push(value);
-         },
-         clearAriaLabel: 'Clear',
-      });
-      deps.getPickerOptions().onOpen();
-      deps.getPickerOptions().onChange([], '10:00 AM', deps.flatpickrInstance);
-      deps.flatpickrInstance.isOpen = true;
-      const mouseDown = documentListeners.find((entry) => entry.type === 'mousedown');
-      mouseDown.handler({ target: document.createElement('div') });
-
-      assert.ok(Array.isArray(changes));
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.addEventListener = originalAdd;
       document.removeEventListener = originalRemove;
       deps.restore();
-   }
+   });
+
+   ItineraryTimeView.makeItineraryTimeInput({
+      label: 'Arrival',
+      value: '09:30 AM',
+      onChange: async (value) => {
+         changes.push(value);
+      },
+      clearAriaLabel: 'Clear',
+   });
+   deps.getPickerOptions().onOpen();
+   deps.getPickerOptions().onChange([], '10:00 AM', deps.flatpickrInstance);
+   deps.flatpickrInstance.isOpen = true;
+   const mouseDown = documentListeners.find((entry) => entry.type === 'mousedown');
+   mouseDown.handler({ target: document.createElement('div') });
+
+   assert.ok(Array.isArray(changes));
 });
 
 
@@ -409,26 +410,26 @@ test('Test_MakeItineraryTimeInput_TestMissingFlatpickr_ExpectSyncNoOp', async ()
 
    ConsoleDateFactory.initTimePicker = () => null;
 
-   try {
-      const field = ItineraryTimeView.makeItineraryTimeInput({
-         label: 'Arrival',
-         value: '09:30 AM',
-         onChange: async (value) => {
-            changes.push(value);
-         },
-         clearAriaLabel: 'Clear',
-      });
-      const clearButton = field.querySelector('.itinerary-day-time-clear-btn');
-      await clearButton.listeners.click({
-         preventDefault() {},
-         stopPropagation() {},
-      });
-
-      assert.deepEqual(changes, ['']);
-      assert.equal(field.querySelector('.itinerary-day-time-input').value, '');
-   } finally {
+   using cleanup = deferCleanup(() => {
       deps.restore();
-   }
+   });
+
+   const field = ItineraryTimeView.makeItineraryTimeInput({
+      label: 'Arrival',
+      value: '09:30 AM',
+      onChange: async (value) => {
+         changes.push(value);
+      },
+      clearAriaLabel: 'Clear',
+   });
+   const clearButton = field.querySelector('.itinerary-day-time-clear-btn');
+   await clearButton.listeners.click({
+      preventDefault() {},
+      stopPropagation() {},
+   });
+
+   assert.deepEqual(changes, ['']);
+   assert.equal(field.querySelector('.itinerary-day-time-input').value, '');
 });
 
 
@@ -436,25 +437,25 @@ test('Test_MakeItineraryTimeInput_TestClearWithoutCommittedValue_ExpectNoOp', as
    const deps = _installTimeInputDeps();
    const changes = [];
 
-   try {
-      const field = ItineraryTimeView.makeItineraryTimeInput({
-         label: 'Arrival',
-         value: '',
-         onChange: async (value) => {
-            changes.push(value);
-         },
-         clearAriaLabel: 'Clear',
-      });
-      const clearButton = field.querySelector('.itinerary-day-time-clear-btn');
-      await clearButton.listeners.click({
-         preventDefault() {},
-         stopPropagation() {},
-      });
-
-      assert.deepEqual(changes, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       deps.restore();
-   }
+   });
+
+   const field = ItineraryTimeView.makeItineraryTimeInput({
+      label: 'Arrival',
+      value: '',
+      onChange: async (value) => {
+         changes.push(value);
+      },
+      clearAriaLabel: 'Clear',
+   });
+   const clearButton = field.querySelector('.itinerary-day-time-clear-btn');
+   await clearButton.listeners.click({
+      preventDefault() {},
+      stopPropagation() {},
+   });
+
+   assert.deepEqual(changes, []);
 });
 
 
@@ -470,43 +471,43 @@ test('Test_MakeItineraryTimeInput_TestOutsideClickOnPicker_ExpectIgnored', async
    document.removeEventListener = () => {};
    deps.flatpickrInstance.calendarContainer.contains = () => true;
 
-   try {
-      const field = ItineraryTimeView.makeItineraryTimeInput({
-         label: 'Arrival',
-         value: '09:30 AM',
-         onChange: async () => {},
-         clearAriaLabel: 'Clear',
-      });
-      deps.getPickerOptions().onOpen();
-      const mouseDown = documentListeners.find((entry) => entry.type === 'mousedown');
-      mouseDown.handler({ target: field });
-
-      assert.equal(deps.flatpickrInstance.isOpen, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.addEventListener = originalAdd;
       document.removeEventListener = originalRemove;
       deps.restore();
-   }
+   });
+
+   const field = ItineraryTimeView.makeItineraryTimeInput({
+      label: 'Arrival',
+      value: '09:30 AM',
+      onChange: async () => {},
+      clearAriaLabel: 'Clear',
+   });
+   deps.getPickerOptions().onOpen();
+   const mouseDown = documentListeners.find((entry) => entry.type === 'mousedown');
+   mouseDown.handler({ target: field });
+
+   assert.equal(deps.flatpickrInstance.isOpen, false);
 });
 
 
 test('Test_MakeItineraryTimeInput_TestPickerActivation_ExpectManualOpenOnly', () => {
    const deps = _installTimeInputDeps();
 
-   try {
-      const field = ItineraryTimeView.makeItineraryTimeInput({
-         label: 'Arrival',
-         value: '09:30 AM',
-         onChange: async () => {},
-         clearAriaLabel: 'Clear arrival',
-      });
-      const input = field.querySelector('.itinerary-day-time-input');
-
-      assert.equal(deps.getPickerOptions().clickOpens, false);
-      assert.equal(input.getAttribute('aria-haspopup'), 'dialog');
-      assert.equal(input.getAttribute('aria-expanded'), 'false');
-   } finally {
+   using cleanup = deferCleanup(() => {
       deps.restore();
-   }
+   });
+
+   const field = ItineraryTimeView.makeItineraryTimeInput({
+      label: 'Arrival',
+      value: '09:30 AM',
+      onChange: async () => {},
+      clearAriaLabel: 'Clear arrival',
+   });
+   const input = field.querySelector('.itinerary-day-time-input');
+
+   assert.equal(deps.getPickerOptions().clickOpens, false);
+   assert.equal(input.getAttribute('aria-haspopup'), 'dialog');
+   assert.equal(input.getAttribute('aria-expanded'), 'false');
 });
 

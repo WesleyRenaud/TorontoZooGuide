@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections.abc import Generator
 from pathlib import Path
 import shutil
 
@@ -36,16 +35,13 @@ def db_path( tmp_path: Path, seeded_template_db_path: Path ) -> Path:
 
 
 @pytest.fixture
-def seeded_database( db_path: Path ) -> Generator[ SeededDatabase, None, None ]:
+def seeded_database( db_path: Path, request: pytest.FixtureRequest ) -> SeededDatabase:
    conn = DatabaseConnectionProvider.open( db_path=str( db_path ) )
    RequestConnectionProvider.set( conn )
 
    fixture = SeededDatabase( conn )
-
-   try:
-      yield fixture
-   finally:
-      fixture.close()
+   request.addfinalizer( fixture.close )
+   return fixture
 
 
 @pytest.fixture

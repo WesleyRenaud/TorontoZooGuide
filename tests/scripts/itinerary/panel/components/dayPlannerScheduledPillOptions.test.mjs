@@ -5,6 +5,7 @@ import { DayPlannerScheduledPillOptions } from '../../../../../scripts/itinerary
 import { DayPlannerScheduledPillOptionsBuilder } from '../../../../../scripts/itinerary/panel/components/dayPlannerScheduledPillOptionsBuilder.js';
 import { ScheduledPillChecker } from '../../../../../scripts/itinerary/panel/components/scheduledPillChecker.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 test('Test_ResolveScheduledPillOptions_TestEmptyMenu_ExpectEmptyObject', () => {
@@ -13,13 +14,13 @@ test('Test_ResolveScheduledPillOptions_TestEmptyMenu_ExpectEmptyObject', () => {
 
    DayPlannerScheduledPillOptionsBuilder.buildScheduledPillMenuItems = () => [];
 
-   try {
-      const options = DayPlannerScheduledPillOptions.resolveScheduledPillOptions({}, {}, strings);
-
-      assert.deepEqual(options, {});
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduledPillOptionsBuilder.buildScheduledPillMenuItems = originalBuild;
-   }
+   });
+
+   const options = DayPlannerScheduledPillOptions.resolveScheduledPillOptions({}, {}, strings);
+
+   assert.deepEqual(options, {});
 });
 
 
@@ -31,16 +32,16 @@ test('Test_ResolveScheduledPillOptions_TestMenuItems_ExpectAriaAndItems', () => 
 
    DayPlannerScheduledPillOptionsBuilder.buildScheduledPillMenuItems = () => menuItems;
 
-   try {
-      const options = DayPlannerScheduledPillOptions.resolveScheduledPillOptions({}, {}, strings);
-
-      assert.deepEqual(options, {
-         menuAriaLabel,
-         menuItems,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduledPillOptionsBuilder.buildScheduledPillMenuItems = originalBuild;
-   }
+   });
+
+   const options = DayPlannerScheduledPillOptions.resolveScheduledPillOptions({}, {}, strings);
+
+   assert.deepEqual(options, {
+      menuAriaLabel,
+      menuItems,
+   });
 });
 
 
@@ -62,26 +63,26 @@ test('Test_BuildGroupedScheduledPillItems_TestItems_ExpectMappedGroup', () => {
    ScheduledPillChecker.sortScheduledItemsForGroupDisplay = (grouped) => grouped;
    DayPlannerScheduledPillOptionsBuilder.buildScheduledPillMenuItems = () => menuItems;
 
-   try {
-      const groupItems = DayPlannerScheduledPillOptions.buildGroupedScheduledPillItems(
-         items,
-         {},
-         {},
-         () => () => clickResult
-      );
-      const firstItem = groupItems.at(Position.FIRST);
-
-      assert.equal(groupItems.length, items.length);
-      assert.equal(firstItem.label, species);
-      assert.equal(firstItem.startTime, startTime);
-      assert.equal(firstItem.endTime, endTime);
-      assert.equal(firstItem.onLabelClick(), clickResult);
-      assert.deepEqual(firstItem.menuItems, menuItems);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduledPillOptionsBuilder.flattenScheduledItemsForPillGroup = originalFlatten;
       ScheduledPillChecker.sortScheduledItemsForGroupDisplay = originalSort;
       DayPlannerScheduledPillOptionsBuilder.buildScheduledPillMenuItems = originalBuild;
-   }
+   });
+
+   const groupItems = DayPlannerScheduledPillOptions.buildGroupedScheduledPillItems(
+      items,
+      {},
+      {},
+      () => () => clickResult
+   );
+   const firstItem = groupItems.at(Position.FIRST);
+
+   assert.equal(groupItems.length, items.length);
+   assert.equal(firstItem.label, species);
+   assert.equal(firstItem.startTime, startTime);
+   assert.equal(firstItem.endTime, endTime);
+   assert.equal(firstItem.onLabelClick(), clickResult);
+   assert.deepEqual(firstItem.menuItems, menuItems);
 });
 
 
@@ -92,14 +93,14 @@ test('Test_ResolveGroupedScheduledPillOptions_TestSparseGroup_ExpectEmpty', () =
    DayPlannerScheduledPillOptions.buildGroupedScheduledPillItems = () => [{ label: 'African Lion' }];
    DayPlannerScheduledPillOptionsBuilder.mergeScheduledPillMenuItems = () => [];
 
-   try {
-      const options = DayPlannerScheduledPillOptions.resolveGroupedScheduledPillOptions([], {}, {});
-
-      assert.deepEqual(options, {});
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduledPillOptions.buildGroupedScheduledPillItems = originalBuildGrouped;
       DayPlannerScheduledPillOptionsBuilder.mergeScheduledPillMenuItems = originalMerge;
-   }
+   });
+
+   const options = DayPlannerScheduledPillOptions.resolveGroupedScheduledPillOptions([], {}, {});
+
+   assert.deepEqual(options, {});
 });
 
 
@@ -116,20 +117,20 @@ test('Test_ResolveGroupedScheduledPillOptions_TestMenusOrMany_ExpectOptions', ()
    DayPlannerScheduledPillOptions.buildGroupedScheduledPillItems = () => groupItems;
    DayPlannerScheduledPillOptionsBuilder.mergeScheduledPillMenuItems = () => menuItems;
 
-   try {
-      const options = DayPlannerScheduledPillOptions.resolveGroupedScheduledPillOptions(
-         [],
-         {},
-         { scheduledItemMenuAria: menuAriaLabel }
-      );
-
-      assert.deepEqual(options, {
-         menuAriaLabel,
-         menuItems,
-         groupItems,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduledPillOptions.buildGroupedScheduledPillItems = originalBuildGrouped;
       DayPlannerScheduledPillOptionsBuilder.mergeScheduledPillMenuItems = originalMerge;
-   }
+   });
+
+   const options = DayPlannerScheduledPillOptions.resolveGroupedScheduledPillOptions(
+      [],
+      {},
+      { scheduledItemMenuAria: menuAriaLabel }
+   );
+
+   assert.deepEqual(options, {
+      menuAriaLabel,
+      menuItems,
+      groupItems,
+   });
 });

@@ -5,6 +5,7 @@ import { ControllerHelper } from '../../../../scripts/consoleOperations/helpers/
 import { PanelNavigator } from '../../../../scripts/consoleOperations/shell/panelNavigator.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -99,22 +100,22 @@ test('Test_HideConsolePanel_TestActivePanel_ExpectCleared', () => {
       clears.push('menu');
    };
 
-   try {
-      ControllerHelper.hideConsolePanel({
-         panelEl,
-         statusEl: {},
-         setStatus: (_el, value) => {
-            statuses.push(value);
-         },
-      });
-
-      assert.equal(panelEl.classList.contains('active'), false);
-      assert.deepEqual(clears, ['url', 'menu']);
-      assert.deepEqual(statuses, ['']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       PanelNavigator.clearConsolePanelUrlParam = originalClearUrl;
       PanelNavigator.clearConsoleMenuButtonSelection = originalClearMenu;
-   }
+   });
+
+   ControllerHelper.hideConsolePanel({
+      panelEl,
+      statusEl: {},
+      setStatus: (_el, value) => {
+         statuses.push(value);
+      },
+   });
+
+   assert.equal(panelEl.classList.contains('active'), false);
+   assert.deepEqual(clears, ['url', 'menu']);
+   assert.deepEqual(statuses, ['']);
 });
 
 
@@ -198,13 +199,13 @@ test('Test_ValidateOptionalDateRange_TestEmptyEnd_ExpectNull', () => {
    const startDate = '2026-06-15';
    VisitDateValidator.resolveOptionalStartDate = (value) => value || startDate;
 
-   try {
-      const message = ControllerHelper.validateOptionalDateRange(startDate, '');
-
-      assert.equal(message, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       VisitDateValidator.resolveOptionalStartDate = original;
-   }
+   });
+
+   const message = ControllerHelper.validateOptionalDateRange(startDate, '');
+
+   assert.equal(message, null);
 });
 
 
@@ -214,13 +215,13 @@ test('Test_ValidateOptionalDateRange_TestEndBeforeStart_ExpectMessage', () => {
    const endDate = '2026-06-10';
    VisitDateValidator.resolveOptionalStartDate = (value) => value || startDate;
 
-   try {
-      const message = ControllerHelper.validateOptionalDateRange(startDate, endDate);
-
-      assert.equal(message, Strings.validation.endDateBeforeStartDate);
-   } finally {
+   using cleanup = deferCleanup(() => {
       VisitDateValidator.resolveOptionalStartDate = original;
-   }
+   });
+
+   const message = ControllerHelper.validateOptionalDateRange(startDate, endDate);
+
+   assert.equal(message, Strings.validation.endDateBeforeStartDate);
 });
 
 
@@ -230,13 +231,13 @@ test('Test_ValidateOptionalDateRange_TestOrderedDates_ExpectNull', () => {
    const endDate = '2026-06-20';
    VisitDateValidator.resolveOptionalStartDate = (value) => value || startDate;
 
-   try {
-      const message = ControllerHelper.validateOptionalDateRange(startDate, endDate);
-
-      assert.equal(message, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       VisitDateValidator.resolveOptionalStartDate = original;
-   }
+   });
+
+   const message = ControllerHelper.validateOptionalDateRange(startDate, endDate);
+
+   assert.equal(message, null);
 });
 
 
@@ -246,13 +247,13 @@ test('Test_ValidateOptionalDateRange_TestInvalidDates_ExpectMessage', () => {
    const endDate = 'also-bad';
    VisitDateValidator.resolveOptionalStartDate = (value) => value || startDate;
 
-   try {
-      const message = ControllerHelper.validateOptionalDateRange(startDate, endDate);
-
-      assert.equal(message, Strings.validation.dateRangeInvalid);
-   } finally {
+   using cleanup = deferCleanup(() => {
       VisitDateValidator.resolveOptionalStartDate = original;
-   }
+   });
+
+   const message = ControllerHelper.validateOptionalDateRange(startDate, endDate);
+
+   assert.equal(message, Strings.validation.dateRangeInvalid);
 });
 
 

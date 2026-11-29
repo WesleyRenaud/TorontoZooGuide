@@ -6,6 +6,8 @@ import threading
 from typing import Any
 from urllib.request import urlopen
 
+import pytest
+
 from api.threaded_http_server import ThreadedHttpServer
 
 
@@ -30,23 +32,21 @@ def Test_RequestQueueSize_TestClassDefault_ExpectLargerThanFive() -> None:
    assert queue_size > 5
 
 
-def Test_ServeForever_TestParallelGets_ExpectAllSucceed() -> None:
+def Test_ServeForever_TestParallelGets_ExpectAllSucceed( request: pytest.FixtureRequest ) -> None:
    server = ThreadedHttpServer( ( '127.0.0.1', 0 ), _OkHandler )
+   request.addfinalizer( server.server_close )
    thread = threading.Thread( target=server.serve_forever, daemon=True )
    thread.start()
+   request.addfinalizer( server.shutdown )
 
-   try:
-      port = server.server_address[ 1 ]
-      url = f'http://127.0.0.1:{ port }/'
+   port = server.server_address[ 1 ]
+   url = f'http://127.0.0.1:{ port }/'
 
-      def fetch() -> int:
-         with urlopen( url, timeout=5 ) as response:
-            return response.status
+   def fetch() -> int:
+      with urlopen( url, timeout=5 ) as response:
+         return response.status
 
-      with ThreadPoolExecutor( max_workers=PARALLEL_GET_COUNT ) as executor:
-         statuses = list( executor.map( lambda _: fetch(), range( PARALLEL_GET_COUNT ) ) )
+   with ThreadPoolExecutor( max_workers=PARALLEL_GET_COUNT ) as executor:
+      statuses = list( executor.map( lambda _: fetch(), range( PARALLEL_GET_COUNT ) ) )
 
-      assert statuses == [ 200 ] * PARALLEL_GET_COUNT
-   finally:
-      server.shutdown()
-      server.server_close()
+   assert statuses == [ 200 ] * PARALLEL_GET_COUNT

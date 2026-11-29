@@ -13,6 +13,7 @@ import { LabelPresenter } from '../../../scripts/map/labelPresenter.js';
 import { TooltipController } from '../../../scripts/tooltips/tooltipController.js';
 import { FocusController } from '../../../scripts/focus/focusController.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -61,25 +62,25 @@ test('Test_CreateMapBannerSet_TestFragments_ExpectBannerKeys', () => {
    AttractionClosedFragment.createAttractionClosedBanner = () => attractionClosedBanner;
    DrinkingFountainClosedFragment.createDrinkingFountainClosedBanner = () => drinkingFountainClosedBanner;
 
-   try {
-      const banners = MapRuntimeFactory.createMapBannerSet();
-
-      assert.deepEqual(banners, {
-         offDisplayBanner,
-         restaurantClosedBanner,
-         restroomMessageBanner,
-         giftShopClosedBanner,
-         attractionClosedBanner,
-         drinkingFountainClosedBanner,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       OffDisplayFragment.createOffDisplayBanner = originalOff;
       RestaurantClosedFragment.createRestaurantClosedBanner = originalRestaurant;
       RestroomMessageFragment.createRestroomMessageBanner = originalRestroom;
       GiftShopClosedFragment.createGiftShopClosedBanner = originalGift;
       AttractionClosedFragment.createAttractionClosedBanner = originalAttraction;
       DrinkingFountainClosedFragment.createDrinkingFountainClosedBanner = originalFountain;
-   }
+   });
+
+   const banners = MapRuntimeFactory.createMapBannerSet();
+
+   assert.deepEqual(banners, {
+      offDisplayBanner,
+      restaurantClosedBanner,
+      restroomMessageBanner,
+      giftShopClosedBanner,
+      attractionClosedBanner,
+      drinkingFountainClosedBanner,
+   });
 });
 
 
@@ -107,20 +108,20 @@ test('Test_CreateAnimalCardClickHandler_TestReturnFocusFallback_ExpectPassedToOv
       talkCalls.push(options);
    };
 
-   try {
-      const handler = MapRuntimeFactory.createAnimalCardClickHandler({
-         openFromAnimal: (item, options) => calls.push(options),
-      });
-      handler({ type: ItemType.ANIMAL, species: 'African Lion' }, { returnFocusFallback: pin });
-      handler({ type: ItemType.ANIMAL, species: 'African Lion' });
-      handler({ type: ItemType.GUARDIANS_TALK }, { returnFocusFallback: pin });
-      await Promise.resolve();
-
-      assert.deepEqual(calls, [{ returnFocusFallback: pin }, { returnFocusFallback: null }]);
-      assert.deepEqual(talkCalls, [{ returnFocusFallback: pin }]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       GuardiansTalkLinkedAnimalOpener.openGuardiansTalkLinkedAnimal = originalOpen;
-   }
+   });
+
+   const handler = MapRuntimeFactory.createAnimalCardClickHandler({
+      openFromAnimal: (item, options) => calls.push(options),
+   });
+   handler({ type: ItemType.ANIMAL, species: 'African Lion' }, { returnFocusFallback: pin });
+   handler({ type: ItemType.ANIMAL, species: 'African Lion' });
+   handler({ type: ItemType.GUARDIANS_TALK }, { returnFocusFallback: pin });
+   await Promise.resolve();
+
+   assert.deepEqual(calls, [{ returnFocusFallback: pin }, { returnFocusFallback: null }]);
+   assert.deepEqual(talkCalls, [{ returnFocusFallback: pin }]);
 });
 
 
@@ -132,17 +133,17 @@ test('Test_CreateAnimalCardClickHandler_TestTalk_ExpectOpened', async () => {
       openedTalks.push(item);
    };
 
-   try {
-      const handler = MapRuntimeFactory.createAnimalCardClickHandler({
-         openFromAnimal: () => {},
-      });
-      handler(talk);
-      await Promise.resolve();
-
-      assert.deepEqual(openedTalks, [talk]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       GuardiansTalkLinkedAnimalOpener.openGuardiansTalkLinkedAnimal = originalOpen;
-   }
+   });
+
+   const handler = MapRuntimeFactory.createAnimalCardClickHandler({
+      openFromAnimal: () => {},
+   });
+   handler(talk);
+   await Promise.resolve();
+
+   assert.deepEqual(openedTalks, [talk]);
 });
 
 
@@ -178,38 +179,38 @@ test('Test_CreateMapTooltipAndFocus_TestWiring_ExpectControllers', () => {
    FocusController.createFocusController = (options) => ({ focus: true, options });
    LabelPresenter.initLabelVisibilityToggle = () => {};
 
-   try {
-      const tooltip = MapRuntimeFactory.createMapTooltip({
-         tooltipEl: { id: 'tip' },
-         speciesOverlay: {},
-      });
-      const markers = {
-         getMarkerByCoord: (key) => `marker:${key}`,
-         getAllMarkers: () => allMarkers,
-      };
-      const focus = MapRuntimeFactory.createMapFocus({
-         panzoom: {},
-         markers,
-         tooltip,
-         viewportEl: { id: viewportId },
-      });
-      MapRuntimeFactory.initMapLabels({ id: 'labels' });
-
-      assert.equal(tooltip.tooltip, true);
-      assert.equal(tooltip.options.onAnimalCardClick, clickHandler);
-      assert.equal(tooltip.options.banner, banner);
-      assert.equal(tooltip.options.isKeyboardSuspended(), false);
-      assert.equal(focus.focus, true);
-      assert.equal(focus.options.getMarkerByCoord(coordKey), `marker:${coordKey}`);
-      assert.deepEqual(focus.options.getAllMarkers(), allMarkers);
-      assert.equal(focus.options.getViewportEl().id, viewportId);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MapRuntimeFactory.createMapBannerSet = originalBannerSet;
       MapRuntimeFactory.createAnimalCardClickHandler = originalClickHandler;
       TooltipController.createTooltipController = originalTooltip;
       FocusController.createFocusController = originalFocus;
       LabelPresenter.initLabelVisibilityToggle = originalLabels;
-   }
+   });
+
+   const tooltip = MapRuntimeFactory.createMapTooltip({
+      tooltipEl: { id: 'tip' },
+      speciesOverlay: {},
+   });
+   const markers = {
+      getMarkerByCoord: (key) => `marker:${key}`,
+      getAllMarkers: () => allMarkers,
+   };
+   const focus = MapRuntimeFactory.createMapFocus({
+      panzoom: {},
+      markers,
+      tooltip,
+      viewportEl: { id: viewportId },
+   });
+   MapRuntimeFactory.initMapLabels({ id: 'labels' });
+
+   assert.equal(tooltip.tooltip, true);
+   assert.equal(tooltip.options.onAnimalCardClick, clickHandler);
+   assert.equal(tooltip.options.banner, banner);
+   assert.equal(tooltip.options.isKeyboardSuspended(), false);
+   assert.equal(focus.focus, true);
+   assert.equal(focus.options.getMarkerByCoord(coordKey), `marker:${coordKey}`);
+   assert.deepEqual(focus.options.getAllMarkers(), allMarkers);
+   assert.equal(focus.options.getViewportEl().id, viewportId);
 });
 
 
@@ -218,18 +219,18 @@ test('Test_CreateMapTooltip_TestSpeciesOverlayOpen_ExpectKeyboardSuspended', () 
    let overlayOpen = false;
    TooltipController.createTooltipController = (options) => ({ options });
 
-   try {
-      const tooltip = MapRuntimeFactory.createMapTooltip({
-         tooltipEl: { id: 'tip' },
-         speciesOverlay: { isOpen: () => overlayOpen },
-      });
-
-      assert.equal(tooltip.options.isKeyboardSuspended(), false);
-      overlayOpen = true;
-      assert.equal(tooltip.options.isKeyboardSuspended(), true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       TooltipController.createTooltipController = originalTooltip;
-   }
+   });
+
+   const tooltip = MapRuntimeFactory.createMapTooltip({
+      tooltipEl: { id: 'tip' },
+      speciesOverlay: { isOpen: () => overlayOpen },
+   });
+
+   assert.equal(tooltip.options.isKeyboardSuspended(), false);
+   overlayOpen = true;
+   assert.equal(tooltip.options.isKeyboardSuspended(), true);
 });
 
 
@@ -241,23 +242,23 @@ test('Test_CreateTooltipRepositioner_TestCalls_ExpectImmediateAndRaf', async () 
       return 1;
    };
 
-   try {
-      const reposition = MapRuntimeFactory.createTooltipRepositioner({
-         tooltip: {
-            reposition: () => {
-               calls.push('tooltip');
-            },
-         },
-         hover: {
-            reposition: () => {
-               calls.push('hover');
-            },
-         },
-      });
-      reposition();
-
-      assert.deepEqual(calls, ['tooltip', 'hover', 'tooltip', 'hover']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.requestAnimationFrame = originalRaf;
-   }
+   });
+
+   const reposition = MapRuntimeFactory.createTooltipRepositioner({
+      tooltip: {
+         reposition: () => {
+            calls.push('tooltip');
+         },
+      },
+      hover: {
+         reposition: () => {
+            calls.push('hover');
+         },
+      },
+   });
+   reposition();
+
+   assert.deepEqual(calls, ['tooltip', 'hover', 'tooltip', 'hover']);
 });

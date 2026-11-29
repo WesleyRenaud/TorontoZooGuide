@@ -10,6 +10,7 @@ import { ConsoleStatusBuilder } from '../../../../../scripts/consoleOperations/t
 import { ConsoleTextareaFieldBuilder } from '../../../../../scripts/consoleOperations/templates/consoleTextareaFieldBuilder.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 test('Test_CreateRestaurantClosureOverridePanel_TestWiring_ExpectShellOptions', () => {
    const originals = {
@@ -32,31 +33,31 @@ test('Test_CreateRestaurantClosureOverridePanel_TestWiring_ExpectShellOptions', 
    ConsoleActionsBuilder.createActions = (options) => ({ kind: 'createActions', ...options });
    ConsoleStatusBuilder.createStatus = (options) => ({ kind: 'createStatus', ...options });
 
-   try {
-      const result = RestaurantClosureOverrideView.createRestaurantClosureOverridePanel();
-
-      assert.deepEqual(result, { panel: true });
-      assert.equal(captured.panelId, 'restaurantClosureOverridePanel');
-      assert.equal(captured.title, Strings.panelTitles.restaurantClosureOverride);
-      assert.equal(captured.bodyChildren.length, 5);
-      assert.equal(captured.bodyChildren.at(Position.FIRST).inputId, 'restaurantClosureOverrideRestaurant');
-      assert.equal(captured.bodyChildren.at(Position.FIRST).label, Strings.entityLabels.restaurant);
-      assert.equal(captured.bodyChildren.at(Position.SECOND).startDateId, 'restaurantClosureOverrideStartDate');
-      assert.equal(captured.bodyChildren.at(Position.SECOND).endDateId, 'restaurantClosureOverrideEndDate');
-      assert.equal(
-         captured.bodyChildren.at(Position.SECOND).endHelpText,
-         Strings.help.continueUntilReopened('restaurant')
-      );
-      assert.equal(captured.bodyChildren.at(Position.THIRD).inputId, 'restaurantClosureOverrideMessage');
-      assert.equal(captured.bodyChildren.at(Position.THIRD).placeholder, Strings.textareas.closedMessage('restaurant'));
-      assert.equal(captured.bodyChildren.at(Position.FOURTH).submitId, 'submitRestaurantClosureOverride');
-      assert.equal(captured.bodyChildren[4].statusId, 'restaurantClosureOverrideStatus');
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsolePanelShellBuilder.createPanelShell = originals.createPanelShell;
       ConsoleSelectFieldBuilder.createSelectField = originals.createSelectField;
       ConsoleDateRangeFieldsBuilder.createDateRangeFields = originals.createDateRangeFields;
       ConsoleTextareaFieldBuilder.createTextareaField = originals.createTextareaField;
       ConsoleActionsBuilder.createActions = originals.createActions;
       ConsoleStatusBuilder.createStatus = originals.createStatus;
-   }
+   });
+
+   const result = RestaurantClosureOverrideView.createRestaurantClosureOverridePanel();
+
+   assert.deepEqual(result, { panel: true });
+   assert.equal(captured.panelId, 'restaurantClosureOverridePanel');
+   assert.equal(captured.title, Strings.panelTitles.restaurantClosureOverride);
+   assert.equal(captured.bodyChildren.length, 5);
+   assert.equal(captured.bodyChildren.at(Position.FIRST).inputId, 'restaurantClosureOverrideRestaurant');
+   assert.equal(captured.bodyChildren.at(Position.FIRST).label, Strings.entityLabels.restaurant);
+   assert.equal(captured.bodyChildren.at(Position.SECOND).startDateId, 'restaurantClosureOverrideStartDate');
+   assert.equal(captured.bodyChildren.at(Position.SECOND).endDateId, 'restaurantClosureOverrideEndDate');
+   assert.equal(
+      captured.bodyChildren.at(Position.SECOND).endHelpText,
+      Strings.help.continueUntilReopened('restaurant')
+   );
+   assert.equal(captured.bodyChildren.at(Position.THIRD).inputId, 'restaurantClosureOverrideMessage');
+   assert.equal(captured.bodyChildren.at(Position.THIRD).placeholder, Strings.textareas.closedMessage('restaurant'));
+   assert.equal(captured.bodyChildren.at(Position.FOURTH).submitId, 'submitRestaurantClosureOverride');
+   assert.equal(captured.bodyChildren[4].statusId, 'restaurantClosureOverrideStatus');
 });

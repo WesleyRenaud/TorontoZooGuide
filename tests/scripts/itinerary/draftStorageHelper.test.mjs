@@ -6,6 +6,7 @@ import { DraftStore } from '../../../scripts/itinerary/draftStore.js';
 import { RegionStorageStore } from '../../../scripts/itinerary/selectors/regionSelector/regionStorageStore.js';
 import { RegionStore } from '../../../scripts/itinerary/selectors/regionSelector/regionStore.js';
 import { StorageKeys } from '../../../scripts/itinerary/storageKeys.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { createLocalStorageMock } from '../helpers/localStorageMock.mjs';
 
 beforeEach(() => {
@@ -42,18 +43,18 @@ test('Test_WriteItineraryAnimalDraft_TestAnimals_ExpectNormalizedSaved', () => {
    );
    const species = 'African Lion';
 
-   try {
-      DraftStorageHelper.writeItineraryAnimalDraft([
-         { species },
-         { name: 'skip' },
-      ]);
-
-      assert.deepEqual(DraftStore.loadArray(StorageKeys.ANIMALS_KEY), [
-         { species, id: species },
-      ]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       RegionStore.makeSelectedAnimal = originalMake;
-   }
+   });
+
+   DraftStorageHelper.writeItineraryAnimalDraft([
+      { species },
+      { name: 'skip' },
+   ]);
+
+   assert.deepEqual(DraftStore.loadArray(StorageKeys.ANIMALS_KEY), [
+      { species, id: species },
+   ]);
 });
 
 
@@ -68,16 +69,16 @@ test('Test_PruneSelectedExhibitsWithoutAnimals_TestMissing_ExpectFiltered', () =
    RegionStore.getExhibitNamesFromAnimals = () => [keptExhibit];
    const animals = [{ species: 'African Lion' }];
 
-   try {
-      DraftStorageHelper.pruneSelectedExhibitsWithoutAnimals(animals);
-
-      assert.deepEqual(
-         RegionStorageStore.loadSelectedNames(StorageKeys.SELECTED_EXHIBITS_KEY),
-         [keptExhibit]
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       RegionStore.getExhibitNamesFromAnimals = originalExhibits;
-   }
+   });
+
+   DraftStorageHelper.pruneSelectedExhibitsWithoutAnimals(animals);
+
+   assert.deepEqual(
+      RegionStorageStore.loadSelectedNames(StorageKeys.SELECTED_EXHIBITS_KEY),
+      [keptExhibit]
+   );
 });
 
 

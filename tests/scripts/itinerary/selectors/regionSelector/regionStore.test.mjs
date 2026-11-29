@@ -5,6 +5,7 @@ import { RegionStore } from '../../../../../scripts/itinerary/selectors/regionSe
 import { AnimalIdentity } from '../../../../../scripts/itinerary/animalIdentity.js';
 import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 test('Test_GetExhibitNamesFromAnimals_TestNormalizedAnimals_ExpectDedupedExhibits', () => {
@@ -403,17 +404,17 @@ test('Test_BuildSelectedAnimalKey_TestMissingId_ExpectIdentityKey', () => {
       id: '',
    });
 
-   try {
-      const key = RegionStore.buildSelectedAnimalKey({ species });
-
-      assert.equal(
-         key,
-         AnimalIdentity.buildAnimalIdentityStorageKey({
-            species,
-            exhibit,
-         })
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       RegionStore.normalizeSelectedAnimal = originalNormalize;
-   }
+   });
+
+   const key = RegionStore.buildSelectedAnimalKey({ species });
+
+   assert.equal(
+      key,
+      AnimalIdentity.buildAnimalIdentityStorageKey({
+         species,
+         exhibit,
+      })
+   );
 });

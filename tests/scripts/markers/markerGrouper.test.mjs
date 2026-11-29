@@ -4,6 +4,7 @@ import test from 'node:test';
 import { CoordKey } from '../../../scripts/map/coordKey.js';
 import { MarkerGrouper } from '../../../scripts/markers/markerGrouper.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 test('Test_GroupMarkersByCoordinate_TestItems_ExpectGrouped', () => {
@@ -30,13 +31,13 @@ test('Test_GroupMarkersByCoordinate_TestInvalidCoordKey_ExpectSkipped', () => {
    const original = CoordKey.coordKey;
    CoordKey.coordKey = () => '';
 
-   try {
-      const items = [{ id: 'a', x_coord: 10, y_coord: 20 }];
-
-      const groups = MarkerGrouper.groupMarkersByCoordinate(items);
-
-      assert.equal(groups.size, 0);
-   } finally {
+   using cleanup = deferCleanup(() => {
       CoordKey.coordKey = original;
-   }
+   });
+
+   const items = [{ id: 'a', x_coord: 10, y_coord: 20 }];
+
+   const groups = MarkerGrouper.groupMarkersByCoordinate(items);
+
+   assert.equal(groups.size, 0);
 });

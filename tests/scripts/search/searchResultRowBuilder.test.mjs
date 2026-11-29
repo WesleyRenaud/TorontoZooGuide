@@ -8,6 +8,7 @@ import { StoredSelectionNormalizer } from '../../../scripts/itinerary/selectors/
 import { Strings } from '../../../scripts/strings.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -23,13 +24,13 @@ test('Test_GetRowTitle_TestPresentation_ExpectCombined', () => {
       getSubtitle: () => 'Savanna',
    });
 
-   try {
-      const rowTitle = SearchResultRowBuilder.getRowTitle({});
-
-      assert.equal(rowTitle, `${title}${suffix}`);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SearchResultPresenter.getSearchResultPresentation = original;
-   }
+   });
+
+   const rowTitle = SearchResultRowBuilder.getRowTitle({});
+
+   assert.equal(rowTitle, `${title}${suffix}`);
 });
 
 
@@ -42,13 +43,13 @@ test('Test_GetRowSubtitle_TestPresentation_ExpectSubtitle', () => {
       getSubtitle: () => subtitle,
    });
 
-   try {
-      const rowSubtitle = SearchResultRowBuilder.getRowSubtitle({});
-
-      assert.equal(rowSubtitle, subtitle);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SearchResultPresenter.getSearchResultPresentation = original;
-   }
+   });
+
+   const rowSubtitle = SearchResultRowBuilder.getRowSubtitle({});
+
+   assert.equal(rowSubtitle, subtitle);
 });
 
 
@@ -60,16 +61,16 @@ test('Test_CreateResultText_TestWithSubtitle_ExpectLeftColumn', () => {
    SearchResultRowBuilder.getRowTitle = () => title;
    SearchResultRowBuilder.getRowSubtitle = () => subtitle;
 
-   try {
-      const left = SearchResultRowBuilder.createResultText({});
-
-      assert.equal(left.className, 'animal-result-left');
-      assert.equal(left.children.at(Position.FIRST).textContent, title);
-      assert.equal(left.children.at(Position.SECOND).textContent, subtitle);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SearchResultRowBuilder.getRowTitle = originalTitle;
       SearchResultRowBuilder.getRowSubtitle = originalSubtitle;
-   }
+   });
+
+   const left = SearchResultRowBuilder.createResultText({});
+
+   assert.equal(left.className, 'animal-result-left');
+   assert.equal(left.children.at(Position.FIRST).textContent, title);
+   assert.equal(left.children.at(Position.SECOND).textContent, subtitle);
 });
 
 
@@ -91,17 +92,17 @@ test('Test_CreateResultContent_TestRenderer_ExpectRendered', () => {
       return el;
    };
 
-   try {
-      const content = SearchResultRowBuilder.createResultContent({
-         type: ItemType.ANIMAL,
-         species,
-      });
-
-      assert.equal(content.className, 'rendered');
-   } finally {
+   using cleanup = deferCleanup(() => {
       SearchResultRowBuilder.getRowLeftRenderers = originalGet;
       SearchResultRowBuilder.createResultText = originalText;
-   }
+   });
+
+   const content = SearchResultRowBuilder.createResultContent({
+      type: ItemType.ANIMAL,
+      species,
+   });
+
+   assert.equal(content.className, 'rendered');
 });
 
 
@@ -115,14 +116,14 @@ test('Test_CreateResultContent_TestUnknown_ExpectFallback', () => {
       return el;
    };
 
-   try {
-      const content = SearchResultRowBuilder.createResultContent({ type: 'unknown' });
-
-      assert.equal(content.className, 'fallback');
-   } finally {
+   using cleanup = deferCleanup(() => {
       SearchResultRowBuilder.getRowLeftRenderers = originalGet;
       SearchResultRowBuilder.createResultText = originalText;
-   }
+   });
+
+   const content = SearchResultRowBuilder.createResultContent({ type: 'unknown' });
+
+   assert.equal(content.className, 'fallback');
 });
 
 
@@ -139,19 +140,19 @@ test('Test_OpenLinks_TestPresence_ExpectWindowOpen', () => {
    StoredSelectionNormalizer.normalizeStoredLink = () => wildLink;
    AttractionSelectorModel.getAttractionInfoLink = () => attractionLink;
 
-   try {
-      SearchResultRowBuilder.openWildEncounterLink({});
-      SearchResultRowBuilder.openAttractionInfoLink({});
-
-      assert.deepEqual(opens, [
-         [wildLink, '_blank'],
-         [attractionLink, '_blank'],
-      ]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       window.open = originalOpen;
       StoredSelectionNormalizer.normalizeStoredLink = originalNormalize;
       AttractionSelectorModel.getAttractionInfoLink = originalAttractionLink;
-   }
+   });
+
+   SearchResultRowBuilder.openWildEncounterLink({});
+   SearchResultRowBuilder.openAttractionInfoLink({});
+
+   assert.deepEqual(opens, [
+      [wildLink, '_blank'],
+      [attractionLink, '_blank'],
+   ]);
 });
 
 
@@ -165,18 +166,18 @@ test('Test_CreateSearchResultItem_TestFocusClick_ExpectCallback', () => {
       return el;
    };
 
-   try {
-      const item = SearchResultRowBuilder.createSearchResultItem(row, (nextRow) => {
-         focused.push(nextRow);
-      });
-      item.children.at(Position.SECOND).listeners.click({ stopPropagation() {} });
-
-      assert.equal(item.className, 'animal-result');
-      assert.equal(item.children.at(Position.SECOND).textContent, Strings.common.viewOnMap);
-      assert.deepEqual(focused, [row]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SearchResultRowBuilder.createResultContent = originalContent;
-   }
+   });
+
+   const item = SearchResultRowBuilder.createSearchResultItem(row, (nextRow) => {
+      focused.push(nextRow);
+   });
+   item.children.at(Position.SECOND).listeners.click({ stopPropagation() {} });
+
+   assert.equal(item.className, 'animal-result');
+   assert.equal(item.children.at(Position.SECOND).textContent, Strings.common.viewOnMap);
+   assert.deepEqual(focused, [row]);
 });
 
 
@@ -190,12 +191,12 @@ test('Test_CreateSearchResultsFragment_TestRows_ExpectChildren', () => {
       return el;
    };
 
-   try {
-      const fragment = SearchResultRowBuilder.createSearchResultsFragment(rows, () => {});
-
-      assert.equal(fragment.children.length, rows.length);
-      assert.equal(fragment.children.at(Position.FIRST).textContent, firstId);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SearchResultRowBuilder.createSearchResultItem = originalItem;
-   }
+   });
+
+   const fragment = SearchResultRowBuilder.createSearchResultsFragment(rows, () => {});
+
+   assert.equal(fragment.children.length, rows.length);
+   assert.equal(fragment.children.at(Position.FIRST).textContent, firstId);
 });

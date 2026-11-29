@@ -7,6 +7,7 @@ import { AnimalSelectorRenderer } from '../../../../scripts/itinerary/selectors/
 import { ConfirmFragment } from '../../../../scripts/itinerary/panel/components/confirmFragment.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_GetAnimalTitle_TestRow_ExpectModelTitle', () => {
@@ -14,13 +15,13 @@ test('Test_GetAnimalTitle_TestRow_ExpectModelTitle', () => {
    const title = 'African Lion';
    AnimalSelectorModel.getAnimalTitleLine = () => title;
 
-   try {
-      const animalTitle = AnimalSelectorControllerHelper.getAnimalTitle({ species: title });
-
-      assert.equal(animalTitle, title);
-   } finally {
+   using cleanup = deferCleanup(() => {
       AnimalSelectorModel.getAnimalTitleLine = original;
-   }
+   });
+
+   const animalTitle = AnimalSelectorControllerHelper.getAnimalTitle({ species: title });
+
+   assert.equal(animalTitle, title);
 });
 
 
@@ -44,17 +45,17 @@ test('Test_ShouldConfirmOffDisplayAnimal_TestAlreadySelected_ExpectFalse', () =>
    const original = AnimalSelectorModel.isLikelyOffDisplayAnimal;
    AnimalSelectorModel.isLikelyOffDisplayAnimal = () => true;
 
-   try {
-      const shouldConfirm = AnimalSelectorControllerHelper.shouldConfirmOffDisplayAnimal({
-         row: {},
-         isSelected: true,
-         includeOffDisplayAnimals: true,
-      });
-
-      assert.equal(shouldConfirm, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       AnimalSelectorModel.isLikelyOffDisplayAnimal = original;
-   }
+   });
+
+   const shouldConfirm = AnimalSelectorControllerHelper.shouldConfirmOffDisplayAnimal({
+      row: {},
+      isSelected: true,
+      includeOffDisplayAnimals: true,
+   });
+
+   assert.equal(shouldConfirm, false);
 });
 
 
@@ -62,17 +63,17 @@ test('Test_ShouldConfirmOffDisplayAnimal_TestHiddenOffDisplay_ExpectFalse', () =
    const original = AnimalSelectorModel.isLikelyOffDisplayAnimal;
    AnimalSelectorModel.isLikelyOffDisplayAnimal = () => true;
 
-   try {
-      const shouldConfirm = AnimalSelectorControllerHelper.shouldConfirmOffDisplayAnimal({
-         row: {},
-         isSelected: false,
-         includeOffDisplayAnimals: false,
-      });
-
-      assert.equal(shouldConfirm, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       AnimalSelectorModel.isLikelyOffDisplayAnimal = original;
-   }
+   });
+
+   const shouldConfirm = AnimalSelectorControllerHelper.shouldConfirmOffDisplayAnimal({
+      row: {},
+      isSelected: false,
+      includeOffDisplayAnimals: false,
+   });
+
+   assert.equal(shouldConfirm, false);
 });
 
 
@@ -80,17 +81,17 @@ test('Test_ShouldConfirmOffDisplayAnimal_TestAddingOffDisplay_ExpectTrue', () =>
    const original = AnimalSelectorModel.isLikelyOffDisplayAnimal;
    AnimalSelectorModel.isLikelyOffDisplayAnimal = () => true;
 
-   try {
-      const shouldConfirm = AnimalSelectorControllerHelper.shouldConfirmOffDisplayAnimal({
-         row: {},
-         isSelected: false,
-         includeOffDisplayAnimals: true,
-      });
-
-      assert.equal(shouldConfirm, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       AnimalSelectorModel.isLikelyOffDisplayAnimal = original;
-   }
+   });
+
+   const shouldConfirm = AnimalSelectorControllerHelper.shouldConfirmOffDisplayAnimal({
+      row: {},
+      isSelected: false,
+      includeOffDisplayAnimals: true,
+   });
+
+   assert.equal(shouldConfirm, true);
 });
 
 
@@ -103,19 +104,19 @@ test('Test_PromptForOffDisplayAnimalSelection_TestRow_ExpectConfirmPopup', () =>
    ConfirmFragment.showItineraryConfirmPopup = (args) => { calls.push(args); };
    AnimalSelectorModel.buildOffDisplayWarningMessage = () => message;
 
-   try {
-      AnimalSelectorControllerHelper.promptForOffDisplayAnimalSelection({ species: 'Lion' }, proceed);
-
-      assert.equal(calls.length, 1);
-      assert.equal(calls.at(Position.FIRST).title, Strings.itinerary.confirmation.animalMayBeOffDisplay);
-      assert.equal(calls.at(Position.FIRST).message, message);
-      assert.equal(calls.at(Position.FIRST).confirmText, Strings.itinerary.actions.add);
-      assert.equal(calls.at(Position.FIRST).cancelText, Strings.itinerary.actions.cancel);
-      assert.equal(calls.at(Position.FIRST).onConfirm, proceed);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConfirmFragment.showItineraryConfirmPopup = originalShow;
       AnimalSelectorModel.buildOffDisplayWarningMessage = originalMessage;
-   }
+   });
+
+   AnimalSelectorControllerHelper.promptForOffDisplayAnimalSelection({ species: 'Lion' }, proceed);
+
+   assert.equal(calls.length, 1);
+   assert.equal(calls.at(Position.FIRST).title, Strings.itinerary.confirmation.animalMayBeOffDisplay);
+   assert.equal(calls.at(Position.FIRST).message, message);
+   assert.equal(calls.at(Position.FIRST).confirmText, Strings.itinerary.actions.add);
+   assert.equal(calls.at(Position.FIRST).cancelText, Strings.itinerary.actions.cancel);
+   assert.equal(calls.at(Position.FIRST).onConfirm, proceed);
 });
 
 
@@ -127,11 +128,11 @@ test('Test_RenderOffDisplayAnimalControls_TestArgs_ExpectRenderer', () => {
    const rerunSearch = () => {};
    const onChange = () => {};
 
-   try {
-      AnimalSelectorControllerHelper.renderOffDisplayAnimalControls({ bodyEl, rerunSearch, onChange });
-
-      assert.deepEqual(calls.at(Position.FIRST), { bodyEl, rerunSearch, onChange });
-   } finally {
+   using cleanup = deferCleanup(() => {
       AnimalSelectorRenderer.renderIncludeOffDisplayToggle = original;
-   }
+   });
+
+   AnimalSelectorControllerHelper.renderOffDisplayAnimalControls({ bodyEl, rerunSearch, onChange });
+
+   assert.deepEqual(calls.at(Position.FIRST), { bodyEl, rerunSearch, onChange });
 });

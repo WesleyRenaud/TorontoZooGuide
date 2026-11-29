@@ -11,6 +11,7 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleItemKind.js';
 import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineLayoutConstants.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 
 const _EVENT_TYPES = ['lunch', 'break'];
@@ -1070,29 +1071,29 @@ test('Test_HandleSchedule_TestCancelledConfirmation_ExpectSilentReturn', async (
 
    ItineraryConfirmationResult.isItineraryConfirmationCancelled = () => true;
 
-   try {
-      const controller = _createController({
-         refs,
-         scheduleTimeFields: {
-            getScheduleTimeOptions: () => ({}),
-         },
-         deps: {
-            scheduleSelectedItem: async () => ({ cancelled: true }),
-            itinerarySuccess: () => false,
-            requiresNotOnItineraryConfirmation: () => false,
-            showNotice: (message) => {
-               notices.push(message);
-            },
-         },
-      });
-      await controller.handleSchedule({
-         dismissPopup: () => {
-            notices.push('dismissed');
-         },
-      });
-
-      assert.deepEqual(notices, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryConfirmationResult.isItineraryConfirmationCancelled = originalIsCancelled;
-   }
+   });
+
+   const controller = _createController({
+      refs,
+      scheduleTimeFields: {
+         getScheduleTimeOptions: () => ({}),
+      },
+      deps: {
+         scheduleSelectedItem: async () => ({ cancelled: true }),
+         itinerarySuccess: () => false,
+         requiresNotOnItineraryConfirmation: () => false,
+         showNotice: (message) => {
+            notices.push(message);
+         },
+      },
+   });
+   await controller.handleSchedule({
+      dismissPopup: () => {
+         notices.push('dismissed');
+      },
+   });
+
+   assert.deepEqual(notices, []);
 });

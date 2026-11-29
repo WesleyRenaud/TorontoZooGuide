@@ -7,6 +7,7 @@ import { AttractionSelectorRenderer } from '../../../../scripts/itinerary/select
 import { AttractionSelectorPrompter } from '../../../../scripts/itinerary/selectors/attractionSelectorPrompter.js';
 import { SelectorControllerFactory } from '../../../../scripts/itinerary/selectors/selectorControllerFactory.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -24,29 +25,29 @@ test('Test_CreateItineraryAttractionSelectorController_TestWiring_ExpectFactoryC
    };
    window.open = () => {};
 
-   try {
-      const controller = AttractionSelector.createItineraryAttractionSelectorController({
-         mountEl: document.createElement('div'),
-      });
-
-      assert.deepEqual(controller, controllerResult);
-      assert.equal(captured.storageKey, AttractionSelector.STORAGE_KEY);
-      const query = 'ride';
-      assert.deepEqual(captured.buildSearchPayload(query), {
-         query,
-         includeAttractions: true,
-         includeClosedAttractions: false,
-      });
-      const attractions = ['a'];
-      assert.equal(
-         captured.extractRows({ attractions }).at(Position.FIRST),
-         attractions.at(Position.FIRST)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;
       AttractionSelectorModel.getAttractionInfoLink = originalLink;
       window.open = originalOpen;
-   }
+   });
+
+   const controller = AttractionSelector.createItineraryAttractionSelectorController({
+      mountEl: document.createElement('div'),
+   });
+
+   assert.deepEqual(controller, controllerResult);
+   assert.equal(captured.storageKey, AttractionSelector.STORAGE_KEY);
+   const query = 'ride';
+   assert.deepEqual(captured.buildSearchPayload(query), {
+      query,
+      includeAttractions: true,
+      includeClosedAttractions: false,
+   });
+   const attractions = ['a'];
+   assert.equal(
+      captured.extractRows({ attractions }).at(Position.FIRST),
+      attractions.at(Position.FIRST)
+   );
 });
 
 
@@ -63,24 +64,24 @@ test('Test_OnTitleClick_TestInfoLink_ExpectWindowOpen', () => {
    window.open = (...args) => opens.push(args);
    const href = 'https://example.com';
 
-   try {
-      AttractionSelector.createItineraryAttractionSelectorController({
-         mountEl: document.createElement('div'),
-      });
-      AttractionSelectorModel.getAttractionInfoLink = () => href;
-
-      const enabled = captured.shouldEnableTitleClick({});
-      captured.onTitleClick({});
-      AttractionSelectorModel.getAttractionInfoLink = () => null;
-      captured.onTitleClick({});
-
-      assert.equal(enabled, true);
-      assert.deepEqual(opens, [[href, '_blank']]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;
       AttractionSelectorModel.getAttractionInfoLink = originalLink;
       window.open = originalOpen;
-   }
+   });
+
+   AttractionSelector.createItineraryAttractionSelectorController({
+      mountEl: document.createElement('div'),
+   });
+   AttractionSelectorModel.getAttractionInfoLink = () => href;
+
+   const enabled = captured.shouldEnableTitleClick({});
+   captured.onTitleClick({});
+   AttractionSelectorModel.getAttractionInfoLink = () => null;
+   captured.onTitleClick({});
+
+   assert.equal(enabled, true);
+   assert.deepEqual(opens, [[href, '_blank']]);
 });
 
 
@@ -97,22 +98,22 @@ test('Test_OnBeforeToggleAdd_TestNoConfirm_ExpectProceed', () => {
    AttractionSelectorModel.shouldConfirmClosedAttraction = () => false;
    AttractionSelectorModel.shouldConfirmAlsoTransportationAttraction = () => false;
 
-   try {
-      AttractionSelector.createItineraryAttractionSelectorController({
-         mountEl: document.createElement('div'),
-      });
-      captured.onBeforeToggleAdd({
-         row: { name: 'Carousel' },
-         isSelected: false,
-         proceed: () => proceeds.push('direct'),
-      });
-
-      assert.deepEqual(proceeds, ['direct']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;
       AttractionSelectorModel.shouldConfirmClosedAttraction = originalClosed;
       AttractionSelectorModel.shouldConfirmAlsoTransportationAttraction = originalAlso;
-   }
+   });
+
+   AttractionSelector.createItineraryAttractionSelectorController({
+      mountEl: document.createElement('div'),
+   });
+   captured.onBeforeToggleAdd({
+      row: { name: 'Carousel' },
+      isSelected: false,
+      proceed: () => proceeds.push('direct'),
+   });
+
+   assert.deepEqual(proceeds, ['direct']);
 });
 
 
@@ -133,23 +134,23 @@ test('Test_OnBeforeToggleAdd_TestAlsoTransportation_ExpectPrompt', () => {
       proceed();
    };
 
-   try {
-      AttractionSelector.createItineraryAttractionSelectorController({
-         mountEl: document.createElement('div'),
-      });
-      captured.onBeforeToggleAdd({
-         row: { name: 'Zoomobile' },
-         isSelected: false,
-         proceed: () => proceeds.push('also'),
-      });
-
-      assert.ok(proceeds.includes('also'));
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;
       AttractionSelectorModel.shouldConfirmClosedAttraction = originalClosed;
       AttractionSelectorModel.shouldConfirmAlsoTransportationAttraction = originalAlso;
       AttractionSelectorPrompter.promptForAlsoTransportationAttractionSelection = originalPromptAlso;
-   }
+   });
+
+   AttractionSelector.createItineraryAttractionSelectorController({
+      mountEl: document.createElement('div'),
+   });
+   captured.onBeforeToggleAdd({
+      row: { name: 'Zoomobile' },
+      isSelected: false,
+      proceed: () => proceeds.push('also'),
+   });
+
+   assert.ok(proceeds.includes('also'));
 });
 
 
@@ -170,23 +171,23 @@ test('Test_OnBeforeToggleAdd_TestClosed_ExpectPrompt', () => {
       continueAdd();
    };
 
-   try {
-      AttractionSelector.createItineraryAttractionSelectorController({
-         mountEl: document.createElement('div'),
-      });
-      captured.onBeforeToggleAdd({
-         row: { name: 'Closed' },
-         isSelected: false,
-         proceed: () => proceeds.push('closed'),
-      });
-
-      assert.ok(proceeds.includes('closed'));
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;
       AttractionSelectorModel.shouldConfirmClosedAttraction = originalClosed;
       AttractionSelectorModel.shouldConfirmAlsoTransportationAttraction = originalAlso;
       AttractionSelectorPrompter.promptForClosedAttractionSelection = originalPromptClosed;
-   }
+   });
+
+   AttractionSelector.createItineraryAttractionSelectorController({
+      mountEl: document.createElement('div'),
+   });
+   captured.onBeforeToggleAdd({
+      row: { name: 'Closed' },
+      isSelected: false,
+      proceed: () => proceeds.push('closed'),
+   });
+
+   assert.ok(proceeds.includes('closed'));
 });
 
 
@@ -203,22 +204,22 @@ test('Test_RenderExtraControls_TestIncludeClosed_ExpectSearchPayload', () => {
    };
    const query = 'ride';
 
-   try {
-      AttractionSelector.createItineraryAttractionSelectorController({
-         mountEl: document.createElement('div'),
-      });
-      captured.renderExtraControls({
-         bodyEl: document.createElement('div'),
-         rerunSearch: () => {},
-      });
-
-      assert.deepEqual(captured.buildSearchPayload(query), {
-         query,
-         includeAttractions: true,
-         includeClosedAttractions: true,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;
       AttractionSelectorRenderer.renderIncludeClosedAttractionsToggle = originalToggle;
-   }
+   });
+
+   AttractionSelector.createItineraryAttractionSelectorController({
+      mountEl: document.createElement('div'),
+   });
+   captured.renderExtraControls({
+      bodyEl: document.createElement('div'),
+      rerunSearch: () => {},
+   });
+
+   assert.deepEqual(captured.buildSearchPayload(query), {
+      query,
+      includeAttractions: true,
+      includeClosedAttractions: true,
+   });
 });

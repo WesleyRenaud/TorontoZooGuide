@@ -11,6 +11,7 @@ import { ConsoleDropdownPopulator } from '../../../../../scripts/consoleOperatio
 import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOperationsClient.js';
 import { ControllerHelper } from '../../../../../scripts/consoleOperations/helpers/controllerHelper.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -60,99 +61,7 @@ test('Test_CreateWildEncounterScheduleController_TestWiring_ExpectFormCallbacks'
       ...payload,
    });
 
-   try {
-      const wildEncounterEl = document.createElement('select');
-      const result = WildEncounterController.createWildEncounterScheduleController({
-         wildEncounterEl,
-         startDateEl: {},
-         endDateEl: {},
-         scheduleRowsEl: {},
-         addScheduleRowEl: {},
-         messageEl: {},
-      });
-
-      assert.deepEqual(result, { controller: true });
-      assert.equal(captured.loadErrorMessage, Strings.loadErrors.wildEncounters);
-      assert.deepEqual(captured.getSelectionValues(), { wildEncounter: 'Giraffe Encounter' });
-      assert.equal(
-         captured.validateSelection({ wildEncounter: '' }),
-         Strings.validation.entityRequired(Strings.entityLabels.wildEncounter)
-      );
-      assert.equal(captured.validateSelection({ wildEncounter: 'Giraffe' }), null);
-      assert.equal(
-         captured.successMessage({ wildEncounter: 'Giraffe' }),
-         Strings.status.scheduleSaved('Giraffe')
-      );
-      assert.equal(captured.validateRecurringSchedule(), null);
-      assert.equal(captured.shouldReportSubmitFailure({ dismissed: true }), false);
-
-      await captured.prepareForm();
-      assert.ok(rowCalls.some((call) => Array.isArray(call) && call[0] === 'populate'));
-
-      captured.resetScheduleTimes();
-      assert.ok(rowCalls.includes('reset'));
-
-      captured.resetSelection();
-      assert.ok(rowCalls.some((call) => Array.isArray(call) && call[0] === 'resetFields'));
-      assert.deepEqual(
-         await captured.submitSchedule({
-            wildEncounter: 'Giraffe',
-            startDate: '',
-            endDate: '',
-            message: 'hi',
-         }),
-         {
-            success: true,
-            wildEncounter: 'Giraffe',
-            startDate: null,
-            endDate: null,
-            message: 'hi',
-            scheduleRows: [{ time: '11:00 AM', monday: true }],
-         }
-      );
-
-      ConsoleOperationsClient.setWildEncounterSchedule = async () => ({
-         success: false,
-         errorType: OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_ERROR_TYPE,
-      });
-
-      OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-         OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
-      );
-      assert.equal(
-         (await captured.submitSchedule({
-            wildEncounter: 'Giraffe',
-            startDate: '2026-01-01',
-            endDate: '',
-            message: '',
-         })).replaced,
-         true
-      );
-
-      OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-         OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
-      );
-      assert.equal(
-         (await captured.submitSchedule({
-            wildEncounter: 'Giraffe',
-            startDate: '2026-01-01',
-            endDate: '',
-            message: '',
-         })).trimmed,
-         true
-      );
-
-      OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => null;
-      assert.deepEqual(
-         await captured.submitSchedule({
-            wildEncounter: 'Giraffe',
-            startDate: '2026-01-01',
-            endDate: '',
-            message: '',
-         }),
-         { success: false, dismissed: true }
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       RecurringScheduleFormController.createRecurringScheduleFormController = originalCreate;
       RecurringScheduleRowsController.createRecurringScheduleRowsController = originalRows;
       ConsoleOptionsLoader.loadWildEncounters = originalLoad;
@@ -163,5 +72,97 @@ test('Test_CreateWildEncounterScheduleController_TestWiring_ExpectFormCallbacks'
       ConsoleOperationsClient.replaceWildEncounterScheduleOverlaps = originalReplace;
       ConsoleOperationsClient.trimWildEncounterScheduleOverlaps = originalTrim;
       OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = originalShow;
-   }
+   });
+
+   const wildEncounterEl = document.createElement('select');
+   const result = WildEncounterController.createWildEncounterScheduleController({
+      wildEncounterEl,
+      startDateEl: {},
+      endDateEl: {},
+      scheduleRowsEl: {},
+      addScheduleRowEl: {},
+      messageEl: {},
+   });
+
+   assert.deepEqual(result, { controller: true });
+   assert.equal(captured.loadErrorMessage, Strings.loadErrors.wildEncounters);
+   assert.deepEqual(captured.getSelectionValues(), { wildEncounter: 'Giraffe Encounter' });
+   assert.equal(
+      captured.validateSelection({ wildEncounter: '' }),
+      Strings.validation.entityRequired(Strings.entityLabels.wildEncounter)
+   );
+   assert.equal(captured.validateSelection({ wildEncounter: 'Giraffe' }), null);
+   assert.equal(
+      captured.successMessage({ wildEncounter: 'Giraffe' }),
+      Strings.status.scheduleSaved('Giraffe')
+   );
+   assert.equal(captured.validateRecurringSchedule(), null);
+   assert.equal(captured.shouldReportSubmitFailure({ dismissed: true }), false);
+
+   await captured.prepareForm();
+   assert.ok(rowCalls.some((call) => Array.isArray(call) && call[0] === 'populate'));
+
+   captured.resetScheduleTimes();
+   assert.ok(rowCalls.includes('reset'));
+
+   captured.resetSelection();
+   assert.ok(rowCalls.some((call) => Array.isArray(call) && call[0] === 'resetFields'));
+   assert.deepEqual(
+      await captured.submitSchedule({
+         wildEncounter: 'Giraffe',
+         startDate: '',
+         endDate: '',
+         message: 'hi',
+      }),
+      {
+         success: true,
+         wildEncounter: 'Giraffe',
+         startDate: null,
+         endDate: null,
+         message: 'hi',
+         scheduleRows: [{ time: '11:00 AM', monday: true }],
+      }
+   );
+
+   ConsoleOperationsClient.setWildEncounterSchedule = async () => ({
+      success: false,
+      errorType: OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_ERROR_TYPE,
+   });
+
+   OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
+      OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
+   );
+   assert.equal(
+      (await captured.submitSchedule({
+         wildEncounter: 'Giraffe',
+         startDate: '2026-01-01',
+         endDate: '',
+         message: '',
+      })).replaced,
+      true
+   );
+
+   OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
+      OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
+   );
+   assert.equal(
+      (await captured.submitSchedule({
+         wildEncounter: 'Giraffe',
+         startDate: '2026-01-01',
+         endDate: '',
+         message: '',
+      })).trimmed,
+      true
+   );
+
+   OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => null;
+   assert.deepEqual(
+      await captured.submitSchedule({
+         wildEncounter: 'Giraffe',
+         startDate: '2026-01-01',
+         endDate: '',
+         message: '',
+      }),
+      { success: false, dismissed: true }
+   );
 });

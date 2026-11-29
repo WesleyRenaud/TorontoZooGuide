@@ -8,6 +8,7 @@ import { SpeciesLinkTitleBuilder } from '../../../../../scripts/animals/speciesL
 import { ResultRenderer } from '../../../../../scripts/itinerary/selectors/base/resultRenderer.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -55,13 +56,7 @@ test('Test_RenderAnimalSelectorRowLeft_TestRow_ExpectSelectorContent', () => {
       return el;
    };
 
-   try {
-      const content = AnimalSelectorRenderer.renderAnimalSelectorRowLeft({});
-
-      assert.equal(content.dataset.imageSrc, imageSrc);
-      assert.equal(content.dataset.imageAlt, Strings.itinerary.itemPhoto(species));
-      assert.equal(content.querySelector(`.${warningClass}`).className, warningClass);
-   } finally {
+   using cleanup = deferCleanup(() => {
       AnimalSelectorModel.getAnimalSpecies = originalSpecies;
       AnimalSelectorModel.getAnimalSubtitle = originalSubtitle;
       AnimalSelectorModel.buildAnimalImageSrc = originalImage;
@@ -71,7 +66,13 @@ test('Test_RenderAnimalSelectorRowLeft_TestRow_ExpectSelectorContent', () => {
       AnimalSelectorRendererHelper.createLikelihoodWarning = originalWarning;
       ResultRenderer.createSelectorTextColumn = originalTextColumn;
       ResultRenderer.createSelectorRowContent = originalRowContent;
-   }
+   });
+
+   const content = AnimalSelectorRenderer.renderAnimalSelectorRowLeft({});
+
+   assert.equal(content.dataset.imageSrc, imageSrc);
+   assert.equal(content.dataset.imageAlt, Strings.itinerary.itemPhoto(species));
+   assert.equal(content.querySelector(`.${warningClass}`).className, warningClass);
 });
 
 

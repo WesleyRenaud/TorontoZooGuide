@@ -6,6 +6,7 @@ import { EntityClosedFormController } from '../../../../../scripts/consoleOperat
 import { ExhibitController } from '../../../../../scripts/consoleOperations/exhibits/controllers/exhibitController.js';
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 function _captureClosedForm() {
@@ -27,13 +28,13 @@ function _captureClosedForm() {
 test('Test_CreateExhibitClosedController_TestWiring_ExpectLoadOptions', () => {
    const capture = _captureClosedForm();
 
-   try {
-      ExhibitController.createExhibitClosedController({ exhibitEl: { id: 'e' } });
-
-      assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadExhibits);
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   ExhibitController.createExhibitClosedController({ exhibitEl: { id: 'e' } });
+
+   assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadExhibits);
 });
 
 
@@ -44,26 +45,26 @@ test('Test_CreateExhibitClosedController_TestSubmitClosedStatus_ExpectPayload', 
    const originalSet = ConsoleOperationsClient.setExhibitClosed;
    ConsoleOperationsClient.setExhibitClosed = async (payload) => payload;
 
-   try {
-      ExhibitController.createExhibitClosedController({ exhibitEl: { id: 'e' } });
-      const payload = await capture.getCaptured().submitClosedStatus({
-         entity: exhibit,
-         startDate: '',
-         endDate: '',
-         message,
-      });
-
-      assert.deepEqual(payload, {
-         exhibit,
-         startDate: null,
-         endDate: null,
-         message,
-         isClosedForSeason: false,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.setExhibitClosed = originalSet;
       capture.restore();
-   }
+   });
+
+   ExhibitController.createExhibitClosedController({ exhibitEl: { id: 'e' } });
+   const payload = await capture.getCaptured().submitClosedStatus({
+      entity: exhibit,
+      startDate: '',
+      endDate: '',
+      message,
+   });
+
+   assert.deepEqual(payload, {
+      exhibit,
+      startDate: null,
+      endDate: null,
+      message,
+      isClosedForSeason: false,
+   });
 });
 
 
@@ -71,14 +72,14 @@ test('Test_CreateExhibitClosedController_TestSuccessMessage_ExpectCatalogMessage
    const exhibit = 'Savanna';
    const capture = _captureClosedForm();
 
-   try {
-      ExhibitController.createExhibitClosedController({ exhibitEl: { id: 'e' } });
-      const status = capture.getCaptured().successMessage({ exhibit });
-
-      assert.equal(status, Strings.status.closed(exhibit));
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   ExhibitController.createExhibitClosedController({ exhibitEl: { id: 'e' } });
+   const status = capture.getCaptured().successMessage({ exhibit });
+
+   assert.equal(status, Strings.status.closed(exhibit));
 });
 
 

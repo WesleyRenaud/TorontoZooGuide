@@ -9,6 +9,7 @@ import { LikelihoodPresenter } from '../../../../scripts/likelihood/likelihoodPr
 import { SpeciesLinkTitleBuilder } from '../../../../scripts/animals/speciesLinkTitleBuilder.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { ItemType } from '../../../../scripts/shared/enums/itemType.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -108,31 +109,31 @@ test('Test_CreateCard_TestAnimal_ExpectCardFactoryPayload', () => {
    AnimalSelectorModel.getAnimalSubtitle = () => exhibit;
    LikelihoodPresenter.displayedLikelihood = () => displayed;
 
-   try {
-      const card = AnimalTooltipRenderer.createCard({
-         species,
-         exhibit,
-         enclosure_type: 'outdoor',
-         likelihood,
-      }, index);
-
-      assert.equal(AnimalTooltipRenderer.key, ItemType.ANIMAL);
-      assert.deepEqual(card, { card: true });
-      assert.equal(captured.payload.index, index);
-      assert.equal(
-         captured.payload.image.src,
-         `images/details/animals/${AssetKeyNormalizer.normalize(exhibit)}/${AssetKeyNormalizer.normalize(species)}.png`
-      );
-      assert.equal(captured.payload.image.alt, species);
-      assert.deepEqual(captured.payload.details, [
-         exhibit,
-         Strings.tooltips.likelihoodDetail(displayed.phrase, displayed.text),
-      ]);
-      assert.equal(captured.payload.title.element.title.tagName, 'h2');
-      assert.equal(captured.payload.title.element.title.dataset.index, index);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreCardFactory(originals);
-   }
+   });
+
+   const card = AnimalTooltipRenderer.createCard({
+      species,
+      exhibit,
+      enclosure_type: 'outdoor',
+      likelihood,
+   }, index);
+
+   assert.equal(AnimalTooltipRenderer.key, ItemType.ANIMAL);
+   assert.deepEqual(card, { card: true });
+   assert.equal(captured.payload.index, index);
+   assert.equal(
+      captured.payload.image.src,
+      `images/details/animals/${AssetKeyNormalizer.normalize(exhibit)}/${AssetKeyNormalizer.normalize(species)}.png`
+   );
+   assert.equal(captured.payload.image.alt, species);
+   assert.deepEqual(captured.payload.details, [
+      exhibit,
+      Strings.tooltips.likelihoodDetail(displayed.phrase, displayed.text),
+   ]);
+   assert.equal(captured.payload.title.element.title.tagName, 'h2');
+   assert.equal(captured.payload.title.element.title.dataset.index, index);
 });
 
 
@@ -151,20 +152,20 @@ test('Test_CreateCard_TestTransportationOnlyAnimal_ExpectStandardDetails', () =>
    AnimalSelectorModel.getAnimalSubtitle = () => exhibit;
    LikelihoodPresenter.displayedLikelihood = () => displayed;
 
-   try {
-      AnimalTooltipRenderer.createCard({
-         species,
-         exhibit,
-         likelihood,
-         added_by_transportation: true,
-         transportation: 'Zoomobile',
-      }, 0);
-
-      assert.deepEqual(captured.payload.details, [
-         exhibit,
-         Strings.tooltips.likelihoodDetail(displayed.phrase, displayed.text),
-      ]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreCardFactory(originals);
-   }
+   });
+
+   AnimalTooltipRenderer.createCard({
+      species,
+      exhibit,
+      likelihood,
+      added_by_transportation: true,
+      transportation: 'Zoomobile',
+   }, 0);
+
+   assert.deepEqual(captured.payload.details, [
+      exhibit,
+      Strings.tooltips.likelihoodDetail(displayed.phrase, displayed.text),
+   ]);
 });

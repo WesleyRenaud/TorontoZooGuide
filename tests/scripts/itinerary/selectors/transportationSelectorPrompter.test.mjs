@@ -6,6 +6,7 @@ import { TransportationSelectorPrompter } from '../../../../scripts/itinerary/se
 import { TransportationSelectorModel } from '../../../../scripts/itinerary/selectors/transportationSelector/transportationSelectorModel.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_PromptForAddAsTransportationSelection_TestRow_ExpectPopup', () => {
@@ -17,16 +18,16 @@ test('Test_PromptForAddAsTransportationSelection_TestRow_ExpectPopup', () => {
    ConfirmFragment.showItineraryConfirmPopup = (args) => { calls.push(args); };
    TransportationSelectorModel.buildAddAsTransportationMessage = () => message;
 
-   try {
-      TransportationSelectorPrompter.promptForAddAsTransportationSelection({ name: 'Zoomobile' }, proceed);
-
-      assert.equal(calls.length, 1);
-      assert.equal(calls.at(Position.FIRST).title, Strings.itinerary.confirmation.addAsTransportationTitle);
-      assert.equal(calls.at(Position.FIRST).message, message);
-      assert.equal(calls.at(Position.FIRST).confirmText, Strings.itinerary.actions.confirm);
-      assert.equal(calls.at(Position.FIRST).onConfirm, proceed);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConfirmFragment.showItineraryConfirmPopup = originalShow;
       TransportationSelectorModel.buildAddAsTransportationMessage = originalMessage;
-   }
+   });
+
+   TransportationSelectorPrompter.promptForAddAsTransportationSelection({ name: 'Zoomobile' }, proceed);
+
+   assert.equal(calls.length, 1);
+   assert.equal(calls.at(Position.FIRST).title, Strings.itinerary.confirmation.addAsTransportationTitle);
+   assert.equal(calls.at(Position.FIRST).message, message);
+   assert.equal(calls.at(Position.FIRST).confirmText, Strings.itinerary.actions.confirm);
+   assert.equal(calls.at(Position.FIRST).onConfirm, proceed);
 });

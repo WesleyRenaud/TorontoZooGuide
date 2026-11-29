@@ -9,6 +9,7 @@ import { ConsoleDropdownPopulator } from '../../../../../scripts/consoleOperatio
 import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOperationsClient.js';
 import { ControllerHelper } from '../../../../../scripts/consoleOperations/helpers/controllerHelper.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -50,61 +51,7 @@ test('Test_CreateEndWildEncounterScheduleController_TestWiring_ExpectFormCallbac
       },
    };
 
-   try {
-      const result = EndWildEncounterController.createEndWildEncounterScheduleController({
-         wildEncounterEl,
-         timesEl: {},
-         endDateEl: {},
-         scheduleTimesFilterController,
-         statusEl: {},
-      });
-
-      assert.deepEqual(result, { controller: true });
-      assert.equal(captured.loadErrorMessage, Strings.loadErrors.wildEncounters);
-      assert.deepEqual(captured.getSelectionValues(), {
-         wildEncounter: 'Giraffe Encounter',
-         times: ['11:00 AM'],
-      });
-      assert.equal(
-         captured.validateSelection({ wildEncounter: '', times: [] }),
-         Strings.validation.entityRequired(Strings.entityLabels.wildEncounter)
-      );
-      assert.equal(
-         captured.validateSelection({ wildEncounter: 'Giraffe', times: [] }),
-         Strings.validation.entityRequired(Strings.labels.encounterTimes)
-      );
-      assert.equal(
-         captured.validateSelection({ wildEncounter: 'Giraffe', times: ['11:00 AM'] }),
-         null
-      );
-      assert.equal(
-         captured.successMessage({ wildEncounter: 'Giraffe' }),
-         Strings.status.scheduleEnded('Giraffe')
-      );
-
-      await captured.prepareForm();
-      assert.ok(filterCalls.some((call) => call === 'refresh'));
-      assert.ok(filterCalls.some((call) => Array.isArray(call) && call[0] === 'populate'));
-
-      captured.resetSelection();
-      assert.ok(filterCalls.includes('clear'));
-      assert.deepEqual(
-         await captured.submitEndSchedule({
-            wildEncounter: 'Giraffe',
-            times: ['11:00 AM'],
-            endDate: '',
-         }),
-         {
-            wildEncounter: 'Giraffe',
-            times: ['11:00 AM'],
-            endDate: null,
-         }
-      );
-
-      filterCalls.length = 0;
-      await wildEncounterEl.listeners.change();
-      assert.deepEqual(filterCalls, ['clear', 'refresh']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       EndRecurringScheduleFormController.createEndRecurringScheduleFormController = originalCreate;
       ScheduleTimesCheckboxField.getSelectedScheduleTimes = originalGetTimes;
       ConsoleOptionsLoader.loadScheduledWildEncounters = originalLoad;
@@ -112,5 +59,59 @@ test('Test_CreateEndWildEncounterScheduleController_TestWiring_ExpectFormCallbac
       ControllerHelper.getFieldValue = originalGetField;
       ControllerHelper.resetFormFields = originalReset;
       ConsoleOperationsClient.endWildEncounterSchedule = originalEnd;
-   }
+   });
+
+   const result = EndWildEncounterController.createEndWildEncounterScheduleController({
+      wildEncounterEl,
+      timesEl: {},
+      endDateEl: {},
+      scheduleTimesFilterController,
+      statusEl: {},
+   });
+
+   assert.deepEqual(result, { controller: true });
+   assert.equal(captured.loadErrorMessage, Strings.loadErrors.wildEncounters);
+   assert.deepEqual(captured.getSelectionValues(), {
+      wildEncounter: 'Giraffe Encounter',
+      times: ['11:00 AM'],
+   });
+   assert.equal(
+      captured.validateSelection({ wildEncounter: '', times: [] }),
+      Strings.validation.entityRequired(Strings.entityLabels.wildEncounter)
+   );
+   assert.equal(
+      captured.validateSelection({ wildEncounter: 'Giraffe', times: [] }),
+      Strings.validation.entityRequired(Strings.labels.encounterTimes)
+   );
+   assert.equal(
+      captured.validateSelection({ wildEncounter: 'Giraffe', times: ['11:00 AM'] }),
+      null
+   );
+   assert.equal(
+      captured.successMessage({ wildEncounter: 'Giraffe' }),
+      Strings.status.scheduleEnded('Giraffe')
+   );
+
+   await captured.prepareForm();
+   assert.ok(filterCalls.some((call) => call === 'refresh'));
+   assert.ok(filterCalls.some((call) => Array.isArray(call) && call[0] === 'populate'));
+
+   captured.resetSelection();
+   assert.ok(filterCalls.includes('clear'));
+   assert.deepEqual(
+      await captured.submitEndSchedule({
+         wildEncounter: 'Giraffe',
+         times: ['11:00 AM'],
+         endDate: '',
+      }),
+      {
+         wildEncounter: 'Giraffe',
+         times: ['11:00 AM'],
+         endDate: null,
+      }
+   );
+
+   filterCalls.length = 0;
+   await wildEncounterEl.listeners.change();
+   assert.deepEqual(filterCalls, ['clear', 'refresh']);
 });

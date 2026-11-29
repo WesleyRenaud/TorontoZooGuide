@@ -10,6 +10,7 @@ import { ConsoleStatusBuilder } from '../../../../../scripts/consoleOperations/t
 import { ConsoleTextareaFieldBuilder } from '../../../../../scripts/consoleOperations/templates/consoleTextareaFieldBuilder.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 test('Test_CreateTransportationStationClosedPanel_TestWiring_ExpectShellOptions', () => {
    const originals = {
@@ -32,31 +33,31 @@ test('Test_CreateTransportationStationClosedPanel_TestWiring_ExpectShellOptions'
    ConsoleActionsBuilder.createActions = (options) => ({ kind: 'createActions', ...options });
    ConsoleStatusBuilder.createStatus = (options) => ({ kind: 'createStatus', ...options });
 
-   try {
-      const result = TransportationStationClosedView.createTransportationStationClosedPanel();
-
-      assert.deepEqual(result, { panel: true });
-      assert.equal(captured.panelId, 'transportationStationClosedPanel');
-      assert.equal(captured.title, Strings.panelTitles.transportationStationClosed);
-      assert.equal(captured.bodyChildren.length, 5);
-      assert.equal(captured.bodyChildren.at(Position.FIRST).inputId, 'transportationStationClosedTransportationStation');
-      assert.equal(captured.bodyChildren.at(Position.FIRST).label, Strings.entityLabels.transportationStation);
-      assert.equal(captured.bodyChildren.at(Position.SECOND).startDateId, 'transportationStationClosedStartDate');
-      assert.equal(captured.bodyChildren.at(Position.SECOND).endDateId, 'transportationStationClosedEndDate');
-      assert.equal(
-         captured.bodyChildren.at(Position.SECOND).endHelpText,
-         Strings.help.keepClosedUntilManuallyReopened('transportation station')
-      );
-      assert.equal(captured.bodyChildren.at(Position.THIRD).inputId, 'transportationStationClosedMessage');
-      assert.equal(captured.bodyChildren.at(Position.THIRD).label, Strings.labels.closureMessage);
-      assert.equal(captured.bodyChildren.at(Position.FOURTH).submitId, 'submitTransportationStationClosed');
-      assert.equal(captured.bodyChildren[4].statusId, 'transportationStationClosedStatus');
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsolePanelShellBuilder.createPanelShell = originals.createPanelShell;
       ConsoleSelectFieldBuilder.createSelectField = originals.createSelectField;
       ConsoleDateRangeFieldsBuilder.createDateRangeFields = originals.createDateRangeFields;
       ConsoleTextareaFieldBuilder.createTextareaField = originals.createTextareaField;
       ConsoleActionsBuilder.createActions = originals.createActions;
       ConsoleStatusBuilder.createStatus = originals.createStatus;
-   }
+   });
+
+   const result = TransportationStationClosedView.createTransportationStationClosedPanel();
+
+   assert.deepEqual(result, { panel: true });
+   assert.equal(captured.panelId, 'transportationStationClosedPanel');
+   assert.equal(captured.title, Strings.panelTitles.transportationStationClosed);
+   assert.equal(captured.bodyChildren.length, 5);
+   assert.equal(captured.bodyChildren.at(Position.FIRST).inputId, 'transportationStationClosedTransportationStation');
+   assert.equal(captured.bodyChildren.at(Position.FIRST).label, Strings.entityLabels.transportationStation);
+   assert.equal(captured.bodyChildren.at(Position.SECOND).startDateId, 'transportationStationClosedStartDate');
+   assert.equal(captured.bodyChildren.at(Position.SECOND).endDateId, 'transportationStationClosedEndDate');
+   assert.equal(
+      captured.bodyChildren.at(Position.SECOND).endHelpText,
+      Strings.help.keepClosedUntilManuallyReopened('transportation station')
+   );
+   assert.equal(captured.bodyChildren.at(Position.THIRD).inputId, 'transportationStationClosedMessage');
+   assert.equal(captured.bodyChildren.at(Position.THIRD).label, Strings.labels.closureMessage);
+   assert.equal(captured.bodyChildren.at(Position.FOURTH).submitId, 'submitTransportationStationClosed');
+   assert.equal(captured.bodyChildren[4].statusId, 'transportationStationClosedStatus');
 });

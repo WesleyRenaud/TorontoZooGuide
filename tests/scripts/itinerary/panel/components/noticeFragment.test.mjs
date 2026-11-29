@@ -4,6 +4,7 @@ import test from 'node:test';
 import { NoticeFragment } from '../../../../../scripts/itinerary/panel/components/noticeFragment.js';
 import { ItineraryPanelFragment } from '../../../../../scripts/itinerary/panel/components/itineraryPanelFragment.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -31,22 +32,22 @@ test('Test_ShowItineraryNoticePopup_TestConfirm_ExpectClose', async () => {
       close: () => { closes.push(true); },
    });
 
-   try {
-      NoticeFragment.showItineraryNoticePopup({
-         message,
-         onConfirm: async () => {
-            confirms.push(true);
-            return true;
-         },
-      });
-      await okButton.listeners.click();
-
-      assert.deepEqual(confirms, [true]);
-      assert.deepEqual(closes, [true]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPanelFragment.createItineraryPopupLayout = originalCreate;
       ItineraryPanelFragment.mountDismissablePopup = originalMount;
-   }
+   });
+
+   NoticeFragment.showItineraryNoticePopup({
+      message,
+      onConfirm: async () => {
+         confirms.push(true);
+         return true;
+      },
+   });
+   await okButton.listeners.click();
+
+   assert.deepEqual(confirms, [true]);
+   assert.deepEqual(closes, [true]);
 });
 
 
@@ -67,24 +68,24 @@ test('Test_ShowItineraryNoticePopup_TestConfirmError_ExpectEnabled', async () =>
       close: () => {},
    });
 
-   try {
-      NoticeFragment.showItineraryNoticePopup({
-         message: 'Hello from the savanna',
-         showCloseButton: true,
-         onConfirm: async () => {
-            throw new Error(errorMessage);
-         },
-         onClose: ({ close }) => {
-            close();
-         },
-      });
-      await assert.rejects(() => okButton.listeners.click(), new RegExp(errorMessage));
-
-      assert.equal(okButton.disabled, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPanelFragment.createItineraryPopupLayout = originalCreate;
       ItineraryPanelFragment.mountDismissablePopup = originalMount;
-   }
+   });
+
+   NoticeFragment.showItineraryNoticePopup({
+      message: 'Hello from the savanna',
+      showCloseButton: true,
+      onConfirm: async () => {
+         throw new Error(errorMessage);
+      },
+      onClose: ({ close }) => {
+         close();
+      },
+   });
+   await assert.rejects(() => okButton.listeners.click(), new RegExp(errorMessage));
+
+   assert.equal(okButton.disabled, false);
 });
 
 
@@ -105,20 +106,20 @@ test('Test_ShowItineraryNoticePopup_TestClose_ExpectHandlers', async () => {
       close: () => { closes.push(true); },
    });
 
-   try {
-      NoticeFragment.showItineraryNoticePopup({
-         message: 'Hello from the savanna',
-         showCloseButton: true,
-         onConfirm: async () => {},
-         onClose: ({ close }) => {
-            close();
-         },
-      });
-      closeButton.listeners.click();
-
-      assert.deepEqual(closes, [true]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPanelFragment.createItineraryPopupLayout = originalCreate;
       ItineraryPanelFragment.mountDismissablePopup = originalMount;
-   }
+   });
+
+   NoticeFragment.showItineraryNoticePopup({
+      message: 'Hello from the savanna',
+      showCloseButton: true,
+      onConfirm: async () => {},
+      onClose: ({ close }) => {
+         close();
+      },
+   });
+   closeButton.listeners.click();
+
+   assert.deepEqual(closes, [true]);
 });

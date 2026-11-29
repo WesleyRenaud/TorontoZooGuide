@@ -5,6 +5,7 @@ import { ConsoleOperationsClient } from '../../../../scripts/api/consoleOperatio
 import { ConsoleOptionsLoader } from '../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { ConsoleOptionsLoaderHelper } from '../../../../scripts/consoleOperations/options/consoleOptionsLoaderHelper.js';
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 async function _withCachedLoader(run) {
@@ -17,11 +18,11 @@ async function _withCachedLoader(run) {
       return cached;
    };
 
-   try {
-      await run({ cached, getCaptured: () => captured });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOptionsLoaderHelper.loadCachedOptions = original;
-   }
+   });
+
+   await run({ cached, getCaptured: () => captured });
 }
 
 
@@ -90,13 +91,13 @@ test('Test_LoadClosedForSeasonAttractions_TestClientResult_ExpectAttractions', a
    const originalGet = ConsoleOperationsClient.getClosedForSeasonAttractionNames;
    ConsoleOperationsClient.getClosedForSeasonAttractionNames = async () => ({ attractions });
 
-   try {
-      const loaded = await ConsoleOptionsLoader.loadClosedForSeasonAttractions();
-
-      assert.deepEqual(loaded, attractions);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getClosedForSeasonAttractionNames = originalGet;
-   }
+   });
+
+   const loaded = await ConsoleOptionsLoader.loadClosedForSeasonAttractions();
+
+   assert.deepEqual(loaded, attractions);
 });
 
 
@@ -185,14 +186,14 @@ test('Test_LoadClosedExhibits_TestClientResult_ExpectExhibits', async () => {
       return { exhibits };
    };
 
-   try {
-      const loaded = await ConsoleOptionsLoader.loadClosedExhibits();
-
-      assert.deepEqual(loaded, exhibits);
-      assert.deepEqual(payloads, [{}]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getClosedExhibitOptions = originalGet;
-   }
+   });
+
+   const loaded = await ConsoleOptionsLoader.loadClosedExhibits();
+
+   assert.deepEqual(loaded, exhibits);
+   assert.deepEqual(payloads, [{}]);
 });
 
 
@@ -220,13 +221,13 @@ test('Test_LoadClosedRestrooms_TestClientResult_ExpectRestrooms', async () => {
    const originalGet = ConsoleOperationsClient.getClosedRestroomOptions;
    ConsoleOperationsClient.getClosedRestroomOptions = async () => ({ restrooms });
 
-   try {
-      const loaded = await ConsoleOptionsLoader.loadClosedRestrooms();
-
-      assert.deepEqual(loaded, restrooms);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getClosedRestroomOptions = originalGet;
-   }
+   });
+
+   const loaded = await ConsoleOptionsLoader.loadClosedRestrooms();
+
+   assert.deepEqual(loaded, restrooms);
 });
 
 
@@ -235,13 +236,13 @@ test('Test_LoadAlertRestrooms_TestClientResult_ExpectRestrooms', async () => {
    const originalGet = ConsoleOperationsClient.getRestroomAlertOptions;
    ConsoleOperationsClient.getRestroomAlertOptions = async () => ({ restrooms });
 
-   try {
-      const loaded = await ConsoleOptionsLoader.loadAlertRestrooms();
-
-      assert.deepEqual(loaded, restrooms);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getRestroomAlertOptions = originalGet;
-   }
+   });
+
+   const loaded = await ConsoleOptionsLoader.loadAlertRestrooms();
+
+   assert.deepEqual(loaded, restrooms);
 });
 
 
@@ -252,13 +253,13 @@ test('Test_LoadClosedTransportationStations_TestClientResult_ExpectStations', as
       transportation_stations: stations,
    });
 
-   try {
-      const loaded = await ConsoleOptionsLoader.loadClosedTransportationStations();
-
-      assert.deepEqual(loaded, stations);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getClosedTransportationStationOptions = originalGet;
-   }
+   });
+
+   const loaded = await ConsoleOptionsLoader.loadClosedTransportationStations();
+
+   assert.deepEqual(loaded, stations);
 });
 
 
@@ -271,14 +272,14 @@ test('Test_LoadOffDisplayExhibits_TestNoSpecies_ExpectExhibits', async () => {
       return { exhibits };
    };
 
-   try {
-      const loaded = await ConsoleOptionsLoader.loadOffDisplayExhibits();
-
-      assert.deepEqual(loaded, exhibits);
-      assert.deepEqual(payloads, [{}]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getOffDisplayExhibitOptions = originalGet;
-   }
+   });
+
+   const loaded = await ConsoleOptionsLoader.loadOffDisplayExhibits();
+
+   assert.deepEqual(loaded, exhibits);
+   assert.deepEqual(payloads, [{}]);
 });
 
 
@@ -292,14 +293,14 @@ test('Test_LoadOffDisplayExhibits_TestSpecies_ExpectExhibits', async () => {
       return { exhibits };
    };
 
-   try {
-      const loaded = await ConsoleOptionsLoader.loadOffDisplayExhibits(species);
-
-      assert.deepEqual(loaded, exhibits);
-      assert.deepEqual(payloads, [{ species }]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getOffDisplayExhibitOptions = originalGet;
-   }
+   });
+
+   const loaded = await ConsoleOptionsLoader.loadOffDisplayExhibits(species);
+
+   assert.deepEqual(loaded, exhibits);
+   assert.deepEqual(payloads, [{ species }]);
 });
 
 
@@ -317,14 +318,14 @@ test('Test_LoadOffDisplayViewingScopes_TestClientResult_ExpectScopes', async () 
       return { viewingScopes };
    };
 
-   try {
-      const loaded = await ConsoleOptionsLoader.loadOffDisplayViewingScopes({ species, exhibit });
-
-      assert.deepEqual(loaded, viewingScopes);
-      assert.deepEqual(payloads, [{ species, exhibit }]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getOffDisplayViewingScopeOptions = originalGet;
-   }
+   });
+
+   const loaded = await ConsoleOptionsLoader.loadOffDisplayViewingScopes({ species, exhibit });
+
+   assert.deepEqual(loaded, viewingScopes);
+   assert.deepEqual(payloads, [{ species, exhibit }]);
 });
 
 
@@ -337,14 +338,14 @@ test('Test_LoadVisibilityScheduleExhibits_TestNoSpecies_ExpectExhibits', async (
       return { exhibits };
    };
 
-   try {
-      const loaded = await ConsoleOptionsLoader.loadVisibilityScheduleExhibits();
-
-      assert.deepEqual(loaded, exhibits);
-      assert.deepEqual(payloads, [{}]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getAnimalVisibilityScheduleExhibitOptions = originalGet;
-   }
+   });
+
+   const loaded = await ConsoleOptionsLoader.loadVisibilityScheduleExhibits();
+
+   assert.deepEqual(loaded, exhibits);
+   assert.deepEqual(payloads, [{}]);
 });
 
 
@@ -358,14 +359,14 @@ test('Test_LoadVisibilityScheduleExhibits_TestSpecies_ExpectExhibits', async () 
       return { exhibits };
    };
 
-   try {
-      const loaded = await ConsoleOptionsLoader.loadVisibilityScheduleExhibits(species);
-
-      assert.deepEqual(loaded, exhibits);
-      assert.deepEqual(payloads, [{ species }]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getAnimalVisibilityScheduleExhibitOptions = originalGet;
-   }
+   });
+
+   const loaded = await ConsoleOptionsLoader.loadVisibilityScheduleExhibits(species);
+
+   assert.deepEqual(loaded, exhibits);
+   assert.deepEqual(payloads, [{ species }]);
 });
 
 
@@ -376,13 +377,13 @@ test('Test_LoadScheduledWildEncounters_TestClientResult_ExpectEncounters', async
       wild_encounters: encounters,
    });
 
-   try {
-      const loaded = await ConsoleOptionsLoader.loadScheduledWildEncounters();
-
-      assert.deepEqual(loaded, encounters);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getWildEncounterScheduleOptions = originalGet;
-   }
+   });
+
+   const loaded = await ConsoleOptionsLoader.loadScheduledWildEncounters();
+
+   assert.deepEqual(loaded, encounters);
 });
 
 
@@ -395,14 +396,14 @@ test('Test_LoadViewingAlertExhibits_TestNoSpecies_ExpectExhibits', async () => {
       return { exhibits };
    };
 
-   try {
-      const loaded = await ConsoleOptionsLoader.loadViewingAlertExhibits();
-
-      assert.deepEqual(loaded, exhibits);
-      assert.deepEqual(payloads, [{}]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getAnimalViewingAlertExhibitOptions = originalGet;
-   }
+   });
+
+   const loaded = await ConsoleOptionsLoader.loadViewingAlertExhibits();
+
+   assert.deepEqual(loaded, exhibits);
+   assert.deepEqual(payloads, [{}]);
 });
 
 
@@ -416,14 +417,14 @@ test('Test_LoadViewingAlertExhibits_TestSpecies_ExpectExhibits', async () => {
       return { exhibits };
    };
 
-   try {
-      const loaded = await ConsoleOptionsLoader.loadViewingAlertExhibits(species);
-
-      assert.deepEqual(loaded, exhibits);
-      assert.deepEqual(payloads, [{ species }]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getAnimalViewingAlertExhibitOptions = originalGet;
-   }
+   });
+
+   const loaded = await ConsoleOptionsLoader.loadViewingAlertExhibits(species);
+
+   assert.deepEqual(loaded, exhibits);
+   assert.deepEqual(payloads, [{ species }]);
 });
 
 
@@ -436,13 +437,13 @@ test('Test_LoadExhibitsForSpecies_TestClientResult_ExpectExhibits', async () => 
       return { exhibits };
    };
 
-   try {
-      const loaded = await ConsoleOptionsLoader.loadExhibitsForSpecies(species);
-
-      assert.deepEqual(loaded, exhibits);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getExhibitsForSpecies = originalGet;
-   }
+   });
+
+   const loaded = await ConsoleOptionsLoader.loadExhibitsForSpecies(species);
+
+   assert.deepEqual(loaded, exhibits);
 });
 
 

@@ -7,6 +7,7 @@ import { ConsoleStatusPresenter } from '../../../../scripts/consoleOperations/sh
 import { ControllerHelper } from '../../../../scripts/consoleOperations/helpers/controllerHelper.js';
 import { ApiErrorMessageResolver } from '../../../../scripts/consoleOperations/apiErrorMessageResolver.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -48,64 +49,64 @@ test('Test_CreateWeeklyAvailabilityFormController_TestShowAndSubmitSuccess_Expec
    ControllerHelper.hasCheckedField = () => true;
    ControllerHelper.validateOptionalDateRange = () => null;
 
-   try {
-      const showButtonEl = document.createElement('button');
-      const submitButtonEl = document.createElement('button');
-      const entityEl = document.createElement('select');
-      const presetEl = document.createElement('select');
-      const dayEls = _createDayEls();
-      entityEl.value = 'Peaks Cafe';
-      presetEl.value = 'everyDay';
-
-      const controller = WeeklyAvailabilityFormController.createWeeklyAvailabilityFormController({
-         showButtonEl,
-         submitButtonEl,
-         cancelButtonEl: document.createElement('button'),
-         panelEl: { id: 'weekly' },
-         statusEl: {},
-         entityEl,
-         presetEl,
-         startDateEl: document.createElement('input'),
-         endDateEl: document.createElement('input'),
-         messageEl: document.createElement('input'),
-         ...dayEls,
-         activatePanel: () => {},
-         loadOptions: async () => [],
-         populateOptions: () => {},
-         submitSchedule: async (payload) => {
-            assert.equal(payload.restaurant, 'Peaks Cafe');
-            assert.equal(payload.monday, true);
-            assert.equal(payload.holidaysOnly, true);
-            return { success: true, restaurant: 'Peaks Cafe' };
-         },
-         entityLabel: Strings.entityLabels.restaurant,
-         optionsLabel: 'restaurants',
-         payloadKey: 'restaurant',
-      });
-
-      await showButtonEl.listeners.click();
-      assert.deepEqual(activations, [{ id: 'weekly' }]);
-      assert.equal(dayEls.mondayEl.checked, true);
-      assert.equal(dayEls.mondayEl.disabled, true);
-      assert.equal(dayEls.holidaysOnlyEl.checked, true);
-
-      await submitButtonEl.listeners.click();
-      assert.ok(
-         statuses.some((entry) => (
-            entry[1] === Strings.status.openingScheduleSaved('Peaks Cafe')
-            && entry[2] === 'is-success'
-         ))
-      );
-
-      controller.show();
-   } finally {
+   using cleanup = deferCleanup(() => {
       ControllerHelper.loadOptionsAndShowPanel = originalLoad;
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.getFieldValue = originalGet;
       ControllerHelper.resetFormFields = originalReset;
       ControllerHelper.hasCheckedField = originalHasChecked;
       ControllerHelper.validateOptionalDateRange = originalValidate;
-   }
+   });
+
+   const showButtonEl = document.createElement('button');
+   const submitButtonEl = document.createElement('button');
+   const entityEl = document.createElement('select');
+   const presetEl = document.createElement('select');
+   const dayEls = _createDayEls();
+   entityEl.value = 'Peaks Cafe';
+   presetEl.value = 'everyDay';
+
+   const controller = WeeklyAvailabilityFormController.createWeeklyAvailabilityFormController({
+      showButtonEl,
+      submitButtonEl,
+      cancelButtonEl: document.createElement('button'),
+      panelEl: { id: 'weekly' },
+      statusEl: {},
+      entityEl,
+      presetEl,
+      startDateEl: document.createElement('input'),
+      endDateEl: document.createElement('input'),
+      messageEl: document.createElement('input'),
+      ...dayEls,
+      activatePanel: () => {},
+      loadOptions: async () => [],
+      populateOptions: () => {},
+      submitSchedule: async (payload) => {
+         assert.equal(payload.restaurant, 'Peaks Cafe');
+         assert.equal(payload.monday, true);
+         assert.equal(payload.holidaysOnly, true);
+         return { success: true, restaurant: 'Peaks Cafe' };
+      },
+      entityLabel: Strings.entityLabels.restaurant,
+      optionsLabel: 'restaurants',
+      payloadKey: 'restaurant',
+   });
+
+   await showButtonEl.listeners.click();
+   assert.deepEqual(activations, [{ id: 'weekly' }]);
+   assert.equal(dayEls.mondayEl.checked, true);
+   assert.equal(dayEls.mondayEl.disabled, true);
+   assert.equal(dayEls.holidaysOnlyEl.checked, true);
+
+   await submitButtonEl.listeners.click();
+   assert.ok(
+      statuses.some((entry) => (
+         entry[1] === Strings.status.openingScheduleSaved('Peaks Cafe')
+         && entry[2] === 'is-success'
+      ))
+   );
+
+   controller.show();
 });
 
 
@@ -115,49 +116,49 @@ test('Test_CreateWeeklyAvailabilityFormController_TestPresets_ExpectDayState', (
    ConsoleStatusPresenter.setStatus = () => {};
    ControllerHelper.resetFormFields = () => {};
 
-   try {
-      const presetEl = document.createElement('select');
-      const dayEls = _createDayEls();
-
-      WeeklyAvailabilityFormController.createWeeklyAvailabilityFormController({
-         showButtonEl: document.createElement('button'),
-         submitButtonEl: document.createElement('button'),
-         panelEl: {},
-         statusEl: {},
-         entityEl: document.createElement('select'),
-         presetEl,
-         startDateEl: document.createElement('input'),
-         endDateEl: document.createElement('input'),
-         messageEl: document.createElement('input'),
-         ...dayEls,
-         loadOptions: async () => [],
-         populateOptions: () => {},
-         submitSchedule: async () => ({ success: true }),
-      });
-
-      presetEl.value = 'weekendsOnly';
-      presetEl.listeners.change();
-      assert.equal(dayEls.saturdayEl.checked, true);
-      assert.equal(dayEls.sundayEl.checked, true);
-      assert.equal(dayEls.mondayEl.disabled, true);
-      assert.equal(dayEls.holidaysOnlyEl.checked, false);
-      assert.equal(dayEls.holidaysOnlyEl.disabled, true);
-
-      presetEl.value = 'weekendsAndHolidays';
-      presetEl.listeners.change();
-      assert.equal(dayEls.saturdayEl.checked, true);
-      assert.equal(dayEls.sundayEl.checked, true);
-      assert.equal(dayEls.holidaysOnlyEl.checked, true);
-      assert.equal(dayEls.holidaysOnlyEl.disabled, true);
-
-      presetEl.value = 'custom';
-      presetEl.listeners.change();
-      assert.equal(dayEls.mondayEl.disabled, false);
-      assert.equal(dayEls.holidaysOnlyEl.disabled, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.resetFormFields = originalReset;
-   }
+   });
+
+   const presetEl = document.createElement('select');
+   const dayEls = _createDayEls();
+
+   WeeklyAvailabilityFormController.createWeeklyAvailabilityFormController({
+      showButtonEl: document.createElement('button'),
+      submitButtonEl: document.createElement('button'),
+      panelEl: {},
+      statusEl: {},
+      entityEl: document.createElement('select'),
+      presetEl,
+      startDateEl: document.createElement('input'),
+      endDateEl: document.createElement('input'),
+      messageEl: document.createElement('input'),
+      ...dayEls,
+      loadOptions: async () => [],
+      populateOptions: () => {},
+      submitSchedule: async () => ({ success: true }),
+   });
+
+   presetEl.value = 'weekendsOnly';
+   presetEl.listeners.change();
+   assert.equal(dayEls.saturdayEl.checked, true);
+   assert.equal(dayEls.sundayEl.checked, true);
+   assert.equal(dayEls.mondayEl.disabled, true);
+   assert.equal(dayEls.holidaysOnlyEl.checked, false);
+   assert.equal(dayEls.holidaysOnlyEl.disabled, true);
+
+   presetEl.value = 'weekendsAndHolidays';
+   presetEl.listeners.change();
+   assert.equal(dayEls.saturdayEl.checked, true);
+   assert.equal(dayEls.sundayEl.checked, true);
+   assert.equal(dayEls.holidaysOnlyEl.checked, true);
+   assert.equal(dayEls.holidaysOnlyEl.disabled, true);
+
+   presetEl.value = 'custom';
+   presetEl.listeners.change();
+   assert.equal(dayEls.mondayEl.disabled, false);
+   assert.equal(dayEls.holidaysOnlyEl.disabled, false);
 });
 
 
@@ -182,99 +183,7 @@ test('Test_CreateWeeklyAvailabilityFormController_TestValidationOverlapAndFailur
    };
    ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
 
-   try {
-      const submitButtonEl = document.createElement('button');
-      const cancelButtonEl = document.createElement('button');
-      const entityEl = document.createElement('select');
-      const dayEls = _createDayEls();
-      let submitImpl = async () => ({ success: false });
-      let resolveOverlapConflict = null;
-
-      const controller = WeeklyAvailabilityFormController.createWeeklyAvailabilityFormController({
-         showButtonEl: document.createElement('button'),
-         submitButtonEl,
-         cancelButtonEl,
-         panelEl: {},
-         statusEl: {},
-         entityEl,
-         presetEl: document.createElement('select'),
-         startDateEl: document.createElement('input'),
-         endDateEl: document.createElement('input'),
-         messageEl: document.createElement('input'),
-         ...dayEls,
-         activatePanel: () => {},
-         loadOptions: async () => [],
-         populateOptions: () => {},
-         submitSchedule: async (payload) => submitImpl(payload),
-         resolveOverlapConflict: async (payload) => resolveOverlapConflict?.(payload),
-         entityLabel: 'Restaurant',
-         payloadKey: 'restaurant',
-      });
-
-      ControllerHelper.getFieldValue = () => '';
-      ControllerHelper.hasCheckedField = () => true;
-      ControllerHelper.validateOptionalDateRange = () => null;
-      await submitButtonEl.listeners.click();
-      assert.ok(
-         statuses.some((entry) => (
-            entry[1] === Strings.validation.entityRequired('Restaurant')
-         ))
-      );
-
-      statuses.length = 0;
-      ControllerHelper.getFieldValue = () => 'Peaks';
-      ControllerHelper.hasCheckedField = () => false;
-      await submitButtonEl.listeners.click();
-      assert.ok(
-         statuses.some((entry) => entry[1] === Strings.validation.weeklyAvailability)
-      );
-
-      statuses.length = 0;
-      ControllerHelper.hasCheckedField = () => true;
-      ControllerHelper.validateOptionalDateRange = () => 'bad range';
-      await submitButtonEl.listeners.click();
-      assert.ok(statuses.some((entry) => entry[1] === 'bad range'));
-
-      statuses.length = 0;
-      ControllerHelper.validateOptionalDateRange = () => null;
-      OpeningScheduleChecker.resultHasOpeningScheduleOverlap = () => false;
-      submitImpl = async () => ({ success: false });
-      await submitButtonEl.listeners.click();
-      assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
-
-      statuses.length = 0;
-      OpeningScheduleChecker.resultHasOpeningScheduleOverlap = () => true;
-      resolveOverlapConflict = async () => null;
-      await submitButtonEl.listeners.click();
-      assert.equal(statuses.filter((entry) => entry[1] !== '').length, 0);
-
-      statuses.length = 0;
-      resolveOverlapConflict = async () => ({ success: true, restaurant: 'Peaks' });
-      await submitButtonEl.listeners.click();
-      assert.ok(
-         statuses.some((entry) => (
-            entry[1] === Strings.status.openingScheduleSaved('Peaks')
-            && entry[2] === 'is-success'
-         ))
-      );
-
-      statuses.length = 0;
-      resolveOverlapConflict = async () => ({ success: false, error: 'overlap unresolved' });
-      await submitButtonEl.listeners.click();
-      assert.ok(statuses.some((entry) => entry[1] === 'overlap unresolved'));
-
-      statuses.length = 0;
-      OpeningScheduleChecker.resultHasOpeningScheduleOverlap = () => false;
-      submitImpl = async () => {
-         throw new Error('network');
-      };
-      await submitButtonEl.listeners.click();
-      assert.ok(statuses.some((entry) => entry[1] === Strings.common.requestFailed));
-
-      controller.hide();
-      cancelButtonEl.listeners.click();
-      assert.equal(hides.length, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.getFieldValue = originalGet;
       ControllerHelper.resetFormFields = originalReset;
@@ -283,5 +192,97 @@ test('Test_CreateWeeklyAvailabilityFormController_TestValidationOverlapAndFailur
       ControllerHelper.hideConsolePanel = originalHide;
       OpeningScheduleChecker.resultHasOpeningScheduleOverlap = originalOverlap;
       ApiErrorMessageResolver.resolveConsoleMutationError = originalResolve;
-   }
+   });
+
+   const submitButtonEl = document.createElement('button');
+   const cancelButtonEl = document.createElement('button');
+   const entityEl = document.createElement('select');
+   const dayEls = _createDayEls();
+   let submitImpl = async () => ({ success: false });
+   let resolveOverlapConflict = null;
+
+   const controller = WeeklyAvailabilityFormController.createWeeklyAvailabilityFormController({
+      showButtonEl: document.createElement('button'),
+      submitButtonEl,
+      cancelButtonEl,
+      panelEl: {},
+      statusEl: {},
+      entityEl,
+      presetEl: document.createElement('select'),
+      startDateEl: document.createElement('input'),
+      endDateEl: document.createElement('input'),
+      messageEl: document.createElement('input'),
+      ...dayEls,
+      activatePanel: () => {},
+      loadOptions: async () => [],
+      populateOptions: () => {},
+      submitSchedule: async (payload) => submitImpl(payload),
+      resolveOverlapConflict: async (payload) => resolveOverlapConflict?.(payload),
+      entityLabel: 'Restaurant',
+      payloadKey: 'restaurant',
+   });
+
+   ControllerHelper.getFieldValue = () => '';
+   ControllerHelper.hasCheckedField = () => true;
+   ControllerHelper.validateOptionalDateRange = () => null;
+   await submitButtonEl.listeners.click();
+   assert.ok(
+      statuses.some((entry) => (
+         entry[1] === Strings.validation.entityRequired('Restaurant')
+      ))
+   );
+
+   statuses.length = 0;
+   ControllerHelper.getFieldValue = () => 'Peaks';
+   ControllerHelper.hasCheckedField = () => false;
+   await submitButtonEl.listeners.click();
+   assert.ok(
+      statuses.some((entry) => entry[1] === Strings.validation.weeklyAvailability)
+   );
+
+   statuses.length = 0;
+   ControllerHelper.hasCheckedField = () => true;
+   ControllerHelper.validateOptionalDateRange = () => 'bad range';
+   await submitButtonEl.listeners.click();
+   assert.ok(statuses.some((entry) => entry[1] === 'bad range'));
+
+   statuses.length = 0;
+   ControllerHelper.validateOptionalDateRange = () => null;
+   OpeningScheduleChecker.resultHasOpeningScheduleOverlap = () => false;
+   submitImpl = async () => ({ success: false });
+   await submitButtonEl.listeners.click();
+   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+
+   statuses.length = 0;
+   OpeningScheduleChecker.resultHasOpeningScheduleOverlap = () => true;
+   resolveOverlapConflict = async () => null;
+   await submitButtonEl.listeners.click();
+   assert.equal(statuses.filter((entry) => entry[1] !== '').length, 0);
+
+   statuses.length = 0;
+   resolveOverlapConflict = async () => ({ success: true, restaurant: 'Peaks' });
+   await submitButtonEl.listeners.click();
+   assert.ok(
+      statuses.some((entry) => (
+         entry[1] === Strings.status.openingScheduleSaved('Peaks')
+         && entry[2] === 'is-success'
+      ))
+   );
+
+   statuses.length = 0;
+   resolveOverlapConflict = async () => ({ success: false, error: 'overlap unresolved' });
+   await submitButtonEl.listeners.click();
+   assert.ok(statuses.some((entry) => entry[1] === 'overlap unresolved'));
+
+   statuses.length = 0;
+   OpeningScheduleChecker.resultHasOpeningScheduleOverlap = () => false;
+   submitImpl = async () => {
+      throw new Error('network');
+   };
+   await submitButtonEl.listeners.click();
+   assert.ok(statuses.some((entry) => entry[1] === Strings.common.requestFailed));
+
+   controller.hide();
+   cancelButtonEl.listeners.click();
+   assert.equal(hides.length, 2);
 });

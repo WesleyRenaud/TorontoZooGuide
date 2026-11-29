@@ -4,6 +4,7 @@ import test from 'node:test';
 import { ItineraryValidationResult } from '../../../scripts/itinerary/itineraryValidationResult.js';
 import { ItineraryDiff } from '../../../scripts/itinerary/wizard/itineraryDiff.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 test('Test_ApplyItineraryDiffToValidation_TestDiff_ExpectFlags', () => {
@@ -32,18 +33,18 @@ test('Test_ApplyItineraryDiffToValidation_TestDiff_ExpectFlags', () => {
    };
    const extras = { adjustments: [adjustment] };
 
-   try {
-      ItineraryValidationResult.applyItineraryDiffToValidation(
-         normalizedItinerary,
-         diff,
-         extras
-      );
-
-      assert.deepEqual(normalizedItinerary.validation.unscheduled.animals, [unscheduledAnimal]);
-      assert.deepEqual(normalizedItinerary.validation.removed.animals, [removedAnimal]);
-      assert.equal(normalizedItinerary.validation.adjustments[Position.FIRST], adjustment);
-      assert.equal(normalizedItinerary.validation.hasChanges, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryDiff.mergeRemovedValidationState = originalMerge;
-   }
+   });
+
+   ItineraryValidationResult.applyItineraryDiffToValidation(
+      normalizedItinerary,
+      diff,
+      extras
+   );
+
+   assert.deepEqual(normalizedItinerary.validation.unscheduled.animals, [unscheduledAnimal]);
+   assert.deepEqual(normalizedItinerary.validation.removed.animals, [removedAnimal]);
+   assert.equal(normalizedItinerary.validation.adjustments[Position.FIRST], adjustment);
+   assert.equal(normalizedItinerary.validation.hasChanges, true);
 });

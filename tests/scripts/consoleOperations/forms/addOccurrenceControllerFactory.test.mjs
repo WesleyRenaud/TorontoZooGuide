@@ -6,6 +6,7 @@ import { ConsoleStatusPresenter } from '../../../../scripts/consoleOperations/sh
 import { ControllerHelper } from '../../../../scripts/consoleOperations/helpers/controllerHelper.js';
 import { ApiErrorMessageResolver } from '../../../../scripts/consoleOperations/apiErrorMessageResolver.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -25,61 +26,61 @@ test('Test_CreateAddOccurrenceController_TestShowAndSubmitSuccess_ExpectStatus',
       resets.push(true);
    };
 
-   try {
-      const talk = 'Keeper Talk';
-      const location = 'Africa';
-      const date = '2026-07-01';
-      const times = ['11:00 AM'];
-      const panelEl = { id: 'add-occurrence' };
-      const showButtonEl = document.createElement('button');
-      const submitButtonEl = document.createElement('button');
-
-      const controller = AddOccurrenceControllerFactory.createAddOccurrenceController({
-         showButtonEl,
-         submitButtonEl,
-         cancelButtonEl: document.createElement('button'),
-         panelEl,
-         statusEl: {},
-         formFieldEls: [document.createElement('input')],
-         activatePanel: (panel) => {
-            activations.push(panel);
-         },
-         resetSelection: () => {
-            resets.push('selection');
-         },
-         getFormValues: () => ({
-            talk,
-            location,
-            date,
-            times,
-         }),
-         validateForm: () => null,
-         prepareForm: async () => {},
-         submitOccurrence: async (values) => ({ success: true, ...values }),
-         successMessage: (result) => (
-            `${result.talk} in ${result.location} on ${result.date} at ${result.times.join(', ')} was added.`
-         ),
-      });
-
-      await showButtonEl.listeners.click();
-      await submitButtonEl.listeners.click();
-
-      assert.deepEqual(activations, [panelEl]);
-      assert.ok(resets.includes(true));
-      assert.ok(resets.includes('selection'));
-      assert.ok(
-         statuses.some((entry) => (
-            entry[1] === `${talk} in ${location} on ${date} at ${times.join(', ')} was added.`
-            && entry[2] === 'is-success'
-         ))
-      );
-
-      controller.show();
-      assert.equal(activations.length, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.resetFormFields = originalReset;
-   }
+   });
+
+   const talk = 'Keeper Talk';
+   const location = 'Africa';
+   const date = '2026-07-01';
+   const times = ['11:00 AM'];
+   const panelEl = { id: 'add-occurrence' };
+   const showButtonEl = document.createElement('button');
+   const submitButtonEl = document.createElement('button');
+
+   const controller = AddOccurrenceControllerFactory.createAddOccurrenceController({
+      showButtonEl,
+      submitButtonEl,
+      cancelButtonEl: document.createElement('button'),
+      panelEl,
+      statusEl: {},
+      formFieldEls: [document.createElement('input')],
+      activatePanel: (panel) => {
+         activations.push(panel);
+      },
+      resetSelection: () => {
+         resets.push('selection');
+      },
+      getFormValues: () => ({
+         talk,
+         location,
+         date,
+         times,
+      }),
+      validateForm: () => null,
+      prepareForm: async () => {},
+      submitOccurrence: async (values) => ({ success: true, ...values }),
+      successMessage: (result) => (
+         `${result.talk} in ${result.location} on ${result.date} at ${result.times.join(', ')} was added.`
+      ),
+   });
+
+   await showButtonEl.listeners.click();
+   await submitButtonEl.listeners.click();
+
+   assert.deepEqual(activations, [panelEl]);
+   assert.ok(resets.includes(true));
+   assert.ok(resets.includes('selection'));
+   assert.ok(
+      statuses.some((entry) => (
+         entry[1] === `${talk} in ${location} on ${date} at ${times.join(', ')} was added.`
+         && entry[2] === 'is-success'
+      ))
+   );
+
+   controller.show();
+   assert.equal(activations.length, 2);
 });
 
 
@@ -100,85 +101,85 @@ test('Test_CreateAddOccurrenceController_TestValidationAndFailures_ExpectErrorSt
    };
    ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
 
-   try {
-      const showButtonEl = document.createElement('button');
-      const submitButtonEl = document.createElement('button');
-      const cancelButtonEl = document.createElement('button');
-
-      const controller = AddOccurrenceControllerFactory.createAddOccurrenceController({
-         showButtonEl,
-         submitButtonEl,
-         cancelButtonEl,
-         panelEl: {},
-         statusEl: {},
-         formFieldEls: [],
-         activatePanel: () => {},
-         getFormValues: () => ({ talk: '' }),
-         validateForm: ({ talk }) => (
-            talk ? null : Strings.validation.entityRequired('Talk')
-         ),
-         prepareForm: async () => {
-            throw new Error('load failed');
-         },
-         loadErrorMessage: 'could not load',
-         submitOccurrence: async () => ({ success: false }),
-         successMessage: () => 'ok',
-      });
-
-      await showButtonEl.listeners.click();
-      assert.ok(statuses.some((entry) => entry[1] === 'could not load' && entry[2] === 'is-error'));
-
-      statuses.length = 0;
-      await submitButtonEl.listeners.click();
-      assert.ok(
-         statuses.some((entry) => (
-            entry[1] === Strings.validation.entityRequired('Talk') && entry[2] === 'is-error'
-         ))
-      );
-
-      statuses.length = 0;
-      const mutationSubmitEl = document.createElement('button');
-      AddOccurrenceControllerFactory.createAddOccurrenceController({
-         showButtonEl: document.createElement('button'),
-         submitButtonEl: mutationSubmitEl,
-         cancelButtonEl: document.createElement('button'),
-         panelEl: {},
-         statusEl: {},
-         activatePanel: () => {},
-         getFormValues: () => ({ talk: 'Ok' }),
-         validateForm: () => null,
-         submitOccurrence: async () => ({ success: false }),
-         successMessage: () => 'ok',
-      });
-      await mutationSubmitEl.listeners.click();
-      assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
-
-      statuses.length = 0;
-      const networkSubmitEl = document.createElement('button');
-      AddOccurrenceControllerFactory.createAddOccurrenceController({
-         showButtonEl: document.createElement('button'),
-         submitButtonEl: networkSubmitEl,
-         cancelButtonEl: document.createElement('button'),
-         panelEl: {},
-         statusEl: {},
-         activatePanel: () => {},
-         getFormValues: () => ({ talk: 'Ok' }),
-         validateForm: () => null,
-         submitOccurrence: async () => {
-            throw new Error('network');
-         },
-         successMessage: () => 'ok',
-      });
-      await networkSubmitEl.listeners.click();
-      assert.ok(statuses.some((entry) => entry[1] === Strings.common.requestFailed));
-
-      controller.hide();
-      cancelButtonEl.listeners.click();
-      assert.equal(hides.length, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.resetFormFields = originalReset;
       ControllerHelper.hideConsolePanel = originalHide;
       ApiErrorMessageResolver.resolveConsoleMutationError = originalResolve;
-   }
+   });
+
+   const showButtonEl = document.createElement('button');
+   const submitButtonEl = document.createElement('button');
+   const cancelButtonEl = document.createElement('button');
+
+   const controller = AddOccurrenceControllerFactory.createAddOccurrenceController({
+      showButtonEl,
+      submitButtonEl,
+      cancelButtonEl,
+      panelEl: {},
+      statusEl: {},
+      formFieldEls: [],
+      activatePanel: () => {},
+      getFormValues: () => ({ talk: '' }),
+      validateForm: ({ talk }) => (
+         talk ? null : Strings.validation.entityRequired('Talk')
+      ),
+      prepareForm: async () => {
+         throw new Error('load failed');
+      },
+      loadErrorMessage: 'could not load',
+      submitOccurrence: async () => ({ success: false }),
+      successMessage: () => 'ok',
+   });
+
+   await showButtonEl.listeners.click();
+   assert.ok(statuses.some((entry) => entry[1] === 'could not load' && entry[2] === 'is-error'));
+
+   statuses.length = 0;
+   await submitButtonEl.listeners.click();
+   assert.ok(
+      statuses.some((entry) => (
+         entry[1] === Strings.validation.entityRequired('Talk') && entry[2] === 'is-error'
+      ))
+   );
+
+   statuses.length = 0;
+   const mutationSubmitEl = document.createElement('button');
+   AddOccurrenceControllerFactory.createAddOccurrenceController({
+      showButtonEl: document.createElement('button'),
+      submitButtonEl: mutationSubmitEl,
+      cancelButtonEl: document.createElement('button'),
+      panelEl: {},
+      statusEl: {},
+      activatePanel: () => {},
+      getFormValues: () => ({ talk: 'Ok' }),
+      validateForm: () => null,
+      submitOccurrence: async () => ({ success: false }),
+      successMessage: () => 'ok',
+   });
+   await mutationSubmitEl.listeners.click();
+   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+
+   statuses.length = 0;
+   const networkSubmitEl = document.createElement('button');
+   AddOccurrenceControllerFactory.createAddOccurrenceController({
+      showButtonEl: document.createElement('button'),
+      submitButtonEl: networkSubmitEl,
+      cancelButtonEl: document.createElement('button'),
+      panelEl: {},
+      statusEl: {},
+      activatePanel: () => {},
+      getFormValues: () => ({ talk: 'Ok' }),
+      validateForm: () => null,
+      submitOccurrence: async () => {
+         throw new Error('network');
+      },
+      successMessage: () => 'ok',
+   });
+   await networkSubmitEl.listeners.click();
+   assert.ok(statuses.some((entry) => entry[1] === Strings.common.requestFailed));
+
+   controller.hide();
+   cancelButtonEl.listeners.click();
+   assert.equal(hides.length, 2);
 });

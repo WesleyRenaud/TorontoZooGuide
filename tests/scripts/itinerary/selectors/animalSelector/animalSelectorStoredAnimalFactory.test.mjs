@@ -4,6 +4,7 @@ import test from 'node:test';
 import { AnimalSelectorStoredAnimalFactory } from '../../../../../scripts/itinerary/selectors/animalSelector/animalSelectorStoredAnimalFactory.js';
 import { StoredSelectionNormalizer } from '../../../../../scripts/itinerary/selectors/base/storedSelectionNormalizer.js';
 import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/scheduleItemKeySeparator.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 test('Test_NormalizeLegacyStoredSpecies_TestUppercaseField_ExpectNormalized', () => {
@@ -89,11 +90,11 @@ test('Test_CreateStoredAnimalFromObject_TestMissingId_ExpectNull', () => {
    const exhibit = 'Savanna';
    const item = { species, exhibit };
 
-   try {
-      const stored = AnimalSelectorStoredAnimalFactory.createStoredAnimalFromObject(item);
-
-      assert.equal(stored, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       StoredSelectionNormalizer.normalizeStoredId = originalNormalize;
-   }
+   });
+
+   const stored = AnimalSelectorStoredAnimalFactory.createStoredAnimalFromObject(item);
+
+   assert.equal(stored, null);
 });

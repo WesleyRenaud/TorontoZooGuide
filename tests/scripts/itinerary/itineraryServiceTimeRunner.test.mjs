@@ -11,6 +11,7 @@ import { ShortVisitFragment } from '../../../scripts/itinerary/panel/shortVisitF
 import { VisitWindowOverflowFragment } from '../../../scripts/itinerary/panel/visitWindowOverflowFragment.js';
 import { PersistItineraryWarningSuppressor } from '../../../scripts/itinerary/persistItineraryWarningSuppressor.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 test('Test_CreateItineraryTimeChangeCancelledError_TestDefault_ExpectNamedError', () => {
@@ -63,23 +64,23 @@ test('Test_RequestConfirmedItineraryTimeChange_TestConfirmSuccess_ExpectResolved
    };
    ItineraryErrorTypes.isItinerarySuccess = () => true;
 
-   try {
-      const result = await ItineraryServiceTimeRunner.requestConfirmedItineraryTimeChange({
-         showConfirmation: ({ onConfirm }) => onConfirm({ doNotShowAgain: true }),
-         requestFn: async (time, options) => ({ errorType, time, options }),
-         timeValue,
-         suppressionType,
-         confirmationOptions,
-      });
-
-      assert.equal(result.errorType, errorType);
-      assert.equal(result.time, timeValue);
-      assert.deepEqual(result.options, confirmationOptions);
-      assert.deepEqual(persists, [suppressionType]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       PersistItineraryWarningSuppressor.persistItineraryWarningSuppression = originalPersist;
       ItineraryErrorTypes.isItinerarySuccess = originalIsSuccess;
-   }
+   });
+
+   const result = await ItineraryServiceTimeRunner.requestConfirmedItineraryTimeChange({
+      showConfirmation: ({ onConfirm }) => onConfirm({ doNotShowAgain: true }),
+      requestFn: async (time, options) => ({ errorType, time, options }),
+      timeValue,
+      suppressionType,
+      confirmationOptions,
+   });
+
+   assert.equal(result.errorType, errorType);
+   assert.equal(result.time, timeValue);
+   assert.deepEqual(result.options, confirmationOptions);
+   assert.deepEqual(persists, [suppressionType]);
 });
 
 
@@ -106,21 +107,21 @@ test('Test_RequestConfirmedItineraryTimeChange_TestFailure_ExpectRejected', asyn
    ItineraryErrorTypes.isItinerarySuccess = () => false;
    ItineraryErrorTypes.resolveItineraryErrorMessage = () => message;
 
-   try {
-      await assert.rejects(
-         () => ItineraryServiceTimeRunner.requestConfirmedItineraryTimeChange({
-            showConfirmation: ({ onConfirm }) => onConfirm({}),
-            requestFn: async () => ({ errorType: 'SAVE_FAILED' }),
-            timeValue: '09:00 AM',
-            suppressionType: 'EARLY',
-            confirmationOptions: {},
-         }),
-         new RegExp(message)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryErrorTypes.isItinerarySuccess = originalIsSuccess;
       ItineraryErrorTypes.resolveItineraryErrorMessage = originalResolve;
-   }
+   });
+
+   await assert.rejects(
+      () => ItineraryServiceTimeRunner.requestConfirmedItineraryTimeChange({
+         showConfirmation: ({ onConfirm }) => onConfirm({}),
+         requestFn: async () => ({ errorType: 'SAVE_FAILED' }),
+         timeValue: '09:00 AM',
+         suppressionType: 'EARLY',
+         confirmationOptions: {},
+      }),
+      new RegExp(message)
+   );
 });
 
 
@@ -129,22 +130,22 @@ test('Test_RequestConfirmedItineraryTimeChange_TestPersistFailure_ExpectRejected
    const message = 'persist boom';
    ItineraryErrorTypes.isItinerarySuccess = () => false;
 
-   try {
-      await assert.rejects(
-         () => ItineraryServiceTimeRunner.requestConfirmedItineraryTimeChange({
-            showConfirmation: ({ onConfirm }) => onConfirm({}),
-            requestFn: async () => {
-               throw new Error(message);
-            },
-            timeValue: '09:00 AM',
-            suppressionType: 'EARLY',
-            confirmationOptions: {},
-         }),
-         new RegExp(message)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryErrorTypes.isItinerarySuccess = originalIsSuccess;
-   }
+   });
+
+   await assert.rejects(
+      () => ItineraryServiceTimeRunner.requestConfirmedItineraryTimeChange({
+         showConfirmation: ({ onConfirm }) => onConfirm({}),
+         requestFn: async () => {
+            throw new Error(message);
+         },
+         timeValue: '09:00 AM',
+         suppressionType: 'EARLY',
+         confirmationOptions: {},
+      }),
+      new RegExp(message)
+   );
 });
 
 
@@ -154,16 +155,16 @@ test('Test_SetItineraryTimeWithConfirmation_TestSuccess_ExpectResult', async () 
    const timeValue = '10:00 AM';
    ItineraryErrorTypes.isItinerarySuccess = () => true;
 
-   try {
-      const result = await ItineraryServiceTimeRunner.setItineraryTimeWithConfirmation(
-         async () => ({ errorType }),
-         timeValue
-      );
-
-      assert.equal(result.errorType, errorType);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryErrorTypes.isItinerarySuccess = originalIsSuccess;
-   }
+   });
+
+   const result = await ItineraryServiceTimeRunner.setItineraryTimeWithConfirmation(
+      async () => ({ errorType }),
+      timeValue
+   );
+
+   assert.equal(result.errorType, errorType);
 });
 
 
@@ -181,23 +182,23 @@ test('Test_SetItineraryTimeWithConfirmation_TestEarlyAdmission_ExpectConfirmed',
       return { confirmed: true, via: options.suppressionType };
    };
 
-   try {
-      const result = await ItineraryServiceTimeRunner.setItineraryTimeWithConfirmation(
-         async () => ({}),
-         timeValue
-      );
-
-      assert.equal(result.confirmed, true);
-      assert.equal(result.via, suppressionType);
-      assert.equal(
-         requests[Position.FIRST].showConfirmation,
-         EarlyAdmissionFragment.showEarlyAdmissionConfirmation
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryErrorTypes.isItinerarySuccess = originalIsSuccess;
       ItineraryErrorTypes.requiresEarlyAdmissionConfirmation = originalEarly;
       ItineraryServiceTimeRunner.requestConfirmedItineraryTimeChange = originalRequest;
-   }
+   });
+
+   const result = await ItineraryServiceTimeRunner.setItineraryTimeWithConfirmation(
+      async () => ({}),
+      timeValue
+   );
+
+   assert.equal(result.confirmed, true);
+   assert.equal(result.via, suppressionType);
+   assert.equal(
+      requests[Position.FIRST].showConfirmation,
+      EarlyAdmissionFragment.showEarlyAdmissionConfirmation
+   );
 });
 
 
@@ -215,23 +216,23 @@ test('Test_SetItineraryTimeWithConfirmation_TestOverflow_ExpectConfirmed', async
       return { confirmed: true };
    };
 
-   try {
-      const result = await ItineraryServiceTimeRunner.setItineraryTimeWithConfirmation(
-         async () => ({ issues }),
-         timeValue
-      );
-
-      assert.equal(result.confirmed, true);
-      assert.equal(
-         requests[Position.FIRST].showConfirmation,
-         VisitWindowOverflowFragment.showVisitWindowOverflowConfirmation
-      );
-      assert.deepEqual(requests[Position.FIRST].issues, issues);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryErrorTypes.isItinerarySuccess = originalIsSuccess;
       ItineraryErrorTypes.requiresVisitWindowOverflowConfirmation = originalOverflow;
       ItineraryServiceTimeRunner.requestConfirmedItineraryTimeChange = originalRequest;
-   }
+   });
+
+   const result = await ItineraryServiceTimeRunner.setItineraryTimeWithConfirmation(
+      async () => ({ issues }),
+      timeValue
+   );
+
+   assert.equal(result.confirmed, true);
+   assert.equal(
+      requests[Position.FIRST].showConfirmation,
+      VisitWindowOverflowFragment.showVisitWindowOverflowConfirmation
+   );
+   assert.deepEqual(requests[Position.FIRST].issues, issues);
 });
 
 
@@ -251,24 +252,24 @@ test('Test_SetItineraryTimeWithConfirmation_TestShortVisit_ExpectConfirmed', asy
       return { confirmed: true, via: options.suppressionType };
    };
 
-   try {
-      const result = await ItineraryServiceTimeRunner.setItineraryTimeWithConfirmation(
-         async () => ({}),
-         timeValue
-      );
-
-      assert.equal(result.confirmed, true);
-      assert.equal(result.via, suppressionType);
-      assert.equal(
-         requests[Position.FIRST].showConfirmation,
-         ShortVisitFragment.showShortVisitConfirmation
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryErrorTypes.isItinerarySuccess = originalIsSuccess;
       ItineraryErrorTypes.requiresEarlyAdmissionConfirmation = originalEarly;
       ItineraryErrorTypes.requiresShortVisitConfirmation = originalShort;
       ItineraryServiceTimeRunner.requestConfirmedItineraryTimeChange = originalRequest;
-   }
+   });
+
+   const result = await ItineraryServiceTimeRunner.setItineraryTimeWithConfirmation(
+      async () => ({}),
+      timeValue
+   );
+
+   assert.equal(result.confirmed, true);
+   assert.equal(result.via, suppressionType);
+   assert.equal(
+      requests[Position.FIRST].showConfirmation,
+      ShortVisitFragment.showShortVisitConfirmation
+   );
 });
 
 
@@ -284,17 +285,17 @@ test('Test_SetItineraryTimeWithConfirmation_TestHardFail_ExpectRejected', async 
    ItineraryErrorTypes.requiresShortVisitConfirmation = () => false;
    ItineraryErrorTypes.resolveItineraryErrorMessage = () => message;
 
-   try {
-      await assert.rejects(
-         () => ItineraryServiceTimeRunner.setItineraryTimeWithConfirmation(async () => ({}), timeValue),
-         new RegExp(message)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryErrorTypes.isItinerarySuccess = originalIsSuccess;
       ItineraryErrorTypes.requiresEarlyAdmissionConfirmation = originalEarly;
       ItineraryErrorTypes.requiresShortVisitConfirmation = originalShort;
       ItineraryErrorTypes.resolveItineraryErrorMessage = originalResolve;
-   }
+   });
+
+   await assert.rejects(
+      () => ItineraryServiceTimeRunner.setItineraryTimeWithConfirmation(async () => ({}), timeValue),
+      new RegExp(message)
+   );
 });
 
 
@@ -336,19 +337,19 @@ test('Test_SetItineraryTimeAndDispatch_TestValidated_ExpectDispatch', async () =
    ItineraryServiceTimeRunner.buildValidatedTimeSetItinerary = () => validated;
    ItineraryService.dispatchItineraryUpdated = (itinerary) => dispatches.push(itinerary);
 
-   try {
-      const result = await ItineraryServiceTimeRunner.setItineraryTimeAndDispatch(
-         async () => ({}),
-         timeValue
-      );
-
-      assert.equal(result, validated);
-      assert.deepEqual(dispatches, [validated]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryServiceTimeRunner.setItineraryTimeWithConfirmation = originalSet;
       ItineraryServiceTimeRunner.buildValidatedTimeSetItinerary = originalBuild;
       ItineraryService.dispatchItineraryUpdated = originalDispatch;
-   }
+   });
+
+   const result = await ItineraryServiceTimeRunner.setItineraryTimeAndDispatch(
+      async () => ({}),
+      timeValue
+   );
+
+   assert.equal(result, validated);
+   assert.deepEqual(dispatches, [validated]);
 });
 
 
@@ -362,16 +363,16 @@ test('Test_SetItineraryTimeAndDispatch_TestUnvalidated_ExpectRawResult', async (
    ItineraryServiceTimeRunner.buildValidatedTimeSetItinerary = () => null;
    ItineraryService.dispatchItineraryUpdated = () => {};
 
-   try {
-      const result = await ItineraryServiceTimeRunner.setItineraryTimeAndDispatch(
-         async () => ({}),
-         timeValue
-      );
-
-      assert.equal(result, rawResult);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryServiceTimeRunner.setItineraryTimeWithConfirmation = originalSet;
       ItineraryServiceTimeRunner.buildValidatedTimeSetItinerary = originalBuild;
       ItineraryService.dispatchItineraryUpdated = originalDispatch;
-   }
+   });
+
+   const result = await ItineraryServiceTimeRunner.setItineraryTimeAndDispatch(
+      async () => ({}),
+      timeValue
+   );
+
+   assert.equal(result, rawResult);
 });

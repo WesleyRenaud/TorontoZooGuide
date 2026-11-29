@@ -9,6 +9,7 @@ import { StepRounder } from '../../../../scripts/shared/stepRounder.js';
 import { ScheduledOccurrenceTimeModel } from '../../../../scripts/itinerary/scheduledOccurrenceTimeModel.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -64,13 +65,13 @@ test('Test_BuildScheduledTimeFieldLine_TestItem_ExpectTimeLine', () => {
    const timeRange = '11:00 AM - 12:00 PM';
    ScheduledOccurrenceTimeModel.buildScheduledOccurrenceTimeRange = () => timeRange;
 
-   try {
-      const line = RowPresenter.buildScheduledTimeFieldLine({ start_time: '11:00 AM' });
-
-      assert.equal(line, RowPresentationHelper.buildTimeFieldLine(timeRange));
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduledOccurrenceTimeModel.buildScheduledOccurrenceTimeRange = original;
-   }
+   });
+
+   const line = RowPresenter.buildScheduledTimeFieldLine({ start_time: '11:00 AM' });
+
+   assert.equal(line, RowPresentationHelper.buildTimeFieldLine(timeRange));
 });
 
 
@@ -84,19 +85,19 @@ test('Test_BuildApproximateStartTimeFieldLine_TestStartTime_ExpectRounded', () =
    );
    DayPlannerScheduleController.formatMinutesAsClockTime = (minutes) => `m${minutes}`;
 
-   try {
-      const line = RowPresenter.buildApproximateStartTimeFieldLine({ start_time: '10:02 AM' });
-
-      assert.equal(
-         line,
-         RowPresentationHelper.buildTimeFieldLine(
-            Strings.format.approximate(`m${roundedMinutes}`)
-         )
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleController.parseClockTimeMinutes = originalParse;
       DayPlannerScheduleController.formatMinutesAsClockTime = originalFormat;
-   }
+   });
+
+   const line = RowPresenter.buildApproximateStartTimeFieldLine({ start_time: '10:02 AM' });
+
+   assert.equal(
+      line,
+      RowPresentationHelper.buildTimeFieldLine(
+         Strings.format.approximate(`m${roundedMinutes}`)
+      )
+   );
 });
 
 
@@ -106,14 +107,14 @@ test('Test_BuildApproximateStartTimeFieldLine_TestMissingStart_ExpectEmpty', () 
    DayPlannerScheduleController.parseClockTimeMinutes = () => Number.NaN;
    DayPlannerScheduleController.formatMinutesAsClockTime = (minutes) => `m${minutes}`;
 
-   try {
-      const line = RowPresenter.buildApproximateStartTimeFieldLine({});
-
-      assert.equal(line, '');
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleController.parseClockTimeMinutes = originalParse;
       DayPlannerScheduleController.formatMinutesAsClockTime = originalFormat;
-   }
+   });
+
+   const line = RowPresenter.buildApproximateStartTimeFieldLine({});
+
+   assert.equal(line, '');
 });
 
 
@@ -143,15 +144,15 @@ test('Test_BuildLinkRowProps_TestLink_ExpectOpens', () => {
    const originalOpen = window.open;
    window.open = (...args) => { opens.push(args); };
 
-   try {
-      const props = RowPresenter.buildLinkRowProps(link);
-      props.onLinkClick();
-
-      assert.equal(props.linkText, Strings.common.moreInfo);
-      assert.deepEqual(opens.at(Position.FIRST), [link, '_blank']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       window.open = originalOpen;
-   }
+   });
+
+   const props = RowPresenter.buildLinkRowProps(link);
+   props.onLinkClick();
+
+   assert.equal(props.linkText, Strings.common.moreInfo);
+   assert.deepEqual(opens.at(Position.FIRST), [link, '_blank']);
 });
 
 
@@ -161,12 +162,12 @@ test('Test_BuildTitleLinkRowProps_TestLink_ExpectOpens', () => {
    const originalOpen = window.open;
    window.open = (...args) => { opens.push(args); };
 
-   try {
-      const props = RowPresenter.buildTitleLinkRowProps(link);
-      props.onNameClick();
-
-      assert.deepEqual(opens.at(Position.FIRST), [link, '_blank']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       window.open = originalOpen;
-   }
+   });
+
+   const props = RowPresenter.buildTitleLinkRowProps(link);
+   props.onNameClick();
+
+   assert.deepEqual(opens.at(Position.FIRST), [link, '_blank']);
 });

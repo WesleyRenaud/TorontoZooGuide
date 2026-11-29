@@ -6,6 +6,7 @@ import { UpdateOptions } from '../../../../../scripts/consoleOperations/updates/
 import { UpdateOptionsFormatter } from '../../../../../scripts/consoleOperations/updates/controllers/updateOptionsFormatter.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -16,13 +17,13 @@ test('Test_LoadActiveUpdates_TestResponse_ExpectUpdatesArray', async () => {
    const original = ConsoleOperationsClient.getActiveUpdateOptions;
    ConsoleOperationsClient.getActiveUpdateOptions = async () => ({ updates });
 
-   try {
-      const loaded = await UpdateOptions.loadActiveUpdates();
-
-      assert.deepEqual(loaded, updates);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getActiveUpdateOptions = original;
-   }
+   });
+
+   const loaded = await UpdateOptions.loadActiveUpdates();
+
+   assert.deepEqual(loaded, updates);
 });
 
 
@@ -30,13 +31,13 @@ test('Test_LoadActiveUpdates_TestMissingUpdates_ExpectEmptyArray', async () => {
    const original = ConsoleOperationsClient.getActiveUpdateOptions;
    ConsoleOperationsClient.getActiveUpdateOptions = async () => ({});
 
-   try {
-      const loaded = await UpdateOptions.loadActiveUpdates();
-
-      assert.deepEqual(loaded, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getActiveUpdateOptions = original;
-   }
+   });
+
+   const loaded = await UpdateOptions.loadActiveUpdates();
+
+   assert.deepEqual(loaded, []);
 });
 
 
@@ -48,13 +49,13 @@ test('Test_PopulateUpdateDropdown_TestDiv_ExpectNoOp', () => {
       return document.createElement('option');
    };
 
-   try {
-      UpdateOptions.populateUpdateDropdown(document.createElement('div'), [{ title: 'A' }]);
-
-      assert.equal(called, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       UpdateOptionsFormatter.createPlaceholderOption = original;
-   }
+   });
+
+   UpdateOptions.populateUpdateDropdown(document.createElement('div'), [{ title: 'A' }]);
+
+   assert.equal(called, false);
 });
 
 
@@ -66,13 +67,13 @@ test('Test_PopulateUpdateDropdown_TestNull_ExpectNoOp', () => {
       return document.createElement('option');
    };
 
-   try {
-      UpdateOptions.populateUpdateDropdown(null, [{ title: 'A' }]);
-
-      assert.equal(called, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       UpdateOptionsFormatter.createPlaceholderOption = original;
-   }
+   });
+
+   UpdateOptions.populateUpdateDropdown(null, [{ title: 'A' }]);
+
+   assert.equal(called, false);
 });
 
 
@@ -94,23 +95,23 @@ test('Test_PopulateUpdateDropdown_TestUpdates_ExpectOptions', () => {
    const originalLabel = UpdateOptionsFormatter.formatUpdateOptionLabel;
    UpdateOptionsFormatter.formatUpdateOptionLabel = (item) => `label:${item.title}`;
 
-   try {
-      UpdateOptions.populateUpdateDropdown(selectEl, [update]);
-
-      const placeholder = selectEl.children.at(Position.FIRST);
-      const option = selectEl.children.at(Position.LAST);
-      assert.equal(selectEl.children.length, 2);
-      assert.equal(placeholder.textContent, Strings.placeholders.update);
-      assert.equal(option.textContent, label);
-      assert.equal(option.value, JSON.stringify({ title, startDate }));
-      assert.equal(option.dataset.title, title);
-      assert.equal(option.dataset.startDate, startDate);
-      assert.equal(option.dataset.description, description);
-      assert.equal(option.dataset.type, type);
-      assert.equal(option.dataset.endDate, endDate);
-   } finally {
+   using cleanup = deferCleanup(() => {
       UpdateOptionsFormatter.formatUpdateOptionLabel = originalLabel;
-   }
+   });
+
+   UpdateOptions.populateUpdateDropdown(selectEl, [update]);
+
+   const placeholder = selectEl.children.at(Position.FIRST);
+   const option = selectEl.children.at(Position.LAST);
+   assert.equal(selectEl.children.length, 2);
+   assert.equal(placeholder.textContent, Strings.placeholders.update);
+   assert.equal(option.textContent, label);
+   assert.equal(option.value, JSON.stringify({ title, startDate }));
+   assert.equal(option.dataset.title, title);
+   assert.equal(option.dataset.startDate, startDate);
+   assert.equal(option.dataset.description, description);
+   assert.equal(option.dataset.type, type);
+   assert.equal(option.dataset.endDate, endDate);
 });
 
 

@@ -8,6 +8,7 @@ import { DraftStore } from '../../../../scripts/itinerary/draftStore.js';
 import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { StorageKeys } from '../../../../scripts/itinerary/storageKeys.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { createDomNode, installDocument, installTestWindow, teardownDocument } from '../../helpers/domMock.mjs';
 import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
 import { clickExhibitToggle, clickRegionToggle } from '../../helpers/regionSelectorDom.mjs';
@@ -377,17 +378,17 @@ test('Test_Show_TestMissingResultsEl_ExpectMounted', async () => {
       resultsEl: null,
    });
 
-   try {
-      mockRegionSelectorFetch();
-      const mountEl = createDomNode('div');
-      const controller = RegionSelector.createItineraryRegionSelectorController({ mountEl });
-
-      await controller.show();
-
-      assert.equal(mountEl.children.length, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       RegionSelectorView.createRegionSelectorElements = originalBuild;
-   }
+   });
+
+   mockRegionSelectorFetch();
+   const mountEl = createDomNode('div');
+   const controller = RegionSelector.createItineraryRegionSelectorController({ mountEl });
+
+   await controller.show();
+
+   assert.equal(mountEl.children.length, 1);
 });
 
 
@@ -398,17 +399,17 @@ test('Test_Show_TestMissingRootEl_ExpectNoMount', async () => {
       resultsEl: createDomNode('div', 'results'),
    });
 
-   try {
-      mockRegionSelectorFetch();
-      const mountEl = createDomNode('div');
-      const controller = RegionSelector.createItineraryRegionSelectorController({ mountEl });
-
-      await controller.show();
-
-      assert.equal(mountEl.children.length, 0);
-   } finally {
+   using cleanup = deferCleanup(() => {
       RegionSelectorView.createRegionSelectorElements = originalBuild;
-   }
+   });
+
+   mockRegionSelectorFetch();
+   const mountEl = createDomNode('div');
+   const controller = RegionSelector.createItineraryRegionSelectorController({ mountEl });
+
+   await controller.show();
+
+   assert.equal(mountEl.children.length, 0);
 });
 
 
@@ -417,17 +418,17 @@ test('Test_ShouldSkipClosingSelectionSync_TestAnimalsNeedRebuild_ExpectFalse', a
    RegionStore.selectedExhibitsNeedAnimalRebuild = () => true;
    const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
 
-   try {
-      localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion]));
-      localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([lion.exhibit]));
-      mockRegionSelectorFetch();
-      const mountEl = createDomNode('div');
-      const controller = RegionSelector.createItineraryRegionSelectorController({ mountEl });
-
-      await controller.show();
-
-      assert.equal(controller.shouldSkipClosingSelectionSync(), false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       RegionStore.selectedExhibitsNeedAnimalRebuild = originalNeedRebuild;
-   }
+   });
+
+   localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion]));
+   localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([lion.exhibit]));
+   mockRegionSelectorFetch();
+   const mountEl = createDomNode('div');
+   const controller = RegionSelector.createItineraryRegionSelectorController({ mountEl });
+
+   await controller.show();
+
+   assert.equal(controller.shouldSkipClosingSelectionSync(), false);
 });

@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { DetailImageBuilder } from '../../../scripts/assets/detailImageBuilder.js';
 import { ScheduledOccurrencePresenter } from '../../../scripts/itinerary/scheduledOccurrencePresenter.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 test('Test_BuildOccurrenceDetailImageSrc_TestEmptyName_ExpectNull', () => {
@@ -31,13 +32,13 @@ test('Test_BuildOccurrenceDetailImageSrc_TestName_ExpectDetailImage', () => {
    const directory = 'animals';
    const name = 'African Lion';
 
-   try {
-      const src = ScheduledOccurrencePresenter.buildOccurrenceDetailImageSrc(directory, name);
-
-      assert.equal(src, `${directory}/${name}:../images/details`);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DetailImageBuilder.buildDetailImageSrc = original;
-   }
+   });
+
+   const src = ScheduledOccurrencePresenter.buildOccurrenceDetailImageSrc(directory, name);
+
+   assert.equal(src, `${directory}/${name}:../images/details`);
 });
 
 

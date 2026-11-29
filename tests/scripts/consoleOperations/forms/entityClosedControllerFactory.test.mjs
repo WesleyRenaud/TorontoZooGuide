@@ -4,6 +4,7 @@ import test from 'node:test';
 import { EntityClosedControllerFactory } from '../../../../scripts/consoleOperations/forms/entityClosedControllerFactory.js';
 import { EntityClosedFormController } from '../../../../scripts/consoleOperations/forms/entityClosedFormController.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_CreateEntityClosedController_TestWiring_ExpectClosedFormWithSuccessMessage', () => {
@@ -23,29 +24,29 @@ test('Test_CreateEntityClosedController_TestWiring_ExpectClosedFormWithSuccessMe
       return created;
    };
 
-   try {
-      const controller = EntityClosedControllerFactory.createEntityClosedController({
-         entityEl,
-         loadOptions,
-         populateOptions,
-         submitClosedStatus,
-         entityLabel,
-         optionsLabel,
-         resultName: result => result.attraction,
-      });
-
-      assert.equal(controller, created);
-      assert.equal(captured.entityEl, entityEl);
-      assert.equal(captured.loadOptions, loadOptions);
-      assert.equal(captured.populateOptions, populateOptions);
-      assert.equal(captured.submitClosedStatus, submitClosedStatus);
-      assert.equal(captured.entityLabel, entityLabel);
-      assert.equal(captured.optionsLabel, optionsLabel);
-      assert.equal(
-         captured.successMessage({ attraction }),
-         Strings.status.closed(attraction)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       EntityClosedFormController.createEntityClosedFormController = original;
-   }
+   });
+
+   const controller = EntityClosedControllerFactory.createEntityClosedController({
+      entityEl,
+      loadOptions,
+      populateOptions,
+      submitClosedStatus,
+      entityLabel,
+      optionsLabel,
+      resultName: result => result.attraction,
+   });
+
+   assert.equal(controller, created);
+   assert.equal(captured.entityEl, entityEl);
+   assert.equal(captured.loadOptions, loadOptions);
+   assert.equal(captured.populateOptions, populateOptions);
+   assert.equal(captured.submitClosedStatus, submitClosedStatus);
+   assert.equal(captured.entityLabel, entityLabel);
+   assert.equal(captured.optionsLabel, optionsLabel);
+   assert.equal(
+      captured.successMessage({ attraction }),
+      Strings.status.closed(attraction)
+   );
 });

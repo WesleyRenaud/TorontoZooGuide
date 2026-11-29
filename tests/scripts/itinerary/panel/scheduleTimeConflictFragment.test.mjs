@@ -8,6 +8,7 @@ import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryEr
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 const firstEncounter = {
@@ -148,20 +149,20 @@ test('Test_ShowScheduleTimeConflictConfirmation_TestUnresolvedSelection_ExpectKe
       items: [firstEncounter, secondEncounter],
    }];
 
-   try {
-      ScheduleTimeConflictFragment.showScheduleTimeConflictConfirmation({
-         issues,
-         onConfirm: async () => {},
-      });
-      const noticePopup = document.querySelector('.tzg-notice');
-      noticePopup?.querySelector('.tzg-popup-confirm')?.click();
-
-      await new Promise((resolve) => {
-         setTimeout(resolve, 0);
-      });
-
-      assert.ok(document.querySelector('.tzg-notice'));
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleTimeConflictResolver.resolveScheduleTimeConflictSelection = originalResolve;
-   }
+   });
+
+   ScheduleTimeConflictFragment.showScheduleTimeConflictConfirmation({
+      issues,
+      onConfirm: async () => {},
+   });
+   const noticePopup = document.querySelector('.tzg-notice');
+   noticePopup?.querySelector('.tzg-popup-confirm')?.click();
+
+   await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+   });
+
+   assert.ok(document.querySelector('.tzg-notice'));
 });

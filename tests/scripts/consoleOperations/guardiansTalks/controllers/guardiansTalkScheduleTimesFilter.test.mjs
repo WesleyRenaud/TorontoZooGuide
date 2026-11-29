@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { GuardiansTalkScheduleTimesFilter } from '../../../../../scripts/consoleOperations/guardiansTalks/controllers/guardiansTalkScheduleTimesFilter.js';
 import { ScheduleTimesCheckboxField } from '../../../../../scripts/consoleOperations/forms/scheduleTimesCheckboxField.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 test('Test_CreateGuardiansTalkScheduleTimesFilterController_TestRefreshAndClear_ExpectUpdates', async () => {
    const updates = [];
@@ -11,42 +12,42 @@ test('Test_CreateGuardiansTalkScheduleTimesFilterController_TestRefreshAndClear_
    ScheduleTimesCheckboxField.resolveScheduleTimesListEl = () => ({ id: 'times' });
    ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = (...args) => { updates.push(args); };
 
-   try {
-      const controller = GuardiansTalkScheduleTimesFilter.createGuardiansTalkScheduleTimesFilterController({
-         talkNameEl: { value: 'Tiger' },
-         locationEl: { value: 'Eurasia' },
-         timesEl: {},
-         loadScheduleTimes: async () => ['11:00 AM', '2:00 PM'],
-      });
-
-      await controller.refresh();
-      assert.equal(updates.at(-1)[1].times.length, 2);
-
-      controller.clear();
-      assert.deepEqual(updates.at(-1)[1].times, []);
-      assert.equal(updates.at(-1)[1].hasSelectedEntity, false);
-
-      const emptyController = GuardiansTalkScheduleTimesFilter.createGuardiansTalkScheduleTimesFilterController({
-         talkNameEl: { value: '' },
-         locationEl: { value: '' },
-         timesEl: {},
-         loadScheduleTimes: async () => ['should-not-load'],
-      });
-      await emptyController.refresh();
-      assert.deepEqual(updates.at(-1)[1].times, []);
-
-      const failing = GuardiansTalkScheduleTimesFilter.createGuardiansTalkScheduleTimesFilterController({
-         talkNameEl: { value: 'Tiger' },
-         locationEl: { value: 'Eurasia' },
-         timesEl: {},
-         loadScheduleTimes: async () => { throw new Error('fail'); },
-      });
-      await failing.refresh();
-      assert.deepEqual(updates.at(-1)[1].times, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleTimesCheckboxField.resolveScheduleTimesListEl = originalResolve;
       ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = originalUpdate;
-   }
+   });
+
+   const controller = GuardiansTalkScheduleTimesFilter.createGuardiansTalkScheduleTimesFilterController({
+      talkNameEl: { value: 'Tiger' },
+      locationEl: { value: 'Eurasia' },
+      timesEl: {},
+      loadScheduleTimes: async () => ['11:00 AM', '2:00 PM'],
+   });
+
+   await controller.refresh();
+   assert.equal(updates.at(-1)[1].times.length, 2);
+
+   controller.clear();
+   assert.deepEqual(updates.at(-1)[1].times, []);
+   assert.equal(updates.at(-1)[1].hasSelectedEntity, false);
+
+   const emptyController = GuardiansTalkScheduleTimesFilter.createGuardiansTalkScheduleTimesFilterController({
+      talkNameEl: { value: '' },
+      locationEl: { value: '' },
+      timesEl: {},
+      loadScheduleTimes: async () => ['should-not-load'],
+   });
+   await emptyController.refresh();
+   assert.deepEqual(updates.at(-1)[1].times, []);
+
+   const failing = GuardiansTalkScheduleTimesFilter.createGuardiansTalkScheduleTimesFilterController({
+      talkNameEl: { value: 'Tiger' },
+      locationEl: { value: 'Eurasia' },
+      timesEl: {},
+      loadScheduleTimes: async () => { throw new Error('fail'); },
+   });
+   await failing.refresh();
+   assert.deepEqual(updates.at(-1)[1].times, []);
 });
 
 
@@ -66,17 +67,17 @@ test('Test_CreateGuardiansTalkScheduleTimesFilterController_TestDefaultLoader_Ex
       return { times: ['10:00 AM'] };
    };
 
-   try {
-      const controller = GuardiansTalkScheduleTimesFilter.createGuardiansTalkScheduleTimesFilterController({
-         talkNameEl: { value: 'Tiger' },
-         locationEl: { value: 'Eurasia' },
-         timesEl: {},
-      });
-      await controller.refresh();
-      assert.deepEqual(updates.at(-1)[1].times, ['10:00 AM']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getGuardiansTalkScheduleTimes = originalGet;
       ScheduleTimesCheckboxField.resolveScheduleTimesListEl = originalResolve;
       ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = originalUpdate;
-   }
+   });
+
+   const controller = GuardiansTalkScheduleTimesFilter.createGuardiansTalkScheduleTimesFilterController({
+      talkNameEl: { value: 'Tiger' },
+      locationEl: { value: 'Eurasia' },
+      timesEl: {},
+   });
+   await controller.refresh();
+   assert.deepEqual(updates.at(-1)[1].times, ['10:00 AM']);
 });

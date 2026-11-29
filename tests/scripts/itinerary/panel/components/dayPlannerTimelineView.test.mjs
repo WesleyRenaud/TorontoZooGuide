@@ -11,6 +11,7 @@ import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleIt
 import { RegionColors } from '../../../../../scripts/shared/regionColors.js';
 import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineLayoutConstants.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -44,19 +45,19 @@ test('Test_AttachScheduledEventCardMenu_TestItems_ExpectMenuBound', () => {
       binds.push(args);
    };
 
-   try {
-      const row = document.createElement('div');
-      DayPlannerTimelineView.attachScheduledEventCardMenu(row, {
-         menuAriaLabel: 'Menu',
-         menuItems: [{ label: 'Unschedule', onAction: () => {} }],
-      });
-
-      assert.ok(row.classList.contains('itinerary-day-event-card--with-menu'));
-      assert.equal(binds.length, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPillView.buildPillMenuNodes = originalBuild;
       ItineraryPillView.bindPillMenu = originalBind;
-   }
+   });
+
+   const row = document.createElement('div');
+   DayPlannerTimelineView.attachScheduledEventCardMenu(row, {
+      menuAriaLabel: 'Menu',
+      menuItems: [{ label: 'Unschedule', onAction: () => {} }],
+   });
+
+   assert.ok(row.classList.contains('itinerary-day-event-card--with-menu'));
+   assert.equal(binds.length, 1);
 });
 
 
@@ -73,25 +74,25 @@ test('Test_MakeScheduledItemBlock_TestOffsetAndColors_ExpectBlock', () => {
    };
    DayPlannerTimelineView.attachScheduledEventCardMenu = () => {};
 
-   try {
-      const row = document.createElement('div');
-      const block = DayPlannerTimelineView.makeScheduledItemBlock(
-         row,
-         TimelineLayoutConstants.TIMELINE_SLOT_MINUTES * 2,
-         offsetFraction,
-         { menuItems: [] },
-         { species: 'African Lion' }
-      );
-
-      assert.equal(block.className, 'itinerary-day-event');
-      assert.equal(block.getAttribute('data-offset-fraction'), String(offsetFraction));
-      assert.ok(row.classList.contains('itinerary-day-event-card'));
-      assert.equal(applies.length, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       RegionColors.applyRegionColorsToElement = originalApply;
       RegionColors.resolveRegionColorSlugForScheduledItem = originalResolve;
       DayPlannerTimelineView.attachScheduledEventCardMenu = originalAttach;
-   }
+   });
+
+   const row = document.createElement('div');
+   const block = DayPlannerTimelineView.makeScheduledItemBlock(
+      row,
+      TimelineLayoutConstants.TIMELINE_SLOT_MINUTES * 2,
+      offsetFraction,
+      { menuItems: [] },
+      { species: 'African Lion' }
+   );
+
+   assert.equal(block.className, 'itinerary-day-event');
+   assert.equal(block.getAttribute('data-offset-fraction'), String(offsetFraction));
+   assert.ok(row.classList.contains('itinerary-day-event-card'));
+   assert.equal(applies.length, 1);
 });
 
 
@@ -101,16 +102,16 @@ test('Test_UsesScheduledTimelineEventBlock_TestMatchingKind_ExpectTrue', () => {
 
    ScheduleItemKind.usesScheduledTimelineEventCard = (kind) => kind === scheduleItemKind;
 
-   try {
-      const usesBlock = DayPlannerTimelineView.usesScheduledTimelineEventBlock({
-         row: document.createElement('div'),
-         scheduleItemKind,
-      });
-
-      assert.equal(usesBlock, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleItemKind.usesScheduledTimelineEventCard = original;
-   }
+   });
+
+   const usesBlock = DayPlannerTimelineView.usesScheduledTimelineEventBlock({
+      row: document.createElement('div'),
+      scheduleItemKind,
+   });
+
+   assert.equal(usesBlock, true);
 });
 
 
@@ -120,15 +121,15 @@ test('Test_UsesScheduledTimelineEventBlock_TestMissingRow_ExpectFalse', () => {
 
    ScheduleItemKind.usesScheduledTimelineEventCard = (kind) => kind === scheduleItemKind;
 
-   try {
-      const usesBlock = DayPlannerTimelineView.usesScheduledTimelineEventBlock({
-         scheduleItemKind,
-      });
-
-      assert.equal(usesBlock, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ScheduleItemKind.usesScheduledTimelineEventCard = original;
-   }
+   });
+
+   const usesBlock = DayPlannerTimelineView.usesScheduledTimelineEventBlock({
+      scheduleItemKind,
+   });
+
+   assert.equal(usesBlock, false);
 });
 
 
@@ -238,13 +239,13 @@ test('Test_ResolveRenderGroupLabelClick_TestSingleAnimal_ExpectOpensOverlay', ()
       opens.push(item.species);
    };
 
-   try {
-      DayPlannerTimelineView.resolveRenderGroupLabelClick(singleAnimal)?.();
-
-      assert.deepEqual(opens, [species]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SpeciesFragment.openAnimalSpeciesOverlay = originalOpen;
-   }
+   });
+
+   DayPlannerTimelineView.resolveRenderGroupLabelClick(singleAnimal)?.();
+
+   assert.deepEqual(opens, [species]);
 });
 
 
@@ -283,16 +284,16 @@ test('Test_ResolveRenderGroupPillOptions_TestSingle_ExpectDelegates', () => {
    };
    DayPlannerScheduledPillOptions.resolveGroupedScheduledPillOptions = () => ({ menuItems: [] });
 
-   try {
-      DayPlannerTimelineView.resolveRenderGroupPillOptions({
-         items: [{ label }],
-      });
-
-      assert.deepEqual(calls, [['single', label]]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduledPillOptions.resolveScheduledPillOptions = originalSingle;
       DayPlannerScheduledPillOptions.resolveGroupedScheduledPillOptions = originalGrouped;
-   }
+   });
+
+   DayPlannerTimelineView.resolveRenderGroupPillOptions({
+      items: [{ label }],
+   });
+
+   assert.deepEqual(calls, [['single', label]]);
 });
 
 
@@ -308,14 +309,14 @@ test('Test_ResolveRenderGroupPillOptions_TestGrouped_ExpectDelegates', () => {
       return { menuItems: [] };
    };
 
-   try {
-      DayPlannerTimelineView.resolveRenderGroupPillOptions({ items });
-
-      assert.deepEqual(calls, [['grouped', items.length]]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduledPillOptions.resolveScheduledPillOptions = originalSingle;
       DayPlannerScheduledPillOptions.resolveGroupedScheduledPillOptions = originalGrouped;
-   }
+   });
+
+   DayPlannerTimelineView.resolveRenderGroupPillOptions({ items });
+
+   assert.deepEqual(calls, [['grouped', items.length]]);
 });
 
 
@@ -404,36 +405,36 @@ test('Test_AppendScheduledItems_TestEventBlockAndPill_ExpectAppends', () => {
       pills.push(options.label);
    };
 
-   try {
-      const gridLine = document.createElement('div');
-      DayPlannerTimelineView.appendScheduledItems(gridLine, [
-         {
-            items: [{
-               useBlock: true,
-               row: document.createElement('div'),
-               maximumDuration: TimelineLayoutConstants.TIMELINE_SLOT_MINUTES,
-               offsetFraction: 0,
-               item: { species: 'African Lion' },
-            }],
-         },
-         {
-            label: talkLabel,
-            durationMinutes: TimelineLayoutConstants.TIMELINE_SLOT_MINUTES,
-            items: [{
-               useBlock: false,
-               label: talkLabel,
-               item: { start_time: '11:00', end_time: '11:30' },
-            }],
-         },
-      ]);
-
-      assert.equal(blocks.length, 1);
-      assert.deepEqual(pills, [talkLabel]);
-      assert.ok(gridLine.querySelector('.block'));
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerTimelineView.usesScheduledTimelineEventBlock = originalUses;
       DayPlannerTimelineView.makeScheduledItemBlock = originalMake;
       DayPlannerScheduledPillOptions.resolveScheduledPillOptions = originalOptions;
       DayPlannerTimelinePillAppender.appendScheduledDurationPill = originalAppend;
-   }
+   });
+
+   const gridLine = document.createElement('div');
+   DayPlannerTimelineView.appendScheduledItems(gridLine, [
+      {
+         items: [{
+            useBlock: true,
+            row: document.createElement('div'),
+            maximumDuration: TimelineLayoutConstants.TIMELINE_SLOT_MINUTES,
+            offsetFraction: 0,
+            item: { species: 'African Lion' },
+         }],
+      },
+      {
+         label: talkLabel,
+         durationMinutes: TimelineLayoutConstants.TIMELINE_SLOT_MINUTES,
+         items: [{
+            useBlock: false,
+            label: talkLabel,
+            item: { start_time: '11:00', end_time: '11:30' },
+         }],
+      },
+   ]);
+
+   assert.equal(blocks.length, 1);
+   assert.deepEqual(pills, [talkLabel]);
+   assert.ok(gridLine.querySelector('.block'));
 });

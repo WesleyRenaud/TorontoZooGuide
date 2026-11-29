@@ -9,6 +9,7 @@ import { MarkerLayerHelper } from '../../../scripts/markers/markerLayerHelper.js
 import { MarkerTargetSizer } from '../../../scripts/markers/markerTargetSizer.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -61,45 +62,45 @@ test('Test_CreateMarkerLayer_TestRenderAndLookup_ExpectMarkers', () => {
    ]);
    MarkerLayerHelper.shouldRenderMarkerGroup = (group) => group.key === renderedKey;
 
-   try {
-      const mapInner = document.createElement('div');
-      mapInner.id = mapId;
-      const originalAppend = mapInner.appendChild.bind(mapInner);
-      mapInner.appendChild = (child) => {
-         if (child?.tagName === '#fragment') {
-            for (const nested of [...child.children]) {
-               originalAppend(nested);
-            }
-            return child;
-         }
-         return originalAppend(child);
-      };
-
-      const layer = MarkerController.createMarkerLayer({
-         markerSurface: mapInner,
-         tooltip: {},
-         hover: {},
-         enableCoordinateEditing: true,
-      });
-      layer.render([{ type: ItemType.ANIMAL }]);
-
-      assert.deepEqual(removes, [mapId]);
-      assert.equal(mapInner.children.length, Position.SECOND);
-      assert.equal(mapInner.children.at(Position.FIRST).id, renderedKey);
-      assert.equal(
-         binds.at(Position.FIRST).enableMarkerCoordinateEditing,
-         CoordinateEditor.enableMarkerCoordinateEditing
-      );
-      assert.equal(layer.getMarkerByCoord(renderedKey).id, renderedKey);
-      assert.equal(layer.getMarkerByCoord('missing'), null);
-      assert.equal(layer.getAllMarkers().length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerLayerHelper.removeRenderedMarkers = originalRemove;
       MarkerBuilder.createMarkerElement = originalCreate;
       MarkerBuilder.bindMarkerInteractions = originalBind;
       MarkerGrouper.groupMarkersByCoordinate = originalGroup;
       MarkerLayerHelper.shouldRenderMarkerGroup = originalShould;
-   }
+   });
+
+   const mapInner = document.createElement('div');
+   mapInner.id = mapId;
+   const originalAppend = mapInner.appendChild.bind(mapInner);
+   mapInner.appendChild = (child) => {
+      if (child?.tagName === '#fragment') {
+         for (const nested of [...child.children]) {
+            originalAppend(nested);
+         }
+         return child;
+      }
+      return originalAppend(child);
+   };
+
+   const layer = MarkerController.createMarkerLayer({
+      markerSurface: mapInner,
+      tooltip: {},
+      hover: {},
+      enableCoordinateEditing: true,
+   });
+   layer.render([{ type: ItemType.ANIMAL }]);
+
+   assert.deepEqual(removes, [mapId]);
+   assert.equal(mapInner.children.length, Position.SECOND);
+   assert.equal(mapInner.children.at(Position.FIRST).id, renderedKey);
+   assert.equal(
+      binds.at(Position.FIRST).enableMarkerCoordinateEditing,
+      CoordinateEditor.enableMarkerCoordinateEditing
+   );
+   assert.equal(layer.getMarkerByCoord(renderedKey).id, renderedKey);
+   assert.equal(layer.getMarkerByCoord('missing'), null);
+   assert.equal(layer.getAllMarkers().length, Position.SECOND);
 });
 
 
@@ -135,24 +136,24 @@ test('Test_CreateMarkerLayer_TestMarkerSurface_ExpectMarkersOnSurface', () => {
    ]);
    MarkerLayerHelper.shouldRenderMarkerGroup = () => true;
 
-   try {
-      const layer = MarkerController.createMarkerLayer({
-         markerSurface,
-         tooltip: {},
-         hover: {},
-      });
-      layer.render([{ type: ItemType.ANIMAL }]);
-
-      assert.equal(markerSurface.children.length, Position.SECOND);
-      assert.equal(markerSurface.children.at(Position.FIRST).id, renderedKey);
-      assert.equal(binds.at(Position.FIRST).mapInner, markerSurface);
-      assert.equal(layer.getMarkerByCoord(renderedKey).id, renderedKey);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerBuilder.createMarkerElement = originalCreate;
       MarkerBuilder.bindMarkerInteractions = originalBind;
       MarkerGrouper.groupMarkersByCoordinate = originalGroup;
       MarkerLayerHelper.shouldRenderMarkerGroup = originalShould;
-   }
+   });
+
+   const layer = MarkerController.createMarkerLayer({
+      markerSurface,
+      tooltip: {},
+      hover: {},
+   });
+   layer.render([{ type: ItemType.ANIMAL }]);
+
+   assert.equal(markerSurface.children.length, Position.SECOND);
+   assert.equal(markerSurface.children.at(Position.FIRST).id, renderedKey);
+   assert.equal(binds.at(Position.FIRST).mapInner, markerSurface);
+   assert.equal(layer.getMarkerByCoord(renderedKey).id, renderedKey);
 });
 
 
@@ -177,22 +178,22 @@ test('Test_Render_TestMarkers_ExpectTargetSizesApplied', () => {
       appliedMarkerLists.push(markerEls);
    };
 
-   try {
-      const layer = MarkerController.createMarkerLayer({
-         markerSurface: _createMarkerSurface(),
-         tooltip: {},
-         hover: {},
-      });
-      layer.render([{ type: ItemType.ANIMAL }]);
-
-      assert.equal(appliedMarkerLists.length, Position.SECOND);
-      assert.equal(appliedMarkerLists.at(Position.FIRST).at(Position.FIRST).id, renderedKey);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerBuilder.createMarkerElement = originalCreate;
       MarkerBuilder.bindMarkerInteractions = originalBind;
       MarkerGrouper.groupMarkersByCoordinate = originalGroup;
       MarkerTargetSizer.applyToMarkers = originalApply;
-   }
+   });
+
+   const layer = MarkerController.createMarkerLayer({
+      markerSurface: _createMarkerSurface(),
+      tooltip: {},
+      hover: {},
+   });
+   layer.render([{ type: ItemType.ANIMAL }]);
+
+   assert.equal(appliedMarkerLists.length, Position.SECOND);
+   assert.equal(appliedMarkerLists.at(Position.FIRST).at(Position.FIRST).id, renderedKey);
 });
 
 
@@ -216,16 +217,16 @@ test('Test_CreateMarkerLayer_TestResize_ExpectTargetSizesRecomputed', () => {
       applyCount += 1;
    };
 
-   try {
-      const markerSurface = _createMarkerSurface();
-
-      MarkerController.createMarkerLayer({ markerSurface, tooltip: {}, hover: {} });
-      callbacks.at(Position.FIRST)();
-
-      assert.deepEqual(observed, [markerSurface]);
-      assert.equal(applyCount, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       globalThis.ResizeObserver = originalObserver;
       MarkerTargetSizer.applyToMarkers = originalApply;
-   }
+   });
+
+   const markerSurface = _createMarkerSurface();
+
+   MarkerController.createMarkerLayer({ markerSurface, tooltip: {}, hover: {} });
+   callbacks.at(Position.FIRST)();
+
+   assert.deepEqual(observed, [markerSurface]);
+   assert.equal(applyCount, Position.SECOND);
 });

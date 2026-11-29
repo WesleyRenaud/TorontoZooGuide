@@ -6,6 +6,7 @@ import { ItineraryShape } from '../../../../scripts/itinerary/itineraryShape.js'
 import { RegionStorageStore } from '../../../../scripts/itinerary/selectors/regionSelector/regionStorageStore.js';
 import { WizardFinalizerHelper } from '../../../../scripts/itinerary/wizard/wizardFinalizerHelper.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -30,13 +31,13 @@ test('Test_ClearWizardMount_TestOpenCard_ExpectModalReleased', () => {
       releaseCount += 1;
    };
 
-   try {
-      WizardFinalizerHelper.clearWizardMount(mountEl);
-
-      assert.equal(releaseCount, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryCardModal.release = originalRelease;
-   }
+   });
+
+   WizardFinalizerHelper.clearWizardMount(mountEl);
+
+   assert.equal(releaseCount, 1);
 });
 
 
@@ -69,13 +70,13 @@ test('Test_CreateFinalItineraryDraft_TestDefaultNormalizer_ExpectNormalized', ()
    const date = '2026-06-15';
    const source = { date };
 
-   try {
-      const draft = WizardFinalizerHelper.createFinalItineraryDraft(source);
-
-      assert.deepEqual(draft, { date, viaDefault: true });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryShape.normalizeItineraryDraft = original;
-   }
+   });
+
+   const draft = WizardFinalizerHelper.createFinalItineraryDraft(source);
+
+   assert.deepEqual(draft, { date, viaDefault: true });
 });
 
 
@@ -92,26 +93,26 @@ test('Test_SaveFinalItinerary_TestOptions_ExpectSaverCalled', () => {
       return saved;
    };
 
-   try {
-      const result = WizardFinalizerHelper.saveFinalItinerary(
-         finalItinerary,
-         options,
-         saveItinerary
-      );
-
-      assert.equal(result, saved);
-      assert.equal(calls.length, 1);
-      assert.equal(calls[Position.FIRST].itinerary, finalItinerary);
-      assert.equal(
-         calls[Position.FIRST].options.overridingConflictingGuardiansTalks,
-         options.overridingConflictingGuardiansTalks
-      );
-      assert.deepEqual(calls[Position.FIRST].options.selectedExhibits, selectedExhibits);
-      assert.equal(calls[Position.FIRST].options.confirmingShortVisit, false);
-      assert.equal(calls[Position.FIRST].options.confirmingEarlyAdmission, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       RegionStorageStore.loadSelectedNames = originalLoad;
-   }
+   });
+
+   const result = WizardFinalizerHelper.saveFinalItinerary(
+      finalItinerary,
+      options,
+      saveItinerary
+   );
+
+   assert.equal(result, saved);
+   assert.equal(calls.length, 1);
+   assert.equal(calls[Position.FIRST].itinerary, finalItinerary);
+   assert.equal(
+      calls[Position.FIRST].options.overridingConflictingGuardiansTalks,
+      options.overridingConflictingGuardiansTalks
+   );
+   assert.deepEqual(calls[Position.FIRST].options.selectedExhibits, selectedExhibits);
+   assert.equal(calls[Position.FIRST].options.confirmingShortVisit, false);
+   assert.equal(calls[Position.FIRST].options.confirmingEarlyAdmission, false);
 });
 
 
@@ -127,19 +128,19 @@ test('Test_SaveFinalItinerary_TestVisitTimeConfirmations_ExpectFlags', () => {
       return itinerary;
    };
 
-   try {
-      WizardFinalizerHelper.saveFinalItinerary(
-         finalItinerary,
-         { confirmingShortVisit, confirmingEarlyAdmission },
-         saveItinerary
-      );
-
-      assert.equal(calls[Position.FIRST].options.confirmingShortVisit, confirmingShortVisit);
-      assert.equal(
-         calls[Position.FIRST].options.confirmingEarlyAdmission,
-         confirmingEarlyAdmission
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       RegionStorageStore.loadSelectedNames = originalLoad;
-   }
+   });
+
+   WizardFinalizerHelper.saveFinalItinerary(
+      finalItinerary,
+      { confirmingShortVisit, confirmingEarlyAdmission },
+      saveItinerary
+   );
+
+   assert.equal(calls[Position.FIRST].options.confirmingShortVisit, confirmingShortVisit);
+   assert.equal(
+      calls[Position.FIRST].options.confirmingEarlyAdmission,
+      confirmingEarlyAdmission
+   );
 });

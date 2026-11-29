@@ -10,6 +10,7 @@ import { ConsoleSelectFieldBuilder } from '../../../../../scripts/consoleOperati
 import { ConsoleStatusBuilder } from '../../../../../scripts/consoleOperations/templates/consoleStatusBuilder.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 test('Test_CreateOnDisplayPanel_TestWiring_ExpectShellOptions', () => {
@@ -34,33 +35,33 @@ test('Test_CreateOnDisplayPanel_TestWiring_ExpectShellOptions', () => {
    ConsoleActionsBuilder.createActions = (options) => ({ kind: 'createActions', ...options });
    ConsoleStatusBuilder.createStatus = (options) => ({ kind: 'createStatus', ...options });
 
-   try {
-      const result = OnDisplayView.createOnDisplayPanel();
-
-      const exhibitField = captured.bodyChildren[Position.FIRST];
-      const speciesField = captured.bodyChildren[Position.SECOND];
-      const viewingScopeField = captured.bodyChildren[Position.THIRD];
-      const actionsField = captured.bodyChildren[Position.FOURTH];
-      const statusField = captured.bodyChildren.at(Position.LAST);
-      assert.equal(result, panel);
-      assert.equal(captured.panelId, 'onDisplayPanel');
-      assert.equal(captured.title, Strings.panelTitles.onDisplay);
-      assert.equal(exhibitField.inputId, 'onDisplayExhibit');
-      assert.equal(exhibitField.label, Strings.entityLabels.exhibit);
-      assert.equal(speciesField.inputId, 'onDisplaySpecies');
-      assert.equal(speciesField.resultsId, 'onDisplaySpeciesResults');
-      assert.equal(speciesField.label, Strings.labels.species);
-      assert.equal(viewingScopeField.kind, 'createCheckboxGridField');
-      assert.equal(viewingScopeField.label, Strings.labels.viewingScope);
-      assert.equal(viewingScopeField.gridId, 'onDisplayViewingScope');
-      assert.equal(actionsField.submitId, 'submitOnDisplay');
-      assert.equal(statusField.statusId, 'onDisplayStatus');
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsolePanelShellBuilder.createPanelShell = originals.createPanelShell;
       ConsoleSelectFieldBuilder.createSelectField = originals.createSelectField;
       ConsoleCheckboxGridFieldBuilder.createCheckboxGridField = originals.createCheckboxGridField;
       ConsoleAutocompleteFieldBuilder.createAutocompleteField = originals.createAutocompleteField;
       ConsoleActionsBuilder.createActions = originals.createActions;
       ConsoleStatusBuilder.createStatus = originals.createStatus;
-   }
+   });
+
+   const result = OnDisplayView.createOnDisplayPanel();
+
+   const exhibitField = captured.bodyChildren[Position.FIRST];
+   const speciesField = captured.bodyChildren[Position.SECOND];
+   const viewingScopeField = captured.bodyChildren[Position.THIRD];
+   const actionsField = captured.bodyChildren[Position.FOURTH];
+   const statusField = captured.bodyChildren.at(Position.LAST);
+   assert.equal(result, panel);
+   assert.equal(captured.panelId, 'onDisplayPanel');
+   assert.equal(captured.title, Strings.panelTitles.onDisplay);
+   assert.equal(exhibitField.inputId, 'onDisplayExhibit');
+   assert.equal(exhibitField.label, Strings.entityLabels.exhibit);
+   assert.equal(speciesField.inputId, 'onDisplaySpecies');
+   assert.equal(speciesField.resultsId, 'onDisplaySpeciesResults');
+   assert.equal(speciesField.label, Strings.labels.species);
+   assert.equal(viewingScopeField.kind, 'createCheckboxGridField');
+   assert.equal(viewingScopeField.label, Strings.labels.viewingScope);
+   assert.equal(viewingScopeField.gridId, 'onDisplayViewingScope');
+   assert.equal(actionsField.submitId, 'submitOnDisplay');
+   assert.equal(statusField.statusId, 'onDisplayStatus');
 });

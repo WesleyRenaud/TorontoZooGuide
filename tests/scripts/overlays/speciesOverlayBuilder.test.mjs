@@ -5,6 +5,7 @@ import { SpeciesOverlayBuilder } from '../../../scripts/overlays/speciesOverlayB
 import { SpeciesOverlayView } from '../../../scripts/overlays/speciesOverlayView.js';
 import { Strings } from '../../../scripts/strings.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -33,15 +34,15 @@ test('Test_ResolveOverlayElements_TestPresent_ExpectParts', () => {
    const originalGet = document.getElementById;
    document.getElementById = (id) => (id === overlay.id ? overlay : null);
 
-   try {
-      const parts = SpeciesOverlayBuilder.resolveOverlayElements();
-
-      assert.equal(parts.overlay, overlay);
-      assert.equal(parts.content, content);
-      assert.equal(parts.closeButton, closeButton);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.getElementById = originalGet;
-   }
+   });
+
+   const parts = SpeciesOverlayBuilder.resolveOverlayElements();
+
+   assert.equal(parts.overlay, overlay);
+   assert.equal(parts.content, content);
+   assert.equal(parts.closeButton, closeButton);
 });
 
 
@@ -130,12 +131,12 @@ test('Test_CreateOverlayScrollContent_TestAnimal_ExpectScroll', () => {
       return node;
    };
 
-   try {
-      const scroll = SpeciesOverlayBuilder.createOverlayScrollContent({ species: 'African Lion' });
-
-      assert.equal(scroll.className, 'species-overlay-scroll');
-      assert.equal(scroll.children.at(Position.FIRST).className, 'species-content');
-   } finally {
+   using cleanup = deferCleanup(() => {
       SpeciesOverlayView.buildSpeciesContent = original;
-   }
+   });
+
+   const scroll = SpeciesOverlayBuilder.createOverlayScrollContent({ species: 'African Lion' });
+
+   assert.equal(scroll.className, 'species-overlay-scroll');
+   assert.equal(scroll.children.at(Position.FIRST).className, 'species-content');
 });

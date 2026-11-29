@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { WheelBlockerHelper } from '../../../../scripts/itinerary/wizard/wheelBlockerHelper.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -15,14 +16,14 @@ test('Test_IsScrollable_TestOverflowAndHeight_ExpectTrue', () => {
    window.getComputedStyle = () => ({ overflowY: 'auto' });
    globalThis.getComputedStyle = window.getComputedStyle;
 
-   try {
-      const isScrollable = WheelBlockerHelper.isScrollable(el);
-
-      assert.equal(isScrollable, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       window.getComputedStyle = original;
       globalThis.getComputedStyle = original;
-   }
+   });
+
+   const isScrollable = WheelBlockerHelper.isScrollable(el);
+
+   assert.equal(isScrollable, true);
 });
 
 
@@ -49,14 +50,14 @@ test('Test_FindScrollableAncestor_TestTree_ExpectAncestor', () => {
    });
    globalThis.getComputedStyle = window.getComputedStyle;
 
-   try {
-      const ancestor = WheelBlockerHelper.findScrollableAncestor(child, stopEl);
-
-      assert.equal(ancestor, scrollable);
-   } finally {
+   using cleanup = deferCleanup(() => {
       window.getComputedStyle = original;
       globalThis.getComputedStyle = original;
-   }
+   });
+
+   const ancestor = WheelBlockerHelper.findScrollableAncestor(child, stopEl);
+
+   assert.equal(ancestor, scrollable);
 });
 
 
@@ -66,12 +67,12 @@ test('Test_FindScrollableAncestor_TestStopEl_ExpectNull', () => {
    window.getComputedStyle = () => ({ overflowY: 'visible' });
    globalThis.getComputedStyle = window.getComputedStyle;
 
-   try {
-      const ancestor = WheelBlockerHelper.findScrollableAncestor(stopEl, stopEl);
-
-      assert.equal(ancestor, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       window.getComputedStyle = original;
       globalThis.getComputedStyle = original;
-   }
+   });
+
+   const ancestor = WheelBlockerHelper.findScrollableAncestor(stopEl, stopEl);
+
+   assert.equal(ancestor, null);
 });

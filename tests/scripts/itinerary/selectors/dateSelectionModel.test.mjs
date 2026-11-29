@@ -178,30 +178,26 @@ test('Test_CreateDateSelectionModel_TestPersist_ExpectPayload', () => {
 });
 
 
-test('Test_CreateDateSelectionModel_TestInvalidNormalize_ExpectRejected', () => {
-   const originalNormalize = VisitDateValidator.normalizeDate;
+test('Test_CreateDateSelectionModel_TestInvalidNormalize_ExpectRejected', (context) => {
    const model = DateSelectionModel.createDateSelectionModel({
       earliestDateFloor: floor,
       getTodayFn: () => floor,
    });
    let normalizeCalls = 0;
-   VisitDateValidator.normalizeDate = (date) => {
+   const normalizeDate = context.mock.method(VisitDateValidator, 'normalizeDate', (date) => {
       normalizeCalls += 1;
       if (normalizeCalls === 1) {
          return date;
       }
 
       return null;
-   };
+   });
 
-   try {
-      const accepted = model.setDate(makeNoonDate(2026, 5, 16));
+   const accepted = model.setDate(makeNoonDate(2026, 5, 16));
 
-      assert.equal(accepted, false);
-      assert.equal(model.getDate(), null);
-   } finally {
-      VisitDateValidator.normalizeDate = originalNormalize;
-   }
+   assert.equal(accepted, false);
+   assert.equal(model.getDate(), null);
+   normalizeDate.mock.restore();
 
    assert.equal(model.persistCurrentDate(), null);
 });

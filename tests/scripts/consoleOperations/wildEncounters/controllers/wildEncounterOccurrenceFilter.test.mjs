@@ -6,6 +6,7 @@ import { ScheduleTimesCheckboxField } from '../../../../../scripts/consoleOperat
 import { OccurrenceFilterController } from '../../../../../scripts/consoleOperations/helpers/occurrenceFilterController.js';
 import { WildEncounterOccurrenceFilter } from '../../../../../scripts/consoleOperations/wildEncounters/controllers/wildEncounterOccurrenceFilter.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 test('Test_CreateWildEncounterOccurrenceFilterController_TestCreate_ExpectFilter', () => {
@@ -16,19 +17,19 @@ test('Test_CreateWildEncounterOccurrenceFilterController_TestCreate_ExpectFilter
    ScheduleTimesCheckboxField.resolveScheduleTimesListEl = () => ({ id: 'list' });
    ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = () => {};
 
-   try {
-      const created = WildEncounterOccurrenceFilter.createWildEncounterOccurrenceFilterController({
-         wildEncounterEl: { value: 'Giraffe' },
-         dateEl: { value: '2026-06-15' },
-         timesEl: {},
-      });
-
-      assert.deepEqual(created, { filter: true });
-   } finally {
+   using cleanup = deferCleanup(() => {
       OccurrenceFilterController.createOccurrenceFilterController = originalCreate;
       ScheduleTimesCheckboxField.resolveScheduleTimesListEl = originalResolve;
       ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = originalUpdate;
-   }
+   });
+
+   const created = WildEncounterOccurrenceFilter.createWildEncounterOccurrenceFilterController({
+      wildEncounterEl: { value: 'Giraffe' },
+      dateEl: { value: '2026-06-15' },
+      timesEl: {},
+   });
+
+   assert.deepEqual(created, { filter: true });
 });
 
 
@@ -45,20 +46,20 @@ test('Test_CreateWildEncounterOccurrenceFilterController_TestSelectionValues_Exp
    ScheduleTimesCheckboxField.resolveScheduleTimesListEl = () => ({ id: 'list' });
    ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = () => {};
 
-   try {
-      WildEncounterOccurrenceFilter.createWildEncounterOccurrenceFilterController({
-         wildEncounterEl: { value: wildEncounter },
-         dateEl: { value: '2026-06-15' },
-         timesEl: {},
-      });
-      const selection = captured.getSelectionValues();
-
-      assert.deepEqual(selection, { wildEncounter });
-   } finally {
+   using cleanup = deferCleanup(() => {
       OccurrenceFilterController.createOccurrenceFilterController = originalCreate;
       ScheduleTimesCheckboxField.resolveScheduleTimesListEl = originalResolve;
       ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = originalUpdate;
-   }
+   });
+
+   WildEncounterOccurrenceFilter.createWildEncounterOccurrenceFilterController({
+      wildEncounterEl: { value: wildEncounter },
+      dateEl: { value: '2026-06-15' },
+      timesEl: {},
+   });
+   const selection = captured.getSelectionValues();
+
+   assert.deepEqual(selection, { wildEncounter });
 });
 
 
@@ -79,21 +80,21 @@ test('Test_CreateWildEncounterOccurrenceFilterController_TestLoadOccurrences_Exp
    ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = () => {};
    ConsoleOperationsClient.getWildEncounterOccurrences = async () => ({ occurrences });
 
-   try {
-      WildEncounterOccurrenceFilter.createWildEncounterOccurrenceFilterController({
-         wildEncounterEl: { value: wildEncounter },
-         dateEl: { value: '2026-06-15' },
-         timesEl: {},
-      });
-      const loaded = await captured.loadOccurrences({ wildEncounter });
-
-      assert.deepEqual(loaded, occurrences);
-   } finally {
+   using cleanup = deferCleanup(() => {
       OccurrenceFilterController.createOccurrenceFilterController = originalCreate;
       ScheduleTimesCheckboxField.resolveScheduleTimesListEl = originalResolve;
       ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = originalUpdate;
       ConsoleOperationsClient.getWildEncounterOccurrences = originalGet;
-   }
+   });
+
+   WildEncounterOccurrenceFilter.createWildEncounterOccurrenceFilterController({
+      wildEncounterEl: { value: wildEncounter },
+      dateEl: { value: '2026-06-15' },
+      timesEl: {},
+   });
+   const loaded = await captured.loadOccurrences({ wildEncounter });
+
+   assert.deepEqual(loaded, occurrences);
 });
 
 
@@ -113,19 +114,19 @@ test('Test_CreateWildEncounterOccurrenceFilterController_TestPopulateTimes_Expec
       updates.push(args);
    };
 
-   try {
-      WildEncounterOccurrenceFilter.createWildEncounterOccurrenceFilterController({
-         wildEncounterEl: { value: 'Giraffe' },
-         dateEl: { value: '2026-06-15' },
-         timesEl: {},
-      });
-      captured.populateTimes(times);
-
-      assert.equal(updates.length, 1);
-      assert.deepEqual(updates.at(Position.FIRST)[Position.SECOND].times, times);
-   } finally {
+   using cleanup = deferCleanup(() => {
       OccurrenceFilterController.createOccurrenceFilterController = originalCreate;
       ScheduleTimesCheckboxField.resolveScheduleTimesListEl = originalResolve;
       ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = originalUpdate;
-   }
+   });
+
+   WildEncounterOccurrenceFilter.createWildEncounterOccurrenceFilterController({
+      wildEncounterEl: { value: 'Giraffe' },
+      dateEl: { value: '2026-06-15' },
+      timesEl: {},
+   });
+   captured.populateTimes(times);
+
+   assert.equal(updates.length, 1);
+   assert.deepEqual(updates.at(Position.FIRST)[Position.SECOND].times, times);
 });

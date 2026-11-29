@@ -10,6 +10,7 @@ import { ConsoleSelectFieldBuilder } from '../../../../../scripts/consoleOperati
 import { ConsoleStatusBuilder } from '../../../../../scripts/consoleOperations/templates/consoleStatusBuilder.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 test('Test_CreateEndWildEncounterSchedulePanel_TestWiring_ExpectShellOptions', () => {
    const originals = {
@@ -32,26 +33,26 @@ test('Test_CreateEndWildEncounterSchedulePanel_TestWiring_ExpectShellOptions', (
    ConsoleActionsBuilder.createActions = (options) => ({ kind: 'createActions', ...options });
    ConsoleStatusBuilder.createStatus = (options) => ({ kind: 'createStatus', ...options });
 
-   try {
-      const result = EndWildEncounterScheduleView.createEndWildEncounterSchedulePanel();
-
-      assert.deepEqual(result, { panel: true });
-      assert.equal(captured.panelId, 'endWildEncounterSchedulePanel');
-      assert.equal(captured.title, Strings.panelTitles.endWildEncounterSchedule);
-      assert.equal(captured.bodyChildren.length, 5);
-      assert.equal(captured.bodyChildren.at(Position.FIRST).inputId, 'endWildEncounterScheduleName');
-      assert.equal(captured.bodyChildren.at(Position.SECOND).inputId, 'endWildEncounterScheduleTimes');
-      assert.equal(captured.bodyChildren.at(Position.SECOND).helpText, Strings.help.endScheduleTimes);
-      assert.equal(captured.bodyChildren.at(Position.THIRD).inputId, 'endWildEncounterScheduleDate');
-      assert.equal(captured.bodyChildren.at(Position.THIRD).helpText, Strings.help.endScheduleToday);
-      assert.equal(captured.bodyChildren.at(Position.FOURTH).submitId, 'submitEndWildEncounterSchedule');
-      assert.equal(captured.bodyChildren[4].statusId, 'endWildEncounterScheduleStatus');
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsolePanelShellBuilder.createPanelShell = originals.createPanelShell;
       ConsoleSelectFieldBuilder.createSelectField = originals.createSelectField;
       ConsoleScheduleTimesCheckboxFieldBuilder.createScheduleTimesCheckboxField = originals.createScheduleTimesCheckboxField;
       ConsoleDateFieldBuilder.createDateField = originals.createDateField;
       ConsoleActionsBuilder.createActions = originals.createActions;
       ConsoleStatusBuilder.createStatus = originals.createStatus;
-   }
+   });
+
+   const result = EndWildEncounterScheduleView.createEndWildEncounterSchedulePanel();
+
+   assert.deepEqual(result, { panel: true });
+   assert.equal(captured.panelId, 'endWildEncounterSchedulePanel');
+   assert.equal(captured.title, Strings.panelTitles.endWildEncounterSchedule);
+   assert.equal(captured.bodyChildren.length, 5);
+   assert.equal(captured.bodyChildren.at(Position.FIRST).inputId, 'endWildEncounterScheduleName');
+   assert.equal(captured.bodyChildren.at(Position.SECOND).inputId, 'endWildEncounterScheduleTimes');
+   assert.equal(captured.bodyChildren.at(Position.SECOND).helpText, Strings.help.endScheduleTimes);
+   assert.equal(captured.bodyChildren.at(Position.THIRD).inputId, 'endWildEncounterScheduleDate');
+   assert.equal(captured.bodyChildren.at(Position.THIRD).helpText, Strings.help.endScheduleToday);
+   assert.equal(captured.bodyChildren.at(Position.FOURTH).submitId, 'submitEndWildEncounterSchedule');
+   assert.equal(captured.bodyChildren[4].statusId, 'endWildEncounterScheduleStatus');
 });

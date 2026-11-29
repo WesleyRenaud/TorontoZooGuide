@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { WarningFixedTimeDraftFilter } from '../../../../scripts/itinerary/wizard/warningFixedTimeDraftFilter.js';
 import { ItineraryItemFormatter } from '../../../../scripts/itinerary/panel/itineraryItemFormatter.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_FixedTimeOccurrenceKey_TestNameAndTime_ExpectKey', () => {
@@ -11,16 +12,16 @@ test('Test_FixedTimeOccurrenceKey_TestNameAndTime_ExpectKey', () => {
    const startTime = '11:00 AM';
    ItineraryItemFormatter.formatClockTime = () => startTime;
 
-   try {
-      const key = WarningFixedTimeDraftFilter.fixedTimeOccurrenceKey({
-         name,
-         start_time: startTime,
-      });
-
-      assert.equal(key, `${name.toLowerCase()}${String.fromCharCode(0)}${startTime}`);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryItemFormatter.formatClockTime = original;
-   }
+   });
+
+   const key = WarningFixedTimeDraftFilter.fixedTimeOccurrenceKey({
+      name,
+      start_time: startTime,
+   });
+
+   assert.equal(key, `${name.toLowerCase()}${String.fromCharCode(0)}${startTime}`);
 });
 
 
@@ -29,13 +30,13 @@ test('Test_FixedTimeOccurrenceKey_TestEmptyName_ExpectEmpty', () => {
    const startTime = '11:00 AM';
    ItineraryItemFormatter.formatClockTime = () => startTime;
 
-   try {
-      const key = WarningFixedTimeDraftFilter.fixedTimeOccurrenceKey({ name: '' });
-
-      assert.equal(key, '');
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryItemFormatter.formatClockTime = original;
-   }
+   });
+
+   const key = WarningFixedTimeDraftFilter.fixedTimeOccurrenceKey({ name: '' });
+
+   assert.equal(key, '');
 });
 
 
@@ -44,13 +45,13 @@ test('Test_FixedTimeOccurrenceKey_TestMissingTime_ExpectNameKey', () => {
    ItineraryItemFormatter.formatClockTime = () => '';
    const name = 'Lion Talk';
 
-   try {
-      const key = WarningFixedTimeDraftFilter.fixedTimeOccurrenceKey({ name });
-
-      assert.equal(key, `name:${name.toLowerCase()}`);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryItemFormatter.formatClockTime = original;
-   }
+   });
+
+   const key = WarningFixedTimeDraftFilter.fixedTimeOccurrenceKey({ name });
+
+   assert.equal(key, `name:${name.toLowerCase()}`);
 });
 
 
@@ -64,16 +65,16 @@ test('Test_RejectedOccurrenceKeys_TestFilter_ExpectRejected', () => {
       { name: 'Skip', item_type: 'other' },
    ];
 
-   try {
-      const rejected = WarningFixedTimeDraftFilter.rejectedOccurrenceKeys(
-         items,
-         (item) => item.item_type === 'wild'
-      );
-
-      assert.equal(rejected.has(`${name.toLowerCase()}${String.fromCharCode(0)}${startTime}`), true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryItemFormatter.formatClockTime = original;
-   }
+   });
+
+   const rejected = WarningFixedTimeDraftFilter.rejectedOccurrenceKeys(
+      items,
+      (item) => item.item_type === 'wild'
+   );
+
+   assert.equal(rejected.has(`${name.toLowerCase()}${String.fromCharCode(0)}${startTime}`), true);
 });
 
 
@@ -87,20 +88,20 @@ test('Test_KeepDraftItem_TestRejected_ExpectFalse', () => {
       { name: 'Skip', item_type: 'other' },
    ];
 
-   try {
-      const rejected = WarningFixedTimeDraftFilter.rejectedOccurrenceKeys(
-         items,
-         (item) => item.item_type === 'wild'
-      );
-      const keep = WarningFixedTimeDraftFilter.keepDraftItem(
-         { name, start_time: startTime },
-         rejected
-      );
-
-      assert.equal(keep, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryItemFormatter.formatClockTime = original;
-   }
+   });
+
+   const rejected = WarningFixedTimeDraftFilter.rejectedOccurrenceKeys(
+      items,
+      (item) => item.item_type === 'wild'
+   );
+   const keep = WarningFixedTimeDraftFilter.keepDraftItem(
+      { name, start_time: startTime },
+      rejected
+   );
+
+   assert.equal(keep, false);
 });
 
 
@@ -114,18 +115,18 @@ test('Test_KeepDraftItem_TestOtherTalk_ExpectTrue', () => {
       { name: 'Skip', item_type: 'other' },
    ];
 
-   try {
-      const rejected = WarningFixedTimeDraftFilter.rejectedOccurrenceKeys(
-         items,
-         (item) => item.item_type === 'wild'
-      );
-      const keep = WarningFixedTimeDraftFilter.keepDraftItem(
-         { name: 'Other Talk' },
-         rejected
-      );
-
-      assert.equal(keep, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryItemFormatter.formatClockTime = original;
-   }
+   });
+
+   const rejected = WarningFixedTimeDraftFilter.rejectedOccurrenceKeys(
+      items,
+      (item) => item.item_type === 'wild'
+   );
+   const keep = WarningFixedTimeDraftFilter.keepDraftItem(
+      { name: 'Other Talk' },
+      rejected
+   );
+
+   assert.equal(keep, true);
 });

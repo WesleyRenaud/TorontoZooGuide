@@ -6,6 +6,7 @@ import { ItineraryPanelFragment } from '../../../../scripts/itinerary/panel/comp
 import { EarlyAdmissionFragment } from '../../../../scripts/itinerary/panel/earlyAdmissionFragment.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -19,18 +20,18 @@ test('Test_ShowEarlyAdmissionConfirmation_TestDefaults_ExpectPopup', () => {
    const onCancel = () => {};
    const mountEl = ItineraryPanelFragment.getItineraryConfirmationMountEl();
 
-   try {
-      EarlyAdmissionFragment.showEarlyAdmissionConfirmation({ onConfirm, onCancel });
-
-      const confirmation = calls.at(Position.FIRST);
-
-      assert.equal(calls.length, 1);
-      assert.equal(confirmation.title, Strings.itinerary.confirmation.earlyAdmissionTitle);
-      assert.equal(confirmation.message, Strings.itinerary.confirmation.earlyAdmissionMessage);
-      assert.equal(confirmation.onConfirm, onConfirm);
-      assert.equal(confirmation.onCancel, onCancel);
-      assert.equal(confirmation.mountEl, mountEl);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConfirmFragment.showItineraryConfirmPopup = originalShow;
-   }
+   });
+
+   EarlyAdmissionFragment.showEarlyAdmissionConfirmation({ onConfirm, onCancel });
+
+   const confirmation = calls.at(Position.FIRST);
+
+   assert.equal(calls.length, 1);
+   assert.equal(confirmation.title, Strings.itinerary.confirmation.earlyAdmissionTitle);
+   assert.equal(confirmation.message, Strings.itinerary.confirmation.earlyAdmissionMessage);
+   assert.equal(confirmation.onConfirm, onConfirm);
+   assert.equal(confirmation.onCancel, onCancel);
+   assert.equal(confirmation.mountEl, mountEl);
 });

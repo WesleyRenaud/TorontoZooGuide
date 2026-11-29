@@ -10,6 +10,7 @@ import { ConsoleDropdownPopulator } from '../../../../../scripts/consoleOperatio
 import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOperationsClient.js';
 import { ControllerHelper } from '../../../../../scripts/consoleOperations/helpers/controllerHelper.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 
@@ -66,116 +67,7 @@ test('Test_CreateGuardiansTalkScheduleController_TestWiring_ExpectFormCallbacks'
       ...payload,
    });
 
-   try {
-      const talkNameEl = document.createElement('select');
-      talkNameEl.value = 'Keeper Talk';
-      const locationEl = document.createElement('select');
-      locationEl.value = 'Africa';
-
-      const result = GuardiansTalkController.createGuardiansTalkScheduleController({
-         talkNameEl,
-         locationEl,
-         startDateEl: {},
-         endDateEl: {},
-         scheduleRowsEl: {},
-         addScheduleRowEl: {},
-         messageEl: {},
-         talkLocationFilterController,
-      });
-
-      assert.deepEqual(result, { controller: true });
-      assert.equal(captured.loadErrorMessage, Strings.loadErrors.locations);
-      assert.deepEqual(captured.getSelectionValues(), {
-         talk: 'Keeper Talk',
-         location: 'Africa',
-         enclosure_name: '',
-      });
-      assert.equal(
-         captured.validateSelection({ talk: '', location: '' }),
-         Strings.validation.entityRequired(Strings.labels.location)
-      );
-      assert.equal(
-         captured.validateSelection({ talk: '', location: 'Africa' }),
-         Strings.validation.entityRequired(Strings.labels.talkName)
-      );
-      assert.equal(captured.validateSelection({ talk: 'Talk', location: 'Africa' }), null);
-      assert.equal(
-         captured.successMessage({ talk: 'Talk', location: 'Africa' }),
-         Strings.status.guardiansTalkScheduleSaved({ talk: 'Talk', location: 'Africa' })
-      );
-
-      await captured.prepareForm();
-      assert.ok(calls.includes('refreshLocations'));
-
-      captured.resetScheduleTimes();
-      assert.ok(calls.includes('rowsReset'));
-
-      captured.resetSelection();
-      assert.ok(calls.includes('talkClear'));
-      assert.deepEqual(
-         await captured.submitSchedule({
-            talk: 'Talk',
-            location: 'Africa',
-            startDate: '',
-            endDate: '',
-            message: 'hi',
-         }),
-         {
-            success: true,
-            talk: 'Talk',
-            location: 'Africa',
-            startDate: null,
-            endDate: null,
-            message: 'hi',
-            scheduleRows: [{ time: '11:00 AM', monday: true }],
-         }
-      );
-
-      ConsoleOperationsClient.setGuardiansTalkSchedule = async () => ({
-         success: false,
-         errorType: OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_ERROR_TYPE,
-      });
-
-      OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-         OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
-      );
-      assert.equal(
-         (await captured.submitSchedule({
-            talk: 'Talk',
-            location: 'Africa',
-            startDate: '2026-01-01',
-            endDate: '',
-            message: '',
-         })).replaced,
-         true
-      );
-
-      OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-         OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
-      );
-      assert.equal(
-         (await captured.submitSchedule({
-            talk: 'Talk',
-            location: 'Africa',
-            startDate: '2026-01-01',
-            endDate: '',
-            message: '',
-         })).trimmed,
-         true
-      );
-
-      OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => null;
-      assert.deepEqual(
-         await captured.submitSchedule({
-            talk: 'Talk',
-            location: 'Africa',
-            startDate: '2026-01-01',
-            endDate: '',
-            message: '',
-         }),
-         { success: false, dismissed: true }
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       RecurringScheduleFormController.createRecurringScheduleFormController = originalCreate;
       RecurringScheduleRowsController.createRecurringScheduleRowsController = originalRows;
       ConsoleDropdownPopulator.populateGuardiansTalkDropdown = originalPopulate;
@@ -185,7 +77,116 @@ test('Test_CreateGuardiansTalkScheduleController_TestWiring_ExpectFormCallbacks'
       ConsoleOperationsClient.replaceGuardiansTalkScheduleOverlaps = originalReplace;
       ConsoleOperationsClient.trimGuardiansTalkScheduleOverlaps = originalTrim;
       OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = originalShow;
-   }
+   });
+
+   const talkNameEl = document.createElement('select');
+   talkNameEl.value = 'Keeper Talk';
+   const locationEl = document.createElement('select');
+   locationEl.value = 'Africa';
+
+   const result = GuardiansTalkController.createGuardiansTalkScheduleController({
+      talkNameEl,
+      locationEl,
+      startDateEl: {},
+      endDateEl: {},
+      scheduleRowsEl: {},
+      addScheduleRowEl: {},
+      messageEl: {},
+      talkLocationFilterController,
+   });
+
+   assert.deepEqual(result, { controller: true });
+   assert.equal(captured.loadErrorMessage, Strings.loadErrors.locations);
+   assert.deepEqual(captured.getSelectionValues(), {
+      talk: 'Keeper Talk',
+      location: 'Africa',
+      enclosure_name: '',
+   });
+   assert.equal(
+      captured.validateSelection({ talk: '', location: '' }),
+      Strings.validation.entityRequired(Strings.labels.location)
+   );
+   assert.equal(
+      captured.validateSelection({ talk: '', location: 'Africa' }),
+      Strings.validation.entityRequired(Strings.labels.talkName)
+   );
+   assert.equal(captured.validateSelection({ talk: 'Talk', location: 'Africa' }), null);
+   assert.equal(
+      captured.successMessage({ talk: 'Talk', location: 'Africa' }),
+      Strings.status.guardiansTalkScheduleSaved({ talk: 'Talk', location: 'Africa' })
+   );
+
+   await captured.prepareForm();
+   assert.ok(calls.includes('refreshLocations'));
+
+   captured.resetScheduleTimes();
+   assert.ok(calls.includes('rowsReset'));
+
+   captured.resetSelection();
+   assert.ok(calls.includes('talkClear'));
+   assert.deepEqual(
+      await captured.submitSchedule({
+         talk: 'Talk',
+         location: 'Africa',
+         startDate: '',
+         endDate: '',
+         message: 'hi',
+      }),
+      {
+         success: true,
+         talk: 'Talk',
+         location: 'Africa',
+         startDate: null,
+         endDate: null,
+         message: 'hi',
+         scheduleRows: [{ time: '11:00 AM', monday: true }],
+      }
+   );
+
+   ConsoleOperationsClient.setGuardiansTalkSchedule = async () => ({
+      success: false,
+      errorType: OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_ERROR_TYPE,
+   });
+
+   OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
+      OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
+   );
+   assert.equal(
+      (await captured.submitSchedule({
+         talk: 'Talk',
+         location: 'Africa',
+         startDate: '2026-01-01',
+         endDate: '',
+         message: '',
+      })).replaced,
+      true
+   );
+
+   OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
+      OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
+   );
+   assert.equal(
+      (await captured.submitSchedule({
+         talk: 'Talk',
+         location: 'Africa',
+         startDate: '2026-01-01',
+         endDate: '',
+         message: '',
+      })).trimmed,
+      true
+   );
+
+   OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => null;
+   assert.deepEqual(
+      await captured.submitSchedule({
+         talk: 'Talk',
+         location: 'Africa',
+         startDate: '2026-01-01',
+         endDate: '',
+         message: '',
+      }),
+      { success: false, dismissed: true }
+   );
 });
 
 
@@ -213,33 +214,33 @@ test('Test_CreateGuardiansTalkScheduleController_TestResetWithoutFilter_ExpectPo
    ControllerHelper.getFieldValue = () => '';
    ControllerHelper.resetFormFields = () => {};
 
-   try {
-      GuardiansTalkController.createGuardiansTalkScheduleController({
-         talkNameEl: document.createElement('select'),
-         locationEl: document.createElement('select'),
-         scheduleRowsEl: {},
-         addScheduleRowEl: {},
-      });
-
-      captured.resetSelection();
-      assert.equal(populateCalls.length, 1);
-      assert.deepEqual(populateCalls.at(Position.FIRST)[Position.SECOND], []);
-
-      const talkNameEl = document.createElement('input');
-      talkNameEl.value = 'Old Talk';
-      GuardiansTalkController.createGuardiansTalkScheduleController({
-         talkNameEl,
-         locationEl: document.createElement('select'),
-         scheduleRowsEl: {},
-         addScheduleRowEl: {},
-      });
-      captured.resetSelection();
-      assert.equal(talkNameEl.value, '');
-   } finally {
+   using cleanup = deferCleanup(() => {
       RecurringScheduleFormController.createRecurringScheduleFormController = originalCreate;
       RecurringScheduleRowsController.createRecurringScheduleRowsController = originalRows;
       ConsoleDropdownPopulator.populateGuardiansTalkDropdown = originalPopulate;
       ControllerHelper.getFieldValue = originalGetField;
       ControllerHelper.resetFormFields = originalReset;
-   }
+   });
+
+   GuardiansTalkController.createGuardiansTalkScheduleController({
+      talkNameEl: document.createElement('select'),
+      locationEl: document.createElement('select'),
+      scheduleRowsEl: {},
+      addScheduleRowEl: {},
+   });
+
+   captured.resetSelection();
+   assert.equal(populateCalls.length, 1);
+   assert.deepEqual(populateCalls.at(Position.FIRST)[Position.SECOND], []);
+
+   const talkNameEl = document.createElement('input');
+   talkNameEl.value = 'Old Talk';
+   GuardiansTalkController.createGuardiansTalkScheduleController({
+      talkNameEl,
+      locationEl: document.createElement('select'),
+      scheduleRowsEl: {},
+      addScheduleRowEl: {},
+   });
+   captured.resetSelection();
+   assert.equal(talkNameEl.value, '');
 });

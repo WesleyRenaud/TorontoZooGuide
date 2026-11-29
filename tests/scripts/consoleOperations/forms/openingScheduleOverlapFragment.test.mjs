@@ -5,6 +5,7 @@ import { OpeningScheduleOverlapDialogBuilder } from '../../../../scripts/console
 import { OpeningScheduleOverlapFragment } from '../../../../scripts/consoleOperations/forms/openingScheduleOverlapFragment.js';
 import { ItineraryPanelFragment } from '../../../../scripts/itinerary/panel/components/itineraryPanelFragment.js';
 import { OpeningScheduleOverlapResolution } from '../../../../scripts/shared/enums/openingScheduleOverlapResolution.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -41,32 +42,32 @@ function _installDialogStubs() {
 test('Test_ShowOpeningScheduleOverlapDialog_TestReplace_ExpectReplaceResolution', async () => {
    const stubs = _installDialogStubs();
 
-   try {
-      const replacePromise = OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog();
-      stubs.buttons.replace.listeners.click();
-
-      const resolution = await replacePromise;
-
-      assert.equal(resolution, OpeningScheduleOverlapResolution.REPLACE);
-   } finally {
+   using cleanup = deferCleanup(() => {
       stubs.restore();
-   }
+   });
+
+   const replacePromise = OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog();
+   stubs.buttons.replace.listeners.click();
+
+   const resolution = await replacePromise;
+
+   assert.equal(resolution, OpeningScheduleOverlapResolution.REPLACE);
 });
 
 
 test('Test_ShowOpeningScheduleOverlapDialog_TestTrim_ExpectTrimResolution', async () => {
    const stubs = _installDialogStubs();
 
-   try {
-      const trimPromise = OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog();
-      stubs.buttons.trim.listeners.click();
-
-      const resolution = await trimPromise;
-
-      assert.equal(resolution, OpeningScheduleOverlapResolution.TRIM);
-   } finally {
+   using cleanup = deferCleanup(() => {
       stubs.restore();
-   }
+   });
+
+   const trimPromise = OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog();
+   stubs.buttons.trim.listeners.click();
+
+   const resolution = await trimPromise;
+
+   assert.equal(resolution, OpeningScheduleOverlapResolution.TRIM);
 });
 
 
@@ -92,15 +93,15 @@ test('Test_ShowOpeningScheduleOverlapDialog_TestDismiss_ExpectNull', async () =>
       };
    };
 
-   try {
-      const promise = OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog();
-      onDismiss();
-
-      const resolution = await promise;
-
-      assert.equal(resolution, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       OpeningScheduleOverlapDialogBuilder.createDialogLayout = originalCreate;
       ItineraryPanelFragment.mountDismissablePopup = originalMount;
-   }
+   });
+
+   const promise = OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog();
+   onDismiss();
+
+   const resolution = await promise;
+
+   assert.equal(resolution, null);
 });

@@ -8,6 +8,7 @@ import { OpeningScheduleOverlapFragment } from '../../../../../scripts/consoleOp
 import { WeeklyAvailabilityFormController } from '../../../../../scripts/consoleOperations/forms/weeklyAvailabilityFormController.js';
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 function _captureWeeklyForm() {
@@ -30,17 +31,17 @@ test('Test_CreateGiftShopOpeningScheduleController_TestWiring_ExpectWeeklyForm',
    const entity = 'Zootique';
    const capture = _captureWeeklyForm();
 
-   try {
-      GiftShopOpeningController.createGiftShopOpeningScheduleController({});
-
-      assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadGiftShops);
-      assert.equal(capture.getCaptured().submitSchedule, ConsoleOperationsClient.setGiftShopOpeningSchedule);
-      assert.equal(capture.getCaptured().entityLabel, Strings.entityLabels.giftShop);
-      assert.equal(capture.getCaptured().payloadKey, 'giftShop');
-      assert.equal(capture.getCaptured().resultName({ gift_shop: entity }), entity);
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   GiftShopOpeningController.createGiftShopOpeningScheduleController({});
+
+   assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadGiftShops);
+   assert.equal(capture.getCaptured().submitSchedule, ConsoleOperationsClient.setGiftShopOpeningSchedule);
+   assert.equal(capture.getCaptured().entityLabel, Strings.entityLabels.giftShop);
+   assert.equal(capture.getCaptured().payloadKey, 'giftShop');
+   assert.equal(capture.getCaptured().resultName({ gift_shop: entity }), entity);
 });
 
 
@@ -54,16 +55,16 @@ test('Test_CreateGiftShopOpeningScheduleController_TestResolveOverlapReplace_Exp
       OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
    );
 
-   try {
-      GiftShopOpeningController.createGiftShopOpeningScheduleController({});
-      const result = await capture.getCaptured().resolveOverlapConflict(payload);
-
-      assert.deepEqual(result, { replaced: payload });
-   } finally {
+   using cleanup = deferCleanup(() => {
       OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = originalShow;
       ConsoleOperationsClient.replaceGiftShopOpeningScheduleOverlaps = originalReplace;
       capture.restore();
-   }
+   });
+
+   GiftShopOpeningController.createGiftShopOpeningScheduleController({});
+   const result = await capture.getCaptured().resolveOverlapConflict(payload);
+
+   assert.deepEqual(result, { replaced: payload });
 });
 
 
@@ -77,16 +78,16 @@ test('Test_CreateGiftShopOpeningScheduleController_TestResolveOverlapTrim_Expect
       OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
    );
 
-   try {
-      GiftShopOpeningController.createGiftShopOpeningScheduleController({});
-      const result = await capture.getCaptured().resolveOverlapConflict(payload);
-
-      assert.deepEqual(result, { trimmed: payload });
-   } finally {
+   using cleanup = deferCleanup(() => {
       OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = originalShow;
       ConsoleOperationsClient.trimGiftShopOpeningScheduleOverlaps = originalTrim;
       capture.restore();
-   }
+   });
+
+   GiftShopOpeningController.createGiftShopOpeningScheduleController({});
+   const result = await capture.getCaptured().resolveOverlapConflict(payload);
+
+   assert.deepEqual(result, { trimmed: payload });
 });
 
 
@@ -96,13 +97,13 @@ test('Test_CreateGiftShopOpeningScheduleController_TestResolveOverlapCancel_Expe
    const originalShow = OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog;
    OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => null;
 
-   try {
-      GiftShopOpeningController.createGiftShopOpeningScheduleController({});
-      const result = await capture.getCaptured().resolveOverlapConflict(payload);
-
-      assert.equal(result, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = originalShow;
       capture.restore();
-   }
+   });
+
+   GiftShopOpeningController.createGiftShopOpeningScheduleController({});
+   const result = await capture.getCaptured().resolveOverlapConflict(payload);
+
+   assert.equal(result, null);
 });

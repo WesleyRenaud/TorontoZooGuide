@@ -6,6 +6,7 @@ import { Strings } from '../../../scripts/strings.js';
 import { VisitDateAdapter } from '../../../scripts/visitDates/visitDateAdapter.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -20,18 +21,18 @@ test('Test_BlurMapDateInput_TestInputAndActive_ExpectBlurCalls', () => {
       get: () => ({ blur: () => blurs.push('active') }),
    });
 
-   try {
-      MapControlsBinder.blurMapDateInput(mapDateInput);
-      MapControlsBinder.blurMapDateInput(null);
-
-      assert.deepEqual(blurs, ['input', 'active', 'active']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       if (originalActive) {
          Object.defineProperty(document, 'activeElement', originalActive);
       } else {
          delete document.activeElement;
       }
-   }
+   });
+
+   MapControlsBinder.blurMapDateInput(mapDateInput);
+   MapControlsBinder.blurMapDateInput(null);
+
+   assert.deepEqual(blurs, ['input', 'active', 'active']);
 });
 
 
@@ -43,14 +44,14 @@ test('Test_CloseMapDatePicker_TestOpenPicker_ExpectCloseWithoutBlur', () => {
       blurs.push(nextInput);
    };
 
-   try {
-      MapControlsBinder.closeMapDatePicker({ isOpen: true, close: () => closes.push(true) });
-
-      assert.deepEqual(closes, [true]);
-      assert.deepEqual(blurs, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MapControlsBinder.blurMapDateInput = originalBlur;
-   }
+   });
+
+   MapControlsBinder.closeMapDatePicker({ isOpen: true, close: () => closes.push(true) });
+
+   assert.deepEqual(closes, [true]);
+   assert.deepEqual(blurs, []);
 });
 
 
@@ -70,14 +71,14 @@ test('Test_FinishMapDatePicker_TestKeyboardState_ExpectFocusWithoutBlur', () => 
    const mapDateInput = { focus: () => events.push('focus') };
    MapControlsBinder.blurMapDateInput = () => events.push('blur');
 
-   try {
-      MapControlsBinder.finishMapDatePicker(mapDateInput, { returnFocus: true });
-      MapControlsBinder.finishMapDatePicker(null, { returnFocus: true });
-
-      assert.deepEqual(events, ['focus']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MapControlsBinder.blurMapDateInput = originalBlur;
-   }
+   });
+
+   MapControlsBinder.finishMapDatePicker(mapDateInput, { returnFocus: true });
+   MapControlsBinder.finishMapDatePicker(null, { returnFocus: true });
+
+   assert.deepEqual(events, ['focus']);
 });
 
 
@@ -87,14 +88,14 @@ test('Test_FinishMapDatePicker_TestPointerState_ExpectBlur', () => {
    const mapDateInput = { focus: () => events.push('focus') };
    MapControlsBinder.blurMapDateInput = (input) => events.push(input);
 
-   try {
-      MapControlsBinder.finishMapDatePicker(mapDateInput, { returnFocus: false });
-      MapControlsBinder.finishMapDatePicker(mapDateInput);
-
-      assert.deepEqual(events, [mapDateInput, mapDateInput]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MapControlsBinder.blurMapDateInput = originalBlur;
-   }
+   });
+
+   MapControlsBinder.finishMapDatePicker(mapDateInput, { returnFocus: false });
+   MapControlsBinder.finishMapDatePicker(mapDateInput);
+
+   assert.deepEqual(events, [mapDateInput, mapDateInput]);
 });
 
 
@@ -296,28 +297,28 @@ test('Test_InitMapDatePicker_TestCallbacks_ExpectFlatpickrOptions', () => {
       return { id: 'fp', close() {}, open() {} };
    };
 
-   try {
-      const mapDateInput = { id: 'date' };
-      const fp = MapControlsBinder.initMapDatePicker(mapDateInput, {
-         mapPreset: { value: Strings.map.presetIds.specificDay },
-         onSpecificDayChange: (nextIso) => specificDayChanges.push(nextIso),
-      });
-      const instance = { close() { instance.closed = true; } };
-      optionsSeen.at(Position.FIRST).options.onChange(null, iso, instance);
-      optionsSeen.at(Position.FIRST).options.onClose();
-
-      assert.equal(fp.id, 'fp');
-      assert.equal(optionsSeen.at(Position.FIRST).options.defaultDate, floor);
-      assert.equal(optionsSeen.at(Position.FIRST).options.earliestNoon, floor);
-      assert.equal(optionsSeen.at(Position.FIRST).options.clickOpens, false);
-      assert.equal(instance.closed, true);
-      assert.deepEqual(specificDayChanges, [iso]);
-      assert.equal(blurs.length, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       VisitDateAdapter.initVisitDateFlatpickr = originalInit;
       VisitDateValidator.getToday = originalToday;
       MapControlsBinder.blurMapDateInput = originalBlur;
-   }
+   });
+
+   const mapDateInput = { id: 'date' };
+   const fp = MapControlsBinder.initMapDatePicker(mapDateInput, {
+      mapPreset: { value: Strings.map.presetIds.specificDay },
+      onSpecificDayChange: (nextIso) => specificDayChanges.push(nextIso),
+   });
+   const instance = { close() { instance.closed = true; } };
+   optionsSeen.at(Position.FIRST).options.onChange(null, iso, instance);
+   optionsSeen.at(Position.FIRST).options.onClose();
+
+   assert.equal(fp.id, 'fp');
+   assert.equal(optionsSeen.at(Position.FIRST).options.defaultDate, floor);
+   assert.equal(optionsSeen.at(Position.FIRST).options.earliestNoon, floor);
+   assert.equal(optionsSeen.at(Position.FIRST).options.clickOpens, false);
+   assert.equal(instance.closed, true);
+   assert.deepEqual(specificDayChanges, [iso]);
+   assert.equal(blurs.length, 2);
 });
 
 
@@ -334,23 +335,23 @@ test('Test_InitMapDatePicker_TestTodayFloor_ExpectEarliestNoon', () => {
       return { id: 'fp', close() {}, open() {} };
    };
 
-   try {
-      MapControlsBinder.initMapDatePicker({ id: 'date' }, {
-         mapPreset: { value: 'today' },
-         earliestSelectableNoon,
-         onSpecificDayChange: () => {},
-      });
-      optionsSeen.at(Position.FIRST).options.onChange(null, '2026-07-02', { close() {} });
-
-      assert.equal(
-         optionsSeen.at(Position.FIRST).options.defaultDate.toISOString(),
-         earliestSelectableNoon.toISOString()
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       VisitDateAdapter.initVisitDateFlatpickr = originalInit;
       VisitDateValidator.getToday = originalToday;
       MapControlsBinder.blurMapDateInput = originalBlur;
-   }
+   });
+
+   MapControlsBinder.initMapDatePicker({ id: 'date' }, {
+      mapPreset: { value: 'today' },
+      earliestSelectableNoon,
+      onSpecificDayChange: () => {},
+   });
+   optionsSeen.at(Position.FIRST).options.onChange(null, '2026-07-02', { close() {} });
+
+   assert.equal(
+      optionsSeen.at(Position.FIRST).options.defaultDate.toISOString(),
+      earliestSelectableNoon.toISOString()
+   );
 });
 
 
@@ -368,21 +369,21 @@ test('Test_HandlePresetChange_TestEmpty_ExpectCloseOnly', () => {
       updates.push(options.mapPreset.value);
    };
 
-   try {
-      MapControlsBinder.handlePresetChange({
-         mapPreset: { value: '' },
-         mapDateInput: {},
-         fp: {},
-         onUpdate: () => {},
-      });
-
-      assert.deepEqual(updates, []);
-      assert.equal(closes.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MapControlsBinder.syncDateInputVisibility = originalSync;
       MapControlsBinder.closeMapDatePicker = originalClose;
       MapControlsBinder.updateMapForCurrentControls = originalUpdate;
-   }
+   });
+
+   MapControlsBinder.handlePresetChange({
+      mapPreset: { value: '' },
+      mapDateInput: {},
+      fp: {},
+      onUpdate: () => {},
+   });
+
+   assert.deepEqual(updates, []);
+   assert.equal(closes.length, Position.SECOND);
 });
 
 
@@ -398,20 +399,20 @@ test('Test_HandlePresetChange_TestToday_ExpectUpdate', () => {
       updates.push(options.mapPreset.value);
    };
 
-   try {
-      MapControlsBinder.handlePresetChange({
-         mapPreset: { value: preset },
-         mapDateInput: {},
-         fp: {},
-         onUpdate: () => {},
-      });
-
-      assert.deepEqual(updates, [preset]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MapControlsBinder.syncDateInputVisibility = originalSync;
       MapControlsBinder.closeMapDatePicker = originalClose;
       MapControlsBinder.updateMapForCurrentControls = originalUpdate;
-   }
+   });
+
+   MapControlsBinder.handlePresetChange({
+      mapPreset: { value: preset },
+      mapDateInput: {},
+      fp: {},
+      onUpdate: () => {},
+   });
+
+   assert.deepEqual(updates, [preset]);
 });
 
 
@@ -422,14 +423,14 @@ test('Test_InitMapControls_TestMissingElements_ExpectNull', () => {
       warnings.push(args);
    };
 
-   try {
-      const api = MapControlsBinder.initMapControls({});
-
-      assert.equal(api, null);
-      assert.equal(warnings.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       console.warn = originalWarn;
-   }
+   });
+
+   const api = MapControlsBinder.initMapControls({});
+
+   assert.equal(api, null);
+   assert.equal(warnings.length, Position.SECOND);
 });
 
 
@@ -475,45 +476,45 @@ test('Test_InitMapControls_TestWired_ExpectRefetchAndEvents', () => {
    const radio = document.createElement('input');
    radio.type = 'radio';
 
-   try {
-      const api = MapControlsBinder.initMapControls({
-         mapPreset,
-         mapDateInput,
-         includeOffDisplayCheckbox,
-         includeClosedRestaurantsCheckbox: null,
-         includeClosedRestroomsCheckbox: null,
-         includeClosedGiftShopsCheckbox: null,
-         includeClosedAttractionsCheckbox: null,
-         transportationRouteRadios: [radio],
-         earliestSelectableNoon: new Date('2026-06-01T12:00:00'),
-         onUpdate: (...args) => updates.push(['onUpdate', ...args]),
-      });
-      pickerOptions.onSpecificDayChange(iso);
-      mapPreset.listeners.change();
-      mapDateInput.listeners.mousedown({ preventDefault() {} });
-      includeOffDisplayCheckbox.listeners.change();
-      radio.listeners.change();
-      mapPreset.value = 'today';
-      mapDateInput.listeners.mousedown({ preventDefault() {} });
-      api.refetch();
-
-      assert.equal(api.flatpickr, fp);
-      assert.equal(typeof api.refetch, 'function');
-      assert.equal(syncs.length, Position.SECOND);
-      assert.deepEqual(updates.at(Position.FIRST), ['onUpdate', Strings.map.presetIds.specificDay, iso]);
-      assert.ok(updates.some(([kind]) => kind === 'preset'));
-      assert.deepEqual(opens, [true]);
-      assert.deepEqual(blurs, []);
-      assert.equal(mapDateInput.listeners.focus, undefined);
-      assert.ok(updates.some(([kind]) => kind === 'update'));
-      assert.equal(opens.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MapControlsBinder.initMapDatePicker = originalInitPicker;
       MapControlsBinder.handlePresetChange = originalHandlePreset;
       MapControlsBinder.updateMapForCurrentControls = originalUpdate;
       MapControlsBinder.syncDateInputVisibility = originalSync;
       MapControlsBinder.blurMapDateInput = originalBlur;
-   }
+   });
+
+   const api = MapControlsBinder.initMapControls({
+      mapPreset,
+      mapDateInput,
+      includeOffDisplayCheckbox,
+      includeClosedRestaurantsCheckbox: null,
+      includeClosedRestroomsCheckbox: null,
+      includeClosedGiftShopsCheckbox: null,
+      includeClosedAttractionsCheckbox: null,
+      transportationRouteRadios: [radio],
+      earliestSelectableNoon: new Date('2026-06-01T12:00:00'),
+      onUpdate: (...args) => updates.push(['onUpdate', ...args]),
+   });
+   pickerOptions.onSpecificDayChange(iso);
+   mapPreset.listeners.change();
+   mapDateInput.listeners.mousedown({ preventDefault() {} });
+   includeOffDisplayCheckbox.listeners.change();
+   radio.listeners.change();
+   mapPreset.value = 'today';
+   mapDateInput.listeners.mousedown({ preventDefault() {} });
+   api.refetch();
+
+   assert.equal(api.flatpickr, fp);
+   assert.equal(typeof api.refetch, 'function');
+   assert.equal(syncs.length, Position.SECOND);
+   assert.deepEqual(updates.at(Position.FIRST), ['onUpdate', Strings.map.presetIds.specificDay, iso]);
+   assert.ok(updates.some(([kind]) => kind === 'preset'));
+   assert.deepEqual(opens, [true]);
+   assert.deepEqual(blurs, []);
+   assert.equal(mapDateInput.listeners.focus, undefined);
+   assert.ok(updates.some(([kind]) => kind === 'update'));
+   assert.equal(opens.length, Position.SECOND);
 });
 
 
@@ -528,21 +529,21 @@ test('Test_InitMapDatePicker_TestKeyboardState_ExpectFocusOnChangeAndClose', () 
       return { id: 'fp', close() {}, open() {} };
    };
 
-   try {
-      MapControlsBinder.initMapDatePicker({ focus: () => events.push('focus') }, {
-         mapPreset: { value: Strings.map.presetIds.specificDay },
-         earliestSelectableNoon: new Date('2026-06-01T12:00:00'),
-         keyboardState: { returnFocus: true },
-         onSpecificDayChange: () => events.push('change'),
-      });
-      optionsSeen.at(Position.FIRST).options.onChange(null, '2026-06-15', { close() {} });
-      optionsSeen.at(Position.FIRST).options.onClose();
-
-      assert.deepEqual(events, ['focus', 'change', 'focus']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       VisitDateAdapter.initVisitDateFlatpickr = originalInit;
       MapControlsBinder.blurMapDateInput = originalBlur;
-   }
+   });
+
+   MapControlsBinder.initMapDatePicker({ focus: () => events.push('focus') }, {
+      mapPreset: { value: Strings.map.presetIds.specificDay },
+      earliestSelectableNoon: new Date('2026-06-01T12:00:00'),
+      keyboardState: { returnFocus: true },
+      onSpecificDayChange: () => events.push('change'),
+   });
+   optionsSeen.at(Position.FIRST).options.onChange(null, '2026-06-15', { close() {} });
+   optionsSeen.at(Position.FIRST).options.onClose();
+
+   assert.deepEqual(events, ['focus', 'change', 'focus']);
 });
 
 
@@ -573,34 +574,34 @@ test('Test_InitMapControls_TestDateKeydown_ExpectOpenKeysOpenPicker', () => {
    mapPreset.value = Strings.map.presetIds.specificDay;
    const mapDateInput = document.createElement('input');
 
-   try {
-      MapControlsBinder.initMapControls({
-         mapPreset,
-         mapDateInput,
-         onUpdate: () => {},
-      });
-      const openEvents = ['Enter', ' ', 'ArrowDown'].map(makeEvent);
-      openEvents.forEach((event) => mapDateInput.listeners.keydown(event));
-      const keyboardOpenState = pickerOptions.keyboardState.returnFocus;
-
-      const otherKey = makeEvent('a');
-      mapDateInput.listeners.keydown(otherKey);
-
-      mapDateInput.listeners.mousedown({ preventDefault() {} });
-      const pointerOpenState = pickerOptions.keyboardState.returnFocus;
-
-      mapPreset.value = 'today';
-      const hiddenDateKey = makeEvent('Enter');
-      mapDateInput.listeners.keydown(hiddenDateKey);
-
-      assert.ok(openEvents.every((event) => event.prevented && event.stopped));
-      assert.equal(keyboardOpenState, true);
-      assert.equal(otherKey.prevented, false);
-      assert.equal(pointerOpenState, false);
-      assert.equal(hiddenDateKey.prevented, false);
-      assert.equal(opens.length, 4);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MapControlsBinder.initMapDatePicker = originalInitPicker;
       MapControlsBinder.syncDateInputVisibility = originalSync;
-   }
+   });
+
+   MapControlsBinder.initMapControls({
+      mapPreset,
+      mapDateInput,
+      onUpdate: () => {},
+   });
+   const openEvents = ['Enter', ' ', 'ArrowDown'].map(makeEvent);
+   openEvents.forEach((event) => mapDateInput.listeners.keydown(event));
+   const keyboardOpenState = pickerOptions.keyboardState.returnFocus;
+
+   const otherKey = makeEvent('a');
+   mapDateInput.listeners.keydown(otherKey);
+
+   mapDateInput.listeners.mousedown({ preventDefault() {} });
+   const pointerOpenState = pickerOptions.keyboardState.returnFocus;
+
+   mapPreset.value = 'today';
+   const hiddenDateKey = makeEvent('Enter');
+   mapDateInput.listeners.keydown(hiddenDateKey);
+
+   assert.ok(openEvents.every((event) => event.prevented && event.stopped));
+   assert.equal(keyboardOpenState, true);
+   assert.equal(otherKey.prevented, false);
+   assert.equal(pointerOpenState, false);
+   assert.equal(hiddenDateKey.prevented, false);
+   assert.equal(opens.length, 4);
 });

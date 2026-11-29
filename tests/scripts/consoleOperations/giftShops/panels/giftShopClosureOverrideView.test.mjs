@@ -10,6 +10,7 @@ import { ConsoleStatusBuilder } from '../../../../../scripts/consoleOperations/t
 import { ConsoleTextareaFieldBuilder } from '../../../../../scripts/consoleOperations/templates/consoleTextareaFieldBuilder.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 test('Test_CreateGiftShopClosureOverridePanel_TestWiring_ExpectShellOptions', () => {
    const originals = {
@@ -32,33 +33,33 @@ test('Test_CreateGiftShopClosureOverridePanel_TestWiring_ExpectShellOptions', ()
    ConsoleActionsBuilder.createActions = (options) => ({ kind: 'createActions', ...options });
    ConsoleStatusBuilder.createStatus = (options) => ({ kind: 'createStatus', ...options });
 
-   try {
-      const result = GiftShopClosureOverrideView.createGiftShopClosureOverridePanel();
-
-      assert.deepEqual(result, { panel: true });
-      assert.equal(captured.panelId, 'giftShopClosureOverridePanel');
-      assert.equal(captured.title, Strings.panelTitles.giftShopClosureOverride);
-      assert.equal(captured.bodyChildren.length, 5);
-      assert.equal(captured.bodyChildren.at(Position.FIRST).inputId, 'giftShopClosureOverrideGiftShop');
-      assert.equal(captured.bodyChildren.at(Position.FIRST).label, Strings.entityLabels.giftShop);
-      assert.equal(captured.bodyChildren.at(Position.FIRST).emptyOptionLabel, Strings.placeholders.giftShop);
-      assert.equal(captured.bodyChildren.at(Position.SECOND).startDateId, 'giftShopClosureOverrideStartDate');
-      assert.equal(captured.bodyChildren.at(Position.SECOND).endDateId, 'giftShopClosureOverrideEndDate');
-      assert.equal(
-         captured.bodyChildren.at(Position.SECOND).endHelpText,
-         Strings.help.continueUntilReopened('gift shop')
-      );
-      assert.equal(captured.bodyChildren.at(Position.THIRD).inputId, 'giftShopClosureOverrideMessage');
-      assert.equal(captured.bodyChildren.at(Position.THIRD).label, Strings.labels.closedMessage);
-      assert.equal(captured.bodyChildren.at(Position.THIRD).placeholder, Strings.textareas.closedMessage('gift shop'));
-      assert.equal(captured.bodyChildren.at(Position.FOURTH).submitId, 'submitGiftShopClosureOverride');
-      assert.equal(captured.bodyChildren[4].statusId, 'giftShopClosureOverrideStatus');
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsolePanelShellBuilder.createPanelShell = originals.createPanelShell;
       ConsoleSelectFieldBuilder.createSelectField = originals.createSelectField;
       ConsoleDateRangeFieldsBuilder.createDateRangeFields = originals.createDateRangeFields;
       ConsoleTextareaFieldBuilder.createTextareaField = originals.createTextareaField;
       ConsoleActionsBuilder.createActions = originals.createActions;
       ConsoleStatusBuilder.createStatus = originals.createStatus;
-   }
+   });
+
+   const result = GiftShopClosureOverrideView.createGiftShopClosureOverridePanel();
+
+   assert.deepEqual(result, { panel: true });
+   assert.equal(captured.panelId, 'giftShopClosureOverridePanel');
+   assert.equal(captured.title, Strings.panelTitles.giftShopClosureOverride);
+   assert.equal(captured.bodyChildren.length, 5);
+   assert.equal(captured.bodyChildren.at(Position.FIRST).inputId, 'giftShopClosureOverrideGiftShop');
+   assert.equal(captured.bodyChildren.at(Position.FIRST).label, Strings.entityLabels.giftShop);
+   assert.equal(captured.bodyChildren.at(Position.FIRST).emptyOptionLabel, Strings.placeholders.giftShop);
+   assert.equal(captured.bodyChildren.at(Position.SECOND).startDateId, 'giftShopClosureOverrideStartDate');
+   assert.equal(captured.bodyChildren.at(Position.SECOND).endDateId, 'giftShopClosureOverrideEndDate');
+   assert.equal(
+      captured.bodyChildren.at(Position.SECOND).endHelpText,
+      Strings.help.continueUntilReopened('gift shop')
+   );
+   assert.equal(captured.bodyChildren.at(Position.THIRD).inputId, 'giftShopClosureOverrideMessage');
+   assert.equal(captured.bodyChildren.at(Position.THIRD).label, Strings.labels.closedMessage);
+   assert.equal(captured.bodyChildren.at(Position.THIRD).placeholder, Strings.textareas.closedMessage('gift shop'));
+   assert.equal(captured.bodyChildren.at(Position.FOURTH).submitId, 'submitGiftShopClosureOverride');
+   assert.equal(captured.bodyChildren[4].statusId, 'giftShopClosureOverrideStatus');
 });

@@ -10,6 +10,7 @@ import { ConsoleStatusBuilder } from '../../../../../scripts/consoleOperations/t
 import { ConsoleTextareaFieldBuilder } from '../../../../../scripts/consoleOperations/templates/consoleTextareaFieldBuilder.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 test('Test_CreateRestroomAlertPanel_TestWiring_ExpectShellOptions', () => {
    const originals = {
@@ -32,28 +33,28 @@ test('Test_CreateRestroomAlertPanel_TestWiring_ExpectShellOptions', () => {
    ConsoleActionsBuilder.createActions = (options) => ({ kind: 'createActions', ...options });
    ConsoleStatusBuilder.createStatus = (options) => ({ kind: 'createStatus', ...options });
 
-   try {
-      const result = RestroomAlertView.createRestroomAlertPanel();
-
-      assert.deepEqual(result, { panel: true });
-      assert.equal(captured.panelId, 'restroomAlertPanel');
-      assert.equal(captured.title, Strings.panelTitles.restroomAlert);
-      assert.equal(captured.bodyChildren.length, 5);
-      assert.equal(captured.bodyChildren.at(Position.FIRST).inputId, 'restroomAlertRestroom');
-      assert.equal(captured.bodyChildren.at(Position.SECOND).startDateId, 'restroomAlertStartDate');
-      assert.equal(captured.bodyChildren.at(Position.SECOND).endDateId, 'restroomAlertEndDate');
-      assert.equal(captured.bodyChildren.at(Position.SECOND).endHelpText, Strings.help.keepAlertActiveUntilRemoved);
-      assert.equal(captured.bodyChildren.at(Position.THIRD).inputId, 'restroomAlertMessage');
-      assert.equal(captured.bodyChildren.at(Position.THIRD).label, Strings.labels.alertMessage);
-      assert.equal(captured.bodyChildren.at(Position.THIRD).placeholder, Strings.placeholders.restroomAlertExample);
-      assert.equal(captured.bodyChildren.at(Position.FOURTH).submitId, 'submitRestroomAlert');
-      assert.equal(captured.bodyChildren[4].statusId, 'restroomAlertStatus');
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsolePanelShellBuilder.createPanelShell = originals.createPanelShell;
       ConsoleSelectFieldBuilder.createSelectField = originals.createSelectField;
       ConsoleDateRangeFieldsBuilder.createDateRangeFields = originals.createDateRangeFields;
       ConsoleTextareaFieldBuilder.createTextareaField = originals.createTextareaField;
       ConsoleActionsBuilder.createActions = originals.createActions;
       ConsoleStatusBuilder.createStatus = originals.createStatus;
-   }
+   });
+
+   const result = RestroomAlertView.createRestroomAlertPanel();
+
+   assert.deepEqual(result, { panel: true });
+   assert.equal(captured.panelId, 'restroomAlertPanel');
+   assert.equal(captured.title, Strings.panelTitles.restroomAlert);
+   assert.equal(captured.bodyChildren.length, 5);
+   assert.equal(captured.bodyChildren.at(Position.FIRST).inputId, 'restroomAlertRestroom');
+   assert.equal(captured.bodyChildren.at(Position.SECOND).startDateId, 'restroomAlertStartDate');
+   assert.equal(captured.bodyChildren.at(Position.SECOND).endDateId, 'restroomAlertEndDate');
+   assert.equal(captured.bodyChildren.at(Position.SECOND).endHelpText, Strings.help.keepAlertActiveUntilRemoved);
+   assert.equal(captured.bodyChildren.at(Position.THIRD).inputId, 'restroomAlertMessage');
+   assert.equal(captured.bodyChildren.at(Position.THIRD).label, Strings.labels.alertMessage);
+   assert.equal(captured.bodyChildren.at(Position.THIRD).placeholder, Strings.placeholders.restroomAlertExample);
+   assert.equal(captured.bodyChildren.at(Position.FOURTH).submitId, 'submitRestroomAlert');
+   assert.equal(captured.bodyChildren[4].statusId, 'restroomAlertStatus');
 });

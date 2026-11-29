@@ -5,6 +5,7 @@ import { AnimalsClient } from '../../../scripts/api/animalsClient.js';
 import { GuardiansTalkLinkedAnimalOpener } from '../../../scripts/guardians/guardiansTalkLinkedAnimalOpener.js';
 import { SpeciesFragment } from '../../../scripts/overlays/speciesFragment.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 test('Test_GetGuardiansTalkLinkedAnimal_TestTalk_ExpectFirst', () => {
@@ -42,17 +43,17 @@ test('Test_OpenGuardiansTalkLinkedAnimal_TestLinked_ExpectOverlayOpened', async 
       opened.push({ animal, options });
    };
 
-   try {
-      await GuardiansTalkLinkedAnimalOpener.openGuardiansTalkLinkedAnimal({
-         linked_animals: [{ species, exhibit }],
-      });
-
-      assert.equal(opened.length, Position.SECOND);
-      assert.equal(opened.at(Position.FIRST).animal.species, species);
-   } finally {
+   using cleanup = deferCleanup(() => {
       AnimalsClient.getAnimalInformation = originalGet;
       SpeciesFragment.openAnimalSpeciesOverlay = originalOpen;
-   }
+   });
+
+   await GuardiansTalkLinkedAnimalOpener.openGuardiansTalkLinkedAnimal({
+      linked_animals: [{ species, exhibit }],
+   });
+
+   assert.equal(opened.length, Position.SECOND);
+   assert.equal(opened.at(Position.FIRST).animal.species, species);
 });
 
 
@@ -61,13 +62,13 @@ test('Test_OpenGuardiansTalkLinkedAnimal_TestMissingLinked_ExpectNoOp', async ()
    let opened = false;
    SpeciesFragment.openAnimalSpeciesOverlay = () => { opened = true; };
 
-   try {
-      await GuardiansTalkLinkedAnimalOpener.openGuardiansTalkLinkedAnimal({});
-
-      assert.equal(opened, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SpeciesFragment.openAnimalSpeciesOverlay = originalOpen;
-   }
+   });
+
+   await GuardiansTalkLinkedAnimalOpener.openGuardiansTalkLinkedAnimal({});
+
+   assert.equal(opened, false);
 });
 
 
@@ -81,15 +82,15 @@ test('Test_OpenGuardiansTalkLinkedAnimal_TestReturnFocusFallback_ExpectPassedThr
       opened.push(options);
    };
 
-   try {
-      await GuardiansTalkLinkedAnimalOpener.openGuardiansTalkLinkedAnimal(
-         { linked_animals: [{ species: 'African Lion', exhibit: 'African Savanna' }] },
-         { returnFocusFallback: pin }
-      );
-
-      assert.equal(opened[0].returnFocusFallback, pin);
-   } finally {
+   using cleanup = deferCleanup(() => {
       AnimalsClient.getAnimalInformation = originalGet;
       SpeciesFragment.openAnimalSpeciesOverlay = originalOpen;
-   }
+   });
+
+   await GuardiansTalkLinkedAnimalOpener.openGuardiansTalkLinkedAnimal(
+      { linked_animals: [{ species: 'African Lion', exhibit: 'African Savanna' }] },
+      { returnFocusFallback: pin }
+   );
+
+   assert.equal(opened[0].returnFocusFallback, pin);
 });

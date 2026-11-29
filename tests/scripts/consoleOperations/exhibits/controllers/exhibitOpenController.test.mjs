@@ -6,6 +6,7 @@ import { ExhibitOpenController } from '../../../../../scripts/consoleOperations/
 import { EntityOpenFormController } from '../../../../../scripts/consoleOperations/forms/entityOpenFormController.js';
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 function _captureOpenForm() {
@@ -27,14 +28,14 @@ function _captureOpenForm() {
 test('Test_CreateExhibitOpenController_TestWiring_ExpectLoadOptions', () => {
    const capture = _captureOpenForm();
 
-   try {
-      ExhibitOpenController.createExhibitOpenController({ exhibitEl: { id: 'exhibit' } });
-
-      assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadClosedExhibits);
-      assert.equal(capture.getCaptured().entityLabel, Strings.entityLabels.exhibit);
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   ExhibitOpenController.createExhibitOpenController({ exhibitEl: { id: 'exhibit' } });
+
+   assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadClosedExhibits);
+   assert.equal(capture.getCaptured().entityLabel, Strings.entityLabels.exhibit);
 });
 
 
@@ -45,23 +46,23 @@ test('Test_CreateExhibitOpenController_TestSubmitOpenStatus_ExpectPayload', asyn
    const originalSet = ConsoleOperationsClient.setExhibitOpen;
    ConsoleOperationsClient.setExhibitOpen = async (payload) => payload;
 
-   try {
-      ExhibitOpenController.createExhibitOpenController({ exhibitEl: { id: 'exhibit' } });
-      const payload = await capture.getCaptured().submitOpenStatus({
-         entity: exhibit,
-         startDate,
-         endDate: '',
-      });
-
-      assert.deepEqual(payload, {
-         exhibit,
-         startDate,
-         endDate: null,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.setExhibitOpen = originalSet;
       capture.restore();
-   }
+   });
+
+   ExhibitOpenController.createExhibitOpenController({ exhibitEl: { id: 'exhibit' } });
+   const payload = await capture.getCaptured().submitOpenStatus({
+      entity: exhibit,
+      startDate,
+      endDate: '',
+   });
+
+   assert.deepEqual(payload, {
+      exhibit,
+      startDate,
+      endDate: null,
+   });
 });
 
 
@@ -69,14 +70,14 @@ test('Test_CreateExhibitOpenController_TestSuccessMessage_ExpectCatalogMessage',
    const exhibit = 'Savanna';
    const capture = _captureOpenForm();
 
-   try {
-      ExhibitOpenController.createExhibitOpenController({ exhibitEl: { id: 'exhibit' } });
-      const message = capture.getCaptured().successMessage({ exhibit });
-
-      assert.equal(message, Strings.status.explicitlyOpen(exhibit));
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   ExhibitOpenController.createExhibitOpenController({ exhibitEl: { id: 'exhibit' } });
+   const message = capture.getCaptured().successMessage({ exhibit });
+
+   assert.equal(message, Strings.status.explicitlyOpen(exhibit));
 });
 
 

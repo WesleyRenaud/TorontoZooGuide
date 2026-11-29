@@ -4,6 +4,7 @@ import test from 'node:test';
 import { AnimalsClient } from '../../../../../scripts/api/animalsClient.js';
 import { SpeciesProvider } from '../../../../../scripts/consoleOperations/animals/autocomplete/speciesProvider.js';
 import { SpeciesSourceNormalizer } from '../../../../../scripts/consoleOperations/animals/autocomplete/speciesSourceNormalizer.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 test('Test_NormalizeSpeciesList_TestDuplicatesAndWhitespace_ExpectUniqueSorted', () => {
@@ -86,14 +87,14 @@ test('Test_CreateAnimalSpeciesSource_TestLoadForExhibitUsesNormalizeExhibitKey_E
       return animals;
    };
 
-   try {
-      const source = SpeciesProvider.createAnimalSpeciesSource();
-
-      const species = await source.loadForExhibit(value);
-
-      assert.deepEqual(exhibitsRequested, [exhibit]);
-      assert.deepEqual(species, animals);
-   } finally {
+   using cleanup = deferCleanup(() => {
       AnimalsClient.getAnimalsInExhibit = originalAnimals;
-   }
+   });
+
+   const source = SpeciesProvider.createAnimalSpeciesSource();
+
+   const species = await source.loadForExhibit(value);
+
+   assert.deepEqual(exhibitsRequested, [exhibit]);
+   assert.deepEqual(species, animals);
 });

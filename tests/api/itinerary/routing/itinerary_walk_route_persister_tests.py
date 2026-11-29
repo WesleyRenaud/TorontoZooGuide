@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import closing
 import sqlite3
 
 import pytest
@@ -86,17 +87,13 @@ def stub_itinerary_walk_route_persister_dependencies(
 
 def Test_RebuildAndPersist_TestSavedItinerary_ExpectBuiltRoutePersisted(
       stub_itinerary_walk_route_persister_dependencies: list[ ItineraryWalkRoute ] ) -> None:
-   conn = sqlite3.connect( ':memory:' )
-
-   try:
+   with closing( sqlite3.connect( ':memory:' ) ) as conn:
       persisted = ItineraryWalkRoutePersister.rebuild_and_persist(
          conn,
          animal_coordinator=AnimalCoordinator,
          attraction_coordinator=AttractionCoordinator,
          guardians_coordinator=GuardiansCoordinator,
          wild_encounter_coordinator=WildEncounterCoordinator )
-   finally:
-      conn.close()
 
    assert persisted is True
    assert stub_itinerary_walk_route_persister_dependencies == [ BUILT_ROUTE ]

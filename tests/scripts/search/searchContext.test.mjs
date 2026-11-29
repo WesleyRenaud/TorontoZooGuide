@@ -4,6 +4,7 @@ import test from 'node:test';
 import { SearchContext } from '../../../scripts/search/searchContext.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 import { DailyHighTemperatureResolver } from '../../../scripts/weather/dailyHighTemperatureResolver.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 test('Test_BuildDateSearchContext_TestWithoutTemp_ExpectDateFields', async () => {
@@ -42,14 +43,14 @@ test('Test_BuildDateSearchContext_TestWithinWeek_ExpectTemp', async () => {
    VisitDateValidator.isWithinNextNDays = () => true;
    DailyHighTemperatureResolver.resolve = async () => temp;
 
-   try {
-      const context = await SearchContext.buildDateSearchContext(date);
-
-      assert.equal(context.temp, temp);
-   } finally {
+   using cleanup = deferCleanup(() => {
       VisitDateValidator.isWithinNextNDays = originalWithin;
       DailyHighTemperatureResolver.resolve = originalWeather;
-   }
+   });
+
+   const context = await SearchContext.buildDateSearchContext(date);
+
+   assert.equal(context.temp, temp);
 });
 
 
@@ -60,12 +61,12 @@ test('Test_BuildDateSearchContext_TestWeatherError_ExpectNullTemp', async () => 
    VisitDateValidator.isWithinNextNDays = () => true;
    DailyHighTemperatureResolver.resolve = async () => { throw new Error('fail'); };
 
-   try {
-      const context = await SearchContext.buildDateSearchContext(date);
-
-      assert.equal(context.temp, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       VisitDateValidator.isWithinNextNDays = originalWithin;
       DailyHighTemperatureResolver.resolve = originalWeather;
-   }
+   });
+
+   const context = await SearchContext.buildDateSearchContext(date);
+
+   assert.equal(context.temp, null);
 });

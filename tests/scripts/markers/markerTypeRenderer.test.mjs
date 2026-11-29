@@ -4,6 +4,7 @@ import test from 'node:test';
 import { MarkerTypeRenderer } from '../../../scripts/markers/markerTypeRenderer.js';
 import { MarkerTypeRendererFactory } from '../../../scripts/markers/markerTypeRendererFactory.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 test('Test_RenderMarkerByType_TestUnknownType_ExpectFalse', () => {
@@ -30,14 +31,14 @@ test('Test_RenderMarkerByType_TestKnownType_ExpectRendererCalled', () => {
       calls.push([el, nextItems]);
    };
 
-   try {
-      const rendered = MarkerTypeRenderer.renderMarkerByType(markerEl, items);
-
-      assert.equal(rendered, true);
-      assert.deepEqual(calls, [[markerEl, items]]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerTypeRenderer.MARKER_TYPE_RENDERERS[ItemType.PAVILION] = original;
-   }
+   });
+
+   const rendered = MarkerTypeRenderer.renderMarkerByType(markerEl, items);
+
+   assert.equal(rendered, true);
+   assert.deepEqual(calls, [[markerEl, items]]);
 });
 
 
@@ -51,13 +52,13 @@ test('Test_RenderAnimalIcon_TestAnimal_ExpectFactoryCall', () => {
       calls.push(args);
    };
 
-   try {
-      MarkerTypeRenderer.renderAnimalIcon(markerEl, animal);
-
-      assert.deepEqual(calls, [[markerEl, [animal]]]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       MarkerTypeRendererFactory.renderAnimalMarker = original;
-   }
+   });
+
+   MarkerTypeRenderer.renderAnimalIcon(markerEl, animal);
+
+   assert.deepEqual(calls, [[markerEl, [animal]]]);
 });
 
 

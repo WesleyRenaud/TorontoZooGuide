@@ -5,6 +5,7 @@ import { ItineraryMapController } from '../../../scripts/itinerary/itineraryMapC
 import { ItineraryMapControllerBootstrap } from '../../../scripts/itinerary/itineraryMapControllerBootstrap.js';
 import { ItineraryPathFragment } from '../../../scripts/map/itineraryPathFragment.js';
 import { TransportationRouteFragment } from '../../../scripts/map/transportationRouteFragment.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 test('Test_ClearItineraryMapDisplay_TestRuntime_ExpectCleared', () => {
@@ -19,14 +20,14 @@ test('Test_ClearItineraryMapDisplay_TestRuntime_ExpectCleared', () => {
       markers: { render: (items) => { renders.push(items); } },
    };
 
-   try {
-      ItineraryMapController.clearItineraryMapDisplay(runtime);
-
-      assert.deepEqual(renders, [[], pathCleared, routesCleared]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPathFragment.clearItineraryPathOverlay = originalPath;
       TransportationRouteFragment.hideTransportationRouteLayers = originalRoutes;
-   }
+   });
+
+   ItineraryMapController.clearItineraryMapDisplay(runtime);
+
+   assert.deepEqual(renders, [[], pathCleared, routesCleared]);
 });
 
 
@@ -39,15 +40,15 @@ test('Test_InitItineraryMap_TestRuntime_ExpectCached', () => {
    ItineraryMapControllerBootstrap.createItineraryMapRuntime = () => ({ id: runtimeId });
    ItineraryMapControllerBootstrap.bindItineraryMapEvents = () => async () => {};
 
-   try {
-      const first = ItineraryMapController.initItineraryMap();
-      const second = ItineraryMapController.initItineraryMap();
-
-      assert.equal(first.id, runtimeId);
-      assert.equal(second, first);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryMapController.itineraryMapRuntime = originalRuntime;
       ItineraryMapControllerBootstrap.createItineraryMapRuntime = originalCreate;
       ItineraryMapControllerBootstrap.bindItineraryMapEvents = originalBind;
-   }
+   });
+
+   const first = ItineraryMapController.initItineraryMap();
+   const second = ItineraryMapController.initItineraryMap();
+
+   assert.equal(first.id, runtimeId);
+   assert.equal(second, first);
 });

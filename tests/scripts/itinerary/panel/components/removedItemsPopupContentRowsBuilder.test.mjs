@@ -4,6 +4,7 @@ import test from 'node:test';
 import { ItemView } from '../../../../../scripts/itinerary/panel/components/itemView.js';
 import { RemovedItemsPopupAdjustmentBuilder } from '../../../../../scripts/itinerary/panel/components/removedItemsPopupAdjustmentBuilder.js';
 import { RemovedItemsPopupContentRowsBuilder } from '../../../../../scripts/itinerary/panel/components/removedItemsPopupContentRowsBuilder.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 test('Test_BuildAdjustmentRows_TestSpecs_ExpectRowsOrNull', () => {
@@ -21,12 +22,12 @@ test('Test_BuildAdjustmentRows_TestSpecs_ExpectRowsOrNull', () => {
    );
    ItemView.makeItemRow = (spec) => ({ row: spec.name });
 
-   try {
-      const rows = RemovedItemsPopupContentRowsBuilder.buildAdjustmentRows(adjustments);
-
-      assert.deepEqual(rows, [{ row: lion }, null]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       RemovedItemsPopupAdjustmentBuilder.buildAdjustmentRowSpec = originalSpec;
       ItemView.makeItemRow = originalRow;
-   }
+   });
+
+   const rows = RemovedItemsPopupContentRowsBuilder.buildAdjustmentRows(adjustments);
+
+   assert.deepEqual(rows, [{ row: lion }, null]);
 });

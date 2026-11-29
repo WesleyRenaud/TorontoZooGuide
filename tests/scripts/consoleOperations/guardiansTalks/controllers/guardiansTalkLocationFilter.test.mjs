@@ -7,6 +7,7 @@ import { ConsoleDropdownPopulator } from '../../../../../scripts/consoleOperatio
 import { ControllerHelper } from '../../../../../scripts/consoleOperations/helpers/controllerHelper.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -31,20 +32,20 @@ test('Test_CreateGuardiansTalkLocationFilterController_TestRefreshLocations_Expe
       captured = { el, names, label };
    };
 
-   try {
-      const controller = GuardiansTalkLocationFilter.createGuardiansTalkLocationFilterController({
-         locationEl,
-         talkNameEl,
-      });
-
-      await controller.refreshLocations();
-      assert.equal(captured.el, locationEl);
-      assert.equal(captured.label, Strings.placeholders.location);
-      assert.deepEqual(captured.names, ['Americas', 'Eurasia', 'Zoonoonie']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getGuardiansTalkLocations = originalGet;
       ConsoleDropdownPopulator.populateValueDropdown = originalPopulate;
-   }
+   });
+
+   const controller = GuardiansTalkLocationFilter.createGuardiansTalkLocationFilterController({
+      locationEl,
+      talkNameEl,
+   });
+
+   await controller.refreshLocations();
+   assert.equal(captured.el, locationEl);
+   assert.equal(captured.label, Strings.placeholders.location);
+   assert.deepEqual(captured.names, ['Americas', 'Eurasia', 'Zoonoonie']);
 });
 
 
@@ -64,30 +65,30 @@ test('Test_CreateGuardiansTalkLocationFilterController_TestRefreshTalks_ExpectPo
       talkCalls.push({ el, talks });
    };
 
-   try {
-      const controller = GuardiansTalkLocationFilter.createGuardiansTalkLocationFilterController({
-         locationEl,
-         talkNameEl,
-      });
-
-      await controller.refresh();
-      assert.deepEqual(talkCalls.at(-1), {
-         el: talkNameEl,
-         talks: [{ name: 'Eurasia Talk' }],
-      });
-
-      ControllerHelper.getFieldValue = () => '';
-      talkCalls.length = 0;
-      await controller.refresh();
-      assert.deepEqual(talkCalls, [{ el: talkNameEl, talks: [] }]);
-
-      controller.clear();
-      assert.deepEqual(talkCalls.at(-1), { el: talkNameEl, talks: [] });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ControllerHelper.getFieldValue = originalGetField;
       ConsoleOperationsClient.getGuardiansTalkNamesAtLocation = originalGetTalks;
       ConsoleDropdownPopulator.populateGuardiansTalkDropdown = originalPopulateTalks;
-   }
+   });
+
+   const controller = GuardiansTalkLocationFilter.createGuardiansTalkLocationFilterController({
+      locationEl,
+      talkNameEl,
+   });
+
+   await controller.refresh();
+   assert.deepEqual(talkCalls.at(-1), {
+      el: talkNameEl,
+      talks: [{ name: 'Eurasia Talk' }],
+   });
+
+   ControllerHelper.getFieldValue = () => '';
+   talkCalls.length = 0;
+   await controller.refresh();
+   assert.deepEqual(talkCalls, [{ el: talkNameEl, talks: [] }]);
+
+   controller.clear();
+   assert.deepEqual(talkCalls.at(-1), { el: talkNameEl, talks: [] });
 });
 
 
@@ -108,34 +109,34 @@ test('Test_CreateGuardiansTalkLocationFilterController_TestInjectedLoaders_Expec
       talkCalls.push({ el, talks });
    };
 
-   try {
-      const controller = GuardiansTalkLocationFilter.createGuardiansTalkLocationFilterController({
-         locationEl,
-         talkNameEl,
-         loadLocations: async () => ({
-            guardians_talk_locations: ['Africa Savanna'],
-         }),
-         loadTalks: async ({ location }) => ({
-            guardians_talks: [`${location} Talk`],
-         }),
-      });
-
-      await controller.refreshLocations();
-      await controller.refresh();
-
-      assert.deepEqual(locationCalls.at(Position.LAST), {
-         el: locationEl,
-         names: ['Africa Savanna'],
-      });
-      assert.deepEqual(talkCalls.at(Position.LAST), {
-         el: talkNameEl,
-         talks: ['Africa Savanna Talk'],
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ControllerHelper.getFieldValue = originalGetField;
       ConsoleDropdownPopulator.populateValueDropdown = originalPopulateLocations;
       ConsoleDropdownPopulator.populateGuardiansTalkDropdown = originalPopulateTalks;
-   }
+   });
+
+   const controller = GuardiansTalkLocationFilter.createGuardiansTalkLocationFilterController({
+      locationEl,
+      talkNameEl,
+      loadLocations: async () => ({
+         guardians_talk_locations: ['Africa Savanna'],
+      }),
+      loadTalks: async ({ location }) => ({
+         guardians_talks: [`${location} Talk`],
+      }),
+   });
+
+   await controller.refreshLocations();
+   await controller.refresh();
+
+   assert.deepEqual(locationCalls.at(Position.LAST), {
+      el: locationEl,
+      names: ['Africa Savanna'],
+   });
+   assert.deepEqual(talkCalls.at(Position.LAST), {
+      el: talkNameEl,
+      talks: ['Africa Savanna Talk'],
+   });
 });
 
 
@@ -153,19 +154,19 @@ test('Test_CreateGuardiansTalkLocationFilterController_TestChangeClearsTalk_Expe
       return { guardians_talks: [] };
    };
 
-   try {
-      GuardiansTalkLocationFilter.createGuardiansTalkLocationFilterController({
-         locationEl,
-         talkNameEl,
-      });
-
-      await locationEl.listeners.change();
-      assert.equal(talkNameEl.value, '');
-      assert.equal(refreshed, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ControllerHelper.getFieldValue = originalGetField;
       ConsoleOperationsClient.getGuardiansTalkNamesAtLocation = originalGetTalks;
-   }
+   });
+
+   GuardiansTalkLocationFilter.createGuardiansTalkLocationFilterController({
+      locationEl,
+      talkNameEl,
+   });
+
+   await locationEl.listeners.change();
+   assert.equal(talkNameEl.value, '');
+   assert.equal(refreshed, 1);
 });
 
 
@@ -184,34 +185,34 @@ test('Test_CreateGuardiansTalkLocationFilterController_TestNonSelectAndErrors_Ex
    ControllerHelper.getFieldValue = () => 'Eurasia';
    ConsoleDropdownPopulator.populateGuardiansTalkDropdown = () => {};
 
-   try {
-      const locationInputEl = document.createElement('input');
-      const talkInputEl = document.createElement('input');
-      talkInputEl.value = 'Talk';
-      const nonSelectController = GuardiansTalkLocationFilter.createGuardiansTalkLocationFilterController({
-         locationEl: locationInputEl,
-         talkNameEl: talkInputEl,
-      });
-
-      await nonSelectController.refreshLocations();
-      nonSelectController.clear();
-      assert.equal(talkInputEl.value, '');
-
-      const locationEl = document.createElement('select');
-      const talkNameEl = document.createElement('select');
-      const controller = GuardiansTalkLocationFilter.createGuardiansTalkLocationFilterController({
-         locationEl,
-         talkNameEl,
-      });
-
-      await controller.refreshLocations();
-      await controller.refresh();
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getGuardiansTalkLocations = originalGetLocations;
       ConsoleOperationsClient.getGuardiansTalkNamesAtLocation = originalGetTalks;
       ControllerHelper.getFieldValue = originalGetField;
       ConsoleDropdownPopulator.populateGuardiansTalkDropdown = originalPopulateTalks;
-   }
+   });
+
+   const locationInputEl = document.createElement('input');
+   const talkInputEl = document.createElement('input');
+   talkInputEl.value = 'Talk';
+   const nonSelectController = GuardiansTalkLocationFilter.createGuardiansTalkLocationFilterController({
+      locationEl: locationInputEl,
+      talkNameEl: talkInputEl,
+   });
+
+   await nonSelectController.refreshLocations();
+   nonSelectController.clear();
+   assert.equal(talkInputEl.value, '');
+
+   const locationEl = document.createElement('select');
+   const talkNameEl = document.createElement('select');
+   const controller = GuardiansTalkLocationFilter.createGuardiansTalkLocationFilterController({
+      locationEl,
+      talkNameEl,
+   });
+
+   await controller.refreshLocations();
+   await controller.refresh();
 });
 
 

@@ -4,6 +4,7 @@ import test from 'node:test';
 import { ReadOpenPickerFormatter } from '../../../scripts/datePickers/readOpenPickerFormatter.js';
 import { TimePickerEnterHandler } from '../../../scripts/datePickers/timePickerEnterHandler.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -37,13 +38,13 @@ test('Test_ResolveOpenTimePickerValue_TestInputValue_ExpectPreferInput', () => {
    const time = '1:00 PM';
    ReadOpenPickerFormatter.readOpenPickerTime = () => '3:00 PM';
 
-   try {
-      const resolved = TimePickerEnterHandler.resolveOpenTimePickerValue({ value: ` ${time} ` }, {});
-
-      assert.equal(resolved, time);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ReadOpenPickerFormatter.readOpenPickerTime = original;
-   }
+   });
+
+   const resolved = TimePickerEnterHandler.resolveOpenTimePickerValue({ value: ` ${time} ` }, {});
+
+   assert.equal(resolved, time);
 });
 
 
@@ -52,13 +53,13 @@ test('Test_ResolveOpenTimePickerValue_TestBlankInput_ExpectPickerTime', () => {
    const pickerTime = '3:00 PM';
    ReadOpenPickerFormatter.readOpenPickerTime = () => pickerTime;
 
-   try {
-      const resolved = TimePickerEnterHandler.resolveOpenTimePickerValue({ value: '  ' }, {});
-
-      assert.equal(resolved, pickerTime);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ReadOpenPickerFormatter.readOpenPickerTime = original;
-   }
+   });
+
+   const resolved = TimePickerEnterHandler.resolveOpenTimePickerValue({ value: '  ' }, {});
+
+   assert.equal(resolved, pickerTime);
 });
 
 
@@ -67,13 +68,13 @@ test('Test_ResolveOpenTimePickerValue_TestNullInput_ExpectPickerTime', () => {
    const pickerTime = '3:00 PM';
    ReadOpenPickerFormatter.readOpenPickerTime = () => pickerTime;
 
-   try {
-      const resolved = TimePickerEnterHandler.resolveOpenTimePickerValue(null, {});
-
-      assert.equal(resolved, pickerTime);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ReadOpenPickerFormatter.readOpenPickerTime = original;
-   }
+   });
+
+   const resolved = TimePickerEnterHandler.resolveOpenTimePickerValue(null, {});
+
+   assert.equal(resolved, pickerTime);
 });
 
 
@@ -208,21 +209,21 @@ test('Test_WireTimePickerEnterCommit_TestEnterEmpty_ExpectNoCommit', () => {
       calendarContainer: document.createElement('div'),
    };
 
-   try {
-      TimePickerEnterHandler.wireTimePickerEnterCommit(inputEl, instance, (time) => {
-         commits.push(time);
-      });
-      inputEl.listeners.keydown({
-         key: 'Enter',
-         preventDefault() {},
-         stopImmediatePropagation() {},
-      });
-
-      assert.deepEqual(commits, []);
-      assert.equal(commits.length, Position.FIRST);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ReadOpenPickerFormatter.readOpenPickerTime = original;
-   }
+   });
+
+   TimePickerEnterHandler.wireTimePickerEnterCommit(inputEl, instance, (time) => {
+      commits.push(time);
+   });
+   inputEl.listeners.keydown({
+      key: 'Enter',
+      preventDefault() {},
+      stopImmediatePropagation() {},
+   });
+
+   assert.deepEqual(commits, []);
+   assert.equal(commits.length, Position.FIRST);
 });
 
 

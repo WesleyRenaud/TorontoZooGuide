@@ -4,6 +4,7 @@ import test from 'node:test';
 import { AmenityClosureControllerFactory } from '../../../../scripts/consoleOperations/forms/amenityClosureControllerFactory.js';
 import { EntityClosedFormController } from '../../../../scripts/consoleOperations/forms/entityClosedFormController.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_CreateAmenityClosureController_TestWiring_ExpectClosedFormWithSuccessMessage', () => {
@@ -23,29 +24,29 @@ test('Test_CreateAmenityClosureController_TestWiring_ExpectClosedFormWithSuccess
       return created;
    };
 
-   try {
-      const controller = AmenityClosureControllerFactory.createAmenityClosureController({
-         entityEl,
-         loadOptions,
-         populateOptions,
-         submitClosedStatus,
-         entityLabel,
-         optionsLabel,
-         resultName: result => result.gift_shop,
-      });
-
-      assert.equal(controller, created);
-      assert.equal(captured.entityEl, entityEl);
-      assert.equal(captured.loadOptions, loadOptions);
-      assert.equal(captured.populateOptions, populateOptions);
-      assert.equal(captured.submitClosedStatus, submitClosedStatus);
-      assert.equal(captured.entityLabel, entityLabel);
-      assert.equal(captured.optionsLabel, optionsLabel);
-      assert.equal(
-         captured.successMessage({ gift_shop: giftShop }),
-         Strings.status.closureOverrideSaved(giftShop)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       EntityClosedFormController.createEntityClosedFormController = original;
-   }
+   });
+
+   const controller = AmenityClosureControllerFactory.createAmenityClosureController({
+      entityEl,
+      loadOptions,
+      populateOptions,
+      submitClosedStatus,
+      entityLabel,
+      optionsLabel,
+      resultName: result => result.gift_shop,
+   });
+
+   assert.equal(controller, created);
+   assert.equal(captured.entityEl, entityEl);
+   assert.equal(captured.loadOptions, loadOptions);
+   assert.equal(captured.populateOptions, populateOptions);
+   assert.equal(captured.submitClosedStatus, submitClosedStatus);
+   assert.equal(captured.entityLabel, entityLabel);
+   assert.equal(captured.optionsLabel, optionsLabel);
+   assert.equal(
+      captured.successMessage({ gift_shop: giftShop }),
+      Strings.status.closureOverrideSaved(giftShop)
+   );
 });

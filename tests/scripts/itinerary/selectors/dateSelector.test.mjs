@@ -7,6 +7,7 @@ import { DateSelectorView } from '../../../../scripts/itinerary/selectors/dateSe
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
@@ -249,15 +250,15 @@ test('Test_CreateItineraryDateSelectorController_TestInvalidDate_ExpectNotSaved'
    const originalNormalize = VisitDateValidator.normalizeDate;
    VisitDateValidator.normalizeDate = () => null;
 
-   try {
-      [...blockedMount.querySelectorAll('.itin-next')]
-         .find((button) => !button.classList.contains('itin-finish'))
-         ?.click();
-
-      assert.deepEqual(saved, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       VisitDateValidator.normalizeDate = originalNormalize;
-   }
+   });
+
+   [...blockedMount.querySelectorAll('.itin-next')]
+      .find((button) => !button.classList.contains('itin-finish'))
+      ?.click();
+
+   assert.deepEqual(saved, []);
 });
 
 

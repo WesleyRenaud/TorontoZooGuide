@@ -11,15 +11,16 @@ import { ScheduleItemNotOnItineraryFragment } from '../../../scripts/itinerary/p
 import { VisitWindowOverflowFragment } from '../../../scripts/itinerary/panel/visitWindowOverflowFragment.js';
 import { ItineraryErrorType } from '../../../scripts/shared/enums/itineraryErrorType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 function _withSuppressedErrorTypes(suppressedErrorTypes, run) {
    const originalSuppressed = ItineraryErrorTypes.suppressedItineraryErrorTypes;
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({ suppressedErrorTypes });
-   try {
-      return run();
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryErrorTypes.suppressedItineraryErrorTypes = originalSuppressed;
-   }
+   });
+
+   return run();
 }
 
 
@@ -297,14 +298,14 @@ test('Test_BuildBeforeConfirm_TestDoNotShowAgainFalse_ExpectNoPersist', async ()
       persisted.push(warningType);
    };
 
-   try {
-      const beforeConfirm = ItineraryConfirmationRegistry.buildBeforeConfirm(entry);
-      await beforeConfirm({ doNotShowAgain: false });
-
-      assert.deepEqual(persisted, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       PersistItineraryWarningSuppressor.persistItineraryWarningSuppression = originalPersist;
-   }
+   });
+
+   const beforeConfirm = ItineraryConfirmationRegistry.buildBeforeConfirm(entry);
+   await beforeConfirm({ doNotShowAgain: false });
+
+   assert.deepEqual(persisted, []);
 });
 
 
@@ -317,14 +318,14 @@ test('Test_BuildBeforeConfirm_TestDoNotShowAgainTrue_ExpectPersist', async () =>
       persisted.push(warningType);
    };
 
-   try {
-      const beforeConfirm = ItineraryConfirmationRegistry.buildBeforeConfirm(entry);
-      await beforeConfirm({ doNotShowAgain: true });
-
-      assert.deepEqual(persisted, [errorType]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       PersistItineraryWarningSuppressor.persistItineraryWarningSuppression = originalPersist;
-   }
+   });
+
+   const beforeConfirm = ItineraryConfirmationRegistry.buildBeforeConfirm(entry);
+   await beforeConfirm({ doNotShowAgain: true });
+
+   assert.deepEqual(persisted, [errorType]);
 });
 
 

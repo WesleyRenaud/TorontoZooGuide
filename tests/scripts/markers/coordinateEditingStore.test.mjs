@@ -5,6 +5,7 @@ import { CoordinateEditingStore } from '../../../scripts/markers/coordinateEditi
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { LikelihoodScale } from '../../../scripts/likelihood/likelihoodScale.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -256,26 +257,26 @@ test('Test_LogDraggedMarkerCoordinates_TestDrag_ExpectWindowAndConsole', () => {
    console.log = (...args) => logs.push(args);
    console.table = (rows) => tables.push(rows);
 
-   try {
-      CoordinateEditingStore.logDraggedMarkerCoordinates(
-         [{ type: ItemType.ANIMAL, species }],
-         { x, y }
-      );
-
-      assert.deepEqual(window[CoordinateEditingStore.COORDINATE_LOG_KEY], [
-         {
-            type: ItemType.ANIMAL,
-            name: species,
-            x_coord: CoordinateEditingStore.formatCoordinate(x),
-            y_coord: CoordinateEditingStore.formatCoordinate(y),
-         },
-      ]);
-      assert.equal(logs.at(Position.FIRST).at(Position.FIRST), CoordinateEditingStore.COORDINATE_LOG_LABEL);
-      assert.equal(tables.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       console.log = originalLog;
       console.table = originalTable;
-   }
+   });
+
+   CoordinateEditingStore.logDraggedMarkerCoordinates(
+      [{ type: ItemType.ANIMAL, species }],
+      { x, y }
+   );
+
+   assert.deepEqual(window[CoordinateEditingStore.COORDINATE_LOG_KEY], [
+      {
+         type: ItemType.ANIMAL,
+         name: species,
+         x_coord: CoordinateEditingStore.formatCoordinate(x),
+         y_coord: CoordinateEditingStore.formatCoordinate(y),
+      },
+   ]);
+   assert.equal(logs.at(Position.FIRST).at(Position.FIRST), CoordinateEditingStore.COORDINATE_LOG_LABEL);
+   assert.equal(tables.length, Position.SECOND);
 });
 
 
@@ -302,37 +303,37 @@ test('Test_BeginAndFinishDragging_TestLifecycle_ExpectCaptureAndLog', () => {
       stopPropagation: () => {},
    };
 
-   try {
-      CoordinateEditingStore.beginDragging(markerEl, state, beginEvent);
-      state.didDrag = true;
-      CoordinateEditingStore.finishDragging({
-         markerEl,
-         mapInner,
-         itemsAtPoint: [{ type: ItemType.ANIMAL, species: 'African Lion' }],
-         state,
-         event: {
-            pointerId,
-            clientX: 40,
-            clientY: 60,
-            preventDefault: () => {},
-            stopPropagation: () => {},
-         },
-      });
-      CoordinateEditingStore.finishDragging({
-         markerEl,
-         mapInner,
-         itemsAtPoint: [],
-         state: { activePointerId: 1, didDrag: true },
-         event: { pointerId: 2 },
-      });
-
-      assert.equal(state.activePointerId, null);
-      assert.deepEqual(captures, [pointerId]);
-      assert.deepEqual(releases, [pointerId]);
-      assert.equal(markerEl.style.cursor, CoordinateEditingStore.EDIT_CURSOR);
-      assert.equal(logs.length, Position.SECOND);
-   } finally {
+   using cleanup = deferCleanup(() => {
       console.log = originalLog;
       console.table = originalTable;
-   }
+   });
+
+   CoordinateEditingStore.beginDragging(markerEl, state, beginEvent);
+   state.didDrag = true;
+   CoordinateEditingStore.finishDragging({
+      markerEl,
+      mapInner,
+      itemsAtPoint: [{ type: ItemType.ANIMAL, species: 'African Lion' }],
+      state,
+      event: {
+         pointerId,
+         clientX: 40,
+         clientY: 60,
+         preventDefault: () => {},
+         stopPropagation: () => {},
+      },
+   });
+   CoordinateEditingStore.finishDragging({
+      markerEl,
+      mapInner,
+      itemsAtPoint: [],
+      state: { activePointerId: 1, didDrag: true },
+      event: { pointerId: 2 },
+   });
+
+   assert.equal(state.activePointerId, null);
+   assert.deepEqual(captures, [pointerId]);
+   assert.deepEqual(releases, [pointerId]);
+   assert.equal(markerEl.style.cursor, CoordinateEditingStore.EDIT_CURSOR);
+   assert.equal(logs.length, Position.SECOND);
 });

@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { MapApiFetcher } from '../../../scripts/api/mapApiFetcher.js';
 import { ApiClient } from '../../../scripts/api/apiClient.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 
 test('Test_AsStringArray_TestValues_ExpectTrimmedStrings', () => {
@@ -89,13 +90,13 @@ test('Test_FetchCollection_TestEndpoint_ExpectPostedCollection', async () => {
       return { [responseKey]: [animal] };
    };
 
-   try {
-      const animals = await MapApiFetcher.fetchCollection(endpoint, responseKey, payload);
-
-      assert.deepEqual(animals, [animal]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ApiClient.postJson = original;
-   }
+   });
+
+   const animals = await MapApiFetcher.fetchCollection(endpoint, responseKey, payload);
+
+   assert.deepEqual(animals, [animal]);
 });
 
 
@@ -107,11 +108,11 @@ test('Test_FetchStringCollection_TestEndpoint_ExpectStrings', async () => {
    const original = ApiClient.postJson;
    ApiClient.postJson = async () => ({ [responseKey]: [` ${africa} `, '', americas] });
 
-   try {
-      const exhibits = await MapApiFetcher.fetchStringCollection(endpoint, responseKey);
-
-      assert.deepEqual(exhibits, [africa, americas]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ApiClient.postJson = original;
-   }
+   });
+
+   const exhibits = await MapApiFetcher.fetchStringCollection(endpoint, responseKey);
+
+   assert.deepEqual(exhibits, [africa, americas]);
 });

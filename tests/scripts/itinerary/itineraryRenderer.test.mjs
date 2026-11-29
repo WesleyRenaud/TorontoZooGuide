@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { ItineraryRenderer } from '../../../scripts/itinerary/itineraryRenderer.js';
 import { RenderView } from '../../../scripts/itinerary/panel/renderView.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -25,13 +26,13 @@ test('Test_GetItineraryPanelBody_TestPresentPanel_ExpectBody', () => {
       return originalQuery.call(document, selector);
    };
 
-   try {
-      const panelBody = ItineraryRenderer.getItineraryPanelBody();
-
-      assert.equal(panelBody, body);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.querySelector = originalQuery;
-   }
+   });
+
+   const panelBody = ItineraryRenderer.getItineraryPanelBody();
+
+   assert.equal(panelBody, body);
 });
 
 
@@ -45,12 +46,12 @@ test('Test_RenderItineraryPanel_TestBodyEl_ExpectDelegatesToRenderView', () => {
    };
    const bodyEl = document.createElement('div');
 
-   try {
-      const result = ItineraryRenderer.renderItineraryPanel(bodyEl);
-
-      assert.equal(result, rendered);
-      assert.deepEqual(calls, [bodyEl]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       RenderView.renderItineraryPanelInto = originalRender;
-   }
+   });
+
+   const result = ItineraryRenderer.renderItineraryPanel(bodyEl);
+
+   assert.equal(result, rendered);
+   assert.deepEqual(calls, [bodyEl]);
 });

@@ -6,6 +6,7 @@ import { AttractionController } from '../../../../../scripts/consoleOperations/a
 import { EntityClosedFormController } from '../../../../../scripts/consoleOperations/forms/entityClosedFormController.js';
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 function _captureClosedForm() {
@@ -27,13 +28,13 @@ function _captureClosedForm() {
 test('Test_CreateAttractionClosedController_TestWiring_ExpectLoadOptions', () => {
    const capture = _captureClosedForm();
 
-   try {
-      AttractionController.createAttractionClosedController({ attractionEl: { id: 'a' } });
-
-      assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadAttractions);
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   AttractionController.createAttractionClosedController({ attractionEl: { id: 'a' } });
+
+   assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadAttractions);
 });
 
 
@@ -45,25 +46,25 @@ test('Test_CreateAttractionClosedController_TestSubmitClosedStatus_ExpectPayload
    const originalSet = ConsoleOperationsClient.setAttractionClosed;
    ConsoleOperationsClient.setAttractionClosed = async (payload) => payload;
 
-   try {
-      AttractionController.createAttractionClosedController({ attractionEl: { id: 'a' } });
-      const payload = await capture.getCaptured().submitClosedStatus({
-         entity: attraction,
-         startDate,
-         endDate: '',
-         message,
-      });
-
-      assert.deepEqual(payload, {
-         attraction,
-         startDate,
-         endDate: null,
-         message,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.setAttractionClosed = originalSet;
       capture.restore();
-   }
+   });
+
+   AttractionController.createAttractionClosedController({ attractionEl: { id: 'a' } });
+   const payload = await capture.getCaptured().submitClosedStatus({
+      entity: attraction,
+      startDate,
+      endDate: '',
+      message,
+   });
+
+   assert.deepEqual(payload, {
+      attraction,
+      startDate,
+      endDate: null,
+      message,
+   });
 });
 
 
@@ -139,12 +140,12 @@ test('Test_CreateAttractionClosedController_TestSuccessMessage_ExpectCatalogMess
    const attraction = 'Carousel';
    const capture = _captureClosedForm();
 
-   try {
-      AttractionController.createAttractionClosedController({ attractionEl: { id: 'a' } });
-      const status = capture.getCaptured().successMessage({ attraction });
-
-      assert.equal(status, Strings.status.closed(attraction));
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   AttractionController.createAttractionClosedController({ attractionEl: { id: 'a' } });
+   const status = capture.getCaptured().successMessage({ attraction });
+
+   assert.equal(status, Strings.status.closed(attraction));
 });

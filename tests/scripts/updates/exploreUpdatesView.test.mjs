@@ -6,6 +6,7 @@ import { ExploreUpdatesChromeHelper } from '../../../scripts/updates/exploreUpda
 import { ExploreUpdatesView } from '../../../scripts/updates/exploreUpdatesView.js';
 import { Strings } from '../../../scripts/strings.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 
@@ -142,25 +143,25 @@ test('Test_RenderExploreNav_TestMultipleItems_ExpectNav', () => {
       return button;
    };
 
-   try {
-      ExploreUpdatesView.renderExploreNav({
-         listEl,
-         itemCount: 3,
-         activeIndex: Position.FIRST,
-         activeTab: ExploreFragment.EXPLORE_TAB.UPDATES,
-         onStep: (delta) => steps.push(delta),
-      });
-      const nav = section.querySelector('.explore-update-nav');
-      nav.children.at(Position.FIRST).click();
-      nav.children.at(Position.LAST).click();
-
-      assert.ok(nav);
-      assert.equal(nav.children.length, 3);
-      assert.equal(nav.querySelector('.explore-update-count').textContent, '1 of 3');
-      assert.deepEqual(steps, [Position.LAST, Position.SECOND]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ExploreUpdatesChromeHelper.createArrowButton = originalCreate;
-   }
+   });
+
+   ExploreUpdatesView.renderExploreNav({
+      listEl,
+      itemCount: 3,
+      activeIndex: Position.FIRST,
+      activeTab: ExploreFragment.EXPLORE_TAB.UPDATES,
+      onStep: (delta) => steps.push(delta),
+   });
+   const nav = section.querySelector('.explore-update-nav');
+   nav.children.at(Position.FIRST).click();
+   nav.children.at(Position.LAST).click();
+
+   assert.ok(nav);
+   assert.equal(nav.children.length, 3);
+   assert.equal(nav.querySelector('.explore-update-count').textContent, '1 of 3');
+   assert.deepEqual(steps, [Position.LAST, Position.SECOND]);
 });
 
 
@@ -174,19 +175,19 @@ test('Test_ClearExploreNav_TestExisting_ExpectRemoved', () => {
       return button;
    };
 
-   try {
-      ExploreUpdatesView.renderExploreNav({
-         listEl,
-         itemCount: 3,
-         activeTab: ExploreFragment.EXPLORE_TAB.UPDATES,
-         onStep: () => {},
-      });
-      ExploreUpdatesView.clearExploreNav(listEl);
-
-      assert.equal(section.querySelector('.explore-update-nav'), null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ExploreUpdatesChromeHelper.createArrowButton = originalCreate;
-   }
+   });
+
+   ExploreUpdatesView.renderExploreNav({
+      listEl,
+      itemCount: 3,
+      activeTab: ExploreFragment.EXPLORE_TAB.UPDATES,
+      onStep: () => {},
+   });
+   ExploreUpdatesView.clearExploreNav(listEl);
+
+   assert.equal(section.querySelector('.explore-update-nav'), null);
 });
 
 

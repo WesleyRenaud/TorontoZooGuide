@@ -10,6 +10,7 @@ import { ScheduledOccurrenceTimeModel } from '../../../../scripts/itinerary/sche
 import { SelectorControllerFactory } from '../../../../scripts/itinerary/selectors/selectorControllerFactory.js';
 import { ItinerarySearchContext } from '../../../../scripts/itinerary/itinerarySearchContext.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -40,27 +41,27 @@ test('Test_CreateScheduledOccurrenceMigration_TestItems_ExpectNormalizerWired', 
       id: options.getId(item),
    });
 
-   try {
-      const migrate = CreateScheduledOccurrenceSelector.createScheduledOccurrenceMigration({
-         emptyStoredFields,
-         buildImageSrc: (value) => `img:${value}`,
-         includeLink,
-         getId: (row) => row.name,
-      });
-      const migrated = migrate([name]);
-
-      assert.deepEqual(migrated.items, [name]);
-      assert.equal(migrated.fromString.item, name);
-      assert.deepEqual(migrated.fromString.emptyStoredFields, emptyStoredFields);
-      assert.equal(migrated.fromString.image, `img:${name}`);
-      assert.equal(migrated.fromObject.item.name, name);
-      assert.equal(migrated.fromObject.includeLink, includeLink);
-      assert.equal(migrated.fromObject.id, name);
-   } finally {
+   using cleanup = deferCleanup(() => {
       StoredSelectionNormalizer.migrateStoredSelectionItems = originalMigrate;
       ScheduledOccurrenceSelectorFactory.createStoredOccurrenceFromString = originalFromString;
       ScheduledOccurrenceSelectorFactory.createStoredOccurrenceFromObject = originalFromObject;
-   }
+   });
+
+   const migrate = CreateScheduledOccurrenceSelector.createScheduledOccurrenceMigration({
+      emptyStoredFields,
+      buildImageSrc: (value) => `img:${value}`,
+      includeLink,
+      getId: (row) => row.name,
+   });
+   const migrated = migrate([name]);
+
+   assert.deepEqual(migrated.items, [name]);
+   assert.equal(migrated.fromString.item, name);
+   assert.deepEqual(migrated.fromString.emptyStoredFields, emptyStoredFields);
+   assert.equal(migrated.fromString.image, `img:${name}`);
+   assert.equal(migrated.fromObject.item.name, name);
+   assert.equal(migrated.fromObject.includeLink, includeLink);
+   assert.equal(migrated.fromObject.id, name);
 });
 
 
@@ -100,47 +101,7 @@ test('Test_CreateScheduledOccurrenceSelectorController_TestConfig_ExpectFactoryA
    ItinerarySearchContext.getItineraryDateSearchContext = () => ({ date: '2026-01-01' });
    window.open = (...args) => opens.push(args);
 
-   try {
-      const controller = CreateScheduledOccurrenceSelector.createScheduledOccurrenceSelectorController({
-         mountEl: document.createElement('div'),
-         storageKey,
-         responseKey: 'guardiansTalks',
-         searchFlag,
-         imageDirectory,
-         defaultTitle,
-         heading,
-         subtitle: 'Pick one',
-         emptyText: 'None',
-         getPrimaryValue: (row) => row.region,
-         getLink: (row) => row.link,
-         buildSelectionFields: () => ({}),
-      });
-
-      assert.deepEqual(controller, controllerResult);
-      assert.equal(captured.storageKey, storageKey);
-      assert.deepEqual(captured.buildSearchPayload(query), {
-         query,
-         [searchFlag]: true,
-      });
-      const rows = [{ name: 'A', start_time: '10:00 AM' }];
-      assert.deepEqual(captured.extractRows({ guardiansTalks: rows }), rows);
-      assert.equal(captured.getTitle({ name: talkName }), talkName);
-      assert.equal(captured.getTitle({}), defaultTitle);
-      assert.equal(
-         captured.getSubtitle({ region, start_time: startTime }),
-         `${region}|${startTime}`
-      );
-      assert.equal(captured.getImageSrc({ name: talkName }), `${imageDirectory}/${talkName}.jpg`);
-      assert.equal(
-         captured.migrateSelected([talkName]).at(Position.FIRST).imageSrc,
-         `${imageDirectory}/${talkName}.jpg`
-      );
-      assert.equal(captured.getInfoLink(), null);
-      assert.deepEqual(captured.makeSelection({ name: talkName }), { selected: talkName });
-      captured.onTitleClick({ link: href });
-      captured.onTitleClick({});
-      assert.deepEqual(opens.at(Position.FIRST), [href, '_blank']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;
       ScheduledOccurrencePresenter.buildOccurrenceDetailImageSrc = originalBuildImage;
       ScheduledOccurrenceSelectorFactory.createOccurrenceSelection = originalMakeSelection;
@@ -149,7 +110,47 @@ test('Test_CreateScheduledOccurrenceSelectorController_TestConfig_ExpectFactoryA
       ScheduledOccurrenceTimeModel.buildScheduledOccurrenceTimeRange = originalTimeRange;
       ItinerarySearchContext.getItineraryDateSearchContext = originalGetContext;
       window.open = originalOpen;
-   }
+   });
+
+   const controller = CreateScheduledOccurrenceSelector.createScheduledOccurrenceSelectorController({
+      mountEl: document.createElement('div'),
+      storageKey,
+      responseKey: 'guardiansTalks',
+      searchFlag,
+      imageDirectory,
+      defaultTitle,
+      heading,
+      subtitle: 'Pick one',
+      emptyText: 'None',
+      getPrimaryValue: (row) => row.region,
+      getLink: (row) => row.link,
+      buildSelectionFields: () => ({}),
+   });
+
+   assert.deepEqual(controller, controllerResult);
+   assert.equal(captured.storageKey, storageKey);
+   assert.deepEqual(captured.buildSearchPayload(query), {
+      query,
+      [searchFlag]: true,
+   });
+   const rows = [{ name: 'A', start_time: '10:00 AM' }];
+   assert.deepEqual(captured.extractRows({ guardiansTalks: rows }), rows);
+   assert.equal(captured.getTitle({ name: talkName }), talkName);
+   assert.equal(captured.getTitle({}), defaultTitle);
+   assert.equal(
+      captured.getSubtitle({ region, start_time: startTime }),
+      `${region}|${startTime}`
+   );
+   assert.equal(captured.getImageSrc({ name: talkName }), `${imageDirectory}/${talkName}.jpg`);
+   assert.equal(
+      captured.migrateSelected([talkName]).at(Position.FIRST).imageSrc,
+      `${imageDirectory}/${talkName}.jpg`
+   );
+   assert.equal(captured.getInfoLink(), null);
+   assert.deepEqual(captured.makeSelection({ name: talkName }), { selected: talkName });
+   captured.onTitleClick({ link: href });
+   captured.onTitleClick({});
+   assert.deepEqual(opens.at(Position.FIRST), [href, '_blank']);
 });
 
 
@@ -161,23 +162,23 @@ test('Test_CreateScheduledOccurrenceSelectorController_TestNoLink_ExpectNullTitl
       return {};
    };
 
-   try {
-      CreateScheduledOccurrenceSelector.createScheduledOccurrenceSelectorController({
-         storageKey: 'talks',
-         responseKey: 'guardiansTalks',
-         searchFlag: 'includeGuardiansTalks',
-         imageDirectory: 'guardians-talks',
-         defaultTitle: 'Talk',
-         heading: 'Choose',
-         subtitle: 'Sub',
-         emptyText: 'Empty',
-         getPrimaryValue: () => null,
-      });
-
-      assert.equal(captured.onTitleClick, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;
-   }
+   });
+
+   CreateScheduledOccurrenceSelector.createScheduledOccurrenceSelectorController({
+      storageKey: 'talks',
+      responseKey: 'guardiansTalks',
+      searchFlag: 'includeGuardiansTalks',
+      imageDirectory: 'guardians-talks',
+      defaultTitle: 'Talk',
+      heading: 'Choose',
+      subtitle: 'Sub',
+      emptyText: 'Empty',
+      getPrimaryValue: () => null,
+   });
+
+   assert.equal(captured.onTitleClick, null);
 });
 
 
@@ -194,24 +195,24 @@ test('Test_CreateScheduledOccurrenceSelectorController_TestRowImageSrc_ExpectUse
       return {};
    };
 
-   try {
-      CreateScheduledOccurrenceSelector.createScheduledOccurrenceSelectorController({
-         storageKey: 'talks',
-         responseKey: 'guardiansTalks',
-         searchFlag: 'includeGuardiansTalks',
-         imageDirectory: 'guardians-talks',
-         defaultTitle: 'Talk',
-         heading: 'Choose',
-         subtitle: 'Sub',
-         emptyText: 'Empty',
-         getPrimaryValue: (item) => item.location,
-         getImageSrc: () => imageSrc,
-         buildSelectionFields: () => ({}),
-      });
-
-      assert.equal(captured.getImageSrc(row), imageSrc);
-      assert.equal(captured.makeSelection(row).imageSrc, imageSrc);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;
-   }
+   });
+
+   CreateScheduledOccurrenceSelector.createScheduledOccurrenceSelectorController({
+      storageKey: 'talks',
+      responseKey: 'guardiansTalks',
+      searchFlag: 'includeGuardiansTalks',
+      imageDirectory: 'guardians-talks',
+      defaultTitle: 'Talk',
+      heading: 'Choose',
+      subtitle: 'Sub',
+      emptyText: 'Empty',
+      getPrimaryValue: (item) => item.location,
+      getImageSrc: () => imageSrc,
+      buildSelectionFields: () => ({}),
+   });
+
+   assert.equal(captured.getImageSrc(row), imageSrc);
+   assert.equal(captured.makeSelection(row).imageSrc, imageSrc);
 });

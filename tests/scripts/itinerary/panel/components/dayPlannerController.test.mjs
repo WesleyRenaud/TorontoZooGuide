@@ -6,6 +6,7 @@ import { DayPlannerScheduleController } from '../../../../../scripts/itinerary/p
 import { ItineraryPanelHelper } from '../../../../../scripts/itinerary/panel/itineraryPanelHelper.js';
 import { ItineraryTimeView } from '../../../../../scripts/itinerary/panel/components/itineraryTimeView.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 function _createElement(tag, className, text) {
@@ -43,44 +44,44 @@ test('Test_MakeDayPlannerControls_TestArrivalAndDeparture_ExpectWiredInputs', ()
       return _createElement('div', 'time-input');
    };
 
-   try {
-      const controls = DayPlannerController.makeDayPlannerControls(
-         visitDate,
-         { arrivalTime, departureTime },
-         {
-            onArrivalTimeChange: () => {},
-            onDepartureTimeChange: () => {},
-         },
-         {
-            arrivalInputLabel: arrivalLabel,
-            departureInputLabel: departureLabel,
-            clearArrivalTimeAria: 'Clear arrival',
-            clearDepartureTimeAria: 'Clear departure',
-            arrivalTimeInvalid: 'Arrival invalid',
-            departureTimeInvalid: 'Departure invalid',
-         },
-         { open: '09:00', close: '18:00' }
-      );
-      const arrivalConfig = timeConfigs.at(Position.FIRST);
-      const departureConfig = timeConfigs.at(Position.SECOND);
-
-      assert.equal(controls.className, 'itinerary-day-module-controls');
-      assert.equal(controls.children.at(Position.FIRST).textContent, visitDate);
-      assert.equal(timeConfigs.length, 2);
-      assert.equal(arrivalConfig.label, arrivalLabel);
-      assert.equal(arrivalConfig.value, arrivalTime);
-      assert.equal(arrivalConfig.validateTime(arrivalTime), false);
-      assert.equal(arrivalConfig.resolveInvalidMessage(arrivalTime), arrivalError);
-      assert.equal(departureConfig.label, departureLabel);
-      assert.equal(departureConfig.validateTime(departureTime), true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPanelHelper.el = originalEl;
       DayPlannerScheduleController.buildArrivalTimeBounds = originalArrivalBounds;
       DayPlannerScheduleController.buildDepartureTimeBounds = originalDepartureBounds;
       DayPlannerScheduleController.resolveArrivalTimeValidationError = originalArrivalError;
       DayPlannerScheduleController.resolveDepartureTimeValidationError = originalDepartureError;
       ItineraryTimeView.makeItineraryTimeInput = originalTimeInput;
-   }
+   });
+
+   const controls = DayPlannerController.makeDayPlannerControls(
+      visitDate,
+      { arrivalTime, departureTime },
+      {
+         onArrivalTimeChange: () => {},
+         onDepartureTimeChange: () => {},
+      },
+      {
+         arrivalInputLabel: arrivalLabel,
+         departureInputLabel: departureLabel,
+         clearArrivalTimeAria: 'Clear arrival',
+         clearDepartureTimeAria: 'Clear departure',
+         arrivalTimeInvalid: 'Arrival invalid',
+         departureTimeInvalid: 'Departure invalid',
+      },
+      { open: '09:00', close: '18:00' }
+   );
+   const arrivalConfig = timeConfigs.at(Position.FIRST);
+   const departureConfig = timeConfigs.at(Position.SECOND);
+
+   assert.equal(controls.className, 'itinerary-day-module-controls');
+   assert.equal(controls.children.at(Position.FIRST).textContent, visitDate);
+   assert.equal(timeConfigs.length, 2);
+   assert.equal(arrivalConfig.label, arrivalLabel);
+   assert.equal(arrivalConfig.value, arrivalTime);
+   assert.equal(arrivalConfig.validateTime(arrivalTime), false);
+   assert.equal(arrivalConfig.resolveInvalidMessage(arrivalTime), arrivalError);
+   assert.equal(departureConfig.label, departureLabel);
+   assert.equal(departureConfig.validateTime(departureTime), true);
 });
 
 
@@ -95,26 +96,26 @@ test('Test_MakeDayPlannerControls_TestEmptyDate_ExpectOmitsDateLabel', () => {
    DayPlannerScheduleController.buildDepartureTimeBounds = () => null;
    ItineraryTimeView.makeItineraryTimeInput = () => _createElement('div', 'time-input');
 
-   try {
-      const controls = DayPlannerController.makeDayPlannerControls(
-         '',
-         {},
-         {},
-         {
-            arrivalInputLabel: 'Arrival',
-            departureInputLabel: 'Departure',
-            clearArrivalTimeAria: 'Clear arrival',
-            clearDepartureTimeAria: 'Clear departure',
-         },
-         {}
-      );
-
-      assert.equal(controls.querySelector('.itinerary-day-module-date'), null);
-      assert.equal(controls.querySelectorAll('.time-input').length, 2);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPanelHelper.el = originalEl;
       DayPlannerScheduleController.buildArrivalTimeBounds = originalArrivalBounds;
       DayPlannerScheduleController.buildDepartureTimeBounds = originalDepartureBounds;
       ItineraryTimeView.makeItineraryTimeInput = originalTimeInput;
-   }
+   });
+
+   const controls = DayPlannerController.makeDayPlannerControls(
+      '',
+      {},
+      {},
+      {
+         arrivalInputLabel: 'Arrival',
+         departureInputLabel: 'Departure',
+         clearArrivalTimeAria: 'Clear arrival',
+         clearDepartureTimeAria: 'Clear departure',
+      },
+      {}
+   );
+
+   assert.equal(controls.querySelector('.itinerary-day-module-date'), null);
+   assert.equal(controls.querySelectorAll('.time-input').length, 2);
 });

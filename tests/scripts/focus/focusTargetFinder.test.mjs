@@ -5,6 +5,7 @@ import { FocusTargetFinder } from '../../../scripts/focus/focusTargetFinder.js';
 import { FocusTargetFinderHelper } from '../../../scripts/focus/focusTargetFinderHelper.js';
 import { CoordKey } from '../../../scripts/map/coordKey.js';
 import { TooltipRenderer } from '../../../scripts/tooltips/tooltipRenderer.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 const lion = 'African Lion';
 const tiger = 'Amur Tiger';
@@ -19,15 +20,15 @@ test('Test_CreateFocusMatch_TestRegistryMatch_ExpectTypeAndFn', () => {
       },
    };
 
-   try {
-      const match = FocusTargetFinder.createFocusMatch({ species }, 'animal');
-
-      assert.equal(match.typeKey, 'animal');
-      assert.equal(match.matchFn({ species }), true);
-      assert.equal(match.matchFn({ species: tiger }), false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       TooltipRenderer.TYPE_REGISTRY = originalRegistry;
-   }
+   });
+
+   const match = FocusTargetFinder.createFocusMatch({ species }, 'animal');
+
+   assert.equal(match.typeKey, 'animal');
+   assert.equal(match.matchFn({ species }), true);
+   assert.equal(match.matchFn({ species: tiger }), false);
 });
 
 
@@ -36,14 +37,14 @@ test('Test_CreateFocusMatch_TestMissingRenderer_ExpectAlwaysTrue', () => {
    const typeKey = 'custom';
    TooltipRenderer.TYPE_REGISTRY = {};
 
-   try {
-      const match = FocusTargetFinder.createFocusMatch({ type: typeKey });
-
-      assert.equal(match.typeKey, typeKey);
-      assert.equal(match.matchFn({}), true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       TooltipRenderer.TYPE_REGISTRY = originalRegistry;
-   }
+   });
+
+   const match = FocusTargetFinder.createFocusMatch({ type: typeKey });
+
+   assert.equal(match.typeKey, typeKey);
+   assert.equal(match.matchFn({}), true);
 });
 
 
@@ -51,17 +52,17 @@ test('Test_FindMarkerByCoordinates_TestMissingKey_ExpectNull', () => {
    const originalKey = CoordKey.coordKey;
    CoordKey.coordKey = () => '';
 
-   try {
-      const marker = FocusTargetFinder.findMarkerByCoordinates({
-         x: 1,
-         y: 2,
-         getMarkerByCoord: () => ({ id: 'm' }),
-      });
-
-      assert.equal(marker, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       CoordKey.coordKey = originalKey;
-   }
+   });
+
+   const marker = FocusTargetFinder.findMarkerByCoordinates({
+      x: 1,
+      y: 2,
+      getMarkerByCoord: () => ({ id: 'm' }),
+   });
+
+   assert.equal(marker, null);
 });
 
 
@@ -102,18 +103,18 @@ test('Test_FindBestMarkerByScan_TestScores_ExpectBestMarker', () => {
       __items: [{ type: 'restaurant', likelihood: 100 }],
    };
 
-   try {
-      const best = FocusTargetFinder.findBestMarkerByScan({
-         typeKey: 'animal',
-         matchFn: () => true,
-         markers: [empty, wrongType, near, farBetter],
-         viewportEl: {},
-      });
-
-      assert.equal(best.marker, farBetter);
-      assert.equal(best.score, (farLikelihood * 1000) - farDistance);
-   } finally {
+   using cleanup = deferCleanup(() => {
       FocusTargetFinderHelper.distToViewportCenter = originalDist;
       FocusTargetFinderHelper.itemLikelihood = originalLikelihood;
-   }
+   });
+
+   const best = FocusTargetFinder.findBestMarkerByScan({
+      typeKey: 'animal',
+      matchFn: () => true,
+      markers: [empty, wrongType, near, farBetter],
+      viewportEl: {},
+   });
+
+   assert.equal(best.marker, farBetter);
+   assert.equal(best.score, (farLikelihood * 1000) - farDistance);
 });

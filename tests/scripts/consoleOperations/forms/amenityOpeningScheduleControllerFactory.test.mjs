@@ -5,6 +5,7 @@ import { AmenityOpeningScheduleControllerFactory } from '../../../../scripts/con
 import { OpeningScheduleChecker } from '../../../../scripts/consoleOperations/forms/openingScheduleChecker.js';
 import { OpeningScheduleOverlapFragment } from '../../../../scripts/consoleOperations/forms/openingScheduleOverlapFragment.js';
 import { WeeklyAvailabilityFormController } from '../../../../scripts/consoleOperations/forms/weeklyAvailabilityFormController.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_CreateAmenityOpeningScheduleController_TestWiring_ExpectWeeklyForm', () => {
@@ -18,25 +19,25 @@ test('Test_CreateAmenityOpeningScheduleController_TestWiring_ExpectWeeklyForm', 
       return created;
    };
 
-   try {
-      const controller = AmenityOpeningScheduleControllerFactory.createAmenityOpeningScheduleController({
-         entityEl: {},
-         loadOptions: async () => [],
-         populateOptions: () => {},
-         submitSchedule: async () => ({ success: true }),
-         entityLabel: 'Restaurant',
-         optionsLabel: 'Restaurants',
-         payloadKey,
-         resultName: result => result.restaurant,
-         replaceOverlaps: async (payload) => ({ replaced: payload }),
-         trimOverlaps: async (payload) => ({ trimmed: payload }),
-      });
-
-      assert.equal(controller, created);
-      assert.equal(captured.payloadKey, payloadKey);
-   } finally {
+   using cleanup = deferCleanup(() => {
       WeeklyAvailabilityFormController.createWeeklyAvailabilityFormController = original;
-   }
+   });
+
+   const controller = AmenityOpeningScheduleControllerFactory.createAmenityOpeningScheduleController({
+      entityEl: {},
+      loadOptions: async () => [],
+      populateOptions: () => {},
+      submitSchedule: async () => ({ success: true }),
+      entityLabel: 'Restaurant',
+      optionsLabel: 'Restaurants',
+      payloadKey,
+      resultName: result => result.restaurant,
+      replaceOverlaps: async (payload) => ({ replaced: payload }),
+      trimOverlaps: async (payload) => ({ trimmed: payload }),
+   });
+
+   assert.equal(controller, created);
+   assert.equal(captured.payloadKey, payloadKey);
 });
 
 
@@ -54,27 +55,27 @@ test('Test_CreateAmenityOpeningScheduleController_TestReplaceOverlap_ExpectRepla
       OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
    );
 
-   try {
-      AmenityOpeningScheduleControllerFactory.createAmenityOpeningScheduleController({
-         entityEl: {},
-         loadOptions: async () => [],
-         populateOptions: () => {},
-         submitSchedule: async () => ({ success: true }),
-         entityLabel: 'Restaurant',
-         optionsLabel: 'Restaurants',
-         payloadKey: 'restaurant',
-         resultName: result => result.restaurant,
-         replaceOverlaps: async (nextPayload) => ({ replaced: nextPayload }),
-         trimOverlaps: async (nextPayload) => ({ trimmed: nextPayload }),
-      });
-
-      const result = await captured.resolveOverlapConflict(payload);
-
-      assert.deepEqual(result, { replaced: payload });
-   } finally {
+   using cleanup = deferCleanup(() => {
       WeeklyAvailabilityFormController.createWeeklyAvailabilityFormController = original;
       OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = originalShow;
-   }
+   });
+
+   AmenityOpeningScheduleControllerFactory.createAmenityOpeningScheduleController({
+      entityEl: {},
+      loadOptions: async () => [],
+      populateOptions: () => {},
+      submitSchedule: async () => ({ success: true }),
+      entityLabel: 'Restaurant',
+      optionsLabel: 'Restaurants',
+      payloadKey: 'restaurant',
+      resultName: result => result.restaurant,
+      replaceOverlaps: async (nextPayload) => ({ replaced: nextPayload }),
+      trimOverlaps: async (nextPayload) => ({ trimmed: nextPayload }),
+   });
+
+   const result = await captured.resolveOverlapConflict(payload);
+
+   assert.deepEqual(result, { replaced: payload });
 });
 
 
@@ -92,27 +93,27 @@ test('Test_CreateAmenityOpeningScheduleController_TestTrimOverlap_ExpectTrimmed'
       OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
    );
 
-   try {
-      AmenityOpeningScheduleControllerFactory.createAmenityOpeningScheduleController({
-         entityEl: {},
-         loadOptions: async () => [],
-         populateOptions: () => {},
-         submitSchedule: async () => ({ success: true }),
-         entityLabel: 'Restaurant',
-         optionsLabel: 'Restaurants',
-         payloadKey: 'restaurant',
-         resultName: result => result.restaurant,
-         replaceOverlaps: async (nextPayload) => ({ replaced: nextPayload }),
-         trimOverlaps: async (nextPayload) => ({ trimmed: nextPayload }),
-      });
-
-      const result = await captured.resolveOverlapConflict(payload);
-
-      assert.deepEqual(result, { trimmed: payload });
-   } finally {
+   using cleanup = deferCleanup(() => {
       WeeklyAvailabilityFormController.createWeeklyAvailabilityFormController = original;
       OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = originalShow;
-   }
+   });
+
+   AmenityOpeningScheduleControllerFactory.createAmenityOpeningScheduleController({
+      entityEl: {},
+      loadOptions: async () => [],
+      populateOptions: () => {},
+      submitSchedule: async () => ({ success: true }),
+      entityLabel: 'Restaurant',
+      optionsLabel: 'Restaurants',
+      payloadKey: 'restaurant',
+      resultName: result => result.restaurant,
+      replaceOverlaps: async (nextPayload) => ({ replaced: nextPayload }),
+      trimOverlaps: async (nextPayload) => ({ trimmed: nextPayload }),
+   });
+
+   const result = await captured.resolveOverlapConflict(payload);
+
+   assert.deepEqual(result, { trimmed: payload });
 });
 
 
@@ -128,25 +129,25 @@ test('Test_CreateAmenityOpeningScheduleController_TestDismissOverlap_ExpectNull'
    };
    OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => null;
 
-   try {
-      AmenityOpeningScheduleControllerFactory.createAmenityOpeningScheduleController({
-         entityEl: {},
-         loadOptions: async () => [],
-         populateOptions: () => {},
-         submitSchedule: async () => ({ success: true }),
-         entityLabel: 'Restaurant',
-         optionsLabel: 'Restaurants',
-         payloadKey: 'restaurant',
-         resultName: result => result.restaurant,
-         replaceOverlaps: async (nextPayload) => ({ replaced: nextPayload }),
-         trimOverlaps: async (nextPayload) => ({ trimmed: nextPayload }),
-      });
-
-      const result = await captured.resolveOverlapConflict(payload);
-
-      assert.equal(result, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       WeeklyAvailabilityFormController.createWeeklyAvailabilityFormController = original;
       OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = originalShow;
-   }
+   });
+
+   AmenityOpeningScheduleControllerFactory.createAmenityOpeningScheduleController({
+      entityEl: {},
+      loadOptions: async () => [],
+      populateOptions: () => {},
+      submitSchedule: async () => ({ success: true }),
+      entityLabel: 'Restaurant',
+      optionsLabel: 'Restaurants',
+      payloadKey: 'restaurant',
+      resultName: result => result.restaurant,
+      replaceOverlaps: async (nextPayload) => ({ replaced: nextPayload }),
+      trimOverlaps: async (nextPayload) => ({ trimmed: nextPayload }),
+   });
+
+   const result = await captured.resolveOverlapConflict(payload);
+
+   assert.equal(result, null);
 });

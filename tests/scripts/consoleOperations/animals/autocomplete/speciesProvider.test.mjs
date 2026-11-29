@@ -6,6 +6,7 @@ import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOpera
 import { SpeciesProvider } from '../../../../../scripts/consoleOperations/animals/autocomplete/speciesProvider.js';
 import { SpeciesSourceNormalizer } from '../../../../../scripts/consoleOperations/animals/autocomplete/speciesSourceNormalizer.js';
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 test('Test_CreateAnimalSpeciesSource_TestEmptyExhibit_ExpectCachedAllSpecies', async () => {
@@ -26,21 +27,21 @@ test('Test_CreateAnimalSpeciesSource_TestEmptyExhibit_ExpectCachedAllSpecies', a
    SpeciesSourceNormalizer.normalizeSpeciesList = (list) => list;
    SpeciesSourceNormalizer.normalizeExhibitKey = (value) => value || '';
 
-   try {
-      const source = SpeciesProvider.createAnimalSpeciesSource();
-
-      const first = await source.loadForExhibit('');
-      const second = await source.loadForExhibit('');
-
-      assert.deepEqual(first, allSpecies);
-      assert.deepEqual(second, allSpecies);
-      assert.equal(speciesLoads, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOptionsLoader.loadSpecies = originalLoad;
       AnimalsClient.getAnimalsInExhibit = originalAnimals;
       SpeciesSourceNormalizer.normalizeSpeciesList = originalNormalizeList;
       SpeciesSourceNormalizer.normalizeExhibitKey = originalNormalizeKey;
-   }
+   });
+
+   const source = SpeciesProvider.createAnimalSpeciesSource();
+
+   const first = await source.loadForExhibit('');
+   const second = await source.loadForExhibit('');
+
+   assert.deepEqual(first, allSpecies);
+   assert.deepEqual(second, allSpecies);
+   assert.equal(speciesLoads, 1);
 });
 
 
@@ -62,21 +63,21 @@ test('Test_CreateAnimalSpeciesSource_TestNamedExhibit_ExpectCachedExhibitSpecies
    SpeciesSourceNormalizer.normalizeSpeciesList = (list) => list;
    SpeciesSourceNormalizer.normalizeExhibitKey = (value) => value || '';
 
-   try {
-      const source = SpeciesProvider.createAnimalSpeciesSource();
-
-      const first = await source.loadForExhibit(exhibit);
-      const second = await source.loadForExhibit(exhibit);
-
-      assert.deepEqual(first, exhibitSpecies);
-      assert.deepEqual(second, exhibitSpecies);
-      assert.equal(exhibitLoads, 1);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOptionsLoader.loadSpecies = originalLoad;
       AnimalsClient.getAnimalsInExhibit = originalAnimals;
       SpeciesSourceNormalizer.normalizeSpeciesList = originalNormalizeList;
       SpeciesSourceNormalizer.normalizeExhibitKey = originalNormalizeKey;
-   }
+   });
+
+   const source = SpeciesProvider.createAnimalSpeciesSource();
+
+   const first = await source.loadForExhibit(exhibit);
+   const second = await source.loadForExhibit(exhibit);
+
+   assert.deepEqual(first, exhibitSpecies);
+   assert.deepEqual(second, exhibitSpecies);
+   assert.equal(exhibitLoads, 1);
 });
 
 
@@ -149,14 +150,14 @@ test('Test_FetchOffDisplaySpecies_TestClientResult_ExpectSpecies', async () => {
       return { species: [lion] };
    };
 
-   try {
-      const species = await SpeciesProvider.fetchOffDisplaySpecies();
-
-      assert.deepEqual(species, [lion]);
-      assert.deepEqual(payloads, [undefined]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getOffDisplayAnimalOptions = originalGet;
-   }
+   });
+
+   const species = await SpeciesProvider.fetchOffDisplaySpecies();
+
+   assert.deepEqual(species, [lion]);
+   assert.deepEqual(payloads, [undefined]);
 });
 
 
@@ -171,14 +172,14 @@ test('Test_FetchOffDisplaySpeciesInExhibit_TestClientPayload_ExpectSpecies', asy
       return { species: [lion] };
    };
 
-   try {
-      const species = await SpeciesProvider.fetchOffDisplaySpeciesInExhibit(exhibit);
-
-      assert.deepEqual(species, [lion]);
-      assert.deepEqual(payloads, [{ exhibit }]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getOffDisplayAnimalOptions = originalGet;
-   }
+   });
+
+   const species = await SpeciesProvider.fetchOffDisplaySpeciesInExhibit(exhibit);
+
+   assert.deepEqual(species, [lion]);
+   assert.deepEqual(payloads, [{ exhibit }]);
 });
 
 
@@ -194,17 +195,17 @@ test('Test_CreateOffDisplayAnimalSpeciesSource_TestEmptyExhibit_ExpectAllSpecies
    };
    SpeciesProvider.fetchOffDisplaySpeciesInExhibit = async () => [];
 
-   try {
-      const source = SpeciesProvider.createOffDisplayAnimalSpeciesSource();
-
-      const species = await source.loadForExhibit('');
-
-      assert.deepEqual(species, [lion]);
-      assert.deepEqual(calls, ['all']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SpeciesProvider.fetchOffDisplaySpecies = originalAll;
       SpeciesProvider.fetchOffDisplaySpeciesInExhibit = originalExhibit;
-   }
+   });
+
+   const source = SpeciesProvider.createOffDisplayAnimalSpeciesSource();
+
+   const species = await source.loadForExhibit('');
+
+   assert.deepEqual(species, [lion]);
+   assert.deepEqual(calls, ['all']);
 });
 
 
@@ -221,17 +222,17 @@ test('Test_CreateOffDisplayAnimalSpeciesSource_TestExhibit_ExpectExhibitSpecies'
       return [giraffe];
    };
 
-   try {
-      const source = SpeciesProvider.createOffDisplayAnimalSpeciesSource();
-
-      const species = await source.loadForExhibit(exhibit);
-
-      assert.deepEqual(species, [giraffe]);
-      assert.deepEqual(calls, [exhibit]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SpeciesProvider.fetchOffDisplaySpecies = originalAll;
       SpeciesProvider.fetchOffDisplaySpeciesInExhibit = originalExhibit;
-   }
+   });
+
+   const source = SpeciesProvider.createOffDisplayAnimalSpeciesSource();
+
+   const species = await source.loadForExhibit(exhibit);
+
+   assert.deepEqual(species, [giraffe]);
+   assert.deepEqual(calls, [exhibit]);
 });
 
 
@@ -245,14 +246,14 @@ test('Test_FetchVisibilityScheduleSpecies_TestClientResult_ExpectSpecies', async
       return { species: [lion] };
    };
 
-   try {
-      const species = await SpeciesProvider.fetchVisibilityScheduleSpecies();
-
-      assert.deepEqual(species, [lion]);
-      assert.deepEqual(payloads, [undefined]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getAnimalVisibilityScheduleOptions = originalGet;
-   }
+   });
+
+   const species = await SpeciesProvider.fetchVisibilityScheduleSpecies();
+
+   assert.deepEqual(species, [lion]);
+   assert.deepEqual(payloads, [undefined]);
 });
 
 
@@ -267,14 +268,14 @@ test('Test_FetchVisibilityScheduleSpeciesInExhibit_TestClientPayload_ExpectSpeci
       return { species: [lion] };
    };
 
-   try {
-      const species = await SpeciesProvider.fetchVisibilityScheduleSpeciesInExhibit(exhibit);
-
-      assert.deepEqual(species, [lion]);
-      assert.deepEqual(payloads, [{ exhibit }]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getAnimalVisibilityScheduleOptions = originalGet;
-   }
+   });
+
+   const species = await SpeciesProvider.fetchVisibilityScheduleSpeciesInExhibit(exhibit);
+
+   assert.deepEqual(species, [lion]);
+   assert.deepEqual(payloads, [{ exhibit }]);
 });
 
 
@@ -290,17 +291,17 @@ test('Test_CreateVisibilityScheduleAnimalSpeciesSource_TestEmptyExhibit_ExpectAl
    };
    SpeciesProvider.fetchVisibilityScheduleSpeciesInExhibit = async () => [];
 
-   try {
-      const source = SpeciesProvider.createVisibilityScheduleAnimalSpeciesSource();
-
-      const species = await source.loadForExhibit('');
-
-      assert.deepEqual(species, [lion]);
-      assert.deepEqual(calls, ['all']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SpeciesProvider.fetchVisibilityScheduleSpecies = originalAll;
       SpeciesProvider.fetchVisibilityScheduleSpeciesInExhibit = originalExhibit;
-   }
+   });
+
+   const source = SpeciesProvider.createVisibilityScheduleAnimalSpeciesSource();
+
+   const species = await source.loadForExhibit('');
+
+   assert.deepEqual(species, [lion]);
+   assert.deepEqual(calls, ['all']);
 });
 
 
@@ -317,17 +318,17 @@ test('Test_CreateVisibilityScheduleAnimalSpeciesSource_TestExhibit_ExpectExhibit
       return [giraffe];
    };
 
-   try {
-      const source = SpeciesProvider.createVisibilityScheduleAnimalSpeciesSource();
-
-      const species = await source.loadForExhibit(exhibit);
-
-      assert.deepEqual(species, [giraffe]);
-      assert.deepEqual(calls, [exhibit]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SpeciesProvider.fetchVisibilityScheduleSpecies = originalAll;
       SpeciesProvider.fetchVisibilityScheduleSpeciesInExhibit = originalExhibit;
-   }
+   });
+
+   const source = SpeciesProvider.createVisibilityScheduleAnimalSpeciesSource();
+
+   const species = await source.loadForExhibit(exhibit);
+
+   assert.deepEqual(species, [giraffe]);
+   assert.deepEqual(calls, [exhibit]);
 });
 
 
@@ -341,14 +342,14 @@ test('Test_FetchViewingAlertSpecies_TestClientResult_ExpectSpecies', async () =>
       return { species: [lion] };
    };
 
-   try {
-      const species = await SpeciesProvider.fetchViewingAlertSpecies();
-
-      assert.deepEqual(species, [lion]);
-      assert.deepEqual(payloads, [undefined]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getAnimalViewingAlertOptions = originalGet;
-   }
+   });
+
+   const species = await SpeciesProvider.fetchViewingAlertSpecies();
+
+   assert.deepEqual(species, [lion]);
+   assert.deepEqual(payloads, [undefined]);
 });
 
 
@@ -363,14 +364,14 @@ test('Test_FetchViewingAlertSpeciesInExhibit_TestClientPayload_ExpectSpecies', a
       return { species: [lion] };
    };
 
-   try {
-      const species = await SpeciesProvider.fetchViewingAlertSpeciesInExhibit(exhibit);
-
-      assert.deepEqual(species, [lion]);
-      assert.deepEqual(payloads, [{ exhibit }]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.getAnimalViewingAlertOptions = originalGet;
-   }
+   });
+
+   const species = await SpeciesProvider.fetchViewingAlertSpeciesInExhibit(exhibit);
+
+   assert.deepEqual(species, [lion]);
+   assert.deepEqual(payloads, [{ exhibit }]);
 });
 
 
@@ -386,17 +387,17 @@ test('Test_CreateViewingAlertAnimalSpeciesSource_TestEmptyExhibit_ExpectAllSpeci
    };
    SpeciesProvider.fetchViewingAlertSpeciesInExhibit = async () => [];
 
-   try {
-      const source = SpeciesProvider.createViewingAlertAnimalSpeciesSource();
-
-      const species = await source.loadForExhibit('');
-
-      assert.deepEqual(species, [lion]);
-      assert.deepEqual(calls, ['all']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SpeciesProvider.fetchViewingAlertSpecies = originalAll;
       SpeciesProvider.fetchViewingAlertSpeciesInExhibit = originalExhibit;
-   }
+   });
+
+   const source = SpeciesProvider.createViewingAlertAnimalSpeciesSource();
+
+   const species = await source.loadForExhibit('');
+
+   assert.deepEqual(species, [lion]);
+   assert.deepEqual(calls, ['all']);
 });
 
 
@@ -413,17 +414,17 @@ test('Test_CreateViewingAlertAnimalSpeciesSource_TestExhibit_ExpectExhibitSpecie
       return [giraffe];
    };
 
-   try {
-      const source = SpeciesProvider.createViewingAlertAnimalSpeciesSource();
-
-      const species = await source.loadForExhibit(exhibit);
-
-      assert.deepEqual(species, [giraffe]);
-      assert.deepEqual(calls, [exhibit]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SpeciesProvider.fetchViewingAlertSpecies = originalAll;
       SpeciesProvider.fetchViewingAlertSpeciesInExhibit = originalExhibit;
-   }
+   });
+
+   const source = SpeciesProvider.createViewingAlertAnimalSpeciesSource();
+
+   const species = await source.loadForExhibit(exhibit);
+
+   assert.deepEqual(species, [giraffe]);
+   assert.deepEqual(calls, [exhibit]);
 });
 
 

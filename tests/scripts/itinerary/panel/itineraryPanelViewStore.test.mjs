@@ -4,6 +4,7 @@ import test from 'node:test';
 import { ItineraryPanelView } from '../../../../scripts/itinerary/panel/components/itineraryPanelView.js';
 import { ItineraryPanelViewResolver } from '../../../../scripts/itinerary/panel/itineraryPanelViewResolver.js';
 import { ItineraryPanelViewStore } from '../../../../scripts/itinerary/panel/itineraryPanelViewStore.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 
 test('Test_ResetActiveItineraryPanelView_TestList_ExpectList', () => {
@@ -11,16 +12,16 @@ test('Test_ResetActiveItineraryPanelView_TestList_ExpectList', () => {
    ItineraryPanelViewResolver.setItineraryPanelViewInUrl = () => {};
    const view = ItineraryPanelView.ITINERARY_PANEL_VIEWS.list;
 
-   try {
-      ItineraryPanelViewStore.resetActiveItineraryPanelView(view);
-
-      const activeView = ItineraryPanelViewStore.getActiveItineraryPanelView();
-
-      assert.equal(activeView, view);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPanelViewResolver.setItineraryPanelViewInUrl = originalSet;
       ItineraryPanelViewStore.resetActiveItineraryPanelView(ItineraryPanelView.ITINERARY_PANEL_VIEWS.list);
-   }
+   });
+
+   ItineraryPanelViewStore.resetActiveItineraryPanelView(view);
+
+   const activeView = ItineraryPanelViewStore.getActiveItineraryPanelView();
+
+   assert.equal(activeView, view);
 });
 
 
@@ -30,16 +31,16 @@ test('Test_SetActiveItineraryPanelView_TestDayPlanner_ExpectUrlUpdated', () => {
    ItineraryPanelViewResolver.setItineraryPanelViewInUrl = (nextView) => { urls.push(nextView); };
    const view = ItineraryPanelView.ITINERARY_PANEL_VIEWS.dayPlanner;
 
-   try {
-      ItineraryPanelViewStore.resetActiveItineraryPanelView(ItineraryPanelView.ITINERARY_PANEL_VIEWS.list);
-      ItineraryPanelViewStore.setActiveItineraryPanelView(view);
-
-      const activeView = ItineraryPanelViewStore.getActiveItineraryPanelView();
-
-      assert.equal(activeView, view);
-      assert.deepEqual(urls, [view]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ItineraryPanelViewResolver.setItineraryPanelViewInUrl = originalSet;
       ItineraryPanelViewStore.resetActiveItineraryPanelView(ItineraryPanelView.ITINERARY_PANEL_VIEWS.list);
-   }
+   });
+
+   ItineraryPanelViewStore.resetActiveItineraryPanelView(ItineraryPanelView.ITINERARY_PANEL_VIEWS.list);
+   ItineraryPanelViewStore.setActiveItineraryPanelView(view);
+
+   const activeView = ItineraryPanelViewStore.getActiveItineraryPanelView();
+
+   assert.equal(activeView, view);
+   assert.deepEqual(urls, [view]);
 });

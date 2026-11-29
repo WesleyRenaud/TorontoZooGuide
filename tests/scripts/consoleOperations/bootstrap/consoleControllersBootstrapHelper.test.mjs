@@ -5,6 +5,7 @@ import { ConsoleControllersBootstrapHelper } from '../../../../scripts/consoleOp
 import { AnimalSpeciesController } from '../../../../scripts/consoleOperations/animals/controllers/animalSpeciesController.js';
 import { SpeciesProvider } from '../../../../scripts/consoleOperations/animals/autocomplete/speciesProvider.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 test('Test_AnimalSpeciesAutocompleteKeys_TestRegistry_ExpectKnownKeys', () => {
    assert.deepEqual(ConsoleControllersBootstrapHelper.ANIMAL_SPECIES_AUTOCOMPLETE_KEYS, [
@@ -96,42 +97,42 @@ test('Test_CreateAnimalSpeciesSourceForKey_TestOnDisplayAndDefault_ExpectMatchin
    SpeciesProvider.createVisibilityScheduleAnimalSpeciesSource = () => visibilityScheduleSource;
    SpeciesProvider.createViewingAlertAnimalSpeciesSource = () => viewingAlertSource;
 
-   try {
-      assert.equal(
-         ConsoleControllersBootstrapHelper.createAnimalSpeciesSourceForKey('onDisplay'),
-         offDisplaySource
-      );
-      assert.equal(
-         ConsoleControllersBootstrapHelper.createAnimalSpeciesSourceForKey('onDisplayForSeason'),
-         offDisplayForSeasonSource
-      );
-      assert.equal(
-         ConsoleControllersBootstrapHelper.createAnimalSpeciesSourceForKey('removeVisibilitySchedule'),
-         visibilityScheduleSource
-      );
-      assert.equal(
-         ConsoleControllersBootstrapHelper.createAnimalSpeciesSourceForKey('removeViewingAlert'),
-         viewingAlertSource
-      );
-      assert.equal(
-         ConsoleControllersBootstrapHelper.createAnimalSpeciesSourceForKey('offDisplay'),
-         defaultSource
-      );
-      assert.equal(
-         ConsoleControllersBootstrapHelper.createAnimalSpeciesSourceForKey('visibilitySchedule'),
-         defaultSource
-      );
-      assert.equal(
-         ConsoleControllersBootstrapHelper.createAnimalSpeciesSourceForKey('viewingAlert'),
-         defaultSource
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       SpeciesProvider.createAnimalSpeciesSource = originalDefault;
       SpeciesProvider.createOffDisplayAnimalSpeciesSource = originalOffDisplay;
       SpeciesProvider.createOffDisplayForSeasonAnimalSpeciesSource = originalOffDisplayForSeason;
       SpeciesProvider.createVisibilityScheduleAnimalSpeciesSource = originalVisibilitySchedule;
       SpeciesProvider.createViewingAlertAnimalSpeciesSource = originalViewingAlert;
-   }
+   });
+
+   assert.equal(
+      ConsoleControllersBootstrapHelper.createAnimalSpeciesSourceForKey('onDisplay'),
+      offDisplaySource
+   );
+   assert.equal(
+      ConsoleControllersBootstrapHelper.createAnimalSpeciesSourceForKey('onDisplayForSeason'),
+      offDisplayForSeasonSource
+   );
+   assert.equal(
+      ConsoleControllersBootstrapHelper.createAnimalSpeciesSourceForKey('removeVisibilitySchedule'),
+      visibilityScheduleSource
+   );
+   assert.equal(
+      ConsoleControllersBootstrapHelper.createAnimalSpeciesSourceForKey('removeViewingAlert'),
+      viewingAlertSource
+   );
+   assert.equal(
+      ConsoleControllersBootstrapHelper.createAnimalSpeciesSourceForKey('offDisplay'),
+      defaultSource
+   );
+   assert.equal(
+      ConsoleControllersBootstrapHelper.createAnimalSpeciesSourceForKey('visibilitySchedule'),
+      defaultSource
+   );
+   assert.equal(
+      ConsoleControllersBootstrapHelper.createAnimalSpeciesSourceForKey('viewingAlert'),
+      defaultSource
+   );
 });
 
 
@@ -159,44 +160,44 @@ test('Test_InitAnimalSpeciesAutocompletes_TestAnimalsRefs_ExpectControllersCreat
    SpeciesProvider.createVisibilityScheduleAnimalSpeciesSource = () => visibilityScheduleSource;
    SpeciesProvider.createViewingAlertAnimalSpeciesSource = () => viewingAlertSource;
 
-   try {
-      const animals = Object.fromEntries(
-         ConsoleControllersBootstrapHelper.ANIMAL_SPECIES_AUTOCOMPLETE_KEYS.map((key) => [
-            key,
-            {
-               speciesEl: { id: `${key}-species` },
-               speciesResultsEl: { id: `${key}-results` },
-               exhibitEl: { id: `${key}-exhibit` },
-            },
-         ])
-      );
-
-      ConsoleControllersBootstrapHelper.initAnimalSpeciesAutocompletes(animals);
-
-      assert.deepEqual(calls[Position.FIRST], {
-         inputEl: animals.offDisplay.speciesEl,
-         resultsEl: animals.offDisplay.speciesResultsEl,
-         exhibitEl: animals.offDisplay.exhibitEl,
-         speciesSource: defaultSource,
-      });
-      assert.deepEqual(calls.map((call) => call.speciesSource), [
-         defaultSource,
-         offDisplaySource,
-         defaultSource,
-         offDisplayForSeasonSource,
-         defaultSource,
-         visibilityScheduleSource,
-         defaultSource,
-         viewingAlertSource,
-      ]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       AnimalSpeciesController.createAnimalSpeciesAutocompleteController = originalCreate;
       SpeciesProvider.createAnimalSpeciesSource = originalDefault;
       SpeciesProvider.createOffDisplayAnimalSpeciesSource = originalOffDisplay;
       SpeciesProvider.createOffDisplayForSeasonAnimalSpeciesSource = originalOffDisplayForSeason;
       SpeciesProvider.createVisibilityScheduleAnimalSpeciesSource = originalVisibilitySchedule;
       SpeciesProvider.createViewingAlertAnimalSpeciesSource = originalViewingAlert;
-   }
+   });
+
+   const animals = Object.fromEntries(
+      ConsoleControllersBootstrapHelper.ANIMAL_SPECIES_AUTOCOMPLETE_KEYS.map((key) => [
+         key,
+         {
+            speciesEl: { id: `${key}-species` },
+            speciesResultsEl: { id: `${key}-results` },
+            exhibitEl: { id: `${key}-exhibit` },
+         },
+      ])
+   );
+
+   ConsoleControllersBootstrapHelper.initAnimalSpeciesAutocompletes(animals);
+
+   assert.deepEqual(calls[Position.FIRST], {
+      inputEl: animals.offDisplay.speciesEl,
+      resultsEl: animals.offDisplay.speciesResultsEl,
+      exhibitEl: animals.offDisplay.exhibitEl,
+      speciesSource: defaultSource,
+   });
+   assert.deepEqual(calls.map((call) => call.speciesSource), [
+      defaultSource,
+      offDisplaySource,
+      defaultSource,
+      offDisplayForSeasonSource,
+      defaultSource,
+      visibilityScheduleSource,
+      defaultSource,
+      viewingAlertSource,
+   ]);
 });
 
 
@@ -252,24 +253,24 @@ test('Test_WireControllerBindings_TestStubbedBinding_ExpectCreateCalled', () => 
       },
    ];
 
-   try {
-      ConsoleControllersBootstrapHelper.wireControllerBindings({
-         refs: {
-            animals: {
-               offDisplay: { panelEl: { id: 'off' }, statusEl: {} },
-               onDisplay: { panelEl: { id: 'on' }, statusEl: {} },
-            },
-         },
-         activatePanel,
-         specialControllers,
-      });
-
-      assert.equal(calls.length, 2);
-      assert.equal(calls.at(Position.FIRST).panelEl.id, 'off');
-      assert.equal(calls.at(Position.FIRST).activatePanel, activatePanel);
-      assert.deepEqual(calls.at(Position.FIRST).occurrenceFilterController, { id: 'filter' });
-      assert.deepEqual(calls[1], ['second', { id: 'on' }]);
-   } finally {
+   using cleanup = deferCleanup(() => {
       ConsoleControllersBootstrapHelper.CONTROLLER_BINDINGS = originalBindings;
-   }
+   });
+
+   ConsoleControllersBootstrapHelper.wireControllerBindings({
+      refs: {
+         animals: {
+            offDisplay: { panelEl: { id: 'off' }, statusEl: {} },
+            onDisplay: { panelEl: { id: 'on' }, statusEl: {} },
+         },
+      },
+      activatePanel,
+      specialControllers,
+   });
+
+   assert.equal(calls.length, 2);
+   assert.equal(calls.at(Position.FIRST).panelEl.id, 'off');
+   assert.equal(calls.at(Position.FIRST).activatePanel, activatePanel);
+   assert.deepEqual(calls.at(Position.FIRST).occurrenceFilterController, { id: 'filter' });
+   assert.deepEqual(calls[1], ['second', { id: 'on' }]);
 });

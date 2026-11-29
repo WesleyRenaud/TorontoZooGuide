@@ -5,6 +5,7 @@ import { ScheduleConflictBlockerAnalyzer } from '../../../../scripts/itinerary/w
 import { DayPlannerScheduleController } from '../../../../scripts/itinerary/panel/dayPlannerScheduleController.js';
 import { ScheduleConflictChecker } from '../../../../scripts/itinerary/wizard/scheduleConflictChecker.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 const _tenAm = '10:00 AM';
 const _elevenAm = '11:00 AM';
@@ -159,16 +160,16 @@ test('Test_GetTrimmedGuardiansTalkMinutes_TestPartialBlocker_ExpectTrimmed', () 
    const talk = { start_time: _tenAm, end_time: _elevenAm };
    const blockers = [{ start_time: _tenAm, end_time: _tenThirtyAm }];
 
-   try {
-      const trimmed = ScheduleConflictBlockerAnalyzer.getTrimmedGuardiansTalkMinutes(
-         talk,
-         blockers
-      );
-
-      assert.deepEqual(trimmed, { start: _tenThirtyAmMinutes, end: _elevenAmMinutes });
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleController.parseClockTimeMinutes = originalParse;
-   }
+   });
+
+   const trimmed = ScheduleConflictBlockerAnalyzer.getTrimmedGuardiansTalkMinutes(
+      talk,
+      blockers
+   );
+
+   assert.deepEqual(trimmed, { start: _tenThirtyAmMinutes, end: _elevenAmMinutes });
 });
 
 
@@ -177,16 +178,16 @@ test('Test_GetTrimmedGuardiansTalkMinutes_TestFullCover_ExpectNull', () => {
    const talk = { start_time: _tenAm, end_time: _elevenAm };
    const blockers = [{ start_time: _tenAm, end_time: _elevenAm }];
 
-   try {
-      const trimmed = ScheduleConflictBlockerAnalyzer.getTrimmedGuardiansTalkMinutes(
-         talk,
-         blockers
-      );
-
-      assert.equal(trimmed, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleController.parseClockTimeMinutes = originalParse;
-   }
+   });
+
+   const trimmed = ScheduleConflictBlockerAnalyzer.getTrimmedGuardiansTalkMinutes(
+      talk,
+      blockers
+   );
+
+   assert.equal(trimmed, null);
 });
 
 
@@ -195,16 +196,16 @@ test('Test_IsGuardiansTalkFullyCoveredByBlockers_TestFullCover_ExpectTrue', () =
    const talk = { start_time: _tenAm, end_time: _elevenAm };
    const blockers = [{ start_time: _tenAm, end_time: _elevenAm }];
 
-   try {
-      const covered = ScheduleConflictBlockerAnalyzer.isGuardiansTalkFullyCoveredByBlockers(
-         talk,
-         blockers
-      );
-
-      assert.equal(covered, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleController.parseClockTimeMinutes = originalParse;
-   }
+   });
+
+   const covered = ScheduleConflictBlockerAnalyzer.isGuardiansTalkFullyCoveredByBlockers(
+      talk,
+      blockers
+   );
+
+   assert.equal(covered, true);
 });
 
 
@@ -212,16 +213,16 @@ test('Test_IsGuardiansTalkFullyCoveredByBlockers_TestZeroDuration_ExpectTrue', (
    const originalParse = _stubParseClockMinutes(_clockMinutes());
    const talk = { start_time: _tenAm, end_time: _tenAm };
 
-   try {
-      const covered = ScheduleConflictBlockerAnalyzer.isGuardiansTalkFullyCoveredByBlockers(
-         talk,
-         []
-      );
-
-      assert.equal(covered, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleController.parseClockTimeMinutes = originalParse;
-   }
+   });
+
+   const covered = ScheduleConflictBlockerAnalyzer.isGuardiansTalkFullyCoveredByBlockers(
+      talk,
+      []
+   );
+
+   assert.equal(covered, true);
 });
 
 
@@ -230,16 +231,16 @@ test('Test_GuardiansTalkRequiresTrimOverride_TestPartialBlocker_ExpectTrue', () 
    const talk = { start_time: _tenAm, end_time: _elevenAm };
    const blockers = [{ start_time: _tenAm, end_time: _tenThirtyAm }];
 
-   try {
-      const requiresTrim = ScheduleConflictBlockerAnalyzer.guardiansTalkRequiresTrimOverride(
-         talk,
-         blockers
-      );
-
-      assert.equal(requiresTrim, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleController.parseClockTimeMinutes = originalParse;
-   }
+   });
+
+   const requiresTrim = ScheduleConflictBlockerAnalyzer.guardiansTalkRequiresTrimOverride(
+      talk,
+      blockers
+   );
+
+   assert.equal(requiresTrim, true);
 });
 
 
@@ -247,16 +248,16 @@ test('Test_GuardiansTalkRequiresTrimOverride_TestNoBlockers_ExpectFalse', () => 
    const originalParse = _stubParseClockMinutes(_clockMinutes());
    const talk = { start_time: _tenAm, end_time: _elevenAm };
 
-   try {
-      const requiresTrim = ScheduleConflictBlockerAnalyzer.guardiansTalkRequiresTrimOverride(
-         talk,
-         []
-      );
-
-      assert.equal(requiresTrim, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleController.parseClockTimeMinutes = originalParse;
-   }
+   });
+
+   const requiresTrim = ScheduleConflictBlockerAnalyzer.guardiansTalkRequiresTrimOverride(
+      talk,
+      []
+   );
+
+   assert.equal(requiresTrim, false);
 });
 
 
@@ -265,16 +266,16 @@ test('Test_GuardiansTalkRequiresTrimOverride_TestFullCover_ExpectFalse', () => {
    const talk = { start_time: _tenAm, end_time: _elevenAm };
    const blockers = [{ start_time: _tenAm, end_time: _elevenAm }];
 
-   try {
-      const requiresTrim = ScheduleConflictBlockerAnalyzer.guardiansTalkRequiresTrimOverride(
-         talk,
-         blockers
-      );
-
-      assert.equal(requiresTrim, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       DayPlannerScheduleController.parseClockTimeMinutes = originalParse;
-   }
+   });
+
+   const requiresTrim = ScheduleConflictBlockerAnalyzer.guardiansTalkRequiresTrimOverride(
+      talk,
+      blockers
+   );
+
+   assert.equal(requiresTrim, false);
 });
 
 
@@ -318,21 +319,21 @@ test('Test_GetSelectionBlockersForItem_TestOrdering_ExpectWildAndTalks', () => {
       items: [giraffe, tiger, lion, later],
    };
 
-   try {
-      const blockers = ScheduleConflictBlockerAnalyzer.getSelectionBlockersForItem(
-         selection,
-         lion
-      );
-
-      assert.deepEqual(
-         blockers.map((item) => item.name),
-         [giraffe.name, tiger.name]
-      );
-      assert.equal(blockers[Position.FIRST], giraffe);
-      assert.equal(blockers[Position.SECOND], tiger);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreConflictItemTypes(originals);
-   }
+   });
+
+   const blockers = ScheduleConflictBlockerAnalyzer.getSelectionBlockersForItem(
+      selection,
+      lion
+   );
+
+   assert.deepEqual(
+      blockers.map((item) => item.name),
+      [giraffe.name, tiger.name]
+   );
+   assert.equal(blockers[Position.FIRST], giraffe);
+   assert.equal(blockers[Position.SECOND], tiger);
 });
 
 
@@ -367,17 +368,17 @@ test('Test_GetGuardiansTalkTrimBlockers_TestExtraEncounter_ExpectIncluded', () =
       items: [giraffe, tiger, lion, later],
    };
 
-   try {
-      const blockers = ScheduleConflictBlockerAnalyzer.getGuardiansTalkTrimBlockers(
-         selection,
-         lion,
-         extra
-      );
-
-      assert.ok(blockers.some((item) => item.name === extra.name));
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreConflictItemTypes(originals);
-   }
+   });
+
+   const blockers = ScheduleConflictBlockerAnalyzer.getGuardiansTalkTrimBlockers(
+      selection,
+      lion,
+      extra
+   );
+
+   assert.ok(blockers.some((item) => item.name === extra.name));
 });
 
 
@@ -400,17 +401,17 @@ test('Test_EncounterHasScheduleExceptionWithSelectedTalks_TestTrimRequired_Expec
       items: [tiger],
    };
 
-   try {
-      const hasException = ScheduleConflictBlockerAnalyzer.encounterHasScheduleExceptionWithSelectedTalks(
-         selection,
-         encounter
-      );
-
-      assert.equal(hasException, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreConflictItemTypes(originals);
       DayPlannerScheduleController.parseClockTimeMinutes = originalParse;
-   }
+   });
+
+   const hasException = ScheduleConflictBlockerAnalyzer.encounterHasScheduleExceptionWithSelectedTalks(
+      selection,
+      encounter
+   );
+
+   assert.equal(hasException, true);
 });
 
 
@@ -428,17 +429,17 @@ test('Test_EncounterHasScheduleExceptionWithSelectedTalks_TestNoTalks_ExpectFals
       items: [otherEncounter],
    };
 
-   try {
-      const hasException = ScheduleConflictBlockerAnalyzer.encounterHasScheduleExceptionWithSelectedTalks(
-         selection,
-         encounter
-      );
-
-      assert.equal(hasException, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreConflictItemTypes(originals);
       DayPlannerScheduleController.parseClockTimeMinutes = originalParse;
-   }
+   });
+
+   const hasException = ScheduleConflictBlockerAnalyzer.encounterHasScheduleExceptionWithSelectedTalks(
+      selection,
+      encounter
+   );
+
+   assert.equal(hasException, false);
 });
 
 
@@ -461,17 +462,17 @@ test('Test_EncounterHasScheduleExceptionWithSelectedTalks_TestNoOverlap_ExpectFa
       items: [tiger],
    };
 
-   try {
-      const hasException = ScheduleConflictBlockerAnalyzer.encounterHasScheduleExceptionWithSelectedTalks(
-         selection,
-         encounter
-      );
-
-      assert.equal(hasException, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreConflictItemTypes(originals);
       DayPlannerScheduleController.parseClockTimeMinutes = originalParse;
-   }
+   });
+
+   const hasException = ScheduleConflictBlockerAnalyzer.encounterHasScheduleExceptionWithSelectedTalks(
+      selection,
+      encounter
+   );
+
+   assert.equal(hasException, false);
 });
 
 
@@ -497,15 +498,15 @@ test('Test_EncounterHasScheduleExceptionWithSelectedTalks_TestFullyCoveredTrim_E
       items: [tiger],
    };
 
-   try {
-      const hasException = ScheduleConflictBlockerAnalyzer.encounterHasScheduleExceptionWithSelectedTalks(
-         selection,
-         encounter
-      );
-
-      assert.equal(hasException, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       _restoreConflictItemTypes(originals);
       DayPlannerScheduleController.parseClockTimeMinutes = originalParse;
-   }
+   });
+
+   const hasException = ScheduleConflictBlockerAnalyzer.encounterHasScheduleExceptionWithSelectedTalks(
+      selection,
+      encounter
+   );
+
+   assert.equal(hasException, true);
 });

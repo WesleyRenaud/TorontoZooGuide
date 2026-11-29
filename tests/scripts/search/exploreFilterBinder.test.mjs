@@ -6,6 +6,7 @@ import { ExploreFilterBinder } from '../../../scripts/search/exploreFilterBinder
 import { Strings } from '../../../scripts/strings.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -68,13 +69,13 @@ test('Test_GetSelectedTransportationRoute_TestChecked_ExpectValue', () => {
       selector === ExploreFilterBinder.TRANSPORTATION_ROUTE_SELECTOR ? input : originalQuery(selector)
    );
 
-   try {
-      const route = ExploreFilterBinder.getSelectedTransportationRoute();
-
-      assert.equal(route, value);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.querySelector = originalQuery;
-   }
+   });
+
+   const route = ExploreFilterBinder.getSelectedTransportationRoute();
+
+   assert.equal(route, value);
 });
 
 
@@ -96,17 +97,17 @@ test('Test_CreateFallbackExploreFilter_TestDefault_ExpectAnimalFlags', () => {
    const original = ExploreFilter.buildExploreSearchIncludeFlags;
    ExploreFilter.buildExploreSearchIncludeFlags = (types, route) => ({ types, route });
 
-   try {
-      const filter = ExploreFilterBinder.createFallbackExploreFilter();
-
-      assert.deepEqual(filter.getSelectedTypes(), [ItemType.ANIMAL]);
-      assert.deepEqual(filter.buildSearchIncludeFlags(), {
-         types: [ItemType.ANIMAL],
-         route: 'none',
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ExploreFilter.buildExploreSearchIncludeFlags = original;
-   }
+   });
+
+   const filter = ExploreFilterBinder.createFallbackExploreFilter();
+
+   assert.deepEqual(filter.getSelectedTypes(), [ItemType.ANIMAL]);
+   assert.deepEqual(filter.buildSearchIncludeFlags(), {
+      types: [ItemType.ANIMAL],
+      route: 'none',
+   });
 });
 
 
@@ -219,21 +220,21 @@ test('Test_CreateExploreFilterState_TestSelection_ExpectFlags', () => {
    const route = 'summer';
    ExploreFilter.buildExploreSearchIncludeFlags = (types, nextRoute) => ({ types, route: nextRoute });
 
-   try {
-      const animal = _createCheckbox(ItemType.ANIMAL, { checked: true });
-      const state = ExploreFilterBinder.createExploreFilterState({
-         checkboxes: [animal],
-         getTransportationRoute: () => route,
-      });
-
-      assert.deepEqual(state.getSelectedTypes(), [ItemType.ANIMAL, ItemType.TRANSPORTATION_ROUTE]);
-      assert.deepEqual(state.buildSearchIncludeFlags(), {
-         types: [ItemType.ANIMAL, ItemType.TRANSPORTATION_ROUTE],
-         route,
-      });
-   } finally {
+   using cleanup = deferCleanup(() => {
       ExploreFilter.buildExploreSearchIncludeFlags = original;
-   }
+   });
+
+   const animal = _createCheckbox(ItemType.ANIMAL, { checked: true });
+   const state = ExploreFilterBinder.createExploreFilterState({
+      checkboxes: [animal],
+      getTransportationRoute: () => route,
+   });
+
+   assert.deepEqual(state.getSelectedTypes(), [ItemType.ANIMAL, ItemType.TRANSPORTATION_ROUTE]);
+   assert.deepEqual(state.buildSearchIncludeFlags(), {
+      types: [ItemType.ANIMAL, ItemType.TRANSPORTATION_ROUTE],
+      route,
+   });
 });
 
 
@@ -248,19 +249,19 @@ test('Test_BindDropdownEvents_TestOpenClose_ExpectToggle', () => {
       documentListeners[eventName] = handler;
    };
 
-   try {
-      ExploreFilterBinder.bindDropdownEvents({ multiSelect, button, dropdown });
-      button.listeners.click({ stopPropagation() {} });
-      const opened = multiSelect.classList.contains('open');
-      dropdown.listeners.click({ stopPropagation() {} });
-      documentListeners.click();
-      const closed = multiSelect.classList.contains('open');
-
-      assert.equal(opened, true);
-      assert.equal(closed, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       document.addEventListener = originalAdd;
-   }
+   });
+
+   ExploreFilterBinder.bindDropdownEvents({ multiSelect, button, dropdown });
+   button.listeners.click({ stopPropagation() {} });
+   const opened = multiSelect.classList.contains('open');
+   dropdown.listeners.click({ stopPropagation() {} });
+   documentListeners.click();
+   const closed = multiSelect.classList.contains('open');
+
+   assert.equal(opened, true);
+   assert.equal(closed, false);
 });
 
 

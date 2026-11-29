@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import closing
 import runpy
 import sqlite3
 
@@ -33,9 +34,7 @@ class _Conn:
 
 
 def Test_CreateSchema_TestExistingClosureStatuses_ExpectPreserved() -> None:
-   connection = sqlite3.connect( ':memory:' )
-
-   try:
+   with closing( sqlite3.connect( ':memory:' ) ) as connection:
       cursor = connection.cursor()
       SchemaCreator.create( cursor )
       cursor.execute(
@@ -57,8 +56,6 @@ def Test_CreateSchema_TestExistingClosureStatuses_ExpectPreserved() -> None:
       assert cursor.execute(
          'SELECT GIFT_SHOP, IS_CLOSED, CLOSED_FOR_SEASON FROM GiftShopStatus'
       ).fetchall() == [ ( 'Test Gift Shop', 1, 1 ) ]
-   finally:
-      connection.close()
 
 
 def Test_ApplySchema_TestMonkeypatchedConnect_ExpectSchemaMigrateCommit(

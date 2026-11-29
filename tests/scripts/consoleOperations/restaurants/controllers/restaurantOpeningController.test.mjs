@@ -8,6 +8,7 @@ import { OpeningScheduleOverlapFragment } from '../../../../../scripts/consoleOp
 import { WeeklyAvailabilityFormController } from '../../../../../scripts/consoleOperations/forms/weeklyAvailabilityFormController.js';
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 function _captureWeeklyForm() {
@@ -30,17 +31,17 @@ test('Test_CreateRestaurantOpeningScheduleController_TestWiring_ExpectWeeklyForm
    const entity = 'Peaks';
    const capture = _captureWeeklyForm();
 
-   try {
-      RestaurantOpeningController.createRestaurantOpeningScheduleController({});
-
-      assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadRestaurants);
-      assert.equal(capture.getCaptured().submitSchedule, ConsoleOperationsClient.setRestaurantOpeningSchedule);
-      assert.equal(capture.getCaptured().entityLabel, Strings.entityLabels.restaurant);
-      assert.equal(capture.getCaptured().payloadKey, 'restaurant');
-      assert.equal(capture.getCaptured().resultName({ restaurant: entity }), entity);
-   } finally {
+   using cleanup = deferCleanup(() => {
       capture.restore();
-   }
+   });
+
+   RestaurantOpeningController.createRestaurantOpeningScheduleController({});
+
+   assert.equal(capture.getCaptured().loadOptions, ConsoleOptionsLoader.loadRestaurants);
+   assert.equal(capture.getCaptured().submitSchedule, ConsoleOperationsClient.setRestaurantOpeningSchedule);
+   assert.equal(capture.getCaptured().entityLabel, Strings.entityLabels.restaurant);
+   assert.equal(capture.getCaptured().payloadKey, 'restaurant');
+   assert.equal(capture.getCaptured().resultName({ restaurant: entity }), entity);
 });
 
 
@@ -54,16 +55,16 @@ test('Test_CreateRestaurantOpeningScheduleController_TestResolveOverlapReplace_E
       OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
    );
 
-   try {
-      RestaurantOpeningController.createRestaurantOpeningScheduleController({});
-      const result = await capture.getCaptured().resolveOverlapConflict(payload);
-
-      assert.deepEqual(result, { replaced: payload });
-   } finally {
+   using cleanup = deferCleanup(() => {
       OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = originalShow;
       ConsoleOperationsClient.replaceRestaurantOpeningScheduleOverlaps = originalReplace;
       capture.restore();
-   }
+   });
+
+   RestaurantOpeningController.createRestaurantOpeningScheduleController({});
+   const result = await capture.getCaptured().resolveOverlapConflict(payload);
+
+   assert.deepEqual(result, { replaced: payload });
 });
 
 
@@ -77,16 +78,16 @@ test('Test_CreateRestaurantOpeningScheduleController_TestResolveOverlapTrim_Expe
       OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
    );
 
-   try {
-      RestaurantOpeningController.createRestaurantOpeningScheduleController({});
-      const result = await capture.getCaptured().resolveOverlapConflict(payload);
-
-      assert.deepEqual(result, { trimmed: payload });
-   } finally {
+   using cleanup = deferCleanup(() => {
       OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = originalShow;
       ConsoleOperationsClient.trimRestaurantOpeningScheduleOverlaps = originalTrim;
       capture.restore();
-   }
+   });
+
+   RestaurantOpeningController.createRestaurantOpeningScheduleController({});
+   const result = await capture.getCaptured().resolveOverlapConflict(payload);
+
+   assert.deepEqual(result, { trimmed: payload });
 });
 
 
@@ -96,13 +97,13 @@ test('Test_CreateRestaurantOpeningScheduleController_TestResolveOverlapCancel_Ex
    const originalShow = OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog;
    OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => null;
 
-   try {
-      RestaurantOpeningController.createRestaurantOpeningScheduleController({});
-      const result = await capture.getCaptured().resolveOverlapConflict(payload);
-
-      assert.equal(result, null);
-   } finally {
+   using cleanup = deferCleanup(() => {
       OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = originalShow;
       capture.restore();
-   }
+   });
+
+   RestaurantOpeningController.createRestaurantOpeningScheduleController({});
+   const result = await capture.getCaptured().resolveOverlapConflict(payload);
+
+   assert.equal(result, null);
 });

@@ -8,6 +8,7 @@ import { AnimalSelectorControllerHelper } from '../../../../scripts/itinerary/se
 import { RegionStorageStore } from '../../../../scripts/itinerary/selectors/regionSelector/regionStorageStore.js';
 import { SelectorControllerFactory } from '../../../../scripts/itinerary/selectors/selectorControllerFactory.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
@@ -29,30 +30,30 @@ test('Test_CreateItineraryAnimalSelectorController_TestWiring_ExpectFactoryConfi
    AnimalSelectorModel.getAnimalId = (row) => row.id;
    RegionStorageStore.restoreRemovedAnimalKey = () => {};
 
-   try {
-      const controller = AnimalSelector.createItineraryAnimalSelectorController({
-         mountEl: document.createElement('div'),
-      });
-
-      assert.deepEqual(controller, controllerResult);
-      assert.equal(captured.storageKey, AnimalSelector.STORAGE_KEY);
-      assert.equal(captured.migrateSelected, AnimalSelectorModel.migrateStoredAnimals);
-      assert.equal(captured.renderRowLeft, AnimalSelectorRenderer.renderAnimalSelectorRowLeft);
-      const animals = [1];
-      assert.equal(captured.extractRows({ animals }).at(Position.FIRST), animals.at(Position.FIRST));
-      const query = 'lion';
-      assert.deepEqual(
-         captured.buildSearchPayload(query),
-         AnimalSelectorControllerHelper.buildAnimalSearchPayload(query, false)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;
       AnimalSelectorControllerHelper.shouldConfirmOffDisplayAnimal = originalShouldConfirm;
       AnimalSelectorControllerHelper.promptForOffDisplayAnimalSelection = originalPrompt;
       AnimalSelectorControllerHelper.renderOffDisplayAnimalControls = originalRender;
       RegionStorageStore.restoreRemovedAnimalKey = originalRestore;
       AnimalSelectorModel.getAnimalId = originalGetId;
-   }
+   });
+
+   const controller = AnimalSelector.createItineraryAnimalSelectorController({
+      mountEl: document.createElement('div'),
+   });
+
+   assert.deepEqual(controller, controllerResult);
+   assert.equal(captured.storageKey, AnimalSelector.STORAGE_KEY);
+   assert.equal(captured.migrateSelected, AnimalSelectorModel.migrateStoredAnimals);
+   assert.equal(captured.renderRowLeft, AnimalSelectorRenderer.renderAnimalSelectorRowLeft);
+   const animals = [1];
+   assert.equal(captured.extractRows({ animals }).at(Position.FIRST), animals.at(Position.FIRST));
+   const query = 'lion';
+   assert.deepEqual(
+      captured.buildSearchPayload(query),
+      AnimalSelectorControllerHelper.buildAnimalSearchPayload(query, false)
+   );
 });
 
 
@@ -73,24 +74,24 @@ test('Test_OnBeforeToggleAdd_TestNoConfirm_ExpectRestoreAndProceed', () => {
    AnimalSelectorControllerHelper.shouldConfirmOffDisplayAnimal = () => false;
    const rowId = 'a1';
 
-   try {
-      AnimalSelector.createItineraryAnimalSelectorController({
-         mountEl: document.createElement('div'),
-      });
-      captured.onBeforeToggleAdd({
-         row: { id: rowId },
-         isSelected: false,
-         proceed: () => proceeds.push('add'),
-      });
-
-      assert.deepEqual(restores, [rowId]);
-      assert.deepEqual(proceeds, ['add']);
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;
       AnimalSelectorControllerHelper.shouldConfirmOffDisplayAnimal = originalShouldConfirm;
       RegionStorageStore.restoreRemovedAnimalKey = originalRestore;
       AnimalSelectorModel.getAnimalId = originalGetId;
-   }
+   });
+
+   AnimalSelector.createItineraryAnimalSelectorController({
+      mountEl: document.createElement('div'),
+   });
+   captured.onBeforeToggleAdd({
+      row: { id: rowId },
+      isSelected: false,
+      proceed: () => proceeds.push('add'),
+   });
+
+   assert.deepEqual(restores, [rowId]);
+   assert.deepEqual(proceeds, ['add']);
 });
 
 
@@ -116,25 +117,25 @@ test('Test_OnBeforeToggleAdd_TestOffDisplay_ExpectPrompt', () => {
       complete();
    };
 
-   try {
-      AnimalSelector.createItineraryAnimalSelectorController({
-         mountEl: document.createElement('div'),
-      });
-      captured.onBeforeToggleAdd({
-         row: { id: rowId },
-         isSelected: true,
-         proceed: () => proceeds.push('confirm'),
-      });
-
-      assert.deepEqual(prompts, [rowId]);
-      assert.ok(proceeds.includes('confirm'));
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;
       AnimalSelectorControllerHelper.shouldConfirmOffDisplayAnimal = originalShouldConfirm;
       AnimalSelectorControllerHelper.promptForOffDisplayAnimalSelection = originalPrompt;
       RegionStorageStore.restoreRemovedAnimalKey = originalRestore;
       AnimalSelectorModel.getAnimalId = originalGetId;
-   }
+   });
+
+   AnimalSelector.createItineraryAnimalSelectorController({
+      mountEl: document.createElement('div'),
+   });
+   captured.onBeforeToggleAdd({
+      row: { id: rowId },
+      isSelected: true,
+      proceed: () => proceeds.push('confirm'),
+   });
+
+   assert.deepEqual(prompts, [rowId]);
+   assert.ok(proceeds.includes('confirm'));
 });
 
 
@@ -153,22 +154,22 @@ test('Test_RenderExtraControls_TestIncludeOffDisplay_ExpectSearchPayload', () =>
    };
    const query = 'lion';
 
-   try {
-      AnimalSelector.createItineraryAnimalSelectorController({
-         mountEl: document.createElement('div'),
-      });
-      captured.renderExtraControls({
-         bodyEl: document.createElement('div'),
-         rerunSearch: () => {},
-      });
-
-      assert.deepEqual(
-         captured.buildSearchPayload(query),
-         AnimalSelectorControllerHelper.buildAnimalSearchPayload(query, true)
-      );
-   } finally {
+   using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;
       AnimalSelectorControllerHelper.renderOffDisplayAnimalControls = originalRender;
       AnimalSelectorModel.getAnimalId = originalGetId;
-   }
+   });
+
+   AnimalSelector.createItineraryAnimalSelectorController({
+      mountEl: document.createElement('div'),
+   });
+   captured.renderExtraControls({
+      bodyEl: document.createElement('div'),
+      rerunSearch: () => {},
+   });
+
+   assert.deepEqual(
+      captured.buildSearchPayload(query),
+      AnimalSelectorControllerHelper.buildAnimalSearchPayload(query, true)
+   );
 });

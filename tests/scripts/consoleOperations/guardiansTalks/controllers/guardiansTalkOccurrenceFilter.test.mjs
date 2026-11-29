@@ -6,6 +6,7 @@ import { ScheduleTimesCheckboxField } from '../../../../../scripts/consoleOperat
 import { GuardiansTalkOccurrenceFilter } from '../../../../../scripts/consoleOperations/guardiansTalks/controllers/guardiansTalkOccurrenceFilter.js';
 import { OccurrenceFilterController } from '../../../../../scripts/consoleOperations/helpers/occurrenceFilterController.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
 
 test('Test_CreateGuardiansTalkOccurrenceFilterController_TestSelectionValues_ExpectTalkAndLocation', () => {
@@ -22,21 +23,21 @@ test('Test_CreateGuardiansTalkOccurrenceFilterController_TestSelectionValues_Exp
    ScheduleTimesCheckboxField.resolveScheduleTimesListEl = () => ({});
    ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = () => {};
 
-   try {
-      GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
-         talkNameEl: { value: talk },
-         locationEl: { value: location },
-         dateEl: { value: '2026-06-15' },
-         timesEl: {},
-      });
-      const selection = captured.getSelectionValues();
-
-      assert.deepEqual(selection, { talk, location, enclosure_name: '' });
-   } finally {
+   using cleanup = deferCleanup(() => {
       OccurrenceFilterController.createOccurrenceFilterController = originalCreate;
       ScheduleTimesCheckboxField.resolveScheduleTimesListEl = originalResolve;
       ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = originalUpdate;
-   }
+   });
+
+   GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
+      talkNameEl: { value: talk },
+      locationEl: { value: location },
+      dateEl: { value: '2026-06-15' },
+      timesEl: {},
+   });
+   const selection = captured.getSelectionValues();
+
+   assert.deepEqual(selection, { talk, location, enclosure_name: '' });
 });
 
 
@@ -53,21 +54,21 @@ test('Test_CreateGuardiansTalkOccurrenceFilterController_TestSelectionReady_Expe
    ScheduleTimesCheckboxField.resolveScheduleTimesListEl = () => ({});
    ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = () => {};
 
-   try {
-      GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
-         talkNameEl: { value: talk },
-         locationEl: { value: '' },
-         dateEl: { value: '2026-06-15' },
-         timesEl: {},
-      });
-      const ready = captured.isSelectionReady({ talk, location: '' });
-
-      assert.equal(ready, false);
-   } finally {
+   using cleanup = deferCleanup(() => {
       OccurrenceFilterController.createOccurrenceFilterController = originalCreate;
       ScheduleTimesCheckboxField.resolveScheduleTimesListEl = originalResolve;
       ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = originalUpdate;
-   }
+   });
+
+   GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
+      talkNameEl: { value: talk },
+      locationEl: { value: '' },
+      dateEl: { value: '2026-06-15' },
+      timesEl: {},
+   });
+   const ready = captured.isSelectionReady({ talk, location: '' });
+
+   assert.equal(ready, false);
 });
 
 
@@ -85,21 +86,21 @@ test('Test_CreateGuardiansTalkOccurrenceFilterController_TestSelectionReady_Expe
    ScheduleTimesCheckboxField.resolveScheduleTimesListEl = () => ({});
    ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = () => {};
 
-   try {
-      GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
-         talkNameEl: { value: talk },
-         locationEl: { value: location },
-         dateEl: { value: '2026-06-15' },
-         timesEl: {},
-      });
-      const ready = captured.isSelectionReady({ talk, location });
-
-      assert.equal(ready, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       OccurrenceFilterController.createOccurrenceFilterController = originalCreate;
       ScheduleTimesCheckboxField.resolveScheduleTimesListEl = originalResolve;
       ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = originalUpdate;
-   }
+   });
+
+   GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
+      talkNameEl: { value: talk },
+      locationEl: { value: location },
+      dateEl: { value: '2026-06-15' },
+      timesEl: {},
+   });
+   const ready = captured.isSelectionReady({ talk, location });
+
+   assert.equal(ready, true);
 });
 
 
@@ -121,22 +122,22 @@ test('Test_CreateGuardiansTalkOccurrenceFilterController_TestLoadOccurrences_Exp
    ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = () => {};
    ConsoleOperationsClient.getGuardiansTalkOccurrences = async () => ({ occurrences });
 
-   try {
-      GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
-         talkNameEl: { value: talk },
-         locationEl: { value: location },
-         dateEl: { value: '2026-06-15' },
-         timesEl: {},
-      });
-      const loaded = await captured.loadOccurrences({ talk, location });
-
-      assert.deepEqual(loaded, occurrences);
-   } finally {
+   using cleanup = deferCleanup(() => {
       OccurrenceFilterController.createOccurrenceFilterController = originalCreate;
       ScheduleTimesCheckboxField.resolveScheduleTimesListEl = originalResolve;
       ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = originalUpdate;
       ConsoleOperationsClient.getGuardiansTalkOccurrences = originalGet;
-   }
+   });
+
+   GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
+      talkNameEl: { value: talk },
+      locationEl: { value: location },
+      dateEl: { value: '2026-06-15' },
+      timesEl: {},
+   });
+   const loaded = await captured.loadOccurrences({ talk, location });
+
+   assert.deepEqual(loaded, occurrences);
 });
 
 
@@ -156,22 +157,22 @@ test('Test_CreateGuardiansTalkOccurrenceFilterController_TestLoadOccurrencesMiss
    ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = () => {};
    ConsoleOperationsClient.getGuardiansTalkOccurrences = async () => null;
 
-   try {
-      GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
-         talkNameEl: { value: talk },
-         locationEl: { value: location },
-         dateEl: { value: '2026-06-15' },
-         timesEl: {},
-      });
-      const loaded = await captured.loadOccurrences({ talk, location });
-
-      assert.deepEqual(loaded, []);
-   } finally {
+   using cleanup = deferCleanup(() => {
       OccurrenceFilterController.createOccurrenceFilterController = originalCreate;
       ScheduleTimesCheckboxField.resolveScheduleTimesListEl = originalResolve;
       ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = originalUpdate;
       ConsoleOperationsClient.getGuardiansTalkOccurrences = originalGet;
-   }
+   });
+
+   GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
+      talkNameEl: { value: talk },
+      locationEl: { value: location },
+      dateEl: { value: '2026-06-15' },
+      timesEl: {},
+   });
+   const loaded = await captured.loadOccurrences({ talk, location });
+
+   assert.deepEqual(loaded, []);
 });
 
 
@@ -194,22 +195,22 @@ test('Test_CreateGuardiansTalkOccurrenceFilterController_TestPopulateTimes_Expec
       updates.push(args);
    };
 
-   try {
-      GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
-         talkNameEl: { value: talk },
-         locationEl: { value: location },
-         dateEl: { value: '2026-06-15' },
-         timesEl: {},
-      });
-      captured.populateTimes(times);
-
-      assert.equal(updates.length, 1);
-      assert.deepEqual(updates.at(Position.FIRST)[Position.SECOND].times, times);
-      assert.equal(updates.at(Position.FIRST)[Position.SECOND].hasSelectedEntity, true);
-      assert.equal(updates.at(Position.FIRST)[Position.SECOND].hasDate, true);
-   } finally {
+   using cleanup = deferCleanup(() => {
       OccurrenceFilterController.createOccurrenceFilterController = originalCreate;
       ScheduleTimesCheckboxField.resolveScheduleTimesListEl = originalResolve;
       ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList = originalUpdate;
-   }
+   });
+
+   GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
+      talkNameEl: { value: talk },
+      locationEl: { value: location },
+      dateEl: { value: '2026-06-15' },
+      timesEl: {},
+   });
+   captured.populateTimes(times);
+
+   assert.equal(updates.length, 1);
+   assert.deepEqual(updates.at(Position.FIRST)[Position.SECOND].times, times);
+   assert.equal(updates.at(Position.FIRST)[Position.SECOND].hasSelectedEntity, true);
+   assert.equal(updates.at(Position.FIRST)[Position.SECOND].hasDate, true);
 });
