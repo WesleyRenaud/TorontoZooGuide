@@ -8,7 +8,6 @@ export class DayPlannerActionFeedbackFragment {
       }
 
       const slot = ItineraryPanelHelper.el('div', 'itinerary-day-action-feedback-slot');
-      slot.setAttribute('aria-live', 'polite');
       container.appendChild(slot);
 
       return slot;
@@ -35,12 +34,7 @@ export class DayPlannerActionFeedbackFragment {
          message
       );
 
-      banner.setAttribute('role', 'status');
       slot.appendChild(banner);
-
-      requestAnimationFrame(() => {
-         banner.classList.add('is-visible');
-      });
 
       let dismissTimeoutId = null;
       let fadeTimeoutId = null;
@@ -61,15 +55,19 @@ export class DayPlannerActionFeedbackFragment {
 
       banner.__tzgCleanup = cleanup;
 
-      dismissTimeoutId = setTimeout(() => {
-         dismissTimeoutId = null;
-         banner.classList.add('is-dismissing');
+      requestAnimationFrame(() => {
+         banner.classList.add('is-visible');
 
-         fadeTimeoutId = setTimeout(() => {
-            fadeTimeoutId = null;
-            cleanup();
-         }, fadeMs);
-      }, dismissMs);
+         dismissTimeoutId = setTimeout(() => {
+            dismissTimeoutId = null;
+            banner.classList.add('is-dismissing');
+
+            fadeTimeoutId = setTimeout(() => {
+               fadeTimeoutId = null;
+               cleanup();
+            }, fadeMs);
+         }, dismissMs);
+      });
 
       return banner;
    }

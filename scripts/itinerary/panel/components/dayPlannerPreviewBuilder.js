@@ -1,3 +1,4 @@
+import { DayPlannerActionAnnouncer } from '../dayPlannerActionAnnouncer.js';
 import { DayPlannerActionFeedbackFragment } from './dayPlannerActionFeedbackFragment.js';
 import { DayPlannerActionPresenter } from '../dayPlannerActionPresenter.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
@@ -128,6 +129,7 @@ export class DayPlannerPreviewBuilder {
 
          if (feedback) {
             DayPlannerActionFeedbackFragment.appendDayPlannerActionFeedbackBanner(feedbackSlot, feedback);
+            DayPlannerActionAnnouncer.announce(feedback.message);
          }
       }
    }

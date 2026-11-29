@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { DayPlannerActionFeedbackFragment } from '../../../../../scripts/itinerary/panel/components/dayPlannerActionFeedbackFragment.js';
+import { DayPlannerActionAnnouncer } from '../../../../../scripts/itinerary/panel/dayPlannerActionAnnouncer.js';
 import { DayPlannerPreviewBuilder } from '../../../../../scripts/itinerary/panel/components/dayPlannerPreviewBuilder.js';
 import { ScheduleItemView } from '../../../../../scripts/itinerary/panel/components/scheduleItemView.js';
 import { DayPlannerActionPresenter } from '../../../../../scripts/itinerary/panel/dayPlannerActionPresenter.js';
@@ -58,22 +59,21 @@ test('Test_ResolveSectionShowEditButton_TestDefault_ExpectTrue', () => {
 });
 
 
-test('Test_MakeItemsListSection_TestEmptyConfigs_ExpectNull', () => {
+test('Test_MakeItemsListSection_TestEmptyConfigs_ExpectNull', (t) => {
    const originalBuild = SectionConfigs.buildSectionConfigs;
 
    SectionConfigs.buildSectionConfigs = () => [];
-
-   try {
-      const section = DayPlannerPreviewBuilder.makeItemsListSection({});
-
-      assert.equal(section, null);
-   } finally {
+   t.after(() => {
       SectionConfigs.buildSectionConfigs = originalBuild;
-   }
+   });
+
+   const section = DayPlannerPreviewBuilder.makeItemsListSection({});
+
+   assert.equal(section, null);
 });
 
 
-test('Test_MakeItemsListSection_TestSections_ExpectWrapperWithTitle', () => {
+test('Test_MakeItemsListSection_TestSections_ExpectWrapperWithTitle', (t) => {
    const originalBuild = SectionConfigs.buildSectionConfigs;
    const originalEl = ItineraryPanelHelper.el;
    const originalMake = ItineraryPanelSectionBuilder.makeSection;
@@ -90,36 +90,37 @@ test('Test_MakeItemsListSection_TestSections_ExpectWrapperWithTitle', () => {
       sectionCalls.push(config);
       return _createElement('div', 'section');
    };
-
-   try {
-      const wrapper = DayPlannerPreviewBuilder.makeItemsListSection(
-         { animals: [] },
-         title,
-         { showEditButton: true }
-      );
-
-      assert.equal(wrapper.className, 'itinerary-day-items-sections');
-      assert.equal(wrapper.querySelector('.itinerary-day-items-title')?.textContent, title);
-      assert.equal(sectionCalls.length, 1);
-      assert.equal(sectionCalls.at(Position.FIRST).showEditButton, false);
-      assert.equal(sectionCalls.at(Position.FIRST).headingTag, 'h5');
-   } finally {
+   t.after(() => {
       SectionConfigs.buildSectionConfigs = originalBuild;
       ItineraryPanelHelper.el = originalEl;
       ItineraryPanelSectionBuilder.makeSection = originalMake;
       DayPlannerPreviewBuilder.resolveSectionShowEditButton = originalResolve;
-   }
+   });
+
+   const wrapper = DayPlannerPreviewBuilder.makeItemsListSection(
+      { animals: [] },
+      title,
+      { showEditButton: true }
+   );
+
+   assert.equal(wrapper.className, 'itinerary-day-items-sections');
+   assert.equal(wrapper.querySelector('.itinerary-day-items-title')?.textContent, title);
+   assert.equal(sectionCalls.length, 1);
+   assert.equal(sectionCalls.at(Position.FIRST).showEditButton, false);
+   assert.equal(sectionCalls.at(Position.FIRST).headingTag, 'h5');
 });
 
 
-test('Test_AppendScheduleActionButtons_TestHandlersAndFeedback_ExpectBar', () => {
+test('Test_AppendScheduleActionButtons_TestHandlersAndFeedback_ExpectBar', (t) => {
    const originalConsume = DayPlannerActionPresenter.consumePendingDayPlannerActionFeedback;
    const originalMakeButton = ScheduleItemView.makeScheduleItemButton;
    const originalMakeBar = ScheduleItemView.makeScheduleActionsBar;
    const originalRun = ScheduleItemView.runScheduleItemButtonAction;
    const originalAppendSlot = DayPlannerActionFeedbackFragment.appendDayPlannerActionFeedbackSlot;
    const originalAppendBanner = DayPlannerActionFeedbackFragment.appendDayPlannerActionFeedbackBanner;
+   const originalAnnounce = DayPlannerActionAnnouncer.announce;
    const feedback = { variant: 'success', message: 'ok' };
+   const announcerCalls = [];
    const scheduleLabel = 'Schedule';
    const rebuildLabel = 'Rebuild';
    const unscheduleLabel = 'Unschedule all';
@@ -159,61 +160,64 @@ test('Test_AppendScheduleActionButtons_TestHandlersAndFeedback_ExpectBar', () =>
    DayPlannerActionFeedbackFragment.appendDayPlannerActionFeedbackBanner = (slot, bannerFeedback) => {
       bannerCalls.push({ slotClass: slot.className, feedback: bannerFeedback });
    };
-
-   try {
-      DayPlannerPreviewBuilder.appendScheduleActionButtons(container, {
-         onScheduleItemClick: () => {
-            scheduleClicks.push(true);
-         },
-         onRebuildScheduleClick: async () => {
-            rebuildClicks.push(true);
-         },
-         onUnscheduleAllItemsClick: async () => {
-            unscheduleClicks.push(true);
-         },
-         strings: {
-            scheduleItemButton: scheduleLabel,
-            rebuildScheduleButton: rebuildLabel,
-            rebuildScheduleButtonBusy: 'Rebuilding',
-            unscheduleAllButton: unscheduleLabel,
-            unscheduleAllButtonBusy: 'Unscheduling',
-         },
-      });
-      const buttons = container.querySelectorAll('button');
-      buttons[Position.FIRST].listeners.click();
-      buttons[Position.SECOND].listeners.click();
-      buttons[Position.THIRD].listeners.click();
-
-      assert.ok(container.querySelector('.actions-bar'));
-      assert.deepEqual(scheduleClicks, [true]);
-      assert.deepEqual(runCalls, [rebuildLabel, unscheduleLabel]);
-      assert.deepEqual(rebuildClicks, [true]);
-      assert.deepEqual(unscheduleClicks, [true]);
-      assert.deepEqual(bannerCalls.at(Position.FIRST).feedback, feedback);
-   } finally {
+   DayPlannerActionAnnouncer.announce = (message) => {
+      announcerCalls.push(message);
+   };
+   t.after(() => {
+      DayPlannerActionAnnouncer.announce = originalAnnounce;
       DayPlannerActionPresenter.consumePendingDayPlannerActionFeedback = originalConsume;
       ScheduleItemView.makeScheduleItemButton = originalMakeButton;
       ScheduleItemView.makeScheduleActionsBar = originalMakeBar;
       ScheduleItemView.runScheduleItemButtonAction = originalRun;
       DayPlannerActionFeedbackFragment.appendDayPlannerActionFeedbackSlot = originalAppendSlot;
       DayPlannerActionFeedbackFragment.appendDayPlannerActionFeedbackBanner = originalAppendBanner;
-   }
+   });
+
+   DayPlannerPreviewBuilder.appendScheduleActionButtons(container, {
+      onScheduleItemClick: () => {
+         scheduleClicks.push(true);
+      },
+      onRebuildScheduleClick: async () => {
+         rebuildClicks.push(true);
+      },
+      onUnscheduleAllItemsClick: async () => {
+         unscheduleClicks.push(true);
+      },
+      strings: {
+         scheduleItemButton: scheduleLabel,
+         rebuildScheduleButton: rebuildLabel,
+         rebuildScheduleButtonBusy: 'Rebuilding',
+         unscheduleAllButton: unscheduleLabel,
+         unscheduleAllButtonBusy: 'Unscheduling',
+      },
+   });
+   const buttons = container.querySelectorAll('button');
+   buttons[Position.FIRST].listeners.click();
+   buttons[Position.SECOND].listeners.click();
+   buttons[Position.THIRD].listeners.click();
+
+   assert.ok(container.querySelector('.actions-bar'));
+   assert.deepEqual(scheduleClicks, [true]);
+   assert.deepEqual(runCalls, [rebuildLabel, unscheduleLabel]);
+   assert.deepEqual(rebuildClicks, [true]);
+   assert.deepEqual(unscheduleClicks, [true]);
+   assert.deepEqual(bannerCalls.at(Position.FIRST).feedback, feedback);
+   assert.deepEqual(announcerCalls, [feedback.message]);
 });
 
 
-test('Test_AppendScheduleActionButtons_TestNoHandlers_ExpectEmpty', () => {
+test('Test_AppendScheduleActionButtons_TestNoHandlers_ExpectEmpty', (t) => {
    const originalConsume = DayPlannerActionPresenter.consumePendingDayPlannerActionFeedback;
    const container = document.createElement('div');
 
    DayPlannerActionPresenter.consumePendingDayPlannerActionFeedback = () => null;
-
-   try {
-      DayPlannerPreviewBuilder.appendScheduleActionButtons(container, {});
-
-      assert.equal(container.children.length, 0);
-   } finally {
+   t.after(() => {
       DayPlannerActionPresenter.consumePendingDayPlannerActionFeedback = originalConsume;
-   }
+   });
+
+   DayPlannerPreviewBuilder.appendScheduleActionButtons(container, {});
+
+   assert.equal(container.children.length, 0);
 });
 
 
