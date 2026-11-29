@@ -4,6 +4,7 @@ import { DayPlannerScheduleController } from '../dayPlannerScheduleController.js
 import { DayPlannerScheduledItems } from '../dayPlannerScheduledItems.js';
 import { DayPlannerTimelinePillAppender } from './dayPlannerTimelinePillAppender.js';
 import { DayPlannerTimelineRenderer } from '../dayPlannerTimelineRenderer.js';
+import { DayPlannerTimelineTabOrder } from './dayPlannerTimelineTabOrder.js';
 import { DayPlannerTimelineView } from './dayPlannerTimelineView.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { ScheduledPillRenderBuilder } from './scheduledPillRenderBuilder.js';
@@ -153,6 +154,7 @@ export class DayPlannerView {
       }
 
       section.appendChild(timeline);
+      DayPlannerTimelineTabOrder.watch(timeline);
       root.appendChild(section);
 
       const scheduledSection = DayPlannerPreviewBuilder.makeItemsListSection(
@@ -163,6 +165,7 @@ export class DayPlannerView {
             onUnscheduleItem: scheduleHandlers.onUnscheduleItineraryItem,
             onRemoveItem: scheduleHandlers.onRemoveItineraryItem,
             splitTransportationSequences: true,
+            includeApproximateStartTime: true,
          }
       );
       const unscheduledSection = DayPlannerPreviewBuilder.makeItemsListSection(

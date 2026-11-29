@@ -58,6 +58,60 @@ test('Test_AsObject_TestString_ExpectEmptyObject', () => {
 });
 
 
+test('Test_AsString_TestNull_ExpectEmpty', () => {
+   const value = null;
+
+   const stringValue = ValueNormalizer.asString(value);
+
+   assert.equal(stringValue, '');
+});
+
+
+test('Test_AsString_TestUndefined_ExpectEmpty', () => {
+   const value = undefined;
+
+   const stringValue = ValueNormalizer.asString(value);
+
+   assert.equal(stringValue, '');
+});
+
+
+test('Test_AsString_TestEmpty_ExpectEmpty', () => {
+   const value = '';
+
+   const stringValue = ValueNormalizer.asString(value);
+
+   assert.equal(stringValue, value);
+});
+
+
+test('Test_AsString_TestNumber_ExpectCoerced', () => {
+   const value = 42;
+
+   const stringValue = ValueNormalizer.asString(value);
+
+   assert.equal(stringValue, String(value));
+});
+
+
+test('Test_AsString_TestFalse_ExpectCoerced', () => {
+   const value = false;
+
+   const stringValue = ValueNormalizer.asString(value);
+
+   assert.equal(stringValue, String(value));
+});
+
+
+test('Test_AsString_TestText_ExpectSame', () => {
+   const value = 'mixed Case';
+
+   const stringValue = ValueNormalizer.asString(value);
+
+   assert.equal(stringValue, value);
+});
+
+
 test('Test_AsTrimmedString_TestWhitespace_ExpectTrimmed', () => {
    const name = 'Amur Tiger';
    const value = `  ${name}  `;

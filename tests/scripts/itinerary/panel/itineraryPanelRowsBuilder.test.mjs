@@ -329,3 +329,68 @@ test('Test_BuildWildRows_TestConfig_ExpectNamedRows', () => {
       remove: true,
    });
 });
+
+
+test('Test_BuildAnimalRows_TestIncludeApproximateStartTime_ExpectTimeLine', () => {
+   const animal = {
+      species: 'African Lion',
+      exhibit: 'Africa Savanna',
+      start_time: '9:40 AM',
+      end_time: '9:45 AM',
+   };
+   const timeLine = RowPresenter.buildApproximateStartTimeFieldLine(animal);
+   const [row] = ItineraryPanelRowsBuilder.buildAnimalRows([animal], {
+      includeApproximateStartTime: true,
+   });
+   const metaLines = [];
+   const metaNodes = row.querySelectorAll('.itin-panel-meta');
+
+   for (let index = 0; index < metaNodes.length; index += 1) {
+      metaLines.push(metaNodes[index].textContent);
+   }
+
+   assert.equal(timeLine.length > 0, true);
+   assert.equal(metaLines.includes(timeLine), true);
+});
+
+
+test('Test_BuildAnimalRows_TestIncludeApproximateStartTimeWithoutStart_ExpectSubtitleOnly', () => {
+   const animal = {
+      species: 'African Lion',
+      exhibit: 'Africa Savanna',
+   };
+   const timeLine = RowPresenter.buildApproximateStartTimeFieldLine(animal);
+   const [row] = ItineraryPanelRowsBuilder.buildAnimalRows([animal], {
+      includeApproximateStartTime: true,
+   });
+   const metaLines = [];
+   const metaNodes = row.querySelectorAll('.itin-panel-meta');
+
+   for (let index = 0; index < metaNodes.length; index += 1) {
+      metaLines.push(metaNodes[index].textContent);
+   }
+
+   assert.equal(timeLine, '');
+   assert.equal(metaLines.length, 1);
+});
+
+
+test('Test_BuildAnimalRows_TestDefaultOptions_ExpectTimeLineOmitted', () => {
+   const animal = {
+      species: 'African Lion',
+      exhibit: 'Africa Savanna',
+      start_time: '9:40 AM',
+      end_time: '9:45 AM',
+   };
+   const timeLine = RowPresenter.buildApproximateStartTimeFieldLine(animal);
+   const [row] = ItineraryPanelRowsBuilder.buildAnimalRows([animal]);
+   const metaLines = [];
+   const metaNodes = row.querySelectorAll('.itin-panel-meta');
+
+   for (let index = 0; index < metaNodes.length; index += 1) {
+      metaLines.push(metaNodes[index].textContent);
+   }
+
+   assert.equal(timeLine.length > 0, true);
+   assert.equal(metaLines.includes(timeLine), false);
+});

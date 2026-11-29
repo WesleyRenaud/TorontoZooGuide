@@ -81,6 +81,7 @@ export function installDocument() {
 export function teardownDocument() {
    delete globalThis.document;
    delete globalThis.requestAnimationFrame;
+   delete globalThis.MutationObserver;
 }
 
 export function installTestWindow() {
@@ -123,4 +124,10 @@ export function installTestWindow() {
       getComputedStyle,
       open: () => {},
    };
+
+   function MutationObserver() {}
+
+   MutationObserver.prototype.observe = () => {};
+   MutationObserver.prototype.disconnect = () => {};
+   globalThis.MutationObserver = MutationObserver;
 }

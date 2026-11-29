@@ -40,6 +40,18 @@ export function nodeMatchesSelector(node, selector) {
       return false;
    }
 
+   if (selector.includes(',')) {
+      const parts = selector.split(',');
+
+      for (const part of parts) {
+         if (nodeMatchesSelector(node, part.trim())) {
+            return true;
+         }
+      }
+
+      return false;
+   }
+
    if (selector[0] === '.') {
       const className = selector.slice(1);
       return node.classList?.contains(className) ?? false;

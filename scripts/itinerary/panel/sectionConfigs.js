@@ -45,6 +45,7 @@ export class SectionConfigs {
          onScheduleItem = null,
          onRemoveItem = null,
          splitTransportationSequences = false,
+         includeApproximateStartTime,
       } = {}
    ) {
       const rowActionOptions = { onUnscheduleItem, onScheduleItem, onRemoveItem };
@@ -52,7 +53,12 @@ export class SectionConfigs {
          transportations,
          { splitSequences: splitTransportationSequences }
       );
-      const animalRows = ItineraryPanelRowsBuilder.buildAnimalRows(animals, rowActionOptions);
+      const animalRows = ItineraryPanelRowsBuilder.buildAnimalRows(animals, {
+         onUnscheduleItem,
+         onScheduleItem,
+         onRemoveItem,
+         includeApproximateStartTime,
+      });
       const attractionRows = [
          ...ItineraryPanelRowsBuilder.buildAttractionRows(attractions, rowActionOptions),
          ...ItineraryPanelRowsBuilder.buildTransportationRows(
