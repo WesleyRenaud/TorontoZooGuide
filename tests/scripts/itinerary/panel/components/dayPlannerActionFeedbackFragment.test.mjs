@@ -20,7 +20,8 @@ test('Test_AppendDayPlannerActionFeedbackSlot_TestContainer_ExpectSlot', () => {
    const slot = DayPlannerActionFeedbackFragment.appendDayPlannerActionFeedbackSlot(container);
 
    assert.equal(slot.className, 'itinerary-day-action-feedback-slot');
-   assert.equal(slot.getAttribute('aria-live'), 'polite');
+   assert.equal(slot.hasAttribute('role'), false);
+   assert.equal(slot.hasAttribute('aria-live'), false);
    assert.equal(container.children.length, 1);
 });
 
@@ -46,7 +47,8 @@ test('Test_AppendDayPlannerActionFeedbackBanner_TestMessage_ExpectBannerAndClean
    );
    banner.__tzgCleanup();
 
-   assert.equal(banner.getAttribute('role'), 'status');
+   assert.equal(banner.hasAttribute('role'), false);
+   assert.equal(banner.hasAttribute('aria-live'), false);
    assert.match(banner.className, new RegExp(`itinerary-day-action-feedback--${variant}`));
    assert.equal(banner.classList.contains('is-visible'), true);
    assert.equal(slot.children.length, 0);
@@ -104,4 +106,45 @@ test('Test_AppendDayPlannerActionFeedbackBanner_TestMidFade_ExpectDismissing', a
    assert.equal(midFadeBanner.classList.contains('is-dismissing'), true);
    midFadeBanner.__tzgCleanup();
    assert.equal(slot.children.length, 0);
+});
+
+
+test('Test_AppendDayPlannerActionFeedbackBanner_TestStalledPaint_ExpectDismissTimerWaitsForPaint', async (t) => {
+   const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
+   const paintCallbacks = [];
+   const slot = document.createElement('div');
+   const dismissMs = 5;
+   const fadeMs = 5;
+
+   globalThis.requestAnimationFrame = (callback) => {
+      paintCallbacks.push(callback);
+      return 0;
+   };
+   t.after(() => {
+      globalThis.requestAnimationFrame = originalRequestAnimationFrame;
+   });
+
+   const banner = DayPlannerActionFeedbackFragment.appendDayPlannerActionFeedbackBanner(
+      slot,
+      { variant: 'success', message: 'Stalled' },
+      { dismissMs, fadeMs }
+   );
+   await new Promise((resolve) => {
+      setTimeout(resolve, dismissMs + fadeMs + 30);
+   });
+
+   assert.equal(banner.classList.contains('is-visible'), false);
+   assert.equal(banner.classList.contains('is-dismissing'), false);
+   assert.equal(slot.contains(banner), true);
+
+   paintCallbacks.forEach((callback) => callback());
+
+   assert.equal(banner.classList.contains('is-visible'), true);
+   assert.equal(banner.classList.contains('is-dismissing'), false);
+
+   await new Promise((resolve) => {
+      setTimeout(resolve, dismissMs + fadeMs + 30);
+   });
+
+   assert.equal(slot.contains(banner), false);
 });

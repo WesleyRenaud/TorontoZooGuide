@@ -12,10 +12,13 @@ export function installDocument() {
    itineraryFlow.id = 'itineraryFlow';
    const body = createDomNode('body');
 
+   const containsDescendant = body.contains;
+
    body.appendChild = (child) => {
       body.children.push(child);
       return child;
    };
+   body.contains = (other) => body.children.includes(other) || containsDescendant(other);
    body.appendChild(itineraryPanel);
    body.appendChild(itineraryFlow);
 
