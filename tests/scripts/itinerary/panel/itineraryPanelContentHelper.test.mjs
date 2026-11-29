@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { ItineraryPanelContentHelper } from '../../../../scripts/itinerary/panel/itineraryPanelContentHelper.js';
+import { ItineraryPanelFocus } from '../../../../scripts/itinerary/panel/itineraryPanelFocus.js';
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
@@ -74,15 +75,20 @@ function _appendDayPlanner(deps) {
 installDomTestHooks();
 
 
-test('Test_AppendDayPlannerViewWithHours_TestScheduleItemClick_ExpectModuleOpened', () => {
-   const { capturedOptions, dayPlannerClass, dayPlannerView, opens } = _appendDayPlanner();
+test('Test_AppendDayPlannerViewWithHours_TestScheduleItemClick_ExpectModuleOpened', async () => {
+   const { capturedOptions, dayPlannerClass, dayPlannerView, opens, refreshes } = _appendDayPlanner();
 
    capturedOptions.onScheduleItemClick();
    const opened = opens.at(Position.FIRST);
 
+   await opened.onScheduled();
+
    assert.equal(dayPlannerView.children.at(Position.FIRST).className, dayPlannerClass);
    assert.equal(opens.length, Position.SECOND);
    assert.ok(opened);
+   assert.equal(ItineraryPanelFocus.requestedKey, ItineraryPanelFocus.KEY_SCHEDULE_ITEM);
+   assert.equal(refreshes.length, Position.SECOND);
+   ItineraryPanelFocus.clear();
 });
 
 

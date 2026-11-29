@@ -1,3 +1,4 @@
+import { ItineraryPanelFocus } from '../itineraryPanelFocus.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { ItineraryPanelPopupBuilder } from './itineraryPanelPopupBuilder.js';
 import { Strings } from '../../../strings.js';
@@ -126,6 +127,38 @@ export class ItineraryPanelFragment {
          };
       }
 
+      const opener = document.activeElement;
+
+      function blurActiveElement() {
+         const active = document.activeElement;
+
+         if (!active) {
+            return;
+         }
+
+         if (active === document.body || active === document.documentElement) {
+            return;
+         }
+
+         if (typeof active.blur !== 'function') {
+            return;
+         }
+
+         active.blur();
+      }
+
+      function restoreOpener() {
+         if (!opener) {
+            return;
+         }
+
+         if (!document.body || !document.body.contains(opener)) {
+            return;
+         }
+
+         opener.focus();
+      }
+
       let isClosed = false;
 
       function cleanup() {
@@ -140,7 +173,14 @@ export class ItineraryPanelFragment {
             delete root.__tzgPopupCleanup;
          }
 
+         if (ItineraryPanelFocus.requestedKey) {
+            blurActiveElement();
+            root.remove();
+            return true;
+         }
+
          root.remove();
+         restoreOpener();
          return true;
       }
 

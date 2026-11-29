@@ -2,6 +2,7 @@ import { ItineraryClient } from '../../api/itineraryClient.js';
 import { ShowScheduleItemFragment } from './components/showScheduleItemFragment.js';
 import { DraftStore } from '../draftStore.js';
 import { ItineraryEventTypes } from '../itineraryEventTypes.js';
+import { ItineraryPanelFocus } from './itineraryPanelFocus.js';
 import { ItineraryPanelScheduleHandlersHelper } from './itineraryPanelScheduleHandlersHelper.js';
 import { RemoveItineraryItemFragment } from './removeItineraryItemFragment.js';
 
@@ -28,7 +29,7 @@ export class ItineraryPanelScheduleHandler {
    static buildItineraryPanelScheduleHandlers(
    itinerary = {},
    {
-      onPanelRefresh = null,
+      onPanelRefresh,
       deps = {},
    } = {}
 ) {
@@ -48,27 +49,29 @@ export class ItineraryPanelScheduleHandler {
             openModule({
                itinerary,
                eventTypes: buildEventTypes(itinerary.itineraryConfig),
-               onScheduled: onPanelRefresh,
+               onScheduled: async () => {
+                  ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_ITEM_CHANGED);
+
+                  await onPanelRefresh();
+               },
                preselectedRow: pick?.row ?? null,
             }, deps);
          },
          onUnscheduleItineraryItem: async ({ itemType, key }) => {
+            ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_ITEM_CHANGED);
             const result = await unscheduleItem({ itemType, key });
             await notifyUpdated({ result });
 
-            if (typeof onPanelRefresh === 'function') {
-               await onPanelRefresh();
-            }
+            await onPanelRefresh();
          },
          onRemoveItineraryItem: ({ itemType, key }) => {
             const performRemove = async () => {
+               ItineraryPanelFocus.requestRemoveNeighborFocus(itemType, key);
                const result = await removeItem({ itemType, key });
                removeAnimalDraft(itemType, key);
                await notifyUpdated({ result });
 
-               if (typeof onPanelRefresh === 'function') {
-                  await onPanelRefresh();
-               }
+               await onPanelRefresh();
             };
 
             if (requiresRemoveConfirmation(itemType, itinerary.itineraryConfig)) {

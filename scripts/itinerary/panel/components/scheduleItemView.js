@@ -1,3 +1,4 @@
+import { ItineraryPanelFocus } from '../itineraryPanelFocus.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { Strings } from '../../../strings.js';
 
@@ -40,10 +41,12 @@ export class ScheduleItemView {
       label = Strings.itinerary.scheduleItem.title,
       onClick = null,
       variant = 'primary',
+      focusKey = '',
    } = {}) {
       const button = ItineraryPanelHelper.el('button', 'itinerary-day-schedule-item-btn', label);
       button.type = 'button';
       button.dataset.defaultLabel = label;
+      ItineraryPanelFocus.assignFocusKey(button, focusKey);
 
       if (variant === 'secondary') {
          button.classList.add('itinerary-day-schedule-item-btn--secondary');

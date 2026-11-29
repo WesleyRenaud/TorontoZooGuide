@@ -105,6 +105,7 @@ test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildEmptyItineraryPan
    });
 
    ItineraryPanelContentView.buildEmptyItineraryPanelContent(bodyEl, ZOO_HOURS, {
+      onPanelRefresh: async () => {},
       deps,
    });
 

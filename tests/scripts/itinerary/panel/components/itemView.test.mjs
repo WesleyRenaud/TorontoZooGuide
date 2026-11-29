@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { ItemRowHelper } from '../../../../../scripts/itinerary/panel/components/itemRowHelper.js';
 import { ItemView } from '../../../../../scripts/itinerary/panel/components/itemView.js';
+import { ItineraryPanelFocus } from '../../../../../scripts/itinerary/panel/itineraryPanelFocus.js';
 import { ItineraryPanelHelper } from '../../../../../scripts/itinerary/panel/itineraryPanelHelper.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
@@ -110,4 +111,35 @@ test('Test_MakeItemRow_TestPositiveAlert_ExpectPositiveClass', () => {
       ItemRowHelper.createItemNameElement = originalName;
       ItineraryPanelHelper.safeImg = originalSafeImg;
    }
+});
+
+
+test('Test_MakeItemRow_TestActionFocusKey_ExpectAssignedOnButton', () => {
+   const focusKey = 'remove:item:one';
+   const row = ItemView.makeItemRow({
+      name: 'item-one',
+      actionLabel: 'action-label',
+      onAction: () => {},
+      actionFocusKey: focusKey,
+   });
+   const button = row.querySelector('.itin-panel-item-action-btn');
+
+   assert.equal(button.getAttribute(ItineraryPanelFocus.FOCUS_KEY_ATTR), focusKey);
+});
+
+
+test('Test_MakeItemRow_TestSecondaryActionFocusKey_ExpectAssignedOnSecondaryButton', () => {
+   const focusKey = 'remove:item:two';
+   const row = ItemView.makeItemRow({
+      name: 'item-two',
+      actionLabel: 'action-one',
+      onAction: () => {},
+      secondaryActionLabel: 'action-two',
+      onSecondaryAction: () => {},
+      secondaryActionFocusKey: focusKey,
+   });
+   const buttons = row.querySelector('.itin-panel-item-actions').children;
+
+   assert.equal(buttons[0].getAttribute(ItineraryPanelFocus.FOCUS_KEY_ATTR), null);
+   assert.equal(buttons[1].getAttribute(ItineraryPanelFocus.FOCUS_KEY_ATTR), focusKey);
 });

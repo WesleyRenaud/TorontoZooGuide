@@ -1,4 +1,5 @@
 import { ConfirmFragment } from './confirmFragment.js';
+import { ItineraryPanelFocus } from '../itineraryPanelFocus.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { Strings } from '../../../strings.js';
 
@@ -28,7 +29,11 @@ export class ActionsView {
             confirmText: Strings.itinerary.actions.clear,
             cancelText: Strings.itinerary.actions.cancel,
             onConfirm: async () => {
-               await onAfterClear?.();
+               ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_CLEAR_ITINERARY);
+
+               if (typeof onAfterClear === 'function') {
+                  await onAfterClear();
+               }
             }
          });
       });
