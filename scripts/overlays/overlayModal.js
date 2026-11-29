@@ -1,3 +1,4 @@
+import { ValueNormalizer } from '../api/valueNormalizer.js';
 import { TooltipFocusManager } from '../tooltips/tooltipFocusManager.js';
 
 export class OverlayModal {
@@ -150,7 +151,7 @@ export class OverlayModal {
             return true;
          }
 
-         const tagName = String(element.tagName || '').toLowerCase();
+         const tagName = ValueNormalizer.asString(element.tagName).toLowerCase();
 
          return OverlayModal.NON_CONTENT_TAGS.has(tagName)
             || element.hasAttribute('inert')

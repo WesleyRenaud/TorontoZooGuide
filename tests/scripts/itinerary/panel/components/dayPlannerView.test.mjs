@@ -20,6 +20,74 @@ const _NEXT_SLOT = ZooClockTimeHelper.parseMinutes('10:00');
 
 installDomTestHooks();
 
+
+function _collectDescendants(root) {
+   const found = [];
+   const stack = Array.from(root.children || []);
+
+   while (stack.length > 0) {
+      const current = stack.shift();
+
+      found.push(current);
+
+      const children = current.children;
+
+      if (!children) {
+         continue;
+      }
+
+      const nested = Array.from(children);
+
+      for (let index = 0; index < nested.length; index += 1) {
+         stack.push(nested[index]);
+      }
+   }
+
+   return found;
+}
+
+
+function _isTabbable(node) {
+   if (node.disabled) {
+      return false;
+   }
+
+   if (node.hidden) {
+      return false;
+   }
+
+   if (node.getAttribute('tabindex') === '-1') {
+      return false;
+   }
+
+   const tagName = String(node.tagName || '').toUpperCase();
+
+   if (tagName === 'A' || tagName === 'BUTTON' || tagName === 'INPUT' || tagName === 'SELECT' || tagName === 'TEXTAREA') {
+      return true;
+   }
+
+   if (node.getAttribute('tabindex') !== null) {
+      return true;
+   }
+
+   return node.getAttribute('role') === 'button';
+}
+
+
+function _tabbableDescendants(root) {
+   const tabbable = [];
+   const nodes = _collectDescendants(root);
+
+   for (let index = 0; index < nodes.length; index += 1) {
+      if (_isTabbable(nodes[index])) {
+         tabbable.push(nodes[index]);
+      }
+   }
+
+   return tabbable;
+}
+
+
 function _stubPreviewDeps({
    timelineSlotStarts = [],
    scheduledSection = null,
@@ -234,4 +302,77 @@ test('Test_MakeDayPlannerPreview_TestItineraryDate_ExpectFormatsItineraryDate', 
    );
 
    assert.deepEqual(formatCalls, [{ value: itineraryDate, locale: 'en-CA' }]);
+});
+
+
+test('Test_MakeDayPlannerPreview_TestTimelineFocusables_ExpectExcludedFromTabOrder', () => {
+   const restore = _stubPreviewDeps({
+      timelineSlotStarts: [_MORNING_SLOT, _NEXT_SLOT],
+   });
+
+   DayPlannerTimelineView.appendScheduledItems = (gridLine) => {
+      const menuButton = document.createElement('button');
+      const speciesLink = document.createElement('span');
+
+      menuButton.type = 'button';
+      speciesLink.setAttribute('role', 'button');
+      speciesLink.setAttribute('tabindex', '0');
+      gridLine.appendChild(menuButton);
+      gridLine.appendChild(speciesLink);
+   };
+
+   DayPlannerTimelinePillAppender.appendItineraryTimeMarkers = (gridLine) => {
+      const markerButton = document.createElement('button');
+
+      markerButton.type = 'button';
+      gridLine.appendChild(markerButton);
+   };
+
+   using cleanup = deferCleanup(() => restore());
+
+   const root = DayPlannerView.makeDayPlannerPreview(
+      {
+         openTime: '09:30',
+         closeTime: '19:00',
+      },
+      {},
+      {},
+      { scheduleHandlers: { onRemoveItineraryItem: () => {} } }
+   );
+   const timeline = root.querySelector('.itinerary-day-timeline');
+   const buttons = timeline.querySelectorAll('button');
+
+   assert.equal(timeline.getAttribute('aria-hidden'), 'true');
+   assert.ok(buttons.length > 0);
+   assert.equal(_tabbableDescendants(timeline).length, 0);
+});
+
+
+test('Test_MakeDayPlannerPreview_TestScheduledItems_ExpectApproximateStartTimeFlag', () => {
+   const restore = _stubPreviewDeps({
+      timelineSlotStarts: [_MORNING_SLOT, _NEXT_SLOT],
+   });
+   const stubMakeItemsListSection = DayPlannerPreviewBuilder.makeItemsListSection;
+   const capturedOptions = [];
+
+   DayPlannerPreviewBuilder.makeItemsListSection = (itinerary, title, options) => {
+      capturedOptions.push(options);
+      return stubMakeItemsListSection(itinerary, title, options);
+   };
+
+   using cleanup = deferCleanup(() => restore());
+
+   DayPlannerView.makeDayPlannerPreview(
+      {
+         openTime: '09:30',
+         closeTime: '19:00',
+      },
+      {},
+      {},
+      { scheduleHandlers: { onRemoveItineraryItem: () => {} } }
+   );
+
+   assert.equal(capturedOptions.length, 2);
+   assert.equal(capturedOptions[0].includeApproximateStartTime, true);
+   assert.equal(capturedOptions[1].includeApproximateStartTime, undefined);
 });

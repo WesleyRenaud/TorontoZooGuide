@@ -1,3 +1,5 @@
+import { ValueNormalizer } from '../api/valueNormalizer.js';
+
 export class TooltipFocusManager {
    static isHiddenElement(element) {
       return Boolean(element?.hidden) || element?.style?.display === 'none';
@@ -8,13 +10,17 @@ export class TooltipFocusManager {
          return false;
       }
 
-      const tabIndex = element.getAttribute?.('tabindex');
+      let tabIndex = null;
+
+      if (typeof element.getAttribute === 'function') {
+         tabIndex = element.getAttribute('tabindex');
+      }
 
       if (tabIndex != null && Number(tabIndex) < 0) {
          return false;
       }
 
-      const tagName = String(element.tagName || '').toLowerCase();
+      const tagName = ValueNormalizer.asString(element.tagName).toLowerCase();
 
       if (tagName === 'button'
          || tagName === 'input'
@@ -23,8 +29,12 @@ export class TooltipFocusManager {
          return true;
       }
 
-      if (tagName === 'a' && element.getAttribute?.('href')) {
-         return true;
+      if (tagName === 'a' && typeof element.getAttribute === 'function') {
+         const href = element.getAttribute('href');
+
+         if (href) {
+            return true;
+         }
       }
 
       return tabIndex != null && Number(tabIndex) >= 0;

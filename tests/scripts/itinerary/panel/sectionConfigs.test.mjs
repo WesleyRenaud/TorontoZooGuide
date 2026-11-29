@@ -104,3 +104,31 @@ test('Test_ScheduledDayPlannerEditSectionKeys_TestTalksAndWild_ExpectKeys', () =
       ]
    );
 });
+
+
+test('Test_BuildSectionConfigs_TestIncludeApproximateStartTime_ExpectPassedToAnimalRows', () => {
+   const originalExpand = TransportationSequenceItems.expandTransportationListItems;
+   const originalAnimals = ItineraryPanelRowsBuilder.buildAnimalRows;
+   let capturedOptions = null;
+
+   TransportationSequenceItems.expandTransportationListItems = (items) => items;
+   ItineraryPanelRowsBuilder.buildAnimalRows = (_animals, options) => {
+      capturedOptions = options;
+      return [{ id: 'animal' }];
+   };
+
+   using cleanup = deferCleanup(() => {
+      TransportationSequenceItems.expandTransportationListItems = originalExpand;
+      ItineraryPanelRowsBuilder.buildAnimalRows = originalAnimals;
+   });
+
+   SectionConfigs.buildSectionConfigs(
+      { animals: [{}] },
+      {
+         keys: [SectionConfigs.ITINERARY_PANEL_SECTION_KEYS.animals],
+         includeApproximateStartTime: true,
+      }
+   );
+
+   assert.equal(capturedOptions.includeApproximateStartTime, true);
+});

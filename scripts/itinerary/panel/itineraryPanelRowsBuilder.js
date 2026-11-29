@@ -15,12 +15,23 @@ import { ScheduleItemKind } from '../../shared/enums/scheduleItemKind.js';
 import { Strings } from '../../strings.js';
 
 export class ItineraryPanelRowsBuilder {
+   static buildAnimalMetaLines(animal, includeApproximateStartTime) {
+      const metaLines = [AnimalSelectorModel.getAnimalSubtitle(animal)];
+
+      if (includeApproximateStartTime) {
+         metaLines.push(RowPresenter.buildApproximateStartTimeFieldLine(animal));
+      }
+
+      return metaLines;
+   }
+
    static buildAnimalRows(
       animals = [],
       {
          onUnscheduleItem = null,
          onScheduleItem = null,
          onRemoveItem = null,
+         includeApproximateStartTime,
       } = {}
    ) {
       return RowBuilder.buildRows(
@@ -41,9 +52,12 @@ export class ItineraryPanelRowsBuilder {
                   animal.exhibit,
                   AnimalSelectorModel.getAnimalSpecies(animal)
                ),
-               metaLines: RowPresenter.buildMetaLines([
-                  AnimalSelectorModel.getAnimalSubtitle(animal),
-               ]),
+               metaLines: RowPresenter.buildMetaLines(
+                  ItineraryPanelRowsBuilder.buildAnimalMetaLines(
+                     animal,
+                     includeApproximateStartTime
+                  )
+               ),
                alertLine: alert.line,
                alertTone: alert.tone,
                onNameClick: () => SpeciesFragment.openAnimalSpeciesOverlay(animal),

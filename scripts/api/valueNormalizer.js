@@ -9,12 +9,20 @@ export class ValueNormalizer {
          : {};
    }
 
-   static asTrimmedString(value) {
-      if (value == null) {
+   static asString(value) {
+      if (value === null) {
          return '';
       }
 
-      return String(value).trim();
+      if (value === undefined) {
+         return '';
+      }
+
+      return String(value);
+   }
+
+   static asTrimmedString(value) {
+      return ValueNormalizer.asString(value).trim();
    }
 
    static asTrimmedStringList(values) {
