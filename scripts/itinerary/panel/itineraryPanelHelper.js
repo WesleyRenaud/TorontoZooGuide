@@ -1,3 +1,5 @@
+import { DecorativeImage } from '../../shared/decorativeImage.js';
+
 export class ItineraryPanelHelper {
    static el(tag, className, text) {
       const node = document.createElement(tag);
@@ -9,7 +11,7 @@ export class ItineraryPanelHelper {
    static safeImg(src) {
       const img = document.createElement('img');
       img.src = src;
-      img.alt = '';
+      DecorativeImage.mark(img);
       img.loading = 'lazy';
       img.onerror = () => { img.style.display = 'none'; };
       return img;

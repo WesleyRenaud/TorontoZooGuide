@@ -29,9 +29,26 @@ function _createListEl() {
 }
 
 
+function _imageEl(buttonEl) {
+   return [...buttonEl.children].find((child) => String(child.tagName).toLowerCase() === 'img');
+}
+
+
 function _imageSrc(buttonEl) {
-   const imageEl = [...buttonEl.children].find((child) => String(child.tagName).toLowerCase() === 'img');
-   return imageEl?.src ?? null;
+   const imageEl = _imageEl(buttonEl);
+   if (!imageEl) {
+      return null;
+   }
+   return imageEl.src;
+}
+
+
+function _imageAlt(buttonEl) {
+   const imageEl = _imageEl(buttonEl);
+   if (!imageEl) {
+      return null;
+   }
+   return imageEl.getAttribute('alt');
 }
 
 
@@ -64,6 +81,7 @@ test('Test_CreateAnimalsListView_TestRenderRegions_ExpectButtons', () => {
    assert.equal(listEl.children.length, Position.SECOND);
    assert.equal(button.textContent, region.name);
    assert.equal(_imageSrc(button), `../images/details/regions/${AssetKeyNormalizer.normalize(region.name)}.png`);
+   assert.equal(_imageAlt(button), '');
    assert.deepEqual(regionSelected, [region]);
 });
 
@@ -97,6 +115,8 @@ test('Test_CreateAnimalsListView_TestRenderExhibits_ExpectBackAndExhibit', () =>
 
    assert.equal(backButton.textContent, Strings.animalsPage.back);
    assert.ok(backButton.classList.contains('back-button'));
+   assert.equal(_imageEl(backButton), undefined);
+   assert.equal(_imageAlt(exhibitButton), '');
    assert.equal(backCalls, Position.SECOND);
    assert.deepEqual(exhibitSelected, [exhibit]);
 });
@@ -132,6 +152,7 @@ test('Test_CreateAnimalsListView_TestRenderAnimals_ExpectAnimalButton', () => {
       _imageSrc(animalButton),
       `../images/icons/animals/${AssetKeyNormalizer.normalize(exhibit)}/${AssetKeyNormalizer.normalize(animal)}/${AssetKeyNormalizer.normalize(animal)}.png`
    );
+   assert.equal(_imageAlt(animalButton), '');
    assert.deepEqual(animalSelected, [animal]);
 });
 
