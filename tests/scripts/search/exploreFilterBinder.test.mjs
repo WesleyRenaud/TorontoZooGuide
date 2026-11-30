@@ -28,25 +28,70 @@ function _createCheckbox(value, { checked = false, label = value } = {}) {
 }
 
 
-function _patchToggle(multiSelect) {
-   multiSelect.classList.toggle = (className, shouldAdd) => {
-      if (shouldAdd === undefined) {
-         if (multiSelect.classList.contains(className)) {
-            multiSelect.classList.remove(className);
-         }
-         else {
-            multiSelect.classList.add(className);
-         }
-         return;
-      }
+function _createDropdownFixture({
+   id = 'typeFilter',
+   dropdownId = 'typeFilterDropdown',
+} = {}) {
+   const multiSelect = document.createElement('div');
+   const button = document.createElement('button');
+   const dropdown = document.createElement('div');
+   const focusCalls = [];
 
-      if (shouldAdd) {
-         multiSelect.classList.add(className);
-      }
-      else {
-         multiSelect.classList.remove(className);
-      }
+   if (id) {
+      multiSelect.id = id;
+   }
+
+   if (dropdownId) {
+      dropdown.id = dropdownId;
+   }
+
+   button.className = 'multi-select-button';
+   dropdown.className = 'multi-select-dropdown';
+   button.focus = () => {
+      focusCalls.push(true);
+      document.activeElement = button;
    };
+   multiSelect.append(button, dropdown);
+
+   return {
+      multiSelect,
+      button,
+      dropdown,
+      focusCalls,
+   };
+}
+
+
+function _captureDocumentListeners() {
+   const documentListeners = {};
+   const originalAdd = document.addEventListener;
+   document.addEventListener = (eventName, handler) => {
+      documentListeners[eventName] = handler;
+   };
+
+   return {
+      documentListeners,
+      restore() {
+         document.addEventListener = originalAdd;
+      },
+   };
+}
+
+
+function _escapeEvent(overrides = {}) {
+   const event = {
+      key: 'Escape',
+      defaultPrevented: false,
+      preventDefault() {
+         event.defaultPrevented = true;
+      },
+      stopPropagation() {
+         event.stopped = true;
+      },
+      ...overrides,
+   };
+
+   return event;
 }
 
 
@@ -238,30 +283,157 @@ test('Test_CreateExploreFilterState_TestSelection_ExpectFlags', () => {
 });
 
 
-test('Test_BindDropdownEvents_TestOpenClose_ExpectToggle', () => {
+test('Test_IsDropdownOpen_TestClosed_ExpectFalse', () => {
    const multiSelect = document.createElement('div');
-   _patchToggle(multiSelect);
-   const button = document.createElement('button');
-   const dropdown = document.createElement('div');
-   const documentListeners = {};
-   const originalAdd = document.addEventListener;
-   document.addEventListener = (eventName, handler) => {
-      documentListeners[eventName] = handler;
+
+   assert.equal(ExploreFilterBinder.isDropdownOpen(multiSelect), false);
+});
+
+
+test('Test_BindDropdownEvents_TestMissingRefs_ExpectNoop', () => {
+   const bind = () => {
+      ExploreFilterBinder.bindDropdownEvents();
+      ExploreFilterBinder.bindDropdownEvents({
+         multiSelect: null,
+         button: document.createElement('button'),
+         dropdown: document.createElement('div'),
+      });
+      ExploreFilterBinder.bindDropdownEvents({
+         multiSelect: document.createElement('div'),
+         button: null,
+         dropdown: document.createElement('div'),
+      });
+      ExploreFilterBinder.bindDropdownEvents({
+         multiSelect: document.createElement('div'),
+         button: document.createElement('button'),
+         dropdown: null,
+      });
    };
 
-   using cleanup = deferCleanup(() => {
-      document.addEventListener = originalAdd;
+   assert.doesNotThrow(bind);
+});
+
+
+test('Test_BindDropdownEvents_TestOpenClose_ExpectToggleAndExpanded', () => {
+   const { multiSelect, button, dropdown, focusCalls } = _createDropdownFixture();
+   const { documentListeners, restore } = _captureDocumentListeners();
+
+   using cleanup = deferCleanup(restore);
+
+   ExploreFilterBinder.bindDropdownEvents({ multiSelect, button, dropdown });
+   const initialExpanded = button.getAttribute('aria-expanded');
+   const controls = button.getAttribute('aria-controls');
+   button.listeners.click({ stopPropagation() {} });
+   const opened = multiSelect.classList.contains(ExploreFilterBinder.OPEN_CLASS);
+   const openedExpanded = button.getAttribute('aria-expanded');
+   dropdown.listeners.click({ stopPropagation() {} });
+   documentListeners.click();
+   const closed = multiSelect.classList.contains(ExploreFilterBinder.OPEN_CLASS);
+   const closedExpanded = button.getAttribute('aria-expanded');
+
+   assert.equal(initialExpanded, 'false');
+   assert.equal(controls, dropdown.id);
+   assert.equal(opened, true);
+   assert.equal(openedExpanded, 'true');
+   assert.equal(closed, false);
+   assert.equal(closedExpanded, 'false');
+   assert.deepEqual(focusCalls, []);
+});
+
+
+test('Test_BindDropdownEvents_TestMissingPanelId_ExpectNoControls', () => {
+   const { multiSelect, button, dropdown } = _createDropdownFixture({
+      dropdownId: null,
    });
 
    ExploreFilterBinder.bindDropdownEvents({ multiSelect, button, dropdown });
-   button.listeners.click({ stopPropagation() {} });
-   const opened = multiSelect.classList.contains('open');
-   dropdown.listeners.click({ stopPropagation() {} });
-   documentListeners.click();
-   const closed = multiSelect.classList.contains('open');
 
-   assert.equal(opened, true);
-   assert.equal(closed, false);
+   assert.equal(button.getAttribute('aria-controls'), null);
+});
+
+
+test('Test_BindDropdownEvents_TestExistingPanelId_ExpectReusedControls', () => {
+   const existingId = 'existingFilterPanel';
+   const { multiSelect, button, dropdown } = _createDropdownFixture({
+      dropdownId: existingId,
+   });
+
+   ExploreFilterBinder.bindDropdownEvents({ multiSelect, button, dropdown });
+
+   assert.equal(dropdown.id, existingId);
+   assert.equal(button.getAttribute('aria-controls'), existingId);
+});
+
+
+test('Test_BindDropdownEvents_TestEscapeWhenOpen_ExpectCloseAndRestoreFocus', () => {
+   const { multiSelect, button, dropdown, focusCalls } = _createDropdownFixture();
+   const { documentListeners, restore } = _captureDocumentListeners();
+
+   using cleanup = deferCleanup(restore);
+
+   ExploreFilterBinder.bindDropdownEvents({ multiSelect, button, dropdown });
+   button.listeners.click({ stopPropagation() {} });
+   document.activeElement = button;
+   const event = _escapeEvent();
+   documentListeners.keydown(event);
+
+   assert.equal(multiSelect.classList.contains(ExploreFilterBinder.OPEN_CLASS), false);
+   assert.equal(button.getAttribute('aria-expanded'), 'false');
+   assert.equal(event.defaultPrevented, true);
+   assert.equal(event.stopped, true);
+   assert.deepEqual(focusCalls, [true]);
+});
+
+
+test('Test_BindDropdownEvents_TestEscapeWhenClosed_ExpectNoOp', () => {
+   const { multiSelect, button, dropdown, focusCalls } = _createDropdownFixture();
+   const { documentListeners, restore } = _captureDocumentListeners();
+
+   using cleanup = deferCleanup(restore);
+
+   ExploreFilterBinder.bindDropdownEvents({ multiSelect, button, dropdown });
+   document.activeElement = button;
+   const event = _escapeEvent();
+   documentListeners.keydown(event);
+
+   assert.equal(multiSelect.classList.contains(ExploreFilterBinder.OPEN_CLASS), false);
+   assert.equal(event.defaultPrevented, false);
+   assert.deepEqual(focusCalls, []);
+});
+
+
+test('Test_BindDropdownEvents_TestEscapeWhenFocusElsewhere_ExpectStaysOpen', () => {
+   const { multiSelect, button, dropdown, focusCalls } = _createDropdownFixture();
+   const { documentListeners, restore } = _captureDocumentListeners();
+   const outside = document.createElement('input');
+
+   using cleanup = deferCleanup(restore);
+
+   ExploreFilterBinder.bindDropdownEvents({ multiSelect, button, dropdown });
+   button.listeners.click({ stopPropagation() {} });
+   document.activeElement = outside;
+   const event = _escapeEvent();
+   documentListeners.keydown(event);
+
+   assert.equal(multiSelect.classList.contains(ExploreFilterBinder.OPEN_CLASS), true);
+   assert.equal(button.getAttribute('aria-expanded'), 'true');
+   assert.equal(event.defaultPrevented, false);
+   assert.deepEqual(focusCalls, []);
+});
+
+
+test('Test_BindDropdownEvents_TestButtonToggleClose_ExpectExpandedFalse', () => {
+   const { multiSelect, button, dropdown } = _createDropdownFixture();
+   const { restore } = _captureDocumentListeners();
+
+   using cleanup = deferCleanup(restore);
+
+   ExploreFilterBinder.bindDropdownEvents({ multiSelect, button, dropdown });
+   button.listeners.click({ stopPropagation() {} });
+   button.listeners.click({ stopPropagation() {} });
+
+   assert.equal(multiSelect.classList.contains(ExploreFilterBinder.OPEN_CLASS), false);
+   assert.equal(button.getAttribute('aria-expanded'), 'false');
 });
 
 

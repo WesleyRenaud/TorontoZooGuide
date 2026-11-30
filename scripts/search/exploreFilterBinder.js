@@ -1,5 +1,6 @@
 import { ValueNormalizer } from '../api/valueNormalizer.js';
 import { ExploreFilter } from './exploreFilter.js';
+import { DisclosureBinder } from '../shared/disclosureBinder.js';
 import { ItemType } from '../shared/enums/itemType.js';
 import { Strings } from '../strings.js';
 
@@ -7,6 +8,8 @@ export class ExploreFilterBinder {
    static TRANSPORTATION_ROUTE_SELECTOR = 'input[name="transportationRoute-zoomobile"]:checked';
 
    static DEFAULT_SELECTED_TYPES = [ItemType.ANIMAL];
+
+   static OPEN_CLASS = 'open';
 
    static getSelectedTransportationRoute() {
       const checked = document.querySelector(ExploreFilterBinder.TRANSPORTATION_ROUTE_SELECTOR);
@@ -113,22 +116,80 @@ export class ExploreFilterBinder {
       return { getSelectedTypes, buildSearchIncludeFlags };
    }
 
+   static isDropdownOpen(multiSelect) {
+      return multiSelect.classList.contains(ExploreFilterBinder.OPEN_CLASS);
+   }
+
+   static setDropdownOpen(multiSelect, button, isOpen) {
+      if (isOpen) {
+         multiSelect.classList.add(ExploreFilterBinder.OPEN_CLASS);
+      }
+      else {
+         multiSelect.classList.remove(ExploreFilterBinder.OPEN_CLASS);
+      }
+
+      DisclosureBinder.syncExpanded(button, isOpen);
+   }
+
+   static closeDropdown(multiSelect, button, restoreFocus) {
+      ExploreFilterBinder.setDropdownOpen(multiSelect, button, false);
+
+      if (!restoreFocus) {
+         return;
+      }
+
+      DisclosureBinder.restoreFocus(button);
+   }
+
    static bindDropdownEvents({
       multiSelect,
       button,
       dropdown,
    } = {}) {
-      button?.addEventListener('click', (event) => {
+      if (!multiSelect) {
+         return;
+      }
+
+      if (!button) {
+         return;
+      }
+
+      if (!dropdown) {
+         return;
+      }
+
+      DisclosureBinder.connectControls(button, dropdown);
+      DisclosureBinder.syncExpanded(
+         button,
+         ExploreFilterBinder.isDropdownOpen(multiSelect)
+      );
+
+      button.addEventListener('click', (event) => {
          event.stopPropagation();
-         multiSelect.classList.toggle('open');
+         const willOpen = !ExploreFilterBinder.isDropdownOpen(multiSelect);
+         ExploreFilterBinder.setDropdownOpen(multiSelect, button, willOpen);
       });
 
-      dropdown?.addEventListener('click', (event) => {
+      dropdown.addEventListener('click', (event) => {
          event.stopPropagation();
       });
 
       document.addEventListener('click', () => {
-         multiSelect.classList.remove('open');
+         ExploreFilterBinder.closeDropdown(multiSelect, button, false);
+      });
+
+      document.addEventListener('keydown', (event) => {
+         if (!ExploreFilterBinder.isDropdownOpen(multiSelect)) {
+            return;
+         }
+
+         if (!DisclosureBinder.shouldHandleEscape(event, multiSelect)) {
+            return;
+         }
+
+         event.preventDefault();
+         event.stopPropagation();
+         ExploreFilterBinder.closeDropdown(multiSelect, button, true);
       });
    }
 
