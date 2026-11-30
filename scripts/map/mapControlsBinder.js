@@ -1,3 +1,4 @@
+import { PointerFocusMarker } from '../shared/pointerFocusMarker.js';
 import { Strings } from '../strings.js';
 import { VisitDateAdapter } from '../visitDates/visitDateAdapter.js';
 import { VisitDateValidator } from '../visitDates/visitDateValidator.js';
@@ -167,6 +168,8 @@ export class MapControlsBinder {
          fp,
          onUpdate,
       });
+
+      PointerFocusMarker.bind(mapPreset);
 
       mapPreset.addEventListener('keydown', (event) => {
          if (event.key === 'Enter' && !event.repeat && event.isTrusted
