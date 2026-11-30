@@ -24,15 +24,23 @@ html, body {
 
 /* Keyboard focus ring — one style site-wide.
    Mouse clicks use :focus, not :focus-visible, so they do not draw a ring.
-   data-pointer-opened keeps the existing mouse-open suppression for pop-ups. */
-html :focus-visible {
+   data-pointer-opened keeps the existing mouse-open suppression for pop-ups.
+   The aria-current rule keeps the two-colour ring on the current nav tab,
+   whose inset box-shadow would otherwise hide the outer ring. */
+html :focus-visible,
+html [aria-current="page"]:focus-visible {
    outline: var(--focus-ring-width) solid var(--focus-ring-color);
    outline-offset: var(--focus-ring-offset);
+   box-shadow: 0 0 0 calc(
+      var(--focus-ring-width)
+      + var(--focus-ring-contrast-width)
+   ) var(--focus-ring-contrast);
 }
 
 html [data-pointer-opened]:focus-visible,
 html [data-pointer-opened] :focus-visible {
    outline: none;
+   box-shadow: none;
 }
 
 /* ============================================================

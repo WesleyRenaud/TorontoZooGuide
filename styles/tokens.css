@@ -135,17 +135,22 @@
    --shadow-xl: 0 3px 7px #00000059;
 
    /* ── Focus ring (keyboard :focus-visible) ──
-      A single solid ring in the site's primary text color. It meets
-      3:1 contrast on green buttons, cream and panel surfaces, and the
-      green tooltip and species pop-up backgrounds (WCAG 1.4.11). */
-   --focus-ring-color: var(--color-text-primary);
-   --focus-ring-width: 3px;
-   --focus-ring-offset: 2px;
+      A 2px white inner halo and a 2px brand-text-green outer ring.
+      The outer ring meets 3:1 on cream, panel, and white surfaces.
+      The inner halo meets 3:1 on primary-green controls (WCAG 1.4.11). */
+   --focus-ring-color: var(--color-white);
+   --focus-ring-width: 2px;
+   --focus-ring-offset: 0;
+   --focus-ring-contrast: var(--color-brand-text);
+   --focus-ring-contrast-width: 2px;
    /* Space a clipping container needs inside its overflow edge so the
-      3px ring at 2px offset, plus 1px for subpixels and a slight
+      two-colour ring, plus 1px for subpixels and a slight
       translateY on some buttons, can show on all four sides. */
    --focus-ring-clearance: calc(
-      var(--focus-ring-width) + var(--focus-ring-offset) + 1px
+      var(--focus-ring-width)
+      + var(--focus-ring-offset)
+      + var(--focus-ring-contrast-width)
+      + 1px
    );
 
    /* ── Explore controls (dropdown + search) ── */
