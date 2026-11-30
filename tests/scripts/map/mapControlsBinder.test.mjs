@@ -518,6 +518,34 @@ test('Test_InitMapControls_TestWired_ExpectRefetchAndEvents', () => {
 });
 
 
+test('Test_InitMapControls_TestPresetEnter_ExpectNativePickerOpens', ({ mock }) => {
+   mock.method(MapControlsBinder, 'initMapDatePicker', () => null);
+   const mapPreset = document.createElement('select');
+   mapPreset.showPicker = mock.fn();
+   const preventDefault = mock.fn();
+   const enter = { key: 'Enter', isTrusted: true, preventDefault };
+   const onUpdate = mock.fn();
+   MapControlsBinder.initMapControls({
+      mapPreset,
+      mapDateInput: document.createElement('input'),
+      onUpdate,
+   });
+
+   mapPreset.listeners.keydown(enter);
+   mapPreset.listeners.keydown({ ...enter, key: ' ' });
+   mapPreset.listeners.keydown({ ...enter, repeat: true });
+   mapPreset.listeners.keydown({ ...enter, isTrusted: false });
+
+   assert.equal(mapPreset.showPicker.mock.callCount(), 1);
+   assert.equal(preventDefault.mock.callCount(), 1);
+   assert.equal(onUpdate.mock.callCount(), 0);
+
+   delete mapPreset.showPicker;
+   mapPreset.listeners.keydown(enter);
+   assert.equal(preventDefault.mock.callCount(), 1);
+});
+
+
 test('Test_InitMapDatePicker_TestKeyboardState_ExpectFocusOnChangeAndClose', () => {
    const originalInit = VisitDateAdapter.initVisitDateFlatpickr;
    const originalBlur = MapControlsBinder.blurMapDateInput;
