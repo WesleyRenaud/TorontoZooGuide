@@ -1,6 +1,7 @@
 import { CoordinateEditor } from './coordinateEditor.js';
 import { MarkerBuilder } from './markerBuilder.js';
 import { MarkerGrouper } from './markerGrouper.js';
+import { MarkerKeyboardNavigation } from './markerKeyboardNavigation.js';
 import { MarkerLayerHelper } from './markerLayerHelper.js';
 import { MarkerTargetSizer } from './markerTargetSizer.js';
 
@@ -10,8 +11,13 @@ export class MarkerController {
       tooltip,
       hover,
       enableCoordinateEditing = false,
+      panzoom,
+      viewportEl,
    }) {
       const markerElsByCoord = new Map();
+      const keyboard = viewportEl && !enableCoordinateEditing
+         ? new MarkerKeyboardNavigation(markerSurface, markerElsByCoord, viewportEl, panzoom)
+         : null;
 
       function clear() {
          MarkerLayerHelper.removeRenderedMarkers(markerSurface);
@@ -32,6 +38,7 @@ export class MarkerController {
             enableCoordinateEditing,
             enableMarkerCoordinateEditing: CoordinateEditor.enableMarkerCoordinateEditing,
          });
+         keyboard?.bindMarker(group.key, markerEl);
 
          return markerEl;
       }
@@ -62,9 +69,11 @@ export class MarkerController {
       }
 
       function render(items) {
+         const hadMarkerFocus = keyboard?.hasFocus();
          clear();
          markerSurface.appendChild(buildMarkerFragment(items));
          applyTargetSizes();
+         keyboard?.updateTabStop(hadMarkerFocus);
       }
 
       function getMarkerByCoord(key) {

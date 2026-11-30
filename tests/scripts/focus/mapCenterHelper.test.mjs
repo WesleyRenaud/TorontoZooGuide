@@ -3,6 +3,9 @@ import test from 'node:test';
 
 import { MapCenterHelper } from '../../../scripts/focus/mapCenterHelper.js';
 import { AppConfig } from '../../../scripts/config/appConfig.js';
+import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
+
+installDomTestHooks();
 
 
 test('Test_CenterMarkerWithContain_TestPanzoom_ExpectPannedAndRestored', () => {
@@ -39,4 +42,19 @@ test('Test_CenterMarkerWithContain_TestMissingArgs_ExpectNoThrow', () => {
    const center = () => MapCenterHelper.centerMarkerWithContain(panzoom, markerEl, viewportEl);
 
    assert.doesNotThrow(center);
+});
+
+
+test('Test_RevealMarker_TestOutsideViewport_ExpectMinimalPanWithoutZoom', ({ mock }) => {
+   mock.method(globalThis, 'getComputedStyle', () => ({ outlineWidth: '2px', outlineOffset: '2px' }));
+   const panzoom = { getScale: () => 2, getPan: () => ({ x: 10, y: 30 }), pan: mock.fn() };
+   const viewport = {
+      clientWidth: 100,
+      getBoundingClientRect: () => ({ left: 0, right: 100, top: 0, bottom: 100, width: 100 }),
+   };
+   const marker = { getBoundingClientRect: () => ({ left: 80, right: 95, top: 30, bottom: 50 }) };
+
+   MapCenterHelper.revealMarker(panzoom, marker, viewport);
+
+   assert.deepEqual(panzoom.pan.mock.calls[0].arguments, [7.5, 30, { animate: false }]);
 });

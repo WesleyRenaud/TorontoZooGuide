@@ -23,6 +23,7 @@ export class PanzoomAdapter {
       mapInner.addEventListener('dragstart', PanzoomAdapter.suppressMapDrag);
       const panzoom = globalThis.Panzoom(mapInner, {
          ...PanzoomAdapter.PANZOOM_SCALE_RANGE,
+         overflow: 'clip',
          contain,
          startX,
          startY,

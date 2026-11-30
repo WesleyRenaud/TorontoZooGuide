@@ -27,6 +27,7 @@ export class MapStrings {
          showMapLabels: 'Show region/pavilion text',
       },
       mapAria: 'Toronto Zoo Map',
+      markerKeyboardHint: 'Arrow keys move between markers. Enter or Space opens a marker.',
       markerAria: 'Map marker',
       markerAriaGroup: (count, noun, name, moreCount) => (
          `${count} ${noun}: ${name} and ${moreCount} more`

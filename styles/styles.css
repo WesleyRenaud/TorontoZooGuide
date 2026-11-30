@@ -1119,6 +1119,27 @@ body > .console-operations-page {
    display: none;
 }
 
+.map-marker-keyboard-hint {
+   display: none;
+   position: absolute;
+   left: 0.5rem;
+   bottom: 0.5rem;
+   z-index: 15;
+   max-width: calc(100% - 1rem);
+   box-sizing: border-box;
+   margin: 0;
+   padding: 0.25rem 0.5rem;
+   border-radius: var(--radius-md);
+   background: var(--color-white);
+   color: var(--color-brand-text);
+   font-size: 0.75rem;
+   pointer-events: none;
+}
+
+.map-container:has(#markerLayer .marker:focus-visible) > .map-marker-keyboard-hint {
+   display: block;
+}
+
 .home-page .map-pin-key {
    position: absolute;
    right: calc(var(--layout-page-height) * 0.012);
