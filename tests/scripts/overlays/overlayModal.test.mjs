@@ -222,3 +222,19 @@ test('Test_CreateOverlayModal_TestTabAfterFocusLoss_ExpectHeadingWhenControlsRem
 
    assert.equal(document.activeElement, page.title);
 });
+
+
+test('Test_CreateOverlayModal_TestMarkedInitialFocus_ExpectMarkedControlFocused', () => {
+   const page = _buildDialog();
+   const dateInput = _focusable('input', 'itin-date-input');
+   dateInput.id = 'itinVisitDate';
+   dateInput.setAttribute(OverlayModal.INITIAL_FOCUS_ATTRIBUTE, '');
+   dateInput.dataset.tzgInitialFocus = OverlayModal.INITIAL_FOCUS_ATTRIBUTE;
+   page.card.append(dateInput);
+
+   page.modal.activate();
+
+   assert.equal(document.activeElement, dateInput);
+   assert.equal(page.title.getAttribute('tabindex'), '-1');
+   assert.equal(page.card.getAttribute('aria-labelledby'), 'overlayTitle');
+});

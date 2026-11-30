@@ -3,6 +3,8 @@ import { TooltipFocusManager } from '../tooltips/tooltipFocusManager.js';
 
 export class OverlayModal {
    static POINTER_OPENED_ATTRIBUTE = 'data-pointer-opened';
+   static INITIAL_FOCUS_ATTRIBUTE = 'data-tzg-initial-focus';
+   static INITIAL_FOCUS_SELECTOR = '[data-tzg-initial-focus]';
    static NON_CONTENT_TAGS = new Set(['script', 'style', 'link', 'template', 'noscript']);
    static RELATED_POPUP_SELECTOR = '.flatpickr-calendar';
 
@@ -121,16 +123,27 @@ export class OverlayModal {
 
       function getInitialFocusTarget() {
          const dialog = getDialog();
+
+         if (!dialog) {
+            return null;
+         }
+
+         const marked = dialog.querySelector(OverlayModal.INITIAL_FOCUS_SELECTOR);
+
+         if (marked) {
+            return marked;
+         }
+
          const title = getTitle(dialog);
 
          if (title) {
             return title;
          }
 
-         const focusable = getFocusableElements();
+         const [firstFocusable] = getFocusableElements();
 
-         if (focusable.length > 0) {
-            return focusable[0];
+         if (firstFocusable) {
+            return firstFocusable;
          }
 
          return dialog;
