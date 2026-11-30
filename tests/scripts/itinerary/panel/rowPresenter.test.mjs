@@ -170,4 +170,5 @@ test('Test_BuildTitleLinkRowProps_TestLink_ExpectOpens', () => {
    props.onNameClick();
 
    assert.deepEqual(opens.at(Position.FIRST), [link, '_blank']);
+   assert.equal(props.nameButtonLabelTemplate, Strings.itinerary.panel.nameButtonInfo);
 });

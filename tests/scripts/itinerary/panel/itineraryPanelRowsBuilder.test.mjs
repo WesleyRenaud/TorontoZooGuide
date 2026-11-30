@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { GuardiansTalkLinkedAnimalOpener } from '../../../../scripts/guardians/guardiansTalkLinkedAnimalOpener.js';
 import { ItineraryItemFormatter } from '../../../../scripts/itinerary/panel/itineraryItemFormatter.js';
+import { ItemRowDescriptionHelper } from '../../../../scripts/itinerary/panel/components/itemRowDescriptionHelper.js';
 import { ItineraryPanelRowsBuilder } from '../../../../scripts/itinerary/panel/itineraryPanelRowsBuilder.js';
 import { RowActionPresenter } from '../../../../scripts/itinerary/panel/rowActionPresenter.js';
 import { RowAlertPresenter } from '../../../../scripts/itinerary/panel/rowAlertPresenter.js';
@@ -16,6 +17,7 @@ import { WildEncounterSelectorModel } from '../../../../scripts/itinerary/select
 import { SpeciesFragment } from '../../../../scripts/overlays/speciesFragment.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
+import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
@@ -99,8 +101,10 @@ test('Test_BuildAnimalRows_TestConfig_ExpectRowPropsWired', () => {
       onUnscheduleItem: () => {},
       onScheduleItem: () => {},
       onRemoveItem: () => {},
+      rowIdScope: ItemRowDescriptionHelper.SCOPE_SCHEDULED,
    });
-   const props = captured.config.buildRowProps({ species, exhibit: enclosureName, link: '/a' });
+   const animal = { species, exhibit: enclosureName, link: '/a' };
+   const props = captured.config.buildRowProps(animal);
 
    assert.deepEqual(result, [animalRow]);
    assert.equal(captured.via, 'buildRows');
@@ -112,6 +116,16 @@ test('Test_BuildAnimalRows_TestConfig_ExpectRowPropsWired', () => {
    assert.equal(props.actionArgs.at(Position.FIRST), ScheduleItemKind.ANIMAL.itemType);
    props.onNameClick();
    assert.equal(opens.length, Position.SECOND);
+   assert.equal(
+      props.nameButtonLabelTemplate,
+      Strings.itinerary.panel.nameButtonSpeciesInfo
+   );
+   assert.equal(props.rowIdScope, ItemRowDescriptionHelper.SCOPE_SCHEDULED);
+   assert.equal(props.rowItemType, ScheduleItemKind.ANIMAL.itemType);
+   assert.equal(
+      props.rowItemKey,
+      ItemRowDescriptionHelper.readItemKey(ScheduleItemKind.ANIMAL.itemType, animal)
+   );
    assert.equal(captured.config.normalizeItem, ItineraryItemFormatter.normalizeAnimal);
 });
 
@@ -161,10 +175,11 @@ test('Test_BuildAttractionRows_TestConfig_ExpectNamedRows', () => {
    const { result, captured } = _captureNamedRowConfig(
       'buildAttractionRows',
       [{ name, subtitle, region, price, infoLink }],
-      { onRemoveItem: () => {} }
+      { onRemoveItem: () => {}, rowIdScope: ItemRowDescriptionHelper.SCOPE_LIST }
    );
+   const attraction = { name, subtitle, region, price, infoLink };
    const metaLines = captured.config.getMetaLines({ subtitle, region, price });
-   const extended = captured.config.extendRowProps({ infoLink });
+   const extended = captured.config.extendRowProps(attraction);
 
    assert.deepEqual(result, ['named-row']);
    assert.equal(captured.via, 'buildNamedRows');
@@ -175,10 +190,14 @@ test('Test_BuildAttractionRows_TestConfig_ExpectNamedRows', () => {
       RowPresenter.buildFieldLine('Price', price),
       approx,
    ]);
-   assert.deepEqual(extended, {
-      titleLink: true,
-      actions: true,
-   });
+   assert.equal(extended.titleLink, true);
+   assert.equal(extended.actions, true);
+   assert.equal(extended.rowIdScope, ItemRowDescriptionHelper.SCOPE_LIST);
+   assert.equal(extended.rowItemType, ScheduleItemKind.ATTRACTION.itemType);
+   assert.equal(
+      extended.rowItemKey,
+      ItemRowDescriptionHelper.readItemKey(ScheduleItemKind.ATTRACTION.itemType, attraction)
+   );
 });
 
 
@@ -275,6 +294,10 @@ test('Test_BuildGuardiansRows_TestLinkedAnimal_ExpectOnNameClick', () => {
    assert.equal(typeof props.onNameClick, 'function');
    props.onNameClick();
    assert.equal(opens.length, Position.SECOND);
+   assert.equal(
+      props.nameButtonLabelTemplate,
+      Strings.itinerary.panel.nameButtonSpeciesInfo
+   );
    assert.equal(props.remove, true);
 });
 
@@ -314,20 +337,25 @@ test('Test_BuildWildRows_TestConfig_ExpectNamedRows', () => {
       RowActionPresenter.buildRemoveRowProps = originalRemove;
    });
 
+   const wild = { name: encounterName, meeting_spot: meetingSpot, link };
    const { captured } = _captureNamedRowConfig(
       'buildWildRows',
-      [{ name: encounterName, meeting_spot: meetingSpot, link }],
-      { onRemoveItem: () => {} }
+      [wild],
+      { onRemoveItem: () => {}, rowIdScope: ItemRowDescriptionHelper.SCOPE_LIST }
    );
    const metaLines = captured.config.getMetaLines({ meeting_spot: meetingSpot });
-   const extended = captured.config.extendRowProps({ link });
+   const extended = captured.config.extendRowProps(wild);
 
    assert.equal(captured.config.getName({}), encounterName);
    assert.equal(metaLines.at(Position.FIRST).includes(meetingSpot), true);
-   assert.deepEqual(extended, {
-      titleLink: true,
-      remove: true,
-   });
+   assert.equal(extended.titleLink, true);
+   assert.equal(extended.remove, true);
+   assert.equal(extended.rowIdScope, ItemRowDescriptionHelper.SCOPE_LIST);
+   assert.equal(extended.rowItemType, ScheduleItemKind.WILD_ENCOUNTER.itemType);
+   assert.equal(
+      extended.rowItemKey,
+      ItemRowDescriptionHelper.readItemKey(ScheduleItemKind.WILD_ENCOUNTER.itemType, wild)
+   );
 });
 
 

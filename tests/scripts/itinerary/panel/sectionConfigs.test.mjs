@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { ItemRowDescriptionHelper } from '../../../../scripts/itinerary/panel/components/itemRowDescriptionHelper.js';
 import { ItineraryPanelRowsBuilder } from '../../../../scripts/itinerary/panel/itineraryPanelRowsBuilder.js';
 import { SectionConfigs } from '../../../../scripts/itinerary/panel/sectionConfigs.js';
 import { TransportationSelectorModel } from '../../../../scripts/itinerary/selectors/transportationSelector/transportationSelectorModel.js';
@@ -127,8 +128,10 @@ test('Test_BuildSectionConfigs_TestIncludeApproximateStartTime_ExpectPassedToAni
       {
          keys: [SectionConfigs.ITINERARY_PANEL_SECTION_KEYS.animals],
          includeApproximateStartTime: true,
+         rowIdScope: ItemRowDescriptionHelper.SCOPE_LIST,
       }
    );
 
    assert.equal(capturedOptions.includeApproximateStartTime, true);
+   assert.equal(capturedOptions.rowIdScope, ItemRowDescriptionHelper.SCOPE_LIST);
 });

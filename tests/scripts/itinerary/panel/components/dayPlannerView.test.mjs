@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { DayPlannerView } from '../../../../../scripts/itinerary/panel/components/dayPlannerView.js';
+import { ItemRowDescriptionHelper } from '../../../../../scripts/itinerary/panel/components/itemRowDescriptionHelper.js';
 import { DayPlannerController } from '../../../../../scripts/itinerary/panel/components/dayPlannerController.js';
 import { DayPlannerPreviewBuilder } from '../../../../../scripts/itinerary/panel/components/dayPlannerPreviewBuilder.js';
 import { DayPlannerTimelinePillAppender } from '../../../../../scripts/itinerary/panel/components/dayPlannerTimelinePillAppender.js';
@@ -374,5 +375,7 @@ test('Test_MakeDayPlannerPreview_TestScheduledItems_ExpectApproximateStartTimeFl
 
    assert.equal(capturedOptions.length, 2);
    assert.equal(capturedOptions[0].includeApproximateStartTime, true);
+   assert.equal(capturedOptions[0].rowIdScope, ItemRowDescriptionHelper.SCOPE_SCHEDULED);
    assert.equal(capturedOptions[1].includeApproximateStartTime, undefined);
+   assert.equal(capturedOptions[1].rowIdScope, ItemRowDescriptionHelper.SCOPE_UNSCHEDULED);
 });
