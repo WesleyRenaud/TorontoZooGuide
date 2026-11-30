@@ -1,4 +1,5 @@
 import { ValueNormalizer } from '../api/valueNormalizer.js';
+import { PointerFocusMarker } from '../shared/pointerFocusMarker.js';
 
 export class TooltipFocusManager {
    static isHiddenElement(element) {
@@ -62,7 +63,7 @@ export class TooltipFocusManager {
       return found;
    }
 
-   static POINTER_OPENED_ATTRIBUTE = 'data-pointer-opened';
+   static POINTER_OPENED_ATTRIBUTE = PointerFocusMarker.POINTER_OPENED_ATTRIBUTE;
 
    static focusElement(element, { pointer = false } = {}) {
       const options = pointer

@@ -1,8 +1,9 @@
 import { ValueNormalizer } from '../api/valueNormalizer.js';
+import { PointerFocusMarker } from '../shared/pointerFocusMarker.js';
 import { TooltipFocusManager } from '../tooltips/tooltipFocusManager.js';
 
 export class OverlayModal {
-   static POINTER_OPENED_ATTRIBUTE = 'data-pointer-opened';
+   static POINTER_OPENED_ATTRIBUTE = PointerFocusMarker.POINTER_OPENED_ATTRIBUTE;
    static INITIAL_FOCUS_ATTRIBUTE = 'data-tzg-initial-focus';
    static INITIAL_FOCUS_SELECTOR = '[data-tzg-initial-focus]';
    static NON_CONTENT_TAGS = new Set(['script', 'style', 'link', 'template', 'noscript']);

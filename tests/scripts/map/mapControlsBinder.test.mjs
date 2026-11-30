@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { MapControlsBinder } from '../../../scripts/map/mapControlsBinder.js';
+import { PointerFocusMarker } from '../../../scripts/shared/pointerFocusMarker.js';
 import { Strings } from '../../../scripts/strings.js';
 import { VisitDateAdapter } from '../../../scripts/visitDates/visitDateAdapter.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
@@ -543,6 +544,22 @@ test('Test_InitMapControls_TestPresetEnter_ExpectNativePickerOpens', ({ mock }) 
    delete mapPreset.showPicker;
    mapPreset.listeners.keydown(enter);
    assert.equal(preventDefault.mock.callCount(), 1);
+});
+
+
+test('Test_InitMapControls_TestPresetSelect_ExpectPointerFocusMarkerBound', ({ mock }) => {
+   mock.method(MapControlsBinder, 'initMapDatePicker', () => null);
+   const bind = mock.method(PointerFocusMarker, 'bind');
+   const mapPreset = document.createElement('select');
+
+   MapControlsBinder.initMapControls({
+      mapPreset,
+      mapDateInput: document.createElement('input'),
+      onUpdate: mock.fn(),
+   });
+
+   assert.equal(bind.mock.callCount(), 1);
+   assert.equal(bind.mock.calls[0].arguments[0], mapPreset);
 });
 
 
