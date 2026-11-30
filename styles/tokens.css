@@ -140,7 +140,7 @@
       The inner halo meets 3:1 on primary-green controls (WCAG 1.4.11). */
    --focus-ring-color: var(--color-white);
    --focus-ring-width: 2px;
-   --focus-ring-offset: 0;
+   --focus-ring-offset: 0px;
    --focus-ring-contrast: var(--color-brand-text);
    --focus-ring-contrast-width: 2px;
    /* Space a clipping container needs inside its overflow edge so the

@@ -28,7 +28,8 @@ html, body {
    The aria-current rule keeps the two-colour ring on the current nav tab,
    whose inset box-shadow would otherwise hide the outer ring. */
 html :focus-visible,
-html [aria-current="page"]:focus-visible {
+html [aria-current="page"]:focus-visible,
+.map-date-field.has-readout:has(> #mapDate:focus-visible) {
    outline: var(--focus-ring-width) solid var(--focus-ring-color);
    outline-offset: var(--focus-ring-offset);
    box-shadow: 0 0 0 calc(
@@ -365,8 +366,8 @@ body > .console-operations-page {
    flex-wrap: wrap;
 }
 
-.multi-select.open .multi-select-button,
-.multi-select-button:focus {
+:where(.multi-select.open) .multi-select-button,
+.multi-select-button:where(:focus) {
    border-color: var(--explore-control-border-color-focus);
    box-shadow: var(--explore-control-shadow-focus);
 }
@@ -464,7 +465,7 @@ body > .console-operations-page {
    font-weight: 700;
 }
 
-.animal-search:focus {
+.animal-search:where(:focus) {
    border-color: #5e9600f2;
    box-shadow: 0 2px 5px #00000047;
 }
@@ -576,7 +577,6 @@ body > .console-operations-page {
 .explore-updates-tab.is-active {
    color: var(--color-brand-link);
    border-bottom-color: var(--color-brand-primary);
-   box-shadow: none;
 }
 
 .explore-updates-tab:hover:not(:disabled):not(.is-active),
@@ -1057,7 +1057,7 @@ body > .console-operations-page {
    padding: 2.5px 5px;
    border-radius: 3px;
    display: flex;
-   gap: 2.5px;
+   gap: var(--focus-ring-clearance);
    align-items: center;
    z-index: 15;
    box-shadow: 0 1px 2.5px #0000004c;
