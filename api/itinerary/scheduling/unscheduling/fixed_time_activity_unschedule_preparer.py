@@ -116,7 +116,8 @@ class FixedTimeActivityUnschedulePreparer():
             UnscheduleItineraryItemProvider.clear_itinerary_animal_schedule(
                cur,
                species=animal.species,
-               exhibit=animal.exhibit )
+               exhibit=animal.exhibit,
+               enclosure_name=animal.enclosure_name )
 
       for attraction in saved_itinerary.attraction_rows:
          if cls.overlaps_any_time_block(

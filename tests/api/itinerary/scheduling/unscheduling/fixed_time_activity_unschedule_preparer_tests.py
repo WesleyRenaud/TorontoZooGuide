@@ -355,3 +355,43 @@ def Test_ClearOverlappingSavedSchedules_TestAllRowKinds_ExpectClearCalls(
       blocks )
 
    assert calls == [ 'animal', 'attraction', 'transportation', 'event' ]
+
+
+def Test_ClearOverlappingSavedSchedules_TestEnclosureAnimal_ExpectEnclosureNamePassed(
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   cleared_animals: list[ dict[ str, object ] ] = []
+
+   monkeypatch.setattr(
+      UnscheduleItineraryItemProvider,
+      'clear_itinerary_animal_schedule',
+      lambda cur, **kwargs: cleared_animals.append( kwargs ) )
+
+   animal = ItineraryAnimalRecord(
+      species='Western Lowland Gorilla',
+      exhibit='African Rainforest Pavilion',
+      enclosure_name='Indoor',
+      start_time='10:00 AM',
+      end_time='10:05 AM' )
+   saved = SavedItinerary(
+      date_value='2026-11-30',
+      arrival_time='9:30 AM',
+      departure_time='5:00 PM',
+      animal_rows=[ animal ],
+   )
+   blocks = [
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ), end_seconds=DateValues.time_value_in_seconds( '10:30 AM' ) ),
+   ]
+   cursor: Types.Cursor = object()
+
+   FixedTimeActivityUnschedulePreparer.clear_overlapping_saved_schedules(
+      cursor,
+      saved,
+      blocks )
+
+   assert cleared_animals == [
+      {
+         'species': animal.species,
+         'exhibit': animal.exhibit,
+         'enclosure_name': animal.enclosure_name,
+      },
+   ]

@@ -65,7 +65,8 @@ class ItineraryVisitWindowBuilder():
             UnscheduleItineraryItemProvider.clear_itinerary_animal_schedule(
                cur,
                species=animal.species,
-               exhibit=animal.exhibit )
+               exhibit=animal.exhibit,
+               enclosure_name=animal.enclosure_name )
             did_clear_schedule = True
 
          for attraction in ItineraryProvider.fetch_itinerary_attraction_rows( conn ):

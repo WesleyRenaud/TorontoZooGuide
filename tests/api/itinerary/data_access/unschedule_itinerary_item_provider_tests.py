@@ -268,7 +268,8 @@ def Test_ClearItineraryAnimalSchedule_TestScheduledAnimal_ExpectClearedTimes(
    UnscheduleItineraryItemProvider.clear_itinerary_animal_schedule(
       cur,
       species=species,
-      exhibit=exhibit )
+      exhibit=exhibit,
+      enclosure_name=None )
    unschedule_conn.commit()
    cur.close()
    row = unschedule_conn.execute(
