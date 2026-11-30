@@ -1,3 +1,4 @@
+import { ItemRowDescriptionHelper } from './components/itemRowDescriptionHelper.js';
 import { GuardiansTalkLinkedAnimalOpener } from '../../guardians/guardiansTalkLinkedAnimalOpener.js';
 import { ItineraryItemFormatter } from './itineraryItemFormatter.js';
 import { ItineraryTransportationAnimal } from '../itineraryTransportationAnimal.js';
@@ -15,6 +16,14 @@ import { ScheduleItemKind } from '../../shared/enums/scheduleItemKind.js';
 import { Strings } from '../../strings.js';
 
 export class ItineraryPanelRowsBuilder {
+   static buildRowDescriptionProps(itemType, item, rowIdScope) {
+      return {
+         rowIdScope,
+         rowItemType: itemType,
+         rowItemKey: ItemRowDescriptionHelper.readItemKey(itemType, item),
+      };
+   }
+
    static buildAnimalMetaLines(animal, includeApproximateStartTime) {
       const metaLines = [AnimalSelectorModel.getAnimalSubtitle(animal)];
 
@@ -32,6 +41,7 @@ export class ItineraryPanelRowsBuilder {
          onScheduleItem = null,
          onRemoveItem = null,
          includeApproximateStartTime,
+         rowIdScope,
       } = {}
    ) {
       return RowBuilder.buildRows(
@@ -61,6 +71,12 @@ export class ItineraryPanelRowsBuilder {
                alertLine: alert.line,
                alertTone: alert.tone,
                onNameClick: () => SpeciesFragment.openAnimalSpeciesOverlay(animal),
+               nameButtonLabelTemplate: Strings.itinerary.panel.nameButtonSpeciesInfo,
+               ...ItineraryPanelRowsBuilder.buildRowDescriptionProps(
+                  ScheduleItemKind.ANIMAL.itemType,
+                  animal,
+                  rowIdScope
+               ),
                ...RowPresenter.buildLinkRowProps(animal.link),
                ...RowActionPresenter.buildRowScheduleActionProps(
                   ScheduleItemKind.ANIMAL.itemType,
@@ -78,6 +94,7 @@ export class ItineraryPanelRowsBuilder {
          onUnscheduleItem = null,
          onScheduleItem = null,
          onRemoveItem = null,
+         rowIdScope,
       } = {}
    ) {
       return RowBuilder.buildNamedRows(attractions, {
@@ -95,6 +112,11 @@ export class ItineraryPanelRowsBuilder {
          getAlertLine: RowAlertPresenter.buildAttractionRemovalReasonLine,
          extendRowProps: (attraction) => ({
             ...RowPresenter.buildTitleLinkRowProps(attraction.infoLink),
+            ...ItineraryPanelRowsBuilder.buildRowDescriptionProps(
+               ScheduleItemKind.ATTRACTION.itemType,
+               attraction,
+               rowIdScope
+            ),
             ...RowActionPresenter.buildRowScheduleActionProps(
                ScheduleItemKind.ATTRACTION.itemType,
                attraction,
@@ -110,6 +132,7 @@ export class ItineraryPanelRowsBuilder {
          onUnscheduleItem = null,
          onScheduleItem = null,
          onRemoveItem = null,
+         rowIdScope,
       } = {}
    ) {
       return RowBuilder.buildNamedRows(transportations, {
@@ -125,6 +148,11 @@ export class ItineraryPanelRowsBuilder {
          getAlertLine: RowAlertPresenter.buildAttractionRemovalReasonLine,
          extendRowProps: (transportation) => ({
             ...RowPresenter.buildTitleLinkRowProps(transportation.infoLink),
+            ...ItineraryPanelRowsBuilder.buildRowDescriptionProps(
+               ScheduleItemKind.TRANSPORTATION.itemType,
+               transportation,
+               rowIdScope
+            ),
             ...RowActionPresenter.buildRowScheduleActionProps(
                ScheduleItemKind.TRANSPORTATION.itemType,
                transportation,
@@ -136,7 +164,7 @@ export class ItineraryPanelRowsBuilder {
 
    static buildGuardiansRows(
       guardiansTalks = [],
-      { onRemoveItem = null } = {}
+      { onRemoveItem = null, rowIdScope } = {}
    ) {
       return RowBuilder.buildRows(guardiansTalks, {
          normalizeItem: ItineraryItemFormatter.normalizeTalk,
@@ -155,6 +183,11 @@ export class ItineraryPanelRowsBuilder {
                RowPresenter.buildScheduledTimeFieldLine(talk),
             ]),
             alertLine: RowAlertPresenter.buildGuardiansRemovalReasonLine(talk),
+            ...ItineraryPanelRowsBuilder.buildRowDescriptionProps(
+               ScheduleItemKind.GUARDIANS_TALK.itemType,
+               talk,
+               rowIdScope
+            ),
             ...RowPresenter.buildLinkRowProps(talk.link),
             ...(
                GuardiansTalkLinkedAnimalOpener.getGuardiansTalkLinkedAnimal(talk)
@@ -162,6 +195,7 @@ export class ItineraryPanelRowsBuilder {
                      onNameClick: () => {
                         void GuardiansTalkLinkedAnimalOpener.openGuardiansTalkLinkedAnimal(talk);
                      },
+                     nameButtonLabelTemplate: Strings.itinerary.panel.nameButtonSpeciesInfo,
                   }
                   : {}
             ),
@@ -177,7 +211,7 @@ export class ItineraryPanelRowsBuilder {
 
    static buildWildRows(
       wildEncounters = [],
-      { onRemoveItem = null } = {}
+      { onRemoveItem = null, rowIdScope } = {}
    ) {
       return RowBuilder.buildNamedRows(wildEncounters, {
          normalizeItem: ItineraryItemFormatter.normalizeWild,
@@ -197,6 +231,11 @@ export class ItineraryPanelRowsBuilder {
          getAlertLine: RowAlertPresenter.buildWildRemovalReasonLine,
          extendRowProps: (wild) => ({
             ...RowPresenter.buildTitleLinkRowProps(wild.link),
+            ...ItineraryPanelRowsBuilder.buildRowDescriptionProps(
+               ScheduleItemKind.WILD_ENCOUNTER.itemType,
+               wild,
+               rowIdScope
+            ),
             ...RowActionPresenter.buildRemoveRowProps(
                ScheduleItemKind.WILD_ENCOUNTER.itemType,
                wild,

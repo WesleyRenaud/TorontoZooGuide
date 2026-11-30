@@ -1,4 +1,5 @@
 import { ValueNormalizer } from '../../api/valueNormalizer.js';
+import { ItemRowDescriptionHelper } from './components/itemRowDescriptionHelper.js';
 import { ScheduledPillViewingWalkModel } from './components/scheduledPillViewingWalkModel.js';
 import { DayPlannerScheduleController } from './dayPlannerScheduleController.js';
 import { DayPlannerTimelineRenderer } from './dayPlannerTimelineRenderer.js';
@@ -120,7 +121,9 @@ export class DayPlannerScheduledItems {
          buildKey: SpeciesExhibitKey.buildAnimalViewingSpotKey,
          requireExhibit: false,
       }).map(({ item, index }) => {
-         const [row] = ItineraryPanelRowsBuilder.buildAnimalRows([item]);
+         const [row] = ItineraryPanelRowsBuilder.buildAnimalRows([item], {
+            rowIdScope: ItemRowDescriptionHelper.SCOPE_TIMELINE,
+         });
          const startMinutes = DayPlannerScheduleController.parseClockTimeMinutes(item.start_time);
          const endMinutes = DayPlannerScheduleController.parseClockTimeMinutes(item.end_time);
          const maximumDuration = DayPlannerScheduledItems.getDurationMinutesFromScheduleTimes(item);
@@ -149,7 +152,9 @@ export class DayPlannerScheduledItems {
    static buildScheduledTransportationRows(transportations = []) {
       return transportations.flatMap((transportation, index) => (
          TransportationSequenceItems.buildTransportationSequenceItems(transportation).map((item) => {
-            const [row] = ItineraryPanelRowsBuilder.buildTransportationRows([item]);
+            const [row] = ItineraryPanelRowsBuilder.buildTransportationRows([item], {
+               rowIdScope: ItemRowDescriptionHelper.SCOPE_TIMELINE,
+            });
             const startMinutes = DayPlannerScheduleController.parseClockTimeMinutes(item.start_time);
             const endMinutes = DayPlannerScheduleController.parseClockTimeMinutes(item.end_time);
             const maximumDuration = DayPlannerScheduledItems.getDurationMinutesFromScheduleTimes(item);
@@ -257,7 +262,9 @@ export class DayPlannerScheduledItems {
    ) {
       const guardiansTalkRows = DayPlannerScheduledItems.buildScheduledItemRows(
          guardiansTalks.filter(DayPlannerScheduledItems.isActiveScheduledOccurrence),
-         ItineraryPanelRowsBuilder.buildGuardiansRows,
+         (items) => ItineraryPanelRowsBuilder.buildGuardiansRows(items, {
+            rowIdScope: ItemRowDescriptionHelper.SCOPE_TIMELINE,
+         }),
          DayPlannerScheduledItems.getScheduledOccurrenceDurationMinutes
       ).map((scheduledItem) => ({
          ...scheduledItem,
@@ -266,7 +273,9 @@ export class DayPlannerScheduledItems {
       }));
       const wildEncounterRows = DayPlannerScheduledItems.buildScheduledItemRows(
          wildEncounters.filter(DayPlannerScheduledItems.isActiveScheduledOccurrence),
-         ItineraryPanelRowsBuilder.buildWildRows,
+         (items) => ItineraryPanelRowsBuilder.buildWildRows(items, {
+            rowIdScope: ItemRowDescriptionHelper.SCOPE_TIMELINE,
+         }),
          DayPlannerScheduledItems.getScheduledOccurrenceDurationMinutes
       ).map((scheduledItem) => ({
          ...scheduledItem,
@@ -280,7 +289,9 @@ export class DayPlannerScheduledItems {
       }));
       const attractionRows = DayPlannerScheduledItems.buildScheduledItemRows(
          attractions,
-         ItineraryPanelRowsBuilder.buildAttractionRows,
+         (items) => ItineraryPanelRowsBuilder.buildAttractionRows(items, {
+            rowIdScope: ItemRowDescriptionHelper.SCOPE_TIMELINE,
+         }),
          DayPlannerScheduledItems.getDurationMinutesFromScheduleTimes
       ).map((scheduledItem) => ({
          ...scheduledItem,

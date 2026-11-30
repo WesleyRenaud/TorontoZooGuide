@@ -46,9 +46,10 @@ export class SectionConfigs {
          onRemoveItem = null,
          splitTransportationSequences = false,
          includeApproximateStartTime,
+         rowIdScope,
       } = {}
    ) {
-      const rowActionOptions = { onUnscheduleItem, onScheduleItem, onRemoveItem };
+      const rowActionOptions = { onUnscheduleItem, onScheduleItem, onRemoveItem, rowIdScope };
       const listTransportations = TransportationSequenceItems.expandTransportationListItems(
          transportations,
          { splitSequences: splitTransportationSequences }
@@ -58,6 +59,7 @@ export class SectionConfigs {
          onScheduleItem,
          onRemoveItem,
          includeApproximateStartTime,
+         rowIdScope,
       });
       const attractionRows = [
          ...ItineraryPanelRowsBuilder.buildAttractionRows(attractions, rowActionOptions),
@@ -74,8 +76,14 @@ export class SectionConfigs {
          )),
          rowActionOptions
       );
-      const guardiansRows = ItineraryPanelRowsBuilder.buildGuardiansRows(guardiansTalks, { onRemoveItem });
-      const wildRows = ItineraryPanelRowsBuilder.buildWildRows(wildEncounters, { onRemoveItem });
+      const guardiansRows = ItineraryPanelRowsBuilder.buildGuardiansRows(guardiansTalks, {
+         onRemoveItem,
+         rowIdScope,
+      });
+      const wildRows = ItineraryPanelRowsBuilder.buildWildRows(wildEncounters, {
+         onRemoveItem,
+         rowIdScope,
+      });
       const sectionConfigs = [
          {
             key: SectionConfigs.ITINERARY_PANEL_SECTION_KEYS.animals,

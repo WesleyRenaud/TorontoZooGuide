@@ -6,6 +6,7 @@ import { DayPlannerTimelinePillAppender } from './dayPlannerTimelinePillAppender
 import { DayPlannerTimelineRenderer } from '../dayPlannerTimelineRenderer.js';
 import { DayPlannerTimelineTabOrder } from './dayPlannerTimelineTabOrder.js';
 import { DayPlannerTimelineView } from './dayPlannerTimelineView.js';
+import { ItemRowDescriptionHelper } from './itemRowDescriptionHelper.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { ScheduledPillRenderBuilder } from './scheduledPillRenderBuilder.js';
 import { SectionConfigs } from '../sectionConfigs.js';
@@ -166,6 +167,7 @@ export class DayPlannerView {
             onRemoveItem: scheduleHandlers.onRemoveItineraryItem,
             splitTransportationSequences: true,
             includeApproximateStartTime: true,
+            rowIdScope: ItemRowDescriptionHelper.SCOPE_SCHEDULED,
          }
       );
       const unscheduledSection = DayPlannerPreviewBuilder.makeItemsListSection(
@@ -175,6 +177,7 @@ export class DayPlannerView {
             onScheduleItem: scheduleHandlers.onScheduleItineraryItem,
             onRemoveItem: scheduleHandlers.onRemoveItineraryItem,
             sectionKeys: SectionConfigs.UNSCHEDULED_DAY_PLANNER_SECTION_KEYS,
+            rowIdScope: ItemRowDescriptionHelper.SCOPE_UNSCHEDULED,
          }
       );
 

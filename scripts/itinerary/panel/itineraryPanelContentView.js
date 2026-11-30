@@ -1,6 +1,7 @@
 import { ActionsView } from './components/actionsView.js';
 import { BuildOnlyBuilder } from './components/buildOnlyBuilder.js';
 import { DateView } from './components/dateView.js';
+import { ItemRowDescriptionHelper } from './components/itemRowDescriptionHelper.js';
 import { ItineraryPanelSectionBuilder } from './components/itineraryPanelSectionBuilder.js';
 import { ItineraryPanelContentHelper } from './itineraryPanelContentHelper.js';
 import { ItineraryPanelFocus } from './itineraryPanelFocus.js';
@@ -68,6 +69,7 @@ export class ItineraryPanelContentView {
 
       buildSections(itinerary, {
          onRemoveItem: scheduleHandlers.onRemoveItineraryItem,
+         rowIdScope: ItemRowDescriptionHelper.SCOPE_LIST,
       }).forEach((sectionConfig) => {
          listView.appendChild(
             createSection(sectionConfig)

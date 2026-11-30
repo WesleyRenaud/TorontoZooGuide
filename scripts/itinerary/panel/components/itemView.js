@@ -1,3 +1,4 @@
+import { ItemRowDescriptionHelper } from './itemRowDescriptionHelper.js';
 import { ItemRowHelper } from './itemRowHelper.js';
 import { ItineraryPanelFocus } from '../itineraryPanelFocus.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
@@ -15,6 +16,10 @@ export class ItemView {
       linkText,
       onLinkClick,
       onNameClick = null,
+      nameButtonLabelTemplate,
+      rowIdScope,
+      rowItemType,
+      rowItemKey,
       actionLabel = '',
       onAction = null,
       actionFocusKey = '',
@@ -33,18 +38,35 @@ export class ItemView {
       }
 
       const text = ItineraryPanelHelper.el('div', 'itin-panel-text');
-      text.appendChild(ItemRowHelper.createItemNameElement({
+      const nameElement = ItemRowHelper.createItemNameElement({
          name,
          nameSuffix,
          species,
          enclosureName,
          onNameClick,
-      }));
+      });
+      text.appendChild(nameElement);
+
+      const metaElements = [];
 
       metaLines.forEach(line => {
          if (!line) return;
-         text.appendChild(ItineraryPanelHelper.el('div', 'itin-panel-meta', line));
+         const metaElement = ItineraryPanelHelper.el('div', 'itin-panel-meta', line);
+         text.appendChild(metaElement);
+         metaElements.push(metaElement);
       });
+
+      ItemRowDescriptionHelper.describeNameWithMeta(
+         nameElement,
+         metaElements,
+         rowIdScope,
+         rowItemType,
+         rowItemKey
+      );
+      ItemRowDescriptionHelper.setNameButtonAccessibleName(
+         nameElement,
+         nameButtonLabelTemplate
+      );
 
       if (alertLine) {
          const alertClass =

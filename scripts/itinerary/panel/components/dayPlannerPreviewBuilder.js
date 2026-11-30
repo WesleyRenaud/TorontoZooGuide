@@ -37,6 +37,7 @@ export class DayPlannerPreviewBuilder {
          sectionKeys = SectionConfigs.SCHEDULED_DAY_PLANNER_SECTION_KEYS,
          splitTransportationSequences = false,
          includeApproximateStartTime,
+         rowIdScope,
       } = {}
    ) {
       const sectionConfigs = SectionConfigs.buildSectionConfigs(itinerary, {
@@ -46,6 +47,7 @@ export class DayPlannerPreviewBuilder {
          onRemoveItem,
          splitTransportationSequences,
          includeApproximateStartTime,
+         rowIdScope,
       });
 
       if (sectionConfigs.length === 0) {

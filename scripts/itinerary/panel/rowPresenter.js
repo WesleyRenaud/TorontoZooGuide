@@ -61,6 +61,7 @@ export class RowPresenter {
 
       return {
          onNameClick: () => window.open(link, '_blank'),
+         nameButtonLabelTemplate: Strings.itinerary.panel.nameButtonInfo,
       };
    }
 }

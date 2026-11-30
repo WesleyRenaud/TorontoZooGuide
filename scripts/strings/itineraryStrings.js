@@ -223,6 +223,8 @@ export class ItineraryStrings {
       emptyPanel: 'Build an itinerary to see it here.',
       panel: {
          editSectionAria: title => `Edit ${title}`,
+         nameButtonInfo: '{name}, info',
+         nameButtonSpeciesInfo: '{name}, species info',
          toggleSectionAria: title => `Toggle ${title}`,
       },
       stale: {

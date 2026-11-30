@@ -1,3 +1,4 @@
+import { ItemRowDescriptionHelper } from './itemRowDescriptionHelper.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { RemovedItemsPopupKeepButtonStore } from './removedItemsPopupKeepButtonStore.js';
 import { Strings } from '../../../strings.js';
@@ -105,7 +106,9 @@ export class RemovedItemsPopupContentBuilder {
       showViewAlternatives = true,
       keepOverride = null
    ) {
-      return rowBuilder(items).map((row, index) => {
+      return rowBuilder(items, {
+         rowIdScope: ItemRowDescriptionHelper.SCOPE_REMOVED,
+      }).map((row, index) => {
          const item = items?.[index];
 
          if (!showViewAlternatives && !keepOverride) {

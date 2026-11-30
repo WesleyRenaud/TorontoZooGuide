@@ -4,6 +4,7 @@ import test from 'node:test';
 import { DayPlannerActionFeedbackFragment } from '../../../../../scripts/itinerary/panel/components/dayPlannerActionFeedbackFragment.js';
 import { DayPlannerActionAnnouncer } from '../../../../../scripts/itinerary/panel/dayPlannerActionAnnouncer.js';
 import { DayPlannerPreviewBuilder } from '../../../../../scripts/itinerary/panel/components/dayPlannerPreviewBuilder.js';
+import { ItemRowDescriptionHelper } from '../../../../../scripts/itinerary/panel/components/itemRowDescriptionHelper.js';
 import { ScheduleItemView } from '../../../../../scripts/itinerary/panel/components/scheduleItemView.js';
 import { DayPlannerActionPresenter } from '../../../../../scripts/itinerary/panel/dayPlannerActionPresenter.js';
 import { ItineraryPanelHelper } from '../../../../../scripts/itinerary/panel/itineraryPanelHelper.js';
@@ -297,8 +298,12 @@ test('Test_MakeItemsListSection_TestIncludeApproximateStartTime_ExpectPassedToSe
    DayPlannerPreviewBuilder.makeItemsListSection(
       { animals: [] },
       '',
-      { includeApproximateStartTime: true }
+      {
+         includeApproximateStartTime: true,
+         rowIdScope: ItemRowDescriptionHelper.SCOPE_SCHEDULED,
+      }
    );
 
    assert.equal(capturedOptions.includeApproximateStartTime, true);
+   assert.equal(capturedOptions.rowIdScope, ItemRowDescriptionHelper.SCOPE_SCHEDULED);
 });
