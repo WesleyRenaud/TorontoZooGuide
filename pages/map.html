@@ -221,11 +221,13 @@
                   </div>
                </div>
 
-               <div id="mapInner">
-                  <div id="zooMapMount" aria-label="{{ map.mapAria }}"></div>
+               <div id="mapInner" role="region" aria-label="{{ map.mapAria }}" tabindex="-1">
+                  <div id="zooMapMount"></div>
 
                   <!-- markers injected here -->
                </div>
+
+               <p id="mapMarkerKeyboardHint" class="map-marker-keyboard-hint">{{ map.markerKeyboardHint }}</p>
 
                <div id="tooltip" class="tooltip" style="display:none;"></div>
                <div id="hoverTooltip" class="hover-tooltip" style="display:none;"></div>

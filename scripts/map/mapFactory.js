@@ -67,6 +67,8 @@ export class MapFactory {
          tooltip,
          hover,
          enableCoordinateEditing,
+         panzoom,
+         viewportEl: mapInner,
       });
 
       const focus = MapRuntimeFactory.createMapFocus({

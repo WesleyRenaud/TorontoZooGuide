@@ -2,6 +2,29 @@ import { CenterPanHelper } from './centerPanHelper.js';
 import { AppConfig } from '../config/appConfig.js';
 
 export class MapCenterHelper {
+   static revealOffset(start, end, viewStart, viewEnd, padding) {
+      const minimum = viewStart + padding - start;
+      const maximum = viewEnd - padding - end;
+      return minimum > maximum ? (minimum + maximum) / 2 : Math.max(minimum, Math.min(0, maximum));
+   }
+
+   static revealMarker(panzoom, marker, viewportEl) {
+      if (!panzoom) return;
+
+      const viewport = viewportEl.getBoundingClientRect();
+      const rect = marker.getBoundingClientRect();
+      const scale = panzoom.getScale() * (viewport.width / viewportEl.clientWidth || 1);
+      const style = getComputedStyle(marker);
+      const padding = (parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset) + 1) * scale;
+      const dx = MapCenterHelper.revealOffset(rect.left, rect.right, viewport.left, viewport.right, padding);
+      const dy = MapCenterHelper.revealOffset(rect.top, rect.bottom, viewport.top, viewport.bottom, padding);
+
+      if (dx || dy) {
+         const { x, y } = CenterPanHelper.getPanXY(panzoom);
+         panzoom.pan(x + dx / scale, y + dy / scale, { animate: false });
+      }
+   }
+
    static centerMarkerWithContain(panzoom, markerEl, viewportEl) {
       if (!panzoom || !markerEl || !viewportEl) return;
 
