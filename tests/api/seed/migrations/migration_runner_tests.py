@@ -175,16 +175,7 @@ def Test_RunOnCursor_TestSplitUserItineraryMigration_ExpectCopiedAndDropped(
 def Test_ModuleMain_TestRunInvoked_ExpectMigrationRunnerCalled(
       monkeypatch: pytest.MonkeyPatch,
       tmp_path: Path ) -> None:
-   real_connect = sqlite3.connect
-   db_path = tmp_path / 'animals.db'
-
-   def connect_override( path: str ) -> sqlite3.Connection:
-      if path == 'animals.db':
-         return real_connect( str( db_path ) )
-
-      return real_connect( path )
-
-   monkeypatch.setattr( sqlite3, 'connect', connect_override )
+   monkeypatch.chdir( tmp_path )
 
    with warnings.catch_warnings():
       warnings.simplefilter( 'ignore', RuntimeWarning )
@@ -192,7 +183,7 @@ def Test_ModuleMain_TestRunInvoked_ExpectMigrationRunnerCalled(
          'api.seed.migrations.migration_runner',
          run_name='__main__' )
 
-   conn = real_connect( db_path )
+   conn = sqlite3.connect( tmp_path / 'animals.db' )
    tables = {
       row[ Position.FIRST ]
       for row in conn.execute(
