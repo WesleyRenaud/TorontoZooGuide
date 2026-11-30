@@ -1,4 +1,5 @@
 import { AssetKeyNormalizer } from '../assets/assetKeyNormalizer.js';
+import { DecorativeImage } from '../shared/decorativeImage.js';
 import { Strings } from '../strings.js';
 
 export class ListView {
@@ -16,7 +17,7 @@ export class ListView {
          if (imageSrc) {
             const img = document.createElement('img');
             img.src = imageSrc;
-            img.alt = label;
+            DecorativeImage.mark(img);
             img.classList.add('list-image');
             btn.appendChild(img);
          }
