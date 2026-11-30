@@ -168,6 +168,14 @@ export class MapControlsBinder {
          onUpdate,
       });
 
+      mapPreset.addEventListener('keydown', (event) => {
+         if (event.key === 'Enter' && !event.repeat && event.isTrusted
+            && typeof mapPreset.showPicker === 'function') {
+            event.preventDefault();
+            mapPreset.showPicker();
+         }
+      });
+
       mapPreset.addEventListener('change', () => {
          MapControlsBinder.handlePresetChange({
             mapPreset,
