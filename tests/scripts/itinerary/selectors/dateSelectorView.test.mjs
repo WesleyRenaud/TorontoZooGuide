@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { DateSelectorView } from '../../../../scripts/itinerary/selectors/dateSelectorView.js';
+import { OverlayModal } from '../../../../scripts/overlays/overlayModal.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
@@ -17,6 +18,7 @@ test('Test_BuildDateSelectorView_TestDefaultStrings_ExpectDialogParts', () => {
    assert.equal(view.inputEl.className, 'itin-date-input');
    assert.equal(view.inputEl.id, DateSelectorView.INPUT_ID);
    assert.equal(view.inputEl.readOnly, true);
+   assert.equal(view.inputEl.getAttribute(OverlayModal.INITIAL_FOCUS_ATTRIBUTE), '');
 
    const fieldLabel = view.root.querySelector('.itin-field-label');
    assert.equal(fieldLabel.tagName.toLowerCase(), 'label');

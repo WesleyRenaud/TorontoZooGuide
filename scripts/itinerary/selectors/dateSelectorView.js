@@ -1,4 +1,5 @@
 import { DateSelectorViewHelper } from './dateSelectorViewHelper.js';
+import { OverlayModal } from '../../overlays/overlayModal.js';
 import { Strings } from '../../strings.js';
 
 export class DateSelectorView {
@@ -54,6 +55,7 @@ export class DateSelectorView {
       inputEl.inputMode = 'none';
       inputEl.autocomplete = 'off';
       inputEl.readOnly = true;
+      inputEl.setAttribute(OverlayModal.INITIAL_FOCUS_ATTRIBUTE, '');
 
       const timesMountEl = document.createElement('div');
       timesMountEl.className = 'itin-date-time-fields';
