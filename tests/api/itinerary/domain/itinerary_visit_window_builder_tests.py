@@ -86,6 +86,7 @@ ARRIVAL_TIME = '09:30 AM'
 DEPARTURE_TIME = '05:00 PM'
 LION_SPECIES = 'African Lion'
 LION_EXHIBIT = 'Africa Savanna'
+INDOOR_ENCLOSURE = 'Indoor'
 CHEETAH_SPECIES = 'Cheetah'
 CAROUSEL_NAME = 'Conservation Carousel'
 RAINFOREST_NAME = 'African Rainforest'
@@ -364,6 +365,21 @@ def later_arrival_window_conn() -> sqlite3.Connection:
 
 
 @pytest.fixture
+def enclosure_arrival_window_conn() -> sqlite3.Connection:
+   conn = _connect()
+   _seed_animal(
+      conn,
+      species=LION_SPECIES,
+      exhibit=LION_EXHIBIT,
+      start_time=LATER_LION_START,
+      end_time=LATER_LION_END,
+      enclosure_name=INDOOR_ENCLOSURE )
+   conn.commit()
+   yield conn
+   conn.close()
+
+
+@pytest.fixture
 def outside_attraction_transport_conn() -> sqlite3.Connection:
    conn = _connect()
    _seed_attraction(
@@ -605,6 +621,29 @@ def Test_ClearSchedulesOutside_TestLaterArrival_ExpectBeforeArrivalAnimalCleared
    assert carousel[ 'START_TIME' ] == LATER_CAROUSEL_START
    assert encounter is not None
    assert encounter[ 'START_TIME' ] == LATER_ENCOUNTER_START
+
+
+def Test_ClearSchedulesOutside_TestLaterArrivalEnclosureAnimal_ExpectCleared(
+      enclosure_arrival_window_conn: sqlite3.Connection ) -> None:
+   did_clear = ItineraryVisitWindowBuilder.clear_schedules_outside(
+      enclosure_arrival_window_conn,
+      arrival_time=LATER_ARRIVAL_TIME,
+      departure_time=DEPARTURE_TIME )
+
+   animal = enclosure_arrival_window_conn.execute(
+      """   SELECT START_TIME, END_TIME
+            FROM ItineraryAnimal
+            WHERE SPECIES = ?
+              AND EXHIBIT = ?
+              AND ENCLOSURE_NAME = ?;
+      """,
+      ( LION_SPECIES, LION_EXHIBIT, INDOOR_ENCLOSURE ),
+   ).fetchone()
+
+   assert did_clear is True
+   assert animal is not None
+   assert animal[ 'START_TIME' ] is None
+   assert animal[ 'END_TIME' ] is None
 
 
 def Test_ClearSchedulesOutside_TestOutsideAttractionAndTransport_ExpectCleared(

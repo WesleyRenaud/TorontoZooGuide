@@ -47,7 +47,7 @@ class UnscheduleItineraryItemProvider():
          *,
          species: str,
          exhibit: str,
-         enclosure_name: str | None = None ) -> None:
+         enclosure_name: str | None ) -> None:
       cur.execute(
          """   UPDATE ItineraryAnimal
                SET START_TIME = NULL,
