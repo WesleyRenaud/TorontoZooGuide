@@ -75,6 +75,79 @@ body > .home-page {
    display: grid;
 }
 
+@media (max-width: 42rem) {
+   html.map-page {
+      --map-marker-panel-width: 0px;
+   }
+
+   html.map-page,
+   html.map-page body,
+   .map-page body > .home-page {
+      height: auto;
+      overflow: visible;
+   }
+
+   .map-page body > .home-page {
+      min-height: 100dvh;
+   }
+
+   .map-page main.map-layout {
+      flex: 1 0 auto;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto;
+   }
+
+   .map-page main.map-layout > .side-panel.left {
+      min-width: 0;
+   }
+
+   .map-page .side-panel-body {
+      height: auto;
+   }
+
+   .map-page .multi-select-dropdown {
+      position: static;
+      margin-top: 2.75px;
+   }
+
+   .map-page .map-container {
+      flex-direction: column;
+   }
+
+   .map-page .map-controls {
+      position: relative;
+      inset: auto;
+      transform: none;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: var(--focus-ring-clearance);
+      font-size: 0.625rem;
+   }
+
+   .map-page .map-controls select,
+   .map-page .map-date-field {
+      max-width: 100%;
+      min-height: 24px;
+      box-sizing: border-box;
+   }
+
+   .map-page .map-date-readout {
+      min-width: 0;
+      white-space: normal;
+   }
+
+   .map-page #mapInner {
+      flex: 0 0 auto;
+      aspect-ratio: var(--zoo-map-aspect-width) / var(--zoo-map-aspect-height);
+   }
+
+   .map-page #tooltip {
+      box-sizing: border-box;
+      width: min(318px, calc(100% - 24px));
+      max-height: min(90vh, calc(100% - 24px));
+   }
+}
+
 @media (max-width: 48rem), (max-height: 25rem) {
    html.itinerary-page {
       --map-frame-height: max(6rem, 45dvh);
