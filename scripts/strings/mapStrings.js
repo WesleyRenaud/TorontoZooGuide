@@ -27,6 +27,18 @@ export class MapStrings {
          showMapLabels: 'Show region/pavilion text',
       },
       mapAria: 'Toronto Zoo Map',
+      viewControls: {
+         label: 'Map view controls',
+         keyboardHint: 'Use Left and Right Arrow to move between buttons.',
+         zoomIn: 'Zoom in',
+         zoomOut: 'Zoom out',
+         reset: 'Reset map view',
+         resetText: 'Reset',
+         left: 'Pan map left',
+         up: 'Pan map up',
+         down: 'Pan map down',
+         right: 'Pan map right',
+      },
       markerKeyboardHint: 'Arrow keys move between markers. Enter or Space opens a marker.',
       markerAria: 'Map marker',
       markerAriaGroup: (count, noun, name, moreCount) => (

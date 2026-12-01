@@ -2,6 +2,7 @@ import { VisitDateResolver } from '../itinerary/visitDateResolver.js';
 import { LikelihoodColors } from '../likelihood/likelihoodColors.js';
 import { LoadInlineZooMapLoader } from '../map/loadInlineZooMapLoader.js';
 import { MapFactory } from '../map/mapFactory.js';
+import { MapViewControls } from '../map/mapViewControls.js';
 import { TransportationRouteControlsController } from '../map/transportationRouteControlsController.js';
 import { MapPageBootstrap } from './mapPageBootstrap.js';
 import { ExploreFragment } from '../updates/exploreFragment.js';
@@ -48,6 +49,8 @@ export class MapBootstrap {
       }));
 
       if (!runtime) return;
+
+      MapViewControls.bind(document.getElementById('mapViewControls'), elements.mapInner, runtime.panzoom);
 
       const { updater } = runtime;
       const getSearch = () => search;
