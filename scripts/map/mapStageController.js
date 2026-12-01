@@ -108,10 +108,12 @@ export class MapStageController {
       }
 
       const styles = getComputedStyle(document.documentElement);
+      const referenceWidth = styles.getPropertyValue('--map-marker-reference-width').trim();
+      const referenceHeight = styles.getPropertyValue('--map-marker-reference-height').trim();
       const panel = styles.getPropertyValue('--map-marker-panel-width').trim();
-      const frame = styles.getPropertyValue('--map-frame-height').trim();
+      const frame = referenceHeight || styles.getPropertyValue('--map-frame-height').trim();
 
-      if (!panel || !frame) {
+      if (!(referenceWidth || panel) || !frame) {
          return fallback;
       }
 
@@ -119,7 +121,7 @@ export class MapStageController {
       probe.style.position = 'absolute';
       probe.style.visibility = 'hidden';
       probe.style.pointerEvents = 'none';
-      probe.style.width = panel;
+      probe.style.width = referenceWidth || panel;
       probe.style.height = frame;
       document.documentElement.appendChild(probe);
       const box = probe.getBoundingClientRect();
@@ -130,7 +132,7 @@ export class MapStageController {
       }
 
       return {
-         width: Math.max(0, window.innerWidth - box.width),
+         width: referenceWidth ? box.width : Math.max(0, window.innerWidth - box.width),
          height: box.height,
       };
    }
