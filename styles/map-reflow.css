@@ -5,7 +5,7 @@
    );
    --layout-top-bar-height: max(2.75rem, 8vh);
    --map-frame-height: calc(100dvh - var(--layout-top-bar-height) - var(--layout-nav-height));
-   --marker-size: max(10px, calc(var(--map-frame-height) * 12 / 691));
+   --marker-size: max(10px, calc(var(--map-frame-height) * var(--marker-map-height-ratio)));
    --map-menu-width: max(18rem, 22vw);
    --explore-control-font: max(9.6px, 1.2vh);
 }
@@ -75,9 +75,15 @@ body > .home-page {
    display: grid;
 }
 
+html.map-page {
+   /* The saved coordinates use the original desktop map frame. */
+   --map-marker-reference-width: calc(var(--layout-page-width) - var(--map-marker-panel-width));
+   --map-marker-reference-height: calc(var(--marker-reference-map-height) * 1px);
+}
+
 @media (max-width: 42rem) {
    html.map-page {
-      --map-marker-panel-width: 0px;
+      --marker-size: calc(100cqh * var(--marker-map-height-ratio));
    }
 
    html.map-page,
@@ -139,6 +145,7 @@ body > .home-page {
    .map-page #mapInner {
       flex: 0 0 auto;
       aspect-ratio: var(--zoo-map-aspect-width) / var(--zoo-map-aspect-height);
+      container-type: size;
    }
 
    .map-page #tooltip {
@@ -234,7 +241,7 @@ body > .home-page {
       --map-frame-height: calc(var(--layout-page-height) - var(--layout-top-bar-height) - var(--layout-nav-height));
       --map-menu-width: calc(var(--layout-page-width) * 0.2112);
       --explore-control-font: 9.6px;
-      --marker-size: calc(var(--map-frame-height) * 12 / 691);
+      --marker-size: calc(var(--map-frame-height) * var(--marker-map-height-ratio));
    }
 
    html.home-page body {

@@ -141,6 +141,22 @@ test('Test_ReferenceContainerSize_TestMeasuredFrame_ExpectViewportRemainder', ()
 });
 
 
+test('Test_ReferenceContainerSize_TestFixedMapFrame_ExpectMeasuredReferenceSize', () => {
+   const mapInner = { clientWidth: 320, clientHeight: 208 };
+   const size = _withReferenceFrame(mapInner, () => (
+      MapStageController.referenceContainerSize(mapInner)
+   ), {
+      properties: {
+         '--map-marker-reference-width': '1107px',
+         '--map-marker-reference-height': '691px',
+      },
+      probe: { width: 1107, height: 691 },
+   });
+
+   assert.deepEqual(size, { width: 1107, height: 691 });
+});
+
+
 test('Test_ReferenceContainerSize_TestEmptyProbe_ExpectClientSize', () => {
    const mapInner = { clientWidth: 640, clientHeight: 480 };
    const size = _withReferenceFrame(mapInner, () => (
