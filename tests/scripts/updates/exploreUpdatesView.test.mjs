@@ -165,6 +165,27 @@ test('Test_RenderExploreNav_TestMultipleItems_ExpectNav', () => {
 });
 
 
+test('Test_RenderExploreNav_TestSuccessiveCards_ExpectSameButtons', () => {
+   const { section, listEl } = _buildExploreDom();
+   const onStep = () => {};
+   ExploreUpdatesView.renderExploreNav({
+      listEl, itemCount: 3, activeIndex: 0, activeTab: ExploreFragment.EXPLORE_TAB.UPDATES, onStep,
+   });
+   const nav = section.querySelector('.explore-update-nav');
+   const [previous, count, next] = nav.children;
+
+   ExploreUpdatesView.renderExploreNav({
+      listEl, itemCount: 3, activeIndex: 1, activeTab: ExploreFragment.EXPLORE_TAB.EVENTS, onStep,
+   });
+
+   assert.equal(section.querySelector('.explore-update-nav'), nav);
+   assert.equal(nav.children.at(0), previous);
+   assert.equal(nav.children.at(-1), next);
+   assert.equal(next.getAttribute('aria-label'), Strings.map.nextEvent);
+   assert.equal(count.textContent, '2 of 3');
+});
+
+
 test('Test_ClearExploreNav_TestExisting_ExpectRemoved', () => {
    const { section, listEl } = _buildExploreDom();
    const originalCreate = ExploreUpdatesChromeHelper.createArrowButton;

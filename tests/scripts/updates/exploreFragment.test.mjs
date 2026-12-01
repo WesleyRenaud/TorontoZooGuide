@@ -265,17 +265,11 @@ test('Test_CreateExploreUpdates_TestEmptyUpdatesTab_ExpectNoop', async () => {
 
 test('Test_CreateExploreUpdates_TestInvalidTab_ExpectNoop', async () => {
    const originalUpdatesTab = ExploreFragment.EXPLORE_TAB.UPDATES;
-   let updatesTabReads = 0;
    let allowInvalidReads = false;
    Object.defineProperty(ExploreFragment.EXPLORE_TAB, 'UPDATES', {
       configurable: true,
       get() {
-         updatesTabReads += 1;
-         if (!allowInvalidReads || updatesTabReads === Position.SECOND) {
-            return originalUpdatesTab;
-         }
-
-         return '__invalid__';
+         return allowInvalidReads ? '__invalid__' : originalUpdatesTab;
       },
    });
    const stubs = _installExploreStubs({
@@ -300,10 +294,33 @@ test('Test_CreateExploreUpdates_TestInvalidTab_ExpectNoop', async () => {
    const controller = ExploreFragment.createExploreUpdates({ listEl });
    await controller.refresh();
    allowInvalidReads = true;
-   updatesTabReads = 0;
    const before = stubs.tabs.length;
    stubs.updatesTabEl.click();
 
    assert.equal(stubs.tabs.length, before);
    assert.equal(stubs.tabs.at(Position.LAST).activeTab, ExploreFragment.EXPLORE_TAB.EVENTS);
+});
+
+
+test('Test_CreateExploreUpdates_TestTabArrows_ExpectFocusAndSelection', async ({ mock }) => {
+   const stubs = _installExploreStubs();
+   using cleanup = deferCleanup(stubs.restore);
+   const focusUpdates = mock.method(stubs.updatesTabEl, 'focus');
+   const focusEvents = mock.method(stubs.eventsTabEl, 'focus');
+   const preventDefault = mock.fn();
+   const controller = ExploreFragment.createExploreUpdates({ listEl: document.createElement('div') });
+   await controller.refresh();
+
+   stubs.updatesTabEl.listeners.keydown({ key: 'ArrowRight', preventDefault });
+   assert.equal(focusEvents.mock.callCount(), 1);
+   assert.equal(stubs.tabs.at(-1).activeTab, ExploreFragment.EXPLORE_TAB.EVENTS);
+
+   stubs.eventsTabEl.listeners.keydown({ key: 'ArrowLeft', preventDefault });
+   assert.equal(focusUpdates.mock.callCount(), 1);
+   assert.equal(stubs.tabs.at(-1).activeTab, ExploreFragment.EXPLORE_TAB.UPDATES);
+
+   stubs.eventsTabEl.disabled = true;
+   stubs.updatesTabEl.listeners.keydown({ key: 'ArrowRight', preventDefault });
+   assert.equal(focusEvents.mock.callCount(), 1);
+   assert.equal(preventDefault.mock.callCount(), 2);
 });

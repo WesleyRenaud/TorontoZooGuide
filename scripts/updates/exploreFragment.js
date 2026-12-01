@@ -155,19 +155,30 @@ export class ExploreFragment {
          }
       }
 
+      function bindTab(tab, otherTab) {
+         const button = ExploreUpdatesView.getExploreTabEl(listEl, tab);
+         const otherButton = ExploreUpdatesView.getExploreTabEl(listEl, otherTab);
+         button?.addEventListener('click', () => selectTab(tab));
+         button?.addEventListener('keydown', (event) => {
+            if ((event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')
+               || !otherButton || otherButton.disabled) {
+               return;
+            }
+
+            event.preventDefault();
+            selectTab(otherTab);
+            otherButton.focus();
+         });
+      }
+
       renderItems({
          nextUpdates: [],
          nextEvents: [],
       });
       ExploreUpdatesView.getExploreToggleEl(listEl)?.addEventListener('click', toggleCollapsed);
-      ExploreUpdatesView.getExploreTabEl(listEl, ExploreFragment.EXPLORE_TAB.UPDATES)?.addEventListener(
-         'click',
-         () => selectTab(ExploreFragment.EXPLORE_TAB.UPDATES)
-      );
-      ExploreUpdatesView.getExploreTabEl(listEl, ExploreFragment.EXPLORE_TAB.EVENTS)?.addEventListener(
-         'click',
-         () => selectTab(ExploreFragment.EXPLORE_TAB.EVENTS)
-      );
+      const { UPDATES, EVENTS } = ExploreFragment.EXPLORE_TAB;
+      bindTab(UPDATES, EVENTS);
+      bindTab(EVENTS, UPDATES);
 
       return { refresh };
    }

@@ -52,28 +52,39 @@ export class ExploreUpdatesView {
    } = {}) {
       const sectionEl = ExploreUpdatesView.getExploreSectionEl(listEl);
 
-      ExploreUpdatesView.clearExploreNav(listEl);
-
       if (!sectionEl || itemCount <= 1) {
+         ExploreUpdatesView.clearExploreNav(listEl);
+         return;
+      }
+
+      const isEventsTab = activeTab === ExploreFragment.EXPLORE_TAB.EVENTS;
+      const previousLabel = isEventsTab ? Strings.map.previousEvent : Strings.map.previousUpdate;
+      const nextLabel = isEventsTab ? Strings.map.nextEvent : Strings.map.nextUpdate;
+      const count = Strings.map.itemPosition(activeIndex + 1, itemCount);
+      const existingNav = sectionEl.querySelector('.explore-update-nav');
+      if (existingNav) {
+         const [previous, countEl, next] = existingNav.children;
+         previous.setAttribute('aria-label', previousLabel);
+         countEl.textContent = count;
+         next.setAttribute('aria-label', nextLabel);
          return;
       }
 
       const navEl = document.createElement('div');
       navEl.className = 'explore-update-nav';
-      const isEventsTab = activeTab === ExploreFragment.EXPLORE_TAB.EVENTS;
       const countEl = document.createElement('span');
       countEl.className = 'explore-update-count';
-      countEl.textContent = Strings.map.itemPosition(activeIndex + 1, itemCount);
+      countEl.textContent = count;
 
       navEl.append(
          ExploreUpdatesChromeHelper.createArrowButton({
-            label: isEventsTab ? Strings.map.previousEvent : Strings.map.previousUpdate,
+            label: previousLabel,
             symbol: Strings.common.previousSymbol,
             onClick: () => onStep(-1),
          }),
          countEl,
          ExploreUpdatesChromeHelper.createArrowButton({
-            label: isEventsTab ? Strings.map.nextEvent : Strings.map.nextUpdate,
+            label: nextLabel,
             symbol: Strings.common.nextSymbol,
             onClick: () => onStep(1),
          })
@@ -134,5 +145,8 @@ export class ExploreUpdatesView {
             eventsCountEl.textContent = String(eventsCount);
          }
       }
+
+      const activeTabEl = isEventsTab ? eventsTabEl : updatesTabEl;
+      if (activeTabEl) listEl.setAttribute('aria-labelledby', activeTabEl.id);
    }
 }
