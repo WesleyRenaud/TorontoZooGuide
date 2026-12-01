@@ -222,6 +222,27 @@
                   </div>
                </div>
 
+               <div class="map-view-tools">
+                  <aside class="map-pin-key" aria-label="{{ map.pinKey.label }}">
+                     <div class="map-pin-key-likelihood">
+                        <span class="map-pin-key-bar" aria-hidden="true"></span>
+                        <span>{{ map.pinKey.lessLikely }}</span>
+                        <span class="map-pin-key-more">{{ map.pinKey.moreLikely }}</span>
+                     </div>
+                  </aside>
+                  <p id="mapViewKeyboardHint" class="sr-only">{{ map.viewControls.keyboardHint }}</p>
+                  <div id="mapViewControls" class="map-view-controls" role="toolbar" aria-label="{{ map.viewControls.label }}"
+                     aria-describedby="mapViewKeyboardHint" hidden>
+                     <button type="button" data-map-action="zoomIn" aria-label="{{ map.viewControls.zoomIn }}">+</button>
+                     <button type="button" data-map-action="zoomOut" aria-label="{{ map.viewControls.zoomOut }}">−</button>
+                     <button type="button" data-map-action="reset" aria-label="{{ map.viewControls.reset }}">{{ map.viewControls.resetText }}</button>
+                     <button type="button" data-map-action="left" aria-label="{{ map.viewControls.left }}">←</button>
+                     <button type="button" data-map-action="up" aria-label="{{ map.viewControls.up }}">↑</button>
+                     <button type="button" data-map-action="down" aria-label="{{ map.viewControls.down }}">↓</button>
+                     <button type="button" data-map-action="right" aria-label="{{ map.viewControls.right }}">→</button>
+                  </div>
+               </div>
+
                <div id="mapInner" role="region" aria-label="{{ map.mapAria }}" tabindex="-1">
                   <div id="zooMapMount"></div>
 
@@ -233,13 +254,6 @@
                <div id="tooltip" class="tooltip" style="display:none;"></div>
                <div id="hoverTooltip" class="hover-tooltip" style="display:none;"></div>
 
-               <aside class="map-pin-key" aria-label="{{ map.pinKey.label }}">
-                  <div class="map-pin-key-likelihood">
-                     <span class="map-pin-key-bar" aria-hidden="true"></span>
-                     <span>{{ map.pinKey.lessLikely }}</span>
-                     <span class="map-pin-key-more">{{ map.pinKey.moreLikely }}</span>
-                  </div>
-               </aside>
             </div>
          </main>
 
