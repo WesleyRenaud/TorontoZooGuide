@@ -40,15 +40,11 @@ class ExhibitTemporaryClosureChecker():
    @classmethod
    def stored(
          cls,
-         connection: Types.Connection,
-         today: date ) -> list[ TemporaryClosureChange ]:
+         connection: Types.Connection ) -> list[ TemporaryClosureChange ]:
       rows = []
 
       for record in ExhibitStatusProvider.fetch_closure_records( connection ):
          if record.is_closed_for_season:
-            continue
-
-         if not DateValues.is_date_on_or_before( today, record.closed_end ):
             continue
 
          rows.append( TemporaryClosureChange(
@@ -98,7 +94,7 @@ class ExhibitTemporaryClosureChecker():
 
       try:
          names = ExhibitProvider.fetch_exhibit_names( connection )
-         stored = cls.stored( connection, today )
+         stored = cls.stored( connection )
       finally:
          connection.close()
 

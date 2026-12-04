@@ -33,15 +33,11 @@ class AttractionTemporaryClosureChecker():
    @classmethod
    def stored(
          cls,
-         connection: Types.Connection,
-         today: date ) -> list[ TemporaryClosureChange ]:
+         connection: Types.Connection ) -> list[ TemporaryClosureChange ]:
       rows = []
 
       for record in AttractionProvider.fetch_attraction_schedule_override_records( connection ):
          if not record.is_closed:
-            continue
-
-         if not DateValues.is_date_on_or_before( today, record.override_end_date ):
             continue
 
          rows.append( TemporaryClosureChange(
@@ -62,7 +58,7 @@ class AttractionTemporaryClosureChecker():
 
       try:
          names = AttractionProvider.fetch_attraction_names( connection )
-         stored = cls.stored( connection, today )
+         stored = cls.stored( connection )
       finally:
          connection.close()
 

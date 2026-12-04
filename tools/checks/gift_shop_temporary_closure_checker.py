@@ -33,15 +33,11 @@ class GiftShopTemporaryClosureChecker():
    @classmethod
    def stored(
          cls,
-         connection: Types.Connection,
-         today: date ) -> list[ TemporaryClosureChange ]:
+         connection: Types.Connection ) -> list[ TemporaryClosureChange ]:
       rows = []
 
       for record in GiftShopProvider.fetch_gift_shop_schedule_override_records( connection ):
          if not record.is_closed:
-            continue
-
-         if not DateValues.is_date_on_or_before( today, record.override_end_date ):
             continue
 
          rows.append( TemporaryClosureChange(
@@ -62,7 +58,7 @@ class GiftShopTemporaryClosureChecker():
 
       try:
          names = GiftShopProvider.fetch_gift_shop_names( connection )
-         stored = cls.stored( connection, today )
+         stored = cls.stored( connection )
       finally:
          connection.close()
 
