@@ -158,6 +158,7 @@ export class CheckStrings {
       updatedViewingAlert: 'Updated the viewing alert.',
       temporarilyNotViewable: 'temporarily not viewable',
       temporaryOffDisplayAppOnly: 'Off display in the app and not on the website',
+      temporaryOffDisplayOnWebsiteAndInApp: 'Temporarily off display on the website and in the app',
       temporaryOffDisplayWebsiteOnly: 'Temporarily off display on the website and not in the app',
       trimmedClosedForSeasonThrough: 'Trimmed closed for the season through ',
       trimmedOpenForSeasonThrough: 'Trimmed open for the season through ',

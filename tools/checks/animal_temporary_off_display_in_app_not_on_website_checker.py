@@ -43,8 +43,7 @@ class AnimalTemporaryOffDisplayInAppNotOnWebsiteChecker():
          cls,
          animal: TemporaryOffDisplayAnimal,
          listings: list[ WebsiteTemporarilyOffDisplayAnimal ] ) -> bool:
-      enclosure = animal.enclosure()
-      return any( listing.matches( enclosure ) for listing in listings )
+      return WebsiteTemporarilyOffDisplayAnimal.lists_enclosure( listings, animal.enclosure() )
 
 
    @classmethod

@@ -16,8 +16,8 @@ from tools.checks.check_report import CheckReport
 
 class AnimalClosureOffDisplayExtensionFixer():
    @classmethod
-   def label( cls, species: str, scope: str | None ) -> str:
-      if scope == None or scope == '':
+   def label( cls, species: str, scope: str ) -> str:
+      if scope == '':
          return species
 
       return species + AppStringProvider.format( 'format.bulletSeparator' ) + scope
@@ -28,7 +28,7 @@ class AnimalClosureOffDisplayExtensionFixer():
          cls,
          species: str,
          exhibit: str,
-         scope: str | None,
+         scope: str,
          end: date ) -> str:
       lines = [
          AppStringProvider.format(
@@ -57,10 +57,13 @@ class AnimalClosureOffDisplayExtensionFixer():
          title=group.title,
          start_date=start,
          end_date=end_key )
-      AnimalCoordinator.extend_closure_linked_off_display(
-         title=group.title,
-         start_date=start,
-         end_date=end_key )
+
+      for animal in group.animals:
+         AnimalCoordinator.extend_off_display_end(
+            species=animal.species,
+            exhibit=animal.exhibit,
+            viewing_scope=animal.viewing_scope,
+            end_date=end_key )
 
 
    @classmethod

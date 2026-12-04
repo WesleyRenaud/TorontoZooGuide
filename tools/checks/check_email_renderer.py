@@ -409,6 +409,7 @@ class CheckEmailRenderer():
          AppStringProvider.format( 'checks.offForSeasonWebsiteOnly' ),
          AppStringProvider.format( 'checks.offForSeasonAppOnly' ),
          AppStringProvider.format( 'checks.temporaryOffDisplayAppOnly' ),
+         AppStringProvider.format( 'checks.temporaryOffDisplayOnWebsiteAndInApp' ),
          AppStringProvider.format( 'checks.temporaryOffDisplayWebsiteOnly' ),
       )
 

@@ -220,11 +220,41 @@ class AnimalStatusProvider():
 
 
    @classmethod
-   def extend_closure_linked_off_display_end(
+   def fetch_temporary_off_display_extension_animals(
+         cls,
+         conn: Types.Connection ) -> list[ TemporaryOffDisplayAnimal ]:
+      cur = conn.cursor()
+
+      try:
+         data = cur.execute(
+            """   SELECT
+                     SPECIES,
+                     EXHIBIT,
+                     VIEWING_SCOPE,
+                     OFF_DISPLAY_START,
+                     OFF_DISPLAY_END,
+                     CLOSURE_UPDATE_TITLE,
+                     CLOSURE_UPDATE_START
+                  FROM AnimalStatus
+                  WHERE IS_OFF_DISPLAY = 1
+                     AND OFF_DISPLAY_FOR_SEASON = 0
+                     AND CLOSURE_UPDATE_TITLE IS NULL
+                     AND OFF_DISPLAY_END IS NOT NULL;
+            """ )
+
+         return TemporaryOffDisplayAnimalMapper.map_records( data.fetchall() )
+
+      finally:
+         cur.close()
+
+
+   @classmethod
+   def extend_off_display_end(
          cls,
          conn: Types.Connection,
-         title: str,
-         start_date: Types.DateInput,
+         species: str,
+         exhibit: str,
+         viewing_scope: str,
          end_date: Types.DateInput ) -> None:
       cur = conn.cursor()
 
@@ -232,17 +262,17 @@ class AnimalStatusProvider():
          cur.execute(
             """   UPDATE AnimalStatus
                   SET OFF_DISPLAY_END = ?
-                  WHERE IS_OFF_DISPLAY = 1
-                     AND OFF_DISPLAY_FOR_SEASON = 0
-                     AND CLOSURE_UPDATE_TITLE = ?
-                     AND CLOSURE_UPDATE_START = ?
+                  WHERE SPECIES = ?
+                     AND EXHIBIT = ?
+                     AND VIEWING_SCOPE = ?
                      AND OFF_DISPLAY_END IS NOT NULL
                      AND OFF_DISPLAY_END < ?;
             """,
             (
                end_date,
-               title,
-               start_date,
+               species,
+               exhibit,
+               viewing_scope,
                end_date,
             ) )
          conn.commit()
