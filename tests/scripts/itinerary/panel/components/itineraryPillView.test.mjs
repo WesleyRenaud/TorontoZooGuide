@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 
 import { ItineraryPillView } from '../../../../../scripts/itinerary/panel/components/itineraryPillView.js';
+import { DisclosureBinder } from '../../../../../scripts/shared/disclosureBinder.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { installDocument, teardownDocument } from '../../../helpers/domMock.mjs';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
@@ -24,6 +25,45 @@ beforeEach(() => {
 afterEach(() => {
    teardownDocument();
 });
+
+
+function _escapeEvent(overrides = {}) {
+   const event = {
+      key: DisclosureBinder.ESCAPE_KEY,
+      defaultPrevented: false,
+      stopped: false,
+      preventDefault() {
+         event.defaultPrevented = true;
+      },
+      stopPropagation() {
+         event.stopped = true;
+      },
+      ...overrides,
+   };
+
+   return event;
+}
+
+
+function _bindMenu() {
+   const pill = createDomNode('span', 'itinerary-day-open-pill itinerary-day-open-pill--with-menu');
+   const menuItems = [{ label: 'Remove', onAction: () => {} }];
+   const { menu, menuButton, menuPanel } = ItineraryPillView.buildPillMenuNodes('Menu', menuItems);
+   const focusCalls = [];
+
+   pill.appendChild(menu);
+   menuButton.focus = () => {
+      focusCalls.push(true);
+      document.activeElement = menuButton;
+   };
+   ItineraryPillView.bindPillMenu(pill, {
+      menuButton,
+      menuPanel,
+      menuItems,
+   });
+
+   return { pill, menuButton, menuPanel, focusCalls };
+}
 
 
 test('Test_BuildPillMenuNodes_TestAccessible_ExpectHiddenPanel', () => {
@@ -143,6 +183,7 @@ test('Test_BindPillMenu_TestCleanup_ExpectUnbind', () => {
 
    assert.equal(menuPanel.hidden, true);
    assert.equal(documentListeners.click, undefined);
+   assert.equal(documentListeners.keydown, undefined);
 });
 
 
@@ -186,4 +227,47 @@ test('Test_BindPillMenu_TestGetMenuItems_ExpectRefreshOnReopen', () => {
       menuPanel.querySelector('.itinerary-day-open-pill-menu-item')?.textContent,
       secondLabel
    );
+});
+
+test('Test_BindPillMenu_TestEscapeWhenOpen_ExpectClosedAndFocusRestored', () => {
+   const { pill, menuButton, menuPanel, focusCalls } = _bindMenu();
+
+   document.activeElement = menuButton;
+   menuButton.click();
+   documentListeners.keydown(_escapeEvent());
+
+   assert.equal(menuPanel.hidden, true);
+   assert.equal(menuButton.getAttribute('aria-expanded'), 'false');
+   assert.equal(pill.classList.contains('itinerary-day-open-pill--menu-open'), false);
+   assert.deepEqual(focusCalls, [true]);
+});
+
+
+test('Test_BindPillMenu_TestEscapeWhenClosed_ExpectUnchanged', () => {
+   const { menuButton, menuPanel, focusCalls } = _bindMenu();
+   const event = _escapeEvent();
+
+   document.activeElement = menuButton;
+   documentListeners.keydown(event);
+
+   assert.equal(menuPanel.hidden, true);
+   assert.equal(menuButton.getAttribute('aria-expanded'), 'false');
+   assert.equal(event.defaultPrevented, false);
+   assert.deepEqual(focusCalls, []);
+});
+
+
+test('Test_BindPillMenu_TestEscapeWhenFocusElsewhere_ExpectStaysOpen', () => {
+   const { menuButton, menuPanel, focusCalls } = _bindMenu();
+   const outside = createDomNode('button');
+   const event = _escapeEvent();
+
+   menuButton.click();
+   document.activeElement = outside;
+   documentListeners.keydown(event);
+
+   assert.equal(menuPanel.hidden, false);
+   assert.equal(menuButton.getAttribute('aria-expanded'), 'true');
+   assert.equal(event.defaultPrevented, false);
+   assert.deepEqual(focusCalls, []);
 });

@@ -3600,8 +3600,14 @@ html.animals-page body {
 
 .itinerary-day-pill-strip--menu-open,
 .itinerary-day-pill-strip:has(.itinerary-day-open-pill--menu-open),
-.itinerary-day-pill-strip:has(.itinerary-day-scheduled-pill--menu-open) {
+.itinerary-day-pill-strip:has(.itinerary-day-scheduled-pill--menu-open),
+.itinerary-day-pill-strip:has(.itinerary-day-open-pill-menu-btn:focus-visible) {
    z-index: 12;
+   overflow: visible;
+}
+
+.itinerary-day-scheduled-pill:has(.itinerary-day-open-pill-menu-btn:focus-visible),
+.itinerary-day-event-card:has(.itinerary-day-open-pill-menu-btn:focus-visible) {
    overflow: visible;
 }
 
@@ -3846,9 +3852,7 @@ html.animals-page body {
 /* These controls sit inside overflow: hidden pills, so the shared
    outset ring would be clipped. Inset the ring to keep it visible. */
 .itinerary-day-scheduled-pill-toggle:focus-visible,
-.itinerary-day-scheduled-pill-label .species-link:focus-visible,
-.itinerary-day-scheduled-pill .itinerary-day-open-pill-menu-btn:focus-visible,
-.itinerary-day-event-card .itinerary-day-open-pill-menu-btn:focus-visible {
+.itinerary-day-scheduled-pill-label .species-link:focus-visible {
    outline-offset: calc(-1 * (var(--focus-ring-width) + var(--focus-ring-offset)));
 }
 

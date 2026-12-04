@@ -1,5 +1,6 @@
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { ItineraryPillMenuBuilder } from './itineraryPillMenuBuilder.js';
+import { DisclosureBinder } from '../../../shared/disclosureBinder.js';
 
 export class ItineraryPillView {
    static buildPillMenuNodes(menuAriaLabel, menuItems = []) {
@@ -92,10 +93,27 @@ export class ItineraryPillView {
          }
       };
 
+      const handleDocumentKeydown = (event) => {
+         if (menuPanel.hidden) {
+            return;
+         }
+
+         if (!DisclosureBinder.shouldHandleEscape(event, pill)) {
+            return;
+         }
+
+         event.preventDefault();
+         event.stopPropagation();
+         closeMenu();
+         DisclosureBinder.restoreFocus(menuButton);
+      };
+
       document.addEventListener('click', handleDocumentClick);
+      document.addEventListener('keydown', handleDocumentKeydown);
       pill.__tzgCleanup = () => {
          closeMenu();
          document.removeEventListener('click', handleDocumentClick);
+         document.removeEventListener('keydown', handleDocumentKeydown);
       };
    }
 }
