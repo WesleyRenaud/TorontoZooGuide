@@ -234,7 +234,11 @@ html.map-page {
    nav ul li a {
       width: 100%;
       line-height: 1;
-      overflow-wrap: anywhere;
+      overflow-wrap: normal;
+      font-size: min(
+         calc(var(--layout-page-height) * 0.0148),
+         3.2vw
+      );
    }
 }
 
