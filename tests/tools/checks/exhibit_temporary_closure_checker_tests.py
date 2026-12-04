@@ -59,7 +59,7 @@ def insert_status(
       exhibit: str,
       message: str,
       start: str,
-      end: str,
+      end: str | None,
       for_season: int = 0 ) -> None:
    connection = sqlite3.connect( path )
    connection.execute(
@@ -305,3 +305,60 @@ def Test_CheckSchedules_TestSeasonalClosure_ExpectLeftAlone(
    assert status( database_path ) == [
       ( 'Canadian Domain', 1, '', '2026-11-01', '2027-03-31', 1 ),
    ]
+
+
+def Test_CheckSchedules_TestLapsedAndStillListed_ExpectEndExtendedStartKept(
+      tmp_path: Path,
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   database_path = tmp_path / 'animals.db'
+   database( database_path )
+   message = 'The Canadian Domain is closed due to current weather conditions.'
+   insert_status( database_path, 'Canadian Domain', message, '2026-10-01', '2026-11-01' )
+   html = page( [ box( 'Weather', message ) ] )
+
+   result = check( database_path, html, TODAY, monkeypatch )
+
+   assert result == 0
+   assert CheckReport.fixed_count == 1
+   assert status( database_path ) == [
+      ( 'Canadian Domain', 1, message, '2026-10-01', '2026-12-18', 0 ),
+   ]
+
+
+def Test_CheckSchedules_TestLapsedAndNotListed_ExpectUnchanged(
+      tmp_path: Path,
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   database_path = tmp_path / 'animals.db'
+   database( database_path )
+   insert_status(
+      database_path,
+      'Canadian Domain',
+      'The Canadian Domain is closed due to current weather conditions.',
+      '2026-10-01',
+      '2026-11-01',
+   )
+   before = status( database_path )
+
+   result = check( database_path, page( [] ), TODAY, monkeypatch )
+
+   assert result == 0
+   assert CheckReport.fixed_count == 0
+   assert status( database_path ) == before
+
+
+def Test_CheckSchedules_TestOpenEndedAndStillListed_ExpectUnchanged(
+      tmp_path: Path,
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   database_path = tmp_path / 'animals.db'
+   database( database_path )
+   message = 'The Canadian Domain is closed due to current weather conditions.'
+   insert_status( database_path, 'Canadian Domain', message, '2026-10-01', None )
+   html = page( [ box( 'Weather', message ) ] )
+   before = status( database_path )
+
+   result = check( database_path, html, TODAY, monkeypatch )
+
+   assert result == 0
+   assert CheckReport.fixed_count == 0
+   assert status( database_path ) == before
+

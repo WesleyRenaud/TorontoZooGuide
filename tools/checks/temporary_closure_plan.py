@@ -127,6 +127,9 @@ class TemporaryClosurePlan():
       endings = []
 
       for item in stored:
+         if not DateValues.is_date_on_or_before( today, item.end ):
+            continue
+
          if cls.on_website( item, notices ):
             continue
 

@@ -33,15 +33,11 @@ class RestaurantTemporaryClosureChecker():
    @classmethod
    def stored(
          cls,
-         connection: Types.Connection,
-         today: date ) -> list[ TemporaryClosureChange ]:
+         connection: Types.Connection ) -> list[ TemporaryClosureChange ]:
       rows = []
 
       for record in RestaurantProvider.fetch_restaurant_schedule_override_records( connection ):
          if not record.is_closed:
-            continue
-
-         if not DateValues.is_date_on_or_before( today, record.override_end_date ):
             continue
 
          rows.append( TemporaryClosureChange(
@@ -62,7 +58,7 @@ class RestaurantTemporaryClosureChecker():
 
       try:
          names = RestaurantProvider.fetch_restaurant_names( connection )
-         stored = cls.stored( connection, today )
+         stored = cls.stored( connection )
       finally:
          connection.close()
 
