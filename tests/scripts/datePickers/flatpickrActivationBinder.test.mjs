@@ -83,12 +83,17 @@ test('Test_Install_TestMissingArgs_ExpectNoop', () => {
    assert.doesNotThrow(() => FlatpickrActivationBinder.install(inputEl, null));
    assert.doesNotThrow(() => FlatpickrActivationBinder.install(inputEl, 'not-a-function'));
    assert.equal(inputEl.getAttribute('aria-haspopup'), null);
+   assert.equal(inputEl.getAttribute('role'), null);
 });
 
 
 test('Test_Install_TestDecoratesInput_ExpectDialogPopup', () => {
    const { inputEl, instance } = _createBoundInput();
 
+   assert.equal(
+      inputEl.getAttribute('role'),
+      FlatpickrActivationBinder.INPUT_ROLE
+   );
    assert.equal(
       inputEl.getAttribute('aria-haspopup'),
       FlatpickrActivationBinder.HAS_POPUP_VALUE
@@ -586,6 +591,10 @@ test('Test_DecorateInput_TestNoCalendar_ExpectPopupWithoutControls', () => {
 
    FlatpickrActivationBinder.decorateInput(inputEl, { isOpen: false });
 
+   assert.equal(
+      inputEl.getAttribute('role'),
+      FlatpickrActivationBinder.INPUT_ROLE
+   );
    assert.equal(
       inputEl.getAttribute('aria-haspopup'),
       FlatpickrActivationBinder.HAS_POPUP_VALUE

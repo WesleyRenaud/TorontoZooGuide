@@ -1,4 +1,5 @@
 export class FlatpickrActivationBinder {
+   static INPUT_ROLE = 'combobox';
    static HAS_POPUP_VALUE = 'dialog';
    static EXPANDED_TRUE = 'true';
    static EXPANDED_FALSE = 'false';
@@ -68,6 +69,7 @@ export class FlatpickrActivationBinder {
          return;
       }
 
+      inputEl.setAttribute('role', FlatpickrActivationBinder.INPUT_ROLE);
       inputEl.setAttribute('aria-haspopup', FlatpickrActivationBinder.HAS_POPUP_VALUE);
       FlatpickrActivationBinder.syncExpanded(
          inputEl,
