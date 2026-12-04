@@ -10,6 +10,7 @@ from tools.checks.animal_app_catalogue_not_on_website_checker import AnimalAppCa
 from tools.checks.animal_closure_off_display_extension_checker import AnimalClosureOffDisplayExtensionChecker
 from tools.checks.animal_off_for_season_in_app_not_on_website_checker import AnimalOffForSeasonInAppNotOnWebsiteChecker
 from tools.checks.animal_off_for_season_ramp_down_on_website_not_in_app_checker import AnimalOffForSeasonRampDownOnWebsiteNotInAppChecker
+from tools.checks.animal_temporary_off_display_extension_checker import AnimalTemporaryOffDisplayExtensionChecker
 from tools.checks.animal_temporary_off_display_in_app_not_on_website_checker import AnimalTemporaryOffDisplayInAppNotOnWebsiteChecker
 from tools.checks.animal_temporary_off_display_on_website_not_in_app_checker import AnimalTemporaryOffDisplayOnWebsiteNotInAppChecker
 from tools.checks.animal_website_catalogue_not_in_app_checker import AnimalWebsiteCatalogueNotInAppChecker
@@ -89,6 +90,10 @@ def Test_CheckAnimals_TestBothOffDisplayCasesAndCatalog_ExpectOneCount(
       calls.append( 'closure off display' )
       return 0
 
+   def check_temporary_extension( database: Path, today: date ) -> int:
+      calls.append( 'temporary off display extension' )
+      return 0
+
    def check_temporary( database: Path, today: date ) -> int:
       calls.append( 'temporary off display' )
       return 0
@@ -119,6 +124,11 @@ def Test_CheckAnimals_TestBothOffDisplayCasesAndCatalog_ExpectOneCount(
       AnimalClosureOffDisplayExtensionChecker,
       'check_schedules',
       check_closure,
+   )
+   monkeypatch.setattr(
+      AnimalTemporaryOffDisplayExtensionChecker,
+      'check_schedules',
+      check_temporary_extension,
    )
    monkeypatch.setattr(
       AnimalTemporaryOffDisplayOnWebsiteNotInAppChecker,
@@ -153,6 +163,7 @@ def Test_CheckAnimals_TestBothOffDisplayCasesAndCatalog_ExpectOneCount(
       'website off for season',
       'app off for season',
       'closure off display',
+      'temporary off display extension',
       'temporary off display',
       'temporary off display app',
       'website catalogue',

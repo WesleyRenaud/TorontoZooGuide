@@ -25,6 +25,14 @@ class WebsiteTemporarilyOffDisplayAnimal:
 
 
    @classmethod
+   def lists_enclosure(
+         cls,
+         listings: list[ WebsiteTemporarilyOffDisplayAnimal ],
+         enclosure: AnimalSpeciesExhibit ) -> bool:
+      return any( listing.matches( enclosure ) for listing in listings )
+
+
+   @classmethod
    def from_page( cls, page_html: str ) -> list[ WebsiteTemporarilyOffDisplayAnimal ]:
       animals = []
 

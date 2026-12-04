@@ -120,21 +120,29 @@ class AnimalCoordinator():
 
 
    @classmethod
+   def get_temporary_off_display_extension_animals( cls ) -> list[ TemporaryOffDisplayAnimal ]:
+      return AnimalStatusProvider.fetch_temporary_off_display_extension_animals(
+         RequestConnectionProvider.get() )
+
+
+   @classmethod
    def get_closure_linked_off_display_animals( cls ) -> list[ ClosureLinkedOffDisplayAnimal ]:
       return AnimalStatusProvider.fetch_closure_linked_off_display_animals(
          RequestConnectionProvider.get() )
 
 
    @classmethod
-   def extend_closure_linked_off_display(
+   def extend_off_display_end(
          cls,
-         title: str,
-         start_date: Types.DateInput,
+         species: str,
+         exhibit: str,
+         viewing_scope: str,
          end_date: Types.DateInput ) -> None:
-      AnimalStatusProvider.extend_closure_linked_off_display_end(
+      AnimalStatusProvider.extend_off_display_end(
          RequestConnectionProvider.get(),
-         title=title,
-         start_date=start_date,
+         species=species,
+         exhibit=exhibit,
+         viewing_scope=viewing_scope,
          end_date=end_date )
 
 

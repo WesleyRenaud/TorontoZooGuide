@@ -33,7 +33,7 @@ class TemporaryOffDisplayAnimal:
 
    def shares_closure( self, other: TemporaryOffDisplayAnimal ) -> bool:
       return (
-         self.closure_update_title != None
+         self.closure_update_title is not None
          and self.closure_update_title == other.closure_update_title
          and self.closure_update_start == other.closure_update_start
          and self.enclosure() != other.enclosure()
