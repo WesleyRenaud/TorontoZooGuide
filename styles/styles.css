@@ -4385,7 +4385,7 @@ html.animals-page body {
    border-radius: 4.5px;
    border: none;
 
-   background: var(--color-brand-primary);
+   background: var(--color-brand-primary-dark);
    color: var(--color-white);
 
    cursor: pointer;
@@ -4395,7 +4395,7 @@ html.animals-page body {
 
 .itin-next:hover,
 .itin-finish:hover {
-   background-color: var(--color-brand-primary-dark);
+   background-color: var(--color-brand-primary-darker);
    transform: translateY(-0.5px);
 }
 
