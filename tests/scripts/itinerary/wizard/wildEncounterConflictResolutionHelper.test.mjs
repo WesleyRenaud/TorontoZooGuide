@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { WildEncounterConflictResolutionHelper } from '../../../../scripts/itinerary/wizard/wildEncounterConflictResolutionHelper.js';
+import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 
 
@@ -38,6 +39,16 @@ test('Test_GetDraftItemName_TestString_ExpectName', () => {
    const name = 'Carousel';
 
    const draftName = WildEncounterConflictResolutionHelper.getDraftItemName(name);
+
+   assert.equal(draftName, name);
+});
+
+
+test('Test_GetDraftItemName_TestWireKey_ExpectNameOnly', () => {
+   const name = 'African Rainforest';
+   const wire = [name, '11:00 AM', '11:45 AM'].join(ScheduleItemKeySeparator.VALUE);
+
+   const draftName = WildEncounterConflictResolutionHelper.getDraftItemName(wire);
 
    assert.equal(draftName, name);
 });

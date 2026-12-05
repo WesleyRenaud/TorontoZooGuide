@@ -43,8 +43,9 @@ function _createConfirmationRecorder() {
    return {
       calls,
       confirmations: {
-         showProceedWithoutSelection() {
+         showProceedWithoutSelection({ onConfirm } = {}) {
             calls.push(withoutSelectionCall);
+            return onConfirm?.();
          },
          showProceedWithUnresolved({ onConfirm } = {}) {
             calls.push(unresolvedCall);
@@ -83,7 +84,25 @@ test('Test_ResolveScheduleTimeConflictSelection_TestNothingSelected_ExpectPrompt
 
    assert.equal(resolved, false);
    assert.deepEqual(calls, [withoutSelectionCall]);
-   assert.deepEqual(resolvedCalls, []);
+   assert.deepEqual(resolvedCalls, [[]]);
+});
+
+
+test('Test_ResolveScheduleTimeConflictSelection_TestNothingSelectedConfirmed_ExpectResolvedWithoutItems', async () => {
+   const resolvedCalls = [];
+
+   await ScheduleTimeConflictResolver.resolveScheduleTimeConflictSelection(
+      [{
+         selection: ScheduleConflictChecker.createConflictSelection(),
+         items: [firstEncounter, secondEncounter],
+      }],
+      async (selectedItems) => {
+         resolvedCalls.push(selectedItems);
+      }
+   );
+   document.querySelector('.tzg-confirm').querySelector('.tzg-popup-confirm').click();
+
+   assert.deepEqual(resolvedCalls, [[]]);
 });
 
 
@@ -160,18 +179,6 @@ test('Test_ResolveScheduleTimeConflictSelection_TestAllSettled_ExpectResolved', 
    assert.equal(resolved, true);
    assert.deepEqual(calls, []);
    assert.deepEqual(resolvedCalls, [[firstEncounter.name, secondEncounter.name]]);
-});
-
-
-test('Test_ShowProceedWithoutSelection_TestDefaultHandler_ExpectNoOp', () => {
-   const confirmations = ScheduleTimeConflictResolver.createScheduleTimeConflictResolutionConfirmations();
-
-   confirmations.showProceedWithoutSelection();
-   const popup = document.querySelector('.tzg-confirm');
-
-   assert.doesNotThrow(() => {
-      popup?.querySelector('.tzg-popup-confirm')?.click();
-   });
 });
 
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
+import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { ScheduleConflictChecker } from '../../../../scripts/itinerary/wizard/scheduleConflictChecker.js';
 import { WildEncounterConflictResolver } from '../../../../scripts/itinerary/wizard/wildEncounterConflictResolver.js';
 
@@ -52,6 +53,11 @@ const _emptyItinerary = {
    guardiansTalks: [],
    wildEncounters: [],
 };
+
+
+function _toWire(encounter) {
+   return [encounter.name, encounter.start_time, encounter.end_time].join(ScheduleItemKeySeparator.VALUE);
+}
 
 
 test('Test_GetWildEncounterConflictIssueStartTime_TestUsesTheEarliestEncounterTime_ExpectOk', () => {
@@ -296,4 +302,35 @@ test('Test_BuildItineraryWithSelectedWildEncounters_TestAppendsAllSelectedEncoun
       ...itinerary,
       wildEncounters: encounters,
    });
+});
+
+
+test('Test_ApplyConflictSelectionToItineraryDraft_TestNothingSelected_ExpectConflictingItemsDropped', () => {
+   const issues = [{ items: [firstEncounter, secondEncounter] }];
+   const draft = {
+      guardiansTalks: [{ name: guardiansTalk.name }],
+      wildEncounters: [_toWire(firstEncounter), _toWire(secondEncounter), _toWire(thirdEncounter)],
+   };
+
+   const result = WildEncounterConflictResolver.applyConflictSelectionToItineraryDraft(draft, issues, []);
+
+   assert.deepEqual(result.wildEncounters, [_toWire(thirdEncounter)]);
+   assert.deepEqual(result.guardiansTalks, [{ name: guardiansTalk.name }]);
+});
+
+
+test('Test_ApplyConflictSelectionToItineraryDraft_TestOneSelected_ExpectOnlySelectedKept', () => {
+   const issues = [{ items: [firstEncounter, secondEncounter] }];
+   const draft = {
+      guardiansTalks: [],
+      wildEncounters: [_toWire(firstEncounter), _toWire(secondEncounter)],
+   };
+
+   const result = WildEncounterConflictResolver.applyConflictSelectionToItineraryDraft(
+      draft,
+      issues,
+      [firstEncounter]
+   );
+
+   assert.deepEqual(result.wildEncounters, [_toWire(firstEncounter)]);
 });

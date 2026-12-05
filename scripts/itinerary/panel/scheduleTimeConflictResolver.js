@@ -14,7 +14,7 @@ export class ScheduleTimeConflictResolver {
             SaveIssuesProceedFragment.showSaveIssuesProceedConfirmation({
                title: confirmation.proceedWithoutConflictSelectionTitle,
                message: confirmation.proceedWithoutConflictSelectionMessage,
-               onConfirm: onConfirm ?? (() => {}),
+               onConfirm,
             });
          },
          showProceedWithUnresolved({ onConfirm } = {}) {
@@ -43,32 +43,26 @@ export class ScheduleTimeConflictResolver {
          conflictGroups
       );
 
+      const resolveSelection = async () => {
+         await onResolved(selectedConflictItems);
+      };
+
       if (!WildEncounterConflictResolver.hasWildEncounterConflictSelection(conflictGroups)) {
-         confirmations.showProceedWithoutSelection();
+         confirmations.showProceedWithoutSelection({ onConfirm: resolveSelection });
          return false;
       }
 
       if (WildEncounterConflictResolver.hasUnresolvedWildEncounterConflictGroups(conflictGroups)) {
-         confirmations.showProceedWithUnresolved({
-            onConfirm: async () => {
-               await onResolved(selectedConflictItems);
-            },
-         });
-
+         confirmations.showProceedWithUnresolved({ onConfirm: resolveSelection });
          return false;
       }
 
       if (ScheduleConflictChecker.hasAnyAdditionalSelectableConflictItems(conflictGroups)) {
-         confirmations.showProceedWithAdditional({
-            onConfirm: async () => {
-               await onResolved(selectedConflictItems);
-            },
-         });
-
+         confirmations.showProceedWithAdditional({ onConfirm: resolveSelection });
          return false;
       }
 
-      await onResolved(selectedConflictItems);
+      await resolveSelection();
       return true;
    }
 }
