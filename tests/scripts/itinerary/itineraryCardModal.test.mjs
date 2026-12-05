@@ -222,6 +222,62 @@ test('Test_GetTopCard_TestNestedPopup_ExpectTopmostCard', () => {
 });
 
 
+test('Test_GetTopCard_TestStackedPopups_ExpectLastMountedCard', () => {
+   const page = _buildPage();
+   const notice = createDomNode('div', 'tzg-popup tzg-notice');
+   const noticeCard = createDomNode('section', 'itin-card');
+   const confirm = createDomNode('div', 'tzg-popup tzg-confirm');
+   const confirmCard = createDomNode('section', 'itin-card');
+   notice.appendChild(noticeCard);
+   confirm.appendChild(confirmCard);
+   page.mountEl.append(notice, confirm);
+
+   assert.equal(ItineraryCardModal.getTopPopup(page.mountEl), confirm);
+   assert.equal(ItineraryCardModal.getTopCard(page.mountEl), confirmCard);
+
+   confirm.remove();
+
+   assert.equal(ItineraryCardModal.getTopCard(page.mountEl), noticeCard);
+});
+
+
+test('Test_GetTopPopup_TestNoPopup_ExpectNull', () => {
+   const page = _buildPage();
+
+   assert.equal(ItineraryCardModal.getTopPopup(page.mountEl), null);
+});
+
+
+test('Test_SyncOpenCard_TestStackedPopupFocus_ExpectFocusStaysInTopPopup', () => {
+   const page = _buildPage();
+   const notice = createDomNode('div', 'tzg-popup tzg-notice');
+   const noticeCard = createDomNode('section', 'itin-card');
+   const noticeProceed = _focusable('button', 'itin-next');
+   const confirm = createDomNode('div', 'tzg-popup tzg-confirm');
+   const confirmCard = createDomNode('section', 'itin-card');
+   const confirmCancel = _focusable('button', 'itin-prev');
+   const confirmOk = _focusable('button', 'itin-next');
+   noticeCard.appendChild(noticeProceed);
+   confirmCard.append(confirmCancel, confirmOk);
+   notice.appendChild(noticeCard);
+   confirm.appendChild(confirmCard);
+   page.mountEl.append(notice, confirm);
+
+   ItineraryCardModal.syncOpenCard(page.mountEl, {
+      returnFocusFallback: page.buildButton,
+   });
+   confirmOk.focus();
+   ItineraryCardModal.modal.handleFocusIn({ target: confirmOk });
+
+   assert.equal(document.activeElement, confirmOk);
+
+   confirmCancel.focus();
+   ItineraryCardModal.handleDocumentKeydown(_key('Tab', { shiftKey: true }));
+
+   assert.equal(document.activeElement, confirmOk);
+});
+
+
 test('Test_Release_TestOpenCard_ExpectFocusReturnedToBuildButton', () => {
    const page = _buildPage();
    page.buildButton.focus();

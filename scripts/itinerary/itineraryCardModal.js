@@ -25,12 +25,22 @@ export class ItineraryCardModal {
          ?? null;
    }
 
+   static getTopPopup(mountEl) {
+      const popups = mountEl.querySelectorAll(ItineraryCardModal.NESTED_POPUP_SELECTOR);
+
+      if (popups.length === 0) {
+         return null;
+      }
+
+      return popups[popups.length - 1];
+   }
+
    static getTopCard(mountEl = ItineraryCardModal.mountEl) {
       if (!mountEl) {
          return null;
       }
 
-      const nestedPopup = mountEl.querySelector(ItineraryCardModal.NESTED_POPUP_SELECTOR);
+      const nestedPopup = ItineraryCardModal.getTopPopup(mountEl);
       const nestedCard = nestedPopup?.querySelector(ItineraryCardModal.CARD_SELECTOR);
 
       if (nestedCard) {
