@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { ActionsView } from '../../../../../scripts/itinerary/panel/components/actionsView.js';
+import { ItineraryPanelFocus } from '../../../../../scripts/itinerary/panel/itineraryPanelFocus.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
@@ -51,4 +52,15 @@ test('Test_MakeActionsBar_TestClearConfirm_ExpectOnAfterClear', async () => {
    assert.equal(title?.textContent, Strings.itinerary.confirmation.clearTitle);
    assert.equal(confirmButton?.textContent, Strings.itinerary.actions.clear);
    assert.deepEqual(cleared, ['cleared']);
+});
+
+
+test('Test_MakeActionsBar_TestEditButton_ExpectEditFocusKey', () => {
+   const actionsBar = ActionsView.makeActionsBar();
+   const editButton = actionsBar.querySelector('.itin-panel-edit-btn');
+
+   assert.equal(
+      editButton.getAttribute(ItineraryPanelFocus.FOCUS_KEY_ATTR),
+      ItineraryPanelFocus.KEY_EDIT_ITINERARY
+   );
 });
