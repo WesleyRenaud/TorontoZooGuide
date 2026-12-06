@@ -1,4 +1,5 @@
 import { ScheduleConflictChecker } from './scheduleConflictChecker.js';
+import { TimedScheduleItemKey } from '../selectors/timedScheduleItemKey.js';
 
 export class WildEncounterConflictResolutionHelper {
    static toConflictResolutionDraftItem(item) {
@@ -17,7 +18,13 @@ export class WildEncounterConflictResolutionHelper {
 
    static getDraftItemName(item) {
       if (typeof item === 'string') {
-         return item;
+         const wireKey = TimedScheduleItemKey.fromWire(item);
+
+         if (wireKey === null) {
+            return item;
+         }
+
+         return wireKey.name;
       }
 
       return item?.name ?? '';
