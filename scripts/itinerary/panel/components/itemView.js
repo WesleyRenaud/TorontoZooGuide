@@ -2,6 +2,7 @@ import { ItemRowDescriptionHelper } from './itemRowDescriptionHelper.js';
 import { ItemRowHelper } from './itemRowHelper.js';
 import { ItineraryPanelFocus } from '../itineraryPanelFocus.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
+import { ItemButtonName } from '../../../shared/itemButtonName.js';
 
 export class ItemView {
    static makeItemRow({
@@ -108,6 +109,7 @@ export class ItemView {
       }
 
       if (rowActions.length) {
+         const itemName = ItemRowHelper.resolveItemName({ name, species });
          const actions = ItineraryPanelHelper.el('div', 'itin-panel-item-actions');
 
          rowActions.forEach(({ label, onAction: handleAction, focusKey }) => {
@@ -116,7 +118,7 @@ export class ItemView {
             actionButton.type = 'button';
             actionButton.className = 'itin-panel-item-action-btn';
             actionButton.textContent = label;
-            actionButton.setAttribute('aria-label', label);
+            actionButton.setAttribute('aria-label', ItemButtonName.fromLabel(label, itemName));
             ItineraryPanelFocus.assignFocusKey(actionButton, focusKey);
             actionButton.addEventListener('click', (event) => {
                event.stopPropagation();

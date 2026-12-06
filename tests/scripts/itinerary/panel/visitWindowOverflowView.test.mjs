@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import { AssetKeyNormalizer } from '../../../../scripts/assets/assetKeyNormalizer.js';
 import { VisitWindowOverflowView } from '../../../../scripts/itinerary/panel/visitWindowOverflowView.js';
+import { ItemButtonName } from '../../../../scripts/shared/itemButtonName.js';
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { ItineraryVisitWindowOverflowEnd } from '../../../../scripts/shared/enums/itineraryVisitWindowOverflowEnd.js';
@@ -74,6 +75,24 @@ test('Test_CreateContent_TestToggleKeep_ExpectDropped', () => {
 
    assert.deepEqual(getKeptItems(), []);
    assert.equal(button.textContent, Strings.itinerary.actions.addSymbol);
+});
+
+
+test('Test_CreateContent_TestKeepButton_ExpectAriaWithItemName', () => {
+   const issues = [
+      {
+         type: ItineraryErrorType.SCHEDULED_ITEM_OUTSIDE_VISIT_HOURS,
+         items: [talkItem],
+      },
+   ];
+
+   const { content } = VisitWindowOverflowView.createContent(issues);
+   const keepButton = content.querySelector('.itin-save-issue-select-btn');
+
+   assert.equal(
+      keepButton.getAttribute('aria-label'),
+      ItemButtonName.fromTemplate(Strings.itinerary.aria.removeFromItinerary, talkItem.name)
+   );
 });
 
 

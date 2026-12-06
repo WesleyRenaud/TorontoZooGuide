@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { ScheduleItemResultsBuilder } from '../../../../scripts/itinerary/panel/scheduleItemResultsBuilder.js';
+import { ItemButtonName } from '../../../../scripts/shared/itemButtonName.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
@@ -32,9 +33,27 @@ test('Test_CreateSelectButton_TestUnselected_ExpectAddSymbol', () => {
 });
 
 
+test('Test_CreateSelectButton_TestUnselected_ExpectSelectAriaWithItemName', () => {
+   const name = 'African Lion';
+
+   const { button } = ScheduleItemResultsBuilder.createSelectButton({
+      name,
+      isSelected: () => false,
+      onSelect: () => {},
+   });
+
+   assert.equal(
+      button.getAttribute('aria-label'),
+      ItemButtonName.fromTemplate(Strings.itinerary.scheduleItem.selectItem, name)
+   );
+});
+
+
 test('Test_CreateSelectButton_TestSelected_ExpectAddedState', () => {
    let selected = false;
+   const name = 'African Lion';
    const { button, updateButtonState } = ScheduleItemResultsBuilder.createSelectButton({
+      name,
       isSelected: () => selected,
       onSelect: () => {},
    });
@@ -44,7 +63,10 @@ test('Test_CreateSelectButton_TestSelected_ExpectAddedState', () => {
 
    assert.equal(button.textContent, '✓');
    assert.equal(button.classList.contains('is-added'), selected);
-   assert.equal(button.getAttribute('aria-label'), Strings.itinerary.scheduleItem.itemSelected);
+   assert.equal(
+      button.getAttribute('aria-label'),
+      ItemButtonName.fromTemplate(Strings.itinerary.scheduleItem.itemSelected, name)
+   );
 });
 
 
@@ -71,6 +93,7 @@ test('Test_CreateResultRow_TestSelected_ExpectPressed', () => {
    const item = ScheduleItemResultsBuilder.createResultRow({
       row,
       getId: (nextRow) => nextRow.id,
+      getTitle: (nextRow) => nextRow.name,
       selectedRowId: rowId,
       renderRowLeft: () => left,
       onSelectRow: () => {},
@@ -90,6 +113,7 @@ test('Test_CreateResultRow_TestClick_ExpectSelectedId', () => {
    const item = ScheduleItemResultsBuilder.createResultRow({
       row,
       getId: (nextRow) => nextRow.id,
+      getTitle: (nextRow) => nextRow.name,
       selectedRowId: rowId,
       renderRowLeft: () => left,
       onSelectRow: (_row, id) => { selectedIds.push(id); },
@@ -110,6 +134,7 @@ test('Test_CreateResultRow_TestEnterKey_ExpectSelectedId', () => {
    const item = ScheduleItemResultsBuilder.createResultRow({
       row,
       getId: (nextRow) => nextRow.id,
+      getTitle: (nextRow) => nextRow.name,
       selectedRowId: rowId,
       renderRowLeft: () => left,
       onSelectRow: (_row, id) => { selectedIds.push(id); },
@@ -122,4 +147,24 @@ test('Test_CreateResultRow_TestEnterKey_ExpectSelectedId', () => {
 
    assert.deepEqual(selectedIds, [rowId]);
    assert.equal(selectedIds.at(Position.FIRST), row.id);
+});
+
+
+test('Test_CreateResultRow_TestRow_ExpectSelectAriaFromTitleGetter', () => {
+   const row = { id: 'lion', name: 'African Lion' };
+
+   const item = ScheduleItemResultsBuilder.createResultRow({
+      row,
+      getId: (nextRow) => nextRow.id,
+      getTitle: (nextRow) => nextRow.name,
+      selectedRowId: '',
+      renderRowLeft: () => document.createElement('div'),
+      onSelectRow: () => {},
+   });
+   const button = item.querySelector('.schedule-item-select-btn');
+
+   assert.equal(
+      button.getAttribute('aria-label'),
+      ItemButtonName.fromTemplate(Strings.itinerary.scheduleItem.selectItem, row.name)
+   );
 });

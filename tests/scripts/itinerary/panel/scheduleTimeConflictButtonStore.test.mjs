@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { ScheduleTimeConflictButtonStore } from '../../../../scripts/itinerary/panel/scheduleTimeConflictButtonStore.js';
+import { ItemButtonName } from '../../../../scripts/shared/itemButtonName.js';
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { ScheduleConflictChecker } from '../../../../scripts/itinerary/wizard/scheduleConflictChecker.js';
 import { Strings } from '../../../../scripts/strings.js';
@@ -44,7 +45,7 @@ test('Test_GetConflictSelectionButtonState_TestUnselectedSelectable_ExpectAddAct
       requiresTrimOverride: false,
       disabled: false,
       textContent: Strings.itinerary.actions.addSymbol,
-      ariaLabel: Strings.itinerary.aria.addToItinerary,
+      ariaLabel: ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, greatBarrierReef.name),
    });
 });
 
@@ -64,7 +65,7 @@ test('Test_GetConflictSelectionButtonState_TestSelected_ExpectRemoveAction', () 
       requiresTrimOverride: false,
       disabled: false,
       textContent: Strings.itinerary.actions.remove,
-      ariaLabel: Strings.itinerary.aria.removeFromItinerary,
+      ariaLabel: ItemButtonName.fromTemplate(Strings.itinerary.aria.removeFromItinerary, greatBarrierReef.name),
    });
 });
 
@@ -95,7 +96,22 @@ test('Test_GetConflictSelectionButtonState_TestTrimOverride_ExpectOverrideAria',
       state.requiresTrimOverride,
       ScheduleConflictChecker.conflictItemRequiresTrimOverride(selection, africanLionTalk)
    );
-   assert.equal(state.ariaLabel, Strings.itinerary.aria.addToItineraryWithScheduleOverride);
+   assert.equal(
+      state.ariaLabel,
+      ItemButtonName.fromTemplate(
+         Strings.itinerary.aria.addToItineraryWithScheduleOverride,
+         africanLionTalk.name
+      )
+   );
+});
+
+
+test('Test_PickAriaTemplate_TestSelectedWithOverride_ExpectRemoveOverrideTemplate', () => {
+   const aria = Strings.itinerary.aria;
+
+   const template = ScheduleTimeConflictButtonStore.pickAriaTemplate(aria, true, true);
+
+   assert.equal(template, aria.removeFromItineraryWithScheduleOverride);
 });
 
 

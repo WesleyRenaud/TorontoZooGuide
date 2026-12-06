@@ -2,6 +2,7 @@ import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { ItineraryPillView } from './itineraryPillView.js';
 import { OpenTimelineView } from './openTimelineView.js';
 import { ScheduledPillPresenter } from '../scheduledPillPresenter.js';
+import { ItemButtonName } from '../../../shared/itemButtonName.js';
 import { RegionColors } from '../../../shared/regionColors.js';
 import { TimelineLayoutConstants } from '../../../shared/timelineLayoutConstants.js';
 import { Strings } from '../../../strings.js';
@@ -141,6 +142,15 @@ export class ScheduledTimelinePillBuilder {
             }
          );
          pill.setAttribute('data-active-group-index', String(activeIndex));
+
+         if (menuNodes === null) {
+            return;
+         }
+
+         menuNodes.menuButton.setAttribute(
+            'aria-label',
+            ItemButtonName.fromTemplate(menuAriaLabel, activeItem.label)
+         );
       }
 
       previousButton.addEventListener('click', (event) => {
@@ -203,7 +213,7 @@ export class ScheduledTimelinePillBuilder {
          item
       );
       const { menu, menuButton, menuPanel } = ItineraryPillView.buildPillMenuNodes(
-         menuAriaLabel,
+         ItemButtonName.fromTemplate(menuAriaLabel, label),
          menuItems
       );
 

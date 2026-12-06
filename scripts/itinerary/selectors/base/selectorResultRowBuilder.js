@@ -1,3 +1,4 @@
+import { ItemButtonName } from '../../../shared/itemButtonName.js';
 import { Strings } from '../../../strings.js';
 
 export class SelectorResultRowBuilder {
@@ -34,6 +35,7 @@ export class SelectorResultRowBuilder {
    static createToggleButton({
       id,
       row,
+      name,
       isSelected,
       onToggle,
       onBeforeToggleAdd,
@@ -55,9 +57,12 @@ export class SelectorResultRowBuilder {
          button.setAttribute('aria-pressed', String(added));
          button.setAttribute(
             'aria-label',
-            added
-               ? Strings.itinerary.aria.removeFromItinerary
-               : Strings.itinerary.aria.addToItinerary
+            ItemButtonName.fromTemplate(
+               added
+                  ? Strings.itinerary.aria.removeFromItinerary
+                  : Strings.itinerary.aria.addToItinerary,
+               name
+            )
          );
       }
 
@@ -92,6 +97,7 @@ export class SelectorResultRowBuilder {
    static createResultRow({
       row,
       getId,
+      getItemName,
       isSelected,
       renderRowLeft,
       onToggle,
@@ -107,6 +113,7 @@ export class SelectorResultRowBuilder {
          SelectorResultRowBuilder.createToggleButton({
             id,
             row,
+            name: getItemName(row),
             isSelected,
             onToggle,
             onBeforeToggleAdd,
@@ -119,6 +126,7 @@ export class SelectorResultRowBuilder {
    static createResultRowsFragment({
       rows,
       getId,
+      getItemName,
       isSelected,
       renderRowLeft,
       onToggle,
@@ -131,6 +139,7 @@ export class SelectorResultRowBuilder {
             SelectorResultRowBuilder.createResultRow({
                row,
                getId,
+               getItemName,
                isSelected,
                renderRowLeft,
                onToggle,

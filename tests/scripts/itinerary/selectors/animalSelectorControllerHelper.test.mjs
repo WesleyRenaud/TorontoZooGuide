@@ -5,6 +5,7 @@ import { AnimalSelectorControllerHelper } from '../../../../scripts/itinerary/se
 import { AnimalSelectorModel } from '../../../../scripts/itinerary/selectors/animalSelector/animalSelectorModel.js';
 import { AnimalSelectorRenderer } from '../../../../scripts/itinerary/selectors/animalSelector/animalSelectorRenderer.js';
 import { ConfirmFragment } from '../../../../scripts/itinerary/panel/components/confirmFragment.js';
+import { FormatString } from '../../../../scripts/strings/formatString.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
@@ -22,6 +23,19 @@ test('Test_GetAnimalTitle_TestRow_ExpectModelTitle', () => {
    const animalTitle = AnimalSelectorControllerHelper.getAnimalTitle({ species: title });
 
    assert.equal(animalTitle, title);
+});
+
+
+test('Test_GetAnimalItemName_TestRow_ExpectTitleAndExhibit', () => {
+   const row = { species: 'Cheetah', exhibit: 'Africa Savanna' };
+
+   const itemName = AnimalSelectorControllerHelper.getAnimalItemName(row);
+
+   assert.equal(itemName, FormatString.formatString(Strings.itinerary.selectors.animalButtonName, {
+      [AnimalSelectorControllerHelper.TITLE_PARAM]: AnimalSelectorModel.getAnimalTitleLine(row),
+      [AnimalSelectorControllerHelper.EXHIBIT_PARAM]: AnimalSelectorModel.getAnimalSubtitle(row),
+   }));
+   assert.ok(itemName.includes(row.exhibit));
 });
 
 

@@ -1,3 +1,4 @@
+import { ItemButtonName } from '../../shared/itemButtonName.js';
 import { Strings } from '../../strings.js';
 
 export class ScheduleItemResultsBuilder {
@@ -9,6 +10,7 @@ export class ScheduleItemResultsBuilder {
    }
 
    static createSelectButton({
+      name,
       isSelected,
       onSelect,
    } = {}) {
@@ -23,7 +25,12 @@ export class ScheduleItemResultsBuilder {
          button.setAttribute('aria-pressed', String(selected));
          button.setAttribute(
             'aria-label',
-            selected ? Strings.itinerary.scheduleItem.itemSelected : Strings.itinerary.scheduleItem.selectItem
+            ItemButtonName.fromTemplate(
+               selected
+                  ? Strings.itinerary.scheduleItem.itemSelected
+                  : Strings.itinerary.scheduleItem.selectItem,
+               name
+            )
          );
       }
 
@@ -43,6 +50,7 @@ export class ScheduleItemResultsBuilder {
    static createResultRow({
       row,
       getId,
+      getTitle,
       selectedRowId,
       renderRowLeft,
       onSelectRow,
@@ -61,6 +69,7 @@ export class ScheduleItemResultsBuilder {
       );
 
       const selectControl = ScheduleItemResultsBuilder.createSelectButton({
+         name: getTitle(row),
          isSelected,
          onSelect: () => onSelectRow?.(row, id),
       });

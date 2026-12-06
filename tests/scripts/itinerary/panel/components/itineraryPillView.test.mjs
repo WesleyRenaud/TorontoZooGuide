@@ -3,6 +3,7 @@ import { afterEach, beforeEach, test } from 'node:test';
 
 import { ItineraryPillView } from '../../../../../scripts/itinerary/panel/components/itineraryPillView.js';
 import { DisclosureBinder } from '../../../../../scripts/shared/disclosureBinder.js';
+import { ItemButtonName } from '../../../../../scripts/shared/itemButtonName.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { installDocument, teardownDocument } from '../../../helpers/domMock.mjs';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
@@ -93,6 +94,19 @@ test('Test_BuildPillMenuNodes_TestAccessible_ExpectHiddenPanel', () => {
    assert.equal(
       menuPanel.querySelectorAll('.itinerary-day-open-pill-menu-item')[Position.FIRST]?.textContent,
       unscheduleLabel
+   );
+});
+
+
+test('Test_BuildPillMenuNodes_TestNamedItems_ExpectAriaWithItemName', () => {
+   const label = 'Remove';
+   const name = 'African Lion';
+
+   const { menuPanel } = ItineraryPillView.buildPillMenuNodes('Menu', [{ label, name }]);
+
+   assert.equal(
+      menuPanel.querySelectorAll('.itinerary-day-open-pill-menu-item')[Position.FIRST]?.getAttribute('aria-label'),
+      ItemButtonName.fromLabel(label, name)
    );
 });
 

@@ -1,3 +1,4 @@
+import { ItemButtonName } from '../../shared/itemButtonName.js';
 import { Strings } from '../../strings.js';
 import { ScheduleConflictChecker } from '../wizard/scheduleConflictChecker.js';
 
@@ -23,18 +24,27 @@ export class ScheduleTimeConflictButtonStore {
          textContent: selected
             ? strings.itinerary.actions.remove
             : strings.itinerary.actions.addSymbol,
-         ariaLabel: selected
-            ? (
-               requiresTrimOverride
-                  ? aria.removeFromItineraryWithScheduleOverride
-                  : aria.removeFromItinerary
-            )
-            : (
-               requiresTrimOverride
-                  ? aria.addToItineraryWithScheduleOverride
-                  : aria.addToItinerary
-            ),
+         ariaLabel: ItemButtonName.fromTemplate(
+            ScheduleTimeConflictButtonStore.pickAriaTemplate(aria, selected, requiresTrimOverride),
+            item.name
+         ),
       };
+   }
+
+   static pickAriaTemplate(aria, selected, requiresTrimOverride) {
+      if (selected && requiresTrimOverride) {
+         return aria.removeFromItineraryWithScheduleOverride;
+      }
+
+      if (selected) {
+         return aria.removeFromItinerary;
+      }
+
+      if (requiresTrimOverride) {
+         return aria.addToItineraryWithScheduleOverride;
+      }
+
+      return aria.addToItinerary;
    }
 
    static applyConflictSelectionButtonState(button, state) {

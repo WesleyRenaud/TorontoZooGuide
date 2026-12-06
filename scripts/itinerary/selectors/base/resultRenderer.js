@@ -158,6 +158,7 @@ export class ResultRenderer {
       rows,
       emptyText,
       getId,
+      getItemName,
       isSelected,
       renderRowLeft,
       onToggle,
@@ -176,6 +177,7 @@ export class ResultRenderer {
          SelectorResultRowBuilder.createResultRowsFragment({
             rows,
             getId,
+            getItemName,
             isSelected,
             renderRowLeft,
             onToggle,

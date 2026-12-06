@@ -6,6 +6,7 @@ import { ItemRowHelper } from '../../../../../scripts/itinerary/panel/components
 import { ItemView } from '../../../../../scripts/itinerary/panel/components/itemView.js';
 import { ItineraryPanelFocus } from '../../../../../scripts/itinerary/panel/itineraryPanelFocus.js';
 import { ItineraryPanelHelper } from '../../../../../scripts/itinerary/panel/itineraryPanelHelper.js';
+import { ItemButtonName } from '../../../../../scripts/shared/itemButtonName.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { FormatString } from '../../../../../scripts/strings/formatString.js';
 import { Strings } from '../../../../../scripts/strings.js';
@@ -129,6 +130,44 @@ test('Test_MakeItemRow_TestActionFocusKey_ExpectAssignedOnButton', () => {
    const button = row.querySelector('.itin-panel-item-action-btn');
 
    assert.equal(button.getAttribute(ItineraryPanelFocus.FOCUS_KEY_ATTR), focusKey);
+});
+
+
+test('Test_MakeItemRow_TestActions_ExpectAriaWithItemName', () => {
+   const name = 'African Lion';
+   const actionLabel = 'Remove';
+   const secondaryActionLabel = 'Unschedule';
+   const row = ItemView.makeItemRow({
+      name,
+      actionLabel,
+      onAction: () => {},
+      secondaryActionLabel,
+      onSecondaryAction: () => {},
+   });
+   const buttons = row.querySelectorAll('.itin-panel-item-action-btn');
+
+   assert.deepEqual(
+      buttons.map((button) => button.getAttribute('aria-label')),
+      [
+         ItemButtonName.fromLabel(actionLabel, name),
+         ItemButtonName.fromLabel(secondaryActionLabel, name),
+      ]
+   );
+});
+
+
+test('Test_MakeItemRow_TestSpeciesAction_ExpectAriaWithSpecies', () => {
+   const species = 'African Lion';
+   const actionLabel = 'Remove';
+   const row = ItemView.makeItemRow({
+      species,
+      enclosureName: 'African Savanna',
+      actionLabel,
+      onAction: () => {},
+   });
+   const button = row.querySelector('.itin-panel-item-action-btn');
+
+   assert.equal(button.getAttribute('aria-label'), ItemButtonName.fromLabel(actionLabel, species));
 });
 
 

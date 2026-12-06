@@ -6,6 +6,7 @@ import { SearchResultPresenter } from '../../../scripts/search/searchResultPrese
 import { AttractionSelectorModel } from '../../../scripts/itinerary/selectors/attractionSelector/attractionSelectorModel.js';
 import { StoredSelectionNormalizer } from '../../../scripts/itinerary/selectors/base/storedSelectionNormalizer.js';
 import { Strings } from '../../../scripts/strings.js';
+import { ItemButtonName } from '../../../scripts/shared/itemButtonName.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
@@ -178,6 +179,21 @@ test('Test_CreateSearchResultItem_TestFocusClick_ExpectCallback', () => {
    assert.equal(item.className, 'animal-result');
    assert.equal(item.children.at(Position.SECOND).textContent, Strings.common.viewOnMap);
    assert.deepEqual(focused, [row]);
+});
+
+
+test('Test_CreateFocusButton_TestRowTitle_ExpectAriaWithTitle', () => {
+   const originalTitle = SearchResultRowBuilder.getRowTitle;
+   const title = 'African Lion';
+   SearchResultRowBuilder.getRowTitle = () => title;
+
+   using cleanup = deferCleanup(() => {
+      SearchResultRowBuilder.getRowTitle = originalTitle;
+   });
+
+   const button = SearchResultRowBuilder.createFocusButton({ id: 1 }, () => {});
+
+   assert.equal(button.getAttribute('aria-label'), ItemButtonName.fromLabel(Strings.common.viewOnMap, title));
 });
 
 

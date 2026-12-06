@@ -94,3 +94,42 @@ test('Test_MergeScheduledPillMenuItems_TestGroup_ExpectCombined', () => {
 
    assert.ok(menuItems.some((item) => item.label === removeLabel));
 });
+
+
+test('Test_BuildScheduledPillMenuItems_TestLabel_ExpectItemNameOnEachMenuItem', () => {
+   const label = 'African Lion';
+
+   const menuItems = DayPlannerScheduledPillOptionsBuilder.buildScheduledPillMenuItems(
+      {
+         label,
+         scheduleItemKind: ScheduleItemKind.ANIMAL.itemType,
+         scheduleItemKey: 'lion||savanna',
+         item: { species: label },
+      },
+      {
+         onUnscheduleItineraryItem: () => {},
+         onRemoveItineraryItem: () => {},
+      },
+      { unschedule: 'Unschedule', remove: 'Remove' }
+   );
+
+   assert.deepEqual(menuItems.map((menuItem) => menuItem.name), [label, label]);
+});
+
+
+test('Test_BuildScheduledPillMenuItems_TestEventLabel_ExpectItemNameOnRemove', () => {
+   const label = 'Arrival';
+
+   const menuItems = DayPlannerScheduledPillOptionsBuilder.buildScheduledPillMenuItems(
+      {
+         label,
+         scheduleItemKind: ScheduleItemKind.EVENT.kind,
+         scheduleItemEventType: 'arrival',
+         item: {},
+      },
+      { onRemoveItineraryItem: () => {} },
+      { remove: 'Remove' }
+   );
+
+   assert.deepEqual(menuItems.map((menuItem) => menuItem.name), [label]);
+});

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { SelectorResultRowBuilder } from '../../../../../scripts/itinerary/selectors/base/selectorResultRowBuilder.js';
+import { ItemButtonName } from '../../../../../scripts/shared/itemButtonName.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
@@ -85,6 +86,7 @@ test('Test_CreateToggleButton_TestAdd_ExpectAddSymbol', () => {
    const button = SelectorResultRowBuilder.createToggleButton({
       id,
       row,
+      name: 'African Lion',
       isSelected: (value) => selected.has(value),
       onToggle: () => {},
    });
@@ -93,14 +95,33 @@ test('Test_CreateToggleButton_TestAdd_ExpectAddSymbol', () => {
 });
 
 
+test('Test_CreateToggleButton_TestAdd_ExpectAddAriaWithItemName', () => {
+   const name = 'African Lion';
+   const button = SelectorResultRowBuilder.createToggleButton({
+      id: 'lion',
+      row: { species: 'Lion' },
+      name,
+      isSelected: () => false,
+      onToggle: () => {},
+   });
+
+   assert.equal(
+      button.getAttribute('aria-label'),
+      ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, name)
+   );
+});
+
+
 test('Test_CreateToggleButton_TestClick_ExpectToggle', () => {
    const selected = new Set();
    const toggles = [];
    const id = 'lion';
    const row = { species: 'Lion' };
+   const name = 'African Lion';
    const button = SelectorResultRowBuilder.createToggleButton({
       id,
       row,
+      name,
       isSelected: (value) => selected.has(value),
       onToggle: (value) => {
          toggles.push(value);
@@ -114,17 +135,22 @@ test('Test_CreateToggleButton_TestClick_ExpectToggle', () => {
    assert.deepEqual(toggles, [row]);
    assert.equal(button.textContent, Strings.itinerary.actions.remove);
    assert.equal(button.getAttribute('aria-pressed'), 'true');
+   assert.equal(
+      button.getAttribute('aria-label'),
+      ItemButtonName.fromTemplate(Strings.itinerary.aria.removeFromItinerary, name)
+   );
 });
 
 
 test('Test_CreateResultRowsFragment_TestRows_ExpectFragmentChildren', () => {
    const firstId = 'a';
    const secondId = 'b';
-   const rows = [{ id: firstId }, { id: secondId }];
+   const rows = [{ id: firstId, name: 'Lion' }, { id: secondId, name: 'Tiger' }];
 
    const fragment = SelectorResultRowBuilder.createResultRowsFragment({
       rows,
       getId: (row) => row.id,
+      getItemName: (row) => row.name,
       isSelected: () => false,
       renderRowLeft: (row) => {
          const el = document.createElement('div');
@@ -137,4 +163,25 @@ test('Test_CreateResultRowsFragment_TestRows_ExpectFragmentChildren', () => {
 
    assert.equal(fragment.children.length, rows.length);
    assert.equal(fragment.children.at(Position.FIRST).className, 'animal-result');
+});
+
+
+test('Test_CreateResultRowsFragment_TestRows_ExpectToggleAriaPerRowName', () => {
+   const rows = [{ id: 'a', name: 'Lion' }, { id: 'b', name: 'Tiger' }];
+
+   const fragment = SelectorResultRowBuilder.createResultRowsFragment({
+      rows,
+      getId: (row) => row.id,
+      getItemName: (row) => row.name,
+      isSelected: () => false,
+      renderRowLeft: () => document.createElement('div'),
+      onToggle: () => {},
+   });
+
+   const ariaLabels = fragment.children.map(
+      (child) => child.querySelector('.itin-add-btn').getAttribute('aria-label')
+   );
+   assert.deepEqual(ariaLabels, rows.map(
+      (row) => ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, row.name)
+   ));
 });

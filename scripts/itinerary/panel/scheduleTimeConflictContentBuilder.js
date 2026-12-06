@@ -4,6 +4,7 @@ import { ScheduledOccurrenceSorter } from '../scheduledOccurrenceSorter.js';
 import { ScheduleTimeConflictButtonStore } from './scheduleTimeConflictButtonStore.js';
 import { ScheduleTimeConflictView } from './scheduleTimeConflictView.js';
 import { ResultRenderer } from '../selectors/base/resultRenderer.js';
+import { ItemButtonName } from '../../shared/itemButtonName.js';
 import { Strings } from '../../strings.js';
 import { ScheduleConflictChecker } from '../wizard/scheduleConflictChecker.js';
 import { ScheduleOverrideSelectionFragment } from '../wizard/scheduleOverrideSelectionFragment.js';
@@ -53,7 +54,7 @@ export class ScheduleTimeConflictContentBuilder {
       button.type = 'button';
       button.setAttribute(
          'aria-label',
-         Strings.itinerary.aria.addToItinerary
+         ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, item.name)
       );
 
       button.addEventListener('click', () => {

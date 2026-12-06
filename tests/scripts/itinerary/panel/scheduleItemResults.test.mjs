@@ -37,6 +37,7 @@ function _renderRows(resultsEl, rows, selection) {
             ? [row.species, row.exhibit].join(ScheduleItemKeySeparator.VALUE)
             : row.name
       ),
+      getTitle: (row) => row.name,
       selectedRowId: selection.getSelectedRowId(),
       renderRowLeft: () => createDomNode('div', 'row-left'),
       onSelectRow: (row, id) => {
@@ -129,6 +130,7 @@ test('Test_RenderScheduleItemSearchResults_TestKeyboard_ExpectSelected', () => {
       rows: [{ name }],
       emptyText: 'No matching items',
       getId: () => name,
+      getTitle: () => name,
       selectedRowId: selection.getSelectedRowId(),
       renderRowLeft: () => createDomNode('div'),
       onSelectRow: selection.onSelectRow,

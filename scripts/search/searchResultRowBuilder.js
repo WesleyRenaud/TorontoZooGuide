@@ -7,6 +7,7 @@ import { GuardiansTalkSelectorModel } from '../itinerary/selectors/guardiansTalk
 import { SpeciesFragment } from '../overlays/speciesFragment.js';
 import { SearchResultPresenter } from './searchResultPresenter.js';
 import { ItemType } from '../shared/enums/itemType.js';
+import { ItemButtonName } from '../shared/itemButtonName.js';
 import { Strings } from '../strings.js';
 
 export class SearchResultRowBuilder {
@@ -140,6 +141,10 @@ export class SearchResultRowBuilder {
       button.type = 'button';
       button.className = 'animal-result-map-btn';
       button.textContent = Strings.common.viewOnMap;
+      button.setAttribute(
+         'aria-label',
+         ItemButtonName.fromLabel(Strings.common.viewOnMap, SearchResultRowBuilder.getRowTitle(row))
+      );
 
       button.addEventListener('click', (event) => {
          event.stopPropagation();

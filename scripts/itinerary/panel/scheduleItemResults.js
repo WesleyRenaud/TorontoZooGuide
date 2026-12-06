@@ -6,6 +6,7 @@ export class ScheduleItemResults {
       rows = [],
       emptyText = '',
       getId,
+      getTitle,
       selectedRowId = '',
       renderRowLeft,
       onSelectRow,
@@ -26,6 +27,7 @@ export class ScheduleItemResults {
             ScheduleItemResultsBuilder.createResultRow({
                row,
                getId,
+               getTitle,
                selectedRowId,
                renderRowLeft,
                onSelectRow,

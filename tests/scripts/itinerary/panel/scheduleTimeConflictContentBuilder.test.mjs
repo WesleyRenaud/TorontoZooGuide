@@ -8,6 +8,7 @@ import { ScheduledOccurrenceSorter } from '../../../../scripts/itinerary/schedul
 import { ResultRenderer } from '../../../../scripts/itinerary/selectors/base/resultRenderer.js';
 import { ScheduleConflictChecker } from '../../../../scripts/itinerary/wizard/scheduleConflictChecker.js';
 import { ScheduleOverrideSelectionFragment } from '../../../../scripts/itinerary/wizard/scheduleOverrideSelectionFragment.js';
+import { ItemButtonName } from '../../../../scripts/shared/itemButtonName.js';
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
@@ -150,6 +151,20 @@ test('Test_HandleConflictItemButtonClick_TestDirectSelect_ExpectToggle', () => {
    ScheduleTimeConflictContentBuilder.handleConflictItemButtonClick({ items: [] }, wildItem, []);
 
    assert.equal(toggles.length, Position.SECOND);
+});
+
+
+test('Test_CreateWildEncounterSelectButton_TestItem_ExpectAriaWithItemName', () => {
+   const button = ScheduleTimeConflictContentBuilder.createWildEncounterSelectButton({
+      item: wildItem,
+      selection: ScheduleConflictChecker.createConflictSelection(),
+      buttonEntries: [],
+   });
+
+   assert.equal(
+      button.getAttribute('aria-label'),
+      ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, wildItem.name)
+   );
 });
 
 

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, test } from 'node:test';
 
 import { ScheduleItemModuleController } from '../../../../../scripts/itinerary/panel/components/scheduleItemModuleController.js';
 import { ItineraryConfirmationResult } from '../../../../../scripts/itinerary/itineraryConfirmationResult.js';
+import { ScheduleItemModuleStore } from '../../../../../scripts/itinerary/panel/components/scheduleItemModuleStore.js';
 import { ScheduleItemSearcher } from '../../../../../scripts/itinerary/panel/scheduleItemSearcher.js';
 import { AnimalSelectorModel } from '../../../../../scripts/itinerary/selectors/animalSelector/animalSelectorModel.js';
 import { AttractionSelectorModel } from '../../../../../scripts/itinerary/selectors/attractionSelector/attractionSelectorModel.js';
@@ -166,6 +167,25 @@ test('Test_DisplaySearchResults_TestItineraryFilter_ExpectKeepsItineraryRows', (
    ]);
 
    assert.deepEqual(renderedRows, [[_ANIMAL_ROW]]);
+});
+
+
+test('Test_DisplaySearchResults_TestRows_ExpectTitleGetterWired', () => {
+   const refs = _createRefs({ selection: ScheduleItemKind.ANIMAL.itemType });
+   const renderArgs = [];
+   const controller = _createController({
+      refs,
+      deps: {
+         renderSearchResults: (args) => {
+            renderArgs.push(args);
+         },
+      },
+   });
+
+   controller.displaySearchResults([_ANIMAL_ROW]);
+
+   assert.equal(renderArgs.length, 1);
+   assert.equal(renderArgs.at(Position.FIRST).getTitle, ScheduleItemModuleStore.resolveScheduleModuleSearchLabel);
 });
 
 
