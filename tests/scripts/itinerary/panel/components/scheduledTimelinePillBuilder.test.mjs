@@ -5,6 +5,7 @@ import { ScheduledTimelinePillBuilder } from '../../../../../scripts/itinerary/p
 import { ItineraryPillView } from '../../../../../scripts/itinerary/panel/components/itineraryPillView.js';
 import { OpenTimelineView } from '../../../../../scripts/itinerary/panel/components/openTimelineView.js';
 import { ScheduledPillPresenter } from '../../../../../scripts/itinerary/panel/scheduledPillPresenter.js';
+import { ItemButtonName } from '../../../../../scripts/shared/itemButtonName.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { RegionColors } from '../../../../../scripts/shared/regionColors.js';
 import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineLayoutConstants.js';
@@ -13,6 +14,41 @@ import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
+
+function _stubPillView(menuButton) {
+   const originalCreate = OpenTimelineView.createPillLabelNode;
+   const originalExtended = ScheduledPillPresenter.isExtendedScheduledPill;
+   const originalBuild = ItineraryPillView.buildPillMenuNodes;
+   const originalBind = ItineraryPillView.bindPillMenu;
+   const menuAriaLabels = [];
+
+   OpenTimelineView.createPillLabelNode = (label) => {
+      const el = document.createElement('span');
+      el.textContent = label;
+      return el;
+   };
+   ScheduledPillPresenter.isExtendedScheduledPill = () => true;
+   ItineraryPillView.buildPillMenuNodes = (menuAriaLabel) => {
+      menuAriaLabels.push(menuAriaLabel);
+      menuButton.setAttribute('aria-label', menuAriaLabel);
+
+      return {
+         menu: document.createElement('div'),
+         menuButton,
+         menuPanel: document.createElement('div'),
+      };
+   };
+   ItineraryPillView.bindPillMenu = () => {};
+
+   const cleanup = deferCleanup(() => {
+      OpenTimelineView.createPillLabelNode = originalCreate;
+      ScheduledPillPresenter.isExtendedScheduledPill = originalExtended;
+      ItineraryPillView.buildPillMenuNodes = originalBuild;
+      ItineraryPillView.bindPillMenu = originalBind;
+   });
+
+   return { cleanup, menuAriaLabels };
+}
 
 
 test('Test_ApplyScheduledPillRegionColors_TestItem_ExpectDelegate', () => {
@@ -319,4 +355,47 @@ test('Test_BuildScheduledPillWithoutMenu_TestExtended_ExpectHeader', () => {
 
    assert.ok(extended.classList.contains('itinerary-day-scheduled-pill--extended'));
    assert.ok(extended.querySelector('.itinerary-day-scheduled-pill-header'));
+});
+
+
+test('Test_BuildScheduledPillWithMenu_TestLabel_ExpectMenuAriaWithItemName', () => {
+   const label = 'African Lion';
+   const menuAriaLabel = Strings.itinerary.dayPlanner.scheduledItemMenuAria;
+   const menuButton = document.createElement('button');
+   const { cleanup, menuAriaLabels } = _stubPillView(menuButton);
+   using restore = cleanup;
+
+   ScheduledTimelinePillBuilder.buildScheduledPillWithMenu(label, TimelineLayoutConstants.TIMELINE_SLOT_MINUTES, {
+      menuItems: [{ label: 'Remove', name: label }],
+      menuAriaLabel,
+   });
+
+   assert.deepEqual(menuAriaLabels, [ItemButtonName.fromTemplate(menuAriaLabel, label)]);
+});
+
+
+test('Test_BuildGroupedScheduledPill_TestNavigation_ExpectMenuAriaFollowsActiveItem', () => {
+   const lion = 'African Lion';
+   const tiger = 'Amur Tiger';
+   const menuAriaLabel = Strings.itinerary.dayPlanner.scheduledItemMenuAria;
+   const menuButton = document.createElement('button');
+   const groupItems = [
+      { label: lion, item: { species: lion }, menuItems: [{ label: 'Remove', name: lion }] },
+      { label: tiger, item: { species: tiger }, menuItems: [{ label: 'Remove', name: tiger }] },
+   ];
+   const { cleanup } = _stubPillView(menuButton);
+   using restore = cleanup;
+
+   const pill = ScheduledTimelinePillBuilder.buildGroupedScheduledPill(
+      groupItems,
+      TimelineLayoutConstants.EXTENDED_SCHEDULED_PILL_MINUTES,
+      { menuAriaLabel }
+   );
+   const initialAria = menuButton.getAttribute('aria-label');
+   pill.querySelector('.itinerary-day-scheduled-pill-toggle--next')?.listeners.click({
+      stopPropagation() {},
+   });
+
+   assert.equal(initialAria, ItemButtonName.fromTemplate(menuAriaLabel, lion));
+   assert.equal(menuButton.getAttribute('aria-label'), ItemButtonName.fromTemplate(menuAriaLabel, tiger));
 });

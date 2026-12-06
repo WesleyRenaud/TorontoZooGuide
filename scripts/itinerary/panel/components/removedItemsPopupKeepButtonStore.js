@@ -1,3 +1,4 @@
+import { ItemButtonName } from '../../../shared/itemButtonName.js';
 import { Strings } from '../../../strings.js';
 
 export class RemovedItemsPopupKeepButtonStore {
@@ -18,10 +19,11 @@ export class RemovedItemsPopupKeepButtonStore {
       };
    }
 
-   static applyKeepOverrideButtonState(button, state) {
+   static applyKeepOverrideButtonState(button, state, name) {
       button.classList.toggle('is-selected', state.selected);
       button.setAttribute('aria-pressed', state.ariaPressed);
       button.textContent = state.textContent;
+      button.setAttribute('aria-label', ItemButtonName.fromLabel(state.textContent, name));
       button.title = state.title;
    }
 }

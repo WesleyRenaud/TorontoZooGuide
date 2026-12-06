@@ -2,10 +2,21 @@ import { AnimalSelectorModel } from './animalSelector/animalSelectorModel.js';
 import { AnimalSelectorRenderer } from './animalSelector/animalSelectorRenderer.js';
 import { ConfirmFragment } from '../panel/components/confirmFragment.js';
 import { Strings } from '../../strings.js';
+import { FormatString } from '../../strings/formatString.js';
 
 export class AnimalSelectorControllerHelper {
+   static TITLE_PARAM = 'title';
+   static EXHIBIT_PARAM = 'exhibit';
+
    static getAnimalTitle(row) {
       return AnimalSelectorModel.getAnimalTitleLine(row);
+   }
+
+   static getAnimalItemName(row) {
+      return FormatString.formatString(Strings.itinerary.selectors.animalButtonName, {
+         [AnimalSelectorControllerHelper.TITLE_PARAM]: AnimalSelectorModel.getAnimalTitleLine(row),
+         [AnimalSelectorControllerHelper.EXHIBIT_PARAM]: AnimalSelectorModel.getAnimalSubtitle(row),
+      });
    }
 
    static buildAnimalSearchPayload(query, includeOffDisplayAnimals) {

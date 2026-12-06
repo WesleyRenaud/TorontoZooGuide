@@ -2,10 +2,39 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { SelectorControllerFactory } from '../../../../scripts/itinerary/selectors/selectorControllerFactory.js';
+import { ItemButtonName } from '../../../../scripts/shared/itemButtonName.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { Strings } from '../../../../scripts/strings.js';
 import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
+
+async function _renderToggleAria(selectorOptions) {
+   const elements = _buildStubElements();
+   const controller = SelectorControllerFactory.createItinerarySelectorController({
+      mountEl: createDomNode('div', 'wizard-mount'),
+      storageKey: 'tzg.test-selector-item-name',
+      getId: (row) => row.id,
+      extractRows: () => [],
+      ...selectorOptions,
+      deps: {
+         buildElements: () => elements,
+         createSearchRunner: (options) => ({
+            runCurrentQuery: async () => {
+               options.onRows([{ id: 'lion', name: 'Lion', title: 'African Lion' }]);
+            },
+            scheduleCurrentQuery: () => {},
+         }),
+      },
+   });
+
+   controller.show();
+   await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+   });
+
+   return elements.resultsEl.querySelector('.itin-add-btn').getAttribute('aria-label');
+}
 
 function _buildStubElements() {
    return {
@@ -286,4 +315,27 @@ test('Test_Show_TestMissingResults_ExpectNoMount', async () => {
 
    assert.ok(onRowsCalls.includes(withMount));
    assert.equal(mountEl.children.length, 0);
+});
+
+
+test('Test_Show_TestTitleOnly_ExpectToggleAriaUsesTitle', async () => {
+   const ariaLabel = await _renderToggleAria({ getTitle: (row) => row.title });
+
+   assert.equal(
+      ariaLabel,
+      ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, 'African Lion')
+   );
+});
+
+
+test('Test_Show_TestItemNameGetter_ExpectToggleAriaUsesItemName', async () => {
+   const ariaLabel = await _renderToggleAria({
+      getTitle: (row) => row.title,
+      getItemName: (row) => row.name,
+   });
+
+   assert.equal(
+      ariaLabel,
+      ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, 'Lion')
+   );
 });

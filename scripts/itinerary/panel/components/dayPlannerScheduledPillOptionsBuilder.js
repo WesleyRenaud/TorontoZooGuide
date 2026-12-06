@@ -20,6 +20,7 @@ export class DayPlannerScheduledPillOptionsBuilder {
          scheduleItemKey,
          scheduleItemEventType,
          item,
+         label: name,
       } = scheduledItem;
       const menuItems = [];
 
@@ -35,6 +36,7 @@ export class DayPlannerScheduledPillOptionsBuilder {
          ) {
             menuItems.push({
                label: strings.unschedule,
+               name,
                onAction: () => scheduleHandlers.onUnscheduleItineraryItem({
                   itemType: scheduleItemKind,
                   key: scheduleItemKey,
@@ -50,6 +52,7 @@ export class DayPlannerScheduledPillOptionsBuilder {
          ) {
             menuItems.push({
                label: strings.remove,
+               name,
                onAction: () => scheduleHandlers.onRemoveItineraryItem({
                   itemType: scheduleItemEventType,
                   key: '',
@@ -59,6 +62,7 @@ export class DayPlannerScheduledPillOptionsBuilder {
          else if (scheduleItemKey) {
             menuItems.push({
                label: strings.remove,
+               name,
                onAction: () => scheduleHandlers.onRemoveItineraryItem({
                   itemType: scheduleItemKind,
                   key: scheduleItemKey,

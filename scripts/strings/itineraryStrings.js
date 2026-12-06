@@ -21,15 +21,15 @@ export class ItineraryStrings {
          discard: 'Discard',
       },
       aria: {
-         addToItinerary: 'Add to itinerary',
+         addToItinerary: 'Add {name} to itinerary',
          addToItineraryWithScheduleOverride: (
-            'Add to itinerary with adjusted talk time'
+            'Add {name} to itinerary with adjusted talk time'
          ),
          closeBuilder: 'Close itinerary builder',
          panel: 'Itinerary panel',
-         removeFromItinerary: 'Remove from itinerary',
+         removeFromItinerary: 'Remove {name} from itinerary',
          removeFromItineraryWithScheduleOverride: (
-            'Remove from itinerary with adjusted talk time'
+            'Remove {name} from itinerary with adjusted talk time'
          ),
          selectRegionsAndExhibits: 'Select regions and exhibits',
       },
@@ -277,7 +277,7 @@ export class ItineraryStrings {
          arrivalTimeMenuAria: 'Arrival time options',
          remove: 'Remove',
          unschedule: 'Unschedule',
-         scheduledItemMenuAria: 'Scheduled item options',
+         scheduledItemMenuAria: 'Scheduled item options for {name}',
          dayPlannerLabel: 'Day Planner View',
          date: 'Saturday, June 20',
          departureInputLabel: 'Departure time',
@@ -329,8 +329,8 @@ export class ItineraryStrings {
          durationLabel: 'Duration',
          durationPlaceholder: 'Minutes (optional)',
          emptyResults: 'No matching items found.',
-         selectItem: 'Select item',
-         itemSelected: 'Selected',
+         selectItem: 'Select {name}',
+         itemSelected: 'Selected {name}',
          schedulingBusy: 'Scheduling…',
       },
       itemImage: title => `${title} image`,
@@ -389,6 +389,7 @@ export class ItineraryStrings {
       },
       searchPlaceholder: 'Search...',
       selectors: {
+         animalButtonName: '{title}, {exhibit}',
          animalSubtitle: 'Search and add animals to your plan.',
          attractionSubtitle: 'Search and add attractions to your plan.',
          builderTitle: 'Itinerary Builder',

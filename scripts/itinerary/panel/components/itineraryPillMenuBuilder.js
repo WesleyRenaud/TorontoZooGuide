@@ -1,4 +1,5 @@
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
+import { ItemButtonName } from '../../../shared/itemButtonName.js';
 
 export class ItineraryPillMenuBuilder {
    static resolvePillStrip(pill) {
@@ -21,16 +22,22 @@ export class ItineraryPillMenuBuilder {
       }
    }
 
+   static createMenuItemButton({ label, name }) {
+      const actionButton = document.createElement('button');
+      actionButton.type = 'button';
+      actionButton.className = 'itinerary-day-open-pill-menu-item';
+      actionButton.setAttribute('role', 'menuitem');
+      actionButton.setAttribute('aria-label', ItemButtonName.fromLabel(label, name));
+      actionButton.textContent = label;
+
+      return actionButton;
+   }
+
    static renderMenuPanel(menuPanel, menuItems = []) {
       ItineraryPillMenuBuilder.clearMenuPanel(menuPanel);
 
-      menuItems.forEach(({ label }) => {
-         const actionButton = document.createElement('button');
-         actionButton.type = 'button';
-         actionButton.className = 'itinerary-day-open-pill-menu-item';
-         actionButton.setAttribute('role', 'menuitem');
-         actionButton.textContent = label;
-         menuPanel.appendChild(actionButton);
+      menuItems.forEach((menuItem) => {
+         menuPanel.appendChild(ItineraryPillMenuBuilder.createMenuItemButton(menuItem));
       });
    }
 

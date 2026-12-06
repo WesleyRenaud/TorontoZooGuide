@@ -32,6 +32,7 @@ export class AnimalSelector {
 
          getId: AnimalSelectorModel.getAnimalId,
          getTitle: AnimalSelectorControllerHelper.getAnimalTitle,
+         getItemName: AnimalSelectorControllerHelper.getAnimalItemName,
          getSubtitle: AnimalSelectorModel.getAnimalSubtitle,
          getImageSrc: AnimalSelectorModel.buildAnimalImageSrc,
 

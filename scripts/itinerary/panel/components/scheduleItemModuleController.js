@@ -161,6 +161,7 @@ export class ScheduleItemModuleController {
             rows,
             emptyText: strings.emptyResults,
             getId: ScheduleItemSearcher.getScheduleItemRowId,
+            getTitle: ScheduleItemModuleStore.resolveScheduleModuleSearchLabel,
             selectedRowId,
             renderRowLeft: (row) => ScheduleItemModuleStore.resolveScheduleModuleSearchRowRenderer({
                row,

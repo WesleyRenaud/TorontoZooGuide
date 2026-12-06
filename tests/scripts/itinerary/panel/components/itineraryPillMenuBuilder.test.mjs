@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { ItineraryPillMenuBuilder } from '../../../../../scripts/itinerary/panel/components/itineraryPillMenuBuilder.js';
+import { ItemButtonName } from '../../../../../scripts/shared/itemButtonName.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
@@ -91,4 +92,39 @@ test('Test_BindMenuPanelActions_TestMissingOnAction_ExpectSkipped', () => {
    );
 
    assert.equal(menuPanel.children.at(Position.FIRST).listeners?.click, undefined);
+});
+
+
+test('Test_CreateMenuItemButton_TestName_ExpectLabelThenItemNameAria', () => {
+   const label = 'Remove';
+   const name = 'African Lion';
+
+   const button = ItineraryPillMenuBuilder.createMenuItemButton({ label, name });
+
+   assert.equal(button.textContent, label);
+   assert.equal(button.getAttribute('role'), 'menuitem');
+   assert.equal(button.getAttribute('aria-label'), ItemButtonName.fromLabel(label, name));
+});
+
+
+test('Test_CreateMenuItemButton_TestNoName_ExpectLabelAria', () => {
+   const label = 'Remove';
+
+   const button = ItineraryPillMenuBuilder.createMenuItemButton({ label });
+
+   assert.equal(button.getAttribute('aria-label'), label);
+});
+
+
+test('Test_RenderMenuPanel_TestNamedItems_ExpectAriaWithItemName', () => {
+   const label = 'Unschedule';
+   const name = 'Amur Tiger';
+   const menuPanel = document.createElement('div');
+
+   ItineraryPillMenuBuilder.renderMenuPanel(menuPanel, [{ label, name }]);
+
+   assert.equal(
+      menuPanel.children.at(Position.FIRST).getAttribute('aria-label'),
+      ItemButtonName.fromLabel(label, name)
+   );
 });

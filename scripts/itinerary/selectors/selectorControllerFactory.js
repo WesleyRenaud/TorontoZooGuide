@@ -26,6 +26,7 @@ export class SelectorControllerFactory {
 
    getId,
    getTitle = () => '',
+   getItemName = getTitle,
    getSubtitle = () => '',
    getImageSrc = () => null,
    getInfoLink = () => null,
@@ -90,6 +91,7 @@ export class SelectorControllerFactory {
             rows,
             emptyText,
             getId,
+            getItemName,
             isSelected: selectionState.isSelected,
             renderRowLeft: resolvedRenderRowLeft,
             onToggle: selectionState.toggleRow,

@@ -35,6 +35,7 @@ export class CommonStrings {
       closeSymbol: '×',
       genericFailed: 'Failed.',
       headsUp: 'Heads up',
+      itemButtonName: '{label} {name}',
       moreInfo: 'More Info',
       nextAnimal: 'Next animal',
       nextSymbol: '>',

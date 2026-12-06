@@ -149,6 +149,7 @@ test('Test_RenderSelectorResults_TestRowsAndToggle_ExpectOk', () => {
       rows,
       emptyText,
       getId: (row) => row.id,
+      getItemName: (row) => row.name,
       isSelected: (id) => selectedIds.has(id),
       renderRowLeft: ResultRenderer.createDefaultSelectorRowLeftRenderer({
          getTitle: (row) => row.name,
@@ -219,6 +220,7 @@ test('Test_RenderSelectorResults_TestBeforeToggleAdd_ExpectProceedOrder', () => 
       rows: [{ id: lionId, name: lionName }],
       emptyText: 'No animals found',
       getId: (row) => row.id,
+      getItemName: (row) => row.name,
       isSelected: () => false,
       renderRowLeft: ResultRenderer.createDefaultSelectorRowLeftRenderer({
          getTitle: (row) => row.name,

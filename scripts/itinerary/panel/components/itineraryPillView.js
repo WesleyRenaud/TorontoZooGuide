@@ -18,13 +18,8 @@ export class ItineraryPillView {
       menuPanel.setAttribute('role', 'menu');
       menuPanel.hidden = true;
 
-      menuItems.forEach(({ label }) => {
-         const actionButton = document.createElement('button');
-         actionButton.type = 'button';
-         actionButton.className = 'itinerary-day-open-pill-menu-item';
-         actionButton.setAttribute('role', 'menuitem');
-         actionButton.textContent = label;
-         menuPanel.appendChild(actionButton);
+      menuItems.forEach((menuItem) => {
+         menuPanel.appendChild(ItineraryPillMenuBuilder.createMenuItemButton(menuItem));
       });
 
       menu.appendChild(menuButton);

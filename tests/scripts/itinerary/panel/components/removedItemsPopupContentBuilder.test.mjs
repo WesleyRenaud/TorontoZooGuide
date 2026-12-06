@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { ItemRowHelper } from '../../../../../scripts/itinerary/panel/components/itemRowHelper.js';
 import { RemovedItemsPopupContentBuilder } from '../../../../../scripts/itinerary/panel/components/removedItemsPopupContentBuilder.js';
 import { RemovedItemsPopupKeepButtonStore } from '../../../../../scripts/itinerary/panel/components/removedItemsPopupKeepButtonStore.js';
+import { ItemButtonName } from '../../../../../scripts/shared/itemButtonName.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
@@ -176,4 +178,36 @@ test('Test_BuildSectionRows_TestWithoutActions_ExpectPlainRow', () => {
    );
 
    assert.equal(rows.at(Position.FIRST).classList.contains('itin-removed-row'), false);
+});
+
+
+test('Test_BuildSectionRows_TestNamedRow_ExpectButtonsAriaWithRowName', () => {
+   const name = 'African Lion';
+   const row = document.createElement('div');
+   row.appendChild(ItemRowHelper.createItemNameElement({ name }));
+
+   const rows = RemovedItemsPopupContentBuilder.buildSectionRows(
+      [{ species: name }],
+      () => [row],
+      'animals',
+      () => {},
+      () => {},
+      true,
+      {
+         buildKey: (item) => item.species,
+         onToggle: () => {},
+         isSelected: () => false,
+      }
+   );
+   const alternativesButton = rows.at(Position.FIRST).querySelector('.itin-removed-alt-btn');
+   const keepButton = rows.at(Position.FIRST).querySelector('.itin-removed-keep-btn');
+
+   assert.equal(
+      alternativesButton.getAttribute('aria-label'),
+      ItemButtonName.fromLabel(Strings.itinerary.removedItems.viewAlternatives, name)
+   );
+   assert.equal(
+      keepButton.getAttribute('aria-label'),
+      ItemButtonName.fromLabel(Strings.itinerary.removedItems.keepInItinerary, name)
+   );
 });

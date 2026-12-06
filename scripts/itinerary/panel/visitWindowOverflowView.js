@@ -3,6 +3,7 @@ import { RowPresenter } from './rowPresenter.js';
 import { ResultRenderer } from '../selectors/base/resultRenderer.js';
 import { ItinerarySaveIssueItemType } from '../../shared/enums/itinerarySaveIssueItemType.js';
 import { ItineraryVisitWindowOverflowEnd } from '../../shared/enums/itineraryVisitWindowOverflowEnd.js';
+import { ItemButtonName } from '../../shared/itemButtonName.js';
 import { Strings } from '../../strings.js';
 import { VisitWindowOverflowKeepItems } from './visitWindowOverflowKeepItems.js';
 
@@ -81,9 +82,12 @@ export class VisitWindowOverflowView {
          : strings.itinerary.actions.addSymbol;
       button.setAttribute(
          'aria-label',
-         kept
-            ? strings.itinerary.aria.removeFromItinerary
-            : strings.itinerary.aria.addToItinerary
+         ItemButtonName.fromTemplate(
+            kept
+               ? strings.itinerary.aria.removeFromItinerary
+               : strings.itinerary.aria.addToItinerary,
+            item.name
+         )
       );
    }
 

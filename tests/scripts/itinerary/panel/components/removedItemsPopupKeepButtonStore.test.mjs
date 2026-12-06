@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { RemovedItemsPopupKeepButtonStore } from '../../../../../scripts/itinerary/panel/components/removedItemsPopupKeepButtonStore.js';
+import { ItemButtonName } from '../../../../../scripts/shared/itemButtonName.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 
@@ -32,24 +33,28 @@ test('Test_GetKeepOverrideButtonState_TestSelected_ExpectRemoveLabels', () => {
 
 test('Test_ApplyKeepOverrideButtonState_TestUnselected_ExpectKeepPresentation', () => {
    const button = createDomNode('button', 'itin-removed-keep-btn');
+   const name = 'African Lion';
    const state = RemovedItemsPopupKeepButtonStore.getKeepOverrideButtonState(false);
 
-   RemovedItemsPopupKeepButtonStore.applyKeepOverrideButtonState(button, state);
+   RemovedItemsPopupKeepButtonStore.applyKeepOverrideButtonState(button, state, name);
 
    assert.equal(button.textContent, state.textContent);
    assert.equal(button.getAttribute('aria-pressed'), state.ariaPressed);
    assert.equal(button.classList.contains('is-selected'), state.selected);
+   assert.equal(button.getAttribute('aria-label'), ItemButtonName.fromLabel(state.textContent, name));
 });
 
 
 test('Test_ApplyKeepOverrideButtonState_TestSelected_ExpectRemovePresentation', () => {
    const button = createDomNode('button', 'itin-removed-keep-btn');
+   const name = 'African Lion';
    const state = RemovedItemsPopupKeepButtonStore.getKeepOverrideButtonState(true);
 
-   RemovedItemsPopupKeepButtonStore.applyKeepOverrideButtonState(button, state);
+   RemovedItemsPopupKeepButtonStore.applyKeepOverrideButtonState(button, state, name);
 
    assert.equal(button.textContent, state.textContent);
    assert.equal(button.getAttribute('aria-pressed'), state.ariaPressed);
    assert.equal(button.classList.contains('is-selected'), state.selected);
    assert.equal(button.title, state.title);
+   assert.equal(button.getAttribute('aria-label'), ItemButtonName.fromLabel(state.textContent, name));
 });

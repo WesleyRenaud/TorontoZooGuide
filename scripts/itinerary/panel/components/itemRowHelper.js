@@ -1,6 +1,27 @@
 import { SpeciesLinkTitleBuilder } from '../../../animals/speciesLinkTitleBuilder.js';
+import { ValueNormalizer } from '../../../api/valueNormalizer.js';
 
 export class ItemRowHelper {
+   static NAME_CLASS = 'itin-panel-name';
+
+   static resolveItemName({ name, species } = {}) {
+      if (species !== undefined) {
+         return species;
+      }
+
+      return name;
+   }
+
+   static readRowName(row) {
+      const nameElement = row.querySelector(`.${ItemRowHelper.NAME_CLASS}`);
+
+      if (!nameElement) {
+         return '';
+      }
+
+      return ValueNormalizer.asTrimmedString(nameElement.textContent);
+   }
+
    static createItemNameElement({
       name,
       nameSuffix = '',
@@ -12,7 +33,7 @@ export class ItemRowHelper {
          return SpeciesLinkTitleBuilder.createAnimalTitleLinkElement({
             species,
             enclosureName,
-            className: 'itin-panel-name',
+            className: ItemRowHelper.NAME_CLASS,
             onClick: onNameClick,
          });
       }
@@ -20,7 +41,7 @@ export class ItemRowHelper {
       return SpeciesLinkTitleBuilder.createSpeciesLinkTitleElement({
          text: name,
          suffix: nameSuffix,
-         className: 'itin-panel-name',
+         className: ItemRowHelper.NAME_CLASS,
          onClick: onNameClick,
       });
    }

@@ -1,6 +1,8 @@
 import { ItemRowDescriptionHelper } from './itemRowDescriptionHelper.js';
+import { ItemRowHelper } from './itemRowHelper.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { RemovedItemsPopupKeepButtonStore } from './removedItemsPopupKeepButtonStore.js';
+import { ItemButtonName } from '../../../shared/itemButtonName.js';
 import { Strings } from '../../../strings.js';
 
 export class RemovedItemsPopupContentBuilder {
@@ -16,6 +18,13 @@ export class RemovedItemsPopupContentBuilder {
       );
 
       btn.type = 'button';
+      btn.setAttribute(
+         'aria-label',
+         ItemButtonName.fromLabel(
+            Strings.itinerary.removedItems.viewAlternatives,
+            ItemRowHelper.readRowName(rowNode)
+         )
+      );
 
       btn.addEventListener('click', (e) => {
          e.preventDefault();
@@ -32,7 +41,8 @@ export class RemovedItemsPopupContentBuilder {
       item,
       buildKey,
       onToggleKeep,
-      isKeepSelected
+      isKeepSelected,
+      name
    ) {
       if (!item) {
          return null;
@@ -51,7 +61,8 @@ export class RemovedItemsPopupContentBuilder {
       function sync() {
          RemovedItemsPopupKeepButtonStore.applyKeepOverrideButtonState(
             btn,
-            RemovedItemsPopupKeepButtonStore.getKeepOverrideButtonState(isKeepSelected?.(key))
+            RemovedItemsPopupKeepButtonStore.getKeepOverrideButtonState(isKeepSelected?.(key)),
+            name
          );
       }
 
@@ -137,7 +148,8 @@ export class RemovedItemsPopupContentBuilder {
                item,
                keepOverride.buildKey,
                keepOverride.onToggle,
-               keepOverride.isSelected
+               keepOverride.isSelected,
+               ItemRowHelper.readRowName(row)
             );
 
             if (keepButton) {
