@@ -8,6 +8,8 @@ export class RegionSelectorRenderer {
          return;
       }
 
+      const focusedRow = RegionSelectorRendererHelper.getFocusedChoiceRow(resultsEl);
+
       if (regions.length === 0) {
          resultsEl.replaceChildren(
             RegionSelectorRendererHelper.createEmptyState(Strings.itinerary.emptyText.regions)
@@ -24,6 +26,7 @@ export class RegionSelectorRenderer {
       });
 
       resultsEl.replaceChildren(fragment);
+      RegionSelectorRendererHelper.restoreFocusedChoiceRow(resultsEl, focusedRow);
 
    }
 
