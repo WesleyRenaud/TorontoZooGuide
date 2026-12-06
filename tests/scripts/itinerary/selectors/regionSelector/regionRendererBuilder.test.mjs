@@ -65,3 +65,27 @@ test('Test_CreateChoiceRow_TestRegionOnly_ExpectNoExhibitDataset', () => {
    assert.equal(button.dataset.exhibit, undefined);
    assert.match(button.textContent, /\+/);
 });
+
+
+test('Test_CreateChoiceRow_TestSelected_ExpectPressed', () => {
+   const button = RegionRendererBuilder.createChoiceRow({
+      label: 'Africa',
+      isSelected: true,
+      action: 'toggle-region',
+      regionName: 'Africa',
+   });
+
+   assert.equal(button.getAttribute('aria-pressed'), 'true');
+});
+
+
+test('Test_CreateChoiceRow_TestUnselected_ExpectNotPressed', () => {
+   const button = RegionRendererBuilder.createChoiceRow({
+      label: 'Africa',
+      isSelected: false,
+      action: 'toggle-region',
+      regionName: 'Africa',
+   });
+
+   assert.equal(button.getAttribute('aria-pressed'), 'false');
+});

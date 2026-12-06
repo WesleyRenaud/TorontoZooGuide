@@ -26,6 +26,8 @@ export class RegionRendererBuilder {
          button.dataset.exhibit = exhibitName;
       }
 
+      button.setAttribute('aria-pressed', String(isSelected));
+
       const left = document.createElement('div');
       left.className = 'itin-panel-item-left';
 
