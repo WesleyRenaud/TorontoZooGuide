@@ -335,3 +335,17 @@ test('Test_CreateItineraryDateSelectorController_TestInvalidTimeOrder_ExpectNotS
 
    assert.deepEqual(savedDates, []);
 });
+
+
+test('Test_CreateItineraryDateSelectorController_TestShow_ExpectTimeFieldsMountedBeforeReturn', async () => {
+   const mountEl = createDomNode('div', 'wizard-mount');
+   const controller = _createController({
+      mountEl,
+   });
+
+   await controller.show();
+
+   const timesMount = mountEl.querySelector('.itin-date-time-fields');
+   assert.equal(Boolean(timesMount), true);
+   assert.equal(timesMount.children.length, 2);
+});

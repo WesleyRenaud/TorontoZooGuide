@@ -35,6 +35,7 @@ export class DateSelector {
       let arrivalTime = initialArrivalTime;
       let departureTime = initialDepartureTime;
       let zooHours = null;
+      let timeFieldsPromise = Promise.resolve();
 
       const earliestFloor = earliestSelectableDate ?? getTodayFn();
 
@@ -83,7 +84,7 @@ export class DateSelector {
       const model = DateSelectionModel.createDateSelectionModel({
          syncInputValue,
          onDateChanged: (date) => {
-            void refreshTimeFields(date);
+            timeFieldsPromise = refreshTimeFields(date);
          },
          earliestDateFloor: earliestFloor,
          getTodayFn,
@@ -150,7 +151,7 @@ export class DateSelector {
          picker.init();
       }
 
-      function show() {
+      async function show() {
          if (!mountEl) {
             return;
          }
@@ -158,13 +159,17 @@ export class DateSelector {
          ensureView();
          model.setDate(model.getDisplayDate(), { updateInput: false, persist: false });
          syncInputValue();
-         picker?.syncBounds();
+
+         if (picker) {
+            picker.syncBounds();
+         }
 
          if (elements.nextButtonEl) {
             elements.nextButtonEl.hidden = hideNextButton;
          }
 
          mountEl.replaceChildren(elements.root);
+         await timeFieldsPromise;
       }
 
       function hide() {
