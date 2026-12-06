@@ -1,3 +1,4 @@
+import { ItineraryPanelFocus } from '../itineraryPanelFocus.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { Strings } from '../../../strings.js';
 
@@ -10,6 +11,10 @@ export class BuildOnlyBuilder {
          Strings.itinerary.actions.build
       );
       buildBtn.type = 'button';
+      ItineraryPanelFocus.assignFocusKey(
+         buildBtn,
+         ItineraryPanelFocus.KEY_EDIT_ITINERARY
+      );
       buildBtn.addEventListener('click', (e) => {
          e.stopPropagation();
          window.dispatchEvent(new CustomEvent('tzg:editItinerary'));

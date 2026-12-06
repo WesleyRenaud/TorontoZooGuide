@@ -411,3 +411,20 @@ test('Test_RestoreAfterPanelRefresh_TestRequestedRemoveKeyAfterRerender_ExpectNe
    assert.deepEqual(newFocused, [newSecond]);
    assert.equal(ItineraryPanelFocus.requestedKey, null);
 });
+
+
+test('Test_FindVisibleKeyedControl_TestSharedHeader_ExpectHeaderControl', () => {
+   const { panel } = _makePanel();
+   const header = document.createElement('div');
+   const editButton = document.createElement('button');
+
+   header.className = 'itin-panel-shared-header';
+   ItineraryPanelFocus.assignFocusKey(editButton, ItineraryPanelFocus.KEY_EDIT_ITINERARY);
+   header.appendChild(editButton);
+   panel.appendChild(header);
+
+   assert.equal(
+      ItineraryPanelFocus.findVisibleKeyedControl(ItineraryPanelFocus.KEY_EDIT_ITINERARY),
+      editButton
+   );
+});

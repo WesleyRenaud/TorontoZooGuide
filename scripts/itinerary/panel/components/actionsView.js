@@ -13,6 +13,10 @@ export class ActionsView {
          Strings.itinerary.actions.editItinerary
       );
       editBtn.type = 'button';
+      ItineraryPanelFocus.assignFocusKey(
+         editBtn,
+         ItineraryPanelFocus.KEY_EDIT_ITINERARY
+      );
       editBtn.addEventListener('click', (e) => {
          e.stopPropagation();
          window.dispatchEvent(new CustomEvent('tzg:editItinerary'));

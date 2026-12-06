@@ -2,6 +2,7 @@ export class ItineraryPanelFocus {
    static FOCUS_KEY_ATTR = 'data-tzg-panel-focus';
    static PANEL_SELECTOR = '.itinerary-panel';
    static PANEL_HEADING_SELECTOR = '.side-panel-title';
+   static SHARED_HEADER_SELECTOR = '.itin-panel-shared-header';
    static VIEW_SELECTOR = '.itin-panel-view';
    static POPUP_SELECTOR = '.tzg-popup';
 
@@ -9,6 +10,7 @@ export class ItineraryPanelFocus {
    static KEY_UNSCHEDULE_ALL = 'action:unschedule-all';
    static KEY_SCHEDULE_ITEM = 'action:schedule-item';
    static KEY_CLEAR_ITINERARY = 'action:clear-itinerary';
+   static KEY_EDIT_ITINERARY = 'action:edit-itinerary';
    static KEY_ITEM_CHANGED = 'action:item-changed';
    static KEY_ARRIVAL_TIME = 'time:arrival';
    static KEY_DEPARTURE_TIME = 'time:departure';
@@ -124,6 +126,13 @@ export class ItineraryPanelFocus {
 
       if (!panel || typeof panel.querySelectorAll !== 'function') {
          return null;
+      }
+
+      const header = panel.querySelector(ItineraryPanelFocus.SHARED_HEADER_SELECTOR);
+      const headerMatch = ItineraryPanelFocus.findKeyedControl(header, key);
+
+      if (headerMatch) {
+         return headerMatch;
       }
 
       const views = Array.from(panel.querySelectorAll(ItineraryPanelFocus.VIEW_SELECTOR));
