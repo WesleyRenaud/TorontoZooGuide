@@ -182,6 +182,19 @@ def Test_Build_TestMonthEndOnANamedDay_ExpectTrimmed() -> None:
    assert plan.extended == []
 
 
+def Test_Build_TestNamedEndBeforeToday_ExpectNoAddition() -> None:
+   title = 'The VR station is closed through November 10, 2026.'
+
+   plan = ClosureUpdateBuilder.build(
+      [ notice( title ) ],
+      [],
+      TODAY,
+   )
+
+   assert plan.added == []
+   assert plan.count() == 0
+
+
 def Test_AddedLine_TestDescription_ExpectNoticeText() -> None:
    update = ClosureUpdate(
       'Tuesday, November 17',

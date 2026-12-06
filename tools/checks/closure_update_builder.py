@@ -91,6 +91,16 @@ class ClosureUpdateBuilder():
 
 
    @classmethod
+   def named_end_before( cls, notice: WebsiteClosure, today: date ) -> bool:
+      named = cls.named_end( notice, today )
+
+      if named is None:
+         return False
+
+      return named < today
+
+
+   @classmethod
    def addition(
          cls,
          notice: WebsiteClosure,
@@ -154,7 +164,8 @@ class ClosureUpdateBuilder():
       return [
          cls.addition( notice, today )
          for notice in notices
-         if cls.matched( notice, closures ) == None
+         if cls.matched( notice, closures ) is None
+         and not cls.named_end_before( notice, today )
       ]
 
 
