@@ -16,6 +16,8 @@ export class FlatpickrActivationBinder {
    static HOUR_SELECTOR = '.flatpickr-hour';
    static ENABLED_DAY_SELECTOR = '.flatpickr-day:not(.hidden):not(.flatpickr-disabled)';
    static CALENDAR_ID_PREFIX = 'tzg-flatpickr-';
+   static AMPM_SELECTOR = '.flatpickr-am-pm';
+   static BUTTON_ROLE = 'button';
    static INSTALLED_PROPERTY = '__tzgPickerActivationBound';
    static POINTER_OPENED_PROPERTY = '__tzgPickerOpenedByPointer';
    static nextCalendarId = 1;
@@ -83,6 +85,7 @@ export class FlatpickrActivationBinder {
       }
 
       inputEl.setAttribute('aria-controls', calendarId);
+      FlatpickrActivationBinder.decorateAmPm(instance.calendarContainer);
    }
 
    static syncExpanded(inputEl, isOpen) {
@@ -114,6 +117,17 @@ export class FlatpickrActivationBinder {
       }
 
       return calendar.id;
+   }
+
+   static decorateAmPm(calendar) {
+      const ampm = calendar.querySelector(FlatpickrActivationBinder.AMPM_SELECTOR);
+
+      if (!ampm) {
+         return;
+      }
+
+      ampm.setAttribute('role', FlatpickrActivationBinder.BUTTON_ROLE);
+      ampm.removeAttribute('title');
    }
 
    static hookInstanceLifecycle(instance, { onOpen, onClose } = {}) {

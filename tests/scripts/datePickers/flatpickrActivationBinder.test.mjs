@@ -76,6 +76,15 @@ function _createBoundInput(instanceOverrides = {}) {
 }
 
 
+function _createAmPm() {
+   const ampm = document.createElement('span');
+   ampm.className = 'flatpickr-am-pm';
+   ampm.setAttribute('title', 'unused-title');
+   ampm.textContent = 'PM';
+   return ampm;
+}
+
+
 test('Test_Install_TestMissingArgs_ExpectNoop', () => {
    const inputEl = document.createElement('input');
 
@@ -604,4 +613,15 @@ test('Test_DecorateInput_TestNoCalendar_ExpectPopupWithoutControls', () => {
       FlatpickrActivationBinder.EXPANDED_FALSE
    );
    assert.equal(inputEl.getAttribute('aria-controls'), null);
+});
+
+
+test('Test_Install_TestTimePickerAmPm_ExpectButtonWithoutTitle', () => {
+   const calendar = document.createElement('div');
+   const ampm = _createAmPm();
+   calendar.appendChild(ampm);
+   _createBoundInput({ calendarContainer: calendar });
+
+   assert.equal(ampm.getAttribute('role'), FlatpickrActivationBinder.BUTTON_ROLE);
+   assert.equal(ampm.hasAttribute('title'), false);
 });

@@ -38,14 +38,7 @@ function _installTimeInputDeps() {
    let pickerOptions = null;
    const flatpickrInstance = {
       isOpen: false,
-      calendarContainer: {
-         classList: {
-            add() {},
-         },
-         contains() {
-            return false;
-         },
-      },
+      calendarContainer: document.createElement('div'),
       setDateCalls: [],
       clearCalls: 0,
       setDate(value, trigger) {
