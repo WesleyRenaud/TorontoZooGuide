@@ -25,3 +25,15 @@ test('Test_CreateUpdateCard_TestUpdate_ExpectCard', () => {
    assert.match(card.textContent, new RegExp(type));
    assert.equal(card.querySelector('.explore-update-description').textContent, description);
 });
+
+
+test('Test_CreateUpdateCard_TestUpdate_ExpectImageAfterTitle', () => {
+   const title = 'Lion exhibit closed';
+
+   const card = ExploreUpdateView.createUpdateCard({ title }, true);
+   const imageEl = card.querySelector('img');
+
+   assert.equal(imageEl.className, 'explore-event-image');
+   assert.equal(imageEl.src, '../images/details/updates/lion-exhibit-closed.png');
+   assert.deepEqual(card.children.map((child) => child.tagName), ['div', 'h3', 'img', 'p']);
+});

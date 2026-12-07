@@ -1,4 +1,4 @@
-import { DetailImageBuilder } from '../assets/detailImageBuilder.js';
+import { ExploreCardImageHelper } from './exploreCardImageHelper.js';
 import { ExploreEventCardHelper } from './exploreEventCardHelper.js';
 import { VisitDateFormatter } from '../visitDates/visitDateFormatter.js';
 
@@ -20,12 +20,7 @@ export class ExploreEventView {
       descriptionEl.className = 'explore-update-description';
       descriptionEl.textContent = event.description || '';
 
-      const imageEl = document.createElement('img');
-      imageEl.className = 'explore-event-image';
-      imageEl.alt = event.name;
-      imageEl.src = DetailImageBuilder.buildDetailImageSrc('events', event.name, {
-         basePath: `../${DetailImageBuilder.BASE_PATH}`,
-      });
+      const imageEl = ExploreCardImageHelper.createImageEl('events', event.name);
 
       cardEl.append(ExploreEventCardHelper.createEventTitleEl(event), imageEl, metaEl, descriptionEl);
       return cardEl;

@@ -1,3 +1,4 @@
+import { ExploreCardImageHelper } from './exploreCardImageHelper.js';
 import { ExploreUpdateCardHelper } from './exploreUpdateCardHelper.js';
 import { Strings } from '../strings.js';
 
@@ -19,7 +20,9 @@ export class ExploreUpdateView {
       descriptionEl.className = 'explore-update-description';
       descriptionEl.textContent = update.description || '';
 
-      cardEl.append(metaEl, titleEl, descriptionEl);
+      const imageEl = ExploreCardImageHelper.createImageEl('updates', update.title);
+
+      cardEl.append(metaEl, titleEl, imageEl, descriptionEl);
       return cardEl;
    }
 }
