@@ -638,8 +638,9 @@ body > .console-operations-page {
    flex: 1 1 auto;
    min-height: 0;
    align-content: start;
+   grid-template-rows: minmax(0, 1fr);
    overflow-x: hidden;
-   overflow-y: auto;
+   overflow-y: hidden;
    padding: var(--focus-ring-clearance) 0;
 }
 
@@ -688,6 +689,9 @@ body > .console-operations-page {
 .explore-updates-empty {
    grid-area: 1 / 1;
    box-sizing: border-box;
+   min-height: 0;
+   max-height: 100%;
+   overflow: hidden;
    border-radius: 2px;
    background: #fffffff0;
    border: 0;
@@ -698,6 +702,10 @@ body > .console-operations-page {
    display: flex;
    visibility: hidden;
    pointer-events: none;
+}
+
+.explore-update-card:not([hidden]) {
+   overflow-y: auto;
 }
 
 .explore-update-card {
