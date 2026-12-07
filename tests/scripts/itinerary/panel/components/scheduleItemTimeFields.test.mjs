@@ -160,7 +160,7 @@ test('Test_MakeScheduleItemTimeFields_TestPickerChange_ExpectSynced', () => {
    const originalInit = ConsoleDateFactory.initTimePicker;
    const changedTime = '2:30 PM';
    let capturedOptions = null;
-   const calendarContainer = { classList: { add() {} } };
+   const calendarContainer = document.createElement('div');
    const instance = {
       calendarContainer,
       input: { value: '1:15 PM' },
@@ -199,7 +199,7 @@ test('Test_MakeScheduleItemTimeFields_TestPickerChange_ExpectSynced', () => {
 test('Test_MakeScheduleItemTimeFields_TestPickerChangeWhileLocked_ExpectEmpty', () => {
    const originalInit = ConsoleDateFactory.initTimePicker;
    let capturedOptions = null;
-   const calendarContainer = { classList: { add() {} } };
+   const calendarContainer = document.createElement('div');
    const instance = {
       calendarContainer,
       input: { value: '1:15 PM' },
