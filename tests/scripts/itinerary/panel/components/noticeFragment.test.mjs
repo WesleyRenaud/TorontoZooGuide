@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { afterEach, beforeEach, test } from 'node:test';
 
 import { NoticeFragment } from '../../../../../scripts/itinerary/panel/components/noticeFragment.js';
 import { ItineraryPanelFragment } from '../../../../../scripts/itinerary/panel/components/itineraryPanelFragment.js';
@@ -8,6 +8,46 @@ import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
+
+let originalCreate;
+let originalMount;
+
+beforeEach(() => {
+   originalCreate = ItineraryPanelFragment.createItineraryPopupLayout;
+   originalMount = ItineraryPanelFragment.mountDismissablePopup;
+});
+
+afterEach(() => {
+   ItineraryPanelFragment.createItineraryPopupLayout = originalCreate;
+   ItineraryPanelFragment.mountDismissablePopup = originalMount;
+});
+
+const _keyEvent = (key) => ({
+   key,
+   preventDefault() {},
+   stopPropagation() {},
+});
+
+function _showNoticeWithStubbedLayout({ closeButton, onClose }) {
+   const layout = {
+      root: document.createElement('div'),
+      overlay: document.createElement('div'),
+      buttonEls: { ok: document.createElement('button') },
+      closeButton,
+   };
+   ItineraryPanelFragment.createItineraryPopupLayout = () => layout;
+   ItineraryPanelFragment.mountDismissablePopup = () => ({
+      close: () => {},
+   });
+
+   NoticeFragment.showItineraryNoticePopup({
+      showCloseButton: closeButton !== null,
+      onClose,
+   });
+
+   return layout;
+}
+
 
 
 test('Test_ShowItineraryNoticePopup_TestConfirm_ExpectClose', async () => {
@@ -122,4 +162,47 @@ test('Test_ShowItineraryNoticePopup_TestClose_ExpectHandlers', async () => {
    closeButton.listeners.click();
 
    assert.deepEqual(closes, [true]);
+});
+
+
+test('Test_ShowItineraryNoticePopup_TestEscapeWithCloseButton_ExpectSameAsCloseButton', () => {
+   const closes = [];
+   const closeButton = document.createElement('button');
+   const { root } = _showNoticeWithStubbedLayout({
+      closeButton,
+      onClose: () => {
+         closes.push(true);
+      },
+   });
+
+   closeButton.listeners.click();
+   root.listeners.keydown(_keyEvent('Escape'));
+
+   assert.deepEqual(closes, [true, true]);
+});
+
+
+test('Test_ShowItineraryNoticePopup_TestOtherKeyWithCloseButton_ExpectNoClose', () => {
+   const closes = [];
+   const closeButton = document.createElement('button');
+   const { root } = _showNoticeWithStubbedLayout({
+      closeButton,
+      onClose: () => {
+         closes.push(true);
+      },
+   });
+
+   root.listeners.keydown(_keyEvent('Enter'));
+
+   assert.deepEqual(closes, []);
+});
+
+
+test('Test_ShowItineraryNoticePopup_TestNoCloseButton_ExpectNoEscapeHandler', () => {
+   const { root } = _showNoticeWithStubbedLayout({
+      closeButton: null,
+      onClose: null,
+   });
+
+   assert.equal(root.listeners.keydown, undefined);
 });

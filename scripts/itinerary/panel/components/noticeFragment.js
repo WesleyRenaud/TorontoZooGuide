@@ -65,8 +65,23 @@ export class NoticeFragment {
          buttonEls.ok.disabled = false;
       });
 
-      closeButton?.addEventListener('click', () => {
-         onClose?.({ close });
+      if (!closeButton) {
+         return;
+      }
+
+      const handleClose = () => {
+         onClose({ close });
+      };
+
+      closeButton.addEventListener('click', handleClose);
+      root.addEventListener('keydown', (event) => {
+         if (event.key !== 'Escape') {
+            return;
+         }
+
+         event.preventDefault();
+         event.stopPropagation();
+         handleClose();
       });
    }
 }
