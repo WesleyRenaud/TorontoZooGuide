@@ -32,7 +32,7 @@ export class SpeciesOverlayContentBuilder {
       const section = document.createElement('div');
       section.className = 'section';
 
-      const heading = document.createElement('strong');
+      const heading = document.createElement('h3');
       heading.textContent = Strings.format.labelWithColon(title);
 
       const paragraph = document.createElement('p');

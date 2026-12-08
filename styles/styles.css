@@ -1901,16 +1901,16 @@ nav ul li a[aria-current="page"]:hover {
    margin-bottom: 192px;
 }
 
-#speciesOverlay .species-overlay-content .section strong,
+#speciesOverlay .species-overlay-content .section h3,
 .list .section strong {
    font-style: italic;
    text-decoration: underline;
    text-decoration-color: var(--color-brand-link);
 }
 
-#speciesOverlay .species-overlay-content .section strong {
+#speciesOverlay .species-overlay-content .section h3 {
    font-size: 1.6em;
-   margin-bottom: 1.5px;
+   margin: 0 0 1.5px;
    text-decoration-thickness: 3px;
    text-underline-offset: 3px;
 }

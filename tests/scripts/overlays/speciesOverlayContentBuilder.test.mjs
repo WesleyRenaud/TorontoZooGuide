@@ -62,6 +62,13 @@ test('Test_CreateDetailSection_TestValue_ExpectSection', () => {
 });
 
 
+test('Test_CreateDetailSection_TestValue_ExpectHeadingElement', () => {
+   const section = SpeciesOverlayContentBuilder.createDetailSection('Habitat', 'Savanna');
+
+   assert.equal(section.children[Position.FIRST].tagName.toLowerCase(), 'h3');
+});
+
+
 test('Test_AppendIfPresent_TestNull_ExpectSkipped', () => {
    const parent = document.createElement('div');
 
