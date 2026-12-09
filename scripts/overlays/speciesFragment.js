@@ -100,10 +100,10 @@ export class SpeciesFragment {
          overlay.classList.remove('hidden');
 
          if (modal.isActive()) {
-            modal.activate();
             modal.focusIfLost(
                preferredFocusSelector ? content.querySelector(preferredFocusSelector) : null
             );
+            modal.activate();
          }
       }
 
