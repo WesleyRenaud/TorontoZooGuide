@@ -50,6 +50,8 @@ export function installDocument() {
          const fragment = createDomNode('#fragment');
          fragment.appendChild = (child) => {
             fragment.children.push(child);
+            child.parentElement = fragment;
+            child.parent = fragment;
             return child;
          };
          return fragment;
