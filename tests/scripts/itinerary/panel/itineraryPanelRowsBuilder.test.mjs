@@ -57,7 +57,6 @@ test('Test_BuildAnimalRows_TestConfig_ExpectRowPropsWired', () => {
    const originalAlert = RowAlertPresenter.buildAnimalAlert;
    const originalImage = RowPresenter.buildImageSrc;
    const originalMeta = RowPresenter.buildMetaLines;
-   const originalLink = RowPresenter.buildLinkRowProps;
    const originalActions = RowActionPresenter.buildRowScheduleActionProps;
    const originalOpen = SpeciesFragment.openAnimalSpeciesOverlay;
    const opens = [];
@@ -65,7 +64,6 @@ test('Test_BuildAnimalRows_TestConfig_ExpectRowPropsWired', () => {
    const enclosureName = 'Africa Savanna';
    const imageSrc = 'img.png';
    const alertLine = 'alert';
-   const linkHref = '/x';
    const animalRow = 'animal-row';
    ItineraryItemFormatter.normalizeAnimal = (item) => item;
    RowBuilder.buildUniqueAnimals = (items) => items;
@@ -76,7 +74,6 @@ test('Test_BuildAnimalRows_TestConfig_ExpectRowPropsWired', () => {
    RowAlertPresenter.buildAnimalAlert = () => ({ line: alertLine, tone: 'warn' });
    RowPresenter.buildImageSrc = () => imageSrc;
    RowPresenter.buildMetaLines = (lines) => lines;
-   RowPresenter.buildLinkRowProps = () => ({ linkHref });
    RowActionPresenter.buildRowScheduleActionProps = (...args) => ({ actionArgs: args });
    SpeciesFragment.openAnimalSpeciesOverlay = (animal) => {
       opens.push(animal);
@@ -92,7 +89,6 @@ test('Test_BuildAnimalRows_TestConfig_ExpectRowPropsWired', () => {
       RowAlertPresenter.buildAnimalAlert = originalAlert;
       RowPresenter.buildImageSrc = originalImage;
       RowPresenter.buildMetaLines = originalMeta;
-      RowPresenter.buildLinkRowProps = originalLink;
       RowActionPresenter.buildRowScheduleActionProps = originalActions;
       SpeciesFragment.openAnimalSpeciesOverlay = originalOpen;
    });
@@ -103,7 +99,7 @@ test('Test_BuildAnimalRows_TestConfig_ExpectRowPropsWired', () => {
       onRemoveItem: () => {},
       rowIdScope: ItemRowDescriptionHelper.SCOPE_SCHEDULED,
    });
-   const animal = { species, exhibit: enclosureName, link: '/a' };
+   const animal = { species, exhibit: enclosureName };
    const props = captured.config.buildRowProps(animal);
 
    assert.deepEqual(result, [animalRow]);
@@ -112,7 +108,6 @@ test('Test_BuildAnimalRows_TestConfig_ExpectRowPropsWired', () => {
    assert.equal(props.enclosureName, enclosureName);
    assert.equal(props.imageSrc, imageSrc);
    assert.equal(props.alertLine, alertLine);
-   assert.equal(props.linkHref, linkHref);
    assert.equal(props.actionArgs.at(Position.FIRST), ScheduleItemKind.ANIMAL.itemType);
    props.onNameClick();
    assert.equal(opens.length, Position.SECOND);

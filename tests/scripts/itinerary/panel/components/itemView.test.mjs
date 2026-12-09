@@ -24,7 +24,6 @@ test('Test_MakeItemRow_TestContentAndActions_ExpectRow', () => {
    const region = 'Africa';
    const enclosure = 'Savanna';
    const alertLine = 'Low visibility';
-   const linkClicks = [];
    const actions = [];
    const removeLabel = 'remove';
    const keepLabel = 'keep';
@@ -52,18 +51,11 @@ test('Test_MakeItemRow_TestContentAndActions_ExpectRow', () => {
       metaLines: [region, '', enclosure],
       alertLine,
       alertTone: 'default',
-      linkText: 'Details',
-      onLinkClick: () => linkClicks.push(true),
       actionLabel: 'Remove',
       onAction: () => actions.push(removeLabel),
       secondaryActionLabel: 'Keep',
       onSecondaryAction: () => actions.push(keepLabel),
    });
-   const link = row.children.at(Position.FIRST).children
-      .find((child) => child.classList?.contains('itin-panel-text'))
-      ?.children
-      .find((child) => child.classList?.contains('itin-panel-link'));
-   link.listeners.click({ stopPropagation() {} });
    const actionButtons = row.children
       .find((child) => child.classList?.contains('itin-panel-item-actions'))
       ?.children ?? [];
@@ -75,7 +67,6 @@ test('Test_MakeItemRow_TestContentAndActions_ExpectRow', () => {
    assert.match(row.textContent, new RegExp(region));
    assert.match(row.textContent, new RegExp(enclosure));
    assert.match(row.textContent, new RegExp(alertLine));
-   assert.deepEqual(linkClicks, [true]);
    assert.equal(actionButtons.length, 2);
    assert.deepEqual(actions, [removeLabel, keepLabel]);
 });

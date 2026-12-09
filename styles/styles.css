@@ -1653,12 +1653,12 @@ nav ul li a[aria-current="page"]:hover {
 .tooltip-link {
    font-weight: 800;
    text-decoration: underline;
-   color: var(--color-white);
+   color: var(--color-season-icon-text);
    cursor: pointer;
 }
 
 .tooltip-link:hover {
-   color: var(--color-warning);
+   color: var(--color-link-hover);
 }
 
 .tooltip-image-frame {
@@ -4011,14 +4011,8 @@ html.animals-page body {
 }
 
 .itin-panel-item.itinerary-day-event-card.itinerary-day-scheduled-pill--region-colored .itin-panel-name,
-.itin-panel-item.itinerary-day-event-card.itinerary-day-scheduled-pill--region-colored .itin-panel-meta,
-.itin-panel-item.itinerary-day-event-card.itinerary-day-scheduled-pill--region-colored .itin-panel-link {
+.itin-panel-item.itinerary-day-event-card.itinerary-day-scheduled-pill--region-colored .itin-panel-meta {
    color: var(--itinerary-scheduled-pill-region-text);
-}
-
-.itin-panel-item.itinerary-day-event-card.itinerary-day-scheduled-pill--region-colored .itin-panel-link:hover {
-   color: var(--itinerary-scheduled-pill-region-text);
-   opacity: 0.82;
 }
 
 .itin-panel-item.itinerary-day-event-card.itinerary-day-scheduled-pill--region-colored .itinerary-day-open-pill-menu-dot {
@@ -4077,11 +4071,6 @@ html.animals-page body {
 
 .itinerary-day-event-card .itin-panel-meta {
    -webkit-line-clamp: 2;
-   font-size: 0.4375em;
-   line-height: 1.12;
-}
-
-.itinerary-day-event-card .itin-panel-link {
    font-size: 0.4375em;
    line-height: 1.12;
 }
@@ -5163,19 +5152,6 @@ html.animals-page body {
    white-space: normal;
    overflow-wrap: anywhere;
    word-break: break-word;
-}
-
-.itin-panel-link {
-   font-size: 0.65em;
-   font-weight: 750;
-   color: var(--color-white);
-   text-decoration: underline;
-   cursor: pointer;
-   width: fit-content;
-}
-
-.itin-panel-link:hover {
-   color: var(--color-warning);
 }
 
 .itin-region-choice-row {

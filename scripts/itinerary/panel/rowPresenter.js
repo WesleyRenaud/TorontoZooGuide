@@ -43,17 +43,6 @@ export class RowPresenter {
       return lines.filter(Boolean);
    }
 
-   static buildLinkRowProps(link) {
-      if (!link) {
-         return {};
-      }
-
-      return {
-         linkText: Strings.common.moreInfo,
-         onLinkClick: () => window.open(link, '_blank'),
-      };
-   }
-
    static buildTitleLinkRowProps(link) {
       if (!link) {
          return {};

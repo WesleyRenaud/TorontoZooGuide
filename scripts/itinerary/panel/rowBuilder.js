@@ -54,7 +54,6 @@ export class RowBuilder {
          getNameSuffix = () => '',
          getMetaLines = () => [],
          getAlertLine = () => '',
-         getLink = () => null,
          extendRowProps = null,
       } = {}
    ) {
@@ -71,7 +70,6 @@ export class RowBuilder {
                imageSrc: RowPresenter.buildImageSrc(imageDirectory, imageName),
                metaLines: RowPresenter.buildMetaLines(getMetaLines(item)),
                alertLine: getAlertLine(item),
-               ...RowPresenter.buildLinkRowProps(getLink(item)),
                ...(typeof extendRowProps === 'function' ? extendRowProps(item) : {}),
             };
          },

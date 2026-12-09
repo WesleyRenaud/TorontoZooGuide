@@ -73,7 +73,6 @@ test('Test_BuildNamedRows_TestImageAndMeta_ExpectRowProps', () => {
          getName: (item) => item.name,
          getMetaLines: (item) => [`Region: ${item.region}`],
          getAlertLine: () => alertLine,
-         getLink: () => null,
       }
    );
    const row = rows.at(Position.FIRST);

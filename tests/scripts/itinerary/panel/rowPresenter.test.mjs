@@ -129,33 +129,6 @@ test('Test_BuildMetaLines_TestValues_ExpectFiltered', () => {
 });
 
 
-test('Test_BuildLinkRowProps_TestNull_ExpectEmpty', () => {
-   const link = null;
-
-   const props = RowPresenter.buildLinkRowProps(link);
-
-   assert.deepEqual(props, {});
-});
-
-
-test('Test_BuildLinkRowProps_TestLink_ExpectOpens', () => {
-   const link = 'https://example.com';
-   const opens = [];
-   const originalOpen = window.open;
-   window.open = (...args) => { opens.push(args); };
-
-   using cleanup = deferCleanup(() => {
-      window.open = originalOpen;
-   });
-
-   const props = RowPresenter.buildLinkRowProps(link);
-   props.onLinkClick();
-
-   assert.equal(props.linkText, Strings.common.moreInfo);
-   assert.deepEqual(opens.at(Position.FIRST), [link, '_blank']);
-});
-
-
 test('Test_BuildTitleLinkRowProps_TestLink_ExpectOpens', () => {
    const link = 'https://zoo.example';
    const opens = [];
