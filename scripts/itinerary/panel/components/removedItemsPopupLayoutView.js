@@ -1,23 +1,9 @@
+import { ItineraryPanelFragment } from './itineraryPanelFragment.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { Strings } from '../../../strings.js';
 
 export class RemovedItemsPopupLayoutView {
    static createRemovedItemsPopupLayout({ isEmptyItinerary = false } = {}) {
-      const root = ItineraryPanelHelper.el('div', 'tzg-popup');
-      const overlay = ItineraryPanelHelper.el('div', 'itin-overlay');
-
-      const card = ItineraryPanelHelper.el('section', 'itin-card itin-removed-popup-card');
-
-      const topbar = ItineraryPanelHelper.el('div', 'itin-card-topbar itin-card-topbar-with-close');
-      topbar.appendChild(
-         ItineraryPanelHelper.el('div', 'itin-top-title', Strings.itinerary.removedItems.itineraryUpdated)
-      );
-
-      const closeBtn = ItineraryPanelHelper.el('button', 'itin-close', Strings.common.closeSymbol);
-      closeBtn.type = 'button';
-      topbar.appendChild(closeBtn);
-
-      const body = ItineraryPanelHelper.el('div', 'itin-card-body itin-removed-popup-body');
       const content = ItineraryPanelHelper.el(
          'div',
          isEmptyItinerary
@@ -45,31 +31,33 @@ export class RemovedItemsPopupLayoutView {
          )
       );
 
-      body.appendChild(content);
-
-      const actions = ItineraryPanelHelper.el('div', 'itin-card-actions');
-
-      const okBtn = ItineraryPanelHelper.el(
-         'button',
-         'itin-finish',
-         Strings.itinerary.actions.accept
-      );
-      okBtn.type = 'button';
-      actions.appendChild(okBtn);
-
-      card.appendChild(topbar);
-      card.appendChild(body);
-      card.appendChild(actions);
-
-      overlay.appendChild(card);
-      root.appendChild(overlay);
+      const {
+         root,
+         overlay,
+         buttonEls,
+         closeButton,
+      } = ItineraryPanelFragment.createItineraryPopupLayout({
+         cardClassName: 'itin-removed-popup-card',
+         bodyClassName: 'itin-removed-popup-body',
+         title: Strings.itinerary.removedItems.itineraryUpdated,
+         bodyContent: content,
+         showCloseButton: true,
+         closeAriaLabel: Strings.common.close,
+         actionButtons: [
+            {
+               key: 'ok',
+               className: 'itin-finish',
+               text: Strings.itinerary.actions.accept,
+            },
+         ],
+      });
 
       return {
          root,
          overlay,
          content,
-         closeBtn,
-         okBtn,
+         closeBtn: closeButton,
+         okBtn: buttonEls.ok,
       };
    }
 }

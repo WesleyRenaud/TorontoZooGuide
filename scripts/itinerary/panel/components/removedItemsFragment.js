@@ -1,4 +1,5 @@
 import { ValueNormalizer } from '../../../api/valueNormalizer.js';
+import { ItineraryPanelFragment } from './itineraryPanelFragment.js';
 import { RemovedItemsPopupHelper } from './removedItemsPopupHelper.js';
 import { RemovedItemsPopupLayoutView } from './removedItemsPopupLayoutView.js';
 import { RemovedItemsPopupSectionBuilder } from './removedItemsPopupSectionBuilder.js';
@@ -43,25 +44,21 @@ export class RemovedItemsFragment {
       const keptAnimalsByKey = new Map();
       const keptAttractionsByKey = new Map();
 
-      let isCleanedUp = false;
-
-      function removePopupOnly() {
-         if (isCleanedUp) return;
-         isCleanedUp = true;
-         root.remove();
-      }
+      const { close, dismiss } = ItineraryPanelFragment.mountDismissablePopup({
+         mountEl,
+         root,
+         overlay,
+         initialFocusEl: okBtn,
+         onDismiss,
+         restoreFocusToPanelHeading: true,
+      });
 
       function acceptAndClose() {
-         removePopupOnly();
+         close();
          onAccept?.({
             animalsToKeep: Array.from(keptAnimalsByKey.values()),
             attractionsToKeep: Array.from(keptAttractionsByKey.values()),
          });
-      }
-
-      function dismissAndClose() {
-         removePopupOnly();
-         onDismiss?.();
       }
 
       RemovedItemsPopupView.buildRemovedItemsPopupSections({
@@ -72,7 +69,7 @@ export class RemovedItemsFragment {
          improvedVisibility,
          adjustments,
          onViewAlternatives,
-         removePopupOnly,
+         removePopupOnly: close,
          onToggleKeepAnimal: (animal) => {
             RemovedItemsPopupHelper.toggleKeptItem(
                keptAnimalsByKey,
@@ -96,15 +93,7 @@ export class RemovedItemsFragment {
          isKeepAttractionSelected: (key) => keptAttractionsByKey.has(key),
       }).forEach((section) => content.appendChild(section));
 
-      closeBtn.addEventListener('click', dismissAndClose);
+      closeBtn.addEventListener('click', dismiss);
       okBtn.addEventListener('click', acceptAndClose);
-
-      overlay.addEventListener('click', (e) => {
-         if (e.target === overlay) {
-            dismissAndClose();
-         }
-      });
-
-      mountEl.appendChild(root);
    }
 }

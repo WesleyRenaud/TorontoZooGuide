@@ -32,6 +32,8 @@ export class ItineraryPanelFragment {
 
    static createItineraryPopupLayout({
       popupClassName = '',
+      cardClassName = 'tzg-popup-card',
+      bodyClassName = 'tzg-popup-body',
       title = Strings.common.headsUp,
       message = '',
       bodyContent = null,
@@ -43,7 +45,10 @@ export class ItineraryPanelFragment {
       const root = ItineraryPanelHelper.el('div', ItineraryPanelPopupBuilder.joinClassNames('tzg-popup', popupClassName));
       const overlay = ItineraryPanelHelper.el('div', 'itin-overlay');
 
-      const card = ItineraryPanelHelper.el('section', 'itin-card tzg-popup-card');
+      const card = ItineraryPanelHelper.el(
+         'section',
+         ItineraryPanelPopupBuilder.joinClassNames('itin-card', cardClassName)
+      );
       card.setAttribute('role', 'dialog');
       card.setAttribute('aria-modal', 'true');
       card.setAttribute('aria-label', title);
@@ -68,7 +73,10 @@ export class ItineraryPanelFragment {
          topbar.appendChild(closeButton);
       }
 
-      const body = ItineraryPanelHelper.el('div', 'itin-card-body tzg-popup-body');
+      const body = ItineraryPanelHelper.el(
+         'div',
+         ItineraryPanelPopupBuilder.joinClassNames('itin-card-body', bodyClassName)
+      );
 
       if (bodyContent) {
          body.appendChild(bodyContent);
@@ -119,6 +127,7 @@ export class ItineraryPanelFragment {
       onDismiss = null,
       dismissOnOverlayClick = true,
       dismissOnEscape = true,
+      restoreFocusToPanelHeading = false,
    } = {}) {
       if (!mountEl || !root || !overlay) {
          return {
@@ -159,6 +168,15 @@ export class ItineraryPanelFragment {
          opener.focus();
       }
 
+      function restoreFocus() {
+         if (restoreFocusToPanelHeading && ItineraryPanelFocus.isLostFocus(opener)) {
+            ItineraryPanelFocus.focusPanelHeading();
+            return;
+         }
+
+         restoreOpener();
+      }
+
       let isClosed = false;
 
       function cleanup() {
@@ -180,7 +198,7 @@ export class ItineraryPanelFragment {
          }
 
          root.remove();
-         restoreOpener();
+         restoreFocus();
          return true;
       }
 
