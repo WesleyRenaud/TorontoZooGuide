@@ -5,6 +5,7 @@ import { ConsoleDateFactory } from '../../../../../scripts/datePickers/consoleDa
 import { ItineraryItemFormatter } from '../../../../../scripts/itinerary/panel/itineraryItemFormatter.js';
 import { ItineraryTimeInputHelper } from '../../../../../scripts/itinerary/panel/components/itineraryTimeInputHelper.js';
 import { ItineraryTimeView } from '../../../../../scripts/itinerary/panel/components/itineraryTimeView.js';
+import { Strings } from '../../../../../scripts/strings.js';
 import { ValidationBubbleFragment } from '../../../../../scripts/validationBubbleFragment.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
@@ -504,3 +505,17 @@ test('Test_MakeItineraryTimeInput_TestPickerActivation_ExpectManualOpenOnly', ()
    assert.equal(input.getAttribute('aria-expanded'), 'false');
 });
 
+test('Test_MakeItineraryTimeInput_TestLabel_ExpectInputAriaLabelFromLabel', () => {
+   const deps = _installTimeInputDeps();
+   const label = Strings.itinerary.dayPlanner.arrivalInputLabel;
+
+   using cleanup = deferCleanup(() => {
+      deps.restore();
+   });
+
+   const field = ItineraryTimeView.makeItineraryTimeInput({ label });
+   const input = field.querySelector('.itinerary-day-time-input');
+
+   assert.equal(field.tagName.toLowerCase(), 'label');
+   assert.equal(input.getAttribute('aria-label'), label);
+});

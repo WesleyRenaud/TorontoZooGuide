@@ -201,6 +201,7 @@ export class ItineraryTimeView {
       }
 
       input.type = 'text';
+      input.setAttribute('aria-label', label);
       input.value = committedValue;
       input.placeholder = '--:-- --';
       input.disabled = !onChange;
