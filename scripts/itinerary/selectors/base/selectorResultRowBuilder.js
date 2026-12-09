@@ -50,19 +50,19 @@ export class SelectorResultRowBuilder {
 
       function updateButtonState() {
          const added = isRowSelected();
-         button.textContent = added
+         const symbol = added
             ? Strings.itinerary.actions.remove
             : Strings.itinerary.actions.addSymbol;
+         const template = added
+            ? Strings.itinerary.aria.removeFromItinerary
+            : Strings.itinerary.aria.addToItinerary;
+
+         button.textContent = symbol;
          button.classList.toggle('is-added', added);
          button.setAttribute('aria-pressed', String(added));
          button.setAttribute(
             'aria-label',
-            ItemButtonName.fromTemplate(
-               added
-                  ? Strings.itinerary.aria.removeFromItinerary
-                  : Strings.itinerary.aria.addToItinerary,
-               name
-            )
+            ItemButtonName.fromLabel(symbol, ItemButtonName.fromTemplate(template, name))
          );
       }
 
