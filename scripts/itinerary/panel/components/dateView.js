@@ -22,6 +22,7 @@ export class DateView {
 
       const editBtn = ItineraryPanelHelper.el('button', 'itin-panel-section-edit-btn', Strings.itinerary.actions.edit);
       editBtn.type = 'button';
+      editBtn.setAttribute('aria-label', Strings.itinerary.panel.editSectionAria(Strings.itinerary.selectors.visitDate));
 
       editBtn.addEventListener('click', (e) => {
          e.preventDefault();
