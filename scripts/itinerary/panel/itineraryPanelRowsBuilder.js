@@ -77,7 +77,6 @@ export class ItineraryPanelRowsBuilder {
                   animal,
                   rowIdScope
                ),
-               ...RowPresenter.buildLinkRowProps(animal.link),
                ...RowActionPresenter.buildRowScheduleActionProps(
                   ScheduleItemKind.ANIMAL.itemType,
                   animal,
@@ -188,7 +187,6 @@ export class ItineraryPanelRowsBuilder {
                talk,
                rowIdScope
             ),
-            ...RowPresenter.buildLinkRowProps(talk.link),
             ...(
                GuardiansTalkLinkedAnimalOpener.getGuardiansTalkLinkedAnimal(talk)
                   ? {

@@ -14,8 +14,6 @@ export class ItemView {
       metaLines = [],
       alertLine = '',
       alertTone = 'default',
-      linkText,
-      onLinkClick,
       onNameClick = null,
       nameButtonLabelTemplate,
       rowIdScope,
@@ -76,15 +74,6 @@ export class ItemView {
                : 'itin-panel-alert';
 
          text.appendChild(ItineraryPanelHelper.el('div', alertClass, alertLine));
-      }
-
-      if (linkText) {
-         const link = ItineraryPanelHelper.el('div', 'itin-panel-link', linkText);
-         link.addEventListener('click', (e) => {
-            e.stopPropagation();
-            onLinkClick?.();
-         });
-         text.appendChild(link);
       }
 
       left.appendChild(text);
