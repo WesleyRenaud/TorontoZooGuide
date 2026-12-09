@@ -2,6 +2,8 @@ import { SelectorShellBuilderHelper } from './selectorShellBuilderHelper.js';
 import { Strings } from '../../../strings.js';
 
 export class SelectorShellBuilder {
+   static SEARCH_INPUT_ID = 'itinBuilderSearch';
+
    static buildSelectorShell({
       topTitle,
       h1,
@@ -42,7 +44,13 @@ export class SelectorShellBuilder {
       subtitleEl.className = 'itin-subtitle';
       subtitleEl.textContent = subtitle;
 
+      const searchLabel = document.createElement('label');
+      searchLabel.className = 'sr-only';
+      searchLabel.htmlFor = SelectorShellBuilder.SEARCH_INPUT_ID;
+      searchLabel.textContent = Strings.itinerary.searchPlaceholder;
+
       const inputEl = document.createElement('input');
+      inputEl.id = SelectorShellBuilder.SEARCH_INPUT_ID;
       inputEl.className = 'itin-search-input';
       inputEl.type = 'text';
       inputEl.placeholder = Strings.itinerary.searchPlaceholder;
@@ -52,7 +60,7 @@ export class SelectorShellBuilder {
       resultsEl.className = 'itin-results';
       resultsEl.setAttribute('aria-live', 'polite');
 
-      bodyEl.append(heading, subtitleEl, inputEl, resultsEl);
+      bodyEl.append(heading, subtitleEl, searchLabel, inputEl, resultsEl);
 
       const actions = document.createElement('div');
       actions.className = 'itin-card-actions-dual';

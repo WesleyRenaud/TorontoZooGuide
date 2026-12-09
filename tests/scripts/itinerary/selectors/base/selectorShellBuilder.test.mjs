@@ -21,6 +21,16 @@ test('Test_BuildSelectorShell_TestDefaults_ExpectShellParts', () => {
 
    assert.equal(shell.root.className, 'itin-overlay');
    assert.equal(shell.inputEl.placeholder, Strings.itinerary.searchPlaceholder);
+   assert.equal(shell.inputEl.id, SelectorShellBuilder.SEARCH_INPUT_ID);
+   assert.equal(
+      shell.bodyEl.querySelector('label').htmlFor,
+      SelectorShellBuilder.SEARCH_INPUT_ID
+   );
+   assert.equal(
+      shell.bodyEl.querySelector('label').textContent,
+      Strings.itinerary.searchPlaceholder
+   );
+   assert.equal(shell.bodyEl.querySelector('label').className, 'sr-only');
    assert.equal(shell.nextButton.textContent, Strings.itinerary.actions.next);
    assert.equal(shell.finishButton.textContent, Strings.itinerary.actions.finish);
    assert.match(shell.root.textContent, new RegExp(heading));
