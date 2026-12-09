@@ -55,6 +55,13 @@ test('Test_BuildDetailSection_TestValue_ExpectSection', () => {
 });
 
 
+test('Test_BuildDetailSection_TestValue_ExpectHeadingElement', () => {
+   const section = AnimalDetailViewBuilder.buildDetailSection('Habitat', 'Savanna');
+
+   assert.equal(section.children[Position.FIRST].tagName.toLowerCase(), 'h3');
+});
+
+
 test('Test_BuildAnimalImage_TestMissingExhibit_ExpectNull', () => {
    const animal = { species: 'Lion' };
 
