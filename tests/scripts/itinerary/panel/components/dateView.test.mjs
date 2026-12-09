@@ -108,3 +108,13 @@ test('Test_MakeDateCard_TestStoredDate_ExpectPrettyStored', () => {
 
    assert.ok(card.textContent.includes(_prettyDate(storedDate)));
 });
+
+test('Test_MakeDateCard_TestEditButton_ExpectVisitDateAriaLabel', () => {
+   const card = DateView.makeDateCard({ date: '2026-06-15' });
+   const editBtn = card.querySelector('.itin-panel-section-edit-btn');
+
+   assert.equal(
+      editBtn.getAttribute('aria-label'),
+      Strings.itinerary.panel.editSectionAria(Strings.itinerary.selectors.visitDate)
+   );
+});
