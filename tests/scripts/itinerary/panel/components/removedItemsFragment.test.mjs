@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { afterEach, beforeEach, test } from 'node:test';
 
+import { ItineraryPanelFragment } from '../../../../../scripts/itinerary/panel/components/itineraryPanelFragment.js';
 import { RemovedItemsFragment } from '../../../../../scripts/itinerary/panel/components/removedItemsFragment.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
@@ -24,6 +25,23 @@ function _clickOverlay(overlay) {
 }
 
 installDomTestHooks();
+
+let documentKeydownHandler;
+let originalMount;
+
+beforeEach(() => {
+   documentKeydownHandler = null;
+   originalMount = ItineraryPanelFragment.mountDismissablePopup;
+   document.addEventListener = (type, handler) => {
+      if (type === 'keydown') {
+         documentKeydownHandler = handler;
+      }
+   };
+});
+
+afterEach(() => {
+   ItineraryPanelFragment.mountDismissablePopup = originalMount;
+});
 
 
 test('Test_ShowRemovedItemsPopup_TestMissingMount_ExpectNoOp', () => {
@@ -161,4 +179,60 @@ test('Test_ShowRemovedItemsPopup_TestViewAlternatives_ExpectNavigates', () => {
 
    assert.deepEqual(viewedSteps, ['guardiansTalks']);
    assert.equal(mount.children.length, 0);
+});
+
+
+test('Test_ShowRemovedItemsPopup_TestEscape_ExpectSameAsCloseButton', () => {
+   const mount = createDomNode('div');
+   const dismissCalls = [];
+
+   RemovedItemsFragment.showRemovedItemsPopup({
+      mountEl: mount,
+      removed: { animals: [_removedAnimal] },
+      onDismiss: () => {
+         dismissCalls.push('escape');
+      },
+   });
+   documentKeydownHandler({ key: 'Escape', preventDefault() {} });
+
+   assert.deepEqual(dismissCalls, ['escape']);
+   assert.equal(mount.children.length, 0);
+});
+
+
+test('Test_ShowRemovedItemsPopup_TestOtherKey_ExpectStaysOpen', () => {
+   const mount = createDomNode('div');
+   const dismissCalls = [];
+
+   RemovedItemsFragment.showRemovedItemsPopup({
+      mountEl: mount,
+      removed: { animals: [_removedAnimal] },
+      onDismiss: () => {
+         dismissCalls.push('key');
+      },
+   });
+   documentKeydownHandler({ key: 'Enter', preventDefault() {} });
+
+   assert.deepEqual(dismissCalls, []);
+   assert.equal(mount.children.length, 1);
+});
+
+
+test('Test_ShowRemovedItemsPopup_TestMount_ExpectAcceptFocusedAndHeadingFallback', () => {
+   const mount = createDomNode('div');
+   const mountOptions = [];
+   ItineraryPanelFragment.mountDismissablePopup = (options) => {
+      mountOptions.push(options);
+      return { close() {}, dismiss() {} };
+   };
+
+   RemovedItemsFragment.showRemovedItemsPopup({
+      mountEl: mount,
+      removed: { animals: [_removedAnimal] },
+   });
+   const [options] = mountOptions;
+
+   assert.equal(options.mountEl, mount);
+   assert.equal(options.initialFocusEl, options.root.querySelector('.itin-finish'));
+   assert.equal(options.restoreFocusToPanelHeading, true);
 });

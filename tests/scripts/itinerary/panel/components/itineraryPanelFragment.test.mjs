@@ -448,3 +448,80 @@ test('Test_MountDismissablePopup_TestCloseWithRequestedKeyAndNoActive_ExpectNoTh
    assert.equal(ItineraryPanelFocus.requestedKey, ItineraryPanelFocus.KEY_ITEM_CHANGED);
    ItineraryPanelFocus.clear();
 });
+
+
+test('Test_CreateItineraryPopupLayout_TestCardAndBodyClassNames_ExpectReplacedDefaults', () => {
+   const cardClassName = 'custom-card';
+   const bodyClassName = 'custom-body';
+
+   const layout = ItineraryPanelFragment.createItineraryPopupLayout({
+      cardClassName,
+      bodyClassName,
+      title: 'Dialog',
+      actionButtons: [],
+   });
+   const card = layout.root.querySelector('.itin-card');
+   const body = layout.root.querySelector('.itin-card-body');
+
+   assert.equal(card.className, `itin-card ${cardClassName}`);
+   assert.equal(body.className, `itin-card-body ${bodyClassName}`);
+});
+
+
+test('Test_MountDismissablePopup_TestLostOpenerWithHeadingFallback_ExpectHeadingFocused', () => {
+   const heading = document.createElement('h2');
+   const panel = document.querySelector('.itinerary-panel');
+   const headingFocused = [];
+   const root = document.createElement('div');
+   const overlay = document.createElement('div');
+
+   heading.focus = () => {
+      headingFocused.push(heading);
+   };
+   heading.className = 'side-panel-title';
+   panel.appendChild(heading);
+   document.activeElement = document.body;
+
+   const mounted = ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: document.body,
+      root,
+      overlay,
+      restoreFocusToPanelHeading: true,
+   });
+
+   mounted.close();
+
+   assert.deepEqual(headingFocused, [heading]);
+});
+
+
+test('Test_MountDismissablePopup_TestLiveOpenerWithHeadingFallback_ExpectOpenerFocused', () => {
+   const opener = document.createElement('button');
+   const heading = document.createElement('h2');
+   const panel = document.querySelector('.itinerary-panel');
+   const focused = [];
+   const root = document.createElement('div');
+   const overlay = document.createElement('div');
+
+   opener.focus = () => {
+      focused.push(opener);
+   };
+   heading.focus = () => {
+      focused.push(heading);
+   };
+   heading.className = 'side-panel-title';
+   panel.appendChild(heading);
+   document.body.appendChild(opener);
+   document.activeElement = opener;
+
+   const mounted = ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: document.body,
+      root,
+      overlay,
+      restoreFocusToPanelHeading: true,
+   });
+
+   mounted.close();
+
+   assert.deepEqual(focused, [opener]);
+});

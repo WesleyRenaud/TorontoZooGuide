@@ -11,7 +11,12 @@ installDomTestHooks();
 test('Test_CreateRemovedItemsPopupLayout_TestDefault_ExpectChangedCopy', () => {
    const layout = RemovedItemsPopupLayoutView.createRemovedItemsPopupLayout();
 
+   const card = layout.root.querySelector('.itin-card');
+   const body = layout.root.querySelector('.itin-card-body');
+
    assert.equal(layout.root.className, 'tzg-popup');
+   assert.equal(card.className, 'itin-card itin-removed-popup-card');
+   assert.equal(body.className, 'itin-card-body itin-removed-popup-body');
    assert.equal(layout.overlay.className, 'itin-overlay');
    assert.equal(layout.closeBtn.type, 'button');
    assert.equal(layout.okBtn.type, 'button');
@@ -44,4 +49,15 @@ test('Test_CreateRemovedItemsPopupLayout_TestEmptyItinerary_ExpectEmptyCopy', ()
    assert.ok(
       layout.content.textContent.includes(Strings.itinerary.removedItems.emptyItinerarySubtitle)
    );
+});
+
+
+test('Test_CreateRemovedItemsPopupLayout_TestDialogSemantics_ExpectNamedDialogAndClose', () => {
+   const layout = RemovedItemsPopupLayoutView.createRemovedItemsPopupLayout();
+   const card = layout.root.querySelector('.itin-card');
+
+   assert.equal(card.getAttribute('role'), 'dialog');
+   assert.equal(card.getAttribute('aria-label'), Strings.itinerary.removedItems.itineraryUpdated);
+   assert.equal(layout.closeBtn.getAttribute('aria-label'), Strings.common.close);
+   assert.equal(layout.okBtn.className, 'itin-finish');
 });
