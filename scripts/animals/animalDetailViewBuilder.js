@@ -22,7 +22,7 @@ export class AnimalDetailViewBuilder {
       const section = document.createElement('div');
       section.className = 'section';
 
-      const titleEl = document.createElement('strong');
+      const titleEl = document.createElement('h3');
       titleEl.textContent = Strings.format.labelWithColon(title);
 
       const bodyEl = document.createElement('p');
