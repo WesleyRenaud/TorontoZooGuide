@@ -264,7 +264,7 @@ test('Test_GetAnimalLikelihoodLevel_TestLow_ExpectLow', () => {
 
    const level = AnimalSelectorModel.getAnimalLikelihoodLevel(row);
 
-   assert.equal(level, 'low');
+   assert.equal(level, AnimalSelectorModel.LOW_LIKELIHOOD_LEVEL);
 });
 
 
@@ -274,7 +274,7 @@ test('Test_GetAnimalLikelihoodLevel_TestMedium_ExpectMedium', () => {
 
    const level = AnimalSelectorModel.getAnimalLikelihoodLevel(row);
 
-   assert.equal(level, 'medium');
+   assert.equal(level, AnimalSelectorModel.MEDIUM_LIKELIHOOD_LEVEL);
 });
 
 
