@@ -2,6 +2,8 @@ import { AssetKeyNormalizer } from '../assets/assetKeyNormalizer.js';
 import { Strings } from '../strings.js';
 
 export class TransportationRouteControlsBuilder {
+   static RADIO_GROUP_ROLE = 'radiogroup';
+
    static createRouteOption({
       groupName,
       value,
@@ -28,19 +30,25 @@ export class TransportationRouteControlsBuilder {
       return `transportationRoute-${AssetKeyNormalizer.normalize(transportationName)}`;
    }
 
+   static routeTitleId(groupName) {
+      return `${groupName}-title`;
+   }
+
    static createTransportationRouteSection(transportation) {
       const section = document.createElement('div');
       section.className = 'transportation-route';
       section.dataset.transportation = transportation.name;
 
+      const groupName = TransportationRouteControlsBuilder.radioGroupName(transportation.name);
       const title = document.createElement('div');
       title.className = 'transportation-route-title';
+      title.id = TransportationRouteControlsBuilder.routeTitleId(groupName);
       title.textContent = Strings.map.transportationRoute.title(transportation.name);
 
       const options = document.createElement('div');
       options.className = 'transportation-route-options';
-
-      const groupName = TransportationRouteControlsBuilder.radioGroupName(transportation.name);
+      options.setAttribute('role', TransportationRouteControlsBuilder.RADIO_GROUP_ROLE);
+      options.setAttribute('aria-labelledby', title.id);
 
       options.append(
          TransportationRouteControlsBuilder.createRouteOption({
