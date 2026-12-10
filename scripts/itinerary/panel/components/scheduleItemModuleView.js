@@ -11,6 +11,8 @@ import { WildEncounterSelectorModel } from '../../selectors/wildEncounterSelecto
 import { ScheduleItemKind } from '../../../shared/enums/scheduleItemKind.js';
 
 export class ScheduleItemModuleView {
+   static SEARCH_INPUT_ID = 'itinScheduleItemSearch';
+
    static buildSearchRowRenderer(moduleType) {
       if (moduleType === ScheduleItemKind.ANIMAL.itemType) {
          return ResultRenderer.createDefaultSelectorRowLeftRenderer({
@@ -90,8 +92,12 @@ export class ScheduleItemModuleView {
       });
 
       const searchField = ItineraryPanelHelper.el('div', 'schedule-item-field schedule-item-search-field');
-      const searchLabelEl = ScheduleItemModuleFormBuilder.createFieldLabel(strings.searchLabel);
+      const searchLabelEl = ScheduleItemModuleFormBuilder.createFieldLabel(
+         strings.searchLabel,
+         ScheduleItemModuleView.SEARCH_INPUT_ID
+      );
       const searchInput = document.createElement('input');
+      searchInput.id = ScheduleItemModuleView.SEARCH_INPUT_ID;
       searchInput.className = 'schedule-item-search-input';
       searchInput.type = 'text';
       searchInput.placeholder = strings.searchPlaceholder;

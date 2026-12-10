@@ -1,8 +1,13 @@
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 
 export class ScheduleItemModuleFormBuilder {
-   static createFieldLabel(text) {
-      return ItineraryPanelHelper.el('label', 'schedule-item-field-label', text);
+   static TYPE_SELECT_ID = 'itinScheduleItemType';
+
+   static createFieldLabel(text, inputId) {
+      const label = ItineraryPanelHelper.el('label', 'schedule-item-field-label', text);
+
+      label.htmlFor = inputId;
+      return label;
    }
 
    static createOnlyItineraryItemsCheckbox(labelText) {
@@ -30,8 +35,12 @@ export class ScheduleItemModuleFormBuilder {
       const field = ItineraryPanelHelper.el('div', 'schedule-item-field schedule-item-type-field');
       const select = document.createElement('select');
       select.className = 'schedule-item-select';
+      select.id = ScheduleItemModuleFormBuilder.TYPE_SELECT_ID;
 
-      field.appendChild(ScheduleItemModuleFormBuilder.createFieldLabel(label));
+      field.appendChild(ScheduleItemModuleFormBuilder.createFieldLabel(
+         label,
+         ScheduleItemModuleFormBuilder.TYPE_SELECT_ID
+      ));
       field.appendChild(select);
 
       options.forEach((option) => {

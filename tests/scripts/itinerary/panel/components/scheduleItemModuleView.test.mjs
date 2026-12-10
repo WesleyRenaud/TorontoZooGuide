@@ -242,12 +242,17 @@ test('Test_BuildScheduleItemModuleBody_TestStrings_ExpectFields', () => {
    const originalTypes = ScheduleItemTypes.buildScheduleItemTypeOptions;
    const originalTimes = ScheduleItemTimeFields.makeScheduleItemTimeFields;
    const searchPlaceholder = 'Find…';
+   const searchLabel = 'Search';
+   const labelCalls = [];
 
    ScheduleItemModuleFormBuilder.createSelectField = () => ({
       field: document.createElement('div'),
       select: document.createElement('select'),
    });
-   ScheduleItemModuleFormBuilder.createFieldLabel = () => document.createElement('label');
+   ScheduleItemModuleFormBuilder.createFieldLabel = (text, inputId) => {
+      labelCalls.push({ text, inputId });
+      return document.createElement('label');
+   };
    ScheduleItemModuleFormBuilder.createOnlyItineraryItemsCheckbox = () => ({
       wrap: document.createElement('div'),
       checkbox: document.createElement('input'),
@@ -267,15 +272,20 @@ test('Test_BuildScheduleItemModuleBody_TestStrings_ExpectFields', () => {
 
    const bodyParts = ScheduleItemModuleView.buildScheduleItemModuleBody({
       typeLabel: 'Type',
-      searchLabel: 'Search',
+      searchLabel,
       searchPlaceholder,
       onlyItineraryItemsLabel: 'Only itinerary',
    }, ['lunch']);
 
    assert.ok(bodyParts.body.classList.contains('schedule-item-module-body'));
    assert.equal(bodyParts.typeSelect.tagName.toLowerCase(), 'select');
+   assert.equal(bodyParts.searchInput.id, ScheduleItemModuleView.SEARCH_INPUT_ID);
    assert.equal(bodyParts.searchInput.className, 'schedule-item-search-input');
    assert.equal(bodyParts.searchInput.placeholder, searchPlaceholder);
+   assert.deepEqual(labelCalls, [{
+      text: searchLabel,
+      inputId: ScheduleItemModuleView.SEARCH_INPUT_ID,
+   }]);
    assert.ok(bodyParts.resultsEl.classList.contains('schedule-item-results'));
    assert.equal(bodyParts.resultsEl.getAttribute('aria-live'), 'polite');
    assert.ok(bodyParts.scheduleTimeFields);
