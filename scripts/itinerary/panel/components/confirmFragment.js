@@ -3,6 +3,14 @@ import { ItineraryPanelFragment } from './itineraryPanelFragment.js';
 import { Strings } from '../../../strings.js';
 
 export class ConfirmFragment {
+   static resolveDismissHandler(onDismiss, onCancel) {
+      if (onDismiss) {
+         return onDismiss;
+      }
+
+      return onCancel;
+   }
+
    static showItineraryConfirmPopup({
       title = Strings.common.headsUp,
       message = '',
@@ -13,6 +21,7 @@ export class ConfirmFragment {
       mountEl = ItineraryPanelFragment.getItineraryOverlayMountEl() ?? document.body,
       onConfirm,
       onCancel,
+      onDismiss,
    } = {}) {
       const existingPopup = document.querySelector('.tzg-popup.tzg-confirm');
       existingPopup?.__tzgPopupCleanup?.();
@@ -45,15 +54,21 @@ export class ConfirmFragment {
          ],
       });
 
-      const { close, dismiss } = ItineraryPanelFragment.mountDismissablePopup({
+      const { close } = ItineraryPanelFragment.mountDismissablePopup({
          mountEl,
          root,
          overlay,
          initialFocusEl: buttonEls.confirm,
-         onDismiss: onCancel,
+         onDismiss: ConfirmFragment.resolveDismissHandler(onDismiss, onCancel),
       });
 
-      buttonEls.cancel?.addEventListener('click', dismiss);
+      buttonEls.cancel?.addEventListener('click', () => {
+         close();
+
+         if (onCancel) {
+            onCancel();
+         }
+      });
       buttonEls.confirm?.addEventListener('click', () => {
          onConfirm?.({
             doNotShowAgain: Boolean(confirmBody.checkbox?.checked),

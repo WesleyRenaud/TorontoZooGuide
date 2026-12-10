@@ -223,6 +223,7 @@ export class WizardController {
                void finish();
             },
             onCancel: discardAndClose,
+            onDismiss: () => {},
          });
       }
 

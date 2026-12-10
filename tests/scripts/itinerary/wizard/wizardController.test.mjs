@@ -147,6 +147,7 @@ test('Test_OpenItineraryWizard_TestCloseWithUnsavedChanges_ExpectSavePrompt', as
    assert.equal(popups[Position.FIRST].title, Strings.itinerary.confirmation.saveChangesTitle);
    assert.equal(typeof popups[Position.FIRST].onConfirm, 'function');
    assert.equal(typeof popups[Position.FIRST].onCancel, 'function');
+   assert.equal(typeof popups[Position.FIRST].onDismiss, 'function');
 });
 
 
