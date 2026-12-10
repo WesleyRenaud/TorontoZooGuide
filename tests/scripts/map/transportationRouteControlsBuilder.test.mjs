@@ -48,9 +48,15 @@ test('Test_CreateTransportationRouteSection_TestRoutes_ExpectOptions', () => {
       name,
       routes,
    });
+   const groupName = TransportationRouteControlsBuilder.radioGroupName(name);
+   const title = section.children.at(Position.FIRST);
+   const options = section.children.at(Position.SECOND);
 
    assert.equal(section.className, 'transportation-route');
    assert.equal(section.dataset.transportation, name);
+   assert.equal(title.id, TransportationRouteControlsBuilder.routeTitleId(groupName));
+   assert.equal(options.getAttribute('role'), TransportationRouteControlsBuilder.RADIO_GROUP_ROLE);
+   assert.equal(options.getAttribute('aria-labelledby'), title.id);
    assert.match(section.textContent, new RegExp(Strings.map.transportationRoute.title(name)));
    assert.match(section.textContent, new RegExp(Strings.map.transportationRoute.none));
    assert.match(section.textContent, /Red Route/);
