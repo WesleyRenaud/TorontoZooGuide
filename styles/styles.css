@@ -3061,10 +3061,10 @@ html.animals-page body {
    box-shadow: 0 3px 6.5px #0000001f;
 }
 
-.schedule-item-select:focus,
-.schedule-item-search-input:focus,
-.schedule-item-time-input:focus,
-.schedule-item-duration-input:focus {
+.schedule-item-select:where(:focus),
+.schedule-item-search-input:where(:focus),
+.schedule-item-time-input:where(:focus),
+.schedule-item-duration-input:where(:focus) {
    border-color: #5e9600f2;
    box-shadow: 0 4px 8.5px #00000029;
 }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { ItineraryPanelFragment } from '../../../../../scripts/itinerary/panel/components/itineraryPanelFragment.js';
 import { ShowScheduleItemFragment } from '../../../../../scripts/itinerary/panel/components/showScheduleItemFragment.js';
 import { ShowScheduleItemModuleHelper } from '../../../../../scripts/itinerary/panel/components/showScheduleItemModuleHelper.js';
 import { ScheduleItemSearcher } from '../../../../../scripts/itinerary/panel/scheduleItemSearcher.js';
@@ -35,7 +36,7 @@ test('Test_ShowScheduleItemModule_TestFormFields_ExpectMounted', () => {
    assert.ok(root?.querySelector('.schedule-item-time-input'));
    assert.ok(root?.querySelector('.schedule-item-duration-input'));
    assert.ok(root?.querySelector('.schedule-item-results'));
-   assert.equal(root?.querySelector('.itin-card')?.getAttribute('tabindex'), null);
+   assert.equal(root?.querySelector('.itin-card')?.getAttribute('tabindex'), '-1');
    assert.equal(
       root?.querySelector('.itin-finish')?.textContent,
       Strings.itinerary.scheduleItem.scheduleButton
@@ -44,6 +45,23 @@ test('Test_ShowScheduleItemModule_TestFormFields_ExpectMounted', () => {
       root?.querySelector('.itin-prev')?.textContent,
       Strings.itinerary.actions.cancel
    );
+});
+
+
+test('Test_ShowScheduleItemModule_TestInitialFocus_ExpectDialogNotFirstField', (t) => {
+   const mountDismissablePopup = t.mock.method(
+      ItineraryPanelFragment,
+      'mountDismissablePopup',
+      () => ({ close() {}, dismiss() {} })
+   );
+
+   ShowScheduleItemFragment.showScheduleItemModule({
+      eventTypes: ['lunch'],
+   });
+   const options = mountDismissablePopup.mock.calls[0].arguments[0];
+
+   assert.equal(options.initialFocusEl, options.root.querySelector('.itin-card'));
+   assert.notEqual(options.initialFocusEl, options.root.querySelector('.schedule-item-select'));
 });
 
 
