@@ -11,6 +11,33 @@ import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 installDomTestHooks();
 
 
+function _mockDismissablePopup(cancelButton, mounted) {
+   const originalCreate = ItineraryPanelFragment.createItineraryPopupLayout;
+   const originalMount = ItineraryPanelFragment.mountDismissablePopup;
+
+   ItineraryPanelFragment.createItineraryPopupLayout = () => ({
+      root: document.createElement('div'),
+      overlay: document.createElement('div'),
+      buttonEls: {
+         cancel: cancelButton,
+         confirm: document.createElement('button'),
+      },
+   });
+   ItineraryPanelFragment.mountDismissablePopup = (options) => {
+      mounted.options = options;
+      return {
+         close: () => { mounted.closes.push(true); },
+         dismiss: () => {},
+      };
+   };
+
+   return deferCleanup(() => {
+      ItineraryPanelFragment.createItineraryPopupLayout = originalCreate;
+      ItineraryPanelFragment.mountDismissablePopup = originalMount;
+   });
+}
+
+
 test('Test_ShowItineraryConfirmPopup_TestConfirm_ExpectDoNotShowAgain', () => {
    const originalCreate = ItineraryPanelFragment.createItineraryPopupLayout;
    const originalMount = ItineraryPanelFragment.mountDismissablePopup;
@@ -95,33 +122,6 @@ test('Test_ShowItineraryConfirmPopup_TestCancel_ExpectOnCancel', () => {
 
    assert.deepEqual(cancels, [true]);
 });
-
-
-function _mockDismissablePopup(cancelButton, mounted) {
-   const originalCreate = ItineraryPanelFragment.createItineraryPopupLayout;
-   const originalMount = ItineraryPanelFragment.mountDismissablePopup;
-
-   ItineraryPanelFragment.createItineraryPopupLayout = () => ({
-      root: document.createElement('div'),
-      overlay: document.createElement('div'),
-      buttonEls: {
-         cancel: cancelButton,
-         confirm: document.createElement('button'),
-      },
-   });
-   ItineraryPanelFragment.mountDismissablePopup = (options) => {
-      mounted.options = options;
-      return {
-         close: () => { mounted.closes.push(true); },
-         dismiss: () => {},
-      };
-   };
-
-   return deferCleanup(() => {
-      ItineraryPanelFragment.createItineraryPopupLayout = originalCreate;
-      ItineraryPanelFragment.mountDismissablePopup = originalMount;
-   });
-}
 
 
 test('Test_ShowItineraryConfirmPopup_TestDismissOptionProvided_ExpectDismissOptionUsed', () => {
