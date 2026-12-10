@@ -5194,6 +5194,7 @@ html.animals-page body {
    height: 10px;
    flex-shrink: 0;
    display: block;
+   overflow: visible;
    filter: drop-shadow(0 0.75px 1px #00000066);
 }
 

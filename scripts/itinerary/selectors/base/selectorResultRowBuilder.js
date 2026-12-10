@@ -57,13 +57,15 @@ export class SelectorResultRowBuilder {
             ? Strings.itinerary.aria.removeFromItinerary
             : Strings.itinerary.aria.addToItinerary;
 
+         const accessibleName = ItemButtonName.fromLabel(
+            symbol,
+            ItemButtonName.fromTemplate(template, name)
+         );
+
          button.textContent = symbol;
          button.classList.toggle('is-added', added);
          button.setAttribute('aria-pressed', String(added));
-         button.setAttribute(
-            'aria-label',
-            ItemButtonName.fromLabel(symbol, ItemButtonName.fromTemplate(template, name))
-         );
+         button.setAttribute('aria-label', accessibleName);
       }
 
       function toggleSelection() {
@@ -104,10 +106,8 @@ export class SelectorResultRowBuilder {
       onBeforeToggleAdd,
    } = {}) {
       const id = getId(row);
-
       const item = document.createElement('div');
       item.className = 'animal-result';
-
       item.append(
          renderRowLeft(row),
          SelectorResultRowBuilder.createToggleButton({

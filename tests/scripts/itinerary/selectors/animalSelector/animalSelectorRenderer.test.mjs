@@ -31,7 +31,7 @@ test('Test_RenderAnimalSelectorRowLeft_TestRow_ExpectSelectorContent', () => {
    AnimalSelectorModel.getAnimalSubtitle = () => 'Savanna';
    AnimalSelectorModel.buildAnimalImageSrc = () => imageSrc;
    AnimalSelectorModel.getAnimalEnclosureName = () => 'Yard';
-   AnimalSelectorModel.getAnimalLikelihoodLevel = () => 'low';
+   AnimalSelectorModel.getAnimalLikelihoodLevel = () => AnimalSelectorModel.LOW_LIKELIHOOD_LEVEL;
    SpeciesLinkTitleBuilder.createAnimalTitleLinkElement = () => {
       const el = document.createElement('a');
       el.textContent = species;
@@ -73,6 +73,25 @@ test('Test_RenderAnimalSelectorRowLeft_TestRow_ExpectSelectorContent', () => {
    assert.equal(content.dataset.imageSrc, imageSrc);
    assert.equal(content.dataset.imageAlt, Strings.itinerary.itemPhoto(species));
    assert.equal(content.querySelector(`.${warningClass}`).className, warningClass);
+});
+
+
+test('Test_RenderAnimalSelectorRowLeft_TestLowLikelihood_ExpectWarningDescription', () => {
+   document.createElementNS = (ns, tagName) => {
+      const node = document.createElement(tagName);
+      node.namespaceURI = ns;
+      return node;
+   };
+   const species = 'African Lion';
+   const exhibit = 'Africa Savanna';
+   const row = { species, exhibit, likelihood: 20 };
+
+   const content = AnimalSelectorRenderer.renderAnimalSelectorRowLeft(row);
+   const warning = content.querySelector('.itin-likelihood-warning');
+
+   assert.equal(warning.title, Strings.itinerary.selectors.lowVisibilityHint);
+   assert.equal(warning.getAttribute('tabindex'), null);
+   assert.equal(warning.getAttribute('aria-label'), Strings.itinerary.selectors.lowVisibilityHint);
 });
 
 

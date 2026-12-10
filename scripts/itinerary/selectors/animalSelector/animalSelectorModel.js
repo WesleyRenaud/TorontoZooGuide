@@ -8,6 +8,8 @@ import { EnclosureType } from '../../../shared/enums/enclosureType.js';
 import { Strings } from '../../../strings.js';
 
 export class AnimalSelectorModel {
+   static LOW_LIKELIHOOD_LEVEL = 'low';
+   static MEDIUM_LIKELIHOOD_LEVEL = 'medium';
    static OFF_DISPLAY_WARNING_THRESHOLD = 80;
 
    static getAnimalSpecies(row) {
@@ -60,11 +62,11 @@ export class AnimalSelectorModel {
       }
 
       if (likelihood < 40) {
-         return 'low';
+         return AnimalSelectorModel.LOW_LIKELIHOOD_LEVEL;
       }
 
       if (likelihood < AnimalSelectorModel.OFF_DISPLAY_WARNING_THRESHOLD) {
-         return 'medium';
+         return AnimalSelectorModel.MEDIUM_LIKELIHOOD_LEVEL;
       }
 
       return null;
