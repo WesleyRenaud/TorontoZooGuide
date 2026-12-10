@@ -4520,6 +4520,7 @@ html.animals-page body {
 }
 
 .itinerary-flow .itin-card.itin-card-tall {
+   container: itin-card / inline-size;
    height: 95%;
    flex: 0 0 auto;
    min-height: 0;
@@ -4751,6 +4752,52 @@ html.animals-page body {
    justify-content: space-between;
    align-items: center;
    padding: 0 16px 16px 16px;
+}
+
+@media (min-width: 48.0625rem) and (max-height: 34rem) {
+   .itinerary-flow .itin-overlay > .itin-card {
+      max-height: 100%;
+   }
+
+   .itinerary-flow .itin-card.itin-card-tall {
+      height: 100%;
+   }
+
+   .itinerary-flow .itin-card.itin-card-tall .itin-card-body {
+      overflow-y: auto;
+      padding: 8px 16px 6px 16px;
+   }
+
+   .itinerary-flow .itin-card.itin-card-tall .itin-subtitle {
+      margin-bottom: 6px;
+   }
+
+   .itinerary-flow .itin-card.itin-card-tall .itin-selector-toggle-wrap {
+      margin-bottom: 4px;
+   }
+
+   .itinerary-flow .itin-card.itin-card-tall .itin-results {
+      flex: 0 0 auto;
+      min-height: 8rem;
+      margin-top: 4px;
+   }
+
+   .itinerary-flow .itin-card.itin-card-tall .itin-card-actions-dual {
+      padding-bottom: 8px;
+   }
+}
+
+@container itin-card (max-width: 19rem) {
+   .itin-card-actions-dual {
+      padding-inline: 8px;
+   }
+
+   .itin-card-actions-dual .itin-prev,
+   .itin-card-actions-dual .itin-next,
+   .itin-card-actions-dual .itin-finish {
+      padding-inline: 8px;
+      font-size: 0.85em;
+   }
 }
 
 .itin-prev {
