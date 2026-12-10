@@ -10,12 +10,14 @@ installDomTestHooks();
 
 test('Test_CreateFieldLabel_TestText_ExpectLabel', () => {
    const text = 'Start';
+   const inputId = 'itinScheduleItemTime';
 
-   const labelEl = ScheduleItemTimeFieldsHelper.createFieldLabel(text);
+   const labelEl = ScheduleItemTimeFieldsHelper.createFieldLabel(text, inputId);
 
    assert.equal(labelEl.tagName.toUpperCase(), 'LABEL');
    assert.equal(labelEl.className, 'schedule-item-field-label');
    assert.equal(labelEl.textContent, text);
+   assert.equal(labelEl.htmlFor, inputId);
 });
 
 

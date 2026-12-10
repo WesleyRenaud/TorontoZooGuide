@@ -38,6 +38,23 @@ installDomTestHooks({
 });
 
 
+test('Test_MakeScheduleItemTimeFields_TestLabels_ExpectFieldNames', () => {
+   const fields = ScheduleItemTimeFields.makeScheduleItemTimeFields({
+      timeLabel: 'Schedule time',
+      durationLabel: 'Duration',
+   });
+   const timeInput = _getTimeInput(fields);
+   const durationInput = _getDurationInput(fields);
+   const timeLabel = _getTimeField(fields).children.at(Position.FIRST);
+   const durationLabel = _getDurationField(fields).children.at(Position.FIRST);
+
+   assert.equal(timeInput.id, ScheduleItemTimeFields.TIME_INPUT_ID);
+   assert.equal(timeLabel.htmlFor, timeInput.id);
+   assert.equal(durationInput.id, ScheduleItemTimeFields.DURATION_INPUT_ID);
+   assert.equal(durationLabel.htmlFor, durationInput.id);
+});
+
+
 test('Test_MakeScheduleItemTimeFields_TestSubmit_ExpectInputValue', () => {
    const startTime = '12:00 PM';
 

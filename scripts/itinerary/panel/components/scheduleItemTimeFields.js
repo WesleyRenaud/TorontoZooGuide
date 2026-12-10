@@ -5,11 +5,20 @@ import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { ScheduleItemTimeFieldsHelper } from './scheduleItemTimeFieldsHelper.js';
 
 export class ScheduleItemTimeFields {
+   static TIME_INPUT_ID = 'itinScheduleItemTime';
+   static DURATION_INPUT_ID = 'itinScheduleItemDuration';
+
    static makeScheduleItemTimeFields(strings = {}) {
       const timeField = ItineraryPanelHelper.el('div', 'schedule-item-field schedule-item-time-field');
       const durationField = ItineraryPanelHelper.el('div', 'schedule-item-field schedule-item-duration-field');
-      const timeLabel = ScheduleItemTimeFieldsHelper.createFieldLabel(strings.timeLabel ?? '');
-      const durationLabel = ScheduleItemTimeFieldsHelper.createFieldLabel(strings.durationLabel ?? '');
+      const timeLabel = ScheduleItemTimeFieldsHelper.createFieldLabel(
+         strings.timeLabel ?? '',
+         ScheduleItemTimeFields.TIME_INPUT_ID
+      );
+      const durationLabel = ScheduleItemTimeFieldsHelper.createFieldLabel(
+         strings.durationLabel ?? '',
+         ScheduleItemTimeFields.DURATION_INPUT_ID
+      );
       const timeInput = document.createElement('input');
       const durationInput = document.createElement('input');
       let selectedStartTime = '';
@@ -17,11 +26,13 @@ export class ScheduleItemTimeFields {
       let isDurationLocked = false;
       let flatpickrInstance = null;
 
+      timeInput.id = ScheduleItemTimeFields.TIME_INPUT_ID;
       timeInput.className = 'schedule-item-time-input';
       timeInput.type = 'text';
       timeInput.placeholder = strings.timePlaceholder ?? '--:-- --';
       timeInput.autocomplete = 'off';
 
+      durationInput.id = ScheduleItemTimeFields.DURATION_INPUT_ID;
       durationInput.className = 'schedule-item-duration-input';
       durationInput.type = 'number';
       durationInput.min = '1';

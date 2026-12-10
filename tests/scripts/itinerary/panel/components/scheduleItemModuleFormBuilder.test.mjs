@@ -10,11 +10,13 @@ installDomTestHooks();
 
 test('Test_CreateFieldLabel_TestText_ExpectLabel', () => {
    const text = 'Item type';
+   const inputId = ScheduleItemModuleFormBuilder.TYPE_SELECT_ID;
 
-   const label = ScheduleItemModuleFormBuilder.createFieldLabel(text);
+   const label = ScheduleItemModuleFormBuilder.createFieldLabel(text, inputId);
 
    assert.equal(label.className, 'schedule-item-field-label');
    assert.equal(label.textContent, text);
+   assert.equal(label.htmlFor, inputId);
 });
 
 
@@ -47,7 +49,11 @@ test('Test_CreateSelectField_TestOptions_ExpectSelect', () => {
       getOptionLabel: (option) => option.label,
    });
 
+   const label = field.querySelector('label');
+
    assert.equal(field.className, 'schedule-item-field schedule-item-type-field');
+   assert.equal(select.id, ScheduleItemModuleFormBuilder.TYPE_SELECT_ID);
+   assert.equal(label.htmlFor, select.id);
    assert.equal(select.className, 'schedule-item-select');
    assert.equal(select.children.length, options.length);
    assert.equal(select.children.at(Position.FIRST).value, animalValue);
