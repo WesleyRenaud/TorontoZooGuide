@@ -73,18 +73,15 @@ export class ShowScheduleItemFragment {
          scheduleButton: buttonEls.schedule,
       });
 
-      const typeSelect = body?.querySelector('.schedule-item-select');
       const dialogEl = root.querySelector('.itin-card');
 
-      if (preselectedRow) {
-         dialogEl?.setAttribute('tabindex', '-1');
-      }
+      dialogEl.setAttribute('tabindex', '-1');
 
       const popup = ItineraryPanelFragment.mountDismissablePopup({
          mountEl: ItineraryPanelFragment.getItineraryPanelMountEl() ?? document.body,
          root,
          overlay,
-         initialFocusEl: preselectedRow ? dialogEl : typeSelect,
+         initialFocusEl: dialogEl,
          onDismiss: null,
       });
 
