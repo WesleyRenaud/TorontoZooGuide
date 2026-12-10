@@ -97,7 +97,7 @@ test('Test_RenderScheduleItemSearchResults_TestSelectedRow_ExpectMarked', () => 
       selection.getSelectedRowId(),
       [species, exhibit].join(ScheduleItemKeySeparator.VALUE)
    );
-   assert.equal(activeRow.getAttribute('aria-pressed'), String(true));
+   assert.equal(_findSelectButton(activeRow).getAttribute('aria-pressed'), String(true));
    assert.match(_findSelectButton(activeRow).className, /is-added/);
 });
 
@@ -115,7 +115,10 @@ test('Test_RenderScheduleItemSearchResults_TestReselectSame_ExpectCleared', () =
    resultsEl.children.at(Position.FIRST).listeners.click();
 
    assert.equal(selection.getSelectedRowId(), '');
-   assert.equal(resultsEl.children.at(Position.FIRST).getAttribute('aria-pressed'), String(false));
+   assert.equal(
+      _findSelectButton(resultsEl.children.at(Position.FIRST)).getAttribute('aria-pressed'),
+      String(false)
+   );
 });
 
 
@@ -135,9 +138,8 @@ test('Test_RenderScheduleItemSearchResults_TestKeyboard_ExpectSelected', () => {
       renderRowLeft: () => createDomNode('div'),
       onSelectRow: selection.onSelectRow,
    });
-   resultsEl.children.at(Position.FIRST).listeners.keydown({
-      key: 'Enter',
-      preventDefault() {},
+   _findSelectButton(resultsEl.children.at(Position.FIRST)).listeners.click({
+      stopPropagation() {},
    });
 
    assert.equal(selection.getSelectedRowId(), name);

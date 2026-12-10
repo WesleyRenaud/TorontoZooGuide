@@ -20,16 +20,21 @@ export class ScheduleItemResultsBuilder {
 
       function updateButtonState() {
          const selected = isSelected();
-         button.textContent = selected ? '✓' : Strings.itinerary.actions.addSymbol;
+         const symbol = selected
+            ? '✓'
+            : Strings.itinerary.actions.addSymbol;
+         const template = selected
+            ? Strings.itinerary.scheduleItem.itemSelected
+            : Strings.itinerary.scheduleItem.selectItem;
+
+         button.textContent = symbol;
          button.classList.toggle('is-added', selected);
          button.setAttribute('aria-pressed', String(selected));
          button.setAttribute(
             'aria-label',
-            ItemButtonName.fromTemplate(
-               selected
-                  ? Strings.itinerary.scheduleItem.itemSelected
-                  : Strings.itinerary.scheduleItem.selectItem,
-               name
+            ItemButtonName.fromLabel(
+               symbol,
+               ItemButtonName.fromTemplate(template, name)
             )
          );
       }
@@ -61,12 +66,6 @@ export class ScheduleItemResultsBuilder {
       const item = document.createElement('div');
       item.className = 'animal-result schedule-item-result';
       item.classList.toggle('is-selected', isSelected());
-      item.setAttribute('role', 'button');
-      item.tabIndex = 0;
-      item.setAttribute(
-         'aria-pressed',
-         String(isSelected())
-      );
 
       const selectControl = ScheduleItemResultsBuilder.createSelectButton({
          name: getTitle(row),
@@ -75,17 +74,8 @@ export class ScheduleItemResultsBuilder {
       });
 
       item.append(renderRowLeft(row), selectControl.button);
-
-      function handleSelect() {
+      item.addEventListener('click', () => {
          onSelectRow?.(row, id);
-      }
-
-      item.addEventListener('click', handleSelect);
-      item.addEventListener('keydown', (event) => {
-         if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            handleSelect();
-         }
       });
 
       return item;
