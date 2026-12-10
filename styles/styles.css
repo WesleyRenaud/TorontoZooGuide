@@ -6557,3 +6557,45 @@ html.animals-page body {
    accent-color: var(--color-brand-primary);
    cursor: pointer;
 }
+
+@supports (appearance: base-select) {
+   .schedule-item-select,
+   .schedule-item-select::picker(select) {
+      appearance: base-select;
+   }
+
+   .schedule-item-select::picker(select) {
+      margin-top: 4px;
+      padding: 4px;
+      border: 1px solid #5e960059;
+      border-radius: 7px;
+      background: #fcf8ec;
+      box-shadow: 0 7.5px 24px #00000040;
+   }
+
+   .schedule-item-select option {
+      padding: 6px 8px;
+      border-radius: 4.5px;
+      font-family: var(--font-family-base);
+      font-size: 0.6625rem;
+      font-weight: 750;
+      color: #14230af0;
+   }
+
+   .schedule-item-select option:hover,
+   .schedule-item-select option:focus-visible {
+      background: #5e960026;
+   }
+
+   .schedule-item-select option:checked {
+      background: #5e960033;
+      color: var(--color-brand-text);
+      font-weight: 850;
+   }
+
+   .schedule-item-select option::checkmark {
+      order: 1;
+      margin-left: auto;
+      color: var(--color-brand-text);
+   }
+}
