@@ -127,6 +127,13 @@ Zoo Hours check for 2026-11-04.
 """
 
 
+def unreachable_body() -> str:
+   return AppStringProvider.format(
+      'checks.couldNotReachWebsite',
+      url='https://www.torontozoo.com/alerts',
+   ) + '\n'
+
+
 def Test_ParseReport_TestSample_ExpectSectionsAndCounts() -> None:
    report = CheckReportParser.parse_report( CLEAR_REPORT )
 
@@ -1086,3 +1093,40 @@ def Test_RenderHtml_TestAmenityWindowChecks_ExpectFoldedSections() -> None:
    assert 'Restaurants closed for the season' not in html
    assert 'Gift shops closed for the season' not in html
    assert html.count( f'>{ windows }<' ) == 3
+
+
+def Test_Main_TestWebsiteUnreachable_ExpectMessageAndExitCode2WithoutEmail(
+      capsys: pytest.CaptureFixture[ str ],
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   FakeSmtp.instances = []
+   monkeypatch.setattr( send_summary_module.smtplib, 'SMTP', FakeSmtp )
+   monkeypatch.setenv( send_summary.PASSWORD_VARIABLE, 'app-password' )
+   monkeypatch.setattr( send_summary, 'run_check', lambda: ( unreachable_body(), 2 ) )
+   monkeypatch.setattr( sys, 'argv', [ 'fix' ] )
+
+   result = send_summary.main()
+
+   captured = capsys.readouterr()
+   assert result == 2
+   assert captured.err == unreachable_body()
+   assert captured.out == ''
+   assert FakeSmtp.instances == []
+
+
+def Test_Main_TestPreviewWebsiteUnreachable_ExpectMessageAndExitCode2(
+      tmp_path: Path,
+      capsys: pytest.CaptureFixture[ str ],
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   html_path = tmp_path / 'email.html'
+   opened: list[ Path ] = []
+   monkeypatch.setattr( send_summary, 'run_check', lambda: ( unreachable_body(), 2 ) )
+   monkeypatch.setattr( send_summary, 'open_preview', lambda path: opened.append( path ) )
+   monkeypatch.setattr( sys, 'argv', [ 'fix', '--preview', '--html', str( html_path ) ] )
+
+   result = send_summary.main()
+
+   captured = capsys.readouterr()
+   assert result == 2
+   assert captured.err == unreachable_body()
+   assert opened == []
+   assert not html_path.exists()

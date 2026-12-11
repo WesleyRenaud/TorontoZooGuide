@@ -186,7 +186,18 @@ class ScheduleChecker():
       if not args.database.exists():
          raise RuntimeError( AppStringProvider.format( 'checks.couldNotFindDatabase' ) )
 
-      return cls.run_checks( args.database, DateValues.today() )
+      return cls.run_checks_keeping_database_on_crash( args.database, DateValues.today() )
+
+
+   @classmethod
+   def run_checks_keeping_database_on_crash( cls, database: Path, today: date ) -> int:
+      original = database.read_bytes()
+
+      try:
+         return cls.run_checks( database, today )
+      except BaseException:
+         database.write_bytes( original )
+         raise
 
 
 if __name__ == '__main__':

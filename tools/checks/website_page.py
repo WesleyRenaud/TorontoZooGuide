@@ -5,10 +5,13 @@ from html import unescape
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
+import time
 from urllib.parse import unquote
 
 from api.app_string_provider import AppStringProvider
+from .check_exit_code import CheckExitCode
 from .constants import Constants
 from .date_patterns import DatePatterns
 from .pattern_group import PatternGroup
@@ -17,6 +20,8 @@ from .pattern_group import PatternGroup
 class WebsitePage():
    BASE_URL = 'https://www.torontozoo.com'
    USER_AGENT = 'Mozilla/5.0'
+   FETCH_ATTEMPTS = 3
+   RETRY_PAUSE_SECONDS = 2
    ALERTS = 'alerts'
    ATTRACTIONS = 'attractions'
    GIFT_SHOPS = 'tz/giftshops'
@@ -55,16 +60,40 @@ class WebsitePage():
 
 
    @classmethod
-   def fetch_bytes( cls, url: str ) -> bytes:
+   def run_curl( cls, command: list[ str ], url: str ) -> subprocess.CompletedProcess[ bytes ]:
       result = subprocess.run(
-         [ 'curl', '-fsS', '--max-time', '30', '-A', cls.USER_AGENT, url ],
+         command,
          check=False,
          capture_output=True,
       )
 
-      if result.returncode != 0:
-         detail = result.stderr.decode( errors='replace' ).strip()
-         raise RuntimeError( detail or AppStringProvider.format( 'checks.curlExited' ) )
+      for _ in range( 1, cls.FETCH_ATTEMPTS ):
+         if result.returncode == 0:
+            return result
+
+         time.sleep( cls.RETRY_PAUSE_SECONDS )
+         result = subprocess.run(
+            command,
+            check=False,
+            capture_output=True,
+         )
+
+      if result.returncode == 0:
+         return result
+
+      print(
+         AppStringProvider.format( 'checks.couldNotReachWebsite', url=url ),
+         file=sys.stderr,
+      )
+      raise SystemExit( CheckExitCode.COULD_NOT_FINISH )
+
+
+   @classmethod
+   def fetch_bytes( cls, url: str ) -> bytes:
+      result = cls.run_curl(
+         [ 'curl', '-fsS', '--max-time', '30', '-A', cls.USER_AGENT, url ],
+         url,
+      )
 
       return result.stdout
 
@@ -78,7 +107,7 @@ class WebsitePage():
    def read( cls, url: str ) -> tuple[ int, str ]:
       with tempfile.TemporaryDirectory() as folder:
          page = Path( folder ) / 'page'
-         result = subprocess.run(
+         result = cls.run_curl(
             [
                'curl',
                '-sS',
@@ -92,13 +121,8 @@ class WebsitePage():
                '%{http_code}',
                url,
             ],
-            check=False,
-            capture_output=True,
+            url,
          )
-
-         if result.returncode != 0:
-            detail = result.stderr.decode( errors='replace' ).strip()
-            raise RuntimeError( detail or AppStringProvider.format( 'checks.curlExited' ) )
 
          return int( result.stdout.decode() ), page.read_text()
 

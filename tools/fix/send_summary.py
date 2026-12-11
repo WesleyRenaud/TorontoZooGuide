@@ -88,6 +88,11 @@ class SendSummary():
    @classmethod
    def preview( cls, args: argparse.Namespace ) -> int:
       body, exit_code = cls.run_check()
+
+      if exit_code == CheckExitCode.COULD_NOT_FINISH:
+         print( body, end='', file=sys.stderr )
+         return exit_code
+
       cls.crash_unless_finished( body, exit_code )
       cls.write_preview( cls.message_body( body ), exit_code, args.html )
       cls.open_preview( args.html )
@@ -169,6 +174,11 @@ class SendSummary():
          return CheckExitCode.COULD_NOT_FINISH
 
       body, exit_code = cls.run_check()
+
+      if exit_code == CheckExitCode.COULD_NOT_FINISH:
+         print( body, end='', file=sys.stderr )
+         return exit_code
+
       cls.crash_unless_finished( body, exit_code )
       print( cls.summary_line( body ) )
 
