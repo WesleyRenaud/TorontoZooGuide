@@ -1,3 +1,4 @@
+import { FlatpickrActivationBinder } from '../datePickers/flatpickrActivationBinder.js';
 import { OverlayModal } from '../overlays/overlayModal.js';
 
 export class ItineraryCardModal {
@@ -7,7 +8,6 @@ export class ItineraryCardModal {
    static BUILD_BUTTON_SELECTOR = '.itin-panel-build-btn';
    static GEAR_BUTTON_ID = 'itinerarySettingsGear';
    static NESTED_POPUP_SELECTOR = '.tzg-popup';
-   static DATE_PICKER_SELECTOR = '.flatpickr-calendar';
    static POINTER_OPENED_ATTRIBUTE = OverlayModal.POINTER_OPENED_ATTRIBUTE;
 
    static modal = null;
@@ -52,20 +52,6 @@ export class ItineraryCardModal {
 
    static getTitle(dialog) {
       return dialog?.querySelector(ItineraryCardModal.HEADING_SELECTOR) ?? null;
-   }
-
-   static hasOpenDatePicker() {
-      const calendars = globalThis.document?.querySelectorAll?.(
-         ItineraryCardModal.DATE_PICKER_SELECTOR
-      ) ?? [];
-
-      for (const calendar of calendars) {
-         if (calendar.classList?.contains('open')) {
-            return true;
-         }
-      }
-
-      return false;
    }
 
    static hasNestedPopup() {
@@ -129,7 +115,7 @@ export class ItineraryCardModal {
          return;
       }
 
-      if (ItineraryCardModal.hasOpenDatePicker()) {
+      if (FlatpickrActivationBinder.hasOpenPicker()) {
          return;
       }
 
