@@ -1,4 +1,4 @@
-import { ValueNormalizer } from '../api/valueNormalizer.js';
+import { OverlayBackgroundInert } from './overlayBackgroundInert.js';
 import { PointerFocusMarker } from '../shared/pointerFocusMarker.js';
 import { TooltipFocusManager } from '../tooltips/tooltipFocusManager.js';
 
@@ -6,8 +6,8 @@ export class OverlayModal {
    static POINTER_OPENED_ATTRIBUTE = PointerFocusMarker.POINTER_OPENED_ATTRIBUTE;
    static INITIAL_FOCUS_ATTRIBUTE = 'data-tzg-initial-focus';
    static INITIAL_FOCUS_SELECTOR = '[data-tzg-initial-focus]';
-   static NON_CONTENT_TAGS = new Set(['script', 'style', 'link', 'template', 'noscript']);
-   static RELATED_POPUP_SELECTOR = '.flatpickr-calendar';
+   static NON_CONTENT_TAGS = OverlayBackgroundInert.NON_CONTENT_TAGS;
+   static RELATED_POPUP_SELECTOR = OverlayBackgroundInert.RELATED_POPUP_SELECTOR;
 
    static createOverlayModal({
       getOverlay,
@@ -20,7 +20,7 @@ export class OverlayModal {
       let lastInputWasPointer = false;
       let returnFocusEl = null;
       let returnFocusFallbackEl = null;
-      let inertedElements = [];
+      const backgroundInert = new OverlayBackgroundInert();
 
       function getActiveElement() {
          return globalThis.document?.activeElement ?? null;
@@ -31,7 +31,7 @@ export class OverlayModal {
       }
 
       function isRelatedFocusTarget(element) {
-         return Boolean(element?.closest?.(OverlayModal.RELATED_POPUP_SELECTOR));
+         return OverlayBackgroundInert.isRelatedPopup(element);
       }
 
       function isInsideInertElement(element) {
@@ -160,43 +160,12 @@ export class OverlayModal {
          return isRelatedFocusTarget(active);
       }
 
-      function shouldSkipBackgroundElement(element, overlayNode) {
-         if (!element || element === overlayNode) {
-            return true;
-         }
-
-         const tagName = ValueNormalizer.asString(element.tagName).toLowerCase();
-
-         return OverlayModal.NON_CONTENT_TAGS.has(tagName)
-            || element.hasAttribute('inert')
-            || isRelatedFocusTarget(element);
-      }
-
       function markBackgroundInert() {
-         let node = getOverlay();
-         const body = globalThis.document?.body ?? null;
-
-         while (node && node !== body && node.parentElement) {
-            const parent = node.parentElement;
-
-            for (const sibling of parent.children ?? []) {
-               if (shouldSkipBackgroundElement(sibling, node)) {
-                  continue;
-               }
-
-               sibling.setAttribute('inert', '');
-               inertedElements.push(sibling);
-            }
-
-            node = parent;
-         }
+         backgroundInert.markBackgroundInert(getOverlay());
       }
 
       function restoreBackground() {
-         inertedElements.forEach((element) => {
-            element.removeAttribute('inert');
-         });
-         inertedElements = [];
+         backgroundInert.restoreBackground();
       }
 
       function rememberReturnFocus(returnFocusFallback) {

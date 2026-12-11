@@ -1,6 +1,7 @@
 import { ItineraryPanelFocus } from '../itineraryPanelFocus.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { ItineraryPanelPopupBuilder } from './itineraryPanelPopupBuilder.js';
+import { OverlayBackgroundInert } from '../../../overlays/overlayBackgroundInert.js';
 import { Strings } from '../../../strings.js';
 
 export class ItineraryPanelFragment {
@@ -137,6 +138,7 @@ export class ItineraryPanelFragment {
       }
 
       const opener = document.activeElement;
+      const backgroundInert = new OverlayBackgroundInert();
 
       function blurActiveElement() {
          const active = document.activeElement;
@@ -186,6 +188,7 @@ export class ItineraryPanelFragment {
 
          isClosed = true;
          document.removeEventListener('keydown', onKeyDown);
+         backgroundInert.restoreBackground();
 
          if (root.__tzgPopupCleanup === close) {
             delete root.__tzgPopupCleanup;
@@ -234,6 +237,7 @@ export class ItineraryPanelFragment {
       root.__tzgPopupCleanup = close;
 
       mountEl.appendChild(root);
+      backgroundInert.markBackgroundInert(root);
       document.addEventListener('keydown', onKeyDown);
 
       requestAnimationFrame(() => {
