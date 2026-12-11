@@ -525,3 +525,92 @@ test('Test_MountDismissablePopup_TestLiveOpenerWithHeadingFallback_ExpectOpenerF
 
    assert.deepEqual(focused, [opener]);
 });
+
+
+test('Test_MountDismissablePopup_TestOpenInPanel_ExpectPanelSiblingsInert', () => {
+   const panel = document.querySelector('.itinerary-panel');
+   const panelContent = document.createElement('div');
+   const root = document.createElement('div');
+   const overlay = document.createElement('div');
+
+   panel.append(panelContent);
+   root.appendChild(overlay);
+
+   const mounted = ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: panel,
+      root,
+      overlay,
+   });
+
+   assert.equal(panelContent.hasAttribute('inert'), true);
+   assert.equal(root.hasAttribute('inert'), false);
+
+   mounted.close();
+
+   assert.equal(panelContent.hasAttribute('inert'), false);
+});
+
+
+test('Test_MountDismissablePopup_TestNestedPopupClosed_ExpectOuterPopupStillModal', () => {
+   const panel = document.querySelector('.itinerary-panel');
+   const panelContent = document.createElement('div');
+   const outerRoot = document.createElement('div');
+   const outerOverlay = document.createElement('div');
+   const innerRoot = document.createElement('div');
+   const innerOverlay = document.createElement('div');
+
+   panel.append(panelContent);
+   outerRoot.appendChild(outerOverlay);
+   innerRoot.appendChild(innerOverlay);
+
+   const outer = ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: panel,
+      root: outerRoot,
+      overlay: outerOverlay,
+   });
+   const inner = ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: panel,
+      root: innerRoot,
+      overlay: innerOverlay,
+   });
+
+   assert.equal(outerRoot.hasAttribute('inert'), true);
+
+   inner.close();
+
+   assert.equal(outerRoot.hasAttribute('inert'), false);
+   assert.equal(innerRoot.parentElement, null);
+   assert.equal(panelContent.hasAttribute('inert'), true);
+
+   outer.close();
+
+   assert.equal(panelContent.hasAttribute('inert'), false);
+});
+
+
+test('Test_MountDismissablePopup_TestDismiss_ExpectBackgroundRestoredAndOpenerFocused', () => {
+   const panel = document.querySelector('.itinerary-panel');
+   const panelContent = document.createElement('button');
+   const focused = [];
+   const root = document.createElement('div');
+   const overlay = document.createElement('div');
+
+   panelContent.focus = () => {
+      focused.push(panelContent.hasAttribute('inert'));
+   };
+   panel.append(panelContent);
+   document.body.appendChild(panelContent);
+   document.activeElement = panelContent;
+   root.appendChild(overlay);
+
+   const mounted = ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: panel,
+      root,
+      overlay,
+   });
+
+   mounted.dismiss();
+
+   assert.equal(panelContent.hasAttribute('inert'), false);
+   assert.deepEqual(focused, [false]);
+});
