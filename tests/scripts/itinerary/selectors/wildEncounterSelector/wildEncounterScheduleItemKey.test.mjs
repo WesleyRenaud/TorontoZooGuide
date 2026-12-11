@@ -171,3 +171,43 @@ test('Test_Equals_TestDifferentType_ExpectFalse', () => {
 
    assert.equal(isEqual, false);
 });
+
+
+test('Test_WildEncounterScheduleItemKey_TestToWire_ExpectJoined', () => {
+   const name = 'Amur Tiger';
+   const startTime = '11:30';
+   const endTime = '12:00';
+   const key = new WildEncounterScheduleItemKey(name, startTime, endTime);
+
+   const wire = key.toWire();
+
+   assert.equal(wire, [name, startTime, endTime].join(ScheduleItemKeySeparator.VALUE));
+});
+
+
+test('Test_WildEncounterScheduleItemKey_TestFromWire_ExpectSameKey', () => {
+   const name = 'Amur Tiger';
+   const startTime = '11:30';
+   const endTime = '12:00';
+   const key = new WildEncounterScheduleItemKey(name, startTime, endTime);
+
+   const parsed = WildEncounterScheduleItemKey.fromWire(key.toWire());
+
+   assert.deepEqual(parsed, key);
+});
+
+
+test('Test_WildEncounterScheduleItemKey_TestFromRow_ExpectSameKey', () => {
+   const name = 'Amur Tiger';
+   const startTime = '11:30';
+   const endTime = '12:00';
+   const key = new WildEncounterScheduleItemKey(name, startTime, endTime);
+
+   const parsed = WildEncounterScheduleItemKey.fromRow({
+      name,
+      start_time: startTime,
+      end_time: endTime,
+   });
+
+   assert.deepEqual(parsed, key);
+});

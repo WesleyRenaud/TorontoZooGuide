@@ -111,3 +111,47 @@ test('Test_ToWire_TestAttraction_ExpectJoined', () => {
       [name, '1'].join(ScheduleItemKeySeparator.VALUE)
    ).toWire());
 });
+
+
+test('Test_TransportationScheduleItemKey_TestWireRoundTrip_ExpectSameKey', () => {
+   const name = 'Zoomobile';
+   const addedAsAttraction = false;
+   const key = new TransportationScheduleItemKey(name, addedAsAttraction);
+
+   const parsed = TransportationScheduleItemKey.fromWire(key.toWire());
+
+   assert.deepEqual(parsed, key);
+   assert.equal(key.toWire(), parsed.toWire());
+});
+
+
+test('Test_TransportationScheduleItemKey_TestFromRow_ExpectSameKey', () => {
+   const name = 'Zoomobile';
+   const addedAsAttraction = false;
+   const key = new TransportationScheduleItemKey(name, addedAsAttraction);
+
+   const parsed = TransportationScheduleItemKey.fromRow({
+      name,
+      added_as_attraction: addedAsAttraction,
+   });
+
+   assert.deepEqual(parsed, key);
+});
+
+
+test('Test_TransportationScheduleItemKey_TestFromWireNameOnly_ExpectNull', () => {
+   const name = 'Zoomobile';
+
+   const parsed = TransportationScheduleItemKey.fromWire(name);
+
+   assert.equal(parsed, null);
+});
+
+
+test('Test_TransportationScheduleItemKey_TestFromRowWithoutFlag_ExpectNull', () => {
+   const item = { name: 'Zoomobile' };
+
+   const parsed = TransportationScheduleItemKey.fromRow(item);
+
+   assert.equal(parsed, null);
+});

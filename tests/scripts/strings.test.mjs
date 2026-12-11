@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { Strings } from '../../../scripts/strings.js';
+import { Strings } from '../../scripts/strings.js';
 
 
 function _collectStringValues(value, path = 'Strings', values = new Map()) {

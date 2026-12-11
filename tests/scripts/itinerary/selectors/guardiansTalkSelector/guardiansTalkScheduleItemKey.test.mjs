@@ -248,3 +248,43 @@ test('Test_Equals_TestDifferentType_ExpectFalse', () => {
 
    assert.equal(isEqual, false);
 });
+
+
+test('Test_GuardiansTalkScheduleItemKey_TestToWire_ExpectJoined', () => {
+   const name = 'Amur Tiger';
+   const startTime = '11:30';
+   const endTime = '12:00';
+   const key = new GuardiansTalkScheduleItemKey(name, startTime, endTime);
+
+   const wire = key.toWire();
+
+   assert.equal(wire, [name, startTime, endTime].join(ScheduleItemKeySeparator.VALUE));
+});
+
+
+test('Test_GuardiansTalkScheduleItemKey_TestFromWire_ExpectSameKey', () => {
+   const name = 'Amur Tiger';
+   const startTime = '11:30';
+   const endTime = '12:00';
+   const key = new GuardiansTalkScheduleItemKey(name, startTime, endTime);
+
+   const parsed = GuardiansTalkScheduleItemKey.fromWire(key.toWire());
+
+   assert.deepEqual(parsed, key);
+});
+
+
+test('Test_GuardiansTalkScheduleItemKey_TestFromRow_ExpectSameKey', () => {
+   const name = 'Amur Tiger';
+   const startTime = '11:30';
+   const endTime = '12:00';
+   const key = new GuardiansTalkScheduleItemKey(name, startTime, endTime);
+
+   const parsed = GuardiansTalkScheduleItemKey.fromRow({
+      name,
+      start_time: startTime,
+      end_time: endTime,
+   });
+
+   assert.deepEqual(parsed, key);
+});

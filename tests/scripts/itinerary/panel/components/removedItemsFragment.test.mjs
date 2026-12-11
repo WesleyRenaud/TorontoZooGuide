@@ -6,15 +6,19 @@ import { RemovedItemsFragment } from '../../../../../scripts/itinerary/panel/com
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { allTextFor, installPanelRowsTestHooks } from '../../../helpers/panelRowsTestSetup.mjs';
+import { Strings } from '../../../../../scripts/strings.js';
 
 const _removedAnimal = {
    species: 'African Lion',
    exhibit: 'Africa Savanna',
 };
 
+
 const _removedAttraction = {
    name: 'Conservation Carousel',
 };
+
 
 function _clickOverlay(overlay) {
    overlay.listeners.click?.({
@@ -24,10 +28,18 @@ function _clickOverlay(overlay) {
    });
 }
 
+
+installPanelRowsTestHooks();
+
+
 installDomTestHooks();
 
+
 let documentKeydownHandler;
+
+
 let originalMount;
+
 
 beforeEach(() => {
    documentKeydownHandler = null;
@@ -38,6 +50,7 @@ beforeEach(() => {
       }
    };
 });
+
 
 afterEach(() => {
    ItineraryPanelFragment.mountDismissablePopup = originalMount;
@@ -235,4 +248,103 @@ test('Test_ShowRemovedItemsPopup_TestMount_ExpectAcceptFocusedAndHeadingFallback
    assert.equal(options.mountEl, mount);
    assert.equal(options.initialFocusEl, options.root.querySelector('.itin-finish'));
    assert.equal(options.restoreFocusToPanelHeading, true);
+});
+
+
+test('Test_RemovedItemsPopup_TestArrivalAdjustments_ExpectRendered', () => {
+   const mount = document.createElement('div');
+
+   RemovedItemsFragment.showRemovedItemsPopup({
+      mountEl: mount,
+      adjustments: [
+         {
+            type: 'arrivalTimeAdjusted',
+            field: 'arrivalTime',
+            previousValue: '09:00',
+            value: '09:30',
+            reason: 'arrivalOutsideAdmissionHours',
+         },
+      ],
+   });
+
+   const text = allTextFor(mount);
+
+   assert.match(text, /Times Updated/);
+   assert.match(text, /Arrival changed from 9:00 AM to 9:30 AM/);
+   assert.match(text, /different admission hours/);
+   assert.ok(
+      mount.querySelector('.itin-panel-item'),
+      'arrival adjustments should use the same item row styling as animals'
+   );
+   assert.equal(
+      mount.querySelector('.itin-panel-item .itin-panel-thumb'),
+      null,
+      'arrival adjustments should not render an image placeholder'
+   );
+});
+
+
+test('Test_RemovedItemsPopup_TestDepartureAdjustments_ExpectRendered', () => {
+   const mount = document.createElement('div');
+
+   RemovedItemsFragment.showRemovedItemsPopup({
+      mountEl: mount,
+      adjustments: [
+         {
+            type: 'departureTimeAdjusted',
+            field: 'departureTime',
+            previousValue: '18:30',
+            value: '18:00',
+            reason: 'departureOutsideOperatingHours',
+         },
+      ],
+   });
+
+   const text = allTextFor(mount);
+
+   assert.match(text, /Times Updated/);
+   assert.match(text, /Departure changed from 6:30 PM to 6:00 PM/);
+   assert.match(text, /different operating hours/);
+   assert.ok(
+      mount.querySelector('.itin-panel-item'),
+      'departure adjustments should use the same item row styling as animals'
+   );
+   assert.equal(
+      mount.querySelector('.itin-panel-item .itin-panel-thumb'),
+      null,
+      'departure adjustments should not render an image placeholder'
+   );
+});
+
+
+test('Test_RemovedItemsPopup_TestUnscheduledItems_ExpectRendered', () => {
+   const mount = document.createElement('div');
+
+   RemovedItemsFragment.showRemovedItemsPopup({
+      mountEl: mount,
+      unscheduled: {
+         animals: [
+            {
+               species: 'African Lion',
+               exhibit: 'Africa Savanna',
+               start_time: '09:00',
+               end_time: '09:08',
+            },
+         ],
+         attractions: [
+            {
+               name: 'Conservation Carousel',
+               start_time: '09:08',
+               end_time: '09:16',
+            },
+         ],
+      },
+   });
+
+   const text = allTextFor(mount);
+
+   assert.match(text, new RegExp(Strings.itinerary.dayPlanner.unscheduledTitle));
+   assert.match(text, /still on your itinerary/);
+   assert.match(text, /African Lion/);
+   assert.match(text, /Conservation Carousel/);
 });

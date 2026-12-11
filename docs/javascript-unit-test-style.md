@@ -12,7 +12,8 @@ string passed to Node’s `test()` (or `it()`).
 ## Test file names
 
 - One test file per production module.
-- Mirror the `scripts/` path under `tests/scripts/`.
+- Mirror the `scripts/` path under `tests/scripts/` (`tools/` under `tests/scripts/tools/`).
+- The test file name is the production file name plus `.test.mjs`; the linter fails any test file whose production `.js` file does not exist.
 - Use the `.test.mjs` suffix (not `_tests.mjs`).
 - `npm run test:js` discovers files via `tests/scripts/**/*.test.mjs` (no barrel import file).
 

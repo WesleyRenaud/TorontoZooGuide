@@ -10,7 +10,7 @@ import {
    REQUIRED_FRAGMENTS,
    SUSPICIOUS_TRUNCATION_SIZE_BYTES,
    validateMapSvg,
-} from '../../tools/lint/mapSvgIntegrity.js';
+} from '../../../../tools/lint/mapSvgIntegrity.js';
 
 
 test('Test_ValidateMapSvg_TestCommittedZooMap_ExpectNoViolations', () => {
