@@ -4443,7 +4443,7 @@ html.animals-page body {
    outline: none;
 }
 
-.itin-date-input:focus {
+.itin-date-input:where(:focus) {
    border-color: #5e9600f2;
    box-shadow: 0 4.5px 10px #0000002e;
 }
@@ -4559,7 +4559,7 @@ html.animals-page body {
    line-height: 1.15;
 }
 
-.itin-search-input:focus {
+.itin-search-input:where(:focus) {
    border-color: #5e9600f2;
    box-shadow: 0 4.5px 10px #0000002e;
 }
