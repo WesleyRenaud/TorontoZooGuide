@@ -1,9 +1,11 @@
 import { DayPlannerScheduledPillOptions } from './dayPlannerScheduledPillOptions.js';
 import { DayPlannerTimelinePillAppender } from './dayPlannerTimelinePillAppender.js';
+import { ItemRowHelper } from './itemRowHelper.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { ItineraryPillView } from './itineraryPillView.js';
 import { SpeciesFragment } from '../../../overlays/speciesFragment.js';
 import { ScheduleItemKind } from '../../../shared/enums/scheduleItemKind.js';
+import { ItemButtonName } from '../../../shared/itemButtonName.js';
 import { RegionColors } from '../../../shared/regionColors.js';
 import { TimelineLayoutConstants } from '../../../shared/timelineLayoutConstants.js';
 
@@ -17,7 +19,10 @@ export class DayPlannerTimelineView {
       }
 
       const { menu, menuButton, menuPanel } = ItineraryPillView.buildPillMenuNodes(
-         menuAriaLabel,
+         ItemButtonName.fromTemplate(
+            menuAriaLabel,
+            ItemRowHelper.readRowName(itemRow)
+         ),
          menuItems
       );
 
