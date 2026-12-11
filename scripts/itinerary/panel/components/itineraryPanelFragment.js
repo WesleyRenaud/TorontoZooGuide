@@ -1,3 +1,4 @@
+import { FlatpickrActivationBinder } from '../../../datePickers/flatpickrActivationBinder.js';
 import { ItineraryPanelFocus } from '../itineraryPanelFocus.js';
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { ItineraryPanelPopupBuilder } from './itineraryPanelPopupBuilder.js';
@@ -189,7 +190,7 @@ export class ItineraryPanelFragment {
          }
 
          isClosed = true;
-         document.removeEventListener('keydown', onKeyDown);
+         document.removeEventListener('keydown', onKeyDown, true);
          ItineraryPanelFragment.openPopupRoots = ItineraryPanelFragment.openPopupRoots.filter(
             (popupRoot) => popupRoot !== root
          );
@@ -231,6 +232,10 @@ export class ItineraryPanelFragment {
             return;
          }
 
+         if (FlatpickrActivationBinder.hasOpenPicker()) {
+            return;
+         }
+
          event.preventDefault();
          dismiss();
       }
@@ -248,7 +253,7 @@ export class ItineraryPanelFragment {
       mountEl.appendChild(root);
       ItineraryPanelFragment.openPopupRoots.push(root);
       backgroundInert.markBackgroundInert(root);
-      document.addEventListener('keydown', onKeyDown);
+      document.addEventListener('keydown', onKeyDown, true);
 
       requestAnimationFrame(() => {
          initialFocusEl?.focus?.();

@@ -21,6 +21,24 @@ export class FlatpickrActivationBinder {
    static INSTALLED_PROPERTY = '__tzgPickerActivationBound';
    static POINTER_OPENED_PROPERTY = '__tzgPickerOpenedByPointer';
    static nextCalendarId = 1;
+   static CALENDAR_SELECTOR = '.flatpickr-calendar';
+   static OPEN_CALENDAR_CLASS = 'open';
+
+   static hasOpenPicker() {
+      const doc = globalThis.document;
+
+      if (!doc) {
+         return false;
+      }
+
+      for (const calendar of doc.querySelectorAll(FlatpickrActivationBinder.CALENDAR_SELECTOR)) {
+         if (calendar.classList.contains(FlatpickrActivationBinder.OPEN_CALENDAR_CLASS)) {
+            return true;
+         }
+      }
+
+      return false;
+   }
 
    static isOpenKey(key) {
       return FlatpickrActivationBinder.OPEN_KEYS.has(key);
