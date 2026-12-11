@@ -15,7 +15,42 @@ installDomTestHooks({
    after: () => {
       delete globalThis.requestAnimationFrame;
    },
+   afterEach: () => {
+      ItineraryPanelFragment.openPopupRoots = [];
+   },
 });
+
+
+function _captureKeydownHandlers() {
+   const handlers = [];
+   const originalAdd = document.addEventListener;
+   const originalRemove = document.removeEventListener;
+
+   document.addEventListener = (type, handler) => {
+      if (type === 'keydown') {
+         handlers.push(handler);
+      }
+   };
+   document.removeEventListener = () => {};
+
+   return {
+      handlers,
+      restore() {
+         document.addEventListener = originalAdd;
+         document.removeEventListener = originalRemove;
+      },
+   };
+}
+
+
+function _mountPopup(onDismiss) {
+   return ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: document.body,
+      root: document.createElement('div'),
+      overlay: document.createElement('div'),
+      onDismiss,
+   });
+}
 
 
 test('Test_GetItineraryOverlayMountEl_TestFlow_ExpectFlow', () => {
@@ -198,6 +233,37 @@ test('Test_MountDismissablePopup_TestEscape_ExpectDismiss', () => {
    mounted.close();
 
    assert.ok(dismissals.includes('escape'));
+});
+
+
+test('Test_MountDismissablePopup_TestEscapeWithStackedPopup_ExpectOnlyTopPopupDismissed', () => {
+   const dismissals = [];
+   const capture = _captureKeydownHandlers();
+
+   using cleanup = deferCleanup(() => {
+      capture.restore();
+   });
+
+   const outer = _mountPopup(() => {
+      dismissals.push('outer');
+   });
+   const inner = _mountPopup(() => {
+      dismissals.push('inner');
+   });
+   const pressEscape = () => {
+      capture.handlers.forEach((handler) => {
+         handler({ key: 'Escape', preventDefault() {} });
+      });
+   };
+
+   pressEscape();
+   const dismissalsAfterFirstEscape = [...dismissals];
+   pressEscape();
+   outer.close();
+   inner.close();
+
+   assert.deepEqual(dismissalsAfterFirstEscape, ['inner']);
+   assert.deepEqual(dismissals, ['inner', 'outer']);
 });
 
 

@@ -287,6 +287,7 @@ export class ScheduleItemModuleController {
 
          isSubmitting = true;
          updateFieldVisibility();
+         let confirmationCancelled = false;
 
          try {
             const result = await scheduleSelectedItem(
@@ -298,6 +299,7 @@ export class ScheduleItemModuleController {
             );
 
             if (ItineraryConfirmationResult.isItineraryConfirmationCancelled(result)) {
+               confirmationCancelled = true;
                return;
             }
 
@@ -322,6 +324,10 @@ export class ScheduleItemModuleController {
          finally {
             isSubmitting = false;
             updateFieldVisibility();
+
+            if (confirmationCancelled && scheduleButton && !scheduleButton.disabled) {
+               scheduleButton.focus();
+            }
          }
       }
 
