@@ -625,3 +625,29 @@ test('Test_Install_TestTimePickerAmPm_ExpectButtonWithoutTitle', () => {
    assert.equal(ampm.getAttribute('role'), FlatpickrActivationBinder.BUTTON_ROLE);
    assert.equal(ampm.hasAttribute('title'), false);
 });
+
+
+test('Test_HasOpenPicker_TestCalendarStates_ExpectOpenDetected', () => {
+   const closedCalendar = document.createElement('div');
+   closedCalendar.className = 'flatpickr-calendar';
+   document.body.appendChild(closedCalendar);
+
+   assert.equal(FlatpickrActivationBinder.hasOpenPicker(), false);
+
+   const openCalendar = document.createElement('div');
+   openCalendar.className = 'flatpickr-calendar open';
+   document.body.appendChild(openCalendar);
+
+   assert.equal(FlatpickrActivationBinder.hasOpenPicker(), true);
+});
+
+
+test('Test_HasOpenPicker_TestNoDocument_ExpectFalse', () => {
+   const savedDocument = globalThis.document;
+
+   delete globalThis.document;
+   const hasOpenPicker = FlatpickrActivationBinder.hasOpenPicker();
+   globalThis.document = savedDocument;
+
+   assert.equal(hasOpenPicker, false);
+});

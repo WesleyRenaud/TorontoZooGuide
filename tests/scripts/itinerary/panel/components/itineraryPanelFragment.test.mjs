@@ -201,6 +201,57 @@ test('Test_MountDismissablePopup_TestEscape_ExpectDismiss', () => {
 });
 
 
+test('Test_MountDismissablePopup_TestEscapeWithOpenPicker_ExpectPickerClosedOnly', () => {
+   const dismissals = [];
+   const root = document.createElement('div');
+   const overlay = document.createElement('div');
+   const calendar = document.createElement('div');
+   const originalAdd = document.addEventListener;
+   const originalRemove = document.removeEventListener;
+   const removed = [];
+   let keyHandler = null;
+   let addedCapture = null;
+
+   calendar.className = 'flatpickr-calendar open';
+   document.body.appendChild(calendar);
+   document.addEventListener = (type, handler, capture) => {
+      if (type === 'keydown') {
+         keyHandler = handler;
+         addedCapture = capture;
+      }
+   };
+   document.removeEventListener = (type, handler, capture) => {
+      if (type === 'keydown') {
+         removed.push(capture);
+      }
+   };
+
+   using cleanup = deferCleanup(() => {
+      document.addEventListener = originalAdd;
+      document.removeEventListener = originalRemove;
+   });
+
+   const mounted = ItineraryPanelFragment.mountDismissablePopup({
+      mountEl: document.body,
+      root,
+      overlay,
+      onDismiss: () => {
+         dismissals.push('escape');
+      },
+   });
+   keyHandler?.({ key: 'Escape', preventDefault() {} });
+   const dismissalsWhilePickerOpen = [...dismissals];
+   calendar.classList.remove('open');
+   keyHandler?.({ key: 'Escape', preventDefault() {} });
+   mounted.close();
+
+   assert.equal(addedCapture, true);
+   assert.deepEqual(dismissalsWhilePickerOpen, []);
+   assert.deepEqual(dismissals, ['escape']);
+   assert.deepEqual(removed, [true]);
+});
+
+
 test('Test_MountDismissablePopup_TestDismissFlagsOff_ExpectNoOverlayOrEscape', () => {
    const dismissals = [];
    const root = document.createElement('div');
