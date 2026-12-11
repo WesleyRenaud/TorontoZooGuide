@@ -4733,14 +4733,14 @@ html.animals-page body {
 }
 
 .itin-add-btn.is-added {
-   background: #ffffff26;
-   color: var(--color-white);
-   border: 1px solid #ffffff99;
+   background: var(--color-white);
+   color: var(--color-brand-link);
+   border: 2px solid var(--color-white);
    box-shadow: none;
 }
 
 .itin-add-btn.is-added:hover {
-   background: #ffffff40;
+   background: var(--color-surface-panel);
    transform: none;
 }
 
@@ -5422,9 +5422,9 @@ html.animals-page body {
 }
 
 .itin-save-issue-select-btn.is-added {
-   background: #ffffff26;
-   color: var(--color-white);
-   border: 1px solid #ffffff99;
+   background: var(--color-white);
+   color: var(--color-brand-link);
+   border: 2px solid var(--color-white);
    box-shadow: none;
 }
 
