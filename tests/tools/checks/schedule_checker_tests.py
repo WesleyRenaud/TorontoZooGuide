@@ -3,9 +3,11 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
+import sys
 
 import pytest
 
+from api.app_string_provider import AppStringProvider
 from tools.checks.animal_app_catalogue_not_on_website_checker import AnimalAppCatalogueNotOnWebsiteChecker
 from tools.checks.animal_closure_off_display_extension_checker import AnimalClosureOffDisplayExtensionChecker
 from tools.checks.animal_off_for_season_in_app_not_on_website_checker import AnimalOffForSeasonInAppNotOnWebsiteChecker
@@ -17,6 +19,7 @@ from tools.checks.animal_website_catalogue_not_in_app_checker import AnimalWebsi
 from tools.checks.attraction_list_checker import AttractionListChecker
 from tools.checks.attraction_temporary_closure_checker import AttractionTemporaryClosureChecker
 from tools.checks.attraction_window_checker import AttractionWindowChecker
+from tools.checks.check_exit_code import CheckExitCode
 from tools.checks.check_report_parser import CheckReportParser
 from tools.checks.closure_viewing_alert_checker import ClosureViewingAlertChecker
 from tools.checks.exhibit_season_checker import ExhibitSeasonChecker
@@ -420,3 +423,59 @@ def Test_RunChecks_TestOneIssue_ExpectSingularError(
 
    assert result == 1
    assert output.endswith( '\n' + CheckReportParser.format_error_count( 1 ) + '\n' )
+
+
+def Test_Main_TestCheckCrashesAfterWritingDatabase_ExpectDatabaseRestored(
+      tmp_path: Path,
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   database = tmp_path / 'animals.db'
+   database.write_bytes( b'original' )
+
+   def crash_after_write( checked_database: Path, today: date ) -> int:
+      checked_database.write_bytes( b'partially fixed' )
+      raise RuntimeError( 'curl: (28)' )
+
+   monkeypatch.setattr( sys, 'argv', [ 'schedule_checker', '--database', str( database ) ] )
+   monkeypatch.setattr( ScheduleChecker, 'run_checks', crash_after_write )
+
+   with pytest.raises( RuntimeError ):
+      ScheduleChecker.main()
+
+   assert database.read_bytes() == b'original'
+
+
+def Test_Main_TestChecksFinish_ExpectDatabaseChangesKept(
+      tmp_path: Path,
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   database = tmp_path / 'animals.db'
+   database.write_bytes( b'original' )
+
+   def finish_after_write( checked_database: Path, today: date ) -> int:
+      checked_database.write_bytes( b'fixed' )
+      return 0
+
+   monkeypatch.setattr( sys, 'argv', [ 'schedule_checker', '--database', str( database ) ] )
+   monkeypatch.setattr( ScheduleChecker, 'run_checks', finish_after_write )
+
+   assert ScheduleChecker.main() == 0
+   assert database.read_bytes() == b'fixed'
+
+
+def Test_Main_TestSystemExitAfterWritingDatabase_ExpectRestoredDatabase(
+      tmp_path: Path,
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   database = tmp_path / 'animals.db'
+   database.write_bytes( b'original' )
+
+   def exit_after_write( checked_database: Path, today: date ) -> int:
+      checked_database.write_bytes( b'partially fixed' )
+      raise SystemExit( CheckExitCode.COULD_NOT_FINISH )
+
+   monkeypatch.setattr( sys, 'argv', [ 'schedule_checker', '--database', str( database ) ] )
+   monkeypatch.setattr( ScheduleChecker, 'run_checks', exit_after_write )
+
+   with pytest.raises( SystemExit ) as exit_info:
+      ScheduleChecker.main()
+
+   assert exit_info.value.code == CheckExitCode.COULD_NOT_FINISH
+   assert database.read_bytes() == b'original'
