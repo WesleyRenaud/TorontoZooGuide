@@ -62,17 +62,14 @@ export class DayPlannerScheduleController {
          : null;
    }
 
-   static buildArrivalTimeBounds(zooHours = {}) {
-      const earlyAdmissionMinutes = DayPlannerScheduleController.parseClockTimeMinutes(
-         zooHours.earlyAdmissionTime
-      );
-      const openMinutes = DayPlannerScheduleController.parseClockTimeMinutes(zooHours.openTime);
+   static buildArrivalTimeBounds(zooHours = {}, itinerary = {}) {
       const lastAdmissionMinutes = DayPlannerScheduleController.parseClockTimeMinutes(
          zooHours.lastAdmissionTime
       );
-      const minMinutes = Number.isFinite(earlyAdmissionMinutes)
-         ? earlyAdmissionMinutes
-         : openMinutes;
+      const minMinutes = DayPlannerScheduleController.resolveDayPlannerTimelineStartMinutes(
+         zooHours,
+         itinerary
+      );
 
       if (
          !Number.isFinite(minMinutes)

@@ -17,6 +17,12 @@ const _zooHours = {
 };
 const _arrivalTime = '10:00 AM';
 const _departureTime = '4:00 PM';
+const _afterCloseTime = '7:00 PM';
+const _earlyArrivalTime = '8:44 AM';
+const _earlyEncounterItinerary = {
+   arrivalTime: _earlyArrivalTime,
+   wildEncounters: [{ start_time: '08:45' }],
+};
 
 
 test('Test_BuildTimePickerOptions_TestMissingBounds_ExpectEmpty', () => {
@@ -38,43 +44,103 @@ test('Test_BuildTimePickerOptions_TestBounds_ExpectMinMax', () => {
 });
 
 
-test('Test_AreVisitTimesValid_TestNullHours_ExpectTrue', () => {
-   const isValid = DateSelectorTimeFields.areVisitTimesValid('', '', null);
+test('Test_ResolveVisitTimesValidationIssue_TestNullHours_ExpectNull', () => {
+   const issue = DateSelectorTimeFields.resolveVisitTimesValidationIssue('', '', null);
 
-   assert.equal(isValid, true);
+   assert.equal(issue, null);
 });
 
 
-test('Test_AreVisitTimesValid_TestOrdered_ExpectTrue', () => {
-   const isValid = DateSelectorTimeFields.areVisitTimesValid(
+test('Test_ResolveVisitTimesValidationIssue_TestOrdered_ExpectNull', () => {
+   const issue = DateSelectorTimeFields.resolveVisitTimesValidationIssue(
       _arrivalTime,
       _departureTime,
       _zooHours
    );
 
-   assert.equal(isValid, true);
+   assert.equal(issue, null);
 });
 
 
-test('Test_AreVisitTimesValid_TestReversed_ExpectFalse', () => {
-   const isValid = DateSelectorTimeFields.areVisitTimesValid(
+test('Test_ResolveVisitTimesValidationIssue_TestReversedArrival_ExpectTimeOrderOnArrival', () => {
+   const issue = DateSelectorTimeFields.resolveVisitTimesValidationIssue(
       _departureTime,
       _arrivalTime,
       _zooHours
    );
 
-   assert.equal(isValid, false);
+   assert.deepEqual(issue, {
+      message: Strings.itinerary.errors.timeOrderInvalid,
+      inputIndex: DateSelectorTimeFields.ARRIVAL_INPUT_INDEX,
+   });
 });
 
 
-test('Test_ResolveVisitTimesValidationError_TestReversedArrival_ExpectTimeOrderInvalid', () => {
-   const error = DateSelectorTimeFields.resolveVisitTimesValidationError(
-      _departureTime,
+test('Test_ResolveVisitTimesValidationIssue_TestLateDeparture_ExpectDepartureInvalidOnDeparture', () => {
+   const issue = DateSelectorTimeFields.resolveVisitTimesValidationIssue(
       _arrivalTime,
+      _afterCloseTime,
       _zooHours
    );
 
-   assert.equal(error, Strings.itinerary.errors.timeOrderInvalid);
+   assert.deepEqual(issue, {
+      message: Strings.itinerary.dayPlanner.departureTimeInvalid,
+      inputIndex: DateSelectorTimeFields.DEPARTURE_INPUT_INDEX,
+   });
+});
+
+
+test('Test_ResolveVisitTimesValidationIssue_TestEarlyArrivalWithoutItinerary_ExpectArrivalInvalid', () => {
+   const issue = DateSelectorTimeFields.resolveVisitTimesValidationIssue(
+      _earlyArrivalTime,
+      _departureTime,
+      _zooHours
+   );
+
+   assert.deepEqual(issue, {
+      message: Strings.itinerary.dayPlanner.arrivalTimeInvalid,
+      inputIndex: DateSelectorTimeFields.ARRIVAL_INPUT_INDEX,
+   });
+});
+
+
+test('Test_ResolveVisitTimesValidationIssue_TestEarlyArrivalWithEarlyEncounter_ExpectNull', () => {
+   const issue = DateSelectorTimeFields.resolveVisitTimesValidationIssue(
+      _earlyArrivalTime,
+      _departureTime,
+      _zooHours,
+      _earlyEncounterItinerary
+   );
+
+   assert.equal(issue, null);
+});
+
+
+test('Test_ShowVisitTimesValidationIssue_TestDepartureIssue_ExpectBubbleOnDepartureWrap', () => {
+   const containerEl = createDomNode('div', 'itin-date-time-fields');
+   const arrivalWrap = createDomNode('div', 'itinerary-day-time-input-wrap');
+   const departureWrap = createDomNode('div', 'itinerary-day-time-input-wrap');
+   const shown = [];
+   const anchors = [];
+   const issue = {
+      message: Strings.itinerary.dayPlanner.departureTimeInvalid,
+      inputIndex: DateSelectorTimeFields.DEPARTURE_INPUT_INDEX,
+   };
+   containerEl.appendChild(arrivalWrap);
+   containerEl.appendChild(departureWrap);
+
+   const bubble = DateSelectorTimeFields.showVisitTimesValidationIssue(
+      containerEl,
+      issue,
+      ({ anchorEl }) => {
+         anchors.push(anchorEl);
+         return { show: (message) => shown.push(message) };
+      }
+   );
+
+   assert.deepEqual(anchors, [departureWrap]);
+   assert.deepEqual(shown, [issue.message]);
+   assert.equal(typeof bubble.show, 'function');
 });
 
 
@@ -169,4 +235,33 @@ test('Test_Mount_TestReversedArrival_ExpectTimeOrderInvalid', () => {
 
    assert.equal(isArrivalValid, false);
    assert.equal(arrivalInvalidMessage, Strings.itinerary.errors.timeOrderInvalid);
+});
+
+
+test('Test_Mount_TestEarlyEncounterItinerary_ExpectEarlyArrivalValid', () => {
+   const containerEl = createDomNode('div', 'itin-date-time-fields');
+   const timeConfigs = [];
+
+   DateSelectorTimeFields.mount({
+      containerEl,
+      arrivalTime: _earlyArrivalTime,
+      departureTime: _departureTime,
+      zooHours: _zooHours,
+      itinerary: _earlyEncounterItinerary,
+      makeTimeInput: (config) => {
+         timeConfigs.push(config);
+         return createDomNode('label', 'itinerary-day-time-control', config.label);
+      },
+   });
+
+   const arrivalConfig = timeConfigs.at(Position.FIRST);
+
+   assert.equal(arrivalConfig.validateTime(_earlyArrivalTime), true);
+   assert.equal(
+      arrivalConfig.timePickerOptions.minTime,
+      DayPlannerScheduleController.buildArrivalTimeBounds(
+         _zooHours,
+         _earlyEncounterItinerary
+      ).minClockTime
+   );
 });

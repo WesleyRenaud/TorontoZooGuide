@@ -270,6 +270,7 @@ export class WizardController {
          initialArrivalTime: wizardState.arrivalTime,
          initialDepartureTime: wizardState.departureTime,
          earliestSelectableDate: earliestVisitNoon,
+         itinerary: wizardState,
          onClose: handleClose,
          onSave: handleDateNext,
          onFinish: handleDateFinish,

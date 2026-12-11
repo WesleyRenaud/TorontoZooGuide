@@ -233,6 +233,57 @@ test('Test_BuildArrivalTimeBounds_TestHours_ExpectBounds', () => {
 });
 
 
+test('Test_BuildArrivalTimeBounds_TestEarlyWildEncounter_ExpectFloorAtEncounterStart', () => {
+   const openTime = '09:30';
+   const encounterStartTime = '08:45';
+   const hours = {
+      openTime,
+      lastAdmissionTime: '15:30',
+   };
+   const itinerary = {
+      wildEncounters: [{ start_time: encounterStartTime }],
+   };
+
+   const bounds = DayPlannerScheduleController.buildArrivalTimeBounds(hours, itinerary);
+
+   assert.equal(bounds.minMinutes, DayPlannerScheduleController.parseClockTimeMinutes(encounterStartTime));
+   assert.equal(bounds.minScheduleTime, encounterStartTime);
+});
+
+
+test('Test_BuildArrivalTimeBounds_TestSavedArrivalBeforeOpen_ExpectFloorAtSavedArrival', () => {
+   const arrivalTime = '08:44';
+   const hours = {
+      openTime: '09:30',
+      lastAdmissionTime: '15:30',
+   };
+   const itinerary = {
+      arrivalTime,
+      wildEncounters: [{ start_time: '08:45' }],
+   };
+
+   const bounds = DayPlannerScheduleController.buildArrivalTimeBounds(hours, itinerary);
+
+   assert.equal(bounds.minScheduleTime, arrivalTime);
+});
+
+
+test('Test_BuildArrivalTimeBounds_TestNoEarlyItem_ExpectZooFloor', () => {
+   const openTime = '09:30';
+   const hours = {
+      openTime,
+      lastAdmissionTime: '15:30',
+   };
+   const itinerary = {
+      guardiansTalks: [{ start_time: '11:00' }],
+   };
+
+   const bounds = DayPlannerScheduleController.buildArrivalTimeBounds(hours, itinerary);
+
+   assert.equal(bounds.minScheduleTime, openTime);
+});
+
+
 test('Test_BuildArrivalTimeBounds_TestInvertedHours_ExpectNull', () => {
    const hours = {
       openTime: '10:00',

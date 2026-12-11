@@ -15,7 +15,7 @@ export class DayPlannerController {
       zooHours = {}
    ) {
       const controls = ItineraryPanelHelper.el('div', 'itinerary-day-module-controls');
-      const arrivalBounds = DayPlannerScheduleController.buildArrivalTimeBounds(zooHours);
+      const arrivalBounds = DayPlannerScheduleController.buildArrivalTimeBounds(zooHours, itinerary);
       const departureBounds = DayPlannerScheduleController.buildDepartureTimeBounds(zooHours);
 
       if (date) {

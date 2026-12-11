@@ -17,6 +17,7 @@ export class DateSelector {
    hideNextButton = false,
    titleText = null,
    subtitleText = null,
+   itinerary = {},
    onSave,
    onFinish,
    onClose,
@@ -36,6 +37,7 @@ export class DateSelector {
       let departureTime = initialDepartureTime;
       let zooHours = null;
       let timeFieldsPromise = Promise.resolve();
+      let visitTimesBubble = null;
 
       const earliestFloor = earliestSelectableDate ?? getTodayFn();
 
@@ -53,6 +55,7 @@ export class DateSelector {
             arrivalTime,
             departureTime,
             zooHours,
+            itinerary,
             strings: Strings,
             makeTimeInput,
             onArrivalTimeChange: (nextArrivalTime) => {
@@ -90,6 +93,15 @@ export class DateSelector {
          getTodayFn,
       });
 
+      function dismissVisitTimesBubble() {
+         if (!visitTimesBubble) {
+            return;
+         }
+
+         visitTimesBubble.dismiss();
+         visitTimesBubble = null;
+      }
+
       function commitDateSelection(callback) {
          const saved = model.persistCurrentDate();
 
@@ -97,11 +109,20 @@ export class DateSelector {
             return;
          }
 
-         if (!DateSelectorTimeFields.areVisitTimesValid(
+         dismissVisitTimesBubble();
+
+         const visitTimesIssue = DateSelectorTimeFields.resolveVisitTimesValidationIssue(
             arrivalTime,
             departureTime,
-            zooHours
-         )) {
+            zooHours,
+            itinerary
+         );
+
+         if (visitTimesIssue) {
+            visitTimesBubble = DateSelectorTimeFields.showVisitTimesValidationIssue(
+               elements.timesMountEl,
+               visitTimesIssue
+            );
             return;
          }
 
@@ -173,6 +194,7 @@ export class DateSelector {
       }
 
       function hide() {
+         dismissVisitTimesBubble();
          picker?.close();
 
          if (!mountEl) {

@@ -1,8 +1,13 @@
 import { ItineraryTimeView } from '../panel/components/itineraryTimeView.js';
 import { DayPlannerScheduleController } from '../panel/dayPlannerScheduleController.js';
 import { Strings } from '../../strings.js';
+import { ValidationBubbleFragment } from '../../validationBubbleFragment.js';
 
 export class DateSelectorTimeFields {
+   static ARRIVAL_INPUT_INDEX = 0;
+   static DEPARTURE_INPUT_INDEX = 1;
+   static INPUT_WRAP_SELECTOR = '.itinerary-day-time-input-wrap';
+
    static buildTimePickerOptions(bounds) {
       if (!bounds?.minClockTime || !bounds?.maxClockTime) {
          return {};
@@ -21,17 +26,18 @@ export class DateSelectorTimeFields {
       };
    }
 
-   static resolveVisitTimesValidationError(
+   static resolveVisitTimesValidationIssue(
       arrivalTime,
       departureTime,
       zooHours,
+      itinerary = {},
       strings = DateSelectorTimeFields.visitTimeValidationStrings()
    ) {
       if (!zooHours) {
          return null;
       }
 
-      const arrivalBounds = DayPlannerScheduleController.buildArrivalTimeBounds(zooHours);
+      const arrivalBounds = DayPlannerScheduleController.buildArrivalTimeBounds(zooHours, itinerary);
       const departureBounds = DayPlannerScheduleController.buildDepartureTimeBounds(zooHours);
 
       const arrivalError = DayPlannerScheduleController.resolveArrivalTimeValidationError(
@@ -41,29 +47,41 @@ export class DateSelectorTimeFields {
          strings
       );
       if (arrivalError) {
-         return arrivalError;
+         return {
+            message: arrivalError,
+            inputIndex: DateSelectorTimeFields.ARRIVAL_INPUT_INDEX,
+         };
       }
 
-      return DayPlannerScheduleController.resolveDepartureTimeValidationError(
+      const departureError = DayPlannerScheduleController.resolveDepartureTimeValidationError(
          departureTime,
          departureBounds,
          arrivalTime,
          strings
       );
+      if (departureError) {
+         return {
+            message: departureError,
+            inputIndex: DateSelectorTimeFields.DEPARTURE_INPUT_INDEX,
+         };
+      }
+
+      return null;
    }
 
-   static areVisitTimesValid(
-      arrivalTime,
-      departureTime,
-      zooHours,
-      strings = DateSelectorTimeFields.visitTimeValidationStrings()
+   static showVisitTimesValidationIssue(
+      containerEl,
+      issue,
+      createBubble = ValidationBubbleFragment.createValidationBubbleController
    ) {
-      return !DateSelectorTimeFields.resolveVisitTimesValidationError(
-         arrivalTime,
-         departureTime,
-         zooHours,
-         strings
-      );
+      const anchorEl = containerEl.querySelectorAll(DateSelectorTimeFields.INPUT_WRAP_SELECTOR)[
+         issue.inputIndex
+      ];
+      const bubble = createBubble({ anchorEl });
+
+      bubble.show(issue.message);
+
+      return bubble;
    }
 
    static mount({
@@ -71,6 +89,7 @@ export class DateSelectorTimeFields {
       arrivalTime = null,
       departureTime = null,
       zooHours = null,
+      itinerary = {},
       strings = Strings,
       makeTimeInput = ItineraryTimeView.makeItineraryTimeInput,
       onArrivalTimeChange = null,
@@ -84,7 +103,7 @@ export class DateSelectorTimeFields {
 
       const dayPlannerStrings = DateSelectorTimeFields.visitTimeValidationStrings(strings);
       const arrivalBounds = zooHours
-         ? DayPlannerScheduleController.buildArrivalTimeBounds(zooHours)
+         ? DayPlannerScheduleController.buildArrivalTimeBounds(zooHours, itinerary)
          : null;
       const departureBounds = zooHours
          ? DayPlannerScheduleController.buildDepartureTimeBounds(zooHours)

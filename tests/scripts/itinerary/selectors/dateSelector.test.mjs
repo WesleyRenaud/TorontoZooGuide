@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import { DraftStore } from '../../../../scripts/itinerary/draftStore.js';
 import { DateSelector } from '../../../../scripts/itinerary/selectors/dateSelector.js';
+import { DateSelectorTimeFields } from '../../../../scripts/itinerary/selectors/dateSelectorTimeFields.js';
 import { DateSelectorView } from '../../../../scripts/itinerary/selectors/dateSelectorView.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
@@ -22,6 +23,11 @@ const _zooHours = {
    closeTime: _closeTime,
    lastAdmissionTime: _lastAdmissionTime,
 };
+const _earlyArrivalTime = '8:44 AM';
+const _earlyEncounterItinerary = {
+   arrivalTime: _earlyArrivalTime,
+   wildEncounters: [{ start_time: '08:45' }],
+};
 
 function _createStubPicker() {
    return {
@@ -38,6 +44,14 @@ function _createFloorSelectingPicker({ setDate }) {
       },
       close() {},
       syncBounds() {},
+   };
+}
+
+function _createStubBubble(dismissals) {
+   return {
+      dismiss: () => {
+         dismissals.push(true);
+      },
    };
 }
 
@@ -348,4 +362,156 @@ test('Test_CreateItineraryDateSelectorController_TestShow_ExpectTimeFieldsMounte
    const timesMount = mountEl.querySelector('.itin-date-time-fields');
    assert.equal(Boolean(timesMount), true);
    assert.equal(timesMount.children.length, 2);
+});
+
+
+test('Test_CreateItineraryDateSelectorController_TestBlockedNext_ExpectIssueShownOnTimesMount', async () => {
+   const originalShow = DateSelectorTimeFields.showVisitTimesValidationIssue;
+   const mountEl = createDomNode('div', 'wizard-mount');
+   const shown = [];
+   const savedDates = [];
+   DateSelectorTimeFields.showVisitTimesValidationIssue = (containerEl, issue) => {
+      shown.push({ containerEl, issue });
+      return _createStubBubble([]);
+   };
+
+   using cleanup = deferCleanup(() => {
+      DateSelectorTimeFields.showVisitTimesValidationIssue = originalShow;
+   });
+
+   const controller = _createController({
+      mountEl,
+      initialArrivalTime: '4:00 PM',
+      initialDepartureTime: '10:00 AM',
+      onSave: (isoDate) => {
+         savedDates.push(isoDate);
+      },
+   });
+   controller.show();
+   await Promise.resolve();
+
+   mountEl.querySelector('.itin-next')?.click();
+
+   assert.deepEqual(savedDates, []);
+   assert.equal(shown.length, 1);
+   assert.equal(shown.at(Position.FIRST).containerEl, mountEl.querySelector('.itin-date-time-fields'));
+   assert.equal(shown.at(Position.FIRST).issue.message, Strings.itinerary.errors.timeOrderInvalid);
+});
+
+
+test('Test_CreateItineraryDateSelectorController_TestBlockedFinish_ExpectNotFinished', async () => {
+   const originalShow = DateSelectorTimeFields.showVisitTimesValidationIssue;
+   const mountEl = createDomNode('div', 'wizard-mount');
+   const finished = [];
+   const shown = [];
+   DateSelectorTimeFields.showVisitTimesValidationIssue = (containerEl, issue) => {
+      shown.push(issue);
+      return _createStubBubble([]);
+   };
+
+   using cleanup = deferCleanup(() => {
+      DateSelectorTimeFields.showVisitTimesValidationIssue = originalShow;
+   });
+
+   const controller = _createController({
+      mountEl,
+      initialArrivalTime: '4:00 PM',
+      initialDepartureTime: '10:00 AM',
+      onFinish: (isoDate) => {
+         finished.push(isoDate);
+      },
+   });
+   controller.show();
+   await Promise.resolve();
+
+   mountEl.querySelector('.itin-finish')?.click();
+
+   assert.deepEqual(finished, []);
+   assert.equal(shown.length, 1);
+});
+
+
+test('Test_CreateItineraryDateSelectorController_TestBlockedThenFixed_ExpectBubbleDismissedAndSaved', async () => {
+   const originalShow = DateSelectorTimeFields.showVisitTimesValidationIssue;
+   const mountEl = createDomNode('div', 'wizard-mount');
+   const dismissals = [];
+   const savedDates = [];
+   const timeChanges = [];
+   DateSelectorTimeFields.showVisitTimesValidationIssue = () => _createStubBubble(dismissals);
+
+   using cleanup = deferCleanup(() => {
+      DateSelectorTimeFields.showVisitTimesValidationIssue = originalShow;
+   });
+
+   const controller = _createController({
+      mountEl,
+      initialArrivalTime: '4:00 PM',
+      initialDepartureTime: '10:00 AM',
+      onSave: (isoDate) => {
+         savedDates.push(isoDate);
+      },
+      deps: {
+         makeTimeInput: (config) => {
+            timeChanges.push(config.onChange);
+            return _createStubTimeInput(config);
+         },
+      },
+   });
+   controller.show();
+   await Promise.resolve();
+   mountEl.querySelector('.itin-next')?.click();
+
+   timeChanges.at(Position.FIRST)('10:00 AM');
+   timeChanges.at(Position.SECOND)('4:00 PM');
+   mountEl.querySelector('.itin-next')?.click();
+
+   assert.equal(dismissals.length, 1);
+   assert.equal(savedDates.length, 1);
+});
+
+
+test('Test_CreateItineraryDateSelectorController_TestBlockedThenHide_ExpectBubbleDismissed', async () => {
+   const originalShow = DateSelectorTimeFields.showVisitTimesValidationIssue;
+   const mountEl = createDomNode('div', 'wizard-mount');
+   const dismissals = [];
+   DateSelectorTimeFields.showVisitTimesValidationIssue = () => _createStubBubble(dismissals);
+
+   using cleanup = deferCleanup(() => {
+      DateSelectorTimeFields.showVisitTimesValidationIssue = originalShow;
+   });
+
+   const controller = _createController({
+      mountEl,
+      initialArrivalTime: '4:00 PM',
+      initialDepartureTime: '10:00 AM',
+   });
+   controller.show();
+   await Promise.resolve();
+   mountEl.querySelector('.itin-next')?.click();
+
+   controller.hide();
+   controller.hide();
+
+   assert.equal(dismissals.length, 1);
+});
+
+
+test('Test_CreateItineraryDateSelectorController_TestEarlyEncounterItinerary_ExpectEarlyArrivalSaved', async () => {
+   const mountEl = createDomNode('div', 'wizard-mount');
+   const savedDates = [];
+   const controller = _createController({
+      mountEl,
+      initialArrivalTime: _earlyArrivalTime,
+      initialDepartureTime: '4:00 PM',
+      itinerary: _earlyEncounterItinerary,
+      onSave: (isoDate) => {
+         savedDates.push(isoDate);
+      },
+   });
+   controller.show();
+   await Promise.resolve();
+
+   mountEl.querySelector('.itin-next')?.click();
+
+   assert.equal(savedDates.length, 1);
 });
