@@ -6,6 +6,8 @@ import { OverlayBackgroundInert } from '../../../overlays/overlayBackgroundInert
 import { Strings } from '../../../strings.js';
 
 export class ItineraryPanelFragment {
+   static openPopupRoots = [];
+
    static getItineraryOverlayMountEl() {
       return document.getElementById('itineraryFlow')
          ?? document.querySelector('.map-container');
@@ -189,6 +191,9 @@ export class ItineraryPanelFragment {
 
          isClosed = true;
          document.removeEventListener('keydown', onKeyDown, true);
+         ItineraryPanelFragment.openPopupRoots = ItineraryPanelFragment.openPopupRoots.filter(
+            (popupRoot) => popupRoot !== root
+         );
          backgroundInert.restoreBackground();
 
          if (root.__tzgPopupCleanup === close) {
@@ -223,6 +228,10 @@ export class ItineraryPanelFragment {
             return;
          }
 
+         if (ItineraryPanelFragment.openPopupRoots.at(-1) !== root) {
+            return;
+         }
+
          if (FlatpickrActivationBinder.hasOpenPicker()) {
             return;
          }
@@ -242,6 +251,7 @@ export class ItineraryPanelFragment {
       root.__tzgPopupCleanup = close;
 
       mountEl.appendChild(root);
+      ItineraryPanelFragment.openPopupRoots.push(root);
       backgroundInert.markBackgroundInert(root);
       document.addEventListener('keydown', onKeyDown, true);
 

@@ -1117,3 +1117,58 @@ test('Test_HandleSchedule_TestCancelledConfirmation_ExpectSilentReturn', async (
 
    assert.deepEqual(notices, []);
 });
+
+
+test('Test_HandleSchedule_TestCancelledConfirmation_ExpectScheduleButtonFocused', async () => {
+   const refs = _createRefs({ selection: _EVENT_TYPES.at(Position.FIRST) });
+   const focused = [];
+   const originalIsCancelled = ItineraryConfirmationResult.isItineraryConfirmationCancelled;
+
+   refs.scheduleButton.focus = () => {
+      focused.push(refs.scheduleButton.disabled);
+   };
+   ItineraryConfirmationResult.isItineraryConfirmationCancelled = () => true;
+
+   using cleanup = deferCleanup(() => {
+      ItineraryConfirmationResult.isItineraryConfirmationCancelled = originalIsCancelled;
+   });
+
+   const controller = _createController({
+      refs,
+      scheduleTimeFields: {
+         getScheduleTimeOptions: () => ({}),
+      },
+      deps: {
+         scheduleSelectedItem: async () => ({ cancelled: true }),
+         itinerarySuccess: () => false,
+         requiresNotOnItineraryConfirmation: () => false,
+      },
+   });
+   await controller.handleSchedule();
+
+   assert.deepEqual(focused, [false]);
+});
+
+
+test('Test_HandleSchedule_TestCompletedSchedule_ExpectScheduleButtonNotFocused', async () => {
+   const refs = _createRefs({ selection: _EVENT_TYPES.at(Position.FIRST) });
+   const focused = [];
+
+   refs.scheduleButton.focus = () => {
+      focused.push(true);
+   };
+
+   const controller = _createController({
+      refs,
+      scheduleTimeFields: {
+         getScheduleTimeOptions: () => ({}),
+      },
+      deps: {
+         scheduleSelectedItem: async () => ({}),
+         itinerarySuccess: () => true,
+      },
+   });
+   await controller.handleSchedule();
+
+   assert.deepEqual(focused, []);
+});
