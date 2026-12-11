@@ -70,11 +70,14 @@ test('Test_CreateContent_TestToggleKeep_ExpectDropped', () => {
    ];
    const { content, getKeptItems } = VisitWindowOverflowView.createContent(issues);
    const button = content.querySelector('.itin-save-issue-select-btn');
+   const nameBeforeToggle = button.getAttribute('aria-label');
 
    button.click();
 
    assert.deepEqual(getKeptItems(), []);
    assert.equal(button.textContent, Strings.itinerary.actions.addSymbol);
+   assert.equal(button.getAttribute('aria-pressed'), 'false');
+   assert.equal(button.getAttribute('aria-label'), nameBeforeToggle);
 });
 
 
@@ -91,8 +94,9 @@ test('Test_CreateContent_TestKeepButton_ExpectAriaWithItemName', () => {
 
    assert.equal(
       keepButton.getAttribute('aria-label'),
-      ItemButtonName.fromTemplate(Strings.itinerary.aria.removeFromItinerary, talkItem.name)
+      ItemButtonName.fromTemplate(Strings.itinerary.aria.keepInItinerary, talkItem.name)
    );
+   assert.equal(keepButton.getAttribute('aria-pressed'), 'true');
 });
 
 
@@ -150,4 +154,23 @@ test('Test_ImageDirectoryForItem_TestWildEncounter_ExpectWildEncounters', () => 
    const directory = VisitWindowOverflowView.imageDirectoryForItem(item);
 
    assert.equal(directory, 'wild-encounters');
+});
+
+
+test('Test_CreateContent_TestToggleKeepTwice_ExpectAriaPressedRestored', () => {
+   const issues = [
+      {
+         type: ItineraryErrorType.SCHEDULED_ITEM_OUTSIDE_VISIT_HOURS,
+         items: [talkItem],
+      },
+   ];
+   const { content } = VisitWindowOverflowView.createContent(issues);
+   const button = content.querySelector('.itin-save-issue-select-btn');
+
+   button.click();
+   const pressedAfterDrop = button.getAttribute('aria-pressed');
+   button.click();
+
+   assert.equal(pressedAfterDrop, 'false');
+   assert.equal(button.getAttribute('aria-pressed'), 'true');
 });

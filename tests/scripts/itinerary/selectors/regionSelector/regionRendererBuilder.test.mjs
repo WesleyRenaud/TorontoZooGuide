@@ -14,6 +14,7 @@ test('Test_CreateChoiceIndicator_TestSelected_ExpectMinus', () => {
 
    assert.equal(indicator.className, 'itin-add-btn is-added');
    assert.equal(indicator.textContent, '−');
+   assert.equal(indicator.getAttribute('aria-hidden'), 'true');
 });
 
 
@@ -24,6 +25,7 @@ test('Test_CreateChoiceIndicator_TestUnselected_ExpectPlus', () => {
 
    assert.equal(indicator.className, 'itin-add-btn');
    assert.equal(indicator.textContent, '+');
+   assert.equal(indicator.getAttribute('aria-hidden'), 'true');
 });
 
 

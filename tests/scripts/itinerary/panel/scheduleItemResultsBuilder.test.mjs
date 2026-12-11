@@ -44,10 +44,7 @@ test('Test_CreateSelectButton_TestUnselected_ExpectSelectAriaWithItemName', () =
 
    assert.equal(
       button.getAttribute('aria-label'),
-      ItemButtonName.fromLabel(
-         Strings.itinerary.actions.addSymbol,
-         ItemButtonName.fromTemplate(Strings.itinerary.scheduleItem.selectItem, name)
-      )
+      ItemButtonName.fromTemplate(Strings.itinerary.scheduleItem.selectItem, name)
    );
 });
 
@@ -60,19 +57,16 @@ test('Test_CreateSelectButton_TestSelected_ExpectAddedState', () => {
       isSelected: () => selected,
       onSelect: () => {},
    });
+   const nameBeforeToggle = button.getAttribute('aria-label');
    selected = true;
 
    updateButtonState();
 
    assert.equal(button.textContent, '✓');
    assert.equal(button.classList.contains('is-added'), selected);
-   assert.equal(
-      button.getAttribute('aria-label'),
-      ItemButtonName.fromLabel(
-         '✓',
-         ItemButtonName.fromTemplate(Strings.itinerary.scheduleItem.itemSelected, name)
-      )
-   );
+   assert.equal(button.getAttribute('aria-pressed'), String(selected));
+   assert.equal(nameBeforeToggle, ItemButtonName.fromTemplate(Strings.itinerary.scheduleItem.selectItem, name));
+   assert.equal(button.getAttribute('aria-label'), nameBeforeToggle);
 });
 
 
@@ -150,9 +144,6 @@ test('Test_CreateResultRow_TestRow_ExpectSelectAriaFromTitleGetter', () => {
    assert.equal(button.tagName, 'button');
    assert.equal(
       button.getAttribute('aria-label'),
-      ItemButtonName.fromLabel(
-         Strings.itinerary.actions.addSymbol,
-         ItemButtonName.fromTemplate(Strings.itinerary.scheduleItem.selectItem, row.name)
-      )
+      ItemButtonName.fromTemplate(Strings.itinerary.scheduleItem.selectItem, row.name)
    );
 });

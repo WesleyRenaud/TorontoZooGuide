@@ -107,11 +107,9 @@ test('Test_CreateToggleButton_TestAdd_ExpectAddAriaWithItemName', () => {
 
    assert.equal(
       button.getAttribute('aria-label'),
-      ItemButtonName.fromLabel(
-         Strings.itinerary.actions.addSymbol,
-         ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, name)
-      )
+      ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, name)
    );
+   assert.equal(button.getAttribute('aria-pressed'), 'false');
 });
 
 
@@ -132,19 +130,15 @@ test('Test_CreateToggleButton_TestClick_ExpectToggle', () => {
          else selected.add(id);
       },
    });
+   const nameBeforeToggle = button.getAttribute('aria-label');
 
    button.listeners.click({ stopPropagation() {} });
 
    assert.deepEqual(toggles, [row]);
    assert.equal(button.textContent, Strings.itinerary.actions.remove);
    assert.equal(button.getAttribute('aria-pressed'), 'true');
-   assert.equal(
-      button.getAttribute('aria-label'),
-      ItemButtonName.fromLabel(
-         Strings.itinerary.actions.remove,
-         ItemButtonName.fromTemplate(Strings.itinerary.aria.removeFromItinerary, name)
-      )
-   );
+   assert.equal(button.getAttribute('aria-label'), nameBeforeToggle);
+   assert.equal(nameBeforeToggle, ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, name));
 });
 
 
@@ -188,9 +182,6 @@ test('Test_CreateResultRowsFragment_TestRows_ExpectToggleAriaPerRowName', () => 
       (child) => child.querySelector('.itin-add-btn').getAttribute('aria-label')
    );
    assert.deepEqual(ariaLabels, rows.map(
-      (row) => ItemButtonName.fromLabel(
-         Strings.itinerary.actions.addSymbol,
-         ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, row.name)
-      )
+      (row) => ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, row.name)
    ));
 });

@@ -22,15 +22,9 @@ export class ItineraryStrings {
       },
       aria: {
          addToItinerary: 'Add {name} to itinerary',
-         addToItineraryWithScheduleOverride: (
-            'Add {name} to itinerary with adjusted talk time'
-         ),
          closeBuilder: 'Close itinerary builder',
+         keepInItinerary: 'Keep {name}',
          panel: 'Itinerary panel',
-         removeFromItinerary: 'Remove {name} from itinerary',
-         removeFromItineraryWithScheduleOverride: (
-            'Remove {name} from itinerary with adjusted talk time'
-         ),
          selectRegionsAndExhibits: 'Select regions and exhibits',
       },
       map: {
@@ -330,7 +324,6 @@ export class ItineraryStrings {
          durationPlaceholder: 'Minutes (optional)',
          emptyResults: 'No matching items found.',
          selectItem: 'Select {name}',
-         itemSelected: 'Selected {name}',
          schedulingBusy: 'Scheduling…',
       },
       itemImage: title => `${title} image`,
@@ -385,6 +378,7 @@ export class ItineraryStrings {
          wildEncountersSubtitle: 'The following encounters are not available on your new date.',
          emptyItineraryTitle: 'Your itinerary is now empty',
          keepInItinerary: 'Keep',
+         keepOrRemoveAria: 'Keep or remove {name}',
          removeFromItineraryHint: 'This item will stay on your itinerary when you accept.',
       },
       searchPlaceholder: 'Search...',

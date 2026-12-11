@@ -1,4 +1,5 @@
 import { ItemButtonName } from '../../../shared/itemButtonName.js';
+import { ToggleButtonName } from '../../../shared/toggleButtonName.js';
 import { Strings } from '../../../strings.js';
 
 export class RemovedItemsPopupKeepButtonStore {
@@ -15,15 +16,17 @@ export class RemovedItemsPopupKeepButtonStore {
             ? strings.itinerary.dayPlanner.remove
             : removedItemsStrings.keepInItinerary,
          title: selected ? removedItemsStrings.removeFromItineraryHint : '',
-         ariaPressed: selected ? 'true' : 'false',
       };
    }
 
-   static applyKeepOverrideButtonState(button, state, name) {
+   static applyKeepOverrideButtonState(button, state, name, strings = Strings) {
       button.classList.toggle('is-selected', state.selected);
-      button.setAttribute('aria-pressed', state.ariaPressed);
       button.textContent = state.textContent;
-      button.setAttribute('aria-label', ItemButtonName.fromLabel(state.textContent, name));
+      ToggleButtonName.apply(
+         button,
+         ItemButtonName.fromTemplate(strings.itinerary.removedItems.keepOrRemoveAria, name),
+         state.selected
+      );
       button.title = state.title;
    }
 }

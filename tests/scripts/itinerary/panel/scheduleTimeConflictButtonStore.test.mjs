@@ -65,7 +65,7 @@ test('Test_GetConflictSelectionButtonState_TestSelected_ExpectRemoveAction', () 
       requiresTrimOverride: false,
       disabled: false,
       textContent: Strings.itinerary.actions.remove,
-      ariaLabel: ItemButtonName.fromTemplate(Strings.itinerary.aria.removeFromItinerary, greatBarrierReef.name),
+      ariaLabel: ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, greatBarrierReef.name),
    });
 });
 
@@ -83,7 +83,7 @@ test('Test_GetConflictSelectionButtonState_TestBlocked_ExpectDisabled', () => {
 });
 
 
-test('Test_GetConflictSelectionButtonState_TestTrimOverride_ExpectOverrideAria', () => {
+test('Test_GetConflictSelectionButtonState_TestTrimOverride_ExpectSameAriaAsPlainItem', () => {
    const selection = ScheduleConflictChecker.createConflictSelection();
    ScheduleConflictChecker.toggleConflictItemSelection(selection, grizzly);
 
@@ -98,20 +98,8 @@ test('Test_GetConflictSelectionButtonState_TestTrimOverride_ExpectOverrideAria',
    );
    assert.equal(
       state.ariaLabel,
-      ItemButtonName.fromTemplate(
-         Strings.itinerary.aria.addToItineraryWithScheduleOverride,
-         africanLionTalk.name
-      )
+      ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, africanLionTalk.name)
    );
-});
-
-
-test('Test_PickAriaTemplate_TestSelectedWithOverride_ExpectRemoveOverrideTemplate', () => {
-   const aria = Strings.itinerary.aria;
-
-   const template = ScheduleTimeConflictButtonStore.pickAriaTemplate(aria, true, true);
-
-   assert.equal(template, aria.removeFromItineraryWithScheduleOverride);
 });
 
 
@@ -128,6 +116,7 @@ test('Test_ApplyConflictSelectionButtonState_TestUnselected_ExpectAddAttributes'
    assert.equal(button.disabled, state.disabled);
    assert.equal(button.textContent, state.textContent);
    assert.equal(button.getAttribute('aria-label'), state.ariaLabel);
+   assert.equal(button.getAttribute('aria-pressed'), 'false');
    assert.equal(button.classList.contains('is-added'), state.selected);
    assert.equal(button.classList.contains('requires-trim-override'), state.requiresTrimOverride);
 });
@@ -146,6 +135,30 @@ test('Test_ApplyConflictSelectionButtonState_TestSelected_ExpectRemoveAttributes
 
    assert.equal(button.textContent, Strings.itinerary.actions.remove);
    assert.equal(button.classList.contains('is-added'), true);
+   assert.equal(button.getAttribute('aria-pressed'), 'true');
    assert.equal(ScheduleConflictChecker.isConflictItemSelected(selection, greatBarrierReef), true);
    assert.equal(ScheduleConflictChecker.canSelectConflictItem(selection, greatBarrierReef), true);
+});
+
+
+test('Test_ApplyConflictSelectionButtonState_TestToggleOff_ExpectAriaPressedFalse', () => {
+   const selection = ScheduleConflictChecker.createConflictSelection();
+   const button = createDomNode('button', 'itin-save-issue-select-btn');
+   ScheduleConflictChecker.toggleConflictItemSelection(selection, greatBarrierReef);
+   ScheduleTimeConflictButtonStore.applyConflictSelectionButtonState(
+      button,
+      ScheduleTimeConflictButtonStore.getConflictSelectionButtonState(selection, greatBarrierReef)
+   );
+   const pressedWhileSelected = button.getAttribute('aria-pressed');
+   const nameWhileSelected = button.getAttribute('aria-label');
+
+   ScheduleConflictChecker.toggleConflictItemSelection(selection, greatBarrierReef);
+   ScheduleTimeConflictButtonStore.applyConflictSelectionButtonState(
+      button,
+      ScheduleTimeConflictButtonStore.getConflictSelectionButtonState(selection, greatBarrierReef)
+   );
+
+   assert.equal(pressedWhileSelected, 'true');
+   assert.equal(button.getAttribute('aria-pressed'), 'false');
+   assert.equal(button.getAttribute('aria-label'), nameWhileSelected);
 });

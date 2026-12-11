@@ -323,10 +323,7 @@ test('Test_Show_TestTitleOnly_ExpectToggleAriaUsesTitle', async () => {
 
    assert.equal(
       ariaLabel,
-      ItemButtonName.fromLabel(
-         Strings.itinerary.actions.addSymbol,
-         ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, 'African Lion')
-      )
+      ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, 'African Lion')
    );
 });
 
@@ -339,9 +336,6 @@ test('Test_Show_TestItemNameGetter_ExpectToggleAriaUsesItemName', async () => {
 
    assert.equal(
       ariaLabel,
-      ItemButtonName.fromLabel(
-         Strings.itinerary.actions.addSymbol,
-         ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, 'Lion')
-      )
+      ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, 'Lion')
    );
 });
