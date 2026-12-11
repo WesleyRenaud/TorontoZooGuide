@@ -30,7 +30,13 @@ html, body {
 html :focus-visible,
 html [aria-current="page"]:focus-visible,
 .map-date-field.has-readout:has(> #mapDate:focus-visible),
-.flatpickr-calendar .flatpickr-am-pm:focus-visible {
+.flatpickr-calendar .flatpickr-am-pm:focus-visible,
+.itin-add-btn.is-added:focus-visible,
+.itin-save-issue-select-btn.is-added:focus-visible,
+html .console-operations-input:focus-visible,
+html .console-operations-textarea:focus-visible,
+html .console-operations-datetime:focus-visible,
+html .console-operations-multi-time-field .console-operations-datetime:focus-visible {
    outline: var(--focus-ring-width) solid var(--focus-ring-color);
    outline-offset: var(--focus-ring-offset);
    box-shadow: 0 0 0 calc(
@@ -6646,4 +6652,24 @@ html.animals-page body {
       margin-left: auto;
       color: var(--color-brand-text);
    }
+}
+
+.schedule-item-module .itin-prev:focus-visible,
+.schedule-item-module .itin-finish:focus-visible {
+   box-shadow:
+      0 0 0 calc(
+         var(--focus-ring-width)
+         + var(--focus-ring-contrast-width)
+      ) var(--focus-ring-contrast),
+      0 3.5px 8px #0000002e;
+}
+
+.itin-removed-keep-btn.is-selected:focus-visible {
+   box-shadow:
+      0 0 0 calc(
+         var(--focus-ring-width)
+         + var(--focus-ring-contrast-width)
+      ) var(--focus-ring-contrast),
+      0 0 0 0.75px #ffffff8c,
+      0 2px 4.5px #0000002e;
 }
