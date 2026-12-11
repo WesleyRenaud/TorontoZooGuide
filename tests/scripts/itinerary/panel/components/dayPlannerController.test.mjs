@@ -33,9 +33,14 @@ test('Test_MakeDayPlannerControls_TestArrivalAndDeparture_ExpectWiredInputs', ()
    const departureLabel = 'Departure';
    const arrivalError = 'arrival bad';
    const timeConfigs = [];
+   const arrivalBoundsArgs = [];
+   const itinerary = { arrivalTime, departureTime };
 
    ItineraryPanelHelper.el = _createElement;
-   DayPlannerScheduleController.buildArrivalTimeBounds = () => ({ min: '09:00' });
+   DayPlannerScheduleController.buildArrivalTimeBounds = (...args) => {
+      arrivalBoundsArgs.push(args);
+      return { min: '09:00' };
+   };
    DayPlannerScheduleController.buildDepartureTimeBounds = () => ({ max: '18:00' });
    DayPlannerScheduleController.resolveArrivalTimeValidationError = () => arrivalError;
    DayPlannerScheduleController.resolveDepartureTimeValidationError = () => null;
@@ -55,7 +60,7 @@ test('Test_MakeDayPlannerControls_TestArrivalAndDeparture_ExpectWiredInputs', ()
 
    const controls = DayPlannerController.makeDayPlannerControls(
       visitDate,
-      { arrivalTime, departureTime },
+      itinerary,
       {
          onArrivalTimeChange: () => {},
          onDepartureTimeChange: () => {},
@@ -76,6 +81,7 @@ test('Test_MakeDayPlannerControls_TestArrivalAndDeparture_ExpectWiredInputs', ()
    assert.equal(controls.className, 'itinerary-day-module-controls');
    assert.equal(controls.children.at(Position.FIRST).textContent, visitDate);
    assert.equal(timeConfigs.length, 2);
+   assert.equal(arrivalBoundsArgs.at(Position.FIRST).at(Position.SECOND), itinerary);
    assert.equal(arrivalConfig.label, arrivalLabel);
    assert.equal(arrivalConfig.value, arrivalTime);
    assert.equal(arrivalConfig.validateTime(arrivalTime), false);

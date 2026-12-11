@@ -87,6 +87,32 @@ test('Test_OpenItineraryWizard_TestDepsWiring_ExpectShowsStartStep', async () =>
 });
 
 
+test('Test_OpenItineraryWizard_TestDateStep_ExpectWizardStatePassedAsItinerary', async () => {
+   const mountEl = createDomNode('div', 'wizard-mount');
+   const wizard = ItineraryWizardStore.createItineraryWizardState({});
+   const dateStepOptions = [];
+
+   await WizardController.openItineraryWizard({
+      mountEl,
+      deps: {
+         loadItinerary: async () => null,
+         resolveEarliestVisitDate: async () => makeNoonDate(_year, _juneIndex, _day),
+         createWizardState: () => wizard,
+         createDateStepController: (options) => {
+            dateStepOptions.push(options);
+            return { show() {} };
+         },
+         selectionStepConfigs: [],
+         finalizeWizard: async () => ({}),
+         showConfirmPopup: () => {},
+         syncAnimalDraft: () => {},
+      },
+   });
+
+   assert.equal(dateStepOptions.at(Position.FIRST).itinerary, wizard.state);
+});
+
+
 test('Test_OpenItineraryWizard_TestCloseWithoutChanges_ExpectClearsMount', async () => {
    const mountEl = createDomNode('div', 'wizard-mount');
    mountEl.appendChild(createDomNode('div', 'keep'));
