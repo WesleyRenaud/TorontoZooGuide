@@ -172,7 +172,11 @@ test('Test_Discarding_TestDiscardingFromTheSavePromptClosesTheWizard_ExpectOk', 
       },
    });
    await closeHandler?.();
-   popupConfig?.onCancel?.();
+   popupConfig.onDismiss();
+
+   assert.equal(mountEl.children.length, 1);
+
+   popupConfig.onCancel();
 
    assert.equal(mountEl.children.length, 0);
 });
