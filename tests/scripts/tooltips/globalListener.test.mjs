@@ -40,8 +40,15 @@ function _captureDocumentListeners() {
 }
 
 
+function _buttonRoleSpeciesLink(speciesLink) {
+   return {
+      ...speciesLink,
+      getAttribute: (name) => (name === 'role' ? 'button' : null),
+   };
+}
+
 function _speciesKeyEvent(key, { inTooltip = true } = {}) {
-   const speciesLink = { dataset: { index: '0' }, inTooltip };
+   const speciesLink = _buttonRoleSpeciesLink({ dataset: { index: '0' }, inTooltip });
 
    return {
       key,
@@ -80,12 +87,12 @@ test('Test_CreateTooltipGlobalListeners_TestInstall_ExpectHandlers', () => {
 });
 
 
-test('Test_CreateTooltipGlobalListeners_TestExternalLink_ExpectOpened', () => {
+test('Test_CreateTooltipGlobalListeners_TestAnchorSpeciesLink_ExpectNoWindowOpen', () => {
    const listeners = { click: null, keydown: null };
    const originalAdd = document.addEventListener;
    const originalOpen = window.open;
    const opens = [];
-   const href = 'https://example.test';
+   const stops = [];
    document.addEventListener = (type, handler) => {
       listeners[type] = handler;
    };
@@ -103,13 +110,46 @@ test('Test_CreateTooltipGlobalListeners_TestExternalLink_ExpectOpened', () => {
    listeners.click({
       target: {
          closest: (selector) => (selector === '.species-link'
-            ? { dataset: { externalHref: href } }
+            ? { dataset: {}, tagName: 'A' }
             : null),
       },
-      stopPropagation() {},
+      stopPropagation() {
+         stops.push(true);
+      },
    });
 
-   assert.deepEqual(opens, [[href, '_blank']]);
+   assert.deepEqual(opens, []);
+   assert.equal(stops.length, Position.SECOND);
+});
+
+
+test('Test_CreateTooltipGlobalListeners_TestEnterOnAnchorSpeciesLink_ExpectNotHandled', () => {
+   const captured = _captureDocumentListeners();
+   const clicked = [];
+   const anchorLink = { dataset: { index: '0' }, inTooltip: true, tagName: 'A' };
+   const enterEvent = {
+      key: 'Enter',
+      target: {
+         closest: (selector) => (selector === '.species-link' ? anchorLink : null),
+      },
+      defaultPrevented: false,
+      preventDefault() { this.defaultPrevented = true; },
+      stopPropagation() {},
+   };
+
+   using cleanup = deferCleanup(() => {
+      captured.restore();
+   });
+
+   const api = _createApi({
+      getItemAtIndex: () => ({ species: 'African Lion' }),
+      onAnimalCardClick: (value) => clicked.push(value),
+   });
+   api.install();
+   captured.listeners.keydown(enterEvent);
+
+   assert.equal(enterEvent.defaultPrevented, false);
+   assert.deepEqual(clicked, []);
 });
 
 
@@ -136,7 +176,7 @@ test('Test_CreateTooltipGlobalListeners_TestSpeciesLink_ExpectAnimalClick', () =
    listeners.click({
       target: {
          closest: (selector) => (selector === '.species-link'
-            ? { dataset: { index: String(Position.SECOND), externalHref: '' } }
+            ? _buttonRoleSpeciesLink({ dataset: { index: String(Position.SECOND), externalHref: '' } })
             : null),
       },
       stopPropagation() {},

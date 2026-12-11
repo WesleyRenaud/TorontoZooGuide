@@ -32,6 +32,7 @@ export class SelectorControllerFactory {
    getInfoLink = () => null,
    onTitleClick = null,
    shouldEnableTitleClick = null,
+   getTitleHref = null,
 
    makeSelection = row => ({ id: getId(row) }),
 
@@ -75,6 +76,7 @@ export class SelectorControllerFactory {
             getInfoLink: onTitleClick ? () => null : getInfoLink,
             onTitleClick,
             shouldEnableTitleClick,
+            getTitleHref,
          });
 
       function getSelectionSnapshot() {

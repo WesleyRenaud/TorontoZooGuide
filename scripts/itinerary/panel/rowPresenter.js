@@ -49,7 +49,7 @@ export class RowPresenter {
       }
 
       return {
-         onNameClick: () => window.open(link, '_blank'),
+         nameHref: link,
          nameButtonLabelTemplate: Strings.itinerary.panel.nameButtonInfo,
       };
    }

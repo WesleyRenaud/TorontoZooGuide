@@ -28,6 +28,7 @@ export class ItemRowHelper {
       species,
       enclosureName,
       onNameClick,
+      nameHref = null,
    } = {}) {
       if (species !== undefined) {
          return SpeciesLinkTitleBuilder.createAnimalTitleLinkElement({
@@ -35,6 +36,7 @@ export class ItemRowHelper {
             enclosureName,
             className: ItemRowHelper.NAME_CLASS,
             onClick: onNameClick,
+            href: nameHref,
          });
       }
 
@@ -43,6 +45,7 @@ export class ItemRowHelper {
          suffix: nameSuffix,
          className: ItemRowHelper.NAME_CLASS,
          onClick: onNameClick,
+         href: nameHref,
       });
    }
 }

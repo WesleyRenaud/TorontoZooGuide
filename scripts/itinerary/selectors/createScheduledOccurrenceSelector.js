@@ -112,15 +112,7 @@ export class CreateScheduledOccurrenceSelector {
          }),
          getImageSrc,
          getInfoLink: () => null,
-         onTitleClick: typeof getLink === 'function'
-            ? (row) => {
-               const link = getLink(row);
-
-               if (link) {
-                  window.open(link, '_blank');
-               }
-            }
-            : null,
+         getTitleHref: getLink,
          makeSelection,
 
          topTitle: Strings.itinerary.selectors.builderTitle,

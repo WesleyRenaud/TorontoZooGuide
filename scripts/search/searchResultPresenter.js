@@ -99,6 +99,7 @@ export class SearchResultPresenter {
       getInfoLink = () => null,
       onTitleClick = null,
       shouldEnableTitleClick = null,
+      getTitleHref = null,
    } = {}) {
       const getImageName = presentation.getImageName ?? presentation.getTitle;
 
@@ -113,6 +114,7 @@ export class SearchResultPresenter {
          getInfoLink,
          onTitleClick,
          shouldEnableTitleClick,
+         getTitleHref,
       });
    }
 

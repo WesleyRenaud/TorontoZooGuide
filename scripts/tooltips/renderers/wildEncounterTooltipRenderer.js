@@ -1,3 +1,4 @@
+import { SpeciesLinkTitleBuilder } from '../../animals/speciesLinkTitleBuilder.js';
 import { AssetKeyNormalizer } from '../../assets/assetKeyNormalizer.js';
 import { CardFactory } from './cardFactory.js';
 import { StoredSelectionNormalizer } from '../../itinerary/selectors/base/storedSelectionNormalizer.js';
@@ -21,14 +22,7 @@ export class WildEncounterTooltipRenderer {
             alt: name,
             fallbackSrc: 'images/icons/wild-encounter/wild-encounter.png',
          },
-         title: {
-            text: name,
-            className: link ? 'species-link' : '',
-            dataset: {
-               index,
-               externalHref: link,
-            },
-         },
+         title: SpeciesLinkTitleBuilder.createTooltipTitle(name, link),
          details: [
             w.meeting_spot || '',
             times ? Strings.tooltips.times(times) : '',

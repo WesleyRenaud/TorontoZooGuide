@@ -44,14 +44,7 @@ export class AttractionSelector {
          getSubtitle: AttractionSelectorModel.getAttractionSubtitle,
          getImageSrc: AttractionSelectorModel.buildAttractionImageSrc,
          getInfoLink: () => null,
-         onTitleClick: (row) => {
-            const link = AttractionSelectorModel.getAttractionInfoLink(row);
-
-            if (link) {
-               window.open(link, '_blank');
-            }
-         },
-         shouldEnableTitleClick: (row) => Boolean(AttractionSelectorModel.getAttractionInfoLink(row)),
+         getTitleHref: AttractionSelectorModel.getAttractionInfoLink,
 
          makeSelection: AttractionSelectorModel.makeAttractionSelection,
 

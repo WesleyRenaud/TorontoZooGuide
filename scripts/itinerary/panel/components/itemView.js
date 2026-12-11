@@ -15,6 +15,7 @@ export class ItemView {
       alertLine = '',
       alertTone = 'default',
       onNameClick = null,
+      nameHref = null,
       nameButtonLabelTemplate,
       rowIdScope,
       rowItemType,
@@ -43,6 +44,7 @@ export class ItemView {
          species,
          enclosureName,
          onNameClick,
+         nameHref,
       });
       text.appendChild(nameElement);
 

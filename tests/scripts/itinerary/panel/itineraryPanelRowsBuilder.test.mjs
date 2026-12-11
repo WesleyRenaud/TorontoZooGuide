@@ -18,6 +18,8 @@ import { SpeciesFragment } from '../../../../scripts/overlays/speciesFragment.js
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { NewTabLink } from '../../../../scripts/shared/newTabLink.js';
+import { FormatString } from '../../../../scripts/strings/formatString.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import {
@@ -1180,13 +1182,7 @@ test('Test_BuildAnimalRows_TestInvalidAssetPath_ExpectOmitImage', () => {
 });
 
 
-test('Test_BuildAttractionRows_TestInfoLink_ExpectLinkedTitle', () => {
-   const opened = [];
-
-   globalThis.window.open = (url) => {
-      opened.push(url);
-   };
-
+test('Test_BuildAttractionRows_TestInfoLink_ExpectNewTabTitleLink', () => {
    const [row] = ItineraryPanelRowsBuilder.buildAttractionRows([
       {
          name: 'Conservation Carousel',
@@ -1199,6 +1195,15 @@ test('Test_BuildAttractionRows_TestInfoLink_ExpectLinkedTitle', () => {
    assert.equal(titleLink.textContent, 'Conservation Carousel');
    assert.equal(row.querySelector('.itin-panel-link'), null);
 
-   titleLink.click();
-   assert.deepEqual(opened, ['https://www.torontozoo.com/tickets/carousel']);
+   assert.equal(titleLink.tagName, 'a');
+   assert.equal(titleLink.href, 'https://www.torontozoo.com/tickets/carousel');
+   assert.equal(titleLink.target, NewTabLink.TARGET);
+   assert.equal(titleLink.getAttribute('role'), null);
+   assert.equal(
+      titleLink.getAttribute('aria-label'),
+      NewTabLink.withNewTabHint(FormatString.formatString(
+         Strings.itinerary.panel.nameButtonInfo,
+         { name: titleLink.textContent }
+      ))
+   );
 });

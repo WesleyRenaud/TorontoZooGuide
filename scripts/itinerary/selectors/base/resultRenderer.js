@@ -41,6 +41,7 @@ export class ResultRenderer {
       titleParts = null,
       subtitleNode = null,
       onTitleClick = null,
+      titleHref = null,
    } = {}) {
       const left = document.createElement('div');
       left.className = 'animal-result-left';
@@ -54,6 +55,7 @@ export class ResultRenderer {
             enclosureName: titleParts.enclosureName,
             className: 'animal-result-species',
             onClick: onTitleClick,
+            href: titleHref,
          }));
       }
       else {
@@ -62,6 +64,7 @@ export class ResultRenderer {
             suffix: titleSuffix,
             className: 'animal-result-species',
             onClick: onTitleClick,
+            href: titleHref,
          }));
       }
 
@@ -105,6 +108,14 @@ export class ResultRenderer {
 
    }
 
+   static resolveTitleHref(getTitleHref, row) {
+      if (typeof getTitleHref !== 'function') {
+         return null;
+      }
+
+      return getTitleHref(row);
+   }
+
    static createDefaultSelectorRowLeftRenderer({
       getTitle,
       getTitleParts = null,
@@ -114,6 +125,7 @@ export class ResultRenderer {
       getInfoLink,
       onTitleClick = null,
       shouldEnableTitleClick = null,
+      getTitleHref = null,
    } = {}) {
       return function renderDefaultRowLeft(row) {
          const titleParts = typeof getTitleParts === 'function'
@@ -147,6 +159,7 @@ export class ResultRenderer {
                onTitleClick: titleClickEnabled
                   ? () => onTitleClick(row)
                   : null,
+               titleHref: ResultRenderer.resolveTitleHref(getTitleHref, row),
             }),
          });
       };

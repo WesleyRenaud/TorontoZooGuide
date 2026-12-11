@@ -1,3 +1,4 @@
+import { SpeciesLinkTitleBuilder } from '../../animals/speciesLinkTitleBuilder.js';
 import { AssetKeyNormalizer } from '../../assets/assetKeyNormalizer.js';
 import { CardFactory } from './cardFactory.js';
 import { AttractionSelectorModel } from '../../itinerary/selectors/attractionSelector/attractionSelectorModel.js';
@@ -20,14 +21,7 @@ export class AttractionTooltipRenderer {
             alt: name,
             fallbackSrc: `images/icons/attractions/${normalizedName}-open.png`,
          },
-         title: {
-            text: name,
-            className: infoLink ? 'species-link' : '',
-            dataset: {
-               index,
-               externalHref: infoLink,
-            },
-         },
+         title: SpeciesLinkTitleBuilder.createTooltipTitle(name, infoLink),
          details: [
             AttractionSelectorModel.getAttractionSubtitle(a),
             a.seasonal_schedule

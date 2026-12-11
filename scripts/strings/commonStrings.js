@@ -38,6 +38,7 @@ export class CommonStrings {
       itemButtonName: '{label} {name}',
       moreInfo: 'More Info',
       nextAnimal: 'Next animal',
+      opensInNewTab: '{name}, opens in a new tab',
       nextSymbol: '>',
       noMatches: 'No matches',
       previousAnimal: 'Previous animal',

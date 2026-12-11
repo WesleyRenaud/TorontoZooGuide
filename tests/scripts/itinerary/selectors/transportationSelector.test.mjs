@@ -51,7 +51,7 @@ test('Test_CreateItineraryTransportationSelectorController_TestWiring_ExpectFact
 });
 
 
-test('Test_ShouldEnableTitleClick_TestLink_ExpectTrue', () => {
+test('Test_GetTitleHref_TestTransportation_ExpectInfoLinkGetter', () => {
    const originalFactory = SelectorControllerFactory.createItinerarySelectorController;
    const originalLink = TransportationSelectorModel.getTransportationInfoLink;
    let captured;
@@ -69,38 +69,28 @@ test('Test_ShouldEnableTitleClick_TestLink_ExpectTrue', () => {
 
    TransportationSelector.createItineraryTransportationSelectorController();
 
-   const enabled = captured.shouldEnableTitleClick({ link: href });
-
-   assert.equal(enabled, true);
-   assert.equal(captured.shouldEnableTitleClick({}), false);
+   assert.equal(captured.getTitleHref, TransportationSelectorModel.getTransportationInfoLink);
+   assert.equal(captured.getTitleHref({ link: href }), href);
+   assert.equal(captured.getTitleHref({}), null);
 });
 
 
-test('Test_OnTitleClick_TestLink_ExpectWindowOpen', () => {
+test('Test_GetTitleHref_TestTransportation_ExpectNoTitleClick', () => {
    const originalFactory = SelectorControllerFactory.createItinerarySelectorController;
-   const originalLink = TransportationSelectorModel.getTransportationInfoLink;
-   const originalOpen = globalThis.window.open;
-   const opens = [];
    let captured;
    SelectorControllerFactory.createItinerarySelectorController = (options) => {
       captured = options;
       return {};
    };
-   TransportationSelectorModel.getTransportationInfoLink = (row) => row.link || null;
-   globalThis.window.open = (...args) => { opens.push(args); };
-   const href = '/info';
 
    using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalFactory;
-      TransportationSelectorModel.getTransportationInfoLink = originalLink;
-      globalThis.window.open = originalOpen;
    });
 
    TransportationSelector.createItineraryTransportationSelectorController();
-   captured.onTitleClick({ link: href });
-   captured.onTitleClick({});
 
-   assert.deepEqual(opens, [[href, '_blank']]);
+   assert.equal(captured.onTitleClick, undefined);
+   assert.equal(captured.shouldEnableTitleClick, undefined);
 });
 
 
