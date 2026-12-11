@@ -208,6 +208,6 @@ test('Test_BuildSectionRows_TestNamedRow_ExpectButtonsAriaWithRowName', () => {
    );
    assert.equal(
       keepButton.getAttribute('aria-label'),
-      ItemButtonName.fromLabel(Strings.itinerary.removedItems.keepInItinerary, name)
+      ItemButtonName.fromTemplate(Strings.itinerary.removedItems.keepOrRemoveAria, name)
    );
 });

@@ -5,6 +5,7 @@ export class RegionRendererBuilder {
          ? 'itin-add-btn is-added'
          : 'itin-add-btn';
       indicator.textContent = isSelected ? '−' : '+';
+      indicator.setAttribute('aria-hidden', 'true');
 
       return indicator;
    }

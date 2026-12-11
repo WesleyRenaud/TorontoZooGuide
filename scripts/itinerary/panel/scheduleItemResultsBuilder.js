@@ -1,4 +1,5 @@
 import { ItemButtonName } from '../../shared/itemButtonName.js';
+import { ToggleButtonName } from '../../shared/toggleButtonName.js';
 import { Strings } from '../../strings.js';
 
 export class ScheduleItemResultsBuilder {
@@ -20,22 +21,15 @@ export class ScheduleItemResultsBuilder {
 
       function updateButtonState() {
          const selected = isSelected();
-         const symbol = selected
+
+         button.textContent = selected
             ? '✓'
             : Strings.itinerary.actions.addSymbol;
-         const template = selected
-            ? Strings.itinerary.scheduleItem.itemSelected
-            : Strings.itinerary.scheduleItem.selectItem;
-
-         button.textContent = symbol;
          button.classList.toggle('is-added', selected);
-         button.setAttribute('aria-pressed', String(selected));
-         button.setAttribute(
-            'aria-label',
-            ItemButtonName.fromLabel(
-               symbol,
-               ItemButtonName.fromTemplate(template, name)
-            )
+         ToggleButtonName.apply(
+            button,
+            ItemButtonName.fromTemplate(Strings.itinerary.scheduleItem.selectItem, name),
+            selected
          );
       }
 

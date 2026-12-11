@@ -1,4 +1,5 @@
 import { ItemButtonName } from '../../../shared/itemButtonName.js';
+import { ToggleButtonName } from '../../../shared/toggleButtonName.js';
 import { Strings } from '../../../strings.js';
 
 export class SelectorResultRowBuilder {
@@ -50,22 +51,16 @@ export class SelectorResultRowBuilder {
 
       function updateButtonState() {
          const added = isRowSelected();
-         const symbol = added
+
+         button.textContent = added
             ? Strings.itinerary.actions.remove
             : Strings.itinerary.actions.addSymbol;
-         const template = added
-            ? Strings.itinerary.aria.removeFromItinerary
-            : Strings.itinerary.aria.addToItinerary;
-
-         const accessibleName = ItemButtonName.fromLabel(
-            symbol,
-            ItemButtonName.fromTemplate(template, name)
-         );
-
-         button.textContent = symbol;
          button.classList.toggle('is-added', added);
-         button.setAttribute('aria-pressed', String(added));
-         button.setAttribute('aria-label', accessibleName);
+         ToggleButtonName.apply(
+            button,
+            ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, name),
+            added
+         );
       }
 
       function toggleSelection() {

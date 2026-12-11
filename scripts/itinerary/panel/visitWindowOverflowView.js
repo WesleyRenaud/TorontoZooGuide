@@ -4,6 +4,7 @@ import { ResultRenderer } from '../selectors/base/resultRenderer.js';
 import { ItinerarySaveIssueItemType } from '../../shared/enums/itinerarySaveIssueItemType.js';
 import { ItineraryVisitWindowOverflowEnd } from '../../shared/enums/itineraryVisitWindowOverflowEnd.js';
 import { ItemButtonName } from '../../shared/itemButtonName.js';
+import { ToggleButtonName } from '../../shared/toggleButtonName.js';
 import { Strings } from '../../strings.js';
 import { VisitWindowOverflowKeepItems } from './visitWindowOverflowKeepItems.js';
 
@@ -80,14 +81,10 @@ export class VisitWindowOverflowView {
       button.textContent = kept
          ? strings.itinerary.actions.remove
          : strings.itinerary.actions.addSymbol;
-      button.setAttribute(
-         'aria-label',
-         ItemButtonName.fromTemplate(
-            kept
-               ? strings.itinerary.aria.removeFromItinerary
-               : strings.itinerary.aria.addToItinerary,
-            item.name
-         )
+      ToggleButtonName.apply(
+         button,
+         ItemButtonName.fromTemplate(strings.itinerary.aria.keepInItinerary, item.name),
+         kept
       );
    }
 

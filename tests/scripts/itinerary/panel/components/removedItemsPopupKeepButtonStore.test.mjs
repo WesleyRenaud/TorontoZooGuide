@@ -6,6 +6,8 @@ import { ItemButtonName } from '../../../../../scripts/shared/itemButtonName.js'
 import { Strings } from '../../../../../scripts/strings.js';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 
+const _keepName = (name) => ItemButtonName.fromTemplate(Strings.itinerary.removedItems.keepOrRemoveAria, name);
+
 
 test('Test_GetKeepOverrideButtonState_TestUnselected_ExpectKeepLabels', () => {
    const isSelected = false;
@@ -15,7 +17,6 @@ test('Test_GetKeepOverrideButtonState_TestUnselected_ExpectKeepLabels', () => {
    assert.equal(state.selected, isSelected);
    assert.equal(state.textContent, Strings.itinerary.removedItems.keepInItinerary);
    assert.equal(state.title, '');
-   assert.equal(state.ariaPressed, String(isSelected));
 });
 
 
@@ -27,7 +28,6 @@ test('Test_GetKeepOverrideButtonState_TestSelected_ExpectRemoveLabels', () => {
    assert.equal(state.selected, isSelected);
    assert.equal(state.textContent, Strings.itinerary.dayPlanner.remove);
    assert.equal(state.title, Strings.itinerary.removedItems.removeFromItineraryHint);
-   assert.equal(state.ariaPressed, String(isSelected));
 });
 
 
@@ -39,9 +39,9 @@ test('Test_ApplyKeepOverrideButtonState_TestUnselected_ExpectKeepPresentation', 
    RemovedItemsPopupKeepButtonStore.applyKeepOverrideButtonState(button, state, name);
 
    assert.equal(button.textContent, state.textContent);
-   assert.equal(button.getAttribute('aria-pressed'), state.ariaPressed);
+   assert.equal(button.getAttribute('aria-pressed'), 'false');
    assert.equal(button.classList.contains('is-selected'), state.selected);
-   assert.equal(button.getAttribute('aria-label'), ItemButtonName.fromLabel(state.textContent, name));
+   assert.equal(button.getAttribute('aria-label'), _keepName(name));
 });
 
 
@@ -53,8 +53,30 @@ test('Test_ApplyKeepOverrideButtonState_TestSelected_ExpectRemovePresentation', 
    RemovedItemsPopupKeepButtonStore.applyKeepOverrideButtonState(button, state, name);
 
    assert.equal(button.textContent, state.textContent);
-   assert.equal(button.getAttribute('aria-pressed'), state.ariaPressed);
+   assert.equal(button.getAttribute('aria-pressed'), 'true');
    assert.equal(button.classList.contains('is-selected'), state.selected);
    assert.equal(button.title, state.title);
-   assert.equal(button.getAttribute('aria-label'), ItemButtonName.fromLabel(state.textContent, name));
+   assert.equal(button.getAttribute('aria-label'), _keepName(name));
+});
+
+
+test('Test_ApplyKeepOverrideButtonState_TestToggle_ExpectSameNameAndFlippedPressed', () => {
+   const button = createDomNode('button', 'itin-removed-keep-btn');
+   const name = 'African Lion';
+
+   RemovedItemsPopupKeepButtonStore.applyKeepOverrideButtonState(
+      button,
+      RemovedItemsPopupKeepButtonStore.getKeepOverrideButtonState(false),
+      name
+   );
+   const nameBeforeToggle = button.getAttribute('aria-label');
+   const pressedBeforeToggle = button.getAttribute('aria-pressed');
+   RemovedItemsPopupKeepButtonStore.applyKeepOverrideButtonState(
+      button,
+      RemovedItemsPopupKeepButtonStore.getKeepOverrideButtonState(true),
+      name
+   );
+
+   assert.equal(button.getAttribute('aria-label'), nameBeforeToggle);
+   assert.notEqual(button.getAttribute('aria-pressed'), pressedBeforeToggle);
 });
