@@ -13,8 +13,24 @@ import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineL
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 
 installDomTestHooks();
+
+
+function _makeTimelineGridLine() {
+   const timeline = createDomNode('div', 'itinerary-day-timeline');
+   const gridLine = createDomNode('div', 'itinerary-day-grid-line');
+
+   timeline.appendChild(gridLine);
+
+   return { gridLine };
+}
+
+
+function _makeEventCardRow(className = 'itin-panel-item') {
+   return createDomNode('div', className);
+}
 
 
 test('Test_AttachScheduledEventCardMenu_TestMissingRow_ExpectNoOp', () => {
@@ -437,4 +453,87 @@ test('Test_AppendScheduledItems_TestEventBlockAndPill_ExpectAppends', () => {
    assert.equal(blocks.length, 1);
    assert.deepEqual(pills, [talkLabel]);
    assert.ok(gridLine.querySelector('.block'));
+});
+
+
+test('Test_AppendScheduledItems_TestTalkLocation_ExpectAustralasiaColor', () => {
+   const { gridLine } = _makeTimelineGridLine();
+   const row = _makeEventCardRow();
+   const item = {
+      name: 'Komodo Dragon',
+      location: 'Australasia Pavilion',
+   };
+
+   DayPlannerTimelineView.appendScheduledItems(gridLine, [{
+      items: [{
+         row,
+         maximumDuration: 30,
+         offsetFraction: 0,
+         scheduleItemKind: ScheduleItemKind.GUARDIANS_TALK.itemType,
+         item,
+      }],
+   }]);
+
+   const card = gridLine.querySelector('.itinerary-day-event-card');
+   const slug = RegionColors.resolveRegionColorSlugForScheduledItem(item);
+
+   assert.ok(card);
+   assert.ok(card.classList.contains('itinerary-day-scheduled-pill--region-colored'));
+   assert.ok(card.classList.contains(`itinerary-day-scheduled-pill--region-${slug}`));
+   assert.equal(card.getAttribute('data-region-slug'), slug);
+});
+
+
+test('Test_AppendScheduledItems_TestAttractionRegion_ExpectFrontCourtyardColor', () => {
+   const { gridLine } = _makeTimelineGridLine();
+   const row = _makeEventCardRow();
+   const item = {
+      name: 'Zoomobile',
+      region: 'Front Courtyard',
+   };
+
+   DayPlannerTimelineView.appendScheduledItems(gridLine, [{
+      items: [{
+         row,
+         maximumDuration: 15,
+         offsetFraction: 0,
+         scheduleItemKind: ScheduleItemKind.ATTRACTION.itemType,
+         item,
+      }],
+   }]);
+
+   const card = gridLine.querySelector('.itinerary-day-event-card');
+   const slug = RegionColors.resolveRegionColorSlugForScheduledItem(item);
+
+   assert.ok(card);
+   assert.ok(card.classList.contains(`itinerary-day-scheduled-pill--region-${slug}`));
+   assert.equal(card.getAttribute('data-region-slug'), slug);
+});
+
+
+test('Test_AppendScheduledItems_TestWildEncounterRegion_ExpectAmericasColor', () => {
+   const { gridLine } = _makeTimelineGridLine();
+   const row = _makeEventCardRow();
+   const item = {
+      name: 'Capybara',
+      meeting_spot: 'Wild Encounter - Mayan Temple Meeting Spot',
+      region: 'Americas',
+   };
+
+   DayPlannerTimelineView.appendScheduledItems(gridLine, [{
+      items: [{
+         row,
+         maximumDuration: 30,
+         offsetFraction: 0,
+         scheduleItemKind: ScheduleItemKind.WILD_ENCOUNTER.itemType,
+         item,
+      }],
+   }]);
+
+   const card = gridLine.querySelector('.itinerary-day-event-card');
+   const slug = RegionColors.resolveRegionColorSlugForScheduledItem(item);
+
+   assert.ok(card);
+   assert.ok(card.classList.contains(`itinerary-day-scheduled-pill--region-${slug}`));
+   assert.equal(card.getAttribute('data-region-slug'), slug);
 });

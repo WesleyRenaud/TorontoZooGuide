@@ -266,3 +266,53 @@ test('Test_RenderSelectorResults_TestHasRowsFalse_ExpectEmptyViaBuilder', () => 
 
    assert.equal(resultsEl.children.at(Position.FIRST).textContent, emptyText);
 });
+
+
+test('Test_RenderSelectorResults_TestToggle_ExpectSelectionState', () => {
+   const resultsEl = createDomNode('div', 'animal-results');
+   const toggled = [];
+   const selectedIds = new Set();
+   const lionId = 'lion';
+   const lionName = 'African Lion';
+   const tigerId = 'tiger';
+   const tigerName = 'Amur Tiger';
+   const rows = [
+      { id: lionId, name: lionName },
+      { id: tigerId, name: tigerName },
+   ];
+
+   ResultRenderer.renderSelectorResults({
+      resultsEl,
+      rows,
+      emptyText: 'No animals found',
+      getId: (row) => row.id,
+      getItemName: (row) => row.name,
+      isSelected: (id) => selectedIds.has(id),
+      renderRowLeft: ResultRenderer.createDefaultSelectorRowLeftRenderer({
+         getTitle: (row) => row.name,
+         getSubtitle: () => '',
+         getImageSrc: () => null,
+         getInfoLink: () => null,
+      }),
+      onToggle: (row) => {
+         if (selectedIds.has(row.id)) {
+            selectedIds.delete(row.id);
+         }
+         else {
+            selectedIds.add(row.id);
+         }
+
+         toggled.push(row.id);
+      },
+   });
+
+   assert.equal(resultsEl.children.length, rows.length);
+   const firstButton = resultsEl.children.at(Position.FIRST).querySelector('.itin-add-btn');
+   assert.equal(firstButton?.textContent, Strings.itinerary.actions.addSymbol);
+   firstButton?.listeners.click?.({
+      stopPropagation() {},
+   });
+   assert.deepEqual(toggled, [lionId]);
+   assert.equal(firstButton?.textContent, Strings.itinerary.actions.remove);
+   assert.equal(firstButton?.classList.contains('is-added'), true);
+});

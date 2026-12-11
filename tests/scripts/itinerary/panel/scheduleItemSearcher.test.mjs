@@ -10,6 +10,9 @@ import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemK
 import { Strings } from '../../../../scripts/strings.js';
 import { TransportationScheduleItemKey } from '../../../../scripts/itinerary/selectors/transportationSelector/transportationScheduleItemKey.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
+import {
+   ScheduleItemKeySeparator,
+} from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 
 test('Test_BuildScheduleItemSearchPayload_TestAnimalModule_ExpectAnimalsOnly', () => {
    const query = 'panda';
@@ -962,4 +965,85 @@ test('Test_FilterScheduleItemRowsExcludingScheduledOccurrences_TestUnknownKind_E
       ),
       [{ name: 'Mystery' }]
    );
+});
+
+
+test('Test_GetItineraryItemKey_TestAnimal_ExpectSpeciesExhibit', () => {
+   const species = 'African Lion';
+   const exhibit = 'Africa Savanna';
+   const item = { species, exhibit };
+
+   const key = ScheduleItemSearcher.getItineraryItemKey(ScheduleItemKind.ANIMAL.itemType, item);
+
+   assert.equal(key, [species, exhibit].join(ScheduleItemKeySeparator.VALUE));
+});
+
+
+test('Test_GetItineraryItemKey_TestAttraction_ExpectName', () => {
+   const name = 'Zoomobile';
+   const item = { name };
+
+   const key = ScheduleItemSearcher.getItineraryItemKey(ScheduleItemKind.ATTRACTION.itemType, item);
+
+   assert.equal(key, name);
+});
+
+
+test('Test_GetItineraryItemKey_TestTransportationWithoutFlag_ExpectEmpty', () => {
+   const item = { name: 'Zoomobile' };
+
+   const key = ScheduleItemSearcher.getItineraryItemKey(ScheduleItemKind.TRANSPORTATION.itemType, item);
+
+   assert.equal(key, '');
+});
+
+
+test('Test_GetItineraryItemKey_TestTransportation_ExpectWireKey', () => {
+   const name = 'Zoomobile';
+   const addedAsAttraction = false;
+   const item = { name, added_as_attraction: addedAsAttraction };
+
+   const key = ScheduleItemSearcher.getItineraryItemKey(ScheduleItemKind.TRANSPORTATION.itemType, item);
+
+   assert.equal(key, new TransportationScheduleItemKey(name, addedAsAttraction).toWire());
+});
+
+
+test('Test_GetItineraryItemKey_TestGuardiansTalkWithoutTime_ExpectEmpty', () => {
+   const item = { name: 'Amur Tiger' };
+
+   const key = ScheduleItemSearcher.getItineraryItemKey(ScheduleItemKind.GUARDIANS_TALK.itemType, item);
+
+   assert.equal(key, '');
+});
+
+
+test('Test_GetItineraryItemKey_TestGuardiansTalk_ExpectWireKey', () => {
+   const name = 'Amur Tiger';
+   const startTime = '14:00';
+   const item = { name, start_time: startTime };
+
+   const key = ScheduleItemSearcher.getItineraryItemKey(ScheduleItemKind.GUARDIANS_TALK.itemType, item);
+
+   assert.equal(key, new GuardiansTalkScheduleItemKey(name, startTime).toWire());
+});
+
+
+test('Test_GetItineraryItemKey_TestWildEncounterWithoutTime_ExpectNull', () => {
+   const item = { name: 'African Rainforest' };
+
+   const key = ScheduleItemSearcher.getItineraryItemKey(ScheduleItemKind.WILD_ENCOUNTER.itemType, item);
+
+   assert.equal(key, null);
+});
+
+
+test('Test_GetItineraryItemKey_TestWildEncounter_ExpectKey', () => {
+   const name = 'Masai Giraffe';
+   const startTime = '14:00';
+   const item = { name, start_time: startTime };
+
+   const key = ScheduleItemSearcher.getItineraryItemKey(ScheduleItemKind.WILD_ENCOUNTER.itemType, item);
+
+   assert.deepEqual(key, new WildEncounterScheduleItemKey(name, startTime));
 });

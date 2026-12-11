@@ -6,6 +6,14 @@ const ROOT = process.cwd();
 
 const FULL_TEST_NAME_RE = /^Test_[A-Z][A-Za-z0-9]*_Test[A-Za-z0-9][A-Za-z0-9]*_Expect[A-Za-z0-9][A-Za-z0-9]*$/;
 const SHORT_TEST_NAME_RE = /^Test_[A-Za-z][A-Za-z0-9_]*$/;
+const TEST_FILE_SUFFIX = '.test.mjs';
+const PRODUCTION_PREFIXES = [
+   ['tests/scripts/tools/', 'tools'],
+   ['tests/scripts/', 'scripts'],
+];
+const FILES_WITHOUT_PRODUCTION_MODULE = new Set([
+   'tests/scripts/pages/pageLandmarks.test.mjs',
+]);
 
 function toPosix(filePath) {
    return filePath.split(path.sep).join('/');
@@ -148,10 +156,41 @@ function checkStructure(relativePath, source) {
    return violations;
 }
 
+function expectedProductionPath(relativePath) {
+   const prefix = PRODUCTION_PREFIXES.find(([testPrefix]) => relativePath.startsWith(testPrefix));
+
+   if (!prefix) {
+      return null;
+   }
+
+   const [testPrefix, productionRoot] = prefix;
+   const stem = relativePath.slice(testPrefix.length, -TEST_FILE_SUFFIX.length);
+
+   return `${productionRoot}/${stem}.js`;
+}
+
+function checkFileName(relativePath) {
+   if (FILES_WITHOUT_PRODUCTION_MODULE.has(relativePath)) {
+      return [];
+   }
+
+   const productionPath = expectedProductionPath(relativePath);
+
+   if (!productionPath) {
+      return [`${relativePath}: test file is not under a known test directory`];
+   }
+
+   if (fs.existsSync(path.join(ROOT, productionPath))) {
+      return [];
+   }
+
+   return [`${relativePath}: test file must be named after its production module; expected ${productionPath}`];
+}
+
 function checkFile(fullPath) {
    const relativePath = toPosix(path.relative(ROOT, fullPath));
    const source = fs.readFileSync(fullPath, 'utf8');
-   const violations = [];
+   const violations = checkFileName(relativePath);
 
    extractTestTitles(source).forEach(({ title, index }) => {
       if (isValidTestTitle(title)) {
