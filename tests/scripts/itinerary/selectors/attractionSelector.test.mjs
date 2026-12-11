@@ -16,19 +16,16 @@ installDomTestHooks();
 test('Test_CreateItineraryAttractionSelectorController_TestWiring_ExpectFactoryConfig', () => {
    const originalCreate = SelectorControllerFactory.createItinerarySelectorController;
    const originalLink = AttractionSelectorModel.getAttractionInfoLink;
-   const originalOpen = window.open;
    let captured;
    const controllerResult = { ok: true };
    SelectorControllerFactory.createItinerarySelectorController = (options) => {
       captured = options;
       return controllerResult;
    };
-   window.open = () => {};
 
    using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;
       AttractionSelectorModel.getAttractionInfoLink = originalLink;
-      window.open = originalOpen;
    });
 
    const controller = AttractionSelector.createItineraryAttractionSelectorController({
@@ -51,37 +48,24 @@ test('Test_CreateItineraryAttractionSelectorController_TestWiring_ExpectFactoryC
 });
 
 
-test('Test_OnTitleClick_TestInfoLink_ExpectWindowOpen', () => {
+test('Test_GetTitleHref_TestInfoLink_ExpectAttractionInfoLinkGetter', () => {
    const originalCreate = SelectorControllerFactory.createItinerarySelectorController;
-   const originalLink = AttractionSelectorModel.getAttractionInfoLink;
-   const originalOpen = window.open;
-   const opens = [];
    let captured;
    SelectorControllerFactory.createItinerarySelectorController = (options) => {
       captured = options;
       return { ok: true };
    };
-   window.open = (...args) => opens.push(args);
-   const href = 'https://example.com';
 
    using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;
-      AttractionSelectorModel.getAttractionInfoLink = originalLink;
-      window.open = originalOpen;
    });
 
    AttractionSelector.createItineraryAttractionSelectorController({
       mountEl: document.createElement('div'),
    });
-   AttractionSelectorModel.getAttractionInfoLink = () => href;
 
-   const enabled = captured.shouldEnableTitleClick({});
-   captured.onTitleClick({});
-   AttractionSelectorModel.getAttractionInfoLink = () => null;
-   captured.onTitleClick({});
-
-   assert.equal(enabled, true);
-   assert.deepEqual(opens, [[href, '_blank']]);
+   assert.equal(captured.getTitleHref, AttractionSelectorModel.getAttractionInfoLink);
+   assert.equal(captured.onTitleClick, undefined);
 });
 
 

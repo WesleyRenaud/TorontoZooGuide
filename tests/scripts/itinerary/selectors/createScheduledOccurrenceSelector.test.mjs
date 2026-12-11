@@ -120,8 +120,7 @@ test('Test_CreateScheduledOccurrenceSelectorController_TestConfig_ExpectFactoryA
    const originalSubtitle = ScheduledOccurrencePresenter.buildOccurrenceSubtitle;
    const originalTimeRange = ScheduledOccurrenceTimeModel.buildScheduledOccurrenceTimeRange;
    const originalGetContext = ItinerarySearchContext.getItineraryDateSearchContext;
-   const opens = [];
-   const originalOpen = window.open;
+
    let captured;
    const controllerResult = { controller: true };
    const storageKey = 'talks';
@@ -146,7 +145,6 @@ test('Test_CreateScheduledOccurrenceSelectorController_TestConfig_ExpectFactoryA
    );
    ScheduledOccurrenceTimeModel.buildScheduledOccurrenceTimeRange = (row) => row.start_time;
    ItinerarySearchContext.getItineraryDateSearchContext = () => ({ date: '2026-01-01' });
-   window.open = (...args) => opens.push(args);
 
    using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;
@@ -156,7 +154,6 @@ test('Test_CreateScheduledOccurrenceSelectorController_TestConfig_ExpectFactoryA
       ScheduledOccurrencePresenter.buildOccurrenceSubtitle = originalSubtitle;
       ScheduledOccurrenceTimeModel.buildScheduledOccurrenceTimeRange = originalTimeRange;
       ItinerarySearchContext.getItineraryDateSearchContext = originalGetContext;
-      window.open = originalOpen;
    });
 
    const controller = CreateScheduledOccurrenceSelector.createScheduledOccurrenceSelectorController({
@@ -195,13 +192,13 @@ test('Test_CreateScheduledOccurrenceSelectorController_TestConfig_ExpectFactoryA
    );
    assert.equal(captured.getInfoLink(), null);
    assert.deepEqual(captured.makeSelection({ name: talkName }), { selected: talkName });
-   captured.onTitleClick({ link: href });
-   captured.onTitleClick({});
-   assert.deepEqual(opens.at(Position.FIRST), [href, '_blank']);
+   assert.equal(captured.getTitleHref({ link: href }), href);
+   assert.equal(captured.getTitleHref({}), undefined);
+   assert.equal(captured.onTitleClick, undefined);
 });
 
 
-test('Test_CreateScheduledOccurrenceSelectorController_TestNoLink_ExpectNullTitleClick', () => {
+test('Test_CreateScheduledOccurrenceSelectorController_TestNoLink_ExpectNullTitleHref', () => {
    const originalCreate = SelectorControllerFactory.createItinerarySelectorController;
    let captured;
    SelectorControllerFactory.createItinerarySelectorController = (options) => {
@@ -225,7 +222,7 @@ test('Test_CreateScheduledOccurrenceSelectorController_TestNoLink_ExpectNullTitl
       getPrimaryValue: () => null,
    });
 
-   assert.equal(captured.onTitleClick, null);
+   assert.equal(captured.getTitleHref, null);
 });
 
 

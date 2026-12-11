@@ -53,14 +53,7 @@ export class ScheduleItemModuleView {
             getSubtitle: TransportationSelectorModel.buildTransportationStationsLine,
             getImageSrc: TransportationSelectorModel.buildTransportationImageSrc,
             getInfoLink: () => null,
-            onTitleClick: (row) => {
-               const link = TransportationSelectorModel.getTransportationInfoLink(row);
-
-               if (link) {
-                  window.open(link, '_blank');
-               }
-            },
-            shouldEnableTitleClick: (row) => Boolean(TransportationSelectorModel.getTransportationInfoLink(row)),
+            getTitleHref: TransportationSelectorModel.getTransportationInfoLink,
          });
       }
 
@@ -69,14 +62,7 @@ export class ScheduleItemModuleView {
          getSubtitle: AttractionSelectorModel.getAttractionSubtitle,
          getImageSrc: AttractionSelectorModel.buildAttractionImageSrc,
          getInfoLink: () => null,
-         onTitleClick: (row) => {
-            const link = AttractionSelectorModel.getAttractionInfoLink(row);
-
-            if (link) {
-               window.open(link, '_blank');
-            }
-         },
-         shouldEnableTitleClick: (row) => Boolean(AttractionSelectorModel.getAttractionInfoLink(row)),
+         getTitleHref: AttractionSelectorModel.getAttractionInfoLink,
       });
 
    }

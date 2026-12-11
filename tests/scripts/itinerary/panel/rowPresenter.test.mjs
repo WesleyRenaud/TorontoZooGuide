@@ -129,19 +129,12 @@ test('Test_BuildMetaLines_TestValues_ExpectFiltered', () => {
 });
 
 
-test('Test_BuildTitleLinkRowProps_TestLink_ExpectOpens', () => {
+test('Test_BuildTitleLinkRowProps_TestLink_ExpectNameHref', () => {
    const link = 'https://zoo.example';
-   const opens = [];
-   const originalOpen = window.open;
-   window.open = (...args) => { opens.push(args); };
-
-   using cleanup = deferCleanup(() => {
-      window.open = originalOpen;
-   });
 
    const props = RowPresenter.buildTitleLinkRowProps(link);
-   props.onNameClick();
 
-   assert.deepEqual(opens.at(Position.FIRST), [link, '_blank']);
+   assert.equal(props.nameHref, link);
+   assert.equal(props.onNameClick, undefined);
    assert.equal(props.nameButtonLabelTemplate, Strings.itinerary.panel.nameButtonInfo);
 });

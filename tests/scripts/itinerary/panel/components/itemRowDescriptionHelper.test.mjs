@@ -5,6 +5,8 @@ import { ItemRowDescriptionHelper } from '../../../../../scripts/itinerary/panel
 import { ScheduleItemSearcher } from '../../../../../scripts/itinerary/panel/scheduleItemSearcher.js';
 import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleItemKind.js';
 import { FormatString } from '../../../../../scripts/strings/formatString.js';
+import { NewTabLink } from '../../../../../scripts/shared/newTabLink.js';
+import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
@@ -304,4 +306,38 @@ test('Test_DescribeNameWithMeta_TestPrefixWithoutMetaElements_ExpectNoDescribedB
    );
 
    assert.equal(nameButton.getAttribute(ItemRowDescriptionHelper.DESCRIBED_BY_ATTRIBUTE), null);
+});
+
+
+test('Test_FindNameButton_TestNameWithSpeciesLink_ExpectLink', () => {
+   const nameElement = document.createElement('div');
+   const nameLink = document.createElement('a');
+   nameLink.className = 'species-link';
+   nameElement.appendChild(nameLink);
+
+   assert.equal(ItemRowDescriptionHelper.findNameButton(nameElement), nameLink);
+});
+
+
+test('Test_SetNameButtonAccessibleName_TestNewTabLink_ExpectTemplateWithNewTabHint', () => {
+   const nameElement = document.createElement('div');
+   const nameLink = document.createElement('a');
+   const visibleName = 'Conservation Carousel';
+   nameLink.className = 'species-link';
+   nameLink.target = NewTabLink.TARGET;
+   nameLink.textContent = visibleName;
+   nameElement.appendChild(nameLink);
+
+   ItemRowDescriptionHelper.setNameButtonAccessibleName(
+      nameElement,
+      Strings.itinerary.panel.nameButtonInfo
+   );
+
+   assert.equal(
+      nameLink.getAttribute('aria-label'),
+      NewTabLink.withNewTabHint(FormatString.formatString(
+         Strings.itinerary.panel.nameButtonInfo,
+         { name: visibleName }
+      ))
+   );
 });

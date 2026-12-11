@@ -43,14 +43,7 @@ export class TransportationSelector {
          getSubtitle: TransportationSelectorModel.getTransportationSubtitle,
          getImageSrc: TransportationSelectorModel.buildTransportationImageSrc,
          getInfoLink: () => null,
-         onTitleClick: (row) => {
-            const link = TransportationSelectorModel.getTransportationInfoLink(row);
-
-            if (link) {
-               window.open(link, '_blank');
-            }
-         },
-         shouldEnableTitleClick: (row) => Boolean(TransportationSelectorModel.getTransportationInfoLink(row)),
+         getTitleHref: TransportationSelectorModel.getTransportationInfoLink,
 
          makeSelection: TransportationSelectorModel.makeTransportationSelection,
 

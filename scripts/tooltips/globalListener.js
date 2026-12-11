@@ -1,4 +1,4 @@
-import { ValueNormalizer } from '../api/valueNormalizer.js';
+import { CreateSpeciesLinkTitleHelper } from '../animals/createSpeciesLinkTitleHelper.js';
 export class GlobalListener {
    static createTooltipGlobalListeners({
    tooltipEl,
@@ -18,10 +18,7 @@ export class GlobalListener {
       function handleSpeciesLinkClick(speciesLink, event) {
          event.stopPropagation();
 
-         const externalHref = ValueNormalizer.asTrimmedString(speciesLink.dataset.externalHref);
-
-         if (externalHref) {
-            window.open(externalHref, '_blank');
+         if (!CreateSpeciesLinkTitleHelper.isButtonRoleSpeciesLink(speciesLink)) {
             return;
          }
 
@@ -61,7 +58,11 @@ export class GlobalListener {
          if (event.key === 'Enter' || event.key === ' ') {
             const speciesLink = getClosest(event.target, '.species-link');
 
-            if (speciesLink && (tooltipEl?.contains?.(speciesLink) ?? false)) {
+            if (
+               speciesLink
+               && CreateSpeciesLinkTitleHelper.isButtonRoleSpeciesLink(speciesLink)
+               && (tooltipEl?.contains?.(speciesLink) ?? false)
+            ) {
                event.preventDefault();
                handleSpeciesLinkClick(speciesLink, event);
             }

@@ -1,4 +1,6 @@
 export class CreateSpeciesLinkTitleHelper {
+   static BUTTON_ROLE = 'button';
+
    static applyLinkDataset(element, dataset = {}) {
       Object.entries(dataset).forEach(([key, value]) => {
          if (value == null) {
@@ -7,6 +9,18 @@ export class CreateSpeciesLinkTitleHelper {
 
          element.dataset[key] = String(value);
       });
+   }
+
+   static isButtonRoleSpeciesLink(speciesLink) {
+      if (typeof speciesLink.getAttribute !== 'function') {
+         return false;
+      }
+
+      return speciesLink.getAttribute('role') === CreateSpeciesLinkTitleHelper.BUTTON_ROLE;
+   }
+
+   static stopClickPropagation(event) {
+      event.stopPropagation();
    }
 
    static bindSpeciesLinkActivation(linkEl, onClick) {

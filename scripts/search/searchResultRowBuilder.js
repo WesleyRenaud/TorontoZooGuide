@@ -2,8 +2,8 @@ import { GuardiansTalkLinkedAnimalOpener } from '../guardians/guardiansTalkLinke
 import { AnimalSelectorModel } from '../itinerary/selectors/animalSelector/animalSelectorModel.js';
 import { AttractionSelectorModel } from '../itinerary/selectors/attractionSelector/attractionSelectorModel.js';
 import { ResultRenderer } from '../itinerary/selectors/base/resultRenderer.js';
-import { StoredSelectionNormalizer } from '../itinerary/selectors/base/storedSelectionNormalizer.js';
 import { GuardiansTalkSelectorModel } from '../itinerary/selectors/guardiansTalkSelector/guardiansTalkSelectorModel.js';
+import { WildEncounterSelectorModel } from '../itinerary/selectors/wildEncounterSelector/wildEncounterSelectorModel.js';
 import { SpeciesFragment } from '../overlays/speciesFragment.js';
 import { SearchResultPresenter } from './searchResultPresenter.js';
 import { ItemType } from '../shared/enums/itemType.js';
@@ -33,14 +33,13 @@ export class SearchResultRowBuilder {
             getSubtitle: AttractionSelectorModel.getAttractionSubtitle,
             getImageSrc: AttractionSelectorModel.buildAttractionImageSrc,
             getInfoLink: () => null,
-            onTitleClick: SearchResultRowBuilder.openAttractionInfoLink,
-            shouldEnableTitleClick: (row) => Boolean(AttractionSelectorModel.getAttractionInfoLink(row)),
+            getTitleHref: AttractionSelectorModel.getAttractionInfoLink,
          }),
          [ItemType.WILD_ENCOUNTER]: SearchResultPresenter.createSearchImageRowRenderer({
             presentation: SearchResultPresenter.SEARCH_RESULT_PRESENTATIONS.wildEncounter,
             imageDirectory: 'wild-encounters',
             getInfoLink: () => null,
-            onTitleClick: SearchResultRowBuilder.openWildEncounterLink,
+            getTitleHref: WildEncounterSelectorModel.getWildEncounterLink,
          }),
          [ItemType.GUARDIANS_TALK]: ResultRenderer.createDefaultSelectorRowLeftRenderer({
             getTitle: GuardiansTalkSelectorModel.getGuardiansTalkDisplayName,
@@ -67,22 +66,6 @@ export class SearchResultRowBuilder {
       };
 
       return SearchResultRowBuilder._rowLeftRenderers;
-   }
-
-   static openWildEncounterLink(row) {
-      const link = StoredSelectionNormalizer.normalizeStoredLink(row.link);
-
-      if (link) {
-         window.open(link, '_blank');
-      }
-   }
-
-   static openAttractionInfoLink(row) {
-      const link = AttractionSelectorModel.getAttractionInfoLink(row);
-
-      if (link) {
-         window.open(link, '_blank');
-      }
    }
 
    static getRowTitle(row) {

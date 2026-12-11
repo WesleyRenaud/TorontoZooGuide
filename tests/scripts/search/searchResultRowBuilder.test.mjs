@@ -9,6 +9,7 @@ import { Strings } from '../../../scripts/strings.js';
 import { ItemButtonName } from '../../../scripts/shared/itemButtonName.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { NewTabLink } from '../../../scripts/shared/newTabLink.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
@@ -128,32 +129,26 @@ test('Test_CreateResultContent_TestUnknown_ExpectFallback', () => {
 });
 
 
-test('Test_OpenLinks_TestPresence_ExpectWindowOpen', () => {
-   const opens = [];
-   const originalOpen = window.open;
-   const originalNormalize = StoredSelectionNormalizer.normalizeStoredLink;
-   const originalAttractionLink = AttractionSelectorModel.getAttractionInfoLink;
-   const wildLink = 'https://wild.example';
-   const attractionLink = 'https://attraction.example';
-   window.open = (...args) => {
-      opens.push(args);
+test('Test_RowLeftRenderers_TestLinkedTypes_ExpectTitleHrefGetters', () => {
+   const renderers = SearchResultRowBuilder.getRowLeftRenderers();
+   const attraction = {
+      type: ItemType.ATTRACTION,
+      info_link: 'https://attraction.example',
    };
-   StoredSelectionNormalizer.normalizeStoredLink = () => wildLink;
-   AttractionSelectorModel.getAttractionInfoLink = () => attractionLink;
+   const wildEncounter = {
+      type: ItemType.WILD_ENCOUNTER,
+      link: 'https://wild.example',
+   };
 
-   using cleanup = deferCleanup(() => {
-      window.open = originalOpen;
-      StoredSelectionNormalizer.normalizeStoredLink = originalNormalize;
-      AttractionSelectorModel.getAttractionInfoLink = originalAttractionLink;
-   });
+   const attractionTitle = renderers[ItemType.ATTRACTION](attraction)
+      .querySelector('.species-link');
+   const wildEncounterTitle = renderers[ItemType.WILD_ENCOUNTER](wildEncounter)
+      .querySelector('.species-link');
 
-   SearchResultRowBuilder.openWildEncounterLink({});
-   SearchResultRowBuilder.openAttractionInfoLink({});
-
-   assert.deepEqual(opens, [
-      [wildLink, '_blank'],
-      [attractionLink, '_blank'],
-   ]);
+   assert.equal(attractionTitle.getAttribute('href'), attraction.info_link);
+   assert.equal(attractionTitle.target, NewTabLink.TARGET);
+   assert.equal(wildEncounterTitle.getAttribute('href'), wildEncounter.link);
+   assert.equal(wildEncounterTitle.target, NewTabLink.TARGET);
 });
 
 

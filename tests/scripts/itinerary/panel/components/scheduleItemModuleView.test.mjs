@@ -131,19 +131,15 @@ test('Test_BuildSearchRowRenderer_TestAnimalParts_ExpectSpeciesAndEnclosure', ()
 });
 
 
-test('Test_BuildSearchRowRenderer_TestTransportationClick_ExpectOpensLink', () => {
+test('Test_BuildSearchRowRenderer_TestTransportationLink_ExpectTitleHref', () => {
    const { configs, originalCreate } = _stubRowRenderer();
    const infoLink = 'https://example.com/ride';
-   const opens = [];
-   const originalOpen = window.open;
    const originalLink = TransportationSelectorModel.getTransportationInfoLink;
 
-   window.open = (...args) => opens.push(args);
    TransportationSelectorModel.getTransportationInfoLink = () => infoLink;
 
    using cleanup = deferCleanup(() => {
       TransportationSelectorModel.getTransportationInfoLink = originalLink;
-      window.open = originalOpen;
       ResultRenderer.createDefaultSelectorRowLeftRenderer = originalCreate;
    });
 
@@ -151,25 +147,19 @@ test('Test_BuildSearchRowRenderer_TestTransportationClick_ExpectOpensLink', () =
    const transportationConfig = configs.find(
       (config) => config.getTitle === TransportationSelectorModel.getTransportationName
    );
-   transportationConfig.onTitleClick({});
-
-   assert.equal(transportationConfig.shouldEnableTitleClick({}), true);
-   assert.deepEqual(opens, [[infoLink, '_blank']]);
+   assert.equal(transportationConfig.getTitleHref, TransportationSelectorModel.getTransportationInfoLink);
+   assert.equal(transportationConfig.getTitleHref({}), infoLink);
 });
 
 
-test('Test_BuildSearchRowRenderer_TestTransportationMissingLink_ExpectNoOpen', () => {
+test('Test_BuildSearchRowRenderer_TestTransportationMissingLink_ExpectNullTitleHref', () => {
    const { configs, originalCreate } = _stubRowRenderer();
-   const opens = [];
-   const originalOpen = window.open;
    const originalLink = TransportationSelectorModel.getTransportationInfoLink;
 
-   window.open = (...args) => opens.push(args);
    TransportationSelectorModel.getTransportationInfoLink = () => null;
 
    using cleanup = deferCleanup(() => {
       TransportationSelectorModel.getTransportationInfoLink = originalLink;
-      window.open = originalOpen;
       ResultRenderer.createDefaultSelectorRowLeftRenderer = originalCreate;
    });
 
@@ -177,25 +167,19 @@ test('Test_BuildSearchRowRenderer_TestTransportationMissingLink_ExpectNoOpen', (
    const transportationConfig = configs.find(
       (config) => config.getTitle === TransportationSelectorModel.getTransportationName
    );
-   transportationConfig.onTitleClick({});
-
-   assert.deepEqual(opens, []);
+   assert.equal(transportationConfig.getTitleHref({}), null);
 });
 
 
-test('Test_BuildSearchRowRenderer_TestAttractionClick_ExpectOpensLink', () => {
+test('Test_BuildSearchRowRenderer_TestAttractionLink_ExpectTitleHref', () => {
    const { configs, originalCreate } = _stubRowRenderer();
    const infoLink = 'https://example.com/ride-attraction';
-   const opens = [];
-   const originalOpen = window.open;
    const originalLink = AttractionSelectorModel.getAttractionInfoLink;
 
-   window.open = (...args) => opens.push(args);
    AttractionSelectorModel.getAttractionInfoLink = () => infoLink;
 
    using cleanup = deferCleanup(() => {
       AttractionSelectorModel.getAttractionInfoLink = originalLink;
-      window.open = originalOpen;
       ResultRenderer.createDefaultSelectorRowLeftRenderer = originalCreate;
    });
 
@@ -203,25 +187,19 @@ test('Test_BuildSearchRowRenderer_TestAttractionClick_ExpectOpensLink', () => {
    const attractionConfig = configs.find(
       (config) => config.getTitle === AttractionSelectorModel.getAttractionTitle
    );
-   attractionConfig.onTitleClick({});
-
-   assert.equal(attractionConfig.shouldEnableTitleClick({}), true);
-   assert.deepEqual(opens, [[infoLink, '_blank']]);
+   assert.equal(attractionConfig.getTitleHref, AttractionSelectorModel.getAttractionInfoLink);
+   assert.equal(attractionConfig.getTitleHref({}), infoLink);
 });
 
 
-test('Test_BuildSearchRowRenderer_TestAttractionMissingLink_ExpectNoOpen', () => {
+test('Test_BuildSearchRowRenderer_TestAttractionMissingLink_ExpectNullTitleHref', () => {
    const { configs, originalCreate } = _stubRowRenderer();
-   const opens = [];
-   const originalOpen = window.open;
    const originalLink = AttractionSelectorModel.getAttractionInfoLink;
 
-   window.open = (...args) => opens.push(args);
    AttractionSelectorModel.getAttractionInfoLink = () => null;
 
    using cleanup = deferCleanup(() => {
       AttractionSelectorModel.getAttractionInfoLink = originalLink;
-      window.open = originalOpen;
       ResultRenderer.createDefaultSelectorRowLeftRenderer = originalCreate;
    });
 
@@ -229,9 +207,7 @@ test('Test_BuildSearchRowRenderer_TestAttractionMissingLink_ExpectNoOpen', () =>
    const attractionConfig = configs.find(
       (config) => config.getTitle === AttractionSelectorModel.getAttractionTitle
    );
-   attractionConfig.onTitleClick({});
-
-   assert.deepEqual(opens, []);
+   assert.equal(attractionConfig.getTitleHref({}), null);
 });
 
 

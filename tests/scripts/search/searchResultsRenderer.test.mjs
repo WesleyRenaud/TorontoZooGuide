@@ -7,6 +7,7 @@ import { AssetKeyNormalizer } from '../../../scripts/assets/assetKeyNormalizer.j
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Strings } from '../../../scripts/strings.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { NewTabLink } from '../../../scripts/shared/newTabLink.js';
 import { createDomNode, installDocument, installTestWindow, teardownDocument } from '../helpers/domMock.mjs';
 
 afterEach(() => {
@@ -75,12 +76,8 @@ test('Test_ResultsView_TestResultsViewRenderSearchResultsShowsThumbnailsForAnima
 test('Test_ResultsView_TestResultsViewRenderSearchResultsLinksAttractionTitlesWhenInfoLink_ExpectOk', () => {
    installDocument();
    installTestWindow();
-   const opened = [];
    const name = 'Conservation Carousel';
    const infoLink = 'https://www.torontozoo.com/tickets/carousel';
-   globalThis.window.open = (url) => {
-      opened.push(url);
-   };
    const resultsEl = createDomNode('div', 'animal-search-results');
 
    SearchResultsRenderer.renderSearchResults(resultsEl, [
@@ -93,12 +90,15 @@ test('Test_ResultsView_TestResultsViewRenderSearchResultsLinksAttractionTitlesWh
    ]);
    const titleLink = _findDescendant(resultsEl.children.at(Position.FIRST), 'animal-result-species')
       ?.querySelector('.species-link');
-   titleLink.click();
 
    assert.ok(titleLink);
    assert.equal(titleLink.textContent, name);
    assert.equal(_findDescendant(resultsEl.children.at(Position.FIRST), 'tooltip-link'), null);
-   assert.deepEqual(opened, [infoLink]);
+   assert.equal(titleLink.tagName, 'a');
+   assert.equal(titleLink.getAttribute('href'), infoLink);
+   assert.equal(titleLink.target, NewTabLink.TARGET);
+   assert.equal(titleLink.getAttribute('role'), null);
+   assert.equal(titleLink.getAttribute('aria-label'), NewTabLink.withNewTabHint(name));
 });
 
 

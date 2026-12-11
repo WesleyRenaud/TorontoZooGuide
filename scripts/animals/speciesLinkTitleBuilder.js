@@ -1,19 +1,49 @@
 import { AnimalDisplayFormatter } from './animalDisplayFormatter.js';
 import { CreateSpeciesLinkTitleHelper } from './createSpeciesLinkTitleHelper.js';
+import { NewTabLink } from '../shared/newTabLink.js';
 
 export class SpeciesLinkTitleBuilder {
+   static createTooltipTitle(text, href) {
+      if (!href) {
+         return { text };
+      }
+
+      return {
+         element: SpeciesLinkTitleBuilder.createSpeciesLinkTitleElement({
+            text,
+            tagName: 'h2',
+            className: 'tooltip-card-title',
+            href,
+         }),
+      };
+   }
+
    static createSpeciesLinkTitleElement({
       text,
       suffix = '',
       className = '',
       tagName = 'div',
       onClick = null,
+      href = null,
       dataset = {},
    } = {}) {
       const titleEl = document.createElement(tagName);
 
       if (className) {
          titleEl.className = className;
+      }
+
+      if (href) {
+         const linkEl = NewTabLink.create(href, text);
+         linkEl.classList.add('species-link');
+         linkEl.addEventListener('click', CreateSpeciesLinkTitleHelper.stopClickPropagation);
+         titleEl.appendChild(linkEl);
+
+         if (suffix) {
+            titleEl.appendChild(document.createTextNode(suffix));
+         }
+
+         return titleEl;
       }
 
       const hasDataset = Object.values(dataset).some((value) => value != null);
@@ -49,6 +79,7 @@ export class SpeciesLinkTitleBuilder {
       className = '',
       tagName = 'div',
       onClick = null,
+      href = null,
       dataset = {},
    } = {}) {
       return SpeciesLinkTitleBuilder.createSpeciesLinkTitleElement({
@@ -57,6 +88,7 @@ export class SpeciesLinkTitleBuilder {
          className,
          tagName,
          onClick,
+         href,
          dataset,
       });
    }

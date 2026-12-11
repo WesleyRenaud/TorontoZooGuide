@@ -72,3 +72,38 @@ test('Test_BindSpeciesLinkActivation_TestClickAndEnter_ExpectCallback', () => {
    assert.equal(linkEl.getAttribute('tabindex'), String(Position.FIRST));
    assert.equal(clicks, 2);
 });
+
+
+test('Test_StopClickPropagation_TestEvent_ExpectStopPropagationCalled', () => {
+   const stops = [];
+
+   CreateSpeciesLinkTitleHelper.stopClickPropagation({
+      stopPropagation() {
+         stops.push(true);
+      },
+   });
+
+   assert.equal(stops.length, Position.SECOND);
+});
+
+
+test('Test_IsButtonRoleSpeciesLink_TestButtonRole_ExpectTrue', () => {
+   const linkEl = _createLinkElement();
+   linkEl.setAttribute('role', 'button');
+
+   assert.equal(CreateSpeciesLinkTitleHelper.isButtonRoleSpeciesLink(linkEl), true);
+});
+
+
+test('Test_IsButtonRoleSpeciesLink_TestNoRole_ExpectFalse', () => {
+   const linkEl = _createLinkElement();
+
+   assert.equal(CreateSpeciesLinkTitleHelper.isButtonRoleSpeciesLink(linkEl), false);
+});
+
+
+test('Test_IsButtonRoleSpeciesLink_TestNoGetAttribute_ExpectFalse', () => {
+   const linkEl = { dataset: {} };
+
+   assert.equal(CreateSpeciesLinkTitleHelper.isButtonRoleSpeciesLink(linkEl), false);
+});

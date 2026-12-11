@@ -1,10 +1,12 @@
 import { ValueNormalizer } from '../../../api/valueNormalizer.js';
 import { ScheduleItemSearcher } from '../scheduleItemSearcher.js';
+import { NewTabLink } from '../../../shared/newTabLink.js';
 import { FormatString } from '../../../strings/formatString.js';
 
 export class ItemRowDescriptionHelper {
    static ID_PREFIX = 'itin-panel-item-meta-';
    static NAME_BUTTON_SELECTOR = '[role="button"]';
+   static NAME_LINK_SELECTOR = '.species-link';
    static DESCRIBED_BY_ATTRIBUTE = 'aria-describedby';
    static LABEL_ATTRIBUTE = 'aria-label';
    static NAME_TEMPLATE_PARAM = 'name';
@@ -85,7 +87,13 @@ export class ItemRowDescriptionHelper {
          return null;
       }
 
-      return nameElement.querySelector(ItemRowDescriptionHelper.NAME_BUTTON_SELECTOR);
+      const nameButton = nameElement.querySelector(ItemRowDescriptionHelper.NAME_BUTTON_SELECTOR);
+
+      if (nameButton) {
+         return nameButton;
+      }
+
+      return nameElement.querySelector(ItemRowDescriptionHelper.NAME_LINK_SELECTOR);
    }
 
    static setNameButtonAccessibleName(nameElement, labelTemplate) {
@@ -112,6 +120,14 @@ export class ItemRowDescriptionHelper {
       const accessibleName = FormatString.formatString(labelTemplate, {
          [ItemRowDescriptionHelper.NAME_TEMPLATE_PARAM]: visibleName,
       });
+
+      if (nameButton.target === NewTabLink.TARGET) {
+         nameButton.setAttribute(
+            ItemRowDescriptionHelper.LABEL_ATTRIBUTE,
+            NewTabLink.withNewTabHint(accessibleName)
+         );
+         return;
+      }
 
       nameButton.setAttribute(ItemRowDescriptionHelper.LABEL_ATTRIBUTE, accessibleName);
    }

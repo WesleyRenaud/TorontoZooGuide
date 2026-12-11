@@ -1935,6 +1935,7 @@ nav ul li a[aria-current="page"]:hover {
 
 /* Links */
 .species-link {
+   color: inherit;
    cursor: pointer;
    text-decoration: underline;
    z-index: 1;
