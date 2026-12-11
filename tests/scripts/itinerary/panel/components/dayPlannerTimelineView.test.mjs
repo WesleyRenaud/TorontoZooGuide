@@ -4,6 +4,7 @@ import test from 'node:test';
 import { DayPlannerTimelineView } from '../../../../../scripts/itinerary/panel/components/dayPlannerTimelineView.js';
 import { DayPlannerScheduledPillOptions } from '../../../../../scripts/itinerary/panel/components/dayPlannerScheduledPillOptions.js';
 import { DayPlannerTimelinePillAppender } from '../../../../../scripts/itinerary/panel/components/dayPlannerTimelinePillAppender.js';
+import { ItemButtonName } from '../../../../../scripts/shared/itemButtonName.js';
 import { ItineraryPillView } from '../../../../../scripts/itinerary/panel/components/itineraryPillView.js';
 import { SpeciesFragment } from '../../../../../scripts/overlays/speciesFragment.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
@@ -74,6 +75,34 @@ test('Test_AttachScheduledEventCardMenu_TestItems_ExpectMenuBound', () => {
 
    assert.ok(row.classList.contains('itinerary-day-event-card--with-menu'));
    assert.equal(binds.length, 1);
+});
+
+
+test('Test_AttachScheduledEventCardMenu_TestItemName_ExpectLabelFromTemplate', () => {
+   const menuAriaLabel = 'Options for {name}';
+   const itemName = 'Test Item';
+   const row = document.createElement('div');
+   const nameElement = document.createElement('div');
+
+   nameElement.className = 'itin-panel-name';
+   nameElement.textContent = itemName;
+   row.appendChild(nameElement);
+
+   DayPlannerTimelineView.attachScheduledEventCardMenu(row, {
+      menuAriaLabel,
+      menuItems: [{ label: 'Remove', onAction: () => {} }],
+   });
+
+   const menuButton = row.querySelector('.itinerary-day-open-pill-menu-btn');
+
+   assert.equal(
+      menuButton.getAttribute('aria-label'),
+      ItemButtonName.fromTemplate(menuAriaLabel, itemName)
+   );
+   assert.notEqual(
+      menuButton.getAttribute('aria-label'),
+      menuAriaLabel
+   );
 });
 
 
