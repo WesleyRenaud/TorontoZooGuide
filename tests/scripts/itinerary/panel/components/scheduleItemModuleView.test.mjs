@@ -263,6 +263,11 @@ test('Test_BuildScheduleItemModuleBody_TestStrings_ExpectFields', () => {
       inputId: ScheduleItemModuleView.SEARCH_INPUT_ID,
    }]);
    assert.ok(bodyParts.resultsEl.classList.contains('schedule-item-results'));
-   assert.equal(bodyParts.resultsEl.getAttribute('aria-live'), 'polite');
+   const resultsStatusEl = bodyParts.body.querySelector('.results-status');
+
+   assert.equal(bodyParts.resultsEl.hasAttribute('aria-live'), false);
+   assert.equal(resultsStatusEl.getAttribute('role'), 'status');
+   assert.equal(resultsStatusEl.classList.contains('sr-only'), true);
+   assert.equal(bodyParts.body.children.indexOf(resultsStatusEl), bodyParts.body.children.indexOf(bodyParts.resultsEl) + 1);
    assert.ok(bodyParts.scheduleTimeFields);
 });

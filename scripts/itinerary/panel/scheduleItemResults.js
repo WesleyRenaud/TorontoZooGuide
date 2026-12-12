@@ -1,4 +1,5 @@
 import { ScheduleItemResultsBuilder } from './scheduleItemResultsBuilder.js';
+import { ResultsStatus } from '../../shared/resultsStatus.js';
 
 export class ScheduleItemResults {
    static renderScheduleItemSearchResults({
@@ -17,8 +18,11 @@ export class ScheduleItemResults {
 
       if (!Array.isArray(rows) || rows.length === 0) {
          resultsEl.replaceChildren(ScheduleItemResultsBuilder.createEmptyState(emptyText));
+         ResultsStatus.update(resultsEl, 0);
          return;
       }
+
+      ResultsStatus.update(resultsEl, rows.length);
 
       const fragment = document.createDocumentFragment();
 
