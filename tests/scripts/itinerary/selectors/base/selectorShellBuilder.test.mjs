@@ -52,3 +52,18 @@ test('Test_BuildSelectorShell_TestHideNext_ExpectNullNext', () => {
    assert.equal(shell.nextButton, null);
    assert.equal(shell.finishButton.textContent, Strings.itinerary.actions.finish);
 });
+
+
+test('Test_BuildSelectorShell_TestResults_ExpectStatusWithoutLiveResults', () => {
+   const shell = SelectorShellBuilder.buildSelectorShell({
+      topTitle: 'Builder',
+      h1: 'Animals',
+      subtitle: 'Pick animals',
+   });
+   const statusEl = shell.bodyEl.querySelector('.results-status');
+
+   assert.equal(shell.resultsEl.hasAttribute('aria-live'), false);
+   assert.equal(statusEl.getAttribute('role'), 'status');
+   assert.equal(statusEl.classList.contains('sr-only'), true);
+   assert.equal(shell.bodyEl.children.indexOf(statusEl), shell.bodyEl.children.indexOf(shell.resultsEl) + 1);
+});

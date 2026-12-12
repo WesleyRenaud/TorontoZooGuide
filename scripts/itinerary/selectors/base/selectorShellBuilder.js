@@ -58,9 +58,11 @@ export class SelectorShellBuilder {
 
       const resultsEl = document.createElement('div');
       resultsEl.className = 'itin-results';
-      resultsEl.setAttribute('aria-live', 'polite');
+      const resultsStatusEl = document.createElement('div');
+      resultsStatusEl.className = 'sr-only results-status';
+      resultsStatusEl.setAttribute('role', 'status');
 
-      bodyEl.append(heading, subtitleEl, searchLabel, inputEl, resultsEl);
+      bodyEl.append(heading, subtitleEl, searchLabel, inputEl, resultsEl, resultsStatusEl);
 
       const actions = document.createElement('div');
       actions.className = 'itin-card-actions-dual';
