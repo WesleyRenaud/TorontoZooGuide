@@ -406,7 +406,7 @@ body > .console-operations-page {
 .multi-select-dropdown label {
    display: flex;
    align-items: center;
-   padding: 2.75px 1.25px;
+   padding: 4.25px 1.25px;
    cursor: pointer;
 
    font-family: var(--font-family-base);
