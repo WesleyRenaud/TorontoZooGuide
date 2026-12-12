@@ -1,9 +1,11 @@
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { ItineraryPanelSectionBuilderHelper } from './itineraryPanelSectionBuilderHelper.js';
+import { DisclosureBinder } from '../../../shared/disclosureBinder.js';
 import { Strings } from '../../../strings.js';
 
 export class ItineraryPanelSectionBuilder {
    static DEFAULT_HEADING_TAG = 'h3';
+   static BODY_ID_PREFIX = 'itin-panel-section-body';
 
    static makeSection({
       title,
@@ -12,6 +14,7 @@ export class ItineraryPanelSectionBuilder {
       stepKey,
       showEditButton = true,
       headingTag = ItineraryPanelSectionBuilder.DEFAULT_HEADING_TAG,
+      rowIdScope,
    }) {
       const section = ItineraryPanelHelper.el('section', 'itin-panel-section');
 
@@ -51,12 +54,18 @@ export class ItineraryPanelSectionBuilder {
       header.appendChild(headerActions);
 
       const body = ItineraryPanelHelper.el('div', 'itin-panel-section-body');
+      body.id = `${ ItineraryPanelSectionBuilder.BODY_ID_PREFIX }-${ rowIdScope }-${ stepKey }`;
+      toggleBtn.setAttribute('aria-controls', body.id);
+      DisclosureBinder.syncExpanded(toggleBtn, true);
       const bodyInner = ItineraryPanelHelper.el('div', 'itin-panel-section-body-inner');
 
       children.forEach(child => bodyInner.appendChild(child));
       body.appendChild(bodyInner);
 
-      const toggle = () => section.classList.toggle('is-collapsed');
+      const toggle = () => {
+         const isCollapsed = section.classList.toggle('is-collapsed');
+         DisclosureBinder.syncExpanded(toggleBtn, !isCollapsed);
+      };
       header.addEventListener('click', toggle);
       toggleBtn.addEventListener('click', (e) => {
          e.stopPropagation();
