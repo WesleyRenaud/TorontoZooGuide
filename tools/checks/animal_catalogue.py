@@ -3,6 +3,7 @@ from __future__ import annotations
 from html import unescape
 from pathlib import Path
 import re
+import sys
 
 from .animal_detail_image import AnimalDetailImage
 from .animal_listing import AnimalListing
@@ -12,6 +13,7 @@ from api.animals.search.species_exhibit_key import SpeciesExhibitKey
 from api.app_string_provider import AppStringProvider
 from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
+from .check_exit_code import CheckExitCode
 from .check_report import CheckReport
 from .paths import Paths
 from .website_page import WebsitePage
@@ -111,8 +113,18 @@ class AnimalCatalogue():
       animals = []
 
       for path in cls.WEBSITE_REGION_PATHS:
-         page = WebsitePage.fetch_text( WebsitePage.url( f'{ cls.PAGE }/{ path }' ) )
-         animals.extend( cls.parse_website_animals( page ) )
+         url = WebsitePage.url( f'{ cls.PAGE }/{ path }' )
+         page = WebsitePage.fetch_text( url )
+         region_animals = cls.parse_website_animals( page )
+
+         if region_animals == []:
+            print(
+               AppStringProvider.format( 'checks.couldNotReadAnimalPage', url=url ),
+               file=sys.stderr,
+            )
+            raise SystemExit( CheckExitCode.COULD_NOT_FINISH )
+
+         animals.extend( region_animals )
 
       return animals
 

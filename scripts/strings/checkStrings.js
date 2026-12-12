@@ -45,6 +45,7 @@ export class CheckStrings {
       couldNotReadBookingPage: 'Could not read the booking page.',
       curlExited: 'curl exited.',
       couldNotReachWebsite: 'Could not reach the website page {url}.',
+      couldNotReadAnimalPage: 'Could not read the animal page {url}.',
       dateThrough: ' through ',
       detailItem: '    ',
       differentDaysOrTimes: 'Different days or times',

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import pytest
 
+from api.app_string_provider import AppStringProvider
+from tools.checks.check_exit_code import CheckExitCode
 from tools.checks.website_closure import WebsiteClosure
 
 
@@ -50,6 +52,12 @@ The centre will close early.</p></div>
    assert closure.description == 'The centre will close early.'
 
 
-def Test_NoticesSection_TestMissingHeading_ExpectReadError() -> None:
-   with pytest.raises( RuntimeError, match='Could not read the alerts page.' ):
+def Test_NoticesSection_TestMissingHeading_ExpectMessageAndExitCode2(
+      capsys: pytest.CaptureFixture[ str ] ) -> None:
+   with pytest.raises( SystemExit ) as exit_info:
       WebsiteClosure.notices( '<p>No notices heading</p>' )
+
+   assert exit_info.value.code == CheckExitCode.COULD_NOT_FINISH
+   assert capsys.readouterr().err == AppStringProvider.format(
+      'checks.couldNotReadAlertsPage',
+   ) + '\n'
