@@ -206,3 +206,27 @@ test('Test_ShowItineraryNoticePopup_TestNoCloseButton_ExpectNoEscapeHandler', ()
 
    assert.equal(root.listeners.keydown, undefined);
 });
+
+
+test('Test_ShowItineraryNoticePopup_TestDismissOnEscape_ExpectPassedToMount', () => {
+   const mountCalls = [];
+
+   ItineraryPanelFragment.createItineraryPopupLayout = () => ({
+      root: document.createElement('div'),
+      overlay: document.createElement('div'),
+      buttonEls: { ok: document.createElement('button') },
+      closeButton: null,
+   });
+   ItineraryPanelFragment.mountDismissablePopup = (config) => {
+      mountCalls.push(config);
+      return { close: () => {} };
+   };
+
+   NoticeFragment.showItineraryNoticePopup({ dismissOnEscape: true });
+   NoticeFragment.showItineraryNoticePopup({});
+
+   assert.deepEqual(
+      mountCalls.map((config) => config.dismissOnEscape),
+      [true, false]
+   );
+});
