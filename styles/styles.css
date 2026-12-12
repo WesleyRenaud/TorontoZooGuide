@@ -4705,8 +4705,8 @@ html.animals-page body {
 .itin-add-btn {
    flex: 0 0 auto;
 
-   width: 22.5px;
-   height: 22.5px;
+   width: 24px;
+   height: 24px;
    box-sizing: border-box;
 
    display: flex;
