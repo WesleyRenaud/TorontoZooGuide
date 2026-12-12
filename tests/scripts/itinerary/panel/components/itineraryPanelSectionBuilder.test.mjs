@@ -155,3 +155,37 @@ test('Test_MakeSection_TestHideEditButton_ExpectNoEdit', () => {
    assert.equal(section.querySelector('.itin-panel-section-edit-btn'), null);
    section.__tzgCleanup?.();
 });
+
+test('Test_MakeSection_TestToggle_ExpectExpandedStateSynced', () => {
+   const originalUpdate = ItineraryPanelSectionBuilderHelper.updateSectionBodyHeight;
+   const stepKey = 'animals';
+   const rowIdScope = 'list';
+
+   ItineraryPanelSectionBuilderHelper.updateSectionBodyHeight = () => {};
+
+   using cleanup = deferCleanup(() => {
+      ItineraryPanelSectionBuilderHelper.updateSectionBodyHeight = originalUpdate;
+   });
+
+   const section = ItineraryPanelSectionBuilder.makeSection({
+      title: 'Animals',
+      count: 2,
+      stepKey,
+      rowIdScope,
+   });
+   const toggleBtn = section.querySelector('.itin-panel-toggle');
+   const body = section.querySelector('.itin-panel-section-body');
+   const header = section.querySelector('.itin-panel-section-header');
+   const expandedStates = [toggleBtn.getAttribute('aria-expanded')];
+
+   toggleBtn.listeners.click({ stopPropagation() {} });
+   expandedStates.push(toggleBtn.getAttribute('aria-expanded'));
+
+   header.listeners.click();
+   expandedStates.push(toggleBtn.getAttribute('aria-expanded'));
+
+   assert.deepEqual(expandedStates, ['true', 'false', 'true']);
+   assert.equal(toggleBtn.getAttribute('aria-controls'), body.id);
+   assert.equal(body.id, `${ ItineraryPanelSectionBuilder.BODY_ID_PREFIX }-${ rowIdScope }-${ stepKey }`);
+   section.__tzgCleanup?.();
+});

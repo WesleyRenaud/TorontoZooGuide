@@ -91,6 +91,7 @@ export class SectionConfigs {
             count: animalRows.length,
             children: animalRows,
             stepKey: SectionConfigs.ITINERARY_PANEL_SECTION_KEYS.animals,
+            rowIdScope,
          },
          {
             key: SectionConfigs.ITINERARY_PANEL_SECTION_KEYS.attractions,
@@ -98,6 +99,7 @@ export class SectionConfigs {
             count: attractionRows.length,
             children: attractionRows,
             stepKey: SectionConfigs.ITINERARY_PANEL_SECTION_KEYS.attractions,
+            rowIdScope,
          },
          {
             key: SectionConfigs.ITINERARY_PANEL_SECTION_KEYS.guardiansTalks,
@@ -105,6 +107,7 @@ export class SectionConfigs {
             count: guardiansRows.length,
             children: guardiansRows,
             stepKey: SectionConfigs.ITINERARY_PANEL_SECTION_KEYS.guardiansTalks,
+            rowIdScope,
          },
          {
             key: SectionConfigs.ITINERARY_PANEL_SECTION_KEYS.wildEncounters,
@@ -112,6 +115,7 @@ export class SectionConfigs {
             count: wildRows.length,
             children: wildRows,
             stepKey: SectionConfigs.ITINERARY_PANEL_SECTION_KEYS.wildEncounters,
+            rowIdScope,
          },
          {
             key: SectionConfigs.ITINERARY_PANEL_SECTION_KEYS.transportations,
@@ -119,6 +123,7 @@ export class SectionConfigs {
             count: transportationRows.length,
             children: transportationRows,
             stepKey: SectionConfigs.ITINERARY_PANEL_SECTION_KEYS.transportations,
+            rowIdScope,
          },
       ];
 
