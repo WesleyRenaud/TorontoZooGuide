@@ -288,6 +288,7 @@ export class ScheduleItemModuleController {
          isSubmitting = true;
          updateFieldVisibility();
          let confirmationCancelled = false;
+         let noticeMessage = null;
 
          try {
             const result = await scheduleSelectedItem(
@@ -307,8 +308,7 @@ export class ScheduleItemModuleController {
                !itinerarySuccess(result.errorType)
                && !requiresNotOnItineraryConfirmation(result.errorType)
             ) {
-               showNotice(resolveErrorMessage(result.errorType));
-               return;
+               noticeMessage = resolveErrorMessage(result.errorType);
             }
 
             if (!itinerarySuccess(result.errorType)) {
@@ -319,7 +319,7 @@ export class ScheduleItemModuleController {
             await onScheduled?.();
          }
          catch {
-            showNotice(genericErrorMessage);
+            noticeMessage = genericErrorMessage;
          }
          finally {
             isSubmitting = false;
@@ -327,6 +327,14 @@ export class ScheduleItemModuleController {
 
             if (confirmationCancelled && scheduleButton && !scheduleButton.disabled) {
                scheduleButton.focus();
+            }
+
+            if (noticeMessage !== null) {
+               if (scheduleButton && !scheduleButton.disabled) {
+                  scheduleButton.focus();
+               }
+
+               showNotice(noticeMessage);
             }
          }
       }

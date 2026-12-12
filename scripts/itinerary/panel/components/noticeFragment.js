@@ -11,6 +11,7 @@ export class NoticeFragment {
       onConfirm = null,
       showCloseButton = false,
       onClose = null,
+      dismissOnEscape = false,
    } = {}) {
       const existingPopup = mountEl.querySelector?.('.tzg-popup.tzg-notice')
          ?? document.querySelector('.tzg-popup.tzg-notice');
@@ -44,7 +45,7 @@ export class NoticeFragment {
          overlay,
          initialFocusEl: buttonEls.ok,
          dismissOnOverlayClick: false,
-         dismissOnEscape: false,
+         dismissOnEscape,
       });
 
       buttonEls.ok?.addEventListener('click', async () => {

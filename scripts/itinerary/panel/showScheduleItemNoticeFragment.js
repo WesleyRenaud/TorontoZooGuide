@@ -13,6 +13,7 @@ export class ShowScheduleItemNoticeFragment {
          message,
          buttonText: Strings.itinerary.actions.ok,
          mountEl: getMountEl() ?? document.body,
+         dismissOnEscape: true,
       });
    }
 }

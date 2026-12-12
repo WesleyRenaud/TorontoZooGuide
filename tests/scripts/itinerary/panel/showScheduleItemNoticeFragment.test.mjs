@@ -48,3 +48,16 @@ test('Test_ShowScheduleItemNotice_TestNoMount_ExpectDocumentBody', () => {
    assert.equal(notice.mountEl, document.body);
    assert.equal(notice.message, message);
 });
+
+
+test('Test_ShowScheduleItemNotice_TestDismissOnEscape_ExpectEnabled', () => {
+   const noticeCalls = [];
+
+   ShowScheduleItemNoticeFragment.showScheduleItemNotice('Could not schedule item.', {
+      showNoticePopup: (config) => {
+         noticeCalls.push(config);
+      },
+   });
+
+   assert.equal(noticeCalls.at(Position.FIRST).dismissOnEscape, true);
+});
