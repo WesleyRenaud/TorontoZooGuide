@@ -4,6 +4,8 @@ import { afterEach, test } from 'node:test';
 import { ScheduleItemResults } from '../../../../scripts/itinerary/panel/scheduleItemResults.js';
 import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { ResultsStatus } from '../../../../scripts/shared/resultsStatus.js';
+import { Strings } from '../../../../scripts/strings.js';
 import {
    createDomNode,
    installDocument,
@@ -50,6 +52,30 @@ function _renderRows(resultsEl, rows, selection) {
 afterEach(() => {
    teardownDocument();
 });
+
+
+function _makeResultsWithStatus() {
+   const bodyEl = createDomNode('div', 'schedule-item-module-body');
+   const resultsEl = createDomNode('div', 'schedule-item-results');
+   const statusEl = createDomNode('div', 'results-status');
+
+   bodyEl.append(resultsEl, statusEl);
+
+   return { resultsEl, statusEl };
+}
+
+
+function _renderResultRows(resultsEl, rows) {
+   ScheduleItemResults.renderScheduleItemSearchResults({
+      resultsEl,
+      rows,
+      emptyText: 'No matching items',
+      getId: (row) => row.name,
+      getTitle: (row) => row.name,
+      renderRowLeft: () => createDomNode('div', 'row-left'),
+      onSelectRow: () => {},
+   });
+}
 
 
 test('Test_RenderScheduleItemSearchResults_TestNoRows_ExpectEmptyState', () => {
@@ -143,4 +169,26 @@ test('Test_RenderScheduleItemSearchResults_TestKeyboard_ExpectSelected', () => {
    });
 
    assert.equal(selection.getSelectedRowId(), name);
+});
+
+
+test('Test_RenderScheduleItemSearchResults_TestRows_ExpectStatusCount', () => {
+   installDocument();
+   const { resultsEl, statusEl } = _makeResultsWithStatus();
+   const rows = [
+      { name: 'Conservation Carousel' },
+      { name: 'Greenhouse' },
+   ];
+
+   _renderResultRows(resultsEl, rows);
+
+   assert.equal(statusEl.textContent, ResultsStatus.buildText(rows.length));
+
+   _renderResultRows(resultsEl, rows.slice(0, 1));
+
+   assert.equal(statusEl.textContent, Strings.itinerary.selectors.oneResultStatus);
+
+   _renderResultRows(resultsEl, []);
+
+   assert.equal(statusEl.textContent, Strings.itinerary.selectors.noResultsStatus);
 });

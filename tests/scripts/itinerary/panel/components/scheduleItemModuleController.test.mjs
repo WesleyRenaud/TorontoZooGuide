@@ -10,6 +10,7 @@ import { AttractionSelectorModel } from '../../../../../scripts/itinerary/select
 import { TransportationSelectorModel } from '../../../../../scripts/itinerary/selectors/transportationSelector/transportationSelectorModel.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleItemKind.js';
+import { ResultsStatus } from '../../../../../scripts/shared/resultsStatus.js';
 import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineLayoutConstants.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
@@ -82,6 +83,18 @@ function _createController({
 }
 
 let searchRequests = [];
+
+function _createRefsWithStatus(options = {}) {
+   const refs = _createRefs(options);
+   const bodyEl = createDomNode('div', 'schedule-item-module-body');
+   const statusEl = createDomNode('div', 'results-status');
+
+   bodyEl.append(refs.resultsEl, statusEl);
+   ResultsStatus.update(refs.resultsEl, 1);
+
+   return { refs, statusEl };
+}
+
 
 beforeEach(() => {
    searchRequests = [];
@@ -1171,4 +1184,40 @@ test('Test_HandleSchedule_TestCompletedSchedule_ExpectScheduleButtonNotFocused',
    await controller.handleSchedule();
 
    assert.deepEqual(focused, []);
+});
+
+
+test('Test_DisplaySearchResults_TestSearchDisabled_ExpectStatusCleared', () => {
+   const { refs, statusEl } = _createRefsWithStatus({ selection: _EVENT_TYPES.at(Position.FIRST) });
+   const controller = _createController({ refs });
+
+   controller.displaySearchResults([_ANIMAL_ROW]);
+
+   assert.equal(statusEl.textContent, '');
+});
+
+
+test('Test_RunSearch_TestEmptyQuery_ExpectStatusCleared', async () => {
+   const { refs, statusEl } = _createRefsWithStatus({
+      selection: ScheduleItemKind.ANIMAL.itemType,
+      searchValue: '',
+   });
+   const controller = _createController({ refs });
+
+   await controller.runSearch();
+
+   assert.equal(statusEl.textContent, '');
+});
+
+
+test('Test_ClearSearchResults_TestMissingResultsEl_ExpectNoOp', async () => {
+   const refs = _createRefs({
+      selection: ScheduleItemKind.ANIMAL.itemType,
+      searchValue: '',
+   });
+   refs.resultsEl = null;
+   const controller = _createController({ refs });
+
+   await controller.runSearch();
+   controller.clearSearchResults();
 });

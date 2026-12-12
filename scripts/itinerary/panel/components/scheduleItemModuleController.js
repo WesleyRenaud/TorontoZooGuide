@@ -10,6 +10,7 @@ import { ScheduleItemSearcher } from '../scheduleItemSearcher.js';
 import { ScheduleItemTypes } from '../scheduleItemTypes.js';
 import { TransportationSelectorModel } from '../../selectors/transportationSelector/transportationSelectorModel.js';
 import { ScheduleItemKind } from '../../../shared/enums/scheduleItemKind.js';
+import { ResultsStatus } from '../../../shared/resultsStatus.js';
 import { ShowScheduleItemNoticeFragment } from '../showScheduleItemNoticeFragment.js';
 import { Strings } from '../../../strings.js';
 
@@ -152,7 +153,7 @@ export class ScheduleItemModuleController {
          const selection = getSelection();
 
          if (!ScheduleItemTypes.isScheduleItemSearchEnabled(selection, eventTypes)) {
-            resultsEl?.replaceChildren();
+            clearSearchResults();
             return;
          }
 
@@ -211,7 +212,12 @@ export class ScheduleItemModuleController {
       }
 
       function clearSearchResults() {
-         resultsEl?.replaceChildren();
+         if (!resultsEl) {
+            return;
+         }
+
+         resultsEl.replaceChildren();
+         ResultsStatus.clear(resultsEl);
       }
 
       function applyPreselectedRow() {

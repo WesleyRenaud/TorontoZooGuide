@@ -96,7 +96,8 @@ export class ScheduleItemModuleView {
       searchField.append(searchLabelEl, searchInput);
 
       const resultsEl = ItineraryPanelHelper.el('div', 'itin-results schedule-item-results');
-      resultsEl.setAttribute('aria-live', 'polite');
+      const resultsStatusEl = ItineraryPanelHelper.el('div', 'sr-only results-status');
+      resultsStatusEl.setAttribute('role', 'status');
       const scheduleTimeFields = ScheduleItemTimeFields.makeScheduleItemTimeFields(strings);
 
       body.append(
@@ -104,7 +105,8 @@ export class ScheduleItemModuleView {
          searchField,
          onlyItineraryItemsField.wrap,
          ...scheduleTimeFields.fields,
-         resultsEl
+         resultsEl,
+         resultsStatusEl
       );
 
       return {
