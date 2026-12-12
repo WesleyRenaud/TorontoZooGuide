@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import re
+import sys
 
 from api.app_string_provider import AppStringProvider
 from api.shared.text_values import TextValues
+from .check_exit_code import CheckExitCode
 from .website_page import WebsitePage
 
 
@@ -36,9 +38,11 @@ class WebsiteClosure():
          following = cls.ANIMALS_HEADING_RE.search( page_html, heading.end() )
 
       if heading == None or following == None:
-         raise RuntimeError(
-            AppStringProvider.format( 'checks.couldNotReadAlertsPage' )
+         print(
+            AppStringProvider.format( 'checks.couldNotReadAlertsPage' ),
+            file=sys.stderr,
          )
+         raise SystemExit( CheckExitCode.COULD_NOT_FINISH )
 
       return page_html[ heading.end():following.start() ]
 

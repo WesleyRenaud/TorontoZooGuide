@@ -2,8 +2,13 @@ from __future__ import annotations
 
 from urllib.parse import quote
 
+import pytest
+
 from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
+from api.app_string_provider import AppStringProvider
 from tools.checks.animal_catalogue import AnimalCatalogue
+from tools.checks.check_exit_code import CheckExitCode
+from tools.checks.website_page import WebsitePage
 
 
 LION = 'African Lion'
@@ -52,3 +57,28 @@ def Test_ParseWebsiteAnimals_TestThumbnail_ExpectWebsiteImage() -> None:
    listings = AnimalCatalogue.parse_website_animals( page )
 
    assert listings[ 0 ].image == 'https://www.torontozoo.com/img/640/lion.jpg'
+
+
+def Test_FetchWebsiteAnimals_TestRegionPages_ExpectEveryRegionParsed(
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   monkeypatch.setattr( WebsitePage, 'fetch_text', lambda url: _page( [ LION ] ) )
+
+   animals = AnimalCatalogue.fetch_website_animals()
+
+   assert len( animals ) == len( AnimalCatalogue.WEBSITE_REGION_PATHS )
+
+
+def Test_FetchWebsiteAnimals_TestRegionWithoutAnimals_ExpectMessageAndExitCode2(
+      monkeypatch: pytest.MonkeyPatch,
+      capsys: pytest.CaptureFixture[ str ] ) -> None:
+   url = WebsitePage.url( f'{ AnimalCatalogue.PAGE }/{ AnimalCatalogue.WEBSITE_REGION_PATHS[ 0 ] }' )
+   monkeypatch.setattr( WebsitePage, 'fetch_text', lambda fetched_url: '<p>Unavailable</p>' )
+
+   with pytest.raises( SystemExit ) as exit_info:
+      AnimalCatalogue.fetch_website_animals()
+
+   assert exit_info.value.code == CheckExitCode.COULD_NOT_FINISH
+   assert capsys.readouterr().err == AppStringProvider.format(
+      'checks.couldNotReadAnimalPage',
+      url=url,
+   ) + '\n'
