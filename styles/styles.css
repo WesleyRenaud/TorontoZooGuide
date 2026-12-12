@@ -1651,10 +1651,10 @@ nav ul li a[aria-current="page"]:hover {
    word-break: break-word;
 }
 
-.tooltip-card .tooltip-card-title { font-size: 0.375em; }
+.tooltip-card .tooltip-card-title { font-size: 12px; }
 .tooltip-card .tooltip-card-title span { font-size: inherit; }
-.tooltip-card h2:not(.tooltip-card-title) { font-size: 0.5em; }
-.tooltip-card span { font-size: 0.375em; }
+.tooltip-card h2:not(.tooltip-card-title) { font-size: 12px; }
+.tooltip-card span { font-size: 12px; }
 
 .tooltip-link {
    font-weight: 800;
