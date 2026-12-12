@@ -3046,7 +3046,7 @@ html.animals-page body {
 
 .schedule-item-duration-field {
    align-self: flex-start;
-   width: min(100%, 130px);
+   width: min(100%, 136px);
    min-width: min(100%, 90px);
 }
 
