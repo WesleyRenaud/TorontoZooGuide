@@ -4,6 +4,7 @@ import test from 'node:test';
 import { SearchClient } from '../../../scripts/api/searchClient.js';
 import { SearchBuilder } from '../../../scripts/search/searchBuilder.js';
 import { SearchQueryRunner } from '../../../scripts/search/searchQueryRunner.js';
+import { ResultsStatus } from '../../../scripts/shared/resultsStatus.js';
 import { SearchResultsRenderer } from '../../../scripts/search/searchResultsRenderer.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
@@ -319,4 +320,21 @@ test('Test_CreateSearchRunner_TestStaleSuccess_ExpectSkipRender', async () => {
    await secondSearch;
 
    assert.deepEqual(renders, [[tiger]]);
+});
+
+
+test('Test_ClearSearchResults_TestStatus_ExpectStatusCleared', () => {
+   const bodyEl = document.createElement('div');
+   const resultsEl = document.createElement('div');
+   const statusEl = document.createElement('div');
+   statusEl.className = 'results-status';
+
+   bodyEl.append(resultsEl, statusEl);
+   resultsEl.appendChild(document.createElement('div'));
+   ResultsStatus.update(resultsEl, 1);
+
+   SearchQueryRunner.clearSearchResults(resultsEl);
+
+   assert.equal(resultsEl.children.length, Position.FIRST);
+   assert.equal(statusEl.textContent, '');
 });

@@ -134,7 +134,6 @@ export class VisitWindowOverflowView {
       });
       const content = ResultRenderer.createSelectorRowContent({
          imageSrc: VisitWindowOverflowView.buildItemImageSrc(item),
-         imageAlt: strings.itinerary.itemImage(item.name),
          textColumnEl: ResultRenderer.createSelectorTextColumn({
             title: item.name,
             subtitleNode: VisitWindowOverflowView.createItemSubtitle(item, strings),

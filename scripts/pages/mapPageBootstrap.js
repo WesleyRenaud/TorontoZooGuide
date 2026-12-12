@@ -5,6 +5,7 @@ import { MapControlsBinder } from '../map/mapControlsBinder.js';
 import { MapTopBarVisitPresenter } from '../map/mapTopBarVisitPresenter.js';
 import { ExploreFilter } from '../search/exploreFilter.js';
 import { SearchController } from '../search/searchController.js';
+import { ResultsStatus } from '../shared/resultsStatus.js';
 
 export class MapPageBootstrap {
    static getMapPageElements() {
@@ -49,7 +50,12 @@ export class MapPageBootstrap {
    }
 
    static clearAnimalSearchResults(resultsEl) {
-      resultsEl?.replaceChildren();
+      if (!resultsEl) {
+         return;
+      }
+
+      resultsEl.replaceChildren();
+      ResultsStatus.clear(resultsEl);
    }
 
    static createMapDateContextGetter({

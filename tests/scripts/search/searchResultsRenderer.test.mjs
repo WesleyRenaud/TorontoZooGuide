@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
 import { SearchResultsRenderer } from '../../../scripts/search/searchResultsRenderer.js';
+import { ResultsStatus } from '../../../scripts/shared/resultsStatus.js';
 import { SearchResultPresenter } from '../../../scripts/search/searchResultPresenter.js';
 import { AssetKeyNormalizer } from '../../../scripts/assets/assetKeyNormalizer.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
@@ -29,6 +30,17 @@ function _findDescendant(node, className) {
    }
 
    return null;
+}
+
+
+function _makeResultsWithStatus() {
+   const bodyEl = createDomNode('div', 'side-panel-body');
+   const resultsEl = createDomNode('div', 'animal-search-results');
+   const statusEl = createDomNode('div', 'results-status');
+
+   bodyEl.append(resultsEl, statusEl);
+
+   return { resultsEl, statusEl };
 }
 
 

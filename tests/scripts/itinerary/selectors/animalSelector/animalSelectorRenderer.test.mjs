@@ -48,10 +48,9 @@ test('Test_RenderAnimalSelectorRowLeft_TestRow_ExpectSelectorContent', () => {
       el.appendChild(titleNode);
       return el;
    };
-   ResultRenderer.createSelectorRowContent = ({ imageSrc: src, imageAlt, textColumnEl }) => {
+   ResultRenderer.createSelectorRowContent = ({ imageSrc: src, textColumnEl }) => {
       const el = document.createElement('div');
       el.dataset.imageSrc = src;
-      el.dataset.imageAlt = imageAlt;
       el.appendChild(textColumnEl);
       return el;
    };
@@ -71,7 +70,6 @@ test('Test_RenderAnimalSelectorRowLeft_TestRow_ExpectSelectorContent', () => {
    const content = AnimalSelectorRenderer.renderAnimalSelectorRowLeft({});
 
    assert.equal(content.dataset.imageSrc, imageSrc);
-   assert.equal(content.dataset.imageAlt, Strings.itinerary.itemPhoto(species));
    assert.equal(content.querySelector(`.${warningClass}`).className, warningClass);
 });
 

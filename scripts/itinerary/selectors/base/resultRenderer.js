@@ -1,11 +1,11 @@
 import { SpeciesLinkTitleBuilder } from '../../../animals/speciesLinkTitleBuilder.js';
 import { SelectorResultRowBuilder } from './selectorResultRowBuilder.js';
+import { ResultsStatus } from '../../../shared/resultsStatus.js';
 import { Strings } from '../../../strings.js';
 
 export class ResultRenderer {
    static createSelectorThumb({
       imageSrc = null,
-      imageAlt = '',
    } = {}) {
       const thumbWrap = document.createElement('div');
       thumbWrap.className = 'itin-animal-thumb';
@@ -18,7 +18,7 @@ export class ResultRenderer {
       const img = document.createElement('img');
       img.className = 'itin-animal-thumb-img';
       img.loading = 'lazy';
-      img.alt = imageAlt;
+      img.alt = '';
       img.src = imageSrc;
 
       img.addEventListener('error', () => {
@@ -90,7 +90,6 @@ export class ResultRenderer {
 
    static createSelectorRowContent({
       imageSrc = null,
-      imageAlt = '',
       textColumnEl,
    } = {}) {
       const content = document.createElement('div');
@@ -99,7 +98,6 @@ export class ResultRenderer {
       content.append(
          ResultRenderer.createSelectorThumb({
             imageSrc,
-            imageAlt,
          }),
          textColumnEl
       );
@@ -145,11 +143,8 @@ export class ResultRenderer {
                || shouldEnableTitleClick(row)
             )
          );
-         const titleForAlt = `${title}${titleSuffix}`;
-
          return ResultRenderer.createSelectorRowContent({
             imageSrc,
-            imageAlt: titleForAlt ? Strings.itinerary.itemImage(titleForAlt) : '',
             textColumnEl: ResultRenderer.createSelectorTextColumn({
                title,
                titleSuffix,
@@ -183,8 +178,11 @@ export class ResultRenderer {
 
       if (!SelectorResultRowBuilder.hasRows(rows)) {
          resultsEl.replaceChildren(SelectorResultRowBuilder.createEmptyState(emptyText));
+         ResultsStatus.update(resultsEl, 0);
          return;
       }
+
+      ResultsStatus.update(resultsEl, rows.length);
 
       resultsEl.replaceChildren(
          SelectorResultRowBuilder.createResultRowsFragment({

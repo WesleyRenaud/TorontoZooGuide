@@ -96,7 +96,6 @@ export class ScheduleTimeConflictContentBuilder {
          imageSrc: ScheduleConflictChecker.isGuardiansTalkConflictItem(item)
             ? ScheduleTimeConflictView.buildGuardiansTalkConflictImageSrc(item)
             : ScheduleTimeConflictView.buildWildEncounterConflictImageSrc(item),
-         imageAlt: Strings.itinerary.itemImage(item.name),
          textColumnEl: ResultRenderer.createSelectorTextColumn({
             title: item.name,
             subtitleNode: ScheduleTimeConflictContentBuilder.createScheduleConflictSubtitle(item),

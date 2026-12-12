@@ -2,6 +2,7 @@ import { SearchClient } from '../api/searchClient.js';
 import { ValueNormalizer } from '../api/valueNormalizer.js';
 import { SearchBuilder } from './searchBuilder.js';
 import { SearchResultsRenderer } from './searchResultsRenderer.js';
+import { ResultsStatus } from '../shared/resultsStatus.js';
 
 export class SearchQueryRunner {
    static DEFAULT_DEBOUNCE_MS = 250;
@@ -29,6 +30,7 @@ export class SearchQueryRunner {
 
    static clearSearchResults(resultsEl) {
       resultsEl.replaceChildren();
+      ResultsStatus.clear(resultsEl);
    }
 
    static createRequestTracker() {

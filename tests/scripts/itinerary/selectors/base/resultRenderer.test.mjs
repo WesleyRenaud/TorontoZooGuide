@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { ResultsStatus } from '../../../../../scripts/shared/resultsStatus.js';
 import { ResultRenderer } from '../../../../../scripts/itinerary/selectors/base/resultRenderer.js';
 import { SelectorResultRowBuilder } from '../../../../../scripts/itinerary/selectors/base/selectorResultRowBuilder.js';
 import { SpeciesLinkTitleBuilder } from '../../../../../scripts/animals/speciesLinkTitleBuilder.js';
@@ -13,6 +14,32 @@ import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 installDomTestHooks();
 
 
+
+function _makeResultsWithStatus() {
+   const bodyEl = createDomNode('div', 'itin-card-body');
+   const resultsEl = createDomNode('div', 'itin-results');
+   const statusEl = createDomNode('div', 'results-status');
+
+   bodyEl.append(resultsEl, statusEl);
+
+   return { resultsEl, statusEl };
+}
+
+
+function _renderRows(resultsEl, rows) {
+   ResultRenderer.renderSelectorResults({
+      resultsEl,
+      rows,
+      emptyText: 'No animals found',
+      getId: (row) => row.id,
+      getItemName: (row) => row.name,
+      isSelected: () => false,
+      renderRowLeft: () => createDomNode('div'),
+      onToggle: () => {},
+   });
+}
+
+
 test('Test_CreateSelectorThumb_TestPlaceholder_ExpectPlaceholderClass', () => {
    const placeholder = ResultRenderer.createSelectorThumb();
 
@@ -22,17 +49,39 @@ test('Test_CreateSelectorThumb_TestPlaceholder_ExpectPlaceholderClass', () => {
 
 test('Test_CreateSelectorThumb_TestImageError_ExpectFallback', () => {
    const imageSrc = '../images/details/animals/lion.png';
-   const imageAlt = 'African Lion';
 
    const thumb = ResultRenderer.createSelectorThumb({
       imageSrc,
-      imageAlt,
    });
    const img = thumb.querySelector('.itin-animal-thumb-img');
 
    assert.equal(img.src, imageSrc);
    img.listeners.error?.();
    assert.equal(thumb.classList.contains('is-placeholder'), true);
+});
+
+
+test('Test_CreateSelectorThumb_TestImage_ExpectDecorativeImage', () => {
+   const thumb = ResultRenderer.createSelectorThumb({
+      imageSrc: '../images/details/animals/lion.png',
+   });
+
+   assert.equal(thumb.querySelector('.itin-animal-thumb-img').alt, '');
+});
+
+
+test('Test_CreateDefaultSelectorRowLeftRenderer_TestImage_ExpectDecorativeImage', () => {
+   const render = ResultRenderer.createDefaultSelectorRowLeftRenderer({
+      getTitle: (row) => row.name,
+      getTitleSuffix: () => ' talk',
+      getSubtitle: () => 'Africa',
+      getImageSrc: () => '../images/details/animals/lion.png',
+      getInfoLink: () => null,
+   });
+
+   const content = render({ name: 'Lion' });
+
+   assert.equal(content.querySelector('.itin-animal-thumb-img').alt, '');
 });
 
 
@@ -102,7 +151,6 @@ test('Test_CreateSelectorRowContent_TestThumbAndText_ExpectContent', () => {
 
    const content = ResultRenderer.createSelectorRowContent({
       imageSrc: null,
-      imageAlt: '',
       textColumnEl,
    });
 
@@ -315,4 +363,47 @@ test('Test_RenderSelectorResults_TestToggle_ExpectSelectionState', () => {
    assert.deepEqual(toggled, [lionId]);
    assert.equal(firstButton?.textContent, Strings.itinerary.actions.remove);
    assert.equal(firstButton?.classList.contains('is-added'), true);
+});
+test('Test_RenderSelectorResults_TestRows_ExpectStatusCount', () => {
+   const { resultsEl, statusEl } = _makeResultsWithStatus();
+   const rows = [
+      { id: 'lion', name: 'African Lion' },
+      { id: 'tiger', name: 'Amur Tiger' },
+   ];
+
+   _renderRows(resultsEl, rows);
+   _renderRows(resultsEl, rows);
+
+   assert.equal(statusEl.textContent, ResultsStatus.buildText(rows.length));
+
+   _renderRows(resultsEl, rows.slice(0, 1));
+
+   assert.equal(statusEl.textContent, Strings.itinerary.selectors.oneResultStatus);
+
+   _renderRows(resultsEl, []);
+
+   assert.equal(statusEl.textContent, Strings.itinerary.selectors.noResultsStatus);
+});
+
+
+test('Test_RenderSelectorResults_TestNoStatusElement_ExpectRenderOnly', () => {
+   const resultsEl = createDomNode('div', 'itin-results');
+   const rows = [{ id: 'lion', name: 'African Lion' }];
+
+   _renderRows(resultsEl, rows);
+
+   assert.equal(resultsEl.children.length, rows.length);
+});
+
+
+test('Test_RenderSelectorResults_TestParentWithoutStatus_ExpectRenderOnly', () => {
+   const bodyEl = createDomNode('div', 'itin-card-body');
+   const resultsEl = createDomNode('div', 'itin-results');
+   const rows = [{ id: 'lion', name: 'African Lion' }];
+
+   bodyEl.append(resultsEl);
+
+   _renderRows(resultsEl, rows);
+
+   assert.equal(resultsEl.children.length, rows.length);
 });

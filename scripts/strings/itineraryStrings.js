@@ -326,8 +326,6 @@ export class ItineraryStrings {
          selectItem: 'Select {name}',
          schedulingBusy: 'Scheduling…',
       },
-      itemImage: title => `${title} image`,
-      itemPhoto: title => `${title} photo`,
       removedItems: {
          animalsAddedSubtitle: (
             'The following animals from your selected exhibits are available on your new date and were added to your itinerary.'
@@ -392,6 +390,9 @@ export class ItineraryStrings {
          guardiansTalkSubtitle: 'Search and add talks to your plan.',
          includeOffDisplayAnimals: 'Include off-display animals',
          lowVisibilityHint: 'Very low chance of seeing this animal',
+         noResultsStatus: 'No results',
+         oneResultStatus: '1 result',
+         resultsStatus: '{count} results',
          titleAnimals: 'Add Animals',
          titleAttractions: 'Add Attractions',
          titleDate: 'Set Visit Date',

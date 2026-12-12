@@ -31,7 +31,6 @@ export class AnimalSelectorRenderer {
 
       return ResultRenderer.createSelectorRowContent({
          imageSrc,
-         imageAlt: Strings.itinerary.itemPhoto(species),
          textColumnEl: ResultRenderer.createSelectorTextColumn({
             subtitle,
             titleNode: titleWrap,
