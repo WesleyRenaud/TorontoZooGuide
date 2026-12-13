@@ -143,24 +143,6 @@ test('Test_BuildSmoothedPathD_TestSinglePoint_ExpectEmpty', () => {
 });
 
 
-test('Test_BuildExactPathD_TestSinglePoint_ExpectEmpty', () => {
-   const pathD = ItineraryPathCalculator.buildExactPathD([{ x: 1, y: 1 }]);
-
-   assert.equal(pathD, '');
-});
-
-
-test('Test_BuildExactPathD_TestPoints_ExpectPolyline', () => {
-   const first = { x: 0, y: 0 };
-   const mid = { x: 5, y: 5 };
-   const last = { x: 10, y: 0 };
-
-   const pathD = ItineraryPathCalculator.buildExactPathD([first, mid, last]);
-
-   assert.equal(pathD, `M ${first.x} ${first.y} L ${mid.x} ${mid.y} L ${last.x} ${last.y}`);
-});
-
-
 test('Test_BuildRouteMapPoints_TestSinglePoint_ExpectEmpty', () => {
    const points = ItineraryPathCalculator.buildRouteMapPoints([{ x: 1, y: 1 }], {
       withEntranceLandmark: (nextPoints) => nextPoints,
@@ -219,7 +201,7 @@ test('Test_BuildItineraryPathD_TestWalkGraph_ExpectPath', () => {
 });
 
 
-test('Test_BuildItineraryPathD_TestFallback_ExpectExact', () => {
+test('Test_BuildItineraryPathD_TestFallback_ExpectSmoothed', () => {
    const routePoints = [
       { x: 0, y: 0 },
       { x: 10, y: 0 },
@@ -227,7 +209,7 @@ test('Test_BuildItineraryPathD_TestFallback_ExpectExact', () => {
 
    const pathD = ItineraryPathCalculator.buildItineraryPathD(routePoints, []);
 
-   assert.equal(pathD, ItineraryPathCalculator.buildExactPathD(routePoints));
+   assert.equal(pathD, ItineraryPathCalculator.buildSmoothedPathD(routePoints));
 });
 
 

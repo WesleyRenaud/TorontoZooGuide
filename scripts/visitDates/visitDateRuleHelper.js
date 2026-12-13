@@ -1,5 +1,3 @@
-import { VisitDateValidator } from './visitDateValidator.js';
-
 export class VisitDateRuleHelper {
    static LOCAL_NOON_HOUR = 12;
 
@@ -23,20 +21,5 @@ export class VisitDateRuleHelper {
       return date.getFullYear() === year
          && date.getMonth() === monthIndex
          && date.getDate() === day;
-   }
-
-   static createAllowedVisitDateRange(
-      daysAhead = VisitDateValidator.DEFAULT_DAYS_AHEAD,
-      referenceToday = null
-   ) {
-      const today = VisitDateValidator.normalizeDate(referenceToday) ?? VisitDateValidator.getToday();
-      const maxDate = new Date(today);
-
-      maxDate.setDate(today.getDate() + daysAhead);
-
-      return {
-         today,
-         maxDate,
-      };
    }
 }

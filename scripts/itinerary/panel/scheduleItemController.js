@@ -3,34 +3,8 @@ import { ItineraryVisitDateResolver } from '../itineraryVisitDateResolver.js';
 import { ScheduleItemConfirmationController } from './scheduleItemConfirmationController.js';
 import { ScheduleItemSearcher } from './scheduleItemSearcher.js';
 import { ScheduleItemTypes } from './scheduleItemTypes.js';
-import { AnimalSelectorModel } from '../selectors/animalSelector/animalSelectorModel.js';
-import { AttractionSelectorModel } from '../selectors/attractionSelector/attractionSelectorModel.js';
 
 export class ScheduleItemController {
-   static buildAnimalDraftEntry(row) {
-      const species = AnimalSelectorModel.getAnimalSpecies(row);
-      const exhibit = AnimalSelectorModel.getAnimalExhibit(row);
-      const enclosureName = AnimalSelectorModel.getAnimalStoredEnclosureName(row);
-
-      if (!species || !exhibit) {
-         return null;
-      }
-
-      const entry = { species, exhibit };
-
-      if (enclosureName) {
-         entry.enclosure_name = enclosureName;
-      }
-
-      return entry;
-   }
-
-   static buildAttractionDraftEntry(row) {
-      const name = AttractionSelectorModel.getAttractionName(row);
-
-      return name || null;
-   }
-
    static buildScheduleItemRequest(
    selection,
    selectedRow,

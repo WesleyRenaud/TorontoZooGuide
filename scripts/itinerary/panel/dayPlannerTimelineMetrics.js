@@ -131,28 +131,6 @@ export class DayPlannerTimelineMetrics {
    }
 
 
-   static getPointPillVerticalSpanFraction(gridLine) {
-      const slotHeight = DayPlannerTimelineMetrics.getTimelineSlotHeightPx(gridLine);
-
-      if (!slotHeight) {
-         return null;
-      }
-
-      const measuredPillHeight = DayPlannerTimelineMetrics.measurePointPillHeightPx(gridLine);
-
-      if (measuredPillHeight) {
-         return DayPlannerTimelinePlacer.computePointPillVerticalSpanFraction(slotHeight, measuredPillHeight);
-      }
-
-      const existingPill = gridLine.querySelector?.('.itinerary-day-open-pill');
-
-      if (existingPill?.offsetHeight > 0) {
-         return DayPlannerTimelinePlacer.computePointPillVerticalSpanFraction(slotHeight, existingPill.offsetHeight);
-      }
-
-      return null;
-   }
-
 
    static getPointPillStripPlacementBand(gridLine, offsetFraction = 0) {
       return DayPlannerTimelinePlacer.computePointPillStripPlacementBand({

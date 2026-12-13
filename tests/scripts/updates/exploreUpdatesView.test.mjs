@@ -45,15 +45,13 @@ function _buildExploreDom() {
 installDomTestHooks();
 
 
-test('Test_GetExploreSectionAndHeader_TestClosest_ExpectNodes', () => {
-   const { section, header, toggle, listEl } = _buildExploreDom();
+test('Test_GetExploreSectionAndToggle_TestClosest_ExpectNodes', () => {
+   const { section, toggle, listEl } = _buildExploreDom();
 
    const foundSection = ExploreUpdatesView.getExploreSectionEl(listEl);
-   const foundHeader = ExploreUpdatesView.getExploreHeaderEl(listEl);
    const foundToggle = ExploreUpdatesView.getExploreToggleEl(listEl);
 
    assert.equal(foundSection, section);
-   assert.equal(foundHeader, header);
    assert.equal(foundToggle, toggle);
 });
 

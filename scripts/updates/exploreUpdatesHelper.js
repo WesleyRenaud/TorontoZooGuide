@@ -2,14 +2,6 @@ import { ExploreFragment } from './exploreFragment.js';
 import { VisitDateValidator } from '../visitDates/visitDateValidator.js';
 
 export class ExploreUpdatesHelper {
-   static buildDatePayload(dateCtx) {
-      return {
-         month: dateCtx.month,
-         day: dateCtx.day,
-         year: dateCtx.year,
-      };
-   }
-
    static buildTodayDatePayload(referenceToday = VisitDateValidator.getToday()) {
       const iso = VisitDateValidator.toISODate(referenceToday);
 

@@ -71,10 +71,6 @@ export class ZooClockTimeHelper {
       return `${hours12}:${String(mins).padStart(2, '0')} ${period}`;
    }
 
-   static normalizeScheduleTime(timeValue) {
-      return ZooClockTimeHelper.formatDisplay(timeValue);
-   }
-
    static formatClockTime(timeValue, fallback = '') {
       const trimmedTimeValue = ValueNormalizer.asTrimmedString(timeValue);
 

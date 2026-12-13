@@ -14,8 +14,4 @@ export class EnclosureType {
          ? normalized
          : null;
    }
-
-   static isEnclosureType(value) {
-      return EnclosureType.normalizeEnclosureType(value) !== null;
-   }
 }

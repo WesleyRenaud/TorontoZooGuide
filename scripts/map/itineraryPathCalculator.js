@@ -35,20 +35,6 @@ export class ItineraryPathCalculator {
       return pathParts.join(' ');
    }
 
-   static buildExactPathD(points) {
-      if (points.length < 2) {
-         return '';
-      }
-
-      const pathParts = [`M ${points[0].x} ${points[0].y}`];
-
-      for (let index = 1; index < points.length; index += 1) {
-         pathParts.push(`L ${points[index].x} ${points[index].y}`);
-      }
-
-      return pathParts.join(' ');
-   }
-
    static buildRouteMapPoints(points = [], {
       withEntranceLandmark = () => false,
       pointToMapPx = (point) => point,

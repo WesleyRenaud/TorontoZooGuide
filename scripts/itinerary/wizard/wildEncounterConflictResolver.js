@@ -34,12 +34,6 @@ export class WildEncounterConflictResolver {
       });
    }
 
-   static getSelectedWildEncounters(conflictGroups = []) {
-      return WildEncounterConflictResolver.getSelectedConflictItems(conflictGroups).filter(
-         (item) => !ScheduleConflictChecker.isGuardiansTalkConflictItem(item)
-      );
-   }
-
    static hasWildEncounterConflictSelection(conflictGroups = []) {
       return WildEncounterConflictResolver.getSelectedConflictItems(conflictGroups).length > 0;
    }

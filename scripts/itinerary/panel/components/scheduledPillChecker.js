@@ -60,50 +60,6 @@ export class ScheduledPillChecker {
       };
    }
 
-   static doScheduledTimeRangesOverlap(leftRange = {}, rightRange = {}) {
-      return (
-         leftRange.startMinutes < rightRange.endMinutes
-         && rightRange.startMinutes < leftRange.endMinutes
-      );
-   }
-
-   static scheduledPillsOverlapInDefaultPosition(
-      leftItem = {},
-      rightItem = {}
-   ) {
-      return ScheduledPillChecker.doScheduledTimeRangesOverlap(
-         ScheduledPillChecker.getScheduledPillVisualBand(leftItem),
-         ScheduledPillChecker.getScheduledPillVisualBand(rightItem)
-      );
-   }
-
-   static computeFirstFreeHorizontalOffsetIndex(
-      placedItems = [],
-      candidateItem = {},
-      {
-         minColumn = 0,
-         maxColumn = TimelineLayoutConstants.MAX_TIMELINE_PILL_COLUMNS - 1,
-      } = {}
-   ) {
-      const blockedColumns = new Set();
-
-      for (const placedItem of placedItems) {
-         if (!ScheduledPillChecker.scheduledPillsOverlapInDefaultPosition(placedItem, candidateItem)) {
-            continue;
-         }
-
-         blockedColumns.add(placedItem.horizontalOffsetIndex ?? 0);
-      }
-
-      for (let column = minColumn; column <= maxColumn; column += 1) {
-         if (!blockedColumns.has(column)) {
-            return column;
-         }
-      }
-
-      return maxColumn + 1;
-   }
-
    static getScheduledItemMaximumDuration(scheduledItem = {}) {
       const maximumDuration = Number(scheduledItem.maximumDuration);
 

@@ -89,12 +89,4 @@ export class TimedScheduleItemKey {
 
       return parts.join(ScheduleItemKeySeparator.VALUE);
    }
-
-   equals(other) {
-      return other?.constructor === this.constructor
-         && this.name === other.name
-         && this.startTime === other.startTime
-         && this.endTime === other.endTime
-         && this.enclosureName === other.enclosureName;
-   }
 }

@@ -7,10 +7,6 @@ export class ExploreUpdatesView {
       return listEl.closest('.explore-updates') ?? null;
    }
 
-   static getExploreHeaderEl(listEl) {
-      return ExploreUpdatesView.getExploreSectionEl(listEl)?.querySelector('.explore-updates-header') ?? null;
-   }
-
    static getExploreToggleEl(listEl) {
       return ExploreUpdatesView.getExploreSectionEl(listEl)?.querySelector('.explore-updates-toggle') ?? null;
    }

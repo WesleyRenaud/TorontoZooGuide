@@ -34,7 +34,6 @@ function _installExploreStubs({
       collapsed: ExploreUpdatesView.syncExploreCollapsedState,
       nav: ExploreUpdatesView.renderExploreNav,
       clear: ExploreUpdatesView.clearExploreNav,
-      header: ExploreUpdatesView.getExploreHeaderEl,
       toggle: ExploreUpdatesView.getExploreToggleEl,
       tab: ExploreUpdatesView.getExploreTabEl,
       resolve: ExploreUpdatesHelper.resolveActiveTab,
@@ -58,7 +57,6 @@ function _installExploreStubs({
       navs.push(options);
    };
    ExploreUpdatesView.clearExploreNav = () => {};
-   ExploreUpdatesView.getExploreHeaderEl = () => ({});
    ExploreUpdatesView.getExploreToggleEl = () => toggleEl;
    ExploreUpdatesView.getExploreTabEl = (_list, tab) => (
       tab === ExploreFragment.EXPLORE_TAB.UPDATES ? updatesTabEl : eventsTabEl
@@ -92,7 +90,6 @@ function _installExploreStubs({
          ExploreUpdatesView.syncExploreCollapsedState = originals.collapsed;
          ExploreUpdatesView.renderExploreNav = originals.nav;
          ExploreUpdatesView.clearExploreNav = originals.clear;
-         ExploreUpdatesView.getExploreHeaderEl = originals.header;
          ExploreUpdatesView.getExploreToggleEl = originals.toggle;
          ExploreUpdatesView.getExploreTabEl = originals.tab;
          ExploreUpdatesHelper.resolveActiveTab = originals.resolve;

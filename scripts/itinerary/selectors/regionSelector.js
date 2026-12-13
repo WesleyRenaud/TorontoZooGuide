@@ -9,18 +9,6 @@ import { RegionSelectorView } from './regionSelectorView.js';
 import { StorageKeys } from '../storageKeys.js';
 
 export class RegionSelector {
-   static shouldSkipRegionSelectionSync({
-   fingerprintAtShow = '',
-   fingerprintNow = '',
-   selectionChangedSinceShow: selectionChanged = false,
-} = {}) {
-      if (selectionChanged) {
-         return false;
-      }
-
-      return fingerprintAtShow === fingerprintNow;
-   }
-
    static createItineraryRegionSelectorController({
    mountEl,
    onPrev,

@@ -10,8 +10,4 @@ export class DayPlannerActionPresenter {
       DayPlannerActionPresenter.pendingDayPlannerActionFeedback = null;
       return feedback;
    }
-
-   static resetPendingDayPlannerActionFeedback() {
-      DayPlannerActionPresenter.pendingDayPlannerActionFeedback = null;
-   }
 }

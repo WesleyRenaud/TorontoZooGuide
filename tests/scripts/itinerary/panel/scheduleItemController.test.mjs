@@ -69,100 +69,6 @@ const emptyItinerary = {
 };
 
 
-test('Test_BuildAnimalDraftEntry_TestMissingSpecies_ExpectNull', () => {
-   const originals = {
-      getAnimalSpecies: AnimalSelectorModel.getAnimalSpecies,
-      getAnimalExhibit: AnimalSelectorModel.getAnimalExhibit,
-      getAnimalStoredEnclosureName: AnimalSelectorModel.getAnimalStoredEnclosureName,
-   };
-   AnimalSelectorModel.getAnimalSpecies = () => '';
-   AnimalSelectorModel.getAnimalExhibit = () => 'Africa Savanna';
-   AnimalSelectorModel.getAnimalStoredEnclosureName = () => '';
-
-   using cleanup = deferCleanup(() => {
-      Object.assign(AnimalSelectorModel, originals);
-   });
-
-   const entry = ScheduleItemController.buildAnimalDraftEntry({});
-
-   assert.equal(entry, null);
-});
-
-
-test('Test_BuildAnimalDraftEntry_TestSpeciesAndExhibit_ExpectEntry', () => {
-   const originals = {
-      getAnimalSpecies: AnimalSelectorModel.getAnimalSpecies,
-      getAnimalExhibit: AnimalSelectorModel.getAnimalExhibit,
-      getAnimalStoredEnclosureName: AnimalSelectorModel.getAnimalStoredEnclosureName,
-   };
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
-   AnimalSelectorModel.getAnimalSpecies = () => species;
-   AnimalSelectorModel.getAnimalExhibit = () => exhibit;
-   AnimalSelectorModel.getAnimalStoredEnclosureName = () => '';
-
-   using cleanup = deferCleanup(() => {
-      Object.assign(AnimalSelectorModel, originals);
-   });
-
-   const entry = ScheduleItemController.buildAnimalDraftEntry({});
-
-   assert.deepEqual(entry, { species, exhibit });
-});
-
-
-test('Test_BuildAnimalDraftEntry_TestEnclosure_ExpectEnclosureName', () => {
-   const originals = {
-      getAnimalSpecies: AnimalSelectorModel.getAnimalSpecies,
-      getAnimalExhibit: AnimalSelectorModel.getAnimalExhibit,
-      getAnimalStoredEnclosureName: AnimalSelectorModel.getAnimalStoredEnclosureName,
-   };
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
-   const enclosureName = 'Yard A';
-   AnimalSelectorModel.getAnimalSpecies = () => species;
-   AnimalSelectorModel.getAnimalExhibit = () => exhibit;
-   AnimalSelectorModel.getAnimalStoredEnclosureName = () => enclosureName;
-
-   using cleanup = deferCleanup(() => {
-      Object.assign(AnimalSelectorModel, originals);
-   });
-
-   const entry = ScheduleItemController.buildAnimalDraftEntry({});
-
-   assert.deepEqual(entry, { species, exhibit, enclosure_name: enclosureName });
-});
-
-
-test('Test_BuildAttractionDraftEntry_TestBlankName_ExpectNull', () => {
-   const original = AttractionSelectorModel.getAttractionName;
-   AttractionSelectorModel.getAttractionName = () => '';
-
-   using cleanup = deferCleanup(() => {
-      AttractionSelectorModel.getAttractionName = original;
-   });
-
-   const entry = ScheduleItemController.buildAttractionDraftEntry({});
-
-   assert.equal(entry, null);
-});
-
-
-test('Test_BuildAttractionDraftEntry_TestName_ExpectName', () => {
-   const original = AttractionSelectorModel.getAttractionName;
-   const name = 'Conservation Carousel';
-   AttractionSelectorModel.getAttractionName = () => name;
-
-   using cleanup = deferCleanup(() => {
-      AttractionSelectorModel.getAttractionName = original;
-   });
-
-   const entry = ScheduleItemController.buildAttractionDraftEntry({});
-
-   assert.equal(entry, name);
-});
-
-
 test('Test_BuildScheduleItemRequest_TestEventType_ExpectPayload', () => {
    const originals = {
       isScheduleItemEventType: ItineraryEventTypes.isScheduleItemEventType,
@@ -999,15 +905,6 @@ test('Test_ResolveItineraryErrorMessage_TestScheduleWindowUnavailable_ExpectMess
       message,
       Strings.itinerary.errors[ItineraryErrorTypes.ITINERARY_ERROR_MESSAGE_KEYS[errorType]]
    );
-});
-
-
-test('Test_BuildAnimalDraftEntry_TestMissingExhibit_ExpectNull', () => {
-   const row = { species: 'Amur Tiger' };
-
-   const entry = ScheduleItemController.buildAnimalDraftEntry(row);
-
-   assert.equal(entry, null);
 });
 
 

@@ -88,42 +88,15 @@ test('Test_SortWildEncounterConflictIssuesByStartTime_TestOrdersGroupsByEarliest
 });
 
 
-test('Test_GetSelectedWildEncounters_TestReturnsSelectionsFromEachConflictGroup_ExpectOk', () => {
+test('Test_GetSelectedConflictItems_TestSameItemSelectedTwice_ExpectDeduplicated', () => {
    const conflictGroups = [
-      { selection: { items: [firstEncounter] } },
-      { selection: { items: [thirdEncounter] } },
-   ];
-
-   const selected = WildEncounterConflictResolver.getSelectedWildEncounters(conflictGroups);
-
-   assert.deepEqual(selected, [firstEncounter, thirdEncounter]);
-});
-
-
-test('Test_GetSelectedWildEncounters_TestReturnsMultipleNonOverlappingPicksInOneGroup_ExpectOk', () => {
-   const conflictGroups = [
-      {
-         selection: {
-            items: [firstEncounter, thirdEncounter],
-         },
-      },
-   ];
-
-   const selected = WildEncounterConflictResolver.getSelectedWildEncounters(conflictGroups);
-
-   assert.deepEqual(selected, [firstEncounter, thirdEncounter]);
-});
-
-
-test('Test_GetSelectedWildEncounters_TestDeduplicatesTheSameEncounterSelectedTwice_ExpectOk', () => {
-   const conflictGroups = [
-      { selection: { items: [firstEncounter] } },
+      { selection: { items: [firstEncounter, guardiansTalk] } },
       { selection: { items: [firstEncounter] } },
    ];
 
-   const selected = WildEncounterConflictResolver.getSelectedWildEncounters(conflictGroups);
+   const selected = WildEncounterConflictResolver.getSelectedConflictItems(conflictGroups);
 
-   assert.deepEqual(selected, [firstEncounter]);
+   assert.deepEqual(selected, [firstEncounter, guardiansTalk]);
 });
 
 

@@ -41,24 +41,6 @@ const attractionConfig = Object.freeze({
 });
 
 
-test('Test_HasWithoutAnimalIssue_TestMatching_ExpectTrue', () => {
-   const issues = [{ type: guardiansTalkConfig.issueType }];
-
-   const hasIssue = ScheduleItemWithoutAnimalFragment.hasWithoutAnimalIssue(issues, guardiansTalkConfig);
-
-   assert.equal(hasIssue, true);
-});
-
-
-test('Test_HasWithoutAnimalIssue_TestOtherType_ExpectFalse', () => {
-   const issues = [{ type: ItineraryErrorType.FIXED_TIME_ITEM_LONG_WAIT }];
-
-   const hasIssue = ScheduleItemWithoutAnimalFragment.hasWithoutAnimalIssue(issues, guardiansTalkConfig);
-
-   assert.equal(hasIssue, false);
-});
-
-
 test('Test_GetItemsFromWithoutAnimalIssues_TestNamedItems_ExpectAll', () => {
    const kangaroo = 'Western Grey Kangaroo';
    const kangarooTime = '11:00 AM';

@@ -25,7 +25,6 @@ test('Test_CreateAnimalDisplayStatusController_TestShowAndSubmitSuccess_ExpectSt
    const originalStatus = ConsoleStatusPresenter.setStatus;
    const originalGet = ControllerHelper.getFieldValue;
    const originalReset = ControllerHelper.resetFormFields;
-   const originalBind = ControllerHelper.bindResetValueOnChange;
    const originalScope = AnimalViewingScopeController.createAnimalViewingScopeControl;
 
    ControllerHelper.loadOptionsAndShowPanel = async (options) => {
@@ -57,7 +56,6 @@ test('Test_CreateAnimalDisplayStatusController_TestShowAndSubmitSuccess_ExpectSt
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.getFieldValue = originalGet;
       ControllerHelper.resetFormFields = originalReset;
-      ControllerHelper.bindResetValueOnChange = originalBind;
       AnimalViewingScopeController.createAnimalViewingScopeControl = originalScope;
    });
 
@@ -115,7 +113,6 @@ test('Test_CreateAnimalDisplayStatusController_TestDateRangeAndFailures_ExpectEr
    const originalStatus = ConsoleStatusPresenter.setStatus;
    const originalGet = ControllerHelper.getFieldValue;
    const originalReset = ControllerHelper.resetFormFields;
-   const originalBind = ControllerHelper.bindResetValueOnChange;
    const originalValidate = ControllerHelper.validateOptionalDateRange;
    const originalHide = ControllerHelper.hideConsolePanel;
    const originalScope = AnimalViewingScopeController.createAnimalViewingScopeControl;
@@ -126,7 +123,6 @@ test('Test_CreateAnimalDisplayStatusController_TestDateRangeAndFailures_ExpectEr
    };
    ControllerHelper.getFieldValue = (el) => el?.value ?? '';
    ControllerHelper.resetFormFields = () => {};
-   ControllerHelper.bindResetValueOnChange = () => {};
    ControllerHelper.validateOptionalDateRange = () => 'bad dates';
    ControllerHelper.hideConsolePanel = (args) => {
       hides.push(args);
@@ -142,7 +138,6 @@ test('Test_CreateAnimalDisplayStatusController_TestDateRangeAndFailures_ExpectEr
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.getFieldValue = originalGet;
       ControllerHelper.resetFormFields = originalReset;
-      ControllerHelper.bindResetValueOnChange = originalBind;
       ControllerHelper.validateOptionalDateRange = originalValidate;
       ControllerHelper.hideConsolePanel = originalHide;
       AnimalViewingScopeController.createAnimalViewingScopeControl = originalScope;
@@ -195,7 +190,6 @@ test('Test_CreateAnimalDisplayStatusController_TestMissingSpecies_ExpectValidati
    const originalStatus = ConsoleStatusPresenter.setStatus;
    const originalGet = ControllerHelper.getFieldValue;
    const originalReset = ControllerHelper.resetFormFields;
-   const originalBind = ControllerHelper.bindResetValueOnChange;
    const originalScope = AnimalViewingScopeController.createAnimalViewingScopeControl;
 
    ConsoleStatusPresenter.setStatus = (...args) => {
@@ -203,7 +197,6 @@ test('Test_CreateAnimalDisplayStatusController_TestMissingSpecies_ExpectValidati
    };
    ControllerHelper.getFieldValue = (el) => el?.value ?? '';
    ControllerHelper.resetFormFields = () => {};
-   ControllerHelper.bindResetValueOnChange = () => {};
    AnimalViewingScopeController.createAnimalViewingScopeControl = () => ({
       reset: () => {},
       refresh: async () => {},
@@ -214,7 +207,6 @@ test('Test_CreateAnimalDisplayStatusController_TestMissingSpecies_ExpectValidati
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.getFieldValue = originalGet;
       ControllerHelper.resetFormFields = originalReset;
-      ControllerHelper.bindResetValueOnChange = originalBind;
       AnimalViewingScopeController.createAnimalViewingScopeControl = originalScope;
    });
 
@@ -249,7 +241,6 @@ test('Test_CreateAnimalDisplayStatusController_TestMissingViewingScope_ExpectVal
    const originalStatus = ConsoleStatusPresenter.setStatus;
    const originalGet = ControllerHelper.getFieldValue;
    const originalReset = ControllerHelper.resetFormFields;
-   const originalBind = ControllerHelper.bindResetValueOnChange;
    const originalScope = AnimalViewingScopeController.createAnimalViewingScopeControl;
 
    ConsoleStatusPresenter.setStatus = (...args) => {
@@ -257,7 +248,6 @@ test('Test_CreateAnimalDisplayStatusController_TestMissingViewingScope_ExpectVal
    };
    ControllerHelper.getFieldValue = (el) => el?.value ?? '';
    ControllerHelper.resetFormFields = () => {};
-   ControllerHelper.bindResetValueOnChange = () => {};
    AnimalViewingScopeController.createAnimalViewingScopeControl = () => ({
       reset: () => {},
       refresh: async () => {},
@@ -268,7 +258,6 @@ test('Test_CreateAnimalDisplayStatusController_TestMissingViewingScope_ExpectVal
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.getFieldValue = originalGet;
       ControllerHelper.resetFormFields = originalReset;
-      ControllerHelper.bindResetValueOnChange = originalBind;
       AnimalViewingScopeController.createAnimalViewingScopeControl = originalScope;
    });
 
@@ -303,7 +292,6 @@ test('Test_CreateAnimalDisplayStatusController_TestInjectedLoadExhibits_ExpectUs
    const originalLoad = ControllerHelper.loadOptionsAndShowPanel;
    const originalStatus = ConsoleStatusPresenter.setStatus;
    const originalReset = ControllerHelper.resetFormFields;
-   const originalBind = ControllerHelper.bindResetValueOnChange;
    const originalScope = AnimalViewingScopeController.createAnimalViewingScopeControl;
    const loadExhibits = async () => ['Africa Savanna'];
    let usedLoader;
@@ -313,7 +301,6 @@ test('Test_CreateAnimalDisplayStatusController_TestInjectedLoadExhibits_ExpectUs
    };
    ConsoleStatusPresenter.setStatus = () => {};
    ControllerHelper.resetFormFields = () => {};
-   ControllerHelper.bindResetValueOnChange = () => {};
    AnimalViewingScopeController.createAnimalViewingScopeControl = () => ({
       reset: () => {},
       refresh: async () => {},
@@ -324,7 +311,6 @@ test('Test_CreateAnimalDisplayStatusController_TestInjectedLoadExhibits_ExpectUs
       ControllerHelper.loadOptionsAndShowPanel = originalLoad;
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.resetFormFields = originalReset;
-      ControllerHelper.bindResetValueOnChange = originalBind;
       AnimalViewingScopeController.createAnimalViewingScopeControl = originalScope;
    });
 
@@ -395,7 +381,6 @@ test('Test_CreateAnimalDisplayStatusController_TestReloadOptionsThrows_ExpectCle
    const originalStatus = ConsoleStatusPresenter.setStatus;
    const originalReload = ControllerHelper.reloadOptions;
    const originalReset = ControllerHelper.resetFormFields;
-   const originalBind = ControllerHelper.bindResetValueOnChange;
    const originalScope = AnimalViewingScopeController.createAnimalViewingScopeControl;
 
    ConsoleStatusPresenter.setStatus = () => {};
@@ -405,7 +390,6 @@ test('Test_CreateAnimalDisplayStatusController_TestReloadOptionsThrows_ExpectCle
    ControllerHelper.resetFormFields = (...args) => {
       resets.push(args);
    };
-   ControllerHelper.bindResetValueOnChange = () => {};
    AnimalViewingScopeController.createAnimalViewingScopeControl = () => ({
       reset: () => {},
       refresh: async () => {},
@@ -416,7 +400,6 @@ test('Test_CreateAnimalDisplayStatusController_TestReloadOptionsThrows_ExpectCle
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.reloadOptions = originalReload;
       ControllerHelper.resetFormFields = originalReset;
-      ControllerHelper.bindResetValueOnChange = originalBind;
       AnimalViewingScopeController.createAnimalViewingScopeControl = originalScope;
    });
 
@@ -497,7 +480,6 @@ test('Test_CreateAnimalDisplayStatusController_TestClosureUpdatesFailOnReset_Exp
    const originalGet = ControllerHelper.getFieldValue;
    const originalReload = ControllerHelper.reloadOptions;
    const originalReset = ControllerHelper.resetFormFields;
-   const originalBind = ControllerHelper.bindResetValueOnChange;
    const originalUpdates = UpdateOptions.loadActiveUpdates;
    const originalScope = AnimalViewingScopeController.createAnimalViewingScopeControl;
 
@@ -507,7 +489,6 @@ test('Test_CreateAnimalDisplayStatusController_TestClosureUpdatesFailOnReset_Exp
    ControllerHelper.getFieldValue = (el) => el?.value ?? '';
    ControllerHelper.reloadOptions = async () => {};
    ControllerHelper.resetFormFields = () => {};
-   ControllerHelper.bindResetValueOnChange = () => {};
    UpdateOptions.loadActiveUpdates = async () => {
       throw new Error('updates failed');
    };
@@ -522,7 +503,6 @@ test('Test_CreateAnimalDisplayStatusController_TestClosureUpdatesFailOnReset_Exp
       ControllerHelper.getFieldValue = originalGet;
       ControllerHelper.reloadOptions = originalReload;
       ControllerHelper.resetFormFields = originalReset;
-      ControllerHelper.bindResetValueOnChange = originalBind;
       UpdateOptions.loadActiveUpdates = originalUpdates;
       AnimalViewingScopeController.createAnimalViewingScopeControl = originalScope;
    });

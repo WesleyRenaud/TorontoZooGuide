@@ -23,14 +23,6 @@ export class AttractionWithoutAnimalFragment {
       getConfirmPrompt: (strings) => strings.attractionWithoutAnimalConfirmPrompt,
    });
 
-   static hasAttractionWithoutAnimalIssue(issues = []) {
-      return ScheduleItemWithoutAnimalFragment.hasWithoutAnimalIssue(
-         issues,
-         AttractionWithoutAnimalFragment.ATTRACTION_WITHOUT_ANIMAL_CONFIG
-      );
-
-   }
-
    static getAttractionsFromWithoutAnimalIssues(issues = []) {
       return ScheduleItemWithoutAnimalFragment.getItemsFromWithoutAnimalIssues(
          issues,

@@ -18,14 +18,6 @@ export class GuardiansTalkWithoutAnimalFragment {
       getConfirmPrompt: () => '',
    });
 
-   static hasGuardiansTalkWithoutAnimalIssue(issues = []) {
-      return ScheduleItemWithoutAnimalFragment.hasWithoutAnimalIssue(
-         issues,
-         GuardiansTalkWithoutAnimalFragment.GUARDIANS_TALK_WITHOUT_ANIMAL_CONFIG
-      );
-
-   }
-
    static getGuardiansTalksFromWithoutAnimalIssues(issues = []) {
       return ScheduleItemWithoutAnimalFragment.getItemsFromWithoutAnimalIssues(
          issues,

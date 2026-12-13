@@ -21,7 +21,6 @@ function _restore(originals) {
    ControllerHelper.reloadOptions = originals.reload;
    ControllerHelper.getFieldValue = originals.get;
    ControllerHelper.resetFormFields = originals.reset;
-   ControllerHelper.bindResetValueOnChange = originals.bind;
    ControllerHelper.hideConsolePanel = originals.hide;
    ConsoleStatusPresenter.setStatus = originals.status;
    AnimalExhibitAutofillController.createAnimalExhibitAutofillController = originals.autofill;
@@ -40,7 +39,6 @@ function _installBaseStubs({
       reload: ControllerHelper.reloadOptions,
       get: ControllerHelper.getFieldValue,
       reset: ControllerHelper.resetFormFields,
-      bind: ControllerHelper.bindResetValueOnChange,
       hide: ControllerHelper.hideConsolePanel,
       status: ConsoleStatusPresenter.setStatus,
       autofill: AnimalExhibitAutofillController.createAnimalExhibitAutofillController,
@@ -56,7 +54,6 @@ function _installBaseStubs({
    ControllerHelper.reloadOptions = async () => {};
    ControllerHelper.getFieldValue = (el) => el?.value ?? '';
    ControllerHelper.resetFormFields = () => {};
-   ControllerHelper.bindResetValueOnChange = () => {};
    ControllerHelper.hideConsolePanel = (args) => {
       hides.push(args);
    };

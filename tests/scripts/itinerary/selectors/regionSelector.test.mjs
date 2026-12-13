@@ -36,36 +36,6 @@ afterEach(() => {
 });
 
 
-test('Test_ShouldSkipRegionSelectionSync_TestUnchangedFingerprint_ExpectTrue', () => {
-   const savanna = 'Africa Savanna';
-   const eurasia = 'Eurasia Wilds';
-   const fingerprint = [savanna, eurasia].join('\0');
-
-   const shouldSkip = RegionSelector.shouldSkipRegionSelectionSync({
-      fingerprintAtShow: fingerprint,
-      fingerprintNow: fingerprint,
-      selectionChangedSinceShow: false,
-   });
-
-   assert.equal(shouldSkip, true);
-});
-
-
-test('Test_ShouldSkipRegionSelectionSync_TestUiToggle_ExpectFalse', () => {
-   const savanna = 'Africa Savanna';
-   const eurasia = 'Eurasia Wilds';
-   const fingerprint = [savanna, eurasia].join('\0');
-
-   const shouldSkip = RegionSelector.shouldSkipRegionSelectionSync({
-      fingerprintAtShow: fingerprint,
-      fingerprintNow: fingerprint,
-      selectionChangedSinceShow: true,
-   });
-
-   assert.equal(shouldSkip, false);
-});
-
-
 test('Test_CreateItineraryRegionSelectorController_TestUnchangedExhibits_ExpectSkipRebuild', async () => {
    const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion]));

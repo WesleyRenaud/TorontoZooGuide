@@ -9,24 +9,6 @@ import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 installDomTestHooks();
 
 
-test('Test_HasGuardiansTalkWithoutAnimalIssue_TestMatching_ExpectTrue', () => {
-   const issues = [{ type: ItineraryErrorType.GUARDIANS_TALK_WITHOUT_ANIMAL }];
-
-   const hasIssue = GuardiansTalkWithoutAnimalFragment.hasGuardiansTalkWithoutAnimalIssue(issues);
-
-   assert.equal(hasIssue, true);
-});
-
-
-test('Test_HasGuardiansTalkWithoutAnimalIssue_TestOtherType_ExpectFalse', () => {
-   const issues = [{ type: ItineraryErrorType.FIXED_TIME_ITEM_LONG_WAIT }];
-
-   const hasIssue = GuardiansTalkWithoutAnimalFragment.hasGuardiansTalkWithoutAnimalIssue(issues);
-
-   assert.equal(hasIssue, false);
-});
-
-
 test('Test_GetGuardiansTalksFromWithoutAnimalIssues_TestNamedTalks_ExpectAll', () => {
    const kangaroo = 'Western Grey Kangaroo';
    const kangarooTime = '11:00 AM';

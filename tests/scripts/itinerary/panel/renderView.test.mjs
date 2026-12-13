@@ -32,7 +32,7 @@ const populatedItinerary = {
 
 installDomTestHooks({
    before: () => {
-      ItineraryPanelViewStore.resetActiveItineraryPanelView(ItineraryPanelView.ITINERARY_PANEL_VIEWS.list);
+      ItineraryPanelViewStore.activePanelView = ItineraryPanelView.ITINERARY_PANEL_VIEWS.list;
    },
    after: () => {
       ItineraryPanelFocus.clear();
@@ -210,9 +210,7 @@ test('Test_RenderItineraryPanelInto_TestRequestedRebuildKey_ExpectFocusRestored'
    heading.className = 'side-panel-title';
    panel.appendChild(heading);
    panel.appendChild(bodyEl);
-   ItineraryPanelViewStore.resetActiveItineraryPanelView(
-      ItineraryPanelView.ITINERARY_PANEL_VIEWS.dayPlanner
-   );
+   ItineraryPanelViewStore.activePanelView = ItineraryPanelView.ITINERARY_PANEL_VIEWS.dayPlanner;
 
    ItineraryPanelFocus.assignFocusKey = (element, key) => {
       originalAssign(element, key);
@@ -260,9 +258,7 @@ test('Test_RenderItineraryPanelInto_TestStaleRender_ExpectRestoreOnlyOnKeptRende
    heading.className = 'side-panel-title';
    panel.appendChild(heading);
    panel.appendChild(bodyEl);
-   ItineraryPanelViewStore.resetActiveItineraryPanelView(
-      ItineraryPanelView.ITINERARY_PANEL_VIEWS.dayPlanner
-   );
+   ItineraryPanelViewStore.activePanelView = ItineraryPanelView.ITINERARY_PANEL_VIEWS.dayPlanner;
 
    ItineraryPanelFocus.assignFocusKey = (element, key) => {
       originalAssign(element, key);

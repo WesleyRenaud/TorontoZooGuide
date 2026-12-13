@@ -32,24 +32,6 @@ test('Test_NormalizeEnclosureType_TestUnknown_ExpectNull', () => {
 });
 
 
-test('Test_IsEnclosureType_TestIndoor_ExpectTrue', () => {
-   const value = EnclosureType.INDOOR;
-
-   const isEnclosureType = EnclosureType.isEnclosureType(value);
-
-   assert.equal(isEnclosureType, true);
-});
-
-
-test('Test_IsEnclosureType_TestUnknown_ExpectFalse', () => {
-   const value = 'Yard';
-
-   const isEnclosureType = EnclosureType.isEnclosureType(value);
-
-   assert.equal(isEnclosureType, false);
-});
-
-
 test('Test_EnclosureType_TestSharedJson_ExpectSingleSourceOfTruth', () => {
    const mapped = Object.fromEntries(
       Object.keys(enclosureTypeValues).map((key) => [key, EnclosureType[key]])

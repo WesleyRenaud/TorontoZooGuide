@@ -92,7 +92,7 @@ test('Test_InitVisitDateFlatpickr_TestOmitMaxDateFn_ExpectDerivedMax', () => {
 
    assert.equal(
       VisitDateValidator.toISODate(flatpickrOptions.at(Position.FIRST).maxDate),
-      VisitDateValidator.toISODate(VisitDateValidator.getMaxDate(daysAhead, floor))
+      VisitDateValidator.toISODate(VisitDateValidator.addLocalCalendarDays(floor, daysAhead))
    );
 });
 

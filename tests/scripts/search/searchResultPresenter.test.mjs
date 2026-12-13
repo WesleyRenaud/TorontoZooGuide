@@ -37,26 +37,6 @@ test('Test_BuildSearchDetailImageSrc_TestDirectory_ExpectDetailBuilder', () => {
 });
 
 
-test('Test_BuildDetailSummary_TestEmpty_ExpectFallback', () => {
-   const fallback = 'fallback';
-
-   const summary = SearchResultPresenter.buildDetailSummary([], fallback);
-
-   assert.equal(summary, fallback);
-});
-
-
-test('Test_BuildDetailSummary_TestParts_ExpectJoined', () => {
-   const fallback = 'fallback';
-   const first = 'A';
-   const second = 'B';
-
-   const summary = SearchResultPresenter.buildDetailSummary([first, null, second], fallback);
-
-   assert.equal(summary, `${fallback}\n${first} | ${second}`);
-});
-
-
 test('Test_BuildLocationSummary_TestLocationFields_ExpectJoined', () => {
    const location = 'Africa';
    const subLocation = 'Savanna';

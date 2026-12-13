@@ -28,24 +28,6 @@ const talkLongWaitIssue = {
 };
 
 
-test('Test_HasFixedTimeItemLongWaitIssue_TestMatching_ExpectTrue', () => {
-   const issues = [talkLongWaitIssue];
-
-   const hasIssue = FixedTimeItemLongWaitFragment.hasFixedTimeItemLongWaitIssue(issues);
-
-   assert.equal(hasIssue, true);
-});
-
-
-test('Test_HasFixedTimeItemLongWaitIssue_TestOtherType_ExpectFalse', () => {
-   const issues = [{ type: ItineraryErrorType.GUARDIANS_TALK_WITHOUT_ANIMAL }];
-
-   const hasIssue = FixedTimeItemLongWaitFragment.hasFixedTimeItemLongWaitIssue(issues);
-
-   assert.equal(hasIssue, false);
-});
-
-
 test('Test_GetFixedTimeItemsFromLongWaitIssues_TestNamedItems_ExpectAll', () => {
    const encounterName = 'Capybara';
    const issues = [{
