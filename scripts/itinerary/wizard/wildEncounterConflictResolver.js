@@ -40,12 +40,6 @@ export class WildEncounterConflictResolver {
       );
    }
 
-   static getSelectedGuardiansTalks(conflictGroups = []) {
-      return WildEncounterConflictResolver.getSelectedConflictItems(conflictGroups).filter(
-         ScheduleConflictChecker.isGuardiansTalkConflictItem
-      );
-   }
-
    static hasWildEncounterConflictSelection(conflictGroups = []) {
       return WildEncounterConflictResolver.getSelectedConflictItems(conflictGroups).length > 0;
    }
@@ -82,19 +76,6 @@ export class WildEncounterConflictResolver {
             ...itinerary.guardiansTalks,
             ...guardiansTalks,
          ],
-         wildEncounters: [
-            ...itinerary.wildEncounters,
-            ...wildEncounters,
-         ],
-      };
-   }
-
-   static buildItineraryWithSelectedWildEncounters(
-      itinerary,
-      wildEncounters = [],
-   ) {
-      return {
-         ...itinerary,
          wildEncounters: [
             ...itinerary.wildEncounters,
             ...wildEncounters,

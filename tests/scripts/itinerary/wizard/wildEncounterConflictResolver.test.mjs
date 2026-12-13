@@ -215,18 +215,6 @@ test('Test_IsGuardiansTalkConflictItem_TestEncounter_ExpectFalse', () => {
 });
 
 
-test('Test_GetSelectedGuardiansTalks_TestReturnsOnlyGuardiansTalkSelections_ExpectOk', () => {
-   const conflictGroups = [
-      { selection: { items: [guardiansTalk] } },
-      { selection: { items: [firstEncounter] } },
-   ];
-
-   const talks = WildEncounterConflictResolver.getSelectedGuardiansTalks(conflictGroups);
-
-   assert.deepEqual(talks, [guardiansTalk]);
-});
-
-
 test('Test_BuildItineraryWithSelectedConflictResolutions_TestOmitsScheduleTimesForBackendTrimming_ExpectOk', () => {
    const itinerary = { ..._emptyItinerary };
    const encounterName = 'Grizzly Bear';
@@ -285,22 +273,6 @@ test('Test_BuildItineraryWithSelectedConflictResolutions_TestAppendsTalksAndEnco
          name: firstEncounter.name,
          meeting_spot: firstEncounter.meeting_spot,
       }],
-   });
-});
-
-
-test('Test_BuildItineraryWithSelectedWildEncounters_TestAppendsAllSelectedEncounters_ExpectOk', () => {
-   const itinerary = { ..._emptyItinerary };
-   const encounters = [firstEncounter, secondEncounter, thirdEncounter, fourthEncounter];
-
-   const resolved = WildEncounterConflictResolver.buildItineraryWithSelectedWildEncounters(
-      itinerary,
-      encounters
-   );
-
-   assert.deepEqual(resolved, {
-      ...itinerary,
-      wildEncounters: encounters,
    });
 });
 
