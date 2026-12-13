@@ -8,6 +8,7 @@ import tokenize
 import tomllib
 from typing import Any
 
+from tools.lint.house_style_violation import HouseStyleViolation
 from tools.lint.project_root import ProjectRoot
 
 
@@ -180,7 +181,7 @@ class PythonHouseStyle():
    @classmethod
    def report_tuple_dict_keys(
          cls,
-         violations: list[ tuple[ str, int, int, str ] ],
+         violations: list[ HouseStyleViolation ],
          path: Path,
          annotation: ast.expr | None ) -> None:
       for node in cls.tuple_dict_key_nodes( annotation ):
@@ -238,7 +239,7 @@ class PythonHouseStyle():
    @classmethod
    def report_date_tuples(
          cls,
-         violations: list[ tuple[ str, int, int, str ] ],
+         violations: list[ HouseStyleViolation ],
          path: Path,
          annotation: ast.expr | None ) -> None:
       for node in cls.date_tuple_nodes( annotation ):
@@ -307,7 +308,7 @@ class PythonHouseStyle():
    @classmethod
    def report_disallowed_homogeneous_collections(
          cls,
-         violations: list[ tuple[ str, int, int, str ] ],
+         violations: list[ HouseStyleViolation ],
          path: Path,
          annotation: ast.expr | None ) -> None:
       for node in cls.iter_disallowed_homogeneous_collection_nodes( annotation ):
@@ -328,8 +329,8 @@ class PythonHouseStyle():
    def check_disallowed_collection_imports(
          cls,
          path: Path,
-         tree: ast.AST ) -> list[ tuple[ str, int, int, str ] ]:
-      violations: list[ tuple[ str, int, int, str ] ] = []
+         tree: ast.AST ) -> list[ HouseStyleViolation ]:
+      violations: list[ HouseStyleViolation ] = []
 
       for node in ast.walk( tree ):
          if not isinstance( node, ( ast.Import, ast.ImportFrom ) ):
@@ -358,13 +359,13 @@ class PythonHouseStyle():
          cls,
          path: Path,
          file_text: str,
-         report_tuple_keys: bool = True ) -> list[ tuple[ str, int, int, str ] ]:
+         report_tuple_keys: bool = True ) -> list[ HouseStyleViolation ]:
       try:
          tree = ast.parse( file_text )
       except SyntaxError:
          return []
 
-      violations: list[ tuple[ str, int, int, str ] ] = []
+      violations: list[ HouseStyleViolation ] = []
       violations.extend( cls.check_disallowed_collection_imports( path, tree ) )
 
       for node in ast.walk( tree ):
@@ -504,7 +505,7 @@ class PythonHouseStyle():
    def check_module_level_class_assignments(
          cls,
          path: Path,
-         file_text: str ) -> list[ tuple[ str, int, int, str ] ]:
+         file_text: str ) -> list[ HouseStyleViolation ]:
       try:
          tree = ast.parse( file_text )
       except SyntaxError:
@@ -515,7 +516,7 @@ class PythonHouseStyle():
          for node in tree.body
          if isinstance( node, ast.ClassDef )
       }
-      violations: list[ tuple[ str, int, int, str ] ] = []
+      violations: list[ HouseStyleViolation ] = []
 
       for node in tree.body:
          targets = node.targets if isinstance( node, ast.Assign ) else []
@@ -652,7 +653,7 @@ class PythonHouseStyle():
    def check_class_field_assignments(
          cls,
          path: Path,
-         file_text: str ) -> list[ tuple[ str, int, int, str ] ]:
+         file_text: str ) -> list[ HouseStyleViolation ]:
       try:
          tree = ast.parse( file_text )
       except SyntaxError:
@@ -663,7 +664,7 @@ class PythonHouseStyle():
          for node in ast.walk( tree )
          if isinstance( node, ast.ClassDef )
       }
-      violations: list[ tuple[ str, int, int, str ] ] = []
+      violations: list[ HouseStyleViolation ] = []
 
       for node in class_map.values():
          defined = cls.defined_class_fields( node, class_map, set() )
@@ -697,14 +698,14 @@ class PythonHouseStyle():
          cls,
          path: Path,
          file_text: str,
-         blank_lines_between_methods: int ) -> list[ tuple[ str, int, int, str ] ]:
+         blank_lines_between_methods: int ) -> list[ HouseStyleViolation ]:
       try:
          tree = ast.parse( file_text )
       except SyntaxError:
          return []
 
       lines = file_text.splitlines()
-      violations: list[ tuple[ str, int, int, str ] ] = []
+      violations: list[ HouseStyleViolation ] = []
 
       for node in ast.walk( tree ):
          if not isinstance( node, ast.ClassDef ):
@@ -778,12 +779,16 @@ class PythonHouseStyle():
    @classmethod
    def add_violation(
          cls,
-         violations: list[ tuple[ str, int, int, str ] ],
+         violations: list[ HouseStyleViolation ],
          path: Path,
          line: int,
          column: int,
          message: str ) -> None:
-      violations.append( ( cls.get_display_path( path ), line, column, message ) )
+      violations.append( HouseStyleViolation(
+         cls.get_display_path( path ),
+         line,
+         column,
+         message ) )
 
 
    @classmethod
@@ -810,7 +815,7 @@ class PythonHouseStyle():
    @classmethod
    def check_opening_spacing(
          cls,
-         violations: list[ tuple[ str, int, int, str ] ],
+         violations: list[ HouseStyleViolation ],
          path: Path,
          positions: list[ tuple[ int, int ] ],
          text: str,
@@ -836,7 +841,7 @@ class PythonHouseStyle():
    @classmethod
    def check_closing_spacing(
          cls,
-         violations: list[ tuple[ str, int, int, str ] ],
+         violations: list[ HouseStyleViolation ],
          path: Path,
          positions: list[ tuple[ int, int ] ],
          text: str,
@@ -909,7 +914,7 @@ class PythonHouseStyle():
    @classmethod
    def check_f_string_field(
          cls,
-         violations: list[ tuple[ str, int, int, str ] ],
+         violations: list[ HouseStyleViolation ],
          path: Path,
          positions: list[ tuple[ int, int ] ],
          text: str,
@@ -951,12 +956,12 @@ class PythonHouseStyle():
    def check_f_string_token(
          cls,
          path: Path,
-         token: tokenize.TokenInfo ) -> list[ tuple[ str, int, int, str ] ]:
+         token: tokenize.TokenInfo ) -> list[ HouseStyleViolation ]:
       if token.type != tokenize.STRING or not cls.is_f_string_token( token.string ):
          return []
 
       positions = cls.build_char_positions( token.string, token.start )
-      violations: list[ tuple[ str, int, int, str ] ] = []
+      violations: list[ HouseStyleViolation ] = []
       index = 0
 
       while index < len( token.string ):
@@ -980,7 +985,7 @@ class PythonHouseStyle():
          path: Path,
          blank_lines_between_methods: int,
          enforce_typing: bool,
-         report_tuple_keys: bool = True ) -> list[ tuple[ str, int, int, str ] ]:
+         report_tuple_keys: bool = True ) -> list[ HouseStyleViolation ]:
       file_text = path.read_text()
       tokens = [
          token
@@ -1048,7 +1053,7 @@ class PythonHouseStyle():
       tuple_dict_key_exclude = style_config.get( 'tuple_dict_key_exclude', [] )
       blank_lines_between_methods = style_config.get( 'blank_lines_between_methods', 2 )
       enforce_typing = style_config.get( 'enforce_typing', True )
-      violations: list[ tuple[ str, int, int, str ] ] = []
+      violations: list[ HouseStyleViolation ] = []
 
       for path in sorted( cls.ROOT.rglob( '*.py' ) ):
          if cls.is_excluded_path( path, excluded_patterns ):
