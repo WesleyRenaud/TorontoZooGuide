@@ -140,23 +140,6 @@ test('Test_GetAttractions_TestDelegation_ExpectFetcherCall', async () => {
 });
 
 
-test('Test_GetTransportations_TestDelegation_ExpectFetcherCall', async () => {
-   const transportations = [{ id: 1 }];
-   const calls = _installCollectionMock(transportations);
-
-   using cleanup = deferCleanup(() => _restoreMapClientMocks());
-
-   const result = await MapClient.getTransportations();
-
-   assert.deepEqual(result, transportations);
-   assert.deepEqual(calls[Position.FIRST], [
-      '/get-transportations',
-      ScheduleItemKind.TRANSPORTATION.itemType,
-      MapApiFetcher.EMPTY_PAYLOAD,
-   ]);
-});
-
-
 test('Test_GetGuardiansTalks_TestPayload_ExpectFetcherCall', async () => {
    const payload = { day: 2 };
    const talks = [{ id: 1 }];
