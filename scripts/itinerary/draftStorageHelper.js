@@ -12,14 +12,6 @@ export class DraftStorageHelper {
       transportations: StorageKeys.TRANSPORTATIONS_KEY,
    });
 
-   static loadStoredDraftItems() {
-      return Object.fromEntries(
-         Object.entries(DraftStorageHelper.DRAFT_ITEM_STORAGE_KEYS).map(([draftKey, storageKey]) => (
-            [draftKey, DraftStore.loadArray(storageKey)]
-         ))
-      );
-   }
-
    static writeItineraryAnimalDraft(animals = []) {
       const draftAnimals = animals
          .map(RegionStore.makeSelectedAnimal)

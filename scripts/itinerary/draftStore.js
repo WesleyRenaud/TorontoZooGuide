@@ -56,13 +56,6 @@ export class DraftStore {
       localStorage.setItem(StorageKeys.DATE_KEY, date);
    }
 
-   static loadStoredItineraryDraft() {
-      return ItineraryShape.normalizeItineraryDraft({
-         date: DraftStore.getStoredItineraryDate(),
-         ...DraftStorageHelper.loadStoredDraftItems(),
-      });
-   }
-
    static writeStoredItineraryDraft(draft = ItineraryShape.createEmptyItineraryDraft()) {
       const normalizedDraft = ItineraryShape.normalizeItineraryDraft(draft);
 
