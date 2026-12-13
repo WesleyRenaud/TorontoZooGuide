@@ -18,7 +18,7 @@ export default [
          'array-bracket-spacing': [ 'error', 'never' ],
          'computed-property-spacing': [ 'error', 'never' ],
          'space-in-parens': [ 'error', 'never' ],
-         'no-unused-vars': [ 'error', { args: 'none', caughtErrors: 'none', ignoreRestSiblings: true } ],
+         'no-unused-vars': [ 'error', { args: 'all', argsIgnorePattern: '^_', caughtErrors: 'none', ignoreRestSiblings: true } ],
          'no-trailing-spaces': [ 'error', { skipBlankLines: false, ignoreComments: false } ]
       }
    },
