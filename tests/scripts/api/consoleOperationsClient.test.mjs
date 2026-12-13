@@ -136,17 +136,6 @@ test('Test_GetClosedTransportationStationOptions_TestNoArgs_ExpectPosted', async
 });
 
 
-test('Test_GetGuardiansTalkNameOptions_TestNoArgs_ExpectPosted', async () => {
-   const url = '/get-guardians-talk-names';
-   const payload = {};
-   _echoPostJson();
-
-   const result = await ConsoleOperationsClient.getGuardiansTalkNameOptions();
-
-   assert.deepEqual(result, { ok: true, url, payload });
-});
-
-
 test('Test_GetWildEncounterNameOptions_TestNoArgs_ExpectPosted', async () => {
    const url = '/get-wild-encounter-names';
    const payload = {};

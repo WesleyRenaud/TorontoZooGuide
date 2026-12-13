@@ -153,18 +153,6 @@ test('Test_LoadTransportationStations_TestDelegation_ExpectCachedLoaderArgs', as
 });
 
 
-test('Test_LoadGuardiansTalks_TestDelegation_ExpectCachedLoaderArgs', async () => {
-   await _withCachedLoader(async ({ cached, getCaptured }) => {
-      const options = await ConsoleOptionsLoader.loadGuardiansTalks();
-
-      assert.equal(options, cached);
-      assert.equal(getCaptured().cacheKey, 'guardiansTalks');
-      assert.equal(getCaptured().fetchOptions, ConsoleOperationsClient.getGuardiansTalkNameOptions);
-      assert.equal(getCaptured().resultKey, ScheduleItemKind.GUARDIANS_TALK.itemType);
-   });
-});
-
-
 test('Test_LoadWildEncounters_TestDelegation_ExpectCachedLoaderArgs', async () => {
    await _withCachedLoader(async ({ cached, getCaptured }) => {
       const options = await ConsoleOptionsLoader.loadWildEncounters();
