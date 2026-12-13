@@ -62,26 +62,6 @@ test('Test_FormatOccurrenceTitleSuffix_TestBlankName_ExpectEmpty', () => {
 });
 
 
-test('Test_FormatOccurrenceSearchTitle_TestNameAndLabel_ExpectCombined', () => {
-   const name = 'Amur Tiger';
-   const label = ' Talk';
-
-   const title = ScheduledOccurrencePresenter.formatOccurrenceSearchTitle(name, label);
-
-   assert.equal(title, `${name} ${label}`);
-});
-
-
-test('Test_FormatOccurrenceSearchTitle_TestEmptyName_ExpectLabel', () => {
-   const name = '';
-   const label = 'Talk';
-
-   const title = ScheduledOccurrencePresenter.formatOccurrenceSearchTitle(name, label);
-
-   assert.equal(title, label);
-});
-
-
 test('Test_BuildOccurrenceSubtitle_TestParts_ExpectJoined', () => {
    const primaryValue = 'African Rainforest';
    const timeRange = '11:00 AM - 12:00 PM';

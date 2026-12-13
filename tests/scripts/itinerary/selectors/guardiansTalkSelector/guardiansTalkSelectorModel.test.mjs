@@ -6,7 +6,6 @@ import { ScheduledOccurrencePresenter } from '../../../../../scripts/itinerary/s
 import { ScheduledOccurrenceTimeModel } from '../../../../../scripts/itinerary/scheduledOccurrenceTimeModel.js';
 import { GuardiansTalkScheduleItemKey } from '../../../../../scripts/itinerary/selectors/guardiansTalkSelector/guardiansTalkScheduleItemKey.js';
 import { GuardiansTalkSelectorModel } from '../../../../../scripts/itinerary/selectors/guardiansTalkSelector/guardiansTalkSelectorModel.js';
-import { Strings } from '../../../../../scripts/strings.js';
 
 
 const talkRow = {
@@ -63,31 +62,6 @@ test('Test_GetGuardiansTalkId_TestMissingStart_ExpectEmpty', () => {
    const talkId = GuardiansTalkSelectorModel.getGuardiansTalkId(row);
 
    assert.equal(talkId, '');
-});
-
-
-test('Test_FormatGuardiansTalkSearchTitle_TestName_ExpectLabeled', () => {
-   const name = talkRow.name;
-
-   const title = GuardiansTalkSelectorModel.formatGuardiansTalkSearchTitle(name);
-
-   assert.equal(
-      title,
-      `${name}${GuardiansTalkSelectorModel.formatGuardiansTalkTitleSuffix(name)}`
-   );
-});
-
-
-test('Test_GetGuardiansTalkSearchTitle_TestRow_ExpectLabeled', () => {
-   const title = GuardiansTalkSelectorModel.getGuardiansTalkSearchTitle(talkRow);
-
-   assert.equal(
-      title,
-      ScheduledOccurrencePresenter.formatOccurrenceSearchTitle(
-         talkRow.name,
-         Strings.entityLabels.guardiansTalk
-      )
-   );
 });
 
 

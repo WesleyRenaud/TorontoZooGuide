@@ -19,14 +19,6 @@ export class ScheduledOccurrencePresenter {
          : '';
    }
 
-   static formatOccurrenceSearchTitle(name, label) {
-      const trimmed = ValueNormalizer.asTrimmedString(name);
-
-      return trimmed
-         ? `${trimmed}${ScheduledOccurrencePresenter.formatOccurrenceTitleSuffix(trimmed, label)}`
-         : label;
-   }
-
    static buildOccurrenceSubtitle({
       primaryValue = '',
       timeRange = '',

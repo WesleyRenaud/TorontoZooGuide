@@ -56,19 +56,6 @@ test('Test_GetWildEncounterId_TestRow_ExpectWireKey', () => {
 });
 
 
-test('Test_GetWildEncounterSearchTitle_TestRow_ExpectLabeled', () => {
-   const title = WildEncounterSelectorModel.getWildEncounterSearchTitle(encounterRow);
-
-   assert.equal(
-      title,
-      ScheduledOccurrencePresenter.formatOccurrenceSearchTitle(
-         encounterRow.name,
-         Strings.entityLabels.wildEncounter
-      )
-   );
-});
-
-
 test('Test_GetWildEncounterTitleSuffix_TestRow_ExpectSuffix', () => {
    const suffix = WildEncounterSelectorModel.getWildEncounterTitleSuffix(encounterRow);
 

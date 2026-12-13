@@ -27,19 +27,6 @@ export class WildEncounterSelectorModel {
       );
    }
 
-   static formatWildEncounterSearchTitle(name) {
-      return ScheduledOccurrencePresenter.formatOccurrenceSearchTitle(
-         name,
-         Strings.entityLabels.wildEncounter
-      );
-   }
-
-   static getWildEncounterSearchTitle(row) {
-      return WildEncounterSelectorModel.formatWildEncounterSearchTitle(
-         WildEncounterSelectorModel.getWildEncounterName(row)
-      );
-   }
-
    static getWildEncounterTitleSuffix(row) {
       return WildEncounterSelectorModel.formatWildEncounterTitleSuffix(
          WildEncounterSelectorModel.getWildEncounterName(row)
