@@ -107,7 +107,6 @@ class LoopWindowPacker():
                window_start_seconds=window_start_seconds,
                window_end_seconds=schedule_window.end_seconds,
                current_node_id=current_node_id,
-               anchor_node_id=anchor_node_id,
                departure_side_cluster_id=departure_side_cluster_id )
 
          if not sequence:
@@ -186,7 +185,6 @@ class LoopWindowPacker():
          window_start_seconds: int,
          window_end_seconds: int,
          current_node_id: str,
-         anchor_node_id: str,
          departure_side_cluster_id: str | None = None ) -> list[ PreparedLoopScheduleUnit ]:
       terminal_start_seconds = window_end_seconds - terminal_unit.occupied_seconds
 

@@ -735,8 +735,7 @@ def Test_PackLoopsWithTerminalUnit_TestShortWindow_ExpectOnlyTerminalSouthLoop()
       terminal_unit=indo,
       window_start_seconds=window_start_seconds,
       window_end_seconds=window_end_seconds,
-      current_node_id=ENTRANCE_NODE_ID,
-      anchor_node_id=ENCOUNTER_NODE_ID )
+      current_node_id=ENTRANCE_NODE_ID )
 
    assert [ unit.unit.loop_id for unit in packed_units ] == [ INDO_LOOP_ID ]
 
@@ -754,8 +753,7 @@ def Test_PackLoopsWithTerminalUnit_TestTightWindowWithPrefixCandidate_ExpectEmpt
       terminal_unit=_south_indo_prepared_unit(),
       window_start_seconds=window_start_seconds,
       window_end_seconds=window_end_seconds,
-      current_node_id=ENTRANCE_NODE_ID,
-      anchor_node_id=ENCOUNTER_NODE_ID )
+      current_node_id=ENTRANCE_NODE_ID )
 
    assert packed_units == []
 
@@ -772,8 +770,7 @@ def Test_PackLoopsWithTerminalUnit_TestPrefixAndTerminalFit_ExpectContiguousSout
       terminal_unit=indo,
       window_start_seconds=window_start_seconds,
       window_end_seconds=window_end_seconds,
-      current_node_id=ENTRANCE_NODE_ID,
-      anchor_node_id=ENCOUNTER_NODE_ID )
+      current_node_id=ENTRANCE_NODE_ID )
 
    assert [ unit.unit.loop_id for unit in packed_units ] == [
       AUSTRALASIA_LOOP_ID,
@@ -1118,8 +1115,7 @@ def Test_PackLoopsWithTerminalUnit_TestTerminalOccupiesEntireWindow_ExpectEmpty(
       terminal_unit=indo,
       window_start_seconds=window_start_seconds,
       window_end_seconds=window_end_seconds,
-      current_node_id=ENTRANCE_NODE_ID,
-      anchor_node_id=ENCOUNTER_NODE_ID )
+      current_node_id=ENTRANCE_NODE_ID )
 
    assert packed_units == []
 
@@ -1318,7 +1314,6 @@ def Test_PackLoopsForAnchoredWindow_TestOneTerminalOrientationEmpty_ExpectBestSe
          window_start_seconds: int,
          window_end_seconds: int,
          current_node_id: str,
-         anchor_node_id: str,
          departure_side_cluster_id: str | None = None,
    ) -> list[ PreparedLoopScheduleUnit ]:
       call_count[ 'value' ] += 1

@@ -513,14 +513,10 @@ def Test_ScheduleItineraryItem_TestHttpRequest_ExpectMapsPayload(
 def Test_BulkScheduleItinerary_TestHttpRequest_ExpectMapsPayload(
       stub_itinerary_coordinator: StubItineraryCoordinator ) -> None:
    visit_date_temp = VISIT_DATE_TEMP
-   confirming_fixed_time_item_long_wait = True
    save_result = ItinerarySaveResult( itinerary=Itinerary( date=VISIT_DATE ) )
    handler = make_handler(
       '/bulk-schedule-itinerary',
-      {
-         'temp': visit_date_temp,
-         'confirmingFixedTimeItemLongWait': confirming_fixed_time_item_long_wait,
-      } )
+      { 'temp': visit_date_temp } )
 
    result = _post_json( handler )
 
@@ -530,10 +526,7 @@ def Test_BulkScheduleItinerary_TestHttpRequest_ExpectMapsPayload(
    assert stub_itinerary_coordinator.calls == [
       (
          'bulk_schedule_itinerary',
-         {
-            'visit_date_temp': visit_date_temp,
-            'confirming_fixed_time_item_long_wait': confirming_fixed_time_item_long_wait,
-         },
+         { 'visit_date_temp': visit_date_temp },
       ),
    ]
 

@@ -186,9 +186,7 @@ class ItineraryCoordinator():
    @classmethod
    def bulk_schedule_itinerary(
          cls,
-         visit_date_temp: float | None = None,
-         *,
-         confirming_fixed_time_item_long_wait: bool = False ) -> ItinerarySaveResult:
+         visit_date_temp: float | None = None ) -> ItinerarySaveResult:
       conn = RequestConnectionProvider.get()
       saved_itinerary = ItineraryProvider.fetch_saved_itinerary( conn )
 
@@ -199,8 +197,6 @@ class ItineraryCoordinator():
          guardians_coordinator=GuardiansCoordinator,
          wild_encounter_coordinator=WildEncounterCoordinator,
          visit_date_temp=visit_date_temp,
-         confirming_fixed_time_item_long_wait=(
-            confirming_fixed_time_item_long_wait ),
          stops_to_schedule=BulkScheduleStopSelector.stops(
             saved_itinerary,
             only_previously_scheduled=False ) )

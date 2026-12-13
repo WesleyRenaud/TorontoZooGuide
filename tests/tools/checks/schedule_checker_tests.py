@@ -7,7 +7,6 @@ import sys
 
 import pytest
 
-from api.app_string_provider import AppStringProvider
 from tools.checks.animal_app_catalogue_not_on_website_checker import AnimalAppCatalogueNotOnWebsiteChecker
 from tools.checks.animal_closure_off_display_extension_checker import AnimalClosureOffDisplayExtensionChecker
 from tools.checks.animal_off_for_season_in_app_not_on_website_checker import AnimalOffForSeasonInAppNotOnWebsiteChecker

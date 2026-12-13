@@ -4,7 +4,6 @@ import sqlite3
 
 import pytest
 
-from api.attractions.data_access.attraction_animal_record import AttractionAnimalRecord
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from api.itinerary.data_access.saved_itinerary import SavedItinerary

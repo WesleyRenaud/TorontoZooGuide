@@ -74,7 +74,7 @@ def check_python( entry: dict, members: dict, object_shape: bool ) -> list[ str 
    return violations
 
 
-def check_javascript( entry: dict, members: dict ) -> list[ str ]:
+def check_javascript( entry: dict ) -> list[ str ]:
    violations: list[ str ] = []
    path = ROOT / entry[ 'javascriptModule' ]
    relative = entry[ 'javascriptModule' ]
@@ -131,7 +131,7 @@ def check() -> int:
       members = load_json_members( entry[ 'json' ] )
       object_shape = has_object_values( entry, members )
       violations.extend( check_python( entry, members, object_shape ) )
-      violations.extend( check_javascript( entry, members ) )
+      violations.extend( check_javascript( entry ) )
 
    return report( violations )
 

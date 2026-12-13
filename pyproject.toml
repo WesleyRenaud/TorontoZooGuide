@@ -19,6 +19,8 @@ exclude = [
 
 [tool.ruff.lint]
 select = [
+   "ARG",
+   "F401",
    "F841",
    "W293",
    "ANN001",
@@ -31,6 +33,9 @@ select = [
 ignore = [
    "ANN401"
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [ "ARG" ]
 
 [tool.ruff.lint.flake8-annotations]
 allow-star-arg-any = true

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import calendar
 from datetime import date, datetime, time, timedelta
-from typing import Any
 from zoneinfo import ZoneInfo
 
 from ..app_string_provider import AppStringProvider
