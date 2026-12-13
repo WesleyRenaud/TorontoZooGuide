@@ -3217,7 +3217,7 @@ html.animals-page body {
 .itinerary-day-time-control-label {
    align-self: center;
    color: var(--color-white);
-   font-size: 0.5625rem;
+   font-size: 0.625rem;
    line-height: 1;
    font-weight: 900;
    white-space: nowrap;
@@ -3506,7 +3506,7 @@ html.animals-page body {
    padding-right: 5px;
    border-right: 0.25px solid #5e960024;
    color: #14230aa3;
-   font-size: 0.5125rem;
+   font-size: 0.625rem;
    font-weight: 900;
    text-align: right;
    white-space: nowrap;
@@ -3525,7 +3525,7 @@ html.animals-page body {
    background: #5e960012;
    border: 0.25px solid #5e960033;
    color: var(--color-brand-link);
-   font-size: 0.4125rem;
+   font-size: 0.625rem;
    line-height: 1.15;
    font-weight: 800;
    text-align: center;
@@ -3660,7 +3660,7 @@ html.animals-page body {
    background: #fffffff0;
    border: 0.25px solid #5e960042;
    color: var(--color-brand-forest);
-   font-size: var(--itinerary-scheduled-pill-label-size);
+   font-size: 0.625rem;
    line-height: 1.15;
    font-weight: 800;
    box-shadow: 0 0.5px 2px #14230a12;
