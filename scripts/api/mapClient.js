@@ -35,14 +35,6 @@ export class MapClient {
       );
    }
 
-   static async getTransportations(payload = MapApiFetcher.EMPTY_PAYLOAD) {
-      return await MapApiFetcher.fetchCollection(
-         '/get-transportations',
-         ScheduleItemKind.TRANSPORTATION.itemType,
-         payload
-      );
-   }
-
    static async getTransportationRoute(payload = MapApiFetcher.EMPTY_PAYLOAD) {
       const response = await ApiClient.postJson('/get-transportation-route', payload);
       return MapApiFetcher.normalizeRouteResponse(response);
