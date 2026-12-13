@@ -14,6 +14,14 @@ from tools.checks.website_page import WebsitePage
 from tools.checks.zoo_hours_checker import ZooHoursChecker as zoo_hours_checker
 from tools.checks.zoo_hours_page import ZooHoursPage
 
+NOW_THROUGH_TUESDAY_NOVEMBER_3_2026 = 'Now Through - Tuesday, November 3, 2026'
+TIME_09_30 = '09:30'
+TIME_11_00 = '11:00'
+TIME_14_00 = '14:00'
+TIME_15_00 = '15:00'
+TIME_15_30 = '15:30'
+TIME_16_00 = '16:00'
+TIME_16_30 = '16:30'
 
 class ZooHoursRow( NamedTuple ):
    day: date
@@ -36,8 +44,8 @@ class CheckResult( NamedTuple ):
 
 
 TODAY = date( 2026, 11, 3 )
-WINTER = ZooHoursClocks( None, '09:30', '15:30', '16:30' )
-CHRISTMAS = ZooHoursClocks( None, '11:00', '15:00', '16:00' )
+WINTER = ZooHoursClocks( None, TIME_09_30, TIME_15_30, TIME_16_30 )
+CHRISTMAS = ZooHoursClocks( None, TIME_11_00, TIME_15_00, TIME_16_00 )
 SCHEMA = """
 CREATE TABLE ZooHours (
    OPERATING_DATE DATE NOT NULL PRIMARY KEY,
@@ -156,13 +164,13 @@ def Test_Parse_TestPublishedParagraph_ExpectChristmasOverride() -> None:
    dates = { item.date for item in hours }
 
    assert today_hours.early_admission_time == None
-   assert today_hours.open_time == '09:30'
-   assert today_hours.last_admission_time == '15:30'
-   assert today_hours.close_time == '16:30'
-   assert christmas.open_time == '11:00'
-   assert christmas.last_admission_time == '15:00'
-   assert christmas.close_time == '16:00'
-   assert last_day.open_time == '09:30'
+   assert today_hours.open_time == TIME_09_30
+   assert today_hours.last_admission_time == TIME_15_30
+   assert today_hours.close_time == TIME_16_30
+   assert christmas.open_time == TIME_11_00
+   assert christmas.last_admission_time == TIME_15_00
+   assert christmas.close_time == TIME_16_00
+   assert last_day.open_time == TIME_09_30
    assert date( 2026, 11, 2 ).isoformat() not in dates
    assert date( 2027, 3, 13 ).isoformat() not in dates
 
@@ -177,7 +185,7 @@ def Test_CheckLists_TestMatchingHours_ExpectNoIssues(
       [
          ZooHoursRow( TODAY, *WINTER ),
          ZooHoursRow( date( 2026, 11, 4 ), *WINTER ),
-         ZooHoursRow( date( 2026, 11, 2 ), None, '11:00', '14:00', '15:00' ),
+         ZooHoursRow( date( 2026, 11, 2 ), None, TIME_11_00, TIME_14_00, TIME_15_00 ),
       ],
    )
    _install_page( monkeypatch, _page( 'Now Through - Wednesday, November 4, 2026' ) )
@@ -189,7 +197,7 @@ def Test_CheckLists_TestMatchingHours_ExpectNoIssues(
    assert CheckReport.category_line( 'checks.appOnly', 0 ) in output
    assert '2026-11-02' not in output
    assert _stored( database ) == [
-      _row( date( 2026, 11, 2 ), ZooHoursClocks( None, '11:00', '14:00', '15:00' ) ),
+      _row( date( 2026, 11, 2 ), ZooHoursClocks( None, TIME_11_00, TIME_14_00, TIME_15_00 ) ),
       _row( TODAY, WINTER ),
       _row( date( 2026, 11, 4 ), WINTER ),
    ]
@@ -228,10 +236,10 @@ def Test_CheckLists_TestAppOnly_ExpectAppMiss(
       database,
       [
          ZooHoursRow( TODAY, *WINTER ),
-         ZooHoursRow( date( 2026, 11, 4 ), None, '09:30', '17:00', '18:00' ),
+         ZooHoursRow( date( 2026, 11, 4 ), None, TIME_09_30, '17:00', '18:00' ),
       ],
    )
-   _install_page( monkeypatch, _page( 'Now Through - Tuesday, November 3, 2026' ) )
+   _install_page( monkeypatch, _page( NOW_THROUGH_TUESDAY_NOVEMBER_3_2026 ) )
 
    result, output = _check( database, TODAY, capsys )
 
@@ -249,8 +257,8 @@ def Test_CheckLists_TestDifferentHours_ExpectUpdated(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ ZooHoursRow( TODAY, '09:00', '09:30', '15:30', '16:30' ) ] )
-   _install_page( monkeypatch, _page( 'Now Through - Tuesday, November 3, 2026' ) )
+   _write_database( database, [ ZooHoursRow( TODAY, '09:00', TIME_09_30, TIME_15_30, TIME_16_30 ) ] )
+   _install_page( monkeypatch, _page( NOW_THROUGH_TUESDAY_NOVEMBER_3_2026 ) )
 
    result, output = _check( database, TODAY, capsys )
 
@@ -317,7 +325,7 @@ def Test_CheckLists_TestExceptionOutsideRange_ExpectError(
    _install_page(
       monkeypatch,
       _page(
-         'Now Through - Tuesday, November 3, 2026',
+         NOW_THROUGH_TUESDAY_NOVEMBER_3_2026,
          exceptions=[ 'Friday, December 25 11:00am - 4:00pm' ],
       ),
    )

@@ -8,6 +8,7 @@ from api.itinerary.scheduling.bulk.master_route_loop_stop_grouper import MasterR
 from api.shared.enums.position import Position
 from api.walk_graph.master_route_provider import MasterRouteProvider
 
+AFRICA_SAVANNA = 'Africa Savanna'
 
 def _animal_record(
       *,
@@ -25,7 +26,7 @@ def _animal_record(
 
 AFRICAN_LION = _animal_record(
    species='African Lion',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
 )
 INDO_CHEETAH = _animal_record(
    species='Cheetah',
@@ -33,20 +34,20 @@ INDO_CHEETAH = _animal_record(
 )
 AFRICAN_PENGUIN = _animal_record(
    species='African Penguin',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
    enclosure_name='Outdoor',
 )
 AFRICA_SAVANNA_CHEETAH = _animal_record(
    species='Cheetah',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
 )
 WARTHOG = _animal_record(
    species='Warthog',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
 )
 MASAI_GIRAFFE = _animal_record(
    species='Masai Giraffe',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
    enclosure_name='Outdoor',
 )
 UNKNOWN_ANIMAL = _animal_record(

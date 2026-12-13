@@ -7,6 +7,9 @@ import pytest
 from api.attractions.coordinators.attraction_coordinator import AttractionCoordinator
 from api.itinerary.validation.itinerary_attraction_validator import ItineraryAttractionValidator
 
+DATE_2026_06_15 = '2026-06-15'
+TIME_09_30 = '09:30'
+TIME_17_00 = '17:00'
 
 VISIT_DATE = date( 2026, 6, 15 )
 CAROUSEL = 'Conservation Carousel'
@@ -29,9 +32,9 @@ def stub_attraction_likelihoods( monkeypatch: pytest.MonkeyPatch ) -> None:
 def Test_Validate_TestClosedAndOpenAttractions_ExpectLikelihoods(
       stub_attraction_likelihoods: None ) -> None:
    attractions = [ CAROUSEL, GREENHOUSE ]
-   arrival_time = '09:30'
-   departure_time = '17:00'
-   old_visit_date = '2026-06-15'
+   arrival_time = TIME_09_30
+   departure_time = TIME_17_00
+   old_visit_date = DATE_2026_06_15
 
    result = ItineraryAttractionValidator.validate(
       AttractionCoordinator,
@@ -56,9 +59,9 @@ def Test_Validate_TestClosedAndOpenAttractions_ExpectLikelihoods(
 def Test_Validate_TestSingleClosedAttraction_ExpectZeroLikelihood(
       stub_attraction_likelihoods: None ) -> None:
    attractions = [ CAROUSEL ]
-   arrival_time = '09:30'
-   departure_time = '17:00'
-   old_visit_date = '2026-06-15'
+   arrival_time = TIME_09_30
+   departure_time = TIME_17_00
+   old_visit_date = DATE_2026_06_15
 
    result = ItineraryAttractionValidator.validate(
       AttractionCoordinator,

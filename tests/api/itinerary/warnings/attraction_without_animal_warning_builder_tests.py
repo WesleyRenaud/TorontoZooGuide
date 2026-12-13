@@ -12,6 +12,8 @@ from api.models.animal_diff import AnimalDiff
 from api.models.attraction_diff import AttractionDiff
 from api.shared.enums import ItineraryErrorType
 
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
 CAROUSEL = 'Conservation Carousel'
@@ -30,8 +32,8 @@ def _validated_itinerary(
       animals: list[ AnimalDiff ] | None = None,
       attractions: list[ AttractionDiff ] | None = None ) -> ValidatedItinerary:
    return ValidatedItinerary(
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animals=animals or [],
       attractions=attractions or [],
       guardians_talks=[],
@@ -99,8 +101,8 @@ def Test_NewlyAddedWithoutMatchingAnimal_TestSavedAttraction_ExpectEmpty(
    validated = _validated_itinerary( attractions=[ kangaroo_walk ] )
    saved_itinerary = SavedItinerary(
       date_value='2026-06-20',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       attraction_rows=[
          ItineraryAttractionRecord(
             attraction=kangaroo_walk.name,

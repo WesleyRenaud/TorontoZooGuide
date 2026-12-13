@@ -8,6 +8,11 @@ from api.itinerary.scheduling.unscheduling.guardians_talk_unschedule_preparer im
 from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.shared.calendar_dates import DateValues
 
+DATE_2026_06_15 = '2026-06-15'
+TIME_12_00_PM = '12:00 PM'
+TIME_12_30_PM = '12:30 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 ZEBRA_TALK = "Grevy's Zebra"
 LION_TALK = 'African Lion'
@@ -15,9 +20,9 @@ LION_TALK = 'African Lion'
 
 def _empty_saved() -> SavedItinerary:
    return SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
    )
 
 
@@ -25,8 +30,8 @@ def Test_TimeBlocks_TestTimedTalk_ExpectTimeBlock() -> None:
    talk = GuardiansTalkDiff(
       name=ZEBRA_TALK,
       is_deleted=False,
-      start_time='12:00 PM',
-      end_time='12:30 PM' )
+      start_time=TIME_12_00_PM,
+      end_time=TIME_12_30_PM )
 
    result = GuardiansTalkUnschedulePreparer.time_blocks( [ talk ] )
 
@@ -41,8 +46,8 @@ def Test_NewlyAddedActive_TestNewTimedTalk_ExpectTalk() -> None:
    talk = GuardiansTalkDiff(
       name=ZEBRA_TALK,
       is_deleted=False,
-      start_time='12:00 PM',
-      end_time='12:30 PM' )
+      start_time=TIME_12_00_PM,
+      end_time=TIME_12_30_PM )
 
    result = GuardiansTalkUnschedulePreparer.newly_added_active(
       _empty_saved(),
@@ -55,12 +60,12 @@ def Test_NewlyAddedActive_TestAlreadySavedTalk_ExpectEmpty() -> None:
    talk = GuardiansTalkDiff(
       name=ZEBRA_TALK,
       is_deleted=False,
-      start_time='12:00 PM',
-      end_time='12:30 PM' )
+      start_time=TIME_12_00_PM,
+      end_time=TIME_12_30_PM )
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       guardians_talk_rows=[
          ItineraryGuardiansTalkRecord(
             talk_name=talk.name,
@@ -105,24 +110,24 @@ def Test_NewlyAddedActive_TestUntimedTalk_ExpectEmpty() -> None:
 
 def Test_SavedItineraryHasOverlap_TestOverlappingAnimal_ExpectTrue() -> None:
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
+            species=LION_TALK,
             exhibit='Africa Savanna',
             old_likelihood=None,
             new_likelihood=100,
-            start_time='12:00 PM',
+            start_time=TIME_12_00_PM,
             end_time='12:08 PM' ),
       ],
    )
    talk = GuardiansTalkDiff(
       name=ZEBRA_TALK,
       is_deleted=False,
-      start_time='12:00 PM',
-      end_time='12:30 PM' )
+      start_time=TIME_12_00_PM,
+      end_time=TIME_12_30_PM )
 
    result = GuardiansTalkUnschedulePreparer.saved_itinerary_has_overlap( saved, [ talk ] )
 

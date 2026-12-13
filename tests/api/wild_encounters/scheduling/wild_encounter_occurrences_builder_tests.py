@@ -10,6 +10,11 @@ from api.wild_encounters.data_access.wild_encounter_cancellation_record import W
 from api.wild_encounters.data_access.wild_encounter_schedule_record import WildEncounterScheduleRecord
 from api.wild_encounters.scheduling.wild_encounter_occurrences_builder import WildEncounterOccurrencesBuilder
 
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_21 = '2026-06-21'
+DATE_2026_06_22 = '2026-06-22'
+GIRAFFE_FEEDING = 'Giraffe Feeding'
 
 FROZEN_TODAY = date( 2026, 6, 15 )
 ENCOUNTER_TIME = '2:00 PM'
@@ -26,15 +31,15 @@ def freeze_database_today( monkeypatch: pytest.MonkeyPatch ) -> Callable[ [ date
 
 def _schedule_record() -> WildEncounterScheduleRecord:
    return WildEncounterScheduleRecord(
-      name='Giraffe Feeding',
-      meeting_spot='Africa Savanna',
+      name=GIRAFFE_FEEDING,
+      meeting_spot=AFRICA_SAVANNA,
       link=None,
       maximum_duration=45,
       x_coord=STATION_COORD,
       y_coord=STATION_COORD,
       region='Africa',
       schedule_start_date='2026-06-01',
-      schedule_end_date='2026-06-22',
+      schedule_end_date=DATE_2026_06_22,
       monday=True,
       tuesday=False,
       wednesday=False,
@@ -48,15 +53,15 @@ def _schedule_record() -> WildEncounterScheduleRecord:
 
 def _all_weekdays_schedule_record() -> WildEncounterScheduleRecord:
    return WildEncounterScheduleRecord(
-      name='Giraffe Feeding',
-      meeting_spot='Africa Savanna',
+      name=GIRAFFE_FEEDING,
+      meeting_spot=AFRICA_SAVANNA,
       link=None,
       maximum_duration=45,
       x_coord=STATION_COORD,
       y_coord=STATION_COORD,
       region='Africa',
-      schedule_start_date='2026-06-15',
-      schedule_end_date='2026-06-21',
+      schedule_start_date=DATE_2026_06_15,
+      schedule_end_date=DATE_2026_06_21,
       monday=True,
       tuesday=True,
       wednesday=True,
@@ -92,21 +97,21 @@ def Test_Build_TestMondaySchedule_ExpectUpcomingOccurrences(
       days_ahead=7 )
 
    assert [ ( occurrence.date, occurrence.time ) for occurrence in occurrences ] == [
-      ( '2026-06-15', ENCOUNTER_TIME ),
-      ( '2026-06-22', ENCOUNTER_TIME ),
+      ( DATE_2026_06_15, ENCOUNTER_TIME ),
+      ( DATE_2026_06_22, ENCOUNTER_TIME ),
    ]
 
 
 def Test_IsCancelled_TestMatchingCancellation_ExpectTrue() -> None:
    cancellations = [
       WildEncounterCancellationRecord(
-         cancellation_date='2026-06-15',
+         cancellation_date=DATE_2026_06_15,
          encounter_time=ENCOUNTER_TIME ),
    ]
 
    flag = WildEncounterOccurrencesBuilder.is_cancelled(
       cancellations,
-      '2026-06-15',
+      DATE_2026_06_15,
       ENCOUNTER_TIME )
 
    assert flag
@@ -128,12 +133,12 @@ def Test_Build_TestAllWeekdaysWithCancellation_ExpectCancelledDateExcluded(
       days_ahead=6 )
 
    assert { occurrence.date for occurrence in occurrences } == {
-      '2026-06-15',
+      DATE_2026_06_15,
       '2026-06-16',
       '2026-06-17',
       '2026-06-19',
       '2026-06-20',
-      '2026-06-21',
+      DATE_2026_06_21,
    }
 
 
@@ -143,7 +148,7 @@ def Test_Build_TestCancelledOccurrence_ExpectExcluded(
    freeze_database_today( FROZEN_TODAY )
    cancellations = [
       WildEncounterCancellationRecord(
-         cancellation_date='2026-06-15',
+         cancellation_date=DATE_2026_06_15,
          encounter_time=ENCOUNTER_TIME ),
    ]
 
@@ -153,5 +158,5 @@ def Test_Build_TestCancelledOccurrence_ExpectExcluded(
       days_ahead=7 )
 
    assert [ ( occurrence.date, occurrence.time ) for occurrence in occurrences ] == [
-      ( '2026-06-22', ENCOUNTER_TIME ),
+      ( DATE_2026_06_22, ENCOUNTER_TIME ),
    ]

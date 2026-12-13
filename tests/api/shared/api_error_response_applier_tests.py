@@ -4,12 +4,14 @@ from api.shared.api_error_response_applier import ApiErrorResponseApplier
 from api.shared.api_operation_failure import ApiOperationFailure
 from api.shared.enums.api_error_type import ApiErrorType
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
 
 def Test_ApplyError_TestParams_ExpectApiErrorTypeAndParams() -> None:
    response: dict[ str, object ] = { 'success': False }
    error_type = ApiErrorType.COULD_NOT_SET_GUARDIANS_TALK_SCHEDULE
-   talk = 'African Lion'
-   location = 'Africa Savanna'
+   talk = AFRICAN_LION
+   location = AFRICA_SAVANNA
 
    ApiErrorResponseApplier.apply_error(
       response,
@@ -29,8 +31,8 @@ def Test_ApplyFailure_TestOperationFailure_ExpectAppliesFailureFields() -> None:
    failure = ApiOperationFailure(
       error_type=ApiErrorType.GUARDIANS_TALK_OCCURRENCE_ALREADY_EXISTS,
       params={
-         'talk': 'African Lion',
-         'location': 'Africa Savanna',
+         'talk': AFRICAN_LION,
+         'location': AFRICA_SAVANNA,
          'date': '2026-06-20',
          'talkTime': '3:00 PM',
       } )

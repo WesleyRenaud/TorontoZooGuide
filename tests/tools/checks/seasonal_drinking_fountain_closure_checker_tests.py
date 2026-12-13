@@ -13,6 +13,10 @@ from tools.checks.check_report import CheckReport
 from tools.checks.seasonal_drinking_fountain_closure_checker import SeasonalDrinkingFountainClosureChecker as CHECKER
 from tools.checks.website_page import WebsitePage
 
+DATE_2026_10_31 = '2026-10-31'
+DATE_2026_11_01 = '2026-11-01'
+DATE_2027_04_30 = '2027-04-30'
+TICKET_WARNING = 'Ticket warning.'
 
 class FountainSeasonStatus( NamedTuple ):
    is_closed: int
@@ -133,7 +137,7 @@ def Test_CheckSchedules_TestWebsiteClosedInNovember_ExpectClosedUntilApril(
    assert result == 0
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 1 ) in output
    assert _span( TODAY, date( 2027, 4, 30 ), True ) in output
-   assert _stored( database ) == FountainSeasonStatus( 1, TODAY.isoformat(), '2027-04-30' )
+   assert _stored( database ) == FountainSeasonStatus( 1, TODAY.isoformat(), DATE_2027_04_30 )
 
 
 def Test_CheckSchedules_TestLegacyNotice_ExpectClosedUntilApril(
@@ -155,14 +159,14 @@ def Test_CheckSchedules_TestClosedWindowAlreadySet_ExpectNoChange(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, FountainSeasonStatus( 1, '2026-11-01', '2027-04-30' ) )
+   _write_database( database, FountainSeasonStatus( 1, DATE_2026_11_01, DATE_2027_04_30 ) )
    _install_page( monkeypatch, _page( [ PAST_SEASON_MESSAGE ] ) )
 
    result, output = _check( database, TODAY, capsys )
 
    assert result == 0
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 0 ) in output
-   assert _stored( database ) == FountainSeasonStatus( 1, '2026-11-01', '2027-04-30' )
+   assert _stored( database ) == FountainSeasonStatus( 1, DATE_2026_11_01, DATE_2027_04_30 )
 
 
 def Test_CheckSchedules_TestClosedWithoutEnd_ExpectEndFromToday(
@@ -170,7 +174,7 @@ def Test_CheckSchedules_TestClosedWithoutEnd_ExpectEndFromToday(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, FountainSeasonStatus( 1, '2026-11-01', None ) )
+   _write_database( database, FountainSeasonStatus( 1, DATE_2026_11_01, None ) )
    _install_page( monkeypatch, _page( [ PAST_SEASON_MESSAGE ] ) )
 
    result, output = _check( database, TODAY, capsys )
@@ -181,7 +185,7 @@ def Test_CheckSchedules_TestClosedWithoutEnd_ExpectEndFromToday(
       + DateValues.format_display_date_value( date( 2027, 4, 30 ) )
       + CheckReport.text( 'checks.period' )
    ) in output
-   assert _stored( database ) == FountainSeasonStatus( 1, TODAY.isoformat(), '2027-04-30' )
+   assert _stored( database ) == FountainSeasonStatus( 1, TODAY.isoformat(), DATE_2027_04_30 )
 
 
 def Test_CheckSchedules_TestClosedInMarch_ExpectApril30(
@@ -220,13 +224,13 @@ def Test_CheckSchedules_TestOpenInJune_ExpectOctober31(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
    _write_database( database, None )
-   _install_page( monkeypatch, _page( [ 'Ticket warning.' ] ) )
+   _install_page( monkeypatch, _page( [ TICKET_WARNING ] ) )
 
    result, output = _check( database, JUNE, capsys )
 
    assert result == 0
    assert _span( JUNE, date( 2026, 10, 31 ), False ) in output
-   assert _stored( database ) == FountainSeasonStatus( 0, JUNE.isoformat(), '2026-10-31' )
+   assert _stored( database ) == FountainSeasonStatus( 0, JUNE.isoformat(), DATE_2026_10_31 )
 
 
 def Test_CheckSchedules_TestOpenInNovember_ExpectTwoWeeks(
@@ -235,7 +239,7 @@ def Test_CheckSchedules_TestOpenInNovember_ExpectTwoWeeks(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
    _write_database( database, FountainSeasonStatus( 1, TODAY.isoformat(), None ) )
-   _install_page( monkeypatch, _page( [ 'Ticket warning.' ] ) )
+   _install_page( monkeypatch, _page( [ TICKET_WARNING ] ) )
 
    result, output = _check( database, TODAY, capsys )
 
@@ -267,11 +271,11 @@ def Test_CheckSchedules_TestOpenWindowAlreadySet_ExpectNoChange(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, FountainSeasonStatus( 0, JUNE.isoformat(), '2026-10-31' ) )
-   _install_page( monkeypatch, _page( [ 'Ticket warning.' ] ) )
+   _write_database( database, FountainSeasonStatus( 0, JUNE.isoformat(), DATE_2026_10_31 ) )
+   _install_page( monkeypatch, _page( [ TICKET_WARNING ] ) )
 
    result, output = _check( database, JUNE, capsys )
 
    assert result == 0
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 0 ) in output
-   assert _stored( database ) == FountainSeasonStatus( 0, JUNE.isoformat(), '2026-10-31' )
+   assert _stored( database ) == FountainSeasonStatus( 0, JUNE.isoformat(), DATE_2026_10_31 )

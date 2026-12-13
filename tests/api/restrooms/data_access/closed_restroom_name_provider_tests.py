@@ -6,6 +6,7 @@ import pytest
 
 from api.restrooms.data_access.closed_restroom_name_provider import ClosedRestroomNameProvider
 
+DATE_2026_09_01 = '2026-09-01'
 
 TODAY = '2026-09-16'
 AFRICA = 'Africa Restaurant Restroom'
@@ -76,7 +77,7 @@ def Test_FetchClosedRestroomNames_TestCurrentAndFuture_ExpectDistinctSortedRestr
       closed_restroom_name_conn,
       restroom=AFRICA,
       is_closed=1,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date='2026-09-30' )
    _insert_status(
       closed_restroom_name_conn,
@@ -114,7 +115,7 @@ def Test_FetchClosedRestroomNames_TestEndingToday_ExpectIncluded(
       closed_restroom_name_conn,
       restroom=AFRICA,
       is_closed=1,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=TODAY )
 
    closed_restroom_names = ClosedRestroomNameProvider.fetch_closed_restroom_names(
@@ -130,7 +131,7 @@ def Test_FetchClosedRestroomNames_TestOpenRow_ExpectExcluded(
       closed_restroom_name_conn,
       restroom=SPLASH,
       is_closed=0,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
 
    closed_restroom_names = ClosedRestroomNameProvider.fetch_closed_restroom_names(

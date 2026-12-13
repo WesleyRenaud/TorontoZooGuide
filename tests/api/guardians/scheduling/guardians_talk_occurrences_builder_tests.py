@@ -12,6 +12,13 @@ from api.guardians.data_access.guardians_talk_occurrence_record import Guardians
 from api.guardians.data_access.guardians_talk_schedule_record import GuardiansTalkScheduleRecord
 from api.guardians.scheduling.guardians_talk_occurrences_builder import GuardiansTalkOccurrencesBuilder
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_16 = '2026-06-16'
+DATE_2026_06_21 = '2026-06-21'
+DATE_2026_06_22 = '2026-06-22'
+TIME_11_00_AM = '11:00 AM'
 
 FROZEN_TODAY = date( 2026, 6, 15 )
 TALK_TIME = '10:00 AM'
@@ -28,13 +35,13 @@ def freeze_database_today( monkeypatch: pytest.MonkeyPatch ) -> Callable[ [ date
 
 def _schedule_record() -> GuardiansTalkScheduleRecord:
    return GuardiansTalkScheduleRecord(
-      name='African Lion',
-      location='Africa Savanna',
+      name=AFRICAN_LION,
+      location=AFRICA_SAVANNA,
       x_coord=STATION_COORD,
       y_coord=STATION_COORD,
       maximum_duration=30,
       schedule_start_date='2026-06-01',
-      schedule_end_date='2026-06-22',
+      schedule_end_date=DATE_2026_06_22,
       monday=True,
       tuesday=False,
       wednesday=False,
@@ -47,13 +54,13 @@ def _schedule_record() -> GuardiansTalkScheduleRecord:
 
 def _all_weekdays_schedule_record() -> GuardiansTalkScheduleRecord:
    return GuardiansTalkScheduleRecord(
-      name='African Lion',
-      location='Africa Savanna',
+      name=AFRICAN_LION,
+      location=AFRICA_SAVANNA,
       x_coord=STATION_COORD,
       y_coord=STATION_COORD,
       maximum_duration=30,
-      schedule_start_date='2026-06-15',
-      schedule_end_date='2026-06-21',
+      schedule_start_date=DATE_2026_06_15,
+      schedule_end_date=DATE_2026_06_21,
       monday=True,
       tuesday=True,
       wednesday=True,
@@ -109,21 +116,21 @@ def Test_Build_TestMondaySchedule_ExpectUpcomingOccurrences(
       start_date=FROZEN_TODAY )
 
    assert [ ( occurrence.date, occurrence.time ) for occurrence in occurrences ] == [
-      ( '2026-06-15', TALK_TIME ),
-      ( '2026-06-22', TALK_TIME ),
+      ( DATE_2026_06_15, TALK_TIME ),
+      ( DATE_2026_06_22, TALK_TIME ),
    ]
 
 
 def Test_IsCancelled_TestMatchingCancellation_ExpectTrue() -> None:
    cancellations = [
       GuardiansTalkCancellationRecord(
-         cancellation_date='2026-06-15',
+         cancellation_date=DATE_2026_06_15,
          talk_time=TALK_TIME ),
    ]
 
    flag = GuardiansTalkOccurrencesBuilder.is_cancelled(
       cancellations,
-      '2026-06-15',
+      DATE_2026_06_15,
       TALK_TIME )
 
    assert flag
@@ -146,12 +153,12 @@ def Test_Build_TestAllWeekdaysWithCancellation_ExpectCancelledDateExcluded(
       start_date=FROZEN_TODAY )
 
    assert { occurrence.date for occurrence in occurrences } == {
-      '2026-06-15',
-      '2026-06-16',
+      DATE_2026_06_15,
+      DATE_2026_06_16,
       '2026-06-17',
       '2026-06-19',
       '2026-06-20',
-      '2026-06-21',
+      DATE_2026_06_21,
    }
 
 
@@ -161,13 +168,13 @@ def Test_Build_TestCancelledOccurrenceAndExtraOccurrence_ExpectFilteredMerged(
    freeze_database_today( FROZEN_TODAY )
    cancellations = [
       GuardiansTalkCancellationRecord(
-         cancellation_date='2026-06-15',
+         cancellation_date=DATE_2026_06_15,
          talk_time=TALK_TIME ),
    ]
    extra_occurrences = [
       GuardiansTalkOccurrenceRecord(
-         occurrence_date='2026-06-16',
-         talk_time='11:00 AM' ),
+         occurrence_date=DATE_2026_06_16,
+         talk_time=TIME_11_00_AM ),
    ]
 
    occurrences = GuardiansTalkOccurrencesBuilder.build(
@@ -178,6 +185,6 @@ def Test_Build_TestCancelledOccurrenceAndExtraOccurrence_ExpectFilteredMerged(
       occurrence_records=extra_occurrences )
 
    assert [ ( occurrence.date, occurrence.time ) for occurrence in occurrences ] == [
-      ( '2026-06-16', '11:00 AM' ),
-      ( '2026-06-22', TALK_TIME ),
+      ( DATE_2026_06_16, TIME_11_00_AM ),
+      ( DATE_2026_06_22, TALK_TIME ),
    ]

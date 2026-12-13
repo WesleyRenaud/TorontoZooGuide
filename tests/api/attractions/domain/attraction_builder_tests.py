@@ -12,6 +12,8 @@ from api.shared.enums.schedule_status import ScheduleStatus
 from api.shared.opening_schedule_visit_context import OpeningScheduleVisitContext
 from api.shared.peak_months import PeakMonths
 
+DATE_2026_06_01 = '2026-06-01'
+THE_CONSERVATION_CAROUSEL_IS_CLOSED_FOR_THE_SEASON = 'The Conservation Carousel is closed for the season.'
 
 ATTRACTION_NAME = 'Conservation Carousel'
 TRANSPORTATION_ATTRACTION_NAME = 'Zoomobile'
@@ -66,7 +68,7 @@ def _attraction_record( **overrides: object ) -> AttractionRecord:
 def _schedule_record( **overrides: object ) -> AttractionScheduleRecord:
    values: dict[ str, object ] = {
       'attraction': ATTRACTION_NAME,
-      'schedule_start_date': '2026-06-01',
+      'schedule_start_date': DATE_2026_06_01,
       'schedule_end_date': '2026-06-30',
       'monday': True,
       'tuesday': True,
@@ -226,9 +228,9 @@ def Test_BuildAttraction_TestClosureOverrideOutsideRange_ExpectOpenFromSchedule(
 def Test_BuildAttraction_TestActiveSeasonClosure_ExpectClosedForSeason() -> None:
    closure_record = AttractionClosureRecord(
       attraction=ATTRACTION_NAME,
-      closed_start='2026-06-01',
+      closed_start=DATE_2026_06_01,
       closed_end=None,
-      closed_message='The Conservation Carousel is closed for the season.',
+      closed_message=THE_CONSERVATION_CAROUSEL_IS_CLOSED_FOR_THE_SEASON,
       is_closed_for_season=True )
 
    attraction = AttractionBuilder.build_attraction(
@@ -251,7 +253,7 @@ def Test_BuildAttraction_TestExpiredSeasonClosure_ExpectOpen() -> None:
       attraction=ATTRACTION_NAME,
       closed_start='2026-05-01',
       closed_end='2026-05-31',
-      closed_message='The Conservation Carousel is closed for the season.',
+      closed_message=THE_CONSERVATION_CAROUSEL_IS_CLOSED_FOR_THE_SEASON,
       is_closed_for_season=True )
 
    attraction = AttractionBuilder.build_attraction(

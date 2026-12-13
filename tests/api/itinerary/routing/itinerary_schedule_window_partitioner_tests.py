@@ -8,6 +8,12 @@ from api.itinerary.scheduling.core.time_block_builder import TimeBlockBuilder
 from api.shared.calendar_dates import DateValues
 from api.shared.enums import ScheduleItemKind
 
+GUARDIANS_OF_WHITE_RHINOS = 'Guardians of White Rhinos'
+TIME_11_30_AM = '11:30 AM'
+TIME_12_30_PM = '12:30 PM'
+TIME_2_00_PM = '2:00 PM'
+TIME_2_30_PM = '2:30 PM'
+WILD_ENCOUNTER_PENGUIN_MEETING_SPOT = 'Wild Encounter - Penguin Meeting Spot'
 
 ANCHOR_TIME = '9:00 AM'
 DAY_END_TIME = '5:00 PM'
@@ -32,19 +38,19 @@ ARRIVAL_SECONDS = _seconds( ARRIVAL_TIME )
 
 FIXED_ENCOUNTER_STOP = ItineraryStop(
    schedule_item_kind=ScheduleItemKind.WILD_ENCOUNTER,
-   item_key='Guardians of White Rhinos',
+   item_key=GUARDIANS_OF_WHITE_RHINOS,
    walk_node_ids=[ 'n-3001' ],
-   meeting_spot='Wild Encounter - Penguin Meeting Spot',
+   meeting_spot=WILD_ENCOUNTER_PENGUIN_MEETING_SPOT,
    is_fixed_time=True,
-   start_time='11:00 AM',
+   start_time=ARRIVAL_TIME,
    end_time='11:45 AM',
 )
 
 MIDMORNING_RHINO_ENCOUNTER_STOP = ItineraryStop(
    schedule_item_kind=ScheduleItemKind.WILD_ENCOUNTER,
-   item_key='Guardians of White Rhinos',
+   item_key=GUARDIANS_OF_WHITE_RHINOS,
    walk_node_ids=[ 'n-3001' ],
-   meeting_spot='Wild Encounter - Penguin Meeting Spot',
+   meeting_spot=WILD_ENCOUNTER_PENGUIN_MEETING_SPOT,
    is_fixed_time=True,
    start_time='9:52 AM',
    end_time='10:37 AM',
@@ -55,8 +61,8 @@ AFRICAN_LION_TALK_STOP = ItineraryStop(
    item_key='African Lion',
    walk_node_ids=[ 'v-0436' ],
    is_fixed_time=True,
-   start_time='11:00 AM',
-   end_time='11:30 AM',
+   start_time=ARRIVAL_TIME,
+   end_time=TIME_11_30_AM,
 )
 
 ZEBRA_TALK_STOP = ItineraryStop(
@@ -65,7 +71,7 @@ ZEBRA_TALK_STOP = ItineraryStop(
    walk_node_ids=[ 'v-0018' ],
    is_fixed_time=True,
    start_time='12:00 PM',
-   end_time='12:30 PM',
+   end_time=TIME_12_30_PM,
 )
 
 CAMEL_TALK_STOP = ItineraryStop(
@@ -73,7 +79,7 @@ CAMEL_TALK_STOP = ItineraryStop(
    item_key='Bactrian Camel',
    walk_node_ids=[ 'v-0044' ],
    is_fixed_time=True,
-   start_time='12:30 PM',
+   start_time=TIME_12_30_PM,
    end_time='1:00 PM',
 )
 
@@ -92,8 +98,8 @@ OTTER_TALK_STOP = ItineraryStop(
    item_key='North American River Otter',
    walk_node_ids=[ 'v-0100' ],
    is_fixed_time=True,
-   start_time='2:00 PM',
-   end_time='2:30 PM',
+   start_time=TIME_2_00_PM,
+   end_time=TIME_2_30_PM,
 )
 
 TINY_TOUR_ENCOUNTER_STOP = ItineraryStop(
@@ -102,8 +108,8 @@ TINY_TOUR_ENCOUNTER_STOP = ItineraryStop(
    walk_node_ids=[ 'n-discovery' ],
    meeting_spot='Wild Encounter - Discovery Zone Meeting Spot',
    is_fixed_time=True,
-   start_time='11:00 AM',
-   end_time='11:30 AM',
+   start_time=ARRIVAL_TIME,
+   end_time=TIME_11_30_AM,
 )
 
 HYENA_TALK_STOP = ItineraryStop(
@@ -111,8 +117,8 @@ HYENA_TALK_STOP = ItineraryStop(
    item_key='Spotted Hyena',
    walk_node_ids=[ 'v-hyena' ],
    is_fixed_time=True,
-   start_time='2:00 PM',
-   end_time='2:30 PM',
+   start_time=TIME_2_00_PM,
+   end_time=TIME_2_30_PM,
 )
 
 

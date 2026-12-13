@@ -8,6 +8,12 @@ from api.giftshops.data_access.gift_shop_provider import GiftShopProvider
 from api.shared.enums.position import Position
 from api.shared.peak_months import PeakMonths
 
+CLOSED_FOR_HOLIDAY = 'Closed for holiday'
+DATE_2026_04_01 = '2026-04-01'
+DATE_2026_10_31 = '2026-10-31'
+DATE_2026_12_25 = '2026-12-25'
+MAIN_ENTRANCE = 'Main Entrance'
+OPEN_DAILY_IN_SEASON = 'Open daily in season'
 
 GIFT_SHOP_PROVIDER_SCHEMA = """
 CREATE TABLE GiftShop (
@@ -67,7 +73,7 @@ def _insert_gift_shop(
       conn: sqlite3.Connection,
       *,
       name: str,
-      location: str = 'Main Entrance',
+      location: str = MAIN_ENTRANCE,
       months: PeakMonths = PeakMonths() ) -> None:
    conn.execute(
       """   INSERT INTO GiftShop (
@@ -128,7 +134,7 @@ def Test_FetchGiftShopRecords_TestNoMonths_ExpectOpenMonths(
    assert len( records ) == 1
    record = records[ Position.FIRST ]
    assert record.name == ZOO_SHOP
-   assert record.location == 'Main Entrance'
+   assert record.location == MAIN_ENTRANCE
    assert record.description == f'{ ZOO_SHOP } description'
    assert record.x_coord == 3.0
    assert record.y_coord == 4.0
@@ -179,7 +185,7 @@ def Test_FetchGiftShopScheduleRecords_TestPopulated_ExpectMappedFields(
             )
             VALUES ( ?, ?, ?, 1, 1, 1, 1, 1, 1, 1, 0, ? );
       """,
-      ( ZOO_SHOP, '2026-04-01', '2026-10-31', 'Open daily in season' ),
+      ( ZOO_SHOP, DATE_2026_04_01, DATE_2026_10_31, OPEN_DAILY_IN_SEASON ),
    )
    gift_shop_provider_conn.commit()
 
@@ -189,12 +195,12 @@ def Test_FetchGiftShopScheduleRecords_TestPopulated_ExpectMappedFields(
    assert len( records ) == 1
    record = records[ Position.FIRST ]
    assert record.gift_shop == ZOO_SHOP
-   assert record.schedule_start_date == '2026-04-01'
-   assert record.schedule_end_date == '2026-10-31'
+   assert record.schedule_start_date == DATE_2026_04_01
+   assert record.schedule_end_date == DATE_2026_10_31
    assert record.monday == 1
    assert record.sunday == 1
    assert record.holidays_only == 0
-   assert record.schedule_message == 'Open daily in season'
+   assert record.schedule_message == OPEN_DAILY_IN_SEASON
 
 
 def Test_FetchGiftShopScheduleOverrideRecords_TestEmpty_ExpectEmptyList(
@@ -217,7 +223,7 @@ def Test_FetchGiftShopScheduleOverrideRecords_TestPopulated_ExpectMappedFields(
             )
             VALUES ( ?, ?, NULL, 1, ? );
       """,
-      ( ZOO_SHOP, '2026-12-25', 'Closed for holiday' ),
+      ( ZOO_SHOP, DATE_2026_12_25, CLOSED_FOR_HOLIDAY ),
    )
    gift_shop_provider_conn.commit()
 
@@ -227,7 +233,7 @@ def Test_FetchGiftShopScheduleOverrideRecords_TestPopulated_ExpectMappedFields(
    assert len( records ) == 1
    record = records[ Position.FIRST ]
    assert record.gift_shop == ZOO_SHOP
-   assert record.override_start_date == '2026-12-25'
+   assert record.override_start_date == DATE_2026_12_25
    assert record.override_end_date is None
    assert record.is_closed == 1
-   assert record.override_message == 'Closed for holiday'
+   assert record.override_message == CLOSED_FOR_HOLIDAY

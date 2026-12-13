@@ -35,6 +35,9 @@ from api.wild_encounters.scheduling.wild_encounter_schedule_end_input import Wil
 from api.wild_encounters.scheduling.wild_encounter_schedule_input import WildEncounterScheduleInput
 from api.wild_encounters.search.wild_encounters_matching_query_builder import WildEncountersMatchingQueryBuilder
 
+DATE_2026_09_16 = '2026-09-16'
+TIME_11_00_AM = '11:00 AM'
+TIME_3_00_PM = '3:00 PM'
 
 WILD_ENCOUNTER_NAME = 'African Rainforest'
 START_DATE = '2026-06-01'
@@ -195,7 +198,7 @@ def Test_GetWildEncounterScheduleOptions_TestProviderNames_ExpectReturned(
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       WildEncounterScheduleNameProvider,
       'fetch_scheduled_wild_encounter_names',
@@ -204,7 +207,7 @@ def Test_GetWildEncounterScheduleOptions_TestProviderNames_ExpectReturned(
    wild_encounter_schedule_options = WildEncounterCoordinator.get_wild_encounter_schedule_options()
 
    assert wild_encounter_schedule_options == [ WILD_ENCOUNTER_NAME ]
-   assert captured == { 'today': '2026-09-16' }
+   assert captured == { 'today': DATE_2026_09_16 }
 
 
 def Test_GetWildEncounterDetails_TestBuilderResult_ExpectReturned(
@@ -404,10 +407,10 @@ def Test_EndWildEncounterSchedule_TestSaveEnds_ExpectTrue(
    result = WildEncounterCoordinator.end_wild_encounter_schedule(
       wild_encounter_name=WILD_ENCOUNTER_NAME,
       schedule_end_date=END_DATE,
-      encounter_times=[ ENCOUNTER_TIME, '3:00 PM' ] )
+      encounter_times=[ ENCOUNTER_TIME, TIME_3_00_PM ] )
 
    assert result is True
-   assert saved_times == [ ENCOUNTER_TIME, '3:00 PM' ]
+   assert saved_times == [ ENCOUNTER_TIME, TIME_3_00_PM ]
 
 
 def Test_EndWildEncounterSchedule_TestSaveFails_ExpectFalse(
@@ -538,7 +541,7 @@ def Test_GetWildEncounterSchedule_TestProviderAndBuilder_ExpectDaySchedule(
 
    assert wild_encounter_schedule == expected
    assert captured[ 'records' ] is records
-   assert getattr( captured[ 'target_date' ], 'isoformat' )() == '2026-06-15'
+   assert getattr( captured[ 'target_date' ], 'isoformat' )() == OCCURRENCE_DATE
 
 
 def Test_GetWildEncounterOnDaySchedule_TestProvidedDaySchedule_ExpectFinderResult(
@@ -635,7 +638,7 @@ def Test_GetWildEncounterScheduleTimes_TestEncounter_ExpectSortedTimes(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    monkeypatch.setattr(
       'api.wild_encounters.coordinators.wild_encounter_coordinator.WildEncounterScheduleProvider.fetch_schedule_times',
-      lambda conn, *, wild_encounter, target_date: [ '2:00 PM', '11:00 AM' ] )
+      lambda conn, *, wild_encounter, target_date: [ ENCOUNTER_TIME, TIME_11_00_AM ] )
    monkeypatch.setattr(
       'api.wild_encounters.coordinators.wild_encounter_coordinator.RequestConnectionProvider.get',
       lambda: object() )
@@ -644,4 +647,4 @@ def Test_GetWildEncounterScheduleTimes_TestEncounter_ExpectSortedTimes(
       'Kangaroo',
    )
 
-   assert wild_encounter_schedule_times == [ '11:00 AM', '2:00 PM' ]
+   assert wild_encounter_schedule_times == [ TIME_11_00_AM, ENCOUNTER_TIME ]

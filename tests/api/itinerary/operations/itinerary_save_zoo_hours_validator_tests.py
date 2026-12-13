@@ -16,6 +16,8 @@ from api.itinerary.operations.itinerary_save_zoo_hours_validator import Itinerar
 from api.shared.enums import ItineraryErrorType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 ZOO_HOURS_VALIDATOR_SCHEMA = """
 CREATE TABLE ZooHours (
@@ -84,7 +86,7 @@ def Test_Validate_TestDepartureAfterClose_ExpectOutOfBounds(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    saved_itinerary = SavedItinerary(
       date_value='2026-06-20',
-      arrival_time='9:30 AM',
+      arrival_time=TIME_9_30_AM,
       departure_time='6:30 PM',
    )
    save_input = ItinerarySaveInput(
@@ -126,8 +128,8 @@ def Test_Validate_TestValidHours_ExpectNone(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    saved_itinerary = SavedItinerary(
       date_value=VISIT_DATE.isoformat(),
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
    )
    save_input = ItinerarySaveInput(
       date=VISIT_DATE,
@@ -150,7 +152,7 @@ def Test_Validate_TestArrivalBeforeOpen_ExpectOutOfBounds(
    saved_itinerary = SavedItinerary(
       date_value=VISIT_DATE.isoformat(),
       arrival_time='8:00 AM',
-      departure_time='5:00 PM',
+      departure_time=TIME_5_00_PM,
    )
    save_input = ItinerarySaveInput(
       date=VISIT_DATE,

@@ -12,6 +12,11 @@ from tools.checks.zoomobile_route import ZoomobileRoute
 from tools.checks.zoomobile_route_checker import ZoomobileRouteChecker
 from tools.checks.zoomobile_route_reader import ZoomobileRouteReader
 
+DATE_2026_11_01 = '2026-11-01'
+DATE_2026_11_08 = '2026-11-08'
+DATE_2026_11_14 = '2026-11-14'
+DATE_2026_11_28 = '2026-11-28'
+DATE_2027_04_30 = '2027-04-30'
 
 class RouteSchedule( NamedTuple ):
    route: str
@@ -90,7 +95,7 @@ def Test_CheckSchedules_TestSummerInNovember_ExpectTwoWeeks(
    output = capsys.readouterr().out
 
    assert result == 0
-   assert rows( database_path ) == [ RouteSchedule( 'summer', '2026-11-14', '2026-11-28' ) ]
+   assert rows( database_path ) == [ RouteSchedule( 'summer', DATE_2026_11_14, DATE_2026_11_28 ) ]
    assert 'Set the route to Summer until November 28, 2026.' in output
 
 
@@ -99,7 +104,7 @@ def Test_CheckSchedules_TestLongerSummer_ExpectTrimmed(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   insert_route( database_path, 'summer', '2026-11-01', '2026-12-31' )
+   insert_route( database_path, 'summer', DATE_2026_11_01, '2026-12-31' )
    monkeypatch.setattr(
       ZoomobileRouteReader,
       'read',
@@ -109,7 +114,7 @@ def Test_CheckSchedules_TestLongerSummer_ExpectTrimmed(
 
    ZoomobileRouteChecker.check_schedules( database_path, TODAY )
 
-   assert rows( database_path ) == [ RouteSchedule( 'summer', '2026-11-01', '2026-11-28' ) ]
+   assert rows( database_path ) == [ RouteSchedule( 'summer', DATE_2026_11_01, DATE_2026_11_28 ) ]
 
 
 def Test_CheckSchedules_TestWinterStored_ExpectSummerFromToday(
@@ -117,7 +122,7 @@ def Test_CheckSchedules_TestWinterStored_ExpectSummerFromToday(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   insert_route( database_path, 'winter', '2026-11-08', '2027-04-30' )
+   insert_route( database_path, 'winter', DATE_2026_11_08, DATE_2027_04_30 )
    monkeypatch.setattr(
       ZoomobileRouteReader,
       'read',
@@ -128,8 +133,8 @@ def Test_CheckSchedules_TestWinterStored_ExpectSummerFromToday(
    ZoomobileRouteChecker.check_schedules( database_path, TODAY )
 
    assert rows( database_path ) == [
-      RouteSchedule( 'winter', '2026-11-08', '2026-11-13' ),
-      RouteSchedule( 'summer', '2026-11-14', '2026-11-28' ),
+      RouteSchedule( 'winter', DATE_2026_11_08, '2026-11-13' ),
+      RouteSchedule( 'summer', DATE_2026_11_14, DATE_2026_11_28 ),
    ]
 
 
@@ -138,7 +143,7 @@ def Test_CheckSchedules_TestAprilSummer_ExpectFullSummer(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   insert_route( database_path, 'winter', '2026-11-01', '2027-04-30' )
+   insert_route( database_path, 'winter', DATE_2026_11_01, DATE_2027_04_30 )
    monkeypatch.setattr(
       ZoomobileRouteReader,
       'read',
@@ -149,6 +154,6 @@ def Test_CheckSchedules_TestAprilSummer_ExpectFullSummer(
    ZoomobileRouteChecker.check_schedules( database_path, date( 2027, 4, 15 ) )
 
    assert rows( database_path ) == [
-      RouteSchedule( 'winter', '2026-11-01', '2027-04-14' ),
+      RouteSchedule( 'winter', DATE_2026_11_01, '2027-04-14' ),
       RouteSchedule( 'summer', '2027-04-15', '2027-10-31' ),
    ]

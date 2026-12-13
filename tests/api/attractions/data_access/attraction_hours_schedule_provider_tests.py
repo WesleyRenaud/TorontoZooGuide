@@ -9,6 +9,14 @@ from api.attractions.data_access.attraction_hours_schedule_record import Attract
 from api.attractions.scheduling.attraction_hours_schedule import AttractionHoursSchedule
 from api.shared.enums.position import Position
 
+DATE_2026_06_15 = '2026-06-15'
+DATE_2026_07_01 = '2026-07-01'
+DATE_2026_07_15 = '2026-07-15'
+DATE_2026_07_31 = '2026-07-31'
+DATE_2026_08_01 = '2026-08-01'
+DATE_2026_08_31 = '2026-08-31'
+TIME_11_00 = '11:00'
+TIME_15_00 = '15:00'
 
 ATTRACTION = 'Kids Zoo'
 OTHER_ATTRACTION = 'Splash Island'
@@ -127,11 +135,11 @@ def Test_SaveHoursSchedule_TestSameStartDate_ExpectUpdatesRow(
    result = AttractionHoursScheduleProvider.save_hours_schedule(
       attraction_hours_schedule_conn,
       _hours_schedule(
-         end_date='2026-07-15',
-         weekday_start_time='11:00',
-         weekday_end_time='15:00',
-         weekend_holiday_start_time='10:00',
-         weekend_holiday_end_time='16:00' ) )
+         end_date=DATE_2026_07_15,
+         weekday_start_time=TIME_11_00,
+         weekday_end_time=TIME_15_00,
+         weekend_holiday_start_time=WEEKDAY_START,
+         weekend_holiday_end_time=WEEKDAY_END ) )
 
    assert result is True
 
@@ -140,11 +148,11 @@ def Test_SaveHoursSchedule_TestSameStartDate_ExpectUpdatesRow(
    assert tuple( row ) == (
       ATTRACTION,
       START_DATE,
-      '2026-07-15',
-      '11:00',
-      '15:00',
-      '10:00',
-      '16:00',
+      DATE_2026_07_15,
+      TIME_11_00,
+      TIME_15_00,
+      WEEKDAY_START,
+      WEEKDAY_END,
    )
 
 
@@ -157,12 +165,12 @@ def Test_SaveHoursSchedule_TestOverlappingDates_ExpectReturnsFalse(
    result = AttractionHoursScheduleProvider.save_hours_schedule(
       attraction_hours_schedule_conn,
       _hours_schedule(
-         start_date='2026-06-15',
-         end_date='2026-07-15' ) )
+         start_date=DATE_2026_06_15,
+         end_date=DATE_2026_07_15 ) )
 
    assert result is False
 
-   assert _fetch_hours_row( attraction_hours_schedule_conn, '2026-06-15' ) is None
+   assert _fetch_hours_row( attraction_hours_schedule_conn, DATE_2026_06_15 ) is None
 
 
 def Test_FetchHoursScheduleConflicts_TestOverlappingSchedule_ExpectConflictRecord(
@@ -174,8 +182,8 @@ def Test_FetchHoursScheduleConflicts_TestOverlappingSchedule_ExpectConflictRecor
    conflicts = AttractionHoursScheduleProvider.fetch_hours_schedule_conflicts(
       attraction_hours_schedule_conn,
       _hours_schedule(
-         start_date='2026-06-15',
-         end_date='2026-07-15' ) )
+         start_date=DATE_2026_06_15,
+         end_date=DATE_2026_07_15 ) )
 
    assert len( conflicts ) == 1
    assert conflicts[ Position.FIRST ].attraction == ATTRACTION
@@ -194,8 +202,8 @@ def Test_FetchHoursScheduleConflicts_TestNonOverlappingSchedule_ExpectEmpty(
    conflicts = AttractionHoursScheduleProvider.fetch_hours_schedule_conflicts(
       attraction_hours_schedule_conn,
       _hours_schedule(
-         start_date='2026-07-01',
-         end_date='2026-07-31' ) )
+         start_date=DATE_2026_07_01,
+         end_date=DATE_2026_07_31 ) )
 
    assert conflicts == []
 
@@ -206,8 +214,8 @@ def Test_FetchHoursScheduleRecords_TestMultipleSchedules_ExpectOrderedRecords(
       attraction_hours_schedule_conn,
       _hours_schedule(
          attraction=OTHER_ATTRACTION,
-         start_date='2026-07-01',
-         end_date='2026-07-31' ) )
+         start_date=DATE_2026_07_01,
+         end_date=DATE_2026_07_31 ) )
    AttractionHoursScheduleProvider.save_hours_schedule(
       attraction_hours_schedule_conn,
       _hours_schedule() )
@@ -219,7 +227,7 @@ def Test_FetchHoursScheduleRecords_TestMultipleSchedules_ExpectOrderedRecords(
    assert records[ Position.FIRST ].attraction == ATTRACTION
    assert records[ Position.FIRST ].schedule_start_date == START_DATE
    assert records[ Position.SECOND ].attraction == OTHER_ATTRACTION
-   assert records[ Position.SECOND ].schedule_start_date == '2026-07-01'
+   assert records[ Position.SECOND ].schedule_start_date == DATE_2026_07_01
 
 
 def Test_DeleteHoursSchedule_TestExistingSchedule_ExpectRemovesRow(
@@ -244,16 +252,16 @@ def Test_UpdateHoursScheduleDates_TestExistingSchedule_ExpectUpdatesDates(
    AttractionHoursScheduleProvider.update_hours_schedule_dates(
       attraction_hours_schedule_conn,
       _hours_record(),
-      '2026-07-01',
-      '2026-07-31' )
+      DATE_2026_07_01,
+      DATE_2026_07_31 )
 
    assert _fetch_hours_row( attraction_hours_schedule_conn, START_DATE ) is None
 
-   row = _fetch_hours_row( attraction_hours_schedule_conn, '2026-07-01' )
+   row = _fetch_hours_row( attraction_hours_schedule_conn, DATE_2026_07_01 )
 
    assert row is not None
-   assert row[ 'SCHEDULE_START_DATE' ] == '2026-07-01'
-   assert row[ 'SCHEDULE_END_DATE' ] == '2026-07-31'
+   assert row[ 'SCHEDULE_START_DATE' ] == DATE_2026_07_01
+   assert row[ 'SCHEDULE_END_DATE' ] == DATE_2026_07_31
    assert row[ 'WEEKDAY_START_TIME' ] == WEEKDAY_START
 
 
@@ -266,15 +274,15 @@ def Test_InsertCopiedHoursSchedule_TestExistingSchedule_ExpectInsertsCopy(
    AttractionHoursScheduleProvider.insert_copied_hours_schedule(
       attraction_hours_schedule_conn,
       _hours_record(),
-      '2026-08-01',
-      '2026-08-31' )
+      DATE_2026_08_01,
+      DATE_2026_08_31 )
 
-   row = _fetch_hours_row( attraction_hours_schedule_conn, '2026-08-01' )
+   row = _fetch_hours_row( attraction_hours_schedule_conn, DATE_2026_08_01 )
 
    assert tuple( row ) == (
       ATTRACTION,
-      '2026-08-01',
-      '2026-08-31',
+      DATE_2026_08_01,
+      DATE_2026_08_31,
       WEEKDAY_START,
       WEEKDAY_END,
       WEEKEND_START,

@@ -7,6 +7,9 @@ from api.models import Attraction
 from api.models import Itinerary
 from api.models import ItineraryTransportation
 
+AFRICA_SAVANNA = 'Africa Savanna'
+CONSERVATION_CAROUSEL = 'Conservation Carousel'
+TIME_10_30_AM = '10:30 AM'
 
 VISIT_DATE = '2026-06-20'
 ARRIVAL_TIME = '9:30 AM'
@@ -14,9 +17,9 @@ DEPARTURE_TIME = '5:00 PM'
 
 SCHEDULED_LION = Animal(
    species='African Lion',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
    start_time='10:00 AM',
-   end_time='10:30 AM',
+   end_time=TIME_10_30_AM,
 )
 
 UNSCHEDULED_CHEETAH = Animal(
@@ -25,12 +28,12 @@ UNSCHEDULED_CHEETAH = Animal(
 )
 
 UNSCHEDULED_CAROUSEL = Attraction(
-   name='Conservation Carousel',
+   name=CONSERVATION_CAROUSEL,
    free_with_admission=True,
 )
 
 SCHEDULED_CAROUSEL = Attraction(
-   name='Conservation Carousel',
+   name=CONSERVATION_CAROUSEL,
    free_with_admission=True,
    start_time='11:00 AM',
    end_time='11:20 AM',
@@ -56,9 +59,9 @@ SCHEDULED_ZOOMOBILE = ItineraryTransportation(
 
 SCHEDULED_PENGUIN = Animal(
    species='African Penguin',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
    enclosure_name='Outdoor',
-   start_time='10:30 AM',
+   start_time=TIME_10_30_AM,
    end_time='10:35 AM',
 )
 
@@ -130,7 +133,7 @@ def Test_HasUnscheduledGuestItems_TestFullyScheduledGuestItems_ExpectFalse() -> 
 def Test_HasUnscheduledGuestItems_TestTransportationOnlyAnimal_ExpectFalse() -> None:
    giraffe = Animal(
       species='Masai Giraffe',
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Outdoor',
       added_by_transportation=True )
    itinerary = _itinerary(

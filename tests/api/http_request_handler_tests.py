@@ -10,6 +10,7 @@ import pytest
 from api.app_string_provider import AppStringProvider
 import api.http_request_handler as server
 
+NOT_FOUND = 'Not Found'
 
 def Test_SendFile_TestExistingStaticPage_ExpectServesHtml() -> None:
    handler = FakeHandler( path='/map.html' )
@@ -109,7 +110,7 @@ def Test_SendFile_TestMissingFile_ExpectReturns404() -> None:
 
    server.HttpRequestHandler._send_file( handler, './pages/missing.html' )
 
-   assert handler.errors == [ HandlerError( 404, 'Not Found' ) ]
+   assert handler.errors == [ HandlerError( 404, NOT_FOUND ) ]
 
 
 @pytest.mark.parametrize(
@@ -144,7 +145,7 @@ def Test_DoGet_TestUnknownRoute_ExpectReturns404() -> None:
 
    server.HttpRequestHandler.do_GET( missing )
 
-   assert missing.errors == [ ( 404, 'Not Found' ) ]
+   assert missing.errors == [ ( 404, NOT_FOUND ) ]
 
 
 def Test_DoPost_TestUnknownRoute_ExpectReturns404() -> None:
@@ -152,4 +153,4 @@ def Test_DoPost_TestUnknownRoute_ExpectReturns404() -> None:
 
    server.HttpRequestHandler.do_POST( handler )
 
-   assert handler.errors == [ HandlerError( 404, 'Not Found' ) ]
+   assert handler.errors == [ HandlerError( 404, NOT_FOUND ) ]

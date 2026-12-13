@@ -16,6 +16,7 @@ from api.transportation.data_access.transportation_provider import Transportatio
 from api.transportation.data_access.transportation_station_provider import TransportationStationProvider
 from api.transportation.data_access.transportation_station_record import TransportationStationRecord
 
+TIME_10_00_AM = '10:00 AM'
 
 VISIT_DATE = date( 2026, 6, 15 )
 MAIN_STATION = 'Main Zoomobile Station'
@@ -35,7 +36,7 @@ TRANSPORTATION_LEGS = [
    ItineraryTransportationLeg(
       from_station=MAIN_STATION,
       to_station=CANADA_STATION,
-      start_time='10:00 AM',
+      start_time=TIME_10_00_AM,
       end_time='10:20 AM',
       transportation=TransportationName.ZOOMOBILE,
       added_as_attraction=False ),
@@ -46,7 +47,7 @@ SAVED_TRANSPORTATION = ItineraryTransportationRecord(
    old_likelihood=1,
    new_likelihood=3,
    added_as_attraction=False,
-   start_time='10:00 AM',
+   start_time=TIME_10_00_AM,
    end_time='11:15 AM',
    route='summer',
    bulk_transit_evaluated=True,

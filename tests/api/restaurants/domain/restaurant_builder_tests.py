@@ -12,6 +12,8 @@ from api.shared.enums.schedule_status import ScheduleStatus
 from api.shared.opening_schedule_visit_context import OpeningScheduleVisitContext
 from api.shared.peak_months import PeakMonths
 
+DATE_2026_06_01 = '2026-06-01'
+THE_AFRICA_RESTAURANT_IS_CLOSED_FOR_THE_SEASON = 'The Africa Restaurant is closed for the season.'
 
 RESTAURANT_NAME = 'Africa Restaurant'
 OTHER_RESTAURANT_NAME = 'Beavertails'
@@ -53,7 +55,7 @@ def _restaurant_record( **overrides: object ) -> RestaurantRecord:
 def _schedule_record( **overrides: object ) -> RestaurantScheduleRecord:
    values: dict[ str, object ] = {
       'restaurant': RESTAURANT_NAME,
-      'schedule_start_date': '2026-06-01',
+      'schedule_start_date': DATE_2026_06_01,
       'schedule_end_date': '2026-06-30',
       'monday': False,
       'tuesday': False,
@@ -207,9 +209,9 @@ def Test_GetActiveScheduleOverrideStatus_TestClosedOverride_ExpectClosed() -> No
 def Test_BuildRestaurant_TestActiveSeasonClosure_ExpectClosedForSeason() -> None:
    closure_record = RestaurantClosureRecord(
       restaurant=RESTAURANT_NAME,
-      closed_start='2026-06-01',
+      closed_start=DATE_2026_06_01,
       closed_end=None,
-      closed_message='The Africa Restaurant is closed for the season.',
+      closed_message=THE_AFRICA_RESTAURANT_IS_CLOSED_FOR_THE_SEASON,
       is_closed_for_season=True )
 
    restaurant = RestaurantBuilder.build_restaurant(
@@ -228,9 +230,9 @@ def Test_BuildRestaurant_TestActiveSeasonClosure_ExpectClosedForSeason() -> None
 def Test_BuildRestaurant_TestExpiredSeasonClosure_ExpectOpen() -> None:
    closure_record = RestaurantClosureRecord(
       restaurant=RESTAURANT_NAME,
-      closed_start='2026-06-01',
-      closed_end='2026-06-01',
-      closed_message='The Africa Restaurant is closed for the season.',
+      closed_start=DATE_2026_06_01,
+      closed_end=DATE_2026_06_01,
+      closed_message=THE_AFRICA_RESTAURANT_IS_CLOSED_FOR_THE_SEASON,
       is_closed_for_season=True )
 
    restaurant = RestaurantBuilder.build_restaurant(
@@ -249,9 +251,9 @@ def Test_BuildRestaurant_TestExpiredSeasonClosure_ExpectOpen() -> None:
 def Test_BuildRestaurants_TestSeasonClosure_ExpectMatchedByName() -> None:
    closure_record = RestaurantClosureRecord(
       restaurant=RESTAURANT_NAME,
-      closed_start='2026-06-01',
+      closed_start=DATE_2026_06_01,
       closed_end=None,
-      closed_message='The Africa Restaurant is closed for the season.',
+      closed_message=THE_AFRICA_RESTAURANT_IS_CLOSED_FOR_THE_SEASON,
       is_closed_for_season=True )
 
    restaurants = RestaurantBuilder.build_restaurants(

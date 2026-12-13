@@ -4,10 +4,14 @@ from api.itinerary.scheduling.core.scheduling_anchor_resolver import SchedulingA
 from api.shared.calendar_dates import DateValues
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
+TIME_09_00 = '09:00'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_00_AM = '9:00 AM'
+TIME_9_30_AM = '9:30 AM'
 
 ZOO_HOURS = ZooHoursRecord(
    operating_date='2026-06-20',
-   early_admission_time='09:00',
+   early_admission_time=TIME_09_00,
    open_time='09:30',
    last_admission_time='18:00',
    close_time='19:00',
@@ -15,8 +19,8 @@ ZOO_HOURS = ZooHoursRecord(
 
 
 def Test_CoveringFixedZooStarts_TestInvalidFixedStart_ExpectSkipsInvalid() -> None:
-   arrival_time = '9:30 AM'
-   earlier_fixed_start = '9:00 AM'
+   arrival_time = TIME_9_30_AM
+   earlier_fixed_start = TIME_9_00_AM
 
    seconds = SchedulingAnchorResolver.covering_fixed_zoo_starts(
       ZOO_HOURS,
@@ -35,7 +39,7 @@ def Test_DayEndSeconds_TestInvalidCloseTime_ExpectNone() -> None:
       close_time='',
    )
 
-   seconds = SchedulingAnchorResolver.day_end_seconds( invalid_hours, '5:00 PM' )
+   seconds = SchedulingAnchorResolver.day_end_seconds( invalid_hours, TIME_5_00_PM )
 
    assert seconds is None
 
@@ -47,7 +51,7 @@ def Test_DayEndSeconds_TestInvalidDeparture_ExpectCloseSeconds() -> None:
 
 
 def Test_AnchorSeconds_TestArrivalTime_ExpectArrivalSeconds() -> None:
-   arrival_time = '09:00'
+   arrival_time = TIME_09_00
 
    seconds = SchedulingAnchorResolver.anchor_seconds( ZOO_HOURS, arrival_time )
 
@@ -70,8 +74,8 @@ def Test_AnchorSeconds_TestEarlyAdmissionAllowed_ExpectEarlyAdmissionTime() -> N
 
 
 def Test_CoveringFixedZooStarts_TestEarlierFixedStart_ExpectPulledEarlier() -> None:
-   arrival_time = '9:30 AM'
-   earlier_fixed_start = '9:00 AM'
+   arrival_time = TIME_9_30_AM
+   earlier_fixed_start = TIME_9_00_AM
 
    seconds = SchedulingAnchorResolver.covering_fixed_zoo_starts(
       ZOO_HOURS,
@@ -82,7 +86,7 @@ def Test_CoveringFixedZooStarts_TestEarlierFixedStart_ExpectPulledEarlier() -> N
 
 
 def Test_DayEndSeconds_TestDepartureBeforeClose_ExpectDepartureSeconds() -> None:
-   departure_time = '5:00 PM'
+   departure_time = TIME_5_00_PM
 
    seconds = SchedulingAnchorResolver.day_end_seconds( ZOO_HOURS, departure_time )
 

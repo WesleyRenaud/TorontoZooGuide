@@ -7,9 +7,13 @@ from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+GREVY_S_ZEBRA = "Grevy's Zebra"
+TIME_12_00 = '12:00'
 
 def Test_MapNamedStrings_TestWhitespaceAndEmpty_ExpectTrimmedNonEmpty() -> None:
-   savanna = 'Africa Savanna'
+   savanna = AFRICA_SAVANNA
    domain = 'Canadian Domain'
    names = [ f'  { savanna }  ', '', '  ', domain ]
 
@@ -19,9 +23,9 @@ def Test_MapNamedStrings_TestWhitespaceAndEmpty_ExpectTrimmedNonEmpty() -> None:
 
 
 def Test_MapAnimalInputs_TestEnclosureOptional_ExpectInputs() -> None:
-   lion_species = 'African Lion'
+   lion_species = AFRICAN_LION
    penguin_species = 'African Penguin'
-   exhibit = 'Africa Savanna'
+   exhibit = AFRICA_SAVANNA
    enclosure_name = 'Outdoor'
    animals = [
       {
@@ -46,8 +50,8 @@ def Test_MapAnimalInputs_TestEnclosureOptional_ExpectInputs() -> None:
 
 
 def Test_MapGuardiansTalkInputs_TestTimes_ExpectNormalizedInputs() -> None:
-   talk_name = "Grevy's Zebra"
-   start_time = '12:00'
+   talk_name = GREVY_S_ZEBRA
+   start_time = TIME_12_00
    duration_minutes = 30
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    talks = [
@@ -71,14 +75,14 @@ def Test_MapItinerarySaveInput_TestWireFields_ExpectSaveInput() -> None:
    visit_date = '2026-06-15'
    arrival_time = '09:30'
    departure_time = '17:00'
-   exhibit = 'Africa Savanna'
+   exhibit = AFRICA_SAVANNA
    attraction = 'Conservation Carousel'
-   talk_name = "Grevy's Zebra"
-   talk_start_time = '12:00'
+   talk_name = GREVY_S_ZEBRA
+   talk_start_time = TIME_12_00
    encounter_name = 'African Rainforest'
    encounter_start_time = '14:00'
    transportation = TransportationName.ZOOMOBILE
-   species = 'African Lion'
+   species = AFRICAN_LION
    selected_exhibits = [ f' { exhibit } ' ]
    attractions = [ f' { attraction } ' ]
    animals = [

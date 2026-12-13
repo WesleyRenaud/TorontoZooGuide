@@ -6,6 +6,7 @@ import pytest
 
 from api.animals.data_access.animal_visibility_schedule_species_name_provider import AnimalVisibilityScheduleSpeciesNameProvider
 
+DATE_2026_09_01 = '2026-09-01'
 
 TODAY = '2026-09-16'
 LION = 'African Lion'
@@ -85,7 +86,7 @@ def Test_FetchVisibilityScheduleSpeciesNames_TestCurrentAndFuture_ExpectIncluded
       visibility_schedule_species_conn,
       species=LION,
       exhibit=SAVANNA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date='2026-09-30' )
    _insert_schedule(
       visibility_schedule_species_conn,
@@ -97,7 +98,7 @@ def Test_FetchVisibilityScheduleSpeciesNames_TestCurrentAndFuture_ExpectIncluded
       visibility_schedule_species_conn,
       species=GIRAFFE,
       exhibit=SAVANNA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
 
    visibility_schedule_species_names = AnimalVisibilityScheduleSpeciesNameProvider.fetch_visibility_schedule_species_names(
@@ -129,7 +130,7 @@ def Test_FetchVisibilityScheduleSpeciesNames_TestEndingToday_ExpectIncluded(
       visibility_schedule_species_conn,
       species=LION,
       exhibit=SAVANNA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=TODAY )
 
    visibility_schedule_species_names = AnimalVisibilityScheduleSpeciesNameProvider.fetch_visibility_schedule_species_names(
@@ -145,13 +146,13 @@ def Test_FetchVisibilityScheduleSpeciesNamesInExhibit_TestMatchingExhibit_Expect
       visibility_schedule_species_conn,
       species=LION,
       exhibit=SAVANNA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
    _insert_schedule(
       visibility_schedule_species_conn,
       species=TIGER,
       exhibit=EURASIA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
 
    visibility_schedule_species_names_in_exhibit = AnimalVisibilityScheduleSpeciesNameProvider.fetch_visibility_schedule_species_names_in_exhibit(

@@ -7,6 +7,8 @@ from api.attractions.domain.attraction_info_link import AttractionInfoLink
 from api.attractions.domain.seasonal_attraction import SeasonalAttraction
 from api.attractions.domain.seasonal_attraction_builder import SeasonalAttractionBuilder
 
+GORILLA_CLIMB = 'Gorilla Climb'
+KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
 
 SPLASH = 'Splash Island'
 LINK = 'https://www.torontozoo.com/tz/splash'
@@ -16,7 +18,7 @@ def Test_Build_TestClosures_ExpectAttractionNameStatusAndDates() -> None:
    attractions = SeasonalAttractionBuilder.build(
       attractions=[
          AttractionInfoLink( name=SPLASH, info_link=LINK ),
-         AttractionInfoLink( name='Kangaroo Walk-Thru', info_link='https://www.torontozoo.com/tz/kangaroo' ),
+         AttractionInfoLink( name=KANGAROO_WALK_THRU, info_link='https://www.torontozoo.com/tz/kangaroo' ),
       ],
       closure_records=[
          AttractionClosureRecord(
@@ -34,7 +36,7 @@ def Test_Build_TestClosures_ExpectAttractionNameStatusAndDates() -> None:
             is_closed_for_season=True,
          ),
          AttractionClosureRecord(
-            attraction='Gorilla Climb',
+            attraction=GORILLA_CLIMB,
             closed_start='2026-10-01',
             closed_end=None,
             closed_message=None,
@@ -53,7 +55,7 @@ def Test_Build_TestClosures_ExpectAttractionNameStatusAndDates() -> None:
          closed_for_season=True,
       ),
       SeasonalAttraction(
-         name='Kangaroo Walk-Thru',
+         name=KANGAROO_WALK_THRU,
          info_link='https://www.torontozoo.com/tz/kangaroo',
          is_closed=False,
          start=None,
@@ -61,7 +63,7 @@ def Test_Build_TestClosures_ExpectAttractionNameStatusAndDates() -> None:
          closed_for_season=False,
       ),
       SeasonalAttraction(
-         name='Gorilla Climb',
+         name=GORILLA_CLIMB,
          info_link='',
          is_closed=True,
          start=date( 2026, 10, 1 ),

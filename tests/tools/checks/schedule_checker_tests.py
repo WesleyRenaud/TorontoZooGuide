@@ -42,6 +42,15 @@ from tools.checks.zoo_event_checker import ZooEventChecker
 from tools.checks.zoo_hours_checker import ZooHoursChecker
 from tools.checks.zoomobile_route_checker import ZoomobileRouteChecker
 
+APP_CATALOGUE = 'app catalogue'
+APP_OFF_FOR_SEASON = 'app off for season'
+CLOSURE_OFF_DISPLAY = 'closure off display'
+TEMPORARY_OFF_DISPLAY = 'temporary off display'
+TEMPORARY_OFF_DISPLAY_APP = 'temporary off display app'
+TEMPORARY_OFF_DISPLAY_EXTENSION = 'temporary off display extension'
+VIEWING_ALERTS = 'viewing alerts'
+WEBSITE_CATALOGUE = 'website catalogue'
+WEBSITE_OFF_FOR_SEASON = 'website off for season'
 
 TODAY = date( 2026, 11, 2 )
 CHECKS = (
@@ -81,39 +90,39 @@ def Test_CheckAnimals_TestBothOffDisplayCasesAndCatalog_ExpectOneCount(
    calls = []
 
    def check_website( database: Path, today: date ) -> list[ str ]:
-      calls.append( 'website off for season' )
+      calls.append( WEBSITE_OFF_FOR_SEASON )
       return [ 'website' ]
 
    def check_app( database: Path, today: date ) -> list[ str ]:
-      calls.append( 'app off for season' )
+      calls.append( APP_OFF_FOR_SEASON )
       return [ 'app', 'app' ]
 
    def check_closure( database: Path, today: date ) -> int:
-      calls.append( 'closure off display' )
+      calls.append( CLOSURE_OFF_DISPLAY )
       return 0
 
    def check_temporary_extension( database: Path, today: date ) -> int:
-      calls.append( 'temporary off display extension' )
+      calls.append( TEMPORARY_OFF_DISPLAY_EXTENSION )
       return 0
 
    def check_temporary( database: Path, today: date ) -> int:
-      calls.append( 'temporary off display' )
+      calls.append( TEMPORARY_OFF_DISPLAY )
       return 0
 
    def check_temporary_app( database: Path, today: date ) -> int:
-      calls.append( 'temporary off display app' )
+      calls.append( TEMPORARY_OFF_DISPLAY_APP )
       return 0
 
    def check_website_catalogue( database: Path, today: date ) -> int:
-      calls.append( 'website catalogue' )
+      calls.append( WEBSITE_CATALOGUE )
       return 4
 
    def check_app_catalogue( database: Path, today: date ) -> int:
-      calls.append( 'app catalogue' )
+      calls.append( APP_CATALOGUE )
       return 3
 
    def check_viewing_alerts( database: Path, today: date ) -> int:
-      calls.append( 'viewing alerts' )
+      calls.append( VIEWING_ALERTS )
       return 0
 
    monkeypatch.setattr(
@@ -162,15 +171,15 @@ def Test_CheckAnimals_TestBothOffDisplayCasesAndCatalog_ExpectOneCount(
 
    assert result == 10
    assert calls == [
-      'website off for season',
-      'app off for season',
-      'closure off display',
-      'temporary off display extension',
-      'temporary off display',
-      'temporary off display app',
-      'website catalogue',
-      'app catalogue',
-      'viewing alerts',
+      WEBSITE_OFF_FOR_SEASON,
+      APP_OFF_FOR_SEASON,
+      CLOSURE_OFF_DISPLAY,
+      TEMPORARY_OFF_DISPLAY_EXTENSION,
+      TEMPORARY_OFF_DISPLAY,
+      TEMPORARY_OFF_DISPLAY_APP,
+      WEBSITE_CATALOGUE,
+      APP_CATALOGUE,
+      VIEWING_ALERTS,
    ]
 
 

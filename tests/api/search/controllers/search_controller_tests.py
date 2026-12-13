@@ -20,6 +20,8 @@ from api.models.wild_encounter import WildEncounter
 from api.search.coordinators.search_coordinator import SearchCoordinator
 from api.shared.enums.position import Position
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
 
 VISIT_MONTH = 'June'
 VISIT_DAY = 15
@@ -45,7 +47,7 @@ def _empty_search_results() -> dict[ str, list ]:
 def _sample_search_results() -> dict[ str, list ]:
    return {
       'animals': [
-         Animal( species='African Lion', exhibit='Africa Savanna', likelihood=100 )
+         Animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA, likelihood=100 )
       ],
       'pavilions': [
          Pavilion( name='Africa Pavilion', region='Africa' )
@@ -80,8 +82,8 @@ def _sample_search_results() -> dict[ str, list ]:
       ],
       'guardians_talks': [
          GuardiansTalk(
-            name='African Lion',
-            location='Africa Savanna',
+            name=AFRICAN_LION,
+            location=AFRICA_SAVANNA,
             x_coord=1.0,
             y_coord=2.0 )
       ],

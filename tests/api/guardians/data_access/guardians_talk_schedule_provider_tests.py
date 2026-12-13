@@ -10,6 +10,14 @@ from api.guardians.scheduling.guardians_talk_schedule_end_input import Guardians
 from api.guardians.scheduling.guardians_talk_schedule_input import GuardiansTalkScheduleInput
 from api.shared.enums.position import Position
 
+DATE_2026_06_20 = '2026-06-20'
+DATE_2026_07_01 = '2026-07-01'
+DATE_2026_07_15 = '2026-07-15'
+DATE_2026_07_31 = '2026-07-31'
+DATE_2026_08_01 = '2026-08-01'
+DATE_2026_08_31 = '2026-08-31'
+DATE_2026_11_02 = '2026-11-02'
+UPDATED_TALK_HOURS = 'Updated talk hours.'
 
 TALK_NAME = 'African Lion'
 LOCATION = 'Africa Savanna'
@@ -277,8 +285,8 @@ def Test_FetchScheduleRecordsCoveringDate_TestDateInsideRange_ExpectRecord(
    _insert_schedule_row( schedule_provider_conn )
    _insert_schedule_row(
       schedule_provider_conn,
-      start_date='2026-07-01',
-      end_date='2026-07-31' )
+      start_date=DATE_2026_07_01,
+      end_date=DATE_2026_07_31 )
    schedule_provider_conn.commit()
 
    records = GuardiansTalkScheduleProvider.fetch_schedule_records_covering_date(
@@ -297,7 +305,7 @@ def Test_FetchScheduleRecordsCoveringDate_TestOpenEndedSchedule_ExpectRecord(
       schedule_provider_conn: sqlite3.Connection ) -> None:
    _insert_schedule_row(
       schedule_provider_conn,
-      start_date='2026-06-01',
+      start_date=START_DATE,
       end_date=None )
    schedule_provider_conn.commit()
 
@@ -350,14 +358,14 @@ def Test_FetchDayScheduleRecordsFromSchedule_TestEndBeforeStart_ExpectEmpty(
       schedule_provider_conn: sqlite3.Connection ) -> None:
    _insert_schedule_row(
       schedule_provider_conn,
-      start_date='2026-11-02',
+      start_date=DATE_2026_11_02,
       end_date=VISIT_DATE )
    schedule_provider_conn.commit()
 
    records = (
       GuardiansTalkScheduleProvider.fetch_day_schedule_records_from_schedule(
          schedule_provider_conn,
-         '2026-11-02' )
+         DATE_2026_11_02 )
    )
 
    assert records == []
@@ -426,7 +434,7 @@ def Test_FetchScheduleTimes_TestNotStarted_ExpectTime(
       schedule_provider_conn: sqlite3.Connection ) -> None:
    _insert_schedule_row(
       schedule_provider_conn,
-      start_date='2026-11-02',
+      start_date=DATE_2026_11_02,
       end_date=None )
    schedule_provider_conn.commit()
 
@@ -466,8 +474,8 @@ def Test_ScheduleOverlapsExistingSchedule_TestOverlappingDates_ExpectTrue(
    result = GuardiansTalkScheduleProvider.schedule_overlaps_existing_schedule(
       schedule_provider_conn,
       _schedule_input(
-         start_date='2026-06-15',
-         end_date='2026-07-15' ) )
+         start_date=VISIT_DATE,
+         end_date=DATE_2026_07_15 ) )
 
    assert result is True
 
@@ -480,8 +488,8 @@ def Test_ScheduleOverlapsExistingSchedule_TestNonOverlappingDates_ExpectFalse(
    result = GuardiansTalkScheduleProvider.schedule_overlaps_existing_schedule(
       schedule_provider_conn,
       _schedule_input(
-         start_date='2026-07-01',
-         end_date='2026-07-31' ) )
+         start_date=DATE_2026_07_01,
+         end_date=DATE_2026_07_31 ) )
 
    assert result is False
 
@@ -522,15 +530,15 @@ def Test_SaveSchedule_TestOverlappingSchedule_ExpectReturnsFalse(
    result = GuardiansTalkScheduleProvider.save_schedule(
       schedule_provider_conn,
       _schedule_input(
-         start_date='2026-06-15',
-         end_date='2026-07-15',
+         start_date=VISIT_DATE,
+         end_date=DATE_2026_07_15,
          message='Overlap.' ) )
 
    assert result is False
 
    assert _fetch_schedule_row(
       schedule_provider_conn,
-      start_date='2026-06-15' ) is None
+      start_date=VISIT_DATE ) is None
 
 
 def Test_FetchScheduleConflicts_TestOverlappingSchedule_ExpectConflictRecord(
@@ -541,8 +549,8 @@ def Test_FetchScheduleConflicts_TestOverlappingSchedule_ExpectConflictRecord(
    conflicts = GuardiansTalkScheduleProvider.fetch_schedule_conflicts(
       schedule_provider_conn,
       _schedule_input(
-         start_date='2026-06-15',
-         end_date='2026-07-15' ) )
+         start_date=VISIT_DATE,
+         end_date=DATE_2026_07_15 ) )
 
    assert len( conflicts ) == 1
    assert conflicts[ Position.FIRST ].name == TALK_NAME
@@ -558,8 +566,8 @@ def Test_FetchScheduleConflicts_TestNonOverlappingSchedule_ExpectEmpty(
    conflicts = GuardiansTalkScheduleProvider.fetch_schedule_conflicts(
       schedule_provider_conn,
       _schedule_input(
-         start_date='2026-07-01',
-         end_date='2026-07-31' ) )
+         start_date=DATE_2026_07_01,
+         end_date=DATE_2026_07_31 ) )
 
    assert conflicts == []
 
@@ -587,8 +595,8 @@ def Test_UpdateScheduleDates_TestExistingSchedule_ExpectUpdatesDates(
    GuardiansTalkScheduleProvider.update_schedule_dates(
       schedule_provider_conn,
       _schedule_record(),
-      '2026-07-01',
-      '2026-07-31' )
+      DATE_2026_07_01,
+      DATE_2026_07_31 )
    schedule_provider_conn.commit()
 
    assert _fetch_schedule_row(
@@ -597,11 +605,11 @@ def Test_UpdateScheduleDates_TestExistingSchedule_ExpectUpdatesDates(
 
    row = _fetch_schedule_row(
       schedule_provider_conn,
-      start_date='2026-07-01' )
+      start_date=DATE_2026_07_01 )
 
    assert row is not None
-   assert row[ 'SCHEDULE_START_DATE' ] == '2026-07-01'
-   assert row[ 'SCHEDULE_END_DATE' ] == '2026-07-31'
+   assert row[ 'SCHEDULE_START_DATE' ] == DATE_2026_07_01
+   assert row[ 'SCHEDULE_END_DATE' ] == DATE_2026_07_31
    assert row[ 'SCHEDULE_MESSAGE' ] == MESSAGE
 
 
@@ -613,19 +621,19 @@ def Test_InsertCopiedSchedule_TestExistingSchedule_ExpectInsertsCopy(
    GuardiansTalkScheduleProvider.insert_copied_schedule(
       schedule_provider_conn,
       _schedule_record(),
-      '2026-08-01',
-      '2026-08-31' )
+      DATE_2026_08_01,
+      DATE_2026_08_31 )
    schedule_provider_conn.commit()
 
    row = _fetch_schedule_row(
       schedule_provider_conn,
-      start_date='2026-08-01' )
+      start_date=DATE_2026_08_01 )
 
    assert tuple( row ) == (
       TALK_NAME,
       LOCATION,
-      '2026-08-01',
-      '2026-08-31',
+      DATE_2026_08_01,
+      DATE_2026_08_31,
       1,
       1,
       1,
@@ -651,10 +659,10 @@ def Test_InsertOrUpdateSchedule_TestSameStartDate_ExpectUpdatesRow(
    GuardiansTalkScheduleProvider.insert_or_update_schedule(
       schedule_provider_conn,
       _schedule_input(
-         end_date='2026-07-15',
+         end_date=DATE_2026_07_15,
          saturday=True,
          sunday=True,
-         message='Updated talk hours.',
+         message=UPDATED_TALK_HOURS,
          enclosure_name='Outdoor' ) )
    schedule_provider_conn.commit()
 
@@ -664,7 +672,7 @@ def Test_InsertOrUpdateSchedule_TestSameStartDate_ExpectUpdatesRow(
       TALK_NAME,
       LOCATION,
       START_DATE,
-      '2026-07-15',
+      DATE_2026_07_15,
       1,
       1,
       1,
@@ -673,7 +681,7 @@ def Test_InsertOrUpdateSchedule_TestSameStartDate_ExpectUpdatesRow(
       1,
       1,
       TALK_TIME,
-      'Updated talk hours.',
+      UPDATED_TALK_HOURS,
    )
 
 
@@ -689,7 +697,7 @@ def Test_SaveScheduleEnd_TestCoveringSchedule_ExpectUpdatesEndDate(
       GuardiansTalkScheduleEndInput(
          talk_name=TALK_NAME,
          location=LOCATION,
-         schedule_end_date='2026-06-20',
+         schedule_end_date=DATE_2026_06_20,
          talk_time=TALK_TIME ) )
 
    assert result is True
@@ -697,12 +705,12 @@ def Test_SaveScheduleEnd_TestCoveringSchedule_ExpectUpdatesEndDate(
    row = _fetch_schedule_row( schedule_provider_conn, start_date=START_DATE )
 
    assert row is not None
-   assert row[ 'SCHEDULE_END_DATE' ] == '2026-06-20'
+   assert row[ 'SCHEDULE_END_DATE' ] == DATE_2026_06_20
 
 
 def Test_SaveScheduleEnd_TestEndBeforeStart_ExpectStoresEndDate(
       schedule_provider_conn: sqlite3.Connection ) -> None:
-   start_date = '2026-11-02'
+   start_date = DATE_2026_11_02
 
    _insert_schedule_row(
       schedule_provider_conn,
@@ -733,7 +741,7 @@ def Test_SaveScheduleEnd_TestNoMatchingSchedule_ExpectReturnsFalse(
       GuardiansTalkScheduleEndInput(
          talk_name=TALK_NAME,
          location=LOCATION,
-         schedule_end_date='2026-06-20',
+         schedule_end_date=DATE_2026_06_20,
          talk_time=TALK_TIME ) )
 
    assert result is False

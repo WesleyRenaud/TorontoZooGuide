@@ -12,6 +12,8 @@ from api.itinerary.warnings.schedule_item_not_on_itinerary_warning_builder impor
 from api.shared.enums import Position
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
+AFRICA_SAVANNA = 'Africa Savanna'
+INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
 
 SAVED = SavedItinerary(
    date_value='2026-06-15',
@@ -20,12 +22,12 @@ SAVED = SavedItinerary(
    animal_rows=[
       ItineraryAnimalRecord(
          species='African Lion',
-         exhibit='Africa Savanna',
+         exhibit=AFRICA_SAVANNA,
          old_likelihood=None,
          new_likelihood=100 ),
       ItineraryAnimalRecord(
          species='African Penguin',
-         exhibit='Africa Savanna',
+         exhibit=AFRICA_SAVANNA,
          enclosure_name='Outdoor',
          old_likelihood=None,
          new_likelihood=100 ),
@@ -73,7 +75,7 @@ def Test_SavedItineraryHasScheduleItem_TestAnimalWithEnclosure_ExpectTrue() -> N
 
 
 def Test_SavedItineraryHasScheduleItem_TestMissingAnimal_ExpectFalse() -> None:
-   key = ViewingSpotNameKey( species='Cheetah', exhibit='Indo-Malaya Outdoor' )
+   key = ViewingSpotNameKey( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR )
 
    found = ScheduleItemNotOnItineraryWarningBuilder.saved_itinerary_has_schedule_item(
       SAVED,
@@ -95,7 +97,7 @@ def Test_SavedItineraryHasScheduleItem_TestAttraction_ExpectTrue() -> None:
 
 def Test_IsRequired_TestConfirming_ExpectFalse(
       stub_no_suppressed_status: None ) -> None:
-   key = ViewingSpotNameKey( species='Cheetah', exhibit='Indo-Malaya Outdoor' )
+   key = ViewingSpotNameKey( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR )
    confirming_schedule_item_not_on_itinerary = True
 
    required = ScheduleItemNotOnItineraryWarningBuilder.is_required(
@@ -109,7 +111,7 @@ def Test_IsRequired_TestConfirming_ExpectFalse(
 
 def Test_IsRequired_TestMissingItem_ExpectTrue(
       stub_no_suppressed_status: None ) -> None:
-   key = ViewingSpotNameKey( species='Cheetah', exhibit='Indo-Malaya Outdoor' )
+   key = ViewingSpotNameKey( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR )
    confirming_schedule_item_not_on_itinerary = False
 
    required = ScheduleItemNotOnItineraryWarningBuilder.is_required(

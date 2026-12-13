@@ -12,6 +12,8 @@ from api.models.scheduled_occurrence import ScheduledOccurrence
 from api.shared.scheduled_occurrence_builder import ScheduledOccurrenceBuilder
 from api.shared.weekday_flags import WeekdayFlags
 
+DATE_2026_06_10 = '2026-06-10'
+TIME_10_00_AM = '10:00 AM'
 
 FROZEN_TODAY = date( 2026, 6, 15 )
 
@@ -54,7 +56,7 @@ def Test_Build_TestMondaySchedule_ExpectOccurrencesForMatchingWeekdays(
       freeze_database_today: Callable[ [ date ], None ],
 ) -> None:
    freeze_database_today( FROZEN_TODAY )
-   occurrence_time = '10:00 AM'
+   occurrence_time = TIME_10_00_AM
    days_ahead = 7
    next_monday = FROZEN_TODAY + timedelta( days=days_ahead )
    schedule_record = SampleScheduleRecord(
@@ -87,7 +89,7 @@ def Test_Build_TestCancelledOccurrence_ExpectExcluded(
       freeze_database_today: Callable[ [ date ], None ],
 ) -> None:
    freeze_database_today( FROZEN_TODAY )
-   occurrence_time = '10:00 AM'
+   occurrence_time = TIME_10_00_AM
    schedule_record = SampleScheduleRecord(
       schedule_start_date=FROZEN_TODAY.isoformat(),
       schedule_end_date=FROZEN_TODAY.isoformat(),
@@ -119,14 +121,14 @@ def Test_Build_TestExtraOccurrences_ExpectMergedSortedUnique(
    freeze_database_today( FROZEN_TODAY )
    extra_occurrences = [
       ScheduledOccurrence( date='2026-06-16', time='11:00 AM' ),
-      ScheduledOccurrence( date=FROZEN_TODAY.isoformat(), time='10:00 AM' ),
+      ScheduledOccurrence( date=FROZEN_TODAY.isoformat(), time=TIME_10_00_AM ),
    ]
 
    occurrences = ScheduledOccurrenceBuilder.build(
       [],
       days_ahead=1,
       start_date=FROZEN_TODAY,
-      get_time=lambda _record: '10:00 AM',
+      get_time=lambda _record: TIME_10_00_AM,
       get_weekday_flags=lambda _record: ( True, True, True, True, True, True, True ),
       is_cancelled=lambda _date_key, _time: False,
       extra_occurrences=extra_occurrences )
@@ -144,7 +146,7 @@ def Test_Build_TestScheduleEndsBeforeWindow_ExpectTruncatedEndDate(
 ) -> None:
    freeze_database_today( FROZEN_TODAY )
    record = SampleScheduleRecord(
-      schedule_start_date='2026-06-10',
+      schedule_start_date=DATE_2026_06_10,
       schedule_end_date='2026-06-14',
       monday=True,
       tuesday=True,
@@ -153,7 +155,7 @@ def Test_Build_TestScheduleEndsBeforeWindow_ExpectTruncatedEndDate(
       friday=True,
       saturday=True,
       sunday=True,
-      occurrence_time='10:00 AM',
+      occurrence_time=TIME_10_00_AM,
    )
 
    occurrences = ScheduledOccurrenceBuilder.build(
@@ -173,7 +175,7 @@ def Test_Build_TestEndBeforeStart_ExpectSkipped(
    freeze_database_today( FROZEN_TODAY )
    record = SampleScheduleRecord(
       schedule_start_date='2026-06-20',
-      schedule_end_date='2026-06-10',
+      schedule_end_date=DATE_2026_06_10,
       monday=True,
       tuesday=True,
       wednesday=True,
@@ -181,7 +183,7 @@ def Test_Build_TestEndBeforeStart_ExpectSkipped(
       friday=True,
       saturday=True,
       sunday=True,
-      occurrence_time='10:00 AM',
+      occurrence_time=TIME_10_00_AM,
    )
 
    occurrences = ScheduledOccurrenceBuilder.build(

@@ -23,6 +23,16 @@ from api.shared.enums import ItineraryErrorType, Position
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums.transportation_name import TransportationName
 
+AFRICAN_LION = 'African Lion'
+AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_06_15 = '2026-06-15'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_15_AM = '10:15 AM'
+TIME_12_00_PM = '12:00 PM'
+TIME_1_00_PM = '1:00 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 ZEBRA_TALK = "Grevy's Zebra"
 MEERKAT_TALK = 'Slender-Tailed Meerkat'
@@ -39,8 +49,8 @@ def _validated(
       guardians_talks: list[ GuardiansTalkDiff ] | None = None,
       wild_encounters: list[ WildEncounterDiff ] | None = None ) -> ValidatedItinerary:
    return ValidatedItinerary(
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animals=animals or [],
       attractions=attractions or [],
       guardians_talks=guardians_talks or [],
@@ -143,8 +153,8 @@ def Test_HasUnscheduledListedItems_TestMissingAnimalTimes_ExpectTrue() -> None:
    validated = _validated(
       animals=[
          AnimalDiff(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100 ),
       ] )
@@ -156,13 +166,13 @@ def Test_HasUnscheduledListedItems_TestMissingAnimalTimes_ExpectTrue() -> None:
 
 
 def Test_HasUnscheduledListedItems_TestAllScheduled_ExpectFalse() -> None:
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    duration_minutes = 8
    validated = _validated(
       animals=[
          AnimalDiff(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
             start_time=start_time,
@@ -207,30 +217,30 @@ def Test_HasUnscheduledListedItems_TestMissingTransportationTimes_ExpectTrue() -
 
 
 def Test_IsolatedFromItinerary_TestFarTalk_ExpectIsolated() -> None:
-   lion_start = '10:00 AM'
+   lion_start = TIME_10_00_AM
    lion_duration_minutes = 8
-   nearby_start = '10:15 AM'
+   nearby_start = TIME_10_15_AM
    nearby_duration_minutes = 30
-   far_start = '1:00 PM'
+   far_start = TIME_1_00_PM
    far_duration_minutes = 30
    itinerary = ItineraryBuilder.empty()
    itinerary.animals = [
       Animal(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          start_time=lion_start,
          end_time=DateValues.add_minutes_to_time( lion_start, lion_duration_minutes ) ),
    ]
    nearby = GuardiansTalk(
       name=ZEBRA_TALK,
-      location='Africa Savanna',
+      location=AFRICA_SAVANNA,
       x_coord=0.0,
       y_coord=0.0,
       start_time=nearby_start,
       end_time=DateValues.add_minutes_to_time( nearby_start, nearby_duration_minutes ) )
    far = GuardiansTalk(
       name=MEERKAT_TALK,
-      location='African Rainforest Pavilion',
+      location=AFRICAN_RAINFOREST_PAVILION,
       x_coord=0.0,
       y_coord=0.0,
       start_time=far_start,
@@ -245,15 +255,15 @@ def Test_IsolatedFromItinerary_TestFarTalk_ExpectIsolated() -> None:
 
 
 def Test_IsolatedFromItinerary_TestFarWildEncounter_ExpectIsolated() -> None:
-   lion_start = '10:00 AM'
+   lion_start = TIME_10_00_AM
    lion_duration_minutes = 8
-   encounter_start = '1:00 PM'
+   encounter_start = TIME_1_00_PM
    encounter_duration_minutes = 45
    itinerary = ItineraryBuilder.empty()
    itinerary.animals = [
       Animal(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          start_time=lion_start,
          end_time=DateValues.add_minutes_to_time( lion_start, lion_duration_minutes ) ),
    ]
@@ -277,22 +287,22 @@ def Test_IsolatedFromItinerary_TestFarWildEncounter_ExpectIsolated() -> None:
 
 
 def Test_IsolatedFromItinerary_TestDeletedTalk_ExpectSkipped() -> None:
-   lion_start = '10:00 AM'
+   lion_start = TIME_10_00_AM
    lion_duration_minutes = 8
-   talk_start = '1:00 PM'
+   talk_start = TIME_1_00_PM
    talk_duration_minutes = 30
    itinerary = ItineraryBuilder.empty()
    itinerary.animals = [
       Animal(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          start_time=lion_start,
          end_time=DateValues.add_minutes_to_time( lion_start, lion_duration_minutes ) ),
    ]
    itinerary.guardians_talks = [
       GuardiansTalk(
          name=MEERKAT_TALK,
-         location='African Rainforest Pavilion',
+         location=AFRICAN_RAINFOREST_PAVILION,
          x_coord=0.0,
          y_coord=0.0,
          start_time=talk_start,
@@ -308,14 +318,14 @@ def Test_IsolatedFromItinerary_TestDeletedTalk_ExpectSkipped() -> None:
 
 
 def Test_BuildGuardiansTalkIssueFromTalks_TestTalks_ExpectLongWaitIssue() -> None:
-   start_time = '1:00 PM'
+   start_time = TIME_1_00_PM
    duration_minutes = 30
    talk = GuardiansTalkDiff(
       name=ZEBRA_TALK,
       is_deleted=False,
       start_time=start_time,
       end_time=DateValues.add_minutes_to_time( start_time, duration_minutes ),
-      location='Africa Savanna' )
+      location=AFRICA_SAVANNA )
    talks = [ talk ]
 
    issue = FixedTimeItemLongWaitWarningBuilder.build_guardians_talk_issue_from_talks(
@@ -326,7 +336,7 @@ def Test_BuildGuardiansTalkIssueFromTalks_TestTalks_ExpectLongWaitIssue() -> Non
 
 
 def Test_BuildWildEncounterIssueFromEncounters_TestEncounters_ExpectLongWaitIssue() -> None:
-   start_time = '1:00 PM'
+   start_time = TIME_1_00_PM
    duration_minutes = 45
    encounter = WildEncounterDiff(
       name=RAINFOREST_ENCOUNTER,
@@ -343,7 +353,7 @@ def Test_BuildWildEncounterIssueFromEncounters_TestEncounters_ExpectLongWaitIssu
 
 
 def Test_BuildIssueItem_TestUnsupportedType_ExpectValueError() -> None:
-   start_time = '1:00 PM'
+   start_time = TIME_1_00_PM
    duration_minutes = 30
    item_type = ItinerarySaveIssueItemType.ANIMAL
    talk = GuardiansTalkDiff(
@@ -357,15 +367,15 @@ def Test_BuildIssueItem_TestUnsupportedType_ExpectValueError() -> None:
 
 
 def Test_IsIsolatedAfterAdding_TestFarFromSchedule_ExpectTrue() -> None:
-   lion_start = '10:00 AM'
+   lion_start = TIME_10_00_AM
    lion_duration_minutes = 8
-   talk_start = '1:00 PM'
+   talk_start = TIME_1_00_PM
    talk_duration_minutes = 30
    itinerary = ItineraryBuilder.empty()
    itinerary.animals = [
       Animal(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          start_time=lion_start,
          end_time=DateValues.add_minutes_to_time( lion_start, lion_duration_minutes ) ),
    ]
@@ -383,15 +393,15 @@ def Test_IsIsolatedAfterAdding_TestFarFromSchedule_ExpectTrue() -> None:
 
 
 def Test_IsIsolatedAfterAdding_TestNearSchedule_ExpectFalse() -> None:
-   lion_start = '10:00 AM'
+   lion_start = TIME_10_00_AM
    lion_duration_minutes = 8
-   talk_start = '10:15 AM'
+   talk_start = TIME_10_15_AM
    talk_duration_minutes = 30
    itinerary = ItineraryBuilder.empty()
    itinerary.animals = [
       Animal(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          start_time=lion_start,
          end_time=DateValues.add_minutes_to_time( lion_start, lion_duration_minutes ) ),
    ]
@@ -409,13 +419,13 @@ def Test_IsIsolatedAfterAdding_TestNearSchedule_ExpectFalse() -> None:
 
 
 def Test_IsIsolatedAfterAdding_TestUntimedItem_ExpectFalse() -> None:
-   lion_start = '10:00 AM'
+   lion_start = TIME_10_00_AM
    lion_duration_minutes = 8
    itinerary = ItineraryBuilder.empty()
    itinerary.animals = [
       Animal(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          start_time=lion_start,
          end_time=DateValues.add_minutes_to_time( lion_start, lion_duration_minutes ) ),
    ]
@@ -433,7 +443,7 @@ def Test_IsIsolatedAfterAdding_TestUntimedItem_ExpectFalse() -> None:
 
 
 def Test_FilterNewlyAddedItems_TestNewTalk_ExpectTalk() -> None:
-   start_time = '12:00 PM'
+   start_time = TIME_12_00_PM
    duration_minutes = 30
    talk = GuardiansTalkDiff(
       name=ZEBRA_TALK,
@@ -441,9 +451,9 @@ def Test_FilterNewlyAddedItems_TestNewTalk_ExpectTalk() -> None:
       start_time=start_time,
       end_time=DateValues.add_minutes_to_time( start_time, duration_minutes ) )
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
    )
    talks = [ talk ]
 
@@ -456,7 +466,7 @@ def Test_FilterNewlyAddedItems_TestNewTalk_ExpectTalk() -> None:
 
 
 def Test_FilterNewlyAddedItems_TestAlreadySavedTalk_ExpectEmpty() -> None:
-   start_time = '12:00 PM'
+   start_time = TIME_12_00_PM
    duration_minutes = 30
    talk = GuardiansTalkDiff(
       name=ZEBRA_TALK,
@@ -464,9 +474,9 @@ def Test_FilterNewlyAddedItems_TestAlreadySavedTalk_ExpectEmpty() -> None:
       start_time=start_time,
       end_time=DateValues.add_minutes_to_time( start_time, duration_minutes ) )
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       guardians_talk_rows=[
          ItineraryGuardiansTalkRecord(
             talk_name=talk.name,
@@ -485,7 +495,7 @@ def Test_FilterNewlyAddedItems_TestAlreadySavedTalk_ExpectEmpty() -> None:
 
 
 def Test_FilterNewlyAddedItems_TestNewWildEncounter_ExpectEncounter() -> None:
-   start_time = '1:00 PM'
+   start_time = TIME_1_00_PM
    duration_minutes = 45
    encounter = WildEncounterDiff(
       name=RAINFOREST_ENCOUNTER,
@@ -493,9 +503,9 @@ def Test_FilterNewlyAddedItems_TestNewWildEncounter_ExpectEncounter() -> None:
       start_time=start_time,
       end_time=DateValues.add_minutes_to_time( start_time, duration_minutes ) )
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       wild_encounter_rows=[],
    )
    encounters = [ encounter ]
@@ -510,9 +520,9 @@ def Test_FilterNewlyAddedItems_TestNewWildEncounter_ExpectEncounter() -> None:
 
 def Test_FilterNewlyAddedItems_TestUnsupportedType_ExpectEmpty() -> None:
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
    )
    items: list = []
 
@@ -526,12 +536,12 @@ def Test_FilterNewlyAddedItems_TestUnsupportedType_ExpectEmpty() -> None:
 
 def Test_ProposeGuardiansTalkOnItinerary_TestKnownTalk_ExpectProposedItinerary() -> None:
    itinerary = ItineraryBuilder.empty()
-   itinerary.date = '2026-06-15'
-   start_time = '12:00 PM'
+   itinerary.date = DATE_2026_06_15
+   start_time = TIME_12_00_PM
    duration_minutes = 30
    detail = GuardiansTalk(
       name=ZEBRA_TALK,
-      location='Africa Savanna',
+      location=AFRICA_SAVANNA,
       x_coord=11.0,
       y_coord=22.0,
       maximum_duration=duration_minutes )
@@ -561,7 +571,7 @@ def Test_ProposeGuardiansTalkOnItinerary_TestKnownTalk_ExpectProposedItinerary()
 
 def Test_ProposeGuardiansTalkOnItinerary_TestUnknownTalk_ExpectNone() -> None:
    itinerary = ItineraryBuilder.empty()
-   start_time = '12:00 PM'
+   start_time = TIME_12_00_PM
    duration_minutes = 30
    new_talk = GuardiansTalkDiff(
       name=ZEBRA_TALK,
@@ -582,8 +592,8 @@ def Test_ProposeGuardiansTalkOnItinerary_TestUnknownTalk_ExpectNone() -> None:
 
 def Test_ProposeWildEncounterOnItinerary_TestKnownEncounter_ExpectProposedItinerary() -> None:
    itinerary = ItineraryBuilder.empty()
-   itinerary.date = '2026-06-15'
-   start_time = '1:00 PM'
+   itinerary.date = DATE_2026_06_15
+   start_time = TIME_1_00_PM
    duration_minutes = 45
    detail = WildEncounter(
       name=RAINFOREST_ENCOUNTER,
@@ -619,7 +629,7 @@ def Test_ProposeWildEncounterOnItinerary_TestKnownEncounter_ExpectProposedItiner
 
 def Test_ProposeWildEncounterOnItinerary_TestUnknownEncounter_ExpectNone() -> None:
    itinerary = ItineraryBuilder.empty()
-   start_time = '1:00 PM'
+   start_time = TIME_1_00_PM
    duration_minutes = 45
    new_encounter = WildEncounterDiff(
       name=RAINFOREST_ENCOUNTER,
@@ -651,8 +661,8 @@ def Test_ItemsFromItinerary_TestUnsupportedType_ExpectEmpty() -> None:
 
 def Test_ItemsFromValidated_TestUnsupportedType_ExpectEmpty() -> None:
    validated = ValidatedItinerary(
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animals=[],
       attractions=[],
       guardians_talks=[],
@@ -682,7 +692,7 @@ def Test_OtherScheduledBlocks_TestActivityMissing_ExpectAllBlocks() -> None:
 
 
 def Test_IsolatedFixedTimeItems_TestDeletedAndUntimed_ExpectSkipped() -> None:
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    duration_minutes = 30
    deleted = GuardiansTalkDiff(
       name='Deleted Talk',

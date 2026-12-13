@@ -29,7 +29,7 @@ def Test_SameName_TestWebsiteHerdAlias_ExpectWoodBison() -> None:
 
 
 def Test_SameName_TestDifferentSpecies_ExpectDifferent() -> None:
-   assert not AnimalCatalogue.same_name( 'African Lion', 'Sumatran Orangutan' )
+   assert not AnimalCatalogue.same_name( LION, 'Sumatran Orangutan' )
 
 
 def Test_ParseWebsiteAnimals_TestHeadingWithBreak_ExpectExhibitName() -> None:

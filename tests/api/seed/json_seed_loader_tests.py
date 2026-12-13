@@ -11,6 +11,8 @@ from api.seed.json_seed_loader import JsonSeedLoader, SEED_DATA_DIR
 from api.shared.enums.position import Position
 from api.types import Types
 
+TO_BE_AN_OBJECT = 'to be an object'
+
 class SeedCursor( NamedTuple ):
    stub: StubCursor
    cursor: Types.Cursor
@@ -88,7 +90,7 @@ def Test_LoadJsonRecords_TestNonObjectRecord_ExpectValueError(
    path = tmp_path / 'records.json'
    path.write_text( json.dumps( [ 'Lion' ] ), encoding='utf-8' )
 
-   with pytest.raises( ValueError, match='to be an object' ):
+   with pytest.raises( ValueError, match=TO_BE_AN_OBJECT ):
       JsonSeedLoader.load_json_records( path, fields=[ 'name' ] )
 
 
@@ -162,7 +164,7 @@ def Test_LoadDayCurveFile_TestNonObjectDay_ExpectValueError(
       } ),
       encoding='utf-8' )
 
-   with pytest.raises( ValueError, match='to be an object' ):
+   with pytest.raises( ValueError, match=TO_BE_AN_OBJECT ):
       JsonSeedLoader.load_day_curve_file(
          path,
          entity_fields=[ 'species' ],

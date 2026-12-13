@@ -25,19 +25,21 @@ from api.shared.enums import ItineraryEventType
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
+AFRICAN_LION = 'African Lion'
+TIME_2_00_PM = '2:00 PM'
 
 ITINERARY_CONTEXT = { 'visit_date_temp': None }
 
 ANIMAL_KEY = ViewingSpotNameKey(
-   species='African Lion',
+   species=AFRICAN_LION,
    exhibit='Africa Savanna',
 )
 
 ATTRACTION_KEY = AttractionScheduleItemKey( name='Conservation Carousel' )
 
 TALK_KEY = GuardiansTalkScheduleItemKey(
-   name='African Lion',
-   start_time='2:00 PM',
+   name=AFRICAN_LION,
+   start_time=TIME_2_00_PM,
 )
 
 SUCCESS_RESULT = ItinerarySaveResult(
@@ -165,7 +167,7 @@ def Test_Schedule_TestAnimalKey_ExpectListedSchedulerCalled(
       stub_item_scheduler_context: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    parsed_options = ParsedScheduleTimeOptions(
-      start_time='2:00 PM',
+      start_time=TIME_2_00_PM,
       duration_minutes=None )
    calls: list[ object ] = []
 
@@ -240,7 +242,7 @@ def Test_Schedule_TestGuardiansTalkKey_ExpectTalkSchedulerCalled(
       stub_item_scheduler_context: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    parsed_options = ParsedScheduleTimeOptions(
-      start_time='2:00 PM',
+      start_time=TIME_2_00_PM,
       duration_minutes=None )
    calls: list[ object ] = []
 
@@ -277,10 +279,10 @@ def Test_Schedule_TestWildEncounterKey_ExpectEncounterSchedulerCalled(
 
    encounter_key = WildEncounterScheduleItemKey(
       name='African Rainforest',
-      start_time='2:00 PM',
+      start_time=TIME_2_00_PM,
    )
    parsed_options = ParsedScheduleTimeOptions(
-      start_time='2:00 PM',
+      start_time=TIME_2_00_PM,
       duration_minutes=None )
    calls: list[ object ] = []
 

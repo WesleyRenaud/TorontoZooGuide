@@ -36,6 +36,9 @@ from api.shared.itinerary_config_builder import ItineraryConfigBuilder
 from api.types import Types
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
+TIME_09_30 = '09:30'
+TIME_10_00_AM = '10:00 AM'
+TIME_17_00 = '17:00'
 
 ANIMAL_EXHIBIT = 'Africa Savanna'
 ANIMAL_SPECIES = 'African Lion'
@@ -116,9 +119,9 @@ def Test_SetItineraryArrivalTime_TestOverflowConfirm_ExpectKeepItemsMapped(
          'confirmingVisitWindowOverflow': True,
          'keptVisitWindowOverflowItems': [
             {
-               'name': 'African Lion',
+               'name': ANIMAL_SPECIES,
                'item_type': 'guardiansTalk',
-               'start_time': '10:00 AM',
+               'start_time': TIME_10_00_AM,
             },
          ],
       } )
@@ -136,9 +139,9 @@ def Test_SetItineraryArrivalTime_TestOverflowConfirm_ExpectKeepItemsMapped(
             'confirming_visit_window_overflow': True,
             'kept_visit_window_overflow_items': [
                VisitWindowOverflowKeepItem(
-                  name='African Lion',
+                  name=ANIMAL_SPECIES,
                   item_type='guardiansTalk',
-                  start_time='10:00 AM' ),
+                  start_time=TIME_10_00_AM ),
             ],
          },
       ),
@@ -213,8 +216,8 @@ def Test_UnsuppressItineraryWarning_TestHttpRequest_ExpectMapsWarningType(
 
 def Test_SetItinerary_TestHttpRequest_ExpectSuccessPayload(
       stub_itinerary_coordinator: StubItineraryCoordinator ) -> None:
-   arrival_time = '09:30'
-   departure_time = '17:00'
+   arrival_time = TIME_09_30
+   departure_time = TIME_17_00
    selected_exhibits = [ ANIMAL_EXHIBIT ]
    animals: list[ object ] = []
    attractions: list[ object ] = []
@@ -652,9 +655,9 @@ def Test_SetItinerary_TestSaveResultAdjustments_ExpectResponseAdjustments(
    visit_date = '2026-06-22'
    requested_arrival_time = '09:15'
    previous_arrival_time = '9:15 AM'
-   adjusted_arrival_value = '09:30'
+   adjusted_arrival_value = TIME_09_30
    itinerary_arrival_time = '9:30 AM'
-   departure_time = '17:00'
+   departure_time = TIME_17_00
    animals: list[ object ] = []
    attractions: list[ object ] = []
    transportations: list[ object ] = []

@@ -12,6 +12,8 @@ from api.shared.opening_schedule_conflict_saver import OpeningScheduleConflictSa
 from api.shared.opening_schedule_conflict_trimmer import OpeningScheduleConflictTrimmer
 from api.types import Types
 
+DATE_2026_06_01 = '2026-06-01'
+DATE_2026_06_30 = '2026-06-30'
 
 class TrimCall( NamedTuple ):
    conflict: SampleConflict
@@ -36,7 +38,7 @@ STUB_CONNECTION = cast( Types.Connection, None )
 def Test_SaveReplacingOverlaps_TestResolution_ExpectSaverDelegation(
       monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-   schedule = SampleSchedule( start_date='2026-06-01', end_date='2026-06-30' )
+   schedule = SampleSchedule( start_date=DATE_2026_06_01, end_date=DATE_2026_06_30 )
    calls: list[ str ] = []
 
    def save_replacing_overlaps(
@@ -72,8 +74,8 @@ def Test_TrimConflict_TestResolution_ExpectTrimmerDelegation(
 ) -> None:
    schedule = SampleSchedule( start_date='2026-06-10', end_date='2026-06-20' )
    conflict = SampleConflict(
-      schedule_start_date='2026-06-01',
-      schedule_end_date='2026-06-30' )
+      schedule_start_date=DATE_2026_06_01,
+      schedule_end_date=DATE_2026_06_30 )
    calls: list[ TrimCall ] = []
 
    def trim(

@@ -8,8 +8,8 @@ from api.restrooms.status.restroom_status_builder import RestroomStatusBuilder
 RESTROOM_NAME = 'Entrance Restroom'
 CLOSURE_START_DATE = '2026-06-01'
 CLOSURE_END_DATE = '2026-06-30'
-ALERT_START_DATE = '2026-06-01'
-ALERT_END_DATE = '2026-06-30'
+ALERT_START_DATE = CLOSURE_START_DATE
+ALERT_END_DATE = CLOSURE_END_DATE
 ALERT_MESSAGE = "Women's restroom is temporarily unavailable."
 
 

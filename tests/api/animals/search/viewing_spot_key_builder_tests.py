@@ -4,10 +4,11 @@ from api.animals.search.species_exhibit_key_builder import SpeciesExhibitKeyBuil
 from api.animals.search.viewing_spot_key_builder import ViewingSpotKeyBuilder
 from api.models.animal import Animal
 
+AFRICA_SAVANNA = 'Africa Savanna'
 
 def Test_FromValues_TestEnclosureName_ExpectNormalizedTuple() -> None:
    species = 'Masai Giraffe'
-   exhibit = 'Africa Savanna'
+   exhibit = AFRICA_SAVANNA
    enclosure_name = '  Outdoor Habitat  '
    key = SpeciesExhibitKeyBuilder.from_values( species, exhibit )
 
@@ -22,7 +23,7 @@ def Test_FromValues_TestEnclosureName_ExpectNormalizedTuple() -> None:
 def Test_FromAnimal_TestAnimal_ExpectViewingSpotKey() -> None:
    animal = Animal(
       species='African Lion',
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Indoor' )
 
    result = ViewingSpotKeyBuilder.from_animal( animal )

@@ -12,21 +12,27 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType, Position
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
+TIME_09_30 = '09:30'
+TIME_18_00 = '18:00'
+TIME_19_00 = '19:00'
+TIME_3_00_PM = '3:00 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 ZOO_HOURS = ZooHoursRecord(
    operating_date='2026-06-15',
    early_admission_time=None,
-   open_time='09:30',
-   last_admission_time='18:00',
-   close_time='19:00',
+   open_time=TIME_09_30,
+   last_admission_time=TIME_18_00,
+   close_time=TIME_19_00,
 )
 
 EARLY_ADMISSION_ZOO_HOURS = ZooHoursRecord(
    operating_date='2026-06-20',
    early_admission_time='09:00',
-   open_time='09:30',
-   last_admission_time='18:00',
-   close_time='19:00',
+   open_time=TIME_09_30,
+   last_admission_time=TIME_18_00,
+   close_time=TIME_19_00,
 )
 
 
@@ -71,7 +77,7 @@ def Test_ZooHoursWindowSeconds_TestStandardHours_ExpectZooCloseEnd() -> None:
 
 
 def Test_DayEndSeconds_TestGuestDepartureBeforeClose_ExpectDepartureSeconds() -> None:
-   departure_time = '3:00 PM'
+   departure_time = TIME_3_00_PM
 
    seconds = SchedulingAnchorResolver.day_end_seconds( ZOO_HOURS, departure_time )
 
@@ -89,7 +95,7 @@ def Test_PrepareZooHours_TestGuestDepartureBeforeClose_ExpectZooCloseWindow(
    saved_itinerary = SavedItinerary(
       date_value=EARLY_ADMISSION_ZOO_HOURS.operating_date,
       arrival_time='12:20 PM',
-      departure_time='3:00 PM',
+      departure_time=TIME_3_00_PM,
    )
 
    monkeypatch.setattr(
@@ -171,8 +177,8 @@ def Test_Prepare_TestMissingVisitDate_ExpectDateNotSetResult(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    saved_itinerary = SavedItinerary(
       date_value=ZOO_HOURS.operating_date,
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
    )
 
    monkeypatch.setattr(
@@ -198,8 +204,8 @@ def Test_Prepare_TestValidInputs_ExpectPreparedWindow(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    saved_itinerary = SavedItinerary(
       date_value=ZOO_HOURS.operating_date,
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
    )
 
    monkeypatch.setattr(
@@ -227,8 +233,8 @@ def Test_Prepare_TestUnparseableVisitDate_ExpectDateNotSetResult(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    saved_itinerary = SavedItinerary(
       date_value=ZOO_HOURS.operating_date,
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
    )
 
    monkeypatch.setattr(
@@ -257,8 +263,8 @@ def Test_Prepare_TestUnavailableScheduleWindow_ExpectUnavailableResult(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    saved_itinerary = SavedItinerary(
       date_value=ZOO_HOURS.operating_date,
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
    )
 
    monkeypatch.setattr(
@@ -290,8 +296,8 @@ def Test_PrepareZooHours_TestMissingVisitDate_ExpectDateNotSetResult(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    saved_itinerary = SavedItinerary(
       date_value=ZOO_HOURS.operating_date,
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
    )
 
    monkeypatch.setattr(
@@ -317,8 +323,8 @@ def Test_PrepareZooHours_TestUnparseableVisitDate_ExpectDateNotSetResult(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    saved_itinerary = SavedItinerary(
       date_value=ZOO_HOURS.operating_date,
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
    )
 
    monkeypatch.setattr(
@@ -347,8 +353,8 @@ def Test_PrepareZooHours_TestUnavailableScheduleWindow_ExpectUnavailableResult(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    saved_itinerary = SavedItinerary(
       date_value=ZOO_HOURS.operating_date,
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
    )
 
    monkeypatch.setattr(

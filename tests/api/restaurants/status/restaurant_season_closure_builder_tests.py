@@ -7,6 +7,7 @@ from api.app_string_provider import AppStringProvider
 from api.restaurants.data_access.restaurant_closure_record import RestaurantClosureRecord
 from api.restaurants.status.restaurant_season_closure_builder import RestaurantSeasonClosureBuilder
 
+DATE_2027_04_01 = '2027-04-01'
 
 RESTAURANT_NAME = 'Africa Restaurant'
 CUSTOM_MESSAGE = 'Closed until the kitchen reopens in spring.'
@@ -34,11 +35,11 @@ def Test_Build_TestCustomMessage_ExpectMessageRetained() -> None:
    status = RestaurantSeasonClosureBuilder.build(
       restaurant=RESTAURANT_NAME,
       start_date=START_DATE,
-      end_date='2027-04-01',
+      end_date=DATE_2027_04_01,
       message=CUSTOM_MESSAGE )
 
    assert status.start_date == START_DATE
-   assert status.end_date == '2027-04-01'
+   assert status.end_date == DATE_2027_04_01
    assert status.message == CUSTOM_MESSAGE
 
 

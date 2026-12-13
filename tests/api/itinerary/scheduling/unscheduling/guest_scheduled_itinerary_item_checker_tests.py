@@ -9,6 +9,10 @@ from api.itinerary.data_access.saved_itinerary import SavedItinerary
 from api.itinerary.scheduling.unscheduling.guest_scheduled_itinerary_item_checker import GuestScheduledItineraryItemChecker
 from api.shared.enums import ItineraryEventType
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+TIME_11_00_AM = '11:00 AM'
+TIME_11_20_AM = '11:20 AM'
 
 VISIT_DATE = '2026-06-15'
 ARRIVAL_TIME = '9:30 AM'
@@ -22,8 +26,8 @@ def Test_HasItems_TestScheduledAnimal_ExpectTrue() -> None:
       departure_time=DEPARTURE_TIME,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
             start_time='10:00 AM',
@@ -61,8 +65,8 @@ def Test_HasItems_TestUnscheduledOnly_ExpectFalse() -> None:
       departure_time=DEPARTURE_TIME,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100 ),
       ],
@@ -83,8 +87,8 @@ def Test_HasItems_TestScheduledAttraction_ExpectTrue() -> None:
             attraction='Conservation Carousel',
             old_likelihood=None,
             new_likelihood=100,
-            start_time='11:00 AM',
-            end_time='11:20 AM' ),
+            start_time=TIME_11_00_AM,
+            end_time=TIME_11_20_AM ),
       ],
    )
 
@@ -104,8 +108,8 @@ def Test_HasItems_TestScheduledTransportation_ExpectTrue() -> None:
             old_likelihood=None,
             new_likelihood=100,
             added_as_attraction=True,
-            start_time='11:00 AM',
-            end_time='11:20 AM' ),
+            start_time=TIME_11_00_AM,
+            end_time=TIME_11_20_AM ),
       ],
    )
 
@@ -121,7 +125,7 @@ def Test_HasItems_TestGuardiansTalkOnly_ExpectFalse() -> None:
       departure_time=DEPARTURE_TIME,
       guardians_talk_rows=[
          ItineraryGuardiansTalkRecord(
-            talk_name='African Lion',
+            talk_name=AFRICAN_LION,
             start_time='2:00 PM',
             end_time='2:30 PM',
             is_deleted=False ),

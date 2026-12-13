@@ -11,6 +11,7 @@ from api.shared.calendar_dates import CalendarDates
 import api.shared.date_values as date_values
 from api.types import Types
 
+VALUE_EXPECTED = 'value, expected'
 
 class _FixedDatetime( datetime ):
    @classmethod
@@ -19,7 +20,7 @@ class _FixedDatetime( datetime ):
 
 
 @pytest.mark.parametrize(
-   'value, expected',
+   VALUE_EXPECTED,
    [
       ( None, None ),
       ( '', None ),
@@ -158,7 +159,7 @@ def Test_NextMonthEnd_TestMonthAndToday_ExpectLastDay(
 
 
 @pytest.mark.parametrize(
-   'value, expected',
+   VALUE_EXPECTED,
    [
       ( 1, 'Jan' ),
       ( 12, 'Dec' ),
@@ -191,7 +192,7 @@ def Test_get_month_abbreviation_rejects_invalid_values( value: Any ) -> None:
 
 
 @pytest.mark.parametrize(
-   'value, expected',
+   VALUE_EXPECTED,
    [
       ( 1, 1 ),
       ( 6, 6 ),

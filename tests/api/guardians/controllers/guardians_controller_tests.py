@@ -21,6 +21,10 @@ from api.shared.enums.opening_schedule_overlap_error_type import OpeningSchedule
 from api.shared.enums.position import Position
 from api.types import Types
 
+TIME_10_00 = '10:00'
+TIME_10_00_AM = '10:00 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_3_00_PM = '3:00 PM'
 
 TALK_NAME = 'African Lion'
 TALK_LOCATION = 'Africa Savanna'
@@ -34,7 +38,7 @@ ADD_OCCURRENCE_DATE = '2026-06-20'
 
 GUARDIANS_TALK_SCHEDULE_ROWS = [
    {
-      'time': '10:00',
+      'time': TIME_10_00,
       'monday': True,
       'tuesday': False,
       'wednesday': False,
@@ -75,7 +79,7 @@ GUARDIANS_TALK_SCHEDULE_BODY = {
 }
 
 
-def _sample_guardians_talk( *, start_time: str = '10:00 AM' ) -> GuardiansTalk:
+def _sample_guardians_talk( *, start_time: str = TIME_10_00_AM ) -> GuardiansTalk:
    return GuardiansTalk(
       name=TALK_NAME,
       location=TALK_LOCATION,
@@ -85,7 +89,7 @@ def _sample_guardians_talk( *, start_time: str = '10:00 AM' ) -> GuardiansTalk:
 
 
 def _sample_occurrence() -> ScheduledOccurrence:
-   return ScheduledOccurrence( date=OCCURRENCE_DATE, time='10:00 AM' )
+   return ScheduledOccurrence( date=OCCURRENCE_DATE, time=TIME_10_00_AM )
 
 
 @pytest.fixture
@@ -95,14 +99,14 @@ def stub_guardians_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubGuardia
    StubGuardiansCoordinator.default_failure = None
    stub = StubGuardiansCoordinator(
       guardians_talks=[
-         _sample_guardians_talk( start_time='10:00 AM' ),
-         _sample_guardians_talk( start_time='11:00 AM' ),
+         _sample_guardians_talk( start_time=TIME_10_00_AM ),
+         _sample_guardians_talk( start_time=TIME_11_00_AM ),
       ],
       guardians_talk_locations=[ TALK_LOCATION ],
       guardians_talk_names=[ TALK_NAME ],
       guardians_talk_names_at_location=[ GuardiansTalkOption( name=TALK_NAME ) ],
       guardians_talk_occurrences=[ _sample_occurrence() ],
-      guardians_talk_schedule_times=[ '10:00 AM', '11:00 AM' ] )
+      guardians_talk_schedule_times=[ TIME_10_00_AM, TIME_11_00_AM ] )
 
    monkeypatch.setattr( connection.DatabaseConnectionProvider, 'open', lambda db_path='animals.db': None )
 
@@ -148,7 +152,7 @@ def Test_GetGuardiansTalks_TestHttpRequest_ExpectMapsVisitDateAndCollapsesSchedu
    ]
    assert len( result[ 'guardians_talks' ] ) == 1
    assert result[ 'guardians_talks' ][ Position.FIRST ][ 'name' ] == TALK_NAME
-   assert result[ 'guardians_talks' ][ Position.FIRST ][ 'times' ] == [ '10:00 AM', '11:00 AM' ]
+   assert result[ 'guardians_talks' ][ Position.FIRST ][ 'times' ] == [ TIME_10_00_AM, TIME_11_00_AM ]
 
 
 def Test_GetGuardiansTalks_TestHttpRequest_ExpectOmittedYearPassesThrough(
@@ -384,7 +388,7 @@ def Test_GetGuardiansTalkScheduleTimes_TestHttpRequest_ExpectMapsTalkAndLocation
 
    assert result[ 'talk' ] == TALK_NAME
    assert result[ 'location' ] == TALK_LOCATION
-   assert result[ 'times' ] == [ '10:00 AM', '11:00 AM' ]
+   assert result[ 'times' ] == [ TIME_10_00_AM, TIME_11_00_AM ]
 
 
 def Test_EndGuardiansTalkSchedule_TestHttpRequest_ExpectMapsPayloadAndSuccessResponse(
@@ -395,7 +399,7 @@ def Test_EndGuardiansTalkSchedule_TestHttpRequest_ExpectMapsPayloadAndSuccessRes
          'talk': TALK_NAME,
          'location': TALK_LOCATION,
          'endDate': SCHEDULE_END_DATE,
-         'times': [ '10:00' ],
+         'times': [ TIME_10_00 ],
       }
    )
 
@@ -410,7 +414,7 @@ def Test_EndGuardiansTalkSchedule_TestHttpRequest_ExpectMapsPayloadAndSuccessRes
          'location': TALK_LOCATION,
          'enclosure_name': None,
          'schedule_end_date': SCHEDULE_END_DATE,
-         'talk_times': [ '10:00' ],
+         'talk_times': [ TIME_10_00 ],
       }
    )
    assert result[ 'success' ] is True
@@ -426,7 +430,7 @@ def Test_EndGuardiansTalkSchedule_TestHttpRequest_ExpectCouldNotEndScheduleApiEr
          'talk': TALK_NAME,
          'location': TALK_LOCATION,
          'endDate': SCHEDULE_END_DATE,
-         'times': [ '10:00' ],
+         'times': [ TIME_10_00 ],
       }
    )
 
@@ -446,7 +450,7 @@ def Test_CancelGuardiansTalkOccurrence_TestHttpRequest_ExpectMapsPayloadAndSucce
          'talk': TALK_NAME,
          'location': TALK_LOCATION,
          'date': OCCURRENCE_DATE,
-         'times': [ '10:00 AM' ],
+         'times': [ TIME_10_00_AM ],
       }
    )
 
@@ -461,12 +465,12 @@ def Test_CancelGuardiansTalkOccurrence_TestHttpRequest_ExpectMapsPayloadAndSucce
          'location': TALK_LOCATION,
          'enclosure_name': None,
          'date': OCCURRENCE_DATE,
-         'talk_times': [ '10:00 AM' ],
+         'talk_times': [ TIME_10_00_AM ],
       }
    )
    assert result[ 'success' ] is True
    assert result[ 'date' ] == OCCURRENCE_DATE
-   assert result[ 'times' ] == [ '10:00 AM' ]
+   assert result[ 'times' ] == [ TIME_10_00_AM ]
 
 
 def Test_CancelGuardiansTalkOccurrence_TestHttpRequest_ExpectCouldNotCancelApiError(
@@ -478,7 +482,7 @@ def Test_CancelGuardiansTalkOccurrence_TestHttpRequest_ExpectCouldNotCancelApiEr
          'talk': TALK_NAME,
          'location': TALK_LOCATION,
          'date': OCCURRENCE_DATE,
-         'times': [ '10:00 AM' ],
+         'times': [ TIME_10_00_AM ],
       }
    )
 
@@ -498,7 +502,7 @@ def Test_AddGuardiansTalkOccurrence_TestHttpRequest_ExpectMapsPayloadAndSuccessR
          'talk': TALK_NAME,
          'location': TALK_LOCATION,
          'date': ADD_OCCURRENCE_DATE,
-         'times': [ '3:00 PM' ],
+         'times': [ TIME_3_00_PM ],
       }
    )
 
@@ -513,12 +517,12 @@ def Test_AddGuardiansTalkOccurrence_TestHttpRequest_ExpectMapsPayloadAndSuccessR
          'location': TALK_LOCATION,
          'enclosure_name': None,
          'date': ADD_OCCURRENCE_DATE,
-         'talk_times': [ '3:00 PM' ],
+         'talk_times': [ TIME_3_00_PM ],
       }
    )
    assert result[ 'success' ] is True
    assert result[ 'date' ] == ADD_OCCURRENCE_DATE
-   assert result[ 'times' ] == [ '3:00 PM' ]
+   assert result[ 'times' ] == [ TIME_3_00_PM ]
 
 
 def Test_AddGuardiansTalkOccurrence_TestHttpRequest_ExpectAppliesCoordinatorFailure(
@@ -529,7 +533,7 @@ def Test_AddGuardiansTalkOccurrence_TestHttpRequest_ExpectAppliesCoordinatorFail
          'talk': TALK_NAME,
          'location': TALK_LOCATION,
          'date': ADD_OCCURRENCE_DATE,
-         'talkTime': '3:00 PM',
+         'talkTime': TIME_3_00_PM,
       } )
    handler = make_handler(
       '/add-guardians-talk-occurrence',
@@ -537,7 +541,7 @@ def Test_AddGuardiansTalkOccurrence_TestHttpRequest_ExpectAppliesCoordinatorFail
          'talk': TALK_NAME,
          'location': TALK_LOCATION,
          'date': ADD_OCCURRENCE_DATE,
-         'times': [ '3:00 PM' ],
+         'times': [ TIME_3_00_PM ],
       }
    )
 

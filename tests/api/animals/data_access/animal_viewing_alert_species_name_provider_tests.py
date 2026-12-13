@@ -6,6 +6,7 @@ import pytest
 
 from api.animals.data_access.animal_viewing_alert_species_name_provider import AnimalViewingAlertSpeciesNameProvider
 
+DATE_2026_09_01 = '2026-09-01'
 
 TODAY = '2026-09-16'
 LION = 'African Lion'
@@ -79,7 +80,7 @@ def Test_FetchViewingAlertSpeciesNames_TestCurrentAndFuture_ExpectIncluded(
       viewing_alert_species_conn,
       species=LION,
       exhibit=SAVANNA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date='2026-09-30' )
    _insert_alert(
       viewing_alert_species_conn,
@@ -91,7 +92,7 @@ def Test_FetchViewingAlertSpeciesNames_TestCurrentAndFuture_ExpectIncluded(
       viewing_alert_species_conn,
       species=GIRAFFE,
       exhibit=SAVANNA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
 
    viewing_alert_species_names = AnimalViewingAlertSpeciesNameProvider.fetch_viewing_alert_species_names(
@@ -123,7 +124,7 @@ def Test_FetchViewingAlertSpeciesNames_TestEndingToday_ExpectIncluded(
       viewing_alert_species_conn,
       species=LION,
       exhibit=SAVANNA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=TODAY )
 
    viewing_alert_species_names = AnimalViewingAlertSpeciesNameProvider.fetch_viewing_alert_species_names(
@@ -139,13 +140,13 @@ def Test_FetchViewingAlertSpeciesNamesInExhibit_TestMatchingExhibit_ExpectMatchi
       viewing_alert_species_conn,
       species=LION,
       exhibit=SAVANNA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
    _insert_alert(
       viewing_alert_species_conn,
       species=TIGER,
       exhibit=EURASIA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
 
    viewing_alert_species_names_in_exhibit = AnimalViewingAlertSpeciesNameProvider.fetch_viewing_alert_species_names_in_exhibit(

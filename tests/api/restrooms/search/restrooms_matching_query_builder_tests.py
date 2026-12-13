@@ -3,10 +3,12 @@ from __future__ import annotations
 from api.models.restroom import Restroom
 from api.restrooms.search.restrooms_matching_query_builder import RestroomsMatchingQueryBuilder
 
+ENTRANCE_RESTROOM = 'Entrance Restroom'
+ZOOTIQUE_RESTROOM = 'Zootique Restroom'
 
 def Test_Build_TestMatchingQuery_ExpectMatchingRestroomOnly() -> None:
-   zootique_restroom = Restroom( 'Zootique Restroom' )
-   entrance_restroom = Restroom( 'Entrance Restroom' )
+   zootique_restroom = Restroom( ZOOTIQUE_RESTROOM )
+   entrance_restroom = Restroom( ENTRANCE_RESTROOM )
    restrooms = [ zootique_restroom, entrance_restroom ]
    query = 'zootique'
 
@@ -16,8 +18,8 @@ def Test_Build_TestMatchingQuery_ExpectMatchingRestroomOnly() -> None:
 
 
 def Test_Build_TestEmptyQuery_ExpectAllRestroomsInInputOrder() -> None:
-   zootique_restroom = Restroom( 'Zootique Restroom' )
-   entrance_restroom = Restroom( 'Entrance Restroom' )
+   zootique_restroom = Restroom( ZOOTIQUE_RESTROOM )
+   entrance_restroom = Restroom( ENTRANCE_RESTROOM )
    restrooms = [ zootique_restroom, entrance_restroom ]
    query = ''
 

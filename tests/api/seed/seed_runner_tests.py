@@ -9,6 +9,9 @@ import pytest
 from api.seed.schema_creator import SchemaCreator
 from api.seed.seed_runner import SeedRunner
 
+DATABASE_SCHEMA_AND_SEED_DATA_APPLIED_SUCCESSFULLY = 'Database schema and seed data applied successfully.'
+TEST_GIFT_SHOP = 'Test Gift Shop'
+TUNDRA_TACOS = 'Tundra Tacos'
 
 class _Conn:
    calls: list[ str ]
@@ -40,22 +43,22 @@ def Test_CreateSchema_TestExistingClosureStatuses_ExpectPreserved() -> None:
       cursor.execute(
          'INSERT INTO RestaurantStatus ( RESTAURANT, IS_CLOSED, CLOSED_FOR_SEASON ) '
          'VALUES ( ?, 1, 1 )',
-         ( 'Tundra Tacos', ),
+         ( TUNDRA_TACOS, ),
       )
       cursor.execute(
          'INSERT INTO GiftShopStatus ( GIFT_SHOP, IS_CLOSED, CLOSED_FOR_SEASON ) '
          'VALUES ( ?, 1, 1 )',
-         ( 'Test Gift Shop', ),
+         ( TEST_GIFT_SHOP, ),
       )
 
       SchemaCreator.create( cursor )
 
       assert cursor.execute(
          'SELECT RESTAURANT, IS_CLOSED, CLOSED_FOR_SEASON FROM RestaurantStatus'
-      ).fetchall() == [ ( 'Tundra Tacos', 1, 1 ) ]
+      ).fetchall() == [ ( TUNDRA_TACOS, 1, 1 ) ]
       assert cursor.execute(
          'SELECT GIFT_SHOP, IS_CLOSED, CLOSED_FOR_SEASON FROM GiftShopStatus'
-      ).fetchall() == [ ( 'Test Gift Shop', 1, 1 ) ]
+      ).fetchall() == [ ( TEST_GIFT_SHOP, 1, 1 ) ]
 
 
 def Test_ApplySchema_TestMonkeypatchedConnect_ExpectSchemaMigrateCommit(
@@ -137,7 +140,7 @@ def Test_Main_TestMonkeypatchedConnect_ExpectSchemaMigrateSeedCommit(
       'commit',
       'close',
    ]
-   assert 'Database schema and seed data applied successfully.' in capsys.readouterr().out
+   assert DATABASE_SCHEMA_AND_SEED_DATA_APPLIED_SUCCESSFULLY in capsys.readouterr().out
    conn.close()
 
 
@@ -171,5 +174,5 @@ def Test_ModuleMain_TestMonkeypatchedConnect_ExpectSchemaMigrateSeedCommit(
       'commit',
       'close',
    ]
-   assert 'Database schema and seed data applied successfully.' in capsys.readouterr().out
+   assert DATABASE_SCHEMA_AND_SEED_DATA_APPLIED_SUCCESSFULLY in capsys.readouterr().out
    conn.close()

@@ -5,10 +5,13 @@ import pytest
 from api.walk_graph.domain.viewing_spot_reference import ViewingSpotReference
 from api.walk_graph.domain.viewing_spot_reference_mapper import ViewingSpotReferenceMapper
 
+AUSTRALASIA_OUTDOOR = 'Australasia Outdoor'
+SPECIES_AND_EXHIBIT = 'species and exhibit'
+WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo'
 
 def Test_MapRecord_TestValidAnimal_ExpectViewingSpotReference() -> None:
-   species = 'Western Grey Kangaroo'
-   exhibit = 'Australasia Outdoor'
+   species = WESTERN_GREY_KANGAROO
+   exhibit = AUSTRALASIA_OUTDOOR
    name = 'Savanna Overlook'
    record = {
       'kind': 'animal',
@@ -26,7 +29,7 @@ def Test_MapRecord_TestValidAnimal_ExpectViewingSpotReference() -> None:
 def Test_MapRecord_TestWrongKind_ExpectValueError() -> None:
    record = {
       'kind': 'attraction',
-      'key': [ 'Western Grey Kangaroo', 'Australasia Outdoor', None ],
+      'key': [ WESTERN_GREY_KANGAROO, AUSTRALASIA_OUTDOOR, None ],
    }
 
    with pytest.raises( ValueError, match='animal master-route stop kind' ):
@@ -36,7 +39,7 @@ def Test_MapRecord_TestWrongKind_ExpectValueError() -> None:
 def Test_MapRecord_TestNonListKey_ExpectValueError() -> None:
    record = {
       'kind': 'animal',
-      'key': 'Western Grey Kangaroo',
+      'key': WESTERN_GREY_KANGAROO,
    }
 
    with pytest.raises( ValueError, match='list' ):
@@ -46,18 +49,18 @@ def Test_MapRecord_TestNonListKey_ExpectValueError() -> None:
 def Test_MapRecord_TestMissingSpecies_ExpectValueError() -> None:
    record = {
       'kind': 'animal',
-      'key': [ '   ', 'Australasia Outdoor', None ],
+      'key': [ '   ', AUSTRALASIA_OUTDOOR, None ],
    }
 
-   with pytest.raises( ValueError, match='species and exhibit' ):
+   with pytest.raises( ValueError, match=SPECIES_AND_EXHIBIT ):
       ViewingSpotReferenceMapper.map_record( record )
 
 
 def Test_MapRecord_TestMissingExhibit_ExpectValueError() -> None:
    record = {
       'kind': 'animal',
-      'key': [ 'Western Grey Kangaroo', '   ', None ],
+      'key': [ WESTERN_GREY_KANGAROO, '   ', None ],
    }
 
-   with pytest.raises( ValueError, match='species and exhibit' ):
+   with pytest.raises( ValueError, match=SPECIES_AND_EXHIBIT ):
       ViewingSpotReferenceMapper.map_record( record )

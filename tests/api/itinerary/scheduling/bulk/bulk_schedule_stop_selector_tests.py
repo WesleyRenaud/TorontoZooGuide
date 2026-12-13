@@ -7,6 +7,18 @@ from api.itinerary.data_access.saved_itinerary import SavedItinerary
 from api.itinerary.scheduling.bulk.bulk_schedule_stop_selector import BulkScheduleStopSelector
 from api.shared.enums.transportation_name import TransportationName
 
+AFRICAN_LION = 'African Lion'
+AFRICAN_PENGUIN = 'African Penguin'
+AFRICA_SAVANNA = 'Africa Savanna'
+ALDABRA_TORTOISE = 'Aldabra Tortoise'
+AUSTRALASIA_PAVILION = 'Australasia Pavilion'
+DATE_2026_06_20 = '2026-06-20'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_08_AM = '10:08 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_00_AM = '9:00 AM'
+TIME_9_30_AM = '9:30 AM'
 
 CAROUSEL = 'Conservation Carousel'
 AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
@@ -15,17 +27,17 @@ ALDABRA_INDOOR_ENCLOSURE = 'Ring-Tailed Lemur Enclosure'
 
 def _saved() -> SavedItinerary:
    return SavedItinerary(
-      date_value='2026-06-20',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_20,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='10:00 AM',
-            end_time='10:08 AM' ),
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_08_AM ),
          ItineraryAnimalRecord(
             species='Cheetah',
             exhibit='Indo-Malaya Outdoor',
@@ -33,7 +45,7 @@ def _saved() -> SavedItinerary:
             new_likelihood=100 ),
          ItineraryAnimalRecord(
             species='Masai Giraffe',
-            exhibit='Africa Savanna',
+            exhibit=AFRICA_SAVANNA,
             enclosure_name='Outdoor',
             old_likelihood=None,
             new_likelihood=100,
@@ -51,7 +63,7 @@ def _saved() -> SavedItinerary:
             old_likelihood=None,
             new_likelihood=100,
             added_as_attraction=True,
-            start_time='11:00 AM',
+            start_time=TIME_11_00_AM,
             end_time='11:20 AM' ),
          ItineraryTransportationRecord(
             transportation=TransportationName.ZOOMOBILE,
@@ -97,7 +109,7 @@ def Test_Animals_TestScheduledOnly_ExpectTimedAnimals() -> None:
       for animal in BulkScheduleStopSelector.animals(
          _saved(),
          only_previously_scheduled=True )
-   ] == [ 'African Lion' ]
+   ] == [ AFRICAN_LION ]
 
 
 def Test_Animals_TestAllGuestAnimals_ExpectTransportationOnlyOmitted() -> None:
@@ -106,7 +118,7 @@ def Test_Animals_TestAllGuestAnimals_ExpectTransportationOnlyOmitted() -> None:
       for animal in BulkScheduleStopSelector.animals(
          _saved(),
          only_previously_scheduled=False )
-   ] == [ 'African Lion', 'Cheetah' ]
+   ] == [ AFRICAN_LION, 'Cheetah' ]
 
 
 def Test_Transportations_TestAttractionModeOnly_ExpectAttractionModeRows() -> None:
@@ -127,28 +139,28 @@ def Test_TransitTransportations_TestTransitMode_ExpectTransitRows() -> None:
 
 def Test_StopsMatchingPrevious_TestPreviouslyScheduledSpecies_ExpectPostSaveRows() -> None:
    before = SavedItinerary(
-      date_value='2026-06-20',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_20,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='Aldabra Tortoise',
-            exhibit='Australasia Pavilion',
+            species=ALDABRA_TORTOISE,
+            exhibit=AUSTRALASIA_PAVILION,
             enclosure_name='Outdoor',
             old_likelihood=None,
             new_likelihood=100,
-            start_time='10:00 AM',
-            end_time='10:08 AM' ),
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_08_AM ),
       ],
    )
    after = SavedItinerary(
-      date_value='2026-06-20',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_20,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='Aldabra Tortoise',
-            exhibit='Australasia Pavilion',
+            species=ALDABRA_TORTOISE,
+            exhibit=AUSTRALASIA_PAVILION,
             enclosure_name='Indoor',
             old_likelihood=None,
             new_likelihood=100 ),
@@ -160,43 +172,43 @@ def Test_StopsMatchingPrevious_TestPreviouslyScheduledSpecies_ExpectPostSaveRows
    assert [
       ( animal.species, animal.enclosure_name )
       for animal in stops
-   ] == [ ( 'Aldabra Tortoise', 'Indoor' ) ]
+   ] == [ ( ALDABRA_TORTOISE, 'Indoor' ) ]
 
 
 def Test_StopsMatchingPrevious_TestLionScheduledPenguinNot_ExpectLionOnly() -> None:
    before = SavedItinerary(
-      date_value='2026-06-20',
-      arrival_time='9:00 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_20,
+      arrival_time=TIME_9_00_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='10:00 AM',
-            end_time='10:08 AM' ),
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_08_AM ),
          ItineraryAnimalRecord(
-            species='African Penguin',
-            exhibit='Africa Savanna',
+            species=AFRICAN_PENGUIN,
+            exhibit=AFRICA_SAVANNA,
             enclosure_name='Outdoor',
             old_likelihood=None,
             new_likelihood=100 ),
       ],
    )
    after = SavedItinerary(
-      date_value='2026-06-20',
-      arrival_time='9:00 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_20,
+      arrival_time=TIME_9_00_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100 ),
          ItineraryAnimalRecord(
-            species='African Penguin',
-            exhibit='Africa Savanna',
+            species=AFRICAN_PENGUIN,
+            exhibit=AFRICA_SAVANNA,
             enclosure_name='Outdoor',
             old_likelihood=None,
             new_likelihood=100 ),
@@ -205,33 +217,33 @@ def Test_StopsMatchingPrevious_TestLionScheduledPenguinNot_ExpectLionOnly() -> N
 
    stops = BulkScheduleStopSelector.stops_matching_previous( before, after )
 
-   assert [ animal.species for animal in stops ] == [ 'African Lion' ]
+   assert [ animal.species for animal in stops ] == [ AFRICAN_LION ]
 
 
 def Test_StopsMatchingPrevious_TestAldabraRainforestOutdoorToIndoor_ExpectIndoorRow() -> None:
    before = SavedItinerary(
       date_value='2026-07-19',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='Aldabra Tortoise',
+            species=ALDABRA_TORTOISE,
             exhibit=AFRICAN_RAINFOREST_PAVILION,
             enclosure_name='Outdoor',
             old_likelihood=None,
             new_likelihood=100,
-            start_time='10:00 AM',
-            end_time='10:08 AM',
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_08_AM,
          ),
       ],
    )
    after = SavedItinerary(
       date_value='2026-07-20',
-      arrival_time='11:00 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_11_00_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='Aldabra Tortoise',
+            species=ALDABRA_TORTOISE,
             exhibit=AFRICAN_RAINFOREST_PAVILION,
             enclosure_name=ALDABRA_INDOOR_ENCLOSURE,
             old_likelihood=None,
@@ -245,22 +257,22 @@ def Test_StopsMatchingPrevious_TestAldabraRainforestOutdoorToIndoor_ExpectIndoor
    assert [
       ( animal.species, animal.enclosure_name )
       for animal in stops
-   ] == [ ( 'Aldabra Tortoise', ALDABRA_INDOOR_ENCLOSURE ) ]
+   ] == [ ( ALDABRA_TORTOISE, ALDABRA_INDOOR_ENCLOSURE ) ]
 
 
 def Test_Stops_TestClearedAttractionSchedule_ExpectCarouselStillSelected() -> None:
    saved = SavedItinerary(
-      date_value='2026-06-20',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_20,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='10:00 AM',
-            end_time='10:08 AM' ),
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_08_AM ),
       ],
       attraction_rows=[
          ItineraryAttractionRecord(
@@ -297,7 +309,7 @@ def Test_Stops_TestAllGuestStops_ExpectAnimalsAttractionsAndTransportation() -> 
       ( getattr( stop, 'species', None ), getattr( stop, 'attraction', None ), getattr( stop, 'transportation', None ) )
       for stop in stops
    ] == [
-      ( 'African Lion', None, None ),
+      ( AFRICAN_LION, None, None ),
       ( 'Cheetah', None, None ),
       ( None, CAROUSEL, None ),
       ( None, TransportationName.ZOOMOBILE, TransportationName.ZOOMOBILE ),

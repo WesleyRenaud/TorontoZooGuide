@@ -38,6 +38,8 @@ from api.shared.enums import ItineraryErrorType
 from api.types import Types
 from api.zoo_hours.data_access.zoo_hours_provider import ZooHoursProvider
 
+TIME_2_10_PM = '2:10 PM'
+TIME_9_50_AM = '9:50 AM'
 
 ITINERARY_DATE = '2026-06-15'
 ARRIVAL_TIME = '10:00 AM'
@@ -617,7 +619,7 @@ def Test_SetArrivalTime_TestOverflowConfirmedDropAll_ExpectPersistedAndDropped(
 def Test_SetArrivalTime_TestOverflowConfirmedKeep_ExpectExpandedArrival(
       stub_request_connection: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   expanded_arrival_time = '9:50 AM'
+   expanded_arrival_time = TIME_9_50_AM
    overflow_item = object()
    overflow_reason = ItineraryResultReason(
       code=ItineraryErrorType.SCHEDULED_ITEM_OUTSIDE_VISIT_HOURS )
@@ -694,8 +696,8 @@ def Test_SetArrivalTime_TestOverflowConfirmedKeep_ExpectExpandedArrival(
 def Test_SetArrivalTime_TestOverflowConfirmedKeepBoth_ExpectArrivalAndDeparturePersisted(
       stub_request_connection: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   expanded_arrival_time = '9:50 AM'
-   expanded_departure_time = '2:10 PM'
+   expanded_arrival_time = TIME_9_50_AM
+   expanded_departure_time = TIME_2_10_PM
    overflow_item = object()
    overflow_reason = ItineraryResultReason(
       code=ItineraryErrorType.SCHEDULED_ITEM_OUTSIDE_VISIT_HOURS )
@@ -1101,8 +1103,8 @@ def Test_SetDepartureTime_TestOverflowConfirmedDropAll_ExpectPersistedAndDropped
 def Test_SetDepartureTime_TestOverflowConfirmedKeepBoth_ExpectArrivalAndDeparturePersisted(
       stub_request_connection: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   expanded_arrival_time = '9:50 AM'
-   expanded_departure_time = '2:10 PM'
+   expanded_arrival_time = TIME_9_50_AM
+   expanded_departure_time = TIME_2_10_PM
    overflow_item = object()
    overflow_reason = ItineraryResultReason(
       code=ItineraryErrorType.SCHEDULED_ITEM_OUTSIDE_VISIT_HOURS )

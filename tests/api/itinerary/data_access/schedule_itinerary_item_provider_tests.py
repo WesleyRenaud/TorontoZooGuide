@@ -236,7 +236,7 @@ def Test_InsertItineraryEventSchedule_TestLunchEvent_ExpectInserted(
 
 def Test_InsertItineraryGuardiansTalk_TestTalk_ExpectInserted(
       schedule_item_conn: sqlite3.Connection ) -> None:
-   talk_name = 'African Lion'
+   talk_name = LION_SPECIES
    start_time = '2:00 PM'
    duration_minutes = 30
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )

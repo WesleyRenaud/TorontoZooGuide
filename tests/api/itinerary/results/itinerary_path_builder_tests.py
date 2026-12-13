@@ -13,6 +13,7 @@ from api.itinerary.routing.walk_route_leg import WalkRouteLeg
 from api.itinerary.routing.walk_route_point import WalkRoutePoint
 from api.shared.enums import ScheduleItemKind
 
+AFRICAN_LION_AFRICA_SAVANNA_OUTDOOR = 'African Lion||Africa Savanna||Outdoor'
 
 SAVED_ROUTE = ItineraryWalkRoute(
    stops=[
@@ -22,7 +23,7 @@ SAVED_ROUTE = ItineraryWalkRoute(
          walk_node_id='n-1' ),
       ItineraryWalkRouteStop(
          schedule_item_kind=ScheduleItemKind.ANIMAL,
-         item_key='African Lion||Africa Savanna||Outdoor',
+         item_key=AFRICAN_LION_AFRICA_SAVANNA_OUTDOOR,
          walk_node_id='n-2',
          start_time='10:00 AM',
          end_time='10:30 AM' ),
@@ -30,7 +31,7 @@ SAVED_ROUTE = ItineraryWalkRoute(
    legs=[
       WalkRouteLeg(
          from_item_key='entrance',
-         to_item_key='African Lion||Africa Savanna||Outdoor',
+         to_item_key=AFRICAN_LION_AFRICA_SAVANNA_OUTDOOR,
          from_schedule_item_kind=ScheduleItemKind.ENTRANCE,
          to_schedule_item_kind=ScheduleItemKind.ANIMAL,
          node_ids=[ 'n-1', 'n-2' ],

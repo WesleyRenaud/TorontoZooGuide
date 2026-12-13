@@ -6,6 +6,9 @@ import pytest
 
 from api.restrooms.data_access.restroom_status_provider import RestroomStatusProvider
 
+DATE_2026_07_01 = '2026-07-01'
+DATE_2026_07_15 = '2026-07-15'
+UPDATED_CLOSURE = 'Updated closure.'
 
 RESTROOM = 'Entrance Restroom'
 CLOSED_MESSAGE = 'Out of order.'
@@ -93,9 +96,9 @@ def Test_SaveClosedStatus_TestExistingRow_ExpectUpdatesClosedFields(
    result = RestroomStatusProvider.save_closed_status(
       restroom_status_conn,
       restroom=RESTROOM,
-      start_date='2026-07-01',
-      end_date='2026-07-15',
-      message='Updated closure.' )
+      start_date=DATE_2026_07_01,
+      end_date=DATE_2026_07_15,
+      message=UPDATED_CLOSURE )
 
    assert result is True
 
@@ -106,4 +109,4 @@ def Test_SaveClosedStatus_TestExistingRow_ExpectUpdatesClosedFields(
       """,
       ( RESTROOM, ) ).fetchone()
 
-   assert tuple( row ) == ( 1, 'Updated closure.', '2026-07-01', '2026-07-15' )
+   assert tuple( row ) == ( 1, UPDATED_CLOSURE, DATE_2026_07_01, DATE_2026_07_15 )

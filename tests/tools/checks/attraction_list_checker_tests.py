@@ -12,6 +12,9 @@ from tools.checks.attraction_listing import AttractionListing
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
+FACE_PAINTING_BODY_ART_AND_HENNA = 'Face Painting, Body Art, and Henna!'
+STINGRAY_BAY = 'Stingray Bay'
+STINGRAY_BAY_2 = '  Stingray Bay'
 
 class AttractionLink( NamedTuple ):
    name: str
@@ -93,7 +96,7 @@ def Test_CheckLists_TestWebsiteOnly_ExpectWebsiteMiss(
       monkeypatch,
       _page( [
          PageCard( '/tz/splash', SPLASH ),
-         PageCard( '/tz/stingray', 'Stingray Bay' ),
+         PageCard( '/tz/stingray', STINGRAY_BAY ),
       ] ),
    )
 
@@ -101,7 +104,7 @@ def Test_CheckLists_TestWebsiteOnly_ExpectWebsiteMiss(
 
    assert result == 1
    assert CheckReport.category_line( 'checks.websiteOnly', 1 ) in output
-   assert '  Stingray Bay' in output
+   assert STINGRAY_BAY_2 in output
    assert CheckReport.category_line( 'checks.appOnly', 0 ) in output
    assert 'Conservation Carousel' not in output
 
@@ -128,7 +131,7 @@ def Test_CheckLists_TestWebsiteImage_ExpectWebPhoto(
 
    assert result == 1
    assert 'https://www.torontozoo.com/!/img/pg/attractions/stingray.jpg' in output
-   assert '  Stingray Bay' in output
+   assert STINGRAY_BAY_2 in output
 
 
 def Test_CheckLists_TestAppOnly_ExpectAppMiss(
@@ -201,7 +204,7 @@ def Test_CheckLists_TestSharedLink_ExpectMatched(
       monkeypatch,
       _page( [
          PageCard( '/tz/splash', SPLASH ),
-         PageCard( '/tz/facepainting', 'Face Painting, Body Art, and Henna!' ),
+         PageCard( '/tz/facepainting', FACE_PAINTING_BODY_ART_AND_HENNA ),
       ] ),
    )
 
@@ -210,7 +213,7 @@ def Test_CheckLists_TestSharedLink_ExpectMatched(
    assert result == 0
    assert FRONT_GATES not in output
    assert TUNDRA not in output
-   assert 'Face Painting, Body Art, and Henna!' not in output
+   assert FACE_PAINTING_BODY_ART_AND_HENNA not in output
    assert CheckReport.category_line( 'checks.websiteOnly', 0 ) in output
    assert CheckReport.category_line( 'checks.appOnly', 0 ) in output
 
@@ -245,7 +248,7 @@ def Test_CheckLists_TestBothSides_ExpectIssueCount(
       monkeypatch,
       _page( [
          PageCard( '/tz/splash', SPLASH ),
-         PageCard( '/tz/stingray', 'Stingray Bay' ),
+         PageCard( '/tz/stingray', STINGRAY_BAY ),
       ] ),
    )
 
@@ -253,7 +256,7 @@ def Test_CheckLists_TestBothSides_ExpectIssueCount(
 
    assert result == 2
    assert output.startswith( f'Attraction list check for { TODAY.isoformat() }.' )
-   assert '  Stingray Bay' in output
+   assert STINGRAY_BAY_2 in output
    assert f'  { CLIMB }' in output
 
 
@@ -273,7 +276,7 @@ def Test_CheckLists_TestAllowedWebsiteAttraction_ExpectIgnored(
       _page( [
          PageCard( '/tz/splash', SPLASH ),
          PageCard( '/tz/allowed', name ),
-         PageCard( '/tz/stingray', 'Stingray Bay' ),
+         PageCard( '/tz/stingray', STINGRAY_BAY ),
       ] ),
    )
 
@@ -281,7 +284,7 @@ def Test_CheckLists_TestAllowedWebsiteAttraction_ExpectIgnored(
 
    assert result == 1
    assert f'  { name }' not in output
-   assert '  Stingray Bay' in output
+   assert STINGRAY_BAY_2 in output
    assert CheckReport.category_line( 'checks.websiteOnly', 1 ) in output
 
 

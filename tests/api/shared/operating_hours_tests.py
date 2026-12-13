@@ -3,10 +3,11 @@ from __future__ import annotations
 from api.shared.calendar_dates import DateValues
 from api.shared.operating_hours import OperatingHours
 
+TIME_4_00_PM = '4:00 PM'
 
 def Test_FromScheduleTimes_TestValidTimes_ExpectSecondsRange() -> None:
    open_time = '10:00 AM'
-   close_time = '4:00 PM'
+   close_time = TIME_4_00_PM
 
    hours = OperatingHours.from_schedule_times( open_time, close_time )
 
@@ -17,7 +18,7 @@ def Test_FromScheduleTimes_TestValidTimes_ExpectSecondsRange() -> None:
 
 def Test_FromScheduleTimes_TestMissingOpenTime_ExpectNone() -> None:
    open_time = None
-   close_time = '4:00 PM'
+   close_time = TIME_4_00_PM
 
    hours = OperatingHours.from_schedule_times( open_time, close_time )
 

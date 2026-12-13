@@ -5,6 +5,8 @@ from typing import NamedTuple
 
 from tools.checks.station_closure_reader import StationClosureReader
 
+EURASIA_ZOOMOBILE_STATION = 'Eurasia Zoomobile Station'
+TUNDRA_ZOOMOBILE_STATION = 'Tundra Zoomobile Station'
 
 class StationClosureNotice( NamedTuple ):
    station: str
@@ -35,7 +37,7 @@ def Test_Read_TestEurasiaClosure_ExpectOpenEnded() -> None:
       ),
    ] )
 
-   assert notices == [ StationClosureNotice( 'Eurasia Zoomobile Station', None, None ) ]
+   assert notices == [ StationClosureNotice( EURASIA_ZOOMOBILE_STATION, None, None ) ]
 
 
 def Test_Read_TestMainStationRelocation_ExpectNothing() -> None:
@@ -59,7 +61,7 @@ def Test_Read_TestTundraPrivateEvent_ExpectHeadingRange() -> None:
    ], date( 2026, 4, 21 ) )
 
    assert notices == [
-      StationClosureNotice( 'Tundra Zoomobile Station', date( 2026, 4, 20 ), date( 2026, 4, 22 ) ),
+      StationClosureNotice( TUNDRA_ZOOMOBILE_STATION, date( 2026, 4, 20 ), date( 2026, 4, 22 ) ),
    ]
 
 
@@ -73,7 +75,7 @@ def Test_Read_TestSingleDay_ExpectThatDay() -> None:
    ] )
 
    assert notices == [
-      StationClosureNotice( 'Tundra Zoomobile Station', date( 2026, 5, 14 ), date( 2026, 5, 14 ) ),
+      StationClosureNotice( TUNDRA_ZOOMOBILE_STATION, date( 2026, 5, 14 ), date( 2026, 5, 14 ) ),
    ]
 
 
@@ -130,7 +132,7 @@ def Test_Read_TestDateAfterOtherSentence_ExpectOpenEnded() -> None:
       ),
    ], date( 2026, 4, 21 ) )
 
-   assert notices == [ StationClosureNotice( 'Eurasia Zoomobile Station', None, None ) ]
+   assert notices == [ StationClosureNotice( EURASIA_ZOOMOBILE_STATION, None, None ) ]
 
 
 def Test_Read_TestSentenceDate_ExpectSentenceRange() -> None:
@@ -142,7 +144,7 @@ def Test_Read_TestSentenceDate_ExpectSentenceRange() -> None:
    ] )
 
    assert notices == [
-      StationClosureNotice( 'Tundra Zoomobile Station', date( 2026, 4, 20 ), date( 2026, 4, 22 ) ),
+      StationClosureNotice( TUNDRA_ZOOMOBILE_STATION, date( 2026, 4, 20 ), date( 2026, 4, 22 ) ),
    ]
 
 

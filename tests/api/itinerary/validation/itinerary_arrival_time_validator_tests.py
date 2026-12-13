@@ -7,21 +7,28 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
+TIME_00_15 = '00:15'
+TIME_08_45 = '08:45'
+TIME_09_30 = '09:30'
+TIME_10_00 = '10:00'
+TIME_17_00 = '17:00'
+TIME_18_00 = '18:00'
+TIME_19_00 = '19:00'
 
 ZOO_HOURS = ZooHoursRecord(
    operating_date='2026-06-15',
    early_admission_time=None,
-   open_time='09:30',
-   last_admission_time='18:00',
-   close_time='19:00',
+   open_time=TIME_09_30,
+   last_admission_time=TIME_18_00,
+   close_time=TIME_19_00,
 )
 
 EARLY_ADMISSION_ZOO_HOURS = ZooHoursRecord(
    operating_date='2026-06-20',
    early_admission_time='09:00',
-   open_time='09:30',
-   last_admission_time='18:00',
-   close_time='19:00',
+   open_time=TIME_09_30,
+   last_admission_time=TIME_18_00,
+   close_time=TIME_19_00,
 )
 
 
@@ -79,7 +86,7 @@ def Test_ValidateForZooHours_TestBeforeOpen_ExpectOutOfBounds() -> None:
    minutes_before_open = DateValues.time_value_in_minutes( '00:30' )
    arrival_time = DateValues.schedule_time_key_from_minutes(
       DateValues.time_value_in_minutes( ZOO_HOURS.open_time ) - minutes_before_open )
-   departure_time = '17:00'
+   departure_time = TIME_17_00
 
    error_type = ItineraryArrivalTimeValidator.validate_for_zoo_hours(
       arrival_time,
@@ -90,7 +97,7 @@ def Test_ValidateForZooHours_TestBeforeOpen_ExpectOutOfBounds() -> None:
 
 
 def Test_ValidateForZooHours_TestEqualsDeparture_ExpectOrderInvalid() -> None:
-   departure_time = '17:00'
+   departure_time = TIME_17_00
    arrival_time = departure_time
 
    error_type = ItineraryArrivalTimeValidator.validate_for_zoo_hours(
@@ -102,8 +109,8 @@ def Test_ValidateForZooHours_TestEqualsDeparture_ExpectOrderInvalid() -> None:
 
 
 def Test_ValidateForZooHours_TestWithinHours_ExpectSuccess() -> None:
-   arrival_time = '10:00'
-   departure_time = '17:00'
+   arrival_time = TIME_10_00
+   departure_time = TIME_17_00
 
    error_type = ItineraryArrivalTimeValidator.validate_for_zoo_hours(
       arrival_time,
@@ -114,7 +121,7 @@ def Test_ValidateForZooHours_TestWithinHours_ExpectSuccess() -> None:
 
 
 def Test_ValidateForZooHours_TestNoDeparture_ExpectSuccess() -> None:
-   arrival_time = '10:00'
+   arrival_time = TIME_10_00
    departure_time = None
 
    error_type = ItineraryArrivalTimeValidator.validate_for_zoo_hours(
@@ -126,7 +133,7 @@ def Test_ValidateForZooHours_TestNoDeparture_ExpectSuccess() -> None:
 
 
 def Test_ValidateForZooHours_TestAfterLastAdmission_ExpectOutOfBounds() -> None:
-   minutes_after_last_admission = DateValues.time_value_in_minutes( '00:15' )
+   minutes_after_last_admission = DateValues.time_value_in_minutes( TIME_00_15 )
    arrival_time = DateValues.add_minutes_to_time(
       ZOO_HOURS.last_admission_time,
       minutes_after_last_admission )
@@ -142,7 +149,7 @@ def Test_ValidateForZooHours_TestAfterLastAdmission_ExpectOutOfBounds() -> None:
 
 def Test_ValidateForZooHours_TestEarlyAdmissionArrival_ExpectSuccess() -> None:
    arrival_time = EARLY_ADMISSION_ZOO_HOURS.early_admission_time
-   departure_time = '17:00'
+   departure_time = TIME_17_00
 
    error_type = ItineraryArrivalTimeValidator.validate_for_zoo_hours(
       arrival_time,
@@ -153,11 +160,11 @@ def Test_ValidateForZooHours_TestEarlyAdmissionArrival_ExpectSuccess() -> None:
 
 
 def Test_ValidateForZooHours_TestBeforeEarlyAdmission_ExpectOutOfBounds() -> None:
-   minutes_before_early_admission = DateValues.time_value_in_minutes( '00:15' )
+   minutes_before_early_admission = DateValues.time_value_in_minutes( TIME_00_15 )
    arrival_time = DateValues.schedule_time_key_from_minutes(
       DateValues.time_value_in_minutes( EARLY_ADMISSION_ZOO_HOURS.early_admission_time )
       - minutes_before_early_admission )
-   departure_time = '17:00'
+   departure_time = TIME_17_00
 
    error_type = ItineraryArrivalTimeValidator.validate_for_zoo_hours(
       arrival_time,
@@ -168,8 +175,8 @@ def Test_ValidateForZooHours_TestBeforeEarlyAdmission_ExpectOutOfBounds() -> Non
 
 
 def Test_ValidateForZooHours_TestArrivalAfterDeparture_ExpectOrderInvalid() -> None:
-   departure_time = '17:00'
-   minutes_after_departure = DateValues.time_value_in_minutes( '00:15' )
+   departure_time = TIME_17_00
+   minutes_after_departure = DateValues.time_value_in_minutes( TIME_00_15 )
    arrival_time = DateValues.add_minutes_to_time(
       departure_time,
       minutes_after_departure )
@@ -183,8 +190,8 @@ def Test_ValidateForZooHours_TestArrivalAfterDeparture_ExpectOrderInvalid() -> N
 
 
 def Test_ValidateForZooHours_TestBeforeOpenWithoutFixedStart_ExpectOutOfBounds() -> None:
-   arrival_time = '08:45'
-   departure_time = '17:00'
+   arrival_time = TIME_08_45
+   departure_time = TIME_17_00
 
    error_type = ItineraryArrivalTimeValidator.validate_for_zoo_hours(
       arrival_time,
@@ -195,8 +202,8 @@ def Test_ValidateForZooHours_TestBeforeOpenWithoutFixedStart_ExpectOutOfBounds()
 
 
 def Test_ValidateForZooHours_TestFixedZooStartBeforeOpen_ExpectSuccess() -> None:
-   arrival_time = '08:45'
-   departure_time = '17:00'
+   arrival_time = TIME_08_45
+   departure_time = TIME_17_00
    fixed_zoo_start_times = ( arrival_time, )
 
    error_type = ItineraryArrivalTimeValidator.validate_for_zoo_hours(

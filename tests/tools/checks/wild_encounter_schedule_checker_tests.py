@@ -18,6 +18,13 @@ from tools.checks.wild_encounter_comparison import WildEncounterComparison
 from tools.checks.wild_encounter_detail_image import WildEncounterDetailImage
 from tools.checks.wild_encounter_schedule_checker import WildEncounterScheduleChecker as CHECKER
 
+DATE_2026_11_04 = '2026-11-04'
+DATE_2026_11_06 = '2026-11-06'
+DATE_2026_11_07 = '2026-11-07'
+MASAI_GIRAFFE = 'Masai Giraffe'
+NOVEMBER_2_2026_THROUGH_NOVEMBER_4_2026 = 'November 2, 2026 through November 4, 2026.'
+NOVEMBER_2_2026_THROUGH_NOVEMBER_6_2026 = 'November 2, 2026 through November 6, 2026.'
+PENGUIN_SPLASH = 'Penguin Splash'
 
 class EncounterListing( NamedTuple ):
    name: str
@@ -279,7 +286,7 @@ def Test_CheckSchedules_TestAppOnlyEncounter_ExpectScheduleRemoved(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ EncounterListing( GIRAFFE, GIRAFFE_LINK ), EncounterListing( 'Masai Giraffe', KANGAROO_LINK ) ],
+      [ EncounterListing( GIRAFFE, GIRAFFE_LINK ), EncounterListing( MASAI_GIRAFFE, KANGAROO_LINK ) ],
       [
          EncounterSchedule(
             GIRAFFE,
@@ -288,7 +295,7 @@ def Test_CheckSchedules_TestAppOnlyEncounter_ExpectScheduleRemoved(
             CLOCK,
          ),
          EncounterSchedule(
-            'Masai Giraffe',
+            MASAI_GIRAFFE,
             SCHEDULE_START.isoformat(),
             SCHEDULE_END.isoformat(),
             CLOCK,
@@ -304,17 +311,17 @@ def Test_CheckSchedules_TestAppOnlyEncounter_ExpectScheduleRemoved(
    output = capsys.readouterr().out
    assert result == 0
    assert CheckReport.category_line( 'checks.scheduledInAppOnly', 1 ) in output
-   photo = WildEncounterDetailImage.source( 'Masai Giraffe' )
+   photo = WildEncounterDetailImage.source( MASAI_GIRAFFE )
    assert f'  { _encounter_label( "Masai Giraffe" ) }' in output
    assert photo in output
    assert CheckReport.text( 'checks.removedSchedule' ) in output
-   assert _schedule_count( database, 'Masai Giraffe' ) == 0
+   assert _schedule_count( database, MASAI_GIRAFFE ) == 0
    assert _schedule_count( database, GIRAFFE ) == 1
    assert f'  { _encounter_label( GIRAFFE ) }' not in output
    assert CheckReport.category_line( 'checks.scheduledOnWebsiteOnly', 0 ) in output
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 0 ) in output
    html = _email( output, result )
-   assert 'Masai Giraffe' in html
+   assert MASAI_GIRAFFE in html
    assert CheckEmailRenderer.image_src( photo ) in html
    assert CheckReport.text( 'checks.scheduledInAppOnly' ) in html
    assert CheckReport.text( 'checks.removedSchedule' ) in html
@@ -422,9 +429,9 @@ def Test_CheckSchedules_TestUnscheduledEncounter_ExpectWindowFixed(
       _schedule_page( [
          ScheduleSlot( WEBSITE_CLOCK, GIRAFFE ),
          ScheduleSlot( WEBSITE_CLOCK, SNOW_LEOPARD_WEBSITE ),
-         ScheduleSlot( WEBSITE_CLOCK, 'Penguin Splash' ),
+         ScheduleSlot( WEBSITE_CLOCK, PENGUIN_SPLASH ),
       ] )
-      + _encounter_card( 'Penguin Splash', penguin_image )
+      + _encounter_card( PENGUIN_SPLASH, penguin_image )
    )
    pages[ SNOW_LEOPARD_LINK ] = _booking_page( '99' )
    _install_web(
@@ -442,14 +449,14 @@ def Test_CheckSchedules_TestUnscheduledEncounter_ExpectWindowFixed(
    penguin_photo = WebsitePage.absolute_url( penguin_image )
    assert CheckReport.category_line( 'checks.scheduledOnWebsiteOnly', 1 ) in output
    assert CheckReport.join_lines( [
-      CheckReport.text( 'checks.categoryItem' ) + 'Penguin Splash',
+      CheckReport.text( 'checks.categoryItem' ) + PENGUIN_SPLASH,
       CheckReport.detail_item( CheckReport.text( 'checks.photo' ) + penguin_photo ),
    ] ) in output
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 1 ) in output
    assert f'  { _encounter_label( SNOW_LEOPARD ) }' in output
    assert f'  { SNOW_LEOPARD_WEBSITE }' not in output
    assert CheckReport.text( 'checks.setScheduleFrom' ) in output
-   assert 'November 2, 2026 through November 4, 2026.' in output
+   assert NOVEMBER_2_2026_THROUGH_NOVEMBER_4_2026 in output
    assert f'{ CheckReport.text( "format.bulletItem" ) }11:00 AM Sun, Mon, Tue, Wed, Thu, Fri, Sat' in output
    html = _email( output, result )
    assert SNOW_LEOPARD in html
@@ -476,9 +483,9 @@ def Test_CheckSchedules_TestDifferentTime_ExpectWindowFixed(
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 1 ) in output
    assert f'  { _encounter_label( GIRAFFE ) }' in output
    assert CheckReport.text( 'checks.setScheduleFrom' ) in output
-   assert 'November 2, 2026 through November 4, 2026.' in output
+   assert NOVEMBER_2_2026_THROUGH_NOVEMBER_4_2026 in output
    assert f'{ CheckReport.text( "format.bulletItem" ) }2:00 PM Sun, Mon, Tue, Wed, Thu, Fri, Sat' in output
-   assert _schedule_end( database, GIRAFFE ) == '2026-11-04'
+   assert _schedule_end( database, GIRAFFE ) == DATE_2026_11_04
    html = _email( output, result )
    assert CheckReport.text( 'checks.setScheduleFrom' ) in html
    assert CheckReport.text( 'checks.bookingDatesCompared' ) not in html
@@ -505,10 +512,10 @@ def Test_CheckSchedules_TestBookableWindowLonger_ExpectWindowViolation(
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 1 ) in output
    assert f'  { _encounter_label( GIRAFFE ) }' in output
    assert CheckReport.text( 'checks.setScheduleFrom' ) in output
-   assert 'November 2, 2026 through November 6, 2026.' in output
+   assert NOVEMBER_2_2026_THROUGH_NOVEMBER_6_2026 in output
    assert f'{ CheckReport.text( "format.bulletItem" ) }11:00 AM Sun, Mon, Tue, Wed, Thu, Fri, Sat' in output
    assert CheckReport.text( 'checks.bookableDatesNotInApp' ) not in output
-   assert _schedule_end( database, GIRAFFE ) == '2026-11-06'
+   assert _schedule_end( database, GIRAFFE ) == DATE_2026_11_06
    html = _email( output, result )
    assert CheckReport.text( 'checks.setScheduleFrom' ) in html
    assert CheckReport.text( 'checks.bookingDatesCompared' ) not in html
@@ -572,7 +579,7 @@ def Test_CheckSchedules_TestUnscheduledWithImage_ExpectPhotoAndSchedule(
       monkeypatch: pytest.MonkeyPatch,
       capsys: pytest.CaptureFixture[ str ] ) -> None:
    database = tmp_path / 'animals.db'
-   name = 'Masai Giraffe'
+   name = MASAI_GIRAFFE
    link = 'https://example.test/masai'
    _write_database( database, [ EncounterListing( name, link ) ], [] )
    pages = {
@@ -592,7 +599,7 @@ def Test_CheckSchedules_TestUnscheduledWithImage_ExpectPhotoAndSchedule(
    assert result == 0
    assert photo in output
    assert CheckReport.text( 'checks.setScheduleFrom' ) in output
-   assert _schedule_end( database, name ) == '2026-11-04'
+   assert _schedule_end( database, name ) == DATE_2026_11_04
    html = _email( output, result )
    assert CheckEmailRenderer.image_src( photo ) in html
 
@@ -721,13 +728,13 @@ def Test_CheckSchedules_TestTrailingBookableDayOutsideWeekdays_ExpectEndOnLastSc
    assert result == 0
    assert CheckReport.fixed_count == 1
    assert 'November 2, 2026 through November 7, 2026.' in output
-   assert _schedule_end( database, GIRAFFE ) == '2026-11-07'
+   assert _schedule_end( database, GIRAFFE ) == DATE_2026_11_07
    CheckReport.reset_fixed_count()
 
    CHECKER.check_schedules( database, TODAY )
 
    assert CheckReport.fixed_count == 0
-   assert _schedule_end( database, GIRAFFE ) == '2026-11-07'
+   assert _schedule_end( database, GIRAFFE ) == DATE_2026_11_07
 
 
 def Test_CheckSchedules_TestLaterDayStillDiffers_ExpectWebsiteWindow(
@@ -749,5 +756,5 @@ def Test_CheckSchedules_TestLaterDayStillDiffers_ExpectWebsiteWindow(
    assert result == 0
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 1 ) in output
    assert CheckReport.text( 'checks.setScheduleFrom' ) in output
-   assert 'November 2, 2026 through November 6, 2026.' in output
-   assert _schedule_end( database, GIRAFFE ) == '2026-11-06'
+   assert NOVEMBER_2_2026_THROUGH_NOVEMBER_6_2026 in output
+   assert _schedule_end( database, GIRAFFE ) == DATE_2026_11_06

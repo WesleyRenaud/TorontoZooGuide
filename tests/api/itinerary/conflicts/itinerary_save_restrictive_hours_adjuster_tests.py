@@ -15,6 +15,16 @@ from api.shared.enums import ItineraryAdjustmentType
 from api.shared.enums.position import Position
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
+TIME_09_00 = '09:00'
+TIME_09_30 = '09:30'
+TIME_17_00 = '17:00'
+TIME_18_00 = '18:00'
+TIME_19_00 = '19:00'
+TIME_5_00_PM = '5:00 PM'
+TIME_6_30_PM = '6:30 PM'
+TIME_9_00_AM = '9:00 AM'
+TIME_9_15_AM = '9:15 AM'
+TIME_9_30_AM = '9:30 AM'
 
 ADJUSTER_SCHEMA = """
 CREATE TABLE Itinerary (
@@ -36,17 +46,17 @@ JUNE_20_DATE = date( 2026, 6, 20 )
 JUNE_22_DATE = date( 2026, 6, 22 )
 JUNE_20_HOURS = ZooHoursRecord(
    operating_date=JUNE_20_DATE.isoformat(),
-   early_admission_time='09:00',
-   open_time='09:30',
-   last_admission_time='18:00',
-   close_time='19:00',
+   early_admission_time=TIME_09_00,
+   open_time=TIME_09_30,
+   last_admission_time=TIME_18_00,
+   close_time=TIME_19_00,
 )
 JUNE_22_HOURS = ZooHoursRecord(
    operating_date=JUNE_22_DATE.isoformat(),
    early_admission_time=None,
-   open_time='09:30',
-   last_admission_time='17:00',
-   close_time='18:00',
+   open_time=TIME_09_30,
+   last_admission_time=TIME_17_00,
+   close_time=TIME_18_00,
 )
 
 
@@ -101,7 +111,7 @@ def adjuster_conn() -> sqlite3.Connection:
             )
             VALUES ( ?, ?, ? );
       """,
-      ( JUNE_20_HOURS.operating_date, '09:00', '17:00' ) )
+      ( JUNE_20_HOURS.operating_date, TIME_09_00, TIME_17_00 ) )
    _insert_zoo_hours( conn, JUNE_20_HOURS )
    _insert_zoo_hours( conn, JUNE_22_HOURS )
    conn.commit()
@@ -113,8 +123,8 @@ def Test_Adjust_TestSameVisitDate_ExpectNoAdjustments(
       adjuster_conn: sqlite3.Connection ) -> None:
    save_input = ItinerarySaveInput(
       date=JUNE_20_DATE,
-      arrival_time='9:00 AM',
-      departure_time='17:00',
+      arrival_time=TIME_9_00_AM,
+      departure_time=TIME_17_00,
    )
 
    updated_input, adjustments = ItinerarySaveRestrictiveHoursAdjuster.adjust(
@@ -130,15 +140,15 @@ def Test_Adjust_TestSameVisitDate_ExpectNoAdjustments(
 def Test_Adjust_TestChangedArrivalWithoutSavedMatch_ExpectNoArrivalAdjustment(
       adjuster_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   arrival_time = '9:15 AM'
+   arrival_time = TIME_9_15_AM
    _stub_saved_itinerary(
       monkeypatch,
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM' )
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM )
    save_input = ItinerarySaveInput(
       date=JUNE_22_DATE,
       arrival_time=arrival_time,
-      departure_time='17:00',
+      departure_time=TIME_17_00,
    )
 
    updated_input, adjustments = ItinerarySaveRestrictiveHoursAdjuster.adjust(
@@ -154,15 +164,15 @@ def Test_Adjust_TestChangedArrivalWithoutSavedMatch_ExpectNoArrivalAdjustment(
 def Test_Adjust_TestLateArrivalAfterLastAdmission_ExpectMovedToLastAdmission(
       adjuster_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   arrival_time = '6:30 PM'
+   arrival_time = TIME_6_30_PM
    _stub_saved_itinerary(
       monkeypatch,
       arrival_time=arrival_time,
-      departure_time='5:00 PM' )
+      departure_time=TIME_5_00_PM )
    save_input = ItinerarySaveInput(
       date=JUNE_22_DATE,
       arrival_time=arrival_time,
-      departure_time='17:00',
+      departure_time=TIME_17_00,
    )
 
    updated_input, adjustments = ItinerarySaveRestrictiveHoursAdjuster.adjust(
@@ -181,14 +191,14 @@ def Test_Adjust_TestLateArrivalAfterLastAdmission_ExpectMovedToLastAdmission(
 def Test_Adjust_TestEarlyDepartureBeforeOpen_ExpectMovedToOpen(
       adjuster_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   departure_time = '9:00 AM'
+   departure_time = TIME_9_00_AM
    _stub_saved_itinerary(
       monkeypatch,
-      arrival_time='9:30 AM',
+      arrival_time=TIME_9_30_AM,
       departure_time=departure_time )
    save_input = ItinerarySaveInput(
       date=JUNE_22_DATE,
-      arrival_time='9:30 AM',
+      arrival_time=TIME_9_30_AM,
       departure_time=departure_time,
    )
 
@@ -208,15 +218,15 @@ def Test_Adjust_TestEarlyDepartureBeforeOpen_ExpectMovedToOpen(
 def Test_Adjust_TestDateChangeFromEarlyAdmissionDay_ExpectArrivalMovedToOpen(
       adjuster_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   arrival_time = '9:00 AM'
+   arrival_time = TIME_9_00_AM
    _stub_saved_itinerary(
       monkeypatch,
       arrival_time=arrival_time,
-      departure_time='5:00 PM' )
+      departure_time=TIME_5_00_PM )
    save_input = ItinerarySaveInput(
       date=JUNE_22_DATE,
       arrival_time=arrival_time,
-      departure_time='17:00',
+      departure_time=TIME_17_00,
    )
 
    updated_input, adjustments = ItinerarySaveRestrictiveHoursAdjuster.adjust(
@@ -239,11 +249,11 @@ def Test_Adjust_TestDateChangeWithLateDeparture_ExpectDepartureMovedToClose(
    departure_time = '8:00 PM'
    _stub_saved_itinerary(
       monkeypatch,
-      arrival_time='9:30 AM',
+      arrival_time=TIME_9_30_AM,
       departure_time=departure_time )
    save_input = ItinerarySaveInput(
       date=JUNE_22_DATE,
-      arrival_time='9:30 AM',
+      arrival_time=TIME_9_30_AM,
       departure_time=departure_time,
    )
 
@@ -263,15 +273,15 @@ def Test_Adjust_TestDateChangeWithLateDeparture_ExpectDepartureMovedToClose(
 def Test_Adjust_TestEarlyAdmissionArrival_ExpectAdjustmentDict(
       adjuster_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   arrival_time = '9:15 AM'
+   arrival_time = TIME_9_15_AM
    _stub_saved_itinerary(
       monkeypatch,
       arrival_time=arrival_time,
-      departure_time='5:00 PM' )
+      departure_time=TIME_5_00_PM )
    save_input = ItinerarySaveInput(
       date=JUNE_22_DATE,
       arrival_time=arrival_time,
-      departure_time='17:00',
+      departure_time=TIME_17_00,
    )
    expected_adjustment = ItineraryAdjustment(
       type=ItineraryAdjustmentType.ARRIVAL_TIME_ADJUSTED,
@@ -296,14 +306,14 @@ def Test_Adjust_TestEarlyAdmissionArrival_ExpectAdjustmentDict(
 def Test_Adjust_TestLateDepartureOnShorterDay_ExpectAdjustmentDict(
       adjuster_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   departure_time = '6:30 PM'
+   departure_time = TIME_6_30_PM
    _stub_saved_itinerary(
       monkeypatch,
-      arrival_time='9:30 AM',
+      arrival_time=TIME_9_30_AM,
       departure_time=departure_time )
    save_input = ItinerarySaveInput(
       date=JUNE_22_DATE,
-      arrival_time='9:30 AM',
+      arrival_time=TIME_9_30_AM,
       departure_time=departure_time,
    )
    expected_adjustment = ItineraryAdjustment(
@@ -329,14 +339,14 @@ def Test_Adjust_TestLateDepartureOnShorterDay_ExpectAdjustmentDict(
 def Test_Adjust_TestChangedDepartureWithoutSavedMatch_ExpectNoDepartureAdjustment(
       adjuster_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   departure_time = '19:00'
+   departure_time = TIME_19_00
    _stub_saved_itinerary(
       monkeypatch,
-      arrival_time='9:30 AM',
-      departure_time='6:30 PM' )
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_6_30_PM )
    save_input = ItinerarySaveInput(
       date=JUNE_22_DATE,
-      arrival_time='9:30 AM',
+      arrival_time=TIME_9_30_AM,
       departure_time=departure_time,
    )
 
@@ -353,7 +363,7 @@ def Test_Adjust_TestChangedDepartureWithoutSavedMatch_ExpectNoDepartureAdjustmen
 def Test_Adjust_TestShortVisitDateChange_ExpectArrivalOnlyAdjusted(
       adjuster_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   arrival_time = '9:15 AM'
+   arrival_time = TIME_9_15_AM
    departure_time = '9:35 AM'
    _stub_saved_itinerary(
       monkeypatch,

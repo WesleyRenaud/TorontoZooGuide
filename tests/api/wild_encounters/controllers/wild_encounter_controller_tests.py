@@ -19,6 +19,9 @@ from api.types import Types
 from api.wild_encounters.controllers.wild_encounter_controller import WildEncounterController
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
+TIME_14_00 = '14:00'
+TIME_2_00_PM = '2:00 PM'
+TIME_3_30_PM = '3:30 PM'
 
 WILD_ENCOUNTER_NAME = 'African Rainforest'
 VISIT_MONTH = 'June'
@@ -30,7 +33,7 @@ OCCURRENCE_DATE = '2026-06-15'
 
 WILD_ENCOUNTER_SCHEDULE_ROWS = [
    {
-      'time': '2:00 PM',
+      'time': TIME_2_00_PM,
       'monday': True,
       'tuesday': False,
       'wednesday': True,
@@ -40,7 +43,7 @@ WILD_ENCOUNTER_SCHEDULE_ROWS = [
       'sunday': True,
    },
    {
-      'time': '3:30 PM',
+      'time': TIME_3_30_PM,
       'monday': False,
       'tuesday': True,
       'wednesday': False,
@@ -65,7 +68,7 @@ WILD_ENCOUNTER_SCHEDULE_BODY_SIMPLE = {
    'endDate': SCHEDULE_END_DATE,
    'scheduleRows': [
       {
-         'time': '2:00 PM',
+         'time': TIME_2_00_PM,
          'monday': True,
          'tuesday': False,
          'wednesday': False,
@@ -79,7 +82,7 @@ WILD_ENCOUNTER_SCHEDULE_BODY_SIMPLE = {
 }
 
 
-def _sample_wild_encounter( *, start_time: str = '2:00 PM' ) -> WildEncounter:
+def _sample_wild_encounter( *, start_time: str = TIME_2_00_PM ) -> WildEncounter:
    return WildEncounter(
       name=WILD_ENCOUNTER_NAME,
       meeting_spot='Rainforest Pavilion',
@@ -90,7 +93,7 @@ def _sample_wild_encounter( *, start_time: str = '2:00 PM' ) -> WildEncounter:
 
 
 def _sample_occurrence() -> ScheduledOccurrence:
-   return ScheduledOccurrence( date=OCCURRENCE_DATE, time='2:00 PM' )
+   return ScheduledOccurrence( date=OCCURRENCE_DATE, time=TIME_2_00_PM )
 
 
 @pytest.fixture
@@ -99,12 +102,12 @@ def stub_wild_encounter_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubWi
    StubWildEncounterCoordinator.default_success = True
    stub = StubWildEncounterCoordinator(
       wild_encounters=[
-         _sample_wild_encounter( start_time='2:00 PM' ),
-         _sample_wild_encounter( start_time='3:30 PM' ),
+         _sample_wild_encounter( start_time=TIME_2_00_PM ),
+         _sample_wild_encounter( start_time=TIME_3_30_PM ),
       ],
       wild_encounter_names=[ WILD_ENCOUNTER_NAME ],
       wild_encounter_occurrences=[ _sample_occurrence() ],
-      wild_encounter_schedule_times=[ '2:00 PM', '3:30 PM' ] )
+      wild_encounter_schedule_times=[ TIME_2_00_PM, TIME_3_30_PM ] )
 
    monkeypatch.setattr( connection.DatabaseConnectionProvider, 'open', lambda db_path='animals.db': None )
 
@@ -150,7 +153,7 @@ def Test_GetWildEncounters_TestHttpRequest_ExpectMapsVisitDateAndCollapsesSchedu
    ]
    assert len( result[ 'wild_encounters' ] ) == 1
    assert result[ 'wild_encounters' ][ Position.FIRST ][ 'name' ] == WILD_ENCOUNTER_NAME
-   assert result[ 'wild_encounters' ][ Position.FIRST ][ 'times' ] == [ '2:00 PM', '3:30 PM' ]
+   assert result[ 'wild_encounters' ][ Position.FIRST ][ 'times' ] == [ TIME_2_00_PM, TIME_3_30_PM ]
 
 
 def Test_GetWildEncounterNames_TestHttpRequest_ExpectReturnsEncounterNames(
@@ -304,7 +307,7 @@ def Test_GetWildEncounterScheduleTimes_TestHttpRequest_ExpectMapsWildEncounter(
    result = response_json( handler )
 
    assert result[ 'wildEncounter' ] == WILD_ENCOUNTER_NAME
-   assert result[ 'times' ] == [ '2:00 PM', '3:30 PM' ]
+   assert result[ 'times' ] == [ TIME_2_00_PM, TIME_3_30_PM ]
 
 
 def Test_EndWildEncounterSchedule_TestHttpRequest_ExpectMapsPayloadAndSuccessResponse(
@@ -314,7 +317,7 @@ def Test_EndWildEncounterSchedule_TestHttpRequest_ExpectMapsPayloadAndSuccessRes
       {
          'wildEncounter': WILD_ENCOUNTER_NAME,
          'endDate': SCHEDULE_END_DATE,
-         'times': [ '14:00' ],
+         'times': [ TIME_14_00 ],
       }
    )
 
@@ -327,12 +330,12 @@ def Test_EndWildEncounterSchedule_TestHttpRequest_ExpectMapsPayloadAndSuccessRes
       {
          'wild_encounter_name': WILD_ENCOUNTER_NAME,
          'schedule_end_date': SCHEDULE_END_DATE,
-         'encounter_times': [ '14:00' ],
+         'encounter_times': [ TIME_14_00 ],
       }
    )
    assert result[ 'success' ] is True
    assert result[ 'endDate' ] == SCHEDULE_END_DATE
-   assert result[ 'times' ] == [ '14:00' ]
+   assert result[ 'times' ] == [ TIME_14_00 ]
 
 
 def Test_EndWildEncounterSchedule_TestHttpRequest_ExpectCouldNotEndScheduleApiError(
@@ -343,7 +346,7 @@ def Test_EndWildEncounterSchedule_TestHttpRequest_ExpectCouldNotEndScheduleApiEr
       {
          'wildEncounter': WILD_ENCOUNTER_NAME,
          'endDate': SCHEDULE_END_DATE,
-         'times': [ '14:00' ],
+         'times': [ TIME_14_00 ],
       }
    )
 
@@ -362,7 +365,7 @@ def Test_CancelWildEncounterOccurrence_TestHttpRequest_ExpectMapsPayloadAndSucce
       {
          'wildEncounter': WILD_ENCOUNTER_NAME,
          'date': OCCURRENCE_DATE,
-         'times': [ '2:00 PM' ],
+         'times': [ TIME_2_00_PM ],
       }
    )
 
@@ -375,12 +378,12 @@ def Test_CancelWildEncounterOccurrence_TestHttpRequest_ExpectMapsPayloadAndSucce
       {
          'wild_encounter_name': WILD_ENCOUNTER_NAME,
          'date': OCCURRENCE_DATE,
-         'encounter_times': [ '2:00 PM' ],
+         'encounter_times': [ TIME_2_00_PM ],
       }
    )
    assert result[ 'success' ] is True
    assert result[ 'date' ] == OCCURRENCE_DATE
-   assert result[ 'times' ] == [ '2:00 PM' ]
+   assert result[ 'times' ] == [ TIME_2_00_PM ]
 
 
 def Test_CancelWildEncounterOccurrence_TestHttpRequest_ExpectCouldNotCancelApiError(
@@ -391,7 +394,7 @@ def Test_CancelWildEncounterOccurrence_TestHttpRequest_ExpectCouldNotCancelApiEr
       {
          'wildEncounter': WILD_ENCOUNTER_NAME,
          'date': OCCURRENCE_DATE,
-         'times': [ '2:00 PM' ],
+         'times': [ TIME_2_00_PM ],
       }
    )
 

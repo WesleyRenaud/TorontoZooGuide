@@ -6,6 +6,8 @@ import pytest
 
 from api.exhibits.data_access.closed_exhibit_name_provider import ClosedExhibitNameProvider
 
+DATE_2026_09_01 = '2026-09-01'
+DATE_2026_09_30 = '2026-09-30'
 
 TODAY = '2026-09-16'
 SAVANNA = 'Africa Savanna'
@@ -81,8 +83,8 @@ def Test_FetchClosedExhibitNames_TestCurrentAndFuture_ExpectDistinctSortedExhibi
       closed_exhibit_name_conn,
       exhibit=SAVANNA,
       is_closed=1,
-      start_date='2026-09-01',
-      end_date='2026-09-30' )
+      start_date=DATE_2026_09_01,
+      end_date=DATE_2026_09_30 )
    _insert_status(
       closed_exhibit_name_conn,
       exhibit=EURASIA,
@@ -121,7 +123,7 @@ def Test_FetchClosedExhibitNames_TestEndingToday_ExpectIncluded(
       closed_exhibit_name_conn,
       exhibit=SAVANNA,
       is_closed=1,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=TODAY )
 
    closed_exhibit_names = ClosedExhibitNameProvider.fetch_closed_exhibit_names(
@@ -138,7 +140,7 @@ def Test_FetchClosedExhibitNames_TestOpenRow_ExpectExcluded(
       closed_exhibit_name_conn,
       exhibit=KIDS_ZOO,
       is_closed=0,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
 
    closed_exhibit_names = ClosedExhibitNameProvider.fetch_closed_exhibit_names(
@@ -155,13 +157,13 @@ def Test_FetchClosedExhibitNames_TestMixedSeasonClosures_ExpectAllWhenNotSeasonO
       closed_exhibit_name_conn,
       exhibit=SAVANNA,
       is_closed=1,
-      start_date='2026-09-01',
-      end_date='2026-09-30' )
+      start_date=DATE_2026_09_01,
+      end_date=DATE_2026_09_30 )
    _insert_status(
       closed_exhibit_name_conn,
       exhibit=KIDS_ZOO,
       is_closed=1,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None,
       is_closed_for_season=1 )
 
@@ -179,13 +181,13 @@ def Test_FetchClosedExhibitNames_TestMixedSeasonClosures_ExpectSeasonOnly(
       closed_exhibit_name_conn,
       exhibit=SAVANNA,
       is_closed=1,
-      start_date='2026-09-01',
-      end_date='2026-09-30' )
+      start_date=DATE_2026_09_01,
+      end_date=DATE_2026_09_30 )
    _insert_status(
       closed_exhibit_name_conn,
       exhibit=KIDS_ZOO,
       is_closed=1,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None,
       is_closed_for_season=1 )
 

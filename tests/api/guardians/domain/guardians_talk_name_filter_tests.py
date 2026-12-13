@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from api.guardians.domain.guardians_talk_name_filter import GuardiansTalkNameFilter
 
+AFRICAN_LION = 'African Lion'
 
 def Test_ShouldReturnEmpty_TestBlankName_ExpectTrue() -> None:
    name = '   '
@@ -13,7 +14,7 @@ def Test_ShouldReturnEmpty_TestBlankName_ExpectTrue() -> None:
 
 
 def Test_AllowsTalkName_TestNormalizedMatch_ExpectTrue() -> None:
-   name = 'African Lion'
+   name = AFRICAN_LION
    talk_filter = GuardiansTalkNameFilter( name=f' { name } ' )
 
    allowed = talk_filter.allows_talk_name( name.upper() )
@@ -22,7 +23,7 @@ def Test_AllowsTalkName_TestNormalizedMatch_ExpectTrue() -> None:
 
 
 def Test_AllowsTalkName_TestDifferentName_ExpectFalse() -> None:
-   name = 'African Lion'
+   name = AFRICAN_LION
    other_name = 'Polar Bear'
    talk_filter = GuardiansTalkNameFilter( name=name )
 

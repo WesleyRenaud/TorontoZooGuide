@@ -21,6 +21,8 @@ from api.shared.enums.position import Position
 from api.shared.operating_hours import OperatingHours
 from api.walk_graph.domain.walk_graph import WalkGraph
 
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 SPLASH_ISLAND = 'Splash Island'
 KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
@@ -82,22 +84,22 @@ TEST_GRAPH: WalkGraph = {
 WINDOW_PREP = BulkScheduleWindowPrep(
    saved_itinerary=SavedItinerary(
       date_value='2026-06-20',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
    ),
    previous_itinerary=ItineraryBuilder.empty(),
    itinerary_context={},
-   anchor_seconds=DateValues.time_value_in_seconds( '9:30 AM' ),
-   day_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+   anchor_seconds=DateValues.time_value_in_seconds( TIME_9_30_AM ),
+   day_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
    blockers=[],
    walk_graph=TEST_GRAPH,
    start_state=BulkScheduleStartState(
       start_node_id=ENTRANCE_NODE_ID,
-      schedule_anchor_seconds=DateValues.time_value_in_seconds( '9:30 AM' ) ),
+      schedule_anchor_seconds=DateValues.time_value_in_seconds( TIME_9_30_AM ) ),
    schedule_windows=[
       ItineraryScheduleWindow(
-         start_seconds=DateValues.time_value_in_seconds( '9:30 AM' ),
-         end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) ),
+         start_seconds=DateValues.time_value_in_seconds( TIME_9_30_AM ),
+         end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
    ],
    loop_pins=[],
    visit_date=None,

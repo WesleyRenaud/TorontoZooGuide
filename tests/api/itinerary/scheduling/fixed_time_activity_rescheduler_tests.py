@@ -18,25 +18,32 @@ from api.itinerary.scheduling.items.itinerary_save_result_builder import Itinera
 from api.shared.enums import ItineraryErrorType, Position
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_06_15 = '2026-06-15'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_08_AM = '10:08 AM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 SAVED_ITINERARY_BEFORE = SavedItinerary(
-   date_value='2026-06-15',
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   date_value=DATE_2026_06_15,
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
    animal_rows=[
       ItineraryAnimalRecord(
-         species='African Lion',
-         exhibit='Africa Savanna',
-         start_time='10:00 AM',
-         end_time='10:08 AM',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
+         start_time=TIME_10_00_AM,
+         end_time=TIME_10_08_AM,
       ),
    ],
 )
 
 SAVED_ITINERARY_AFTER = SavedItinerary(
-   date_value='2026-06-15',
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   date_value=DATE_2026_06_15,
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
 )
 
 
@@ -89,10 +96,10 @@ def Test_RescheduleAfterAdd_TestHasStops_ExpectBulkRunnerCalled(
       'stops_matching_previous',
       lambda saved_itinerary_before, saved_itinerary_after: [
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
-            start_time='10:00 AM',
-            end_time='10:08 AM',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_08_AM,
          ),
       ] )
 
@@ -122,5 +129,5 @@ def Test_RescheduleAfterAdd_TestHasStops_ExpectBulkRunnerCalled(
 
    assert result.status == ItineraryErrorType.SUCCESS
    assert len( captured[ 'stops_to_schedule' ] ) == 1
-   assert captured[ 'stops_to_schedule' ][ Position.FIRST ].species == 'African Lion'
+   assert captured[ 'stops_to_schedule' ][ Position.FIRST ].species == AFRICAN_LION
    assert captured[ 'confirming_fixed_time_item_long_wait' ] is True

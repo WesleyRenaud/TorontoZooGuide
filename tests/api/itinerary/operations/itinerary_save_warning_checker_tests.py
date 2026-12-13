@@ -24,6 +24,13 @@ from api.shared.enums import ItineraryErrorType
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_06_14 = '2026-06-14'
+TIME_2_00_PM = '2:00 PM'
+TIME_2_30_PM = '2:30 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_00_AM = '9:00 AM'
 
 SAVE_INPUT = ItinerarySaveInput(
    date=date( 2026, 6, 15 ),
@@ -33,7 +40,7 @@ SAVE_INPUT = ItinerarySaveInput(
 
 VALIDATED_ITINERARY = ValidatedItinerary(
    arrival_time='8:30 AM',
-   departure_time='5:00 PM',
+   departure_time=TIME_5_00_PM,
    animals=[],
    attractions=[],
    guardians_talks=[],
@@ -61,7 +68,7 @@ def _save_context(
       save_input=SAVE_INPUT,
       validated_itinerary=validated_itinerary,
       current_itinerary=ItineraryBuilder.empty(),
-      old_visit_date='2026-06-14',
+      old_visit_date=DATE_2026_06_14,
       saved_itinerary=saved_itinerary,
       unschedule_requirements=(
          unschedule_requirements
@@ -198,7 +205,7 @@ def Test_Check_TestOverflowConfirmedDropAll_ExpectNoWarning(
       warning_checker_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    talk = GuardiansTalkDiff(
-      name='African Lion',
+      name=AFRICAN_LION,
       is_deleted=False,
       start_time='10:00 AM',
       end_time='10:30 AM' )
@@ -292,11 +299,11 @@ def Test_Check_TestUnscheduleConfirmation_ExpectPendingReason(
       warning_checker_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    talk = GuardiansTalkDiff(
-      name='African Lion',
+      name=AFRICAN_LION,
       is_deleted=False,
-      start_time='2:00 PM',
-      end_time='2:30 PM',
-      location='Africa Savanna' )
+      start_time=TIME_2_00_PM,
+      end_time=TIME_2_30_PM,
+      location=AFRICA_SAVANNA )
    unschedule_warning = ItinerarySaveResult(
       status=ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS,
       reasons=[
@@ -307,13 +314,13 @@ def Test_Check_TestUnscheduleConfirmation_ExpectPendingReason(
    context = _save_context(
       warning_checker_conn,
       saved_itinerary=SavedItinerary(
-         date_value='2026-06-14',
-         arrival_time='9:00 AM',
-         departure_time='5:00 PM',
+         date_value=DATE_2026_06_14,
+         arrival_time=TIME_9_00_AM,
+         departure_time=TIME_5_00_PM,
       ),
       validated_itinerary=ValidatedItinerary(
-         arrival_time='9:00 AM',
-         departure_time='5:00 PM',
+         arrival_time=TIME_9_00_AM,
+         departure_time=TIME_5_00_PM,
          animals=[],
          attractions=[],
          guardians_talks=[ talk ],
@@ -421,11 +428,11 @@ def Test_Check_TestGuardiansTalkWithoutAnimal_ExpectPendingReason(
       warning_checker_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    talk = GuardiansTalkDiff(
-      name='African Lion',
+      name=AFRICAN_LION,
       is_deleted=False,
-      start_time='2:00 PM',
-      end_time='2:30 PM',
-      location='Africa Savanna' )
+      start_time=TIME_2_00_PM,
+      end_time=TIME_2_30_PM,
+      location=AFRICA_SAVANNA )
    reason = ItineraryResultReason(
       code=ItineraryErrorType.GUARDIANS_TALK_WITHOUT_ANIMAL )
    _base_warning_stubs( monkeypatch )

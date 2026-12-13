@@ -6,13 +6,14 @@ from api.animals.data_access.animal_off_display_record import AnimalOffDisplayRe
 from api.animals.domain.seasonal_off_display_animal import SeasonalOffDisplayAnimal
 from api.animals.domain.seasonal_off_display_animal_builder import SeasonalOffDisplayAnimalBuilder
 
+ON_DISPLAY = 'On Display'
 
 STORK = 'Marabou Stork'
 
 
 def Test_Build_TestRecords_ExpectAnimalNameStatusAndDates() -> None:
    animals = SeasonalOffDisplayAnimalBuilder.build(
-      species=[ STORK, 'On Display' ],
+      species=[ STORK, ON_DISPLAY ],
       records=[
          AnimalOffDisplayRecord(
             species=STORK,
@@ -40,7 +41,7 @@ def Test_Build_TestRecords_ExpectAnimalNameStatusAndDates() -> None:
          off_for_season=True,
       ),
       SeasonalOffDisplayAnimal(
-         name='On Display',
+         name=ON_DISPLAY,
          is_off_display=False,
          start=None,
          end=None,

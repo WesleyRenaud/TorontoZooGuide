@@ -216,7 +216,7 @@ def Test_ClearItinerary_TestSavedRows_ExpectProviderReadsEmpty(
 def Test_ClearItinerary_TestTransportationAnimal_ExpectRemovedWhenTransportationCleared(
       clear_itinerary_conn: sqlite3.Connection ) -> None:
    species = 'Masai Giraffe'
-   exhibit = 'Africa Savanna'
+   exhibit = LION_EXHIBIT
    added_by_transportation = 1
    clear_itinerary_conn.execute(
       """   INSERT INTO ItineraryAnimal (

@@ -15,23 +15,29 @@ from api.itinerary.scheduling.items.listed_schedule_item_persister import Listed
 from api.shared.enums import ItineraryErrorType
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_08_AM = '10:08 AM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 SAVED_ITINERARY = SavedItinerary(
    date_value='2026-06-15',
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
    animal_rows=[
       ItineraryAnimalRecord(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          new_likelihood=100,
       ),
    ],
 )
 
 SCHEDULE_ITEM_KEY = ViewingSpotNameKey(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=AFRICAN_LION,
+   exhibit=AFRICA_SAVANNA,
 )
 
 MISSING_ITEM_KEY = ViewingSpotNameKey(
@@ -173,17 +179,17 @@ def Test_Commit_TestScheduledItem_ExpectCoverForActivity(
    result = ListedScheduleItemPersister.commit(
       persister_conn,
       schedule_item_key=SCHEDULE_ITEM_KEY,
-      start_time='10:00 AM',
-      end_time='10:08 AM',
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_08_AM,
       insert_if_missing=False,
       itinerary_context=ITINERARY_CONTEXT )
 
    assert result.status == ItineraryErrorType.SUCCESS
    assert captured[ 'cover' ] == {
-      'start_time': '10:00 AM',
-      'end_time': '10:08 AM',
-      'current_arrival_time': '9:30 AM',
-      'current_departure_time': '5:00 PM',
+      'start_time': TIME_10_00_AM,
+      'end_time': TIME_10_08_AM,
+      'current_arrival_time': TIME_9_30_AM,
+      'current_departure_time': TIME_5_00_PM,
    }
 
 
@@ -198,8 +204,8 @@ def Test_Commit_TestApplyFailed_ExpectItemNotOnItinerary(
    result = ListedScheduleItemPersister.commit(
       persister_conn,
       schedule_item_key=SCHEDULE_ITEM_KEY,
-      start_time='10:00 AM',
-      end_time='10:08 AM',
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_08_AM,
       insert_if_missing=False,
       itinerary_context=ITINERARY_CONTEXT )
 

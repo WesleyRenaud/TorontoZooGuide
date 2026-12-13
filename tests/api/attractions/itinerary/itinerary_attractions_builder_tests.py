@@ -8,6 +8,8 @@ from api.itinerary.data_access.itinerary_name_key_builder import ItineraryNameKe
 from api.models.attraction import Attraction
 from api.shared.enums.position import Position
 
+TIME_11_00_AM = '11:00 AM'
+TIME_11_15_AM = '11:15 AM'
 
 CAROUSEL = 'Conservation Carousel'
 GREENHOUSE = 'Greenhouse'
@@ -103,13 +105,13 @@ def Test_Build_TestAppliesSavedSchedule_ExpectOldLikelihoodAndTimes() -> None:
       _saved_attraction(
          attraction=CAROUSEL,
          old_likelihood=90,
-         start_time='11:00 AM',
-         end_time='11:15 AM' ),
+         start_time=TIME_11_00_AM,
+         end_time=TIME_11_15_AM ),
    ]
 
    result = ItineraryAttractionsBuilder.build( attractions, saved_attractions )
 
    carousel = result[ Position.FIRST ]
    assert carousel.old_likelihood == 90
-   assert carousel.start_time == '11:00 AM'
-   assert carousel.end_time == '11:15 AM'
+   assert carousel.start_time == TIME_11_00_AM
+   assert carousel.end_time == TIME_11_15_AM

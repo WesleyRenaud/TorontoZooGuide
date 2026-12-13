@@ -14,6 +14,14 @@ from tools.checks.exhibit_detail_image import ExhibitDetailImage
 from tools.checks.exhibit_season_checker import ExhibitSeasonChecker
 from tools.checks.website_page import WebsitePage
 
+DATE_2026_11_01 = '2026-11-01'
+DATE_2026_11_11 = '2026-11-11'
+DATE_2026_11_20 = '2026-11-20'
+DATE_2026_11_22 = '2026-11-22'
+DATE_2026_11_30 = '2026-11-30'
+DATE_2027_03_31 = '2027-03-31'
+TURKEY_VULTURE = 'Turkey Vulture'
+TURKEY_VULTURE_2 = 'Turkey vulture'
 
 class ExhibitMonths( NamedTuple ):
    start_month: int
@@ -194,9 +202,9 @@ def Test_CheckSchedules_TestEveryAnimalOff_ExpectExhibitClosed(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   species = [ 'Capybara', 'Turkey Vulture' ]
+   species = [ 'Capybara', TURKEY_VULTURE ]
    _write_database( database, MAYAN, ExhibitMonths( 4, 10 ), species )
-   _install_page( monkeypatch, [ 'Turkey vulture', 'Capybara' ] )
+   _install_page( monkeypatch, [ TURKEY_VULTURE_2, 'Capybara' ] )
 
    result, output = _check( database, capsys )
 
@@ -217,10 +225,10 @@ def Test_CheckSchedules_TestEveryAnimalOff_ExpectExhibitClosed(
    assert 'border:3px solid' not in html
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) in output
    assert 'March 31, 2027' in output
-   assert _status( database ) == ExhibitSeasonStatus( 1, '2026-11-11', '2027-03-31', 1 )
+   assert _status( database ) == ExhibitSeasonStatus( 1, DATE_2026_11_11, DATE_2027_03_31, 1 )
    assert _animal_ends( database ) == [
-      AnimalSeasonEnd( 'Capybara', '2026-11-11', '2027-03-31', 1 ),
-      AnimalSeasonEnd( 'Turkey Vulture', '2026-11-11', '2027-03-31', 1 ),
+      AnimalSeasonEnd( 'Capybara', DATE_2026_11_11, DATE_2027_03_31, 1 ),
+      AnimalSeasonEnd( TURKEY_VULTURE, DATE_2026_11_11, DATE_2027_03_31, 1 ),
    ]
 
 
@@ -234,7 +242,7 @@ def Test_CheckSchedules_TestAppClosedWebOpen_ExpectReopened(
       CANADIAN,
       ExhibitMonths( 4, 11 ),
       [ 'Moose', 'Bison' ],
-      ExhibitSeasonStatus( 1, '2026-11-01', '2027-03-31', 1 ),
+      ExhibitSeasonStatus( 1, DATE_2026_11_01, DATE_2027_03_31, 1 ),
    )
    _install_page( monkeypatch, [ 'Moose' ] )
 
@@ -243,7 +251,7 @@ def Test_CheckSchedules_TestAppClosedWebOpen_ExpectReopened(
    assert result == 0
    assert CheckReport.text( 'checks.setOpenForSeasonFrom' ) in output
    assert 'November 30, 2026' in output
-   assert _status( database ) == ExhibitSeasonStatus( 0, '2026-11-11', '2026-11-30', 0 )
+   assert _status( database ) == ExhibitSeasonStatus( 0, DATE_2026_11_11, DATE_2026_11_30, 0 )
    assert _animal_ends( database ) == []
 
 
@@ -256,17 +264,17 @@ def Test_CheckSchedules_TestClosedBeyondTheWindow_ExpectShortened(
       database,
       MAYAN,
       ExhibitMonths( 4, 10 ),
-      [ 'Turkey Vulture' ],
+      [ TURKEY_VULTURE ],
       ExhibitSeasonStatus( 1, '2026-10-01', '2027-06-30', 1 ),
    )
-   _install_page( monkeypatch, [ 'Turkey vulture' ] )
+   _install_page( monkeypatch, [ TURKEY_VULTURE_2 ] )
 
    result, output = _check( database, capsys )
 
    assert result == 0
-   assert _status( database ) == ExhibitSeasonStatus( 1, TODAY.isoformat(), '2027-03-31', 1 )
+   assert _status( database ) == ExhibitSeasonStatus( 1, TODAY.isoformat(), DATE_2027_03_31, 1 )
    assert _animal_ends( database ) == [
-      AnimalSeasonEnd( 'Turkey Vulture', TODAY.isoformat(), '2027-03-31', 1 ),
+      AnimalSeasonEnd( TURKEY_VULTURE, TODAY.isoformat(), DATE_2027_03_31, 1 ),
    ]
 
 
@@ -288,7 +296,7 @@ def Test_CheckSchedules_TestOpenBeyondTheWindow_ExpectShortened(
 
    assert result == 0
    assert CheckReport.text( 'checks.trimmedOpenForSeasonThrough' ) in output
-   assert _status( database ) == ExhibitSeasonStatus( 0, TODAY.isoformat(), '2026-11-30', 0 )
+   assert _status( database ) == ExhibitSeasonStatus( 0, TODAY.isoformat(), DATE_2026_11_30, 0 )
 
 
 def Test_CheckSchedules_TestExpiredOpenWebStillOpen_ExpectReopened(
@@ -300,7 +308,7 @@ def Test_CheckSchedules_TestExpiredOpenWebStillOpen_ExpectReopened(
       database,
       MAYAN,
       ExhibitMonths( 4, 10 ),
-      [ 'Capybara', 'Turkey Vulture' ],
+      [ 'Capybara', TURKEY_VULTURE ],
       ExhibitSeasonStatus( 0, '2026-04-29', '2026-10-31', 0 ),
    )
    _install_page( monkeypatch, [ 'Capybara' ] )
@@ -310,7 +318,7 @@ def Test_CheckSchedules_TestExpiredOpenWebStillOpen_ExpectReopened(
    assert result == 0
    assert CheckReport.text( 'checks.setOpenForSeasonFrom' ) in output
    assert 'November 25, 2026' in output
-   assert _status( database ) == ExhibitSeasonStatus( 0, '2026-11-11', '2026-11-25', 0 )
+   assert _status( database ) == ExhibitSeasonStatus( 0, DATE_2026_11_11, '2026-11-25', 0 )
    assert _animal_ends( database ) == []
 
 
@@ -324,7 +332,7 @@ def Test_CheckSchedules_TestFutureMaintenanceClosure_ExpectLeftAlone(
       CANADIAN,
       ExhibitMonths( 4, 11 ),
       [ 'Moose' ],
-      ExhibitSeasonStatus( 1, '2026-11-20', '2026-11-22', 0 ),
+      ExhibitSeasonStatus( 1, DATE_2026_11_20, DATE_2026_11_22, 0 ),
    )
    _install_page( monkeypatch, [ 'Moose' ] )
 
@@ -332,7 +340,7 @@ def Test_CheckSchedules_TestFutureMaintenanceClosure_ExpectLeftAlone(
 
    assert result == 0
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 0 ) in output
-   assert _status( database ) == ExhibitSeasonStatus( 1, '2026-11-20', '2026-11-22', 0 )
+   assert _status( database ) == ExhibitSeasonStatus( 1, DATE_2026_11_20, DATE_2026_11_22, 0 )
 
 
 def Test_CheckSchedules_TestMaintenanceClosure_ExpectLeftAlone(
@@ -345,7 +353,7 @@ def Test_CheckSchedules_TestMaintenanceClosure_ExpectLeftAlone(
       CANADIAN,
       ExhibitMonths( 4, 11 ),
       [ 'Moose' ],
-      ExhibitSeasonStatus( 1, '2026-11-01', '2026-11-20', 0 ),
+      ExhibitSeasonStatus( 1, DATE_2026_11_01, DATE_2026_11_20, 0 ),
    )
    _install_page( monkeypatch, [] )
 
@@ -353,4 +361,4 @@ def Test_CheckSchedules_TestMaintenanceClosure_ExpectLeftAlone(
 
    assert result == 0
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 0 ) in output
-   assert _status( database ) == ExhibitSeasonStatus( 1, '2026-11-01', '2026-11-20', 0 )
+   assert _status( database ) == ExhibitSeasonStatus( 1, DATE_2026_11_01, DATE_2026_11_20, 0 )

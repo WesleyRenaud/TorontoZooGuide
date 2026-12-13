@@ -7,6 +7,8 @@ import pytest
 from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.closed_transportation_station_name_provider import ClosedTransportationStationNameProvider
 
+DATE_2026_09_01 = '2026-09-01'
+DATE_2026_09_30 = '2026-09-30'
 
 TODAY = '2026-09-16'
 AFRICA = 'Africa Zoomobile Station'
@@ -84,8 +86,8 @@ def Test_FetchClosedTransportationStationNames_TestCurrentAndFuture_ExpectDistin
       closed_transportation_station_name_conn,
       station=AFRICA,
       is_closed=1,
-      start_date='2026-09-01',
-      end_date='2026-09-30' )
+      start_date=DATE_2026_09_01,
+      end_date=DATE_2026_09_30 )
    _insert_status(
       closed_transportation_station_name_conn,
       station=EURASIA,
@@ -124,7 +126,7 @@ def Test_FetchClosedTransportationStationNames_TestEndingToday_ExpectIncluded(
       closed_transportation_station_name_conn,
       station=AFRICA,
       is_closed=1,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=TODAY )
 
    closed_transportation_station_names = ClosedTransportationStationNameProvider.fetch_closed_transportation_station_names(
@@ -141,7 +143,7 @@ def Test_FetchClosedTransportationStationNames_TestOpenRow_ExpectExcluded(
       closed_transportation_station_name_conn,
       station=MAIN,
       is_closed=0,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
 
    closed_transportation_station_names = ClosedTransportationStationNameProvider.fetch_closed_transportation_station_names(
@@ -158,8 +160,8 @@ def Test_FetchClosedTransportationStationNames_TestOtherTransportation_ExpectExc
       closed_transportation_station_name_conn,
       station=AFRICA,
       is_closed=1,
-      start_date='2026-09-01',
-      end_date='2026-09-30',
+      start_date=DATE_2026_09_01,
+      end_date=DATE_2026_09_30,
       transportation=OTHER_TRANSPORTATION )
 
    closed_transportation_station_names = ClosedTransportationStationNameProvider.fetch_closed_transportation_station_names(

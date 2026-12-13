@@ -7,6 +7,7 @@ import pytest
 
 from api.shared.enums.shared_enum_values import SharedEnumValues
 
+NON_EMPTY_OBJECT = 'non-empty object'
 
 def Test_Load_TestValidMembers_ExpectSortedDict(
       tmp_path: Path,
@@ -37,7 +38,7 @@ def Test_Load_TestEmptyObject_ExpectValueError(
       'shared_enums_directory',
       staticmethod( lambda: tmp_path ) )
 
-   with pytest.raises( ValueError, match='non-empty object' ):
+   with pytest.raises( ValueError, match=NON_EMPTY_OBJECT ):
       SharedEnumValues.load( 'empty.json' )
 
 
@@ -100,7 +101,7 @@ def Test_LoadObjectMembers_TestEmptyObject_ExpectValueError(
       'shared_enums_directory',
       staticmethod( lambda: tmp_path ) )
 
-   with pytest.raises( ValueError, match='non-empty object' ):
+   with pytest.raises( ValueError, match=NON_EMPTY_OBJECT ):
       SharedEnumValues.load_object_members( 'empty.json' )
 
 
@@ -194,7 +195,7 @@ def Test_LoadIntegers_TestEmptyObject_ExpectValueError(
       'shared_enums_directory',
       staticmethod( lambda: tmp_path ) )
 
-   with pytest.raises( ValueError, match='non-empty object' ):
+   with pytest.raises( ValueError, match=NON_EMPTY_OBJECT ):
       SharedEnumValues.load_integers( 'empty.json' )
 
 

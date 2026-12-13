@@ -27,6 +27,18 @@ from api.shared.enums import ItineraryErrorType
 from api.shared.operating_hours import OperatingHours
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_20 = '2026-06-20'
+TIME_10_00 = '10:00'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_08_AM = '10:08 AM'
+TIME_12_00_PM = '12:00 PM'
+TIME_1_00_PM = '1:00 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_00_AM = '9:00 AM'
+TIME_9_30_AM = '9:30 AM'
 
 class TimeWindow( NamedTuple ):
    start_seconds: int
@@ -39,26 +51,26 @@ class CommittedTime( NamedTuple ):
 
 
 VISIT_DATE = date( 2026, 6, 20 )
-VISIT_WINDOW = TimeWindow( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) )
-ZOO_HOURS = OperatingHours.from_schedule_times( '9:30 AM', '5:00 PM' )
+VISIT_WINDOW = TimeWindow( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( TIME_5_00_PM ) )
+ZOO_HOURS = OperatingHours.from_schedule_times( TIME_9_30_AM, TIME_5_00_PM )
 assert ZOO_HOURS is not None
 
 SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-20',
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   date_value=DATE_2026_06_20,
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
    animal_rows=[
       ItineraryAnimalRecord(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          new_likelihood=100,
       ),
    ],
 )
 
 SCHEDULE_ITEM_KEY = ViewingSpotNameKey(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=AFRICAN_LION,
+   exhibit=AFRICA_SAVANNA,
 )
 
 ITINERARY_CONTEXT: dict[ str, object ] = {}
@@ -198,12 +210,12 @@ def Test_Schedule_TestHonorsRequestedStartTime_ExpectExplicitStart(
    result = ListedItineraryItemScheduler.schedule(
       scheduler_conn,
       SCHEDULE_ITEM_KEY,
-      ParsedScheduleTimeOptions( start_time='10:00', duration_minutes=None ),
+      ParsedScheduleTimeOptions( start_time=TIME_10_00, duration_minutes=None ),
       itinerary_context=ITINERARY_CONTEXT,
       confirming_schedule_item_not_on_itinerary=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ CommittedTime( '10:00 AM', '10:08 AM' ) ]
+   assert committed_times == [ CommittedTime( TIME_10_00_AM, TIME_10_08_AM ) ]
 
 
 def Test_Schedule_TestHonorsRequestedDuration_ExpectExplicitEnd(
@@ -216,12 +228,12 @@ def Test_Schedule_TestHonorsRequestedDuration_ExpectExplicitEnd(
    result = ListedItineraryItemScheduler.schedule(
       scheduler_conn,
       SCHEDULE_ITEM_KEY,
-      ParsedScheduleTimeOptions( start_time='10:00', duration_minutes=20 ),
+      ParsedScheduleTimeOptions( start_time=TIME_10_00, duration_minutes=20 ),
       itinerary_context=ITINERARY_CONTEXT,
       confirming_schedule_item_not_on_itinerary=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ CommittedTime( '10:00 AM', '10:20 AM' ) ]
+   assert committed_times == [ CommittedTime( TIME_10_00_AM, '10:20 AM' ) ]
 
 
 def Test_Schedule_TestRejectedEarlyAdmissionStart_ExpectRequestedTimeNotAvailable(
@@ -231,9 +243,9 @@ def Test_Schedule_TestRejectedEarlyAdmissionStart_ExpectRequestedTimeNotAvailabl
    _stub_listed_schedule_flow(
       monkeypatch,
       saved_itinerary=SavedItinerary(
-         date_value='2026-06-20',
+         date_value=DATE_2026_06_20,
          arrival_time=None,
-         departure_time='5:00 PM',
+         departure_time=TIME_5_00_PM,
          animal_rows=SAVED_ITINERARY.animal_rows,
       ) )
 
@@ -254,16 +266,16 @@ def Test_Schedule_TestAlreadyScheduledAnimal_ExpectItemAlreadyScheduled(
    _stub_listed_schedule_flow(
       monkeypatch,
       saved_itinerary=SavedItinerary(
-         date_value='2026-06-20',
-         arrival_time='9:30 AM',
-         departure_time='5:00 PM',
+         date_value=DATE_2026_06_20,
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_5_00_PM,
          animal_rows=[
             ItineraryAnimalRecord(
-               species='African Lion',
-               exhibit='Africa Savanna',
+               species=AFRICAN_LION,
+               exhibit=AFRICA_SAVANNA,
                new_likelihood=100,
-               start_time='10:00 AM',
-               end_time='10:08 AM',
+               start_time=TIME_10_00_AM,
+               end_time=TIME_10_08_AM,
             ),
          ],
       ) )
@@ -286,9 +298,9 @@ def Test_Schedule_TestItemNotOnItinerary_ExpectError(
    _stub_listed_schedule_window(
       monkeypatch,
       saved_itinerary=SavedItinerary(
-         date_value='2026-06-15',
-         arrival_time='9:30 AM',
-         departure_time='5:00 PM',
+         date_value=DATE_2026_06_15,
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_5_00_PM,
       ) )
    monkeypatch.setattr(
       ItineraryStatusProvider,
@@ -313,9 +325,9 @@ def Test_Schedule_TestSuppressedItemNotOnItinerary_ExpectSuccess(
    _stub_listed_schedule_window(
       monkeypatch,
       saved_itinerary=SavedItinerary(
-         date_value='2026-06-15',
-         arrival_time='9:30 AM',
-         departure_time='5:00 PM',
+         date_value=DATE_2026_06_15,
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_5_00_PM,
       ) )
    monkeypatch.setattr(
       ItineraryStatusProvider,
@@ -356,7 +368,7 @@ def Test_Schedule_TestSuppressedItemNotOnItinerary_ExpectSuccess(
 
    assert result.status == ItineraryErrorType.SUCCESS
    assert result.suppressed_warnings == [ ItineraryErrorType.ITEM_NOT_ON_ITINERARY ]
-   assert committed_times == [ CommittedTime( '9:30 AM', '9:38 AM' ) ]
+   assert committed_times == [ CommittedTime( TIME_9_30_AM, '9:38 AM' ) ]
 
 
 def Test_Schedule_TestHonorsDurationWithoutTime_ExpectAutoStart(
@@ -374,7 +386,7 @@ def Test_Schedule_TestHonorsDurationWithoutTime_ExpectAutoStart(
       confirming_schedule_item_not_on_itinerary=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ CommittedTime( '9:30 AM', '9:50 AM' ) ]
+   assert committed_times == [ CommittedTime( TIME_9_30_AM, '9:50 AM' ) ]
 
 
 def Test_Schedule_TestRequestedStartAfterDeparture_ExpectExplicitStart(
@@ -386,24 +398,24 @@ def Test_Schedule_TestRequestedStartAfterDeparture_ExpectExplicitStart(
       monkeypatch,
       committed_times=committed_times,
       saved_itinerary=SavedItinerary(
-         date_value='2026-06-15',
-         arrival_time='9:30 AM',
-         departure_time='12:00 PM',
+         date_value=DATE_2026_06_15,
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_12_00_PM,
          animal_rows=SAVED_ITINERARY.animal_rows,
       ),
-      visit_window=TimeWindow( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '12:00 PM' ) ),
-      day_hours_window=TimeWindow( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) ),
+      visit_window=TimeWindow( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( TIME_12_00_PM ) ),
+      day_hours_window=TimeWindow( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
    )
 
    result = ListedItineraryItemScheduler.schedule(
       scheduler_conn,
       SCHEDULE_ITEM_KEY,
-      ParsedScheduleTimeOptions( start_time='1:00 PM', duration_minutes=None ),
+      ParsedScheduleTimeOptions( start_time=TIME_1_00_PM, duration_minutes=None ),
       itinerary_context=ITINERARY_CONTEXT,
       confirming_schedule_item_not_on_itinerary=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ CommittedTime( '1:00 PM', '1:08 PM' ) ]
+   assert committed_times == [ CommittedTime( TIME_1_00_PM, '1:08 PM' ) ]
 
 
 def Test_Schedule_TestEarlyAdmissionWindow_ExpectNineAmStart(
@@ -411,12 +423,12 @@ def Test_Schedule_TestEarlyAdmissionWindow_ExpectNineAmStart(
       stub_save_result: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    committed_times: list[ CommittedTime ] = []
-   early_admission_window = TimeWindow( DateValues.time_value_in_seconds( '9:00 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) )
+   early_admission_window = TimeWindow( DateValues.time_value_in_seconds( TIME_9_00_AM ), DateValues.time_value_in_seconds( TIME_5_00_PM ) )
    prepared_window = PreparedScheduleWindow(
       saved_itinerary=SavedItinerary(
-         date_value='2026-06-20',
+         date_value=DATE_2026_06_20,
          arrival_time=None,
-         departure_time='5:00 PM',
+         departure_time=TIME_5_00_PM,
          animal_rows=SAVED_ITINERARY.animal_rows,
       ),
       window=early_admission_window,
@@ -426,9 +438,9 @@ def Test_Schedule_TestEarlyAdmissionWindow_ExpectNineAmStart(
    monkeypatch.setattr(
       'api.itinerary.scheduling.items.listed_itinerary_item_scheduler.ItineraryProvider.fetch_saved_itinerary',
       lambda conn: SavedItinerary(
-         date_value='2026-06-20',
+         date_value=DATE_2026_06_20,
          arrival_time=None,
-         departure_time='5:00 PM',
+         departure_time=TIME_5_00_PM,
          animal_rows=SAVED_ITINERARY.animal_rows,
       ) )
    monkeypatch.setattr(
@@ -478,7 +490,7 @@ def Test_Schedule_TestEarlyAdmissionWindow_ExpectNineAmStart(
       confirming_schedule_item_not_on_itinerary=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ CommittedTime( '9:00 AM', '9:08 AM' ) ]
+   assert committed_times == [ CommittedTime( TIME_9_00_AM, '9:08 AM' ) ]
 
 
 def Test_Schedule_TestPrepareWindowFailed_ExpectPropagatedResult(
@@ -568,7 +580,7 @@ def Test_WalkNodeIdForListedItem_TestUnknownKey_ExpectNone(
    result = ListedItineraryItemScheduler._walk_node_id_for_listed_item(
       scheduler_conn,
       GuardiansTalkScheduleItemKey(
-         name='African Lion',
+         name=AFRICAN_LION,
          start_time='2:00 PM',
       ),
    )

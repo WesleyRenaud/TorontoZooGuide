@@ -5,10 +5,12 @@ from api.itinerary.data_access.itinerary_name_key_builder import ItineraryNameKe
 from api.shared.date_values import DateValues
 from api.walk_graph.domain.master_route_stop_key_builder import MasterRouteStopKeyBuilder
 
+CONSERVATION_CAROUSEL = 'Conservation Carousel'
+TIME_11_00_AM = '11:00 AM'
 
 def Test_NameKey_TestRecord_ExpectNormalizedName() -> None:
-   attraction = 'Conservation Carousel'
-   start_time = '11:00 AM'
+   attraction = CONSERVATION_CAROUSEL
+   start_time = TIME_11_00_AM
    duration_minutes = 20
    record = ItineraryAttractionRecord(
       attraction=attraction,
@@ -23,8 +25,8 @@ def Test_NameKey_TestRecord_ExpectNormalizedName() -> None:
 
 
 def Test_MasterRouteStopKey_TestRecord_ExpectAttractionStopKey() -> None:
-   attraction = 'Conservation Carousel'
-   start_time = '11:00 AM'
+   attraction = CONSERVATION_CAROUSEL
+   start_time = TIME_11_00_AM
    duration_minutes = 20
    record = ItineraryAttractionRecord(
       attraction=attraction,

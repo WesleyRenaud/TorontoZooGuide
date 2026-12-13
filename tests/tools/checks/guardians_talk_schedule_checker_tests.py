@@ -18,6 +18,12 @@ from tools.checks.guardians_talk_listing import GuardiansTalkListing
 from tools.checks.guardians_talk_schedule_checker import GuardiansTalkScheduleChecker as CHECKER
 from tools.checks.website_page import WebsitePage
 
+AMUR_TIGER = 'Amur Tiger'
+DOMESTIC_GOAT = 'Domestic Goat'
+GIRAFFE_HOUSE = 'Giraffe House'
+OTHER_CLOCK = '11:00 AM'
+SET_THE_SCHEDULE_FOR_NOVEMBER_5_2026 = 'Set the schedule for November 5, 2026.'
+WEST_CAUCASIAN_TUR = 'West Caucasian tur'
 
 class WeekdayFlags( NamedTuple ):
    monday: int
@@ -80,7 +86,6 @@ LOCATION = 'Eurasia Wilds'
 WEBSITE_LOCATION = 'Eurasia'
 CLOCK = '1:00 PM'
 WEBSITE_CLOCK = '1:00pm'
-OTHER_CLOCK = '11:00 AM'
 WEBSITE_OTHER_CLOCK = '11:00am'
 TODAY = date( 2026, 11, 1 )
 THURSDAY = date( 2026, 11, 5 )
@@ -328,10 +333,10 @@ def Test_CheckSchedules_TestClosedToday_ExpectTodayFixed(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ CatalogListing( TALK, LOCATION ), CatalogListing( 'Domestic Goat', LOCATION ) ],
+      [ CatalogListing( TALK, LOCATION ), CatalogListing( DOMESTIC_GOAT, LOCATION ) ],
       [
          TalkSchedule(
-            'Domestic Goat',
+            DOMESTIC_GOAT,
             LOCATION,
             TODAY.isoformat(),
             tomorrow.isoformat(),
@@ -351,7 +356,7 @@ def Test_CheckSchedules_TestClosedToday_ExpectTodayFixed(
    _install_page(
       monkeypatch,
       _page( [
-         TalkDay( TODAY, [ TalkSlot( WEBSITE_CLOCK, 'West Caucasian tur', WEBSITE_LOCATION ) ] ),
+         TalkDay( TODAY, [ TalkSlot( WEBSITE_CLOCK, WEST_CAUCASIAN_TUR, WEBSITE_LOCATION ) ] ),
          TalkDay( tomorrow, [ TalkSlot( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
       ] ),
    )
@@ -359,10 +364,10 @@ def Test_CheckSchedules_TestClosedToday_ExpectTodayFixed(
    result, output = _check( database, capsys )
 
    assert result == 1
-   assert 'West Caucasian tur' in output
-   assert 'Domestic Goat' in output
+   assert WEST_CAUCASIAN_TUR in output
+   assert DOMESTIC_GOAT in output
    assert CheckReport.text( 'checks.removedSchedule' ) in output
-   assert _schedule_count( database, 'Domestic Goat' ) == 0
+   assert _schedule_count( database, DOMESTIC_GOAT ) == 0
    assert CheckReport.text( 'checks.websiteDatesCompared' ) + TODAY.isoformat() in output
 
 
@@ -418,14 +423,14 @@ def Test_CheckSchedules_TestAppTalkAfterWindow_ExpectScheduleRemoved(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ CatalogListing( 'Amur Tiger', LOCATION ), CatalogListing( TALK, LOCATION ) ],
+      [ CatalogListing( AMUR_TIGER, LOCATION ), CatalogListing( TALK, LOCATION ) ],
       [
          TalkSchedule(
-            'Amur Tiger',
+            AMUR_TIGER,
             LOCATION,
             TODAY.isoformat(),
             ( TODAY + timedelta( days=1 ) ).isoformat(),
-            '11:00 AM',
+            OTHER_CLOCK,
             { TODAY.weekday() },
          ),
          TalkSchedule(
@@ -450,7 +455,7 @@ def Test_CheckSchedules_TestAppTalkAfterWindow_ExpectScheduleRemoved(
    assert f'  { GuardiansTalkComparison.label( talk ) }' in output
    assert CheckReport.text( 'checks.removedSchedule' ) in output
    assert _schedule_count( database, TALK ) == 0
-   assert 'Amur Tiger' not in output
+   assert AMUR_TIGER not in output
    assert THURSDAY.isoformat() not in output
 
 
@@ -515,13 +520,13 @@ def Test_CheckSchedules_TestWebsiteOnly_ExpectWebsiteViolation(
    _write_database( database, [ CatalogListing( TALK, LOCATION ) ], [] )
    _install_page(
       monkeypatch,
-      _page( [ TalkDay( THURSDAY, [ TalkSlot( WEBSITE_CLOCK, 'West Caucasian tur', WEBSITE_LOCATION ) ] ) ] ),
+      _page( [ TalkDay( THURSDAY, [ TalkSlot( WEBSITE_CLOCK, WEST_CAUCASIAN_TUR, WEBSITE_LOCATION ) ] ) ] ),
    )
 
    result, output = _check( database, capsys )
 
    website_talk = GuardiansTalkListing(
-      name='West Caucasian tur',
+      name=WEST_CAUCASIAN_TUR,
       location=WEBSITE_LOCATION,
    )
    assert result == 1
@@ -529,7 +534,7 @@ def Test_CheckSchedules_TestWebsiteOnly_ExpectWebsiteViolation(
    assert f'  { GuardiansTalkComparison.label( GuardiansTalkListing( name=TALK, location=LOCATION ) ) }' not in output
    assert CheckReport.category_line( 'checks.scheduledOnWebsiteOnly', 1 ) in output
    html = _email( output, result )
-   assert 'West Caucasian tur' in html
+   assert WEST_CAUCASIAN_TUR in html
    assert CheckReport.text( 'checks.scheduledOnWebsiteOnly' ) in html
    assert TALK not in html
    assert CheckReport.text( 'checks.websiteDatesCompared' ) not in html
@@ -553,7 +558,7 @@ def Test_CheckSchedules_TestCatalogTalkWithoutSchedule_ExpectWindowFixed(
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 1 ) in output
    assert CheckReport.category_line( 'checks.scheduledOnWebsiteOnly', 0 ) in output
    assert CheckReport.text( 'checks.setScheduleFor' ) in output
-   assert 'Set the schedule for November 5, 2026.' in output
+   assert SET_THE_SCHEDULE_FOR_NOVEMBER_5_2026 in output
    assert f'{ CheckReport.text( "format.bulletItem" ) }1:00 PM Thu' in output
    assert _schedule_count( database, TALK ) == 1
    assert _schedule_end( database, TALK ) == THURSDAY.isoformat()
@@ -591,7 +596,7 @@ def Test_CheckSchedules_TestScheduleEndedBeforeWindow_ExpectWindowFixed(
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 1 ) in output
    assert CheckReport.category_line( 'checks.scheduledOnWebsiteOnly', 0 ) in output
    assert CheckReport.text( 'checks.setScheduleFor' ) in output
-   assert 'Set the schedule for November 5, 2026.' in output
+   assert SET_THE_SCHEDULE_FOR_NOVEMBER_5_2026 in output
    assert f'{ CheckReport.text( "format.bulletItem" ) }1:00 PM Thu' in output
    assert _schedule_count( database, TALK ) == 1
    assert _schedule_end( database, TALK ) == THURSDAY.isoformat()
@@ -627,7 +632,7 @@ def Test_CheckSchedules_TestDifferentTime_ExpectWindowFixed(
    assert result == 0
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 1 ) in output
    assert CheckReport.text( 'checks.setScheduleFor' ) in output
-   assert 'Set the schedule for November 5, 2026.' in output
+   assert SET_THE_SCHEDULE_FOR_NOVEMBER_5_2026 in output
    assert f'{ CheckReport.text( "format.bulletItem" ) }1:00 PM Thu' in output
    assert _schedule_end( database, TALK ) == THURSDAY.isoformat()
    html = _email( output, result )
@@ -642,11 +647,11 @@ def Test_CheckSchedules_TestNamedEnclosure_ExpectEnclosureOnTheLine(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ CatalogWithEnclosure( TALK, LOCATION, 'Giraffe House' ) ],
+      [ CatalogWithEnclosure( TALK, LOCATION, GIRAFFE_HOUSE ) ],
       [ TalkScheduleDetail(
          TALK,
          LOCATION,
-         'Giraffe House',
+         GIRAFFE_HOUSE,
          THURSDAY.isoformat(),
          ( THURSDAY + timedelta( days=1 ) ).isoformat(),
          OTHER_CLOCK,
@@ -754,7 +759,7 @@ def Test_CheckSchedules_TestAppWindowLonger_ExpectWindowFixed(
 
    assert result == 0
    assert CheckReport.text( 'checks.setScheduleFor' ) in output
-   assert 'Set the schedule for November 5, 2026.' in output
+   assert SET_THE_SCHEDULE_FOR_NOVEMBER_5_2026 in output
    assert f'{ CheckReport.text( "format.bulletItem" ) }1:00 PM Thu' in output
    assert AFTER_WINDOW.isoformat() not in output
    assert CheckReport.text( 'checks.appDatesNotOnWebsite' ) not in output
@@ -828,7 +833,7 @@ def Test_CheckSchedules_TestAppWindowPastWebsite_ExpectWindowFixed(
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 1 ) in output
    assert CheckReport.category_line( 'checks.scheduledInAppOnly', 0 ) in output
    assert CheckReport.text( 'checks.setScheduleFor' ) in output
-   assert 'Set the schedule for November 5, 2026.' in output
+   assert SET_THE_SCHEDULE_FOR_NOVEMBER_5_2026 in output
    assert f'{ CheckReport.text( "format.bulletItem" ) }1:00 PM Thu' in output
    assert AFTER_WINDOW.isoformat() not in output
    assert _schedule_end( database, TALK ) == THURSDAY.isoformat()

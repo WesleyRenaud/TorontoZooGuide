@@ -7,9 +7,18 @@ import pytest
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.itinerary.scheduling.scheduled_activity_visit_times_coverer import ScheduledActivityVisitTimesCoverer
 
+TIME_09_00 = '09:00'
+TIME_10_00 = '10:00'
+TIME_11_00 = '11:00'
+TIME_11_30 = '11:30'
+TIME_12_00_PM = '12:00 PM'
+TIME_17_00 = '17:00'
+TIME_3_30_PM = '3:30 PM'
+TIME_4_15_PM = '4:15 PM'
+TIME_9_30_AM = '9:30 AM'
 
 def Test_ArrivalCoveringStarts_TestUnsetArrival_ExpectNone() -> None:
-   starts = [ '11:00', '10:00' ]
+   starts = [ TIME_11_00, TIME_10_00 ]
 
    arrival = ScheduledActivityVisitTimesCoverer.arrival_covering_starts(
       None,
@@ -19,8 +28,8 @@ def Test_ArrivalCoveringStarts_TestUnsetArrival_ExpectNone() -> None:
 
 
 def Test_ArrivalCoveringStarts_TestEarlierExistingArrival_ExpectUnchanged() -> None:
-   existing_arrival = '09:00'
-   starts = [ '10:00', '11:00' ]
+   existing_arrival = TIME_09_00
+   starts = [ TIME_10_00, TIME_11_00 ]
 
    arrival = ScheduledActivityVisitTimesCoverer.arrival_covering_starts(
       existing_arrival,
@@ -30,8 +39,8 @@ def Test_ArrivalCoveringStarts_TestEarlierExistingArrival_ExpectUnchanged() -> N
 
 
 def Test_ArrivalCoveringStarts_TestLaterExistingArrival_ExpectPulledEarlier() -> None:
-   existing_arrival = '11:00'
-   earlier_start = '10:00'
+   existing_arrival = TIME_11_00
+   earlier_start = TIME_10_00
 
    arrival = ScheduledActivityVisitTimesCoverer.arrival_covering_starts(
       existing_arrival,
@@ -41,7 +50,7 @@ def Test_ArrivalCoveringStarts_TestLaterExistingArrival_ExpectPulledEarlier() ->
 
 
 def Test_ArrivalCoveringStarts_TestNoStarts_ExpectExistingArrival() -> None:
-   existing_arrival = '09:00'
+   existing_arrival = TIME_09_00
 
    arrival = ScheduledActivityVisitTimesCoverer.arrival_covering_starts(
       existing_arrival,
@@ -51,7 +60,7 @@ def Test_ArrivalCoveringStarts_TestNoStarts_ExpectExistingArrival() -> None:
 
 
 def Test_DepartureCoveringEnds_TestUnsetDeparture_ExpectNone() -> None:
-   ends = [ '10:00', '11:30' ]
+   ends = [ TIME_10_00, TIME_11_30 ]
 
    departure = ScheduledActivityVisitTimesCoverer.departure_covering_ends(
       None,
@@ -61,8 +70,8 @@ def Test_DepartureCoveringEnds_TestUnsetDeparture_ExpectNone() -> None:
 
 
 def Test_DepartureCoveringEnds_TestLaterExistingDeparture_ExpectUnchanged() -> None:
-   existing_departure = '17:00'
-   ends = [ '10:00', '11:00' ]
+   existing_departure = TIME_17_00
+   ends = [ TIME_10_00, TIME_11_00 ]
 
    departure = ScheduledActivityVisitTimesCoverer.departure_covering_ends(
       existing_departure,
@@ -72,8 +81,8 @@ def Test_DepartureCoveringEnds_TestLaterExistingDeparture_ExpectUnchanged() -> N
 
 
 def Test_DepartureCoveringEnds_TestEarlierExistingDeparture_ExpectPushedLater() -> None:
-   existing_departure = '11:00'
-   later_end = '11:30'
+   existing_departure = TIME_11_00
+   later_end = TIME_11_30
 
    departure = ScheduledActivityVisitTimesCoverer.departure_covering_ends(
       existing_departure,
@@ -83,7 +92,7 @@ def Test_DepartureCoveringEnds_TestEarlierExistingDeparture_ExpectPushedLater() 
 
 
 def Test_DepartureCoveringEnds_TestNoEnds_ExpectExistingDeparture() -> None:
-   existing_departure = '17:00'
+   existing_departure = TIME_17_00
 
    departure = ScheduledActivityVisitTimesCoverer.departure_covering_ends(
       existing_departure,
@@ -96,7 +105,7 @@ def Test_EnsureArrivalCoversStart_TestEarlierStart_ExpectArrivalUpdated(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    conn = sqlite3.connect( ':memory:' )
    start_time = '9:00 AM'
-   current_arrival_time = '9:30 AM'
+   current_arrival_time = TIME_9_30_AM
    updated_times: list[ str ] = []
 
    monkeypatch.setattr(
@@ -116,7 +125,7 @@ def Test_EnsureArrivalCoversStart_TestLaterStart_ExpectUnchanged(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    conn = sqlite3.connect( ':memory:' )
    start_time = '10:00 AM'
-   current_arrival_time = '9:30 AM'
+   current_arrival_time = TIME_9_30_AM
 
    monkeypatch.setattr(
       'api.itinerary.scheduling.scheduled_activity_visit_times_coverer.ItineraryTimeProvider.set_itinerary_arrival_time',
@@ -134,7 +143,7 @@ def Test_EnsureDepartureCoversEnd_TestLaterEnd_ExpectDepartureUpdated(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    conn = sqlite3.connect( ':memory:' )
    end_time = '4:10 PM'
-   current_departure_time = '12:00 PM'
+   current_departure_time = TIME_12_00_PM
    updated_times: list[ str ] = []
 
    monkeypatch.setattr(
@@ -154,7 +163,7 @@ def Test_EnsureDepartureCoversEnd_TestEarlierEnd_ExpectUnchanged(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    conn = sqlite3.connect( ':memory:' )
    end_time = '11:00 AM'
-   current_departure_time = '12:00 PM'
+   current_departure_time = TIME_12_00_PM
 
    monkeypatch.setattr(
       'api.itinerary.scheduling.scheduled_activity_visit_times_coverer.ItineraryTimeProvider.set_itinerary_departure_time',
@@ -171,10 +180,10 @@ def Test_EnsureDepartureCoversEnd_TestEarlierEnd_ExpectUnchanged(
 def Test_CoverForActivity_TestScheduledActivity_ExpectEnsureAndSeed(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    conn = sqlite3.connect( ':memory:' )
-   start_time = '3:30 PM'
-   end_time = '4:15 PM'
-   current_arrival_time = '9:30 AM'
-   current_departure_time = '12:00 PM'
+   start_time = TIME_3_30_PM
+   end_time = TIME_4_15_PM
+   current_arrival_time = TIME_9_30_AM
+   current_departure_time = TIME_12_00_PM
    calls: list[ str ] = []
 
    monkeypatch.setattr(
@@ -209,10 +218,10 @@ def Test_CoverForActivity_TestScheduledActivity_ExpectEnsureAndSeed(
 def Test_CoverForActivity_TestSeedDisabled_ExpectEnsureOnly(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    conn = sqlite3.connect( ':memory:' )
-   start_time = '3:30 PM'
-   end_time = '4:15 PM'
-   current_arrival_time = '9:30 AM'
-   current_departure_time = '12:00 PM'
+   start_time = TIME_3_30_PM
+   end_time = TIME_4_15_PM
+   current_arrival_time = TIME_9_30_AM
+   current_departure_time = TIME_12_00_PM
    calls: list[ str ] = []
 
    monkeypatch.setattr(

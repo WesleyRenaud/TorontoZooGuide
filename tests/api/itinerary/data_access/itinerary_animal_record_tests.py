@@ -6,11 +6,14 @@ from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRec
 from api.shared.date_values import DateValues
 from api.walk_graph.domain.master_route_stop_key_builder import MasterRouteStopKeyBuilder
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+TIME_10_00_AM = '10:00 AM'
 
 def Test_SpeciesExhibitKey_TestRecord_ExpectNormalizedKey() -> None:
-   species = 'African Lion'
-   exhibit = 'Africa Savanna'
-   start_time = '10:00 AM'
+   species = AFRICAN_LION
+   exhibit = AFRICA_SAVANNA
+   start_time = TIME_10_00_AM
    duration_minutes = 8
    record = ItineraryAnimalRecord(
       species=species,
@@ -25,7 +28,7 @@ def Test_SpeciesExhibitKey_TestRecord_ExpectNormalizedKey() -> None:
 
 def Test_ViewingSpotKey_TestRecordWithEnclosure_ExpectThreePartKey() -> None:
    species = 'African Penguin'
-   exhibit = 'Africa Savanna'
+   exhibit = AFRICA_SAVANNA
    enclosure_name = 'Outdoor'
    record = ItineraryAnimalRecord(
       species=species,
@@ -41,9 +44,9 @@ def Test_ViewingSpotKey_TestRecordWithEnclosure_ExpectThreePartKey() -> None:
 
 
 def Test_MasterRouteStopKey_TestRecord_ExpectAnimalStopKey() -> None:
-   species = 'African Lion'
-   exhibit = 'Africa Savanna'
-   start_time = '10:00 AM'
+   species = AFRICAN_LION
+   exhibit = AFRICA_SAVANNA
+   start_time = TIME_10_00_AM
    duration_minutes = 8
    record = ItineraryAnimalRecord(
       species=species,

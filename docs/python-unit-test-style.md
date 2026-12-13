@@ -50,6 +50,26 @@ Expected values must come from arranged inputs, the arranged object, or
 production helpers — never from a second copy of the same literal, and never
 from a number that was calculated by hand.
 
+A clock time (`10:00 AM`), an ISO date (`2026-06-15`), or any other single-line
+phrase may appear as a literal only once in a test file. That one occurrence
+is a module-level constant, placed with the other file constants before helpers
+and tests. Every later use refers to the name. A string used once may stay
+inline. SQL, string-catalog keys, and docstrings are not fixture values.
+
+```python
+OPEN_TIME = '10:00 AM'
+AFRICAN_LION = 'African Lion'
+
+
+def Test_Build_TestLionAtOpen_ExpectScheduled() -> None:
+   animal = Animal( species=AFRICAN_LION )
+
+   result = scheduler.build( animal, OPEN_TIME )
+
+   assert result.species == animal.species
+   assert result.start_time == OPEN_TIME
+```
+
 ```python
 def Test_MinutesToSeconds_TestMinutes_ExpectSeconds() -> None:
    duration_minutes = 6

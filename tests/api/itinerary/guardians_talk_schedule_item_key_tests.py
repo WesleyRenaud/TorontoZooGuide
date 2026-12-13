@@ -7,12 +7,16 @@ from api.itinerary.guardians_talk_schedule_item_key import GuardiansTalkSchedule
 from api.itinerary.schedule_item_key_separator import ScheduleItemKeySeparator
 from api.shared.calendar_dates import DateValues
 
+TIME_10_00 = '10:00'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_30 = '10:30'
+TIME_10_30_AM = '10:30 AM'
 
 GORILLA_TALK = 'Gorilla Guardians'
 
 
 def Test_FromWire_TestStartTime_ExpectNormalizedKey() -> None:
-   start_time = '10:00'
+   start_time = TIME_10_00
    wire = ScheduleItemKeySeparator.VALUE.join( [ GORILLA_TALK, start_time ] )
    normalized_start = DateValues.normalize_schedule_time( start_time )
 
@@ -26,8 +30,8 @@ def Test_FromWire_TestStartTime_ExpectNormalizedKey() -> None:
 
 
 def Test_FromWire_TestStartAndEndTime_ExpectNormalizedKey() -> None:
-   start_time = '10:00'
-   end_time = '10:30'
+   start_time = TIME_10_00
+   end_time = TIME_10_30
    wire = ScheduleItemKeySeparator.VALUE.join(
       [ GORILLA_TALK, start_time, end_time ] )
    normalized_start = DateValues.normalize_schedule_time( start_time )
@@ -58,8 +62,8 @@ def Test_FromWire_TestEmptyTime_ExpectNone() -> None:
 
 
 def Test_FromWire_TestEnclosure_ExpectEnclosureKept() -> None:
-   start_time = '10:00'
-   end_time = '10:30'
+   start_time = TIME_10_00
+   end_time = TIME_10_30
    enclosure_name = 'Giraffe House'
    wire = ScheduleItemKeySeparator.VALUE.join(
       [ GORILLA_TALK, start_time, end_time, enclosure_name ] )
@@ -78,7 +82,7 @@ def Test_FromWire_TestEnclosure_ExpectEnclosureKept() -> None:
 
 
 def Test_FromWire_TestInvalidEnclosureEndTime_ExpectNone() -> None:
-   start_time = '10:00'
+   start_time = TIME_10_00
    end_time = 'bad'
    enclosure_name = 'Outdoor'
    wire = ScheduleItemKeySeparator.VALUE.join(
@@ -90,7 +94,7 @@ def Test_FromWire_TestInvalidEnclosureEndTime_ExpectNone() -> None:
 
 
 def Test_FromWire_TestInvalidEndTime_ExpectNone() -> None:
-   start_time = '10:00'
+   start_time = TIME_10_00
    end_time = 'bad'
    wire = ScheduleItemKeySeparator.VALUE.join(
       [ GORILLA_TALK, start_time, end_time ] )
@@ -101,7 +105,7 @@ def Test_FromWire_TestInvalidEndTime_ExpectNone() -> None:
 
 
 def Test_FromWires_TestMixedEntries_ExpectValidKeysOnly() -> None:
-   start_time = '10:00'
+   start_time = TIME_10_00
    other_name = 'Rhino Talk'
    other_start = '11:00'
    wires = [
@@ -124,8 +128,8 @@ def Test_FromWires_TestMixedEntries_ExpectValidKeysOnly() -> None:
 
 
 def Test_FromRow_TestGuardiansTalkRecord_ExpectScheduleItemKey() -> None:
-   start_time = '10:00'
-   end_time = '10:30'
+   start_time = TIME_10_00
+   end_time = TIME_10_30
    record = ItineraryGuardiansTalkRecord(
       talk_name=GORILLA_TALK,
       start_time=start_time,
@@ -141,18 +145,18 @@ def Test_FromRow_TestGuardiansTalkRecord_ExpectScheduleItemKey() -> None:
 
 
 def Test_Equality_TestEndTimeDifference_ExpectIgnored() -> None:
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    start_only = GuardiansTalkScheduleItemKey(
       name=GORILLA_TALK,
       start_time=start_time )
    with_end = GuardiansTalkScheduleItemKey(
       name=GORILLA_TALK,
       start_time=start_time,
-      end_time='10:30 AM' )
+      end_time=TIME_10_30_AM )
    different_start = GuardiansTalkScheduleItemKey(
       name=GORILLA_TALK,
       start_time='11:00 AM',
-      end_time='10:30 AM' )
+      end_time=TIME_10_30_AM )
 
    assert start_only == with_end
    assert hash( start_only ) == hash( with_end )
@@ -169,7 +173,7 @@ def Test_PostInit_TestInvalidStartTime_ExpectValueError() -> None:
 
 
 def Test_PostInit_TestInvalidEndTime_ExpectValueError() -> None:
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    end_time = 'not-a-time'
 
    with pytest.raises( ValueError, match='Invalid guardians talk end time' ):
@@ -183,8 +187,8 @@ def Test_FromRow_TestEnclosure_ExpectEnclosureKept() -> None:
    enclosure_name = 'Outdoor'
    record = ItineraryGuardiansTalkRecord(
       talk_name=GORILLA_TALK,
-      start_time='10:00',
-      end_time='10:30',
+      start_time=TIME_10_00,
+      end_time=TIME_10_30,
       is_deleted=False,
       enclosure_name=enclosure_name )
 
@@ -196,8 +200,8 @@ def Test_FromRow_TestEnclosure_ExpectEnclosureKept() -> None:
 def Test_FromRow_TestRowWithoutEnclosure_ExpectEmptyEnclosure() -> None:
    record = ItineraryGuardiansTalkRecord(
       talk_name=GORILLA_TALK,
-      start_time='10:00',
-      end_time='10:30',
+      start_time=TIME_10_00,
+      end_time=TIME_10_30,
       is_deleted=False )
 
    key = GuardiansTalkScheduleItemKey.from_row( record )
@@ -208,7 +212,7 @@ def Test_FromRow_TestRowWithoutEnclosure_ExpectEmptyEnclosure() -> None:
 def Test_FromRow_TestInvalidProvidedEndTime_ExpectNone() -> None:
    row = {
       'name': GORILLA_TALK,
-      'start_time': '10:00',
+      'start_time': TIME_10_00,
       'end_time': 'bad',
    }
 
@@ -219,7 +223,7 @@ def Test_FromRow_TestInvalidProvidedEndTime_ExpectNone() -> None:
 
 def Test_FromRow_TestMissingName_ExpectNone() -> None:
    row = {
-      'start_time': '10:00',
+      'start_time': TIME_10_00,
    }
 
    key = GuardiansTalkScheduleItemKey.from_row( row )
@@ -230,7 +234,7 @@ def Test_FromRow_TestMissingName_ExpectNone() -> None:
 def Test_Equality_TestNonKey_ExpectNotImplemented() -> None:
    key = GuardiansTalkScheduleItemKey(
       name=GORILLA_TALK,
-      start_time='10:00 AM' )
+      start_time=TIME_10_00_AM )
    other = 'not-a-key'
 
    result = key.__eq__( other )
@@ -239,7 +243,7 @@ def Test_Equality_TestNonKey_ExpectNotImplemented() -> None:
 
 
 def Test_ToWire_TestEnclosureWithoutEndTime_ExpectBlankEndSlot() -> None:
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    enclosure_name = 'Outdoor'
    key = GuardiansTalkScheduleItemKey(
       name=GORILLA_TALK,
@@ -253,8 +257,8 @@ def Test_ToWire_TestEnclosureWithoutEndTime_ExpectBlankEndSlot() -> None:
 
 
 def Test_ToWire_TestWithEndTime_ExpectEndIncluded() -> None:
-   start_time = '10:00 AM'
-   end_time = '10:30 AM'
+   start_time = TIME_10_00_AM
+   end_time = TIME_10_30_AM
    key = GuardiansTalkScheduleItemKey(
       name=GORILLA_TALK,
       start_time=start_time,

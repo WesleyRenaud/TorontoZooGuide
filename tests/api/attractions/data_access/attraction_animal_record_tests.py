@@ -14,6 +14,17 @@ from api.itinerary.scheduling.core.time_block import TimeBlock
 from api.models.animal_diff import AnimalDiff
 from api.shared.enums.position import Position
 
+AMUR_TIGER = 'Amur Tiger'
+AUSTRALASIA_OUTDOOR = 'Australasia Outdoor'
+DATE_2026_06_20 = '2026-06-20'
+EURASIA_WILDS = 'Eurasia Wilds'
+TIME_11_00_AM = '11:00 AM'
+TIME_11_30_AM = '11:30 AM'
+TIME_12_00_PM = '12:00 PM'
+TIME_12_08_PM = '12:08 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_00_AM = '9:00 AM'
+WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo'
 
 
 
@@ -52,23 +63,23 @@ CREATE TABLE ItineraryAttraction (
 """
 
 KANGAROO_ROW = ItineraryAnimalRecord(
-   species='Western Grey Kangaroo',
-   exhibit='Australasia Outdoor',
+   species=WESTERN_GREY_KANGAROO,
+   exhibit=AUSTRALASIA_OUTDOOR,
    covered_by_talk=True,
-   start_time='11:00 AM',
-   end_time='11:30 AM',
+   start_time=TIME_11_00_AM,
+   end_time=TIME_11_30_AM,
 )
 
 TIGER_ROW = ItineraryAnimalRecord(
-   species='Amur Tiger',
-   exhibit='Eurasia Wilds',
-   start_time='12:00 PM',
-   end_time='12:08 PM',
+   species=AMUR_TIGER,
+   exhibit=EURASIA_WILDS,
+   start_time=TIME_12_00_PM,
+   end_time=TIME_12_08_PM,
 )
 
 UNCOVERED_KANGAROO_ROW = ItineraryAnimalRecord(
-   species='Western Grey Kangaroo',
-   exhibit='Australasia Outdoor',
+   species=WESTERN_GREY_KANGAROO,
+   exhibit=AUSTRALASIA_OUTDOOR,
    new_likelihood=100,
 )
 
@@ -89,8 +100,8 @@ def coverer_conn() -> sqlite3.Connection:
       """,
       (
          KANGAROO_WALK_THRU,
-         'Western Grey Kangaroo',
-         'Australasia Outdoor',
+         WESTERN_GREY_KANGAROO,
+         AUSTRALASIA_OUTDOOR,
       ) )
    conn.execute(
       """   INSERT INTO ItineraryAnimal (
@@ -104,10 +115,10 @@ def coverer_conn() -> sqlite3.Connection:
             VALUES ( ?, ?, NULL, ?, ?, 1 );
       """,
       (
-         'Western Grey Kangaroo',
-         'Australasia Outdoor',
-         '11:00 AM',
-         '11:30 AM',
+         WESTERN_GREY_KANGAROO,
+         AUSTRALASIA_OUTDOOR,
+         TIME_11_00_AM,
+         TIME_11_30_AM,
       ) )
    conn.commit()
 
@@ -132,8 +143,8 @@ def apply_coverer_conn() -> sqlite3.Connection:
       """,
       (
          KANGAROO_WALK_THRU,
-         'Western Grey Kangaroo',
-         'Australasia Outdoor',
+         WESTERN_GREY_KANGAROO,
+         AUSTRALASIA_OUTDOOR,
       ) )
    conn.execute(
       """   INSERT INTO ItineraryAnimal (
@@ -146,8 +157,8 @@ def apply_coverer_conn() -> sqlite3.Connection:
             VALUES ( ?, ?, NULL, 100, 0 );
       """,
       (
-         'Western Grey Kangaroo',
-         'Australasia Outdoor',
+         WESTERN_GREY_KANGAROO,
+         AUSTRALASIA_OUTDOOR,
       ) )
    conn.execute(
       """   INSERT INTO ItineraryAnimal (
@@ -162,10 +173,10 @@ def apply_coverer_conn() -> sqlite3.Connection:
             VALUES ( ?, ?, NULL, 100, ?, ?, 0 );
       """,
       (
-         'Amur Tiger',
-         'Eurasia Wilds',
-         '12:00 PM',
-         '12:08 PM',
+         AMUR_TIGER,
+         EURASIA_WILDS,
+         TIME_12_00_PM,
+         TIME_12_08_PM,
       ) )
    conn.execute(
       """   INSERT INTO ItineraryAttraction (
@@ -178,8 +189,8 @@ def apply_coverer_conn() -> sqlite3.Connection:
       """,
       (
          KANGAROO_WALK_THRU,
-         '11:00 AM',
-         '11:30 AM',
+         TIME_11_00_AM,
+         TIME_11_30_AM,
       ) )
    conn.commit()
 
@@ -199,7 +210,7 @@ def Test_KeysToCover_TestWalkThruAnimal_ExpectLinkedKangaroo(
    animal_row, attraction_name = next( iter( covered.values() ) )
 
    assert attraction_name == KANGAROO_WALK_THRU
-   assert animal_row.species == 'Western Grey Kangaroo'
+   assert animal_row.species == WESTERN_GREY_KANGAROO
 
 
 def Test_RestoreAfterRemoved_TestCoveredKangaroo_ExpectDefaultDurationSchedule(
@@ -227,12 +238,12 @@ def Test_RestoreAfterRemoved_TestCoveredKangaroo_ExpectDefaultDurationSchedule(
             WHERE SPECIES = ?
               AND EXHIBIT = ?;
       """,
-      ( 'Western Grey Kangaroo', 'Australasia Outdoor' ),
+      ( WESTERN_GREY_KANGAROO, AUSTRALASIA_OUTDOOR ),
    ).fetchone()
 
    assert restored.replacement_end_seconds == 11 * 3600 + 5 * 60
    assert row is not None
-   assert row[ 'START_TIME' ] == '11:00 AM'
+   assert row[ 'START_TIME' ] == TIME_11_00_AM
    assert row[ 'END_TIME' ] == '11:05 AM'
    assert row[ 'COVERED_BY_TALK' ] == 0
 
@@ -243,16 +254,16 @@ def Test_Apply_TestScheduledWalkThru_ExpectKangarooCoveredWithAttractionTimes(
    monkeypatch.setattr(
       'api.itinerary.scheduling.bulk.attraction_animal_coverer.ItineraryProvider.fetch_saved_itinerary',
       lambda conn: SavedItinerary(
-         date_value='2026-06-20',
-         arrival_time='9:00 AM',
-         departure_time='5:00 PM',
+         date_value=DATE_2026_06_20,
+         arrival_time=TIME_9_00_AM,
+         departure_time=TIME_5_00_PM,
          attraction_rows=[
             ItineraryAttractionRecord(
                attraction=KANGAROO_WALK_THRU,
                old_likelihood=None,
                new_likelihood=100,
-               start_time='11:00 AM',
-               end_time='11:30 AM',
+               start_time=TIME_11_00_AM,
+               end_time=TIME_11_30_AM,
             ),
          ],
       ) )
@@ -271,7 +282,7 @@ def Test_Apply_TestScheduledWalkThru_ExpectKangarooCoveredWithAttractionTimes(
             WHERE SPECIES = ?
               AND EXHIBIT = ?;
       """,
-      ( 'Western Grey Kangaroo', 'Australasia Outdoor' ),
+      ( WESTERN_GREY_KANGAROO, AUSTRALASIA_OUTDOOR ),
    ).fetchone()
    tiger = apply_coverer_conn.execute(
       """   SELECT COVERED_BY_TALK, START_TIME, END_TIME
@@ -279,16 +290,16 @@ def Test_Apply_TestScheduledWalkThru_ExpectKangarooCoveredWithAttractionTimes(
             WHERE SPECIES = ?
               AND EXHIBIT = ?;
       """,
-      ( 'Amur Tiger', 'Eurasia Wilds' ),
+      ( AMUR_TIGER, EURASIA_WILDS ),
    ).fetchone()
 
    assert kangaroo is not None
    assert kangaroo[ 'COVERED_BY_TALK' ] == 1
-   assert kangaroo[ 'START_TIME' ] == '11:00 AM'
-   assert kangaroo[ 'END_TIME' ] == '11:30 AM'
+   assert kangaroo[ 'START_TIME' ] == TIME_11_00_AM
+   assert kangaroo[ 'END_TIME' ] == TIME_11_30_AM
    assert tiger is not None
    assert tiger[ 'COVERED_BY_TALK' ] == 0
-   assert tiger[ 'START_TIME' ] == '12:00 PM'
+   assert tiger[ 'START_TIME' ] == TIME_12_00_PM
 
 
 def Test_Apply_TestEmptyCoveredMap_ExpectNoop(
@@ -301,7 +312,7 @@ def Test_Apply_TestEmptyCoveredMap_ExpectNoop(
             WHERE SPECIES = ?
               AND EXHIBIT = ?;
       """,
-      ( 'Western Grey Kangaroo', 'Australasia Outdoor' ),
+      ( WESTERN_GREY_KANGAROO, AUSTRALASIA_OUTDOOR ),
    ).fetchone()
 
    assert kangaroo is not None
@@ -314,9 +325,9 @@ def Test_Apply_TestMissingAttractionSchedule_ExpectSkip(
    monkeypatch.setattr(
       'api.itinerary.scheduling.bulk.attraction_animal_coverer.ItineraryProvider.fetch_saved_itinerary',
       lambda conn: SavedItinerary(
-         date_value='2026-06-20',
-         arrival_time='9:00 AM',
-         departure_time='5:00 PM',
+         date_value=DATE_2026_06_20,
+         arrival_time=TIME_9_00_AM,
+         departure_time=TIME_5_00_PM,
          attraction_rows=[],
       ) )
 
@@ -334,7 +345,7 @@ def Test_Apply_TestMissingAttractionSchedule_ExpectSkip(
             WHERE SPECIES = ?
               AND EXHIBIT = ?;
       """,
-      ( 'Western Grey Kangaroo', 'Australasia Outdoor' ),
+      ( WESTERN_GREY_KANGAROO, AUSTRALASIA_OUTDOOR ),
    ).fetchone()
 
    assert kangaroo is not None
@@ -377,7 +388,7 @@ def Test_RestoreAfterRemoved_TestMissingDuration_ExpectCleared(
             WHERE SPECIES = ?
               AND EXHIBIT = ?;
       """,
-      ( 'Western Grey Kangaroo', 'Australasia Outdoor' ),
+      ( WESTERN_GREY_KANGAROO, AUSTRALASIA_OUTDOOR ),
    ).fetchone()
 
    assert restored.animals == []
@@ -397,21 +408,21 @@ def Test_UncoverForRemoved_TestCoveredAnimal_ExpectDefaultDuration(
 
    animals = [
       AnimalDiff(
-         species='Western Grey Kangaroo',
-         exhibit='Australasia Outdoor',
+         species=WESTERN_GREY_KANGAROO,
+         exhibit=AUSTRALASIA_OUTDOOR,
          old_likelihood=None,
          new_likelihood=100,
          covered_by_talk=True,
-         start_time='11:00 AM',
-         end_time='11:30 AM' ),
+         start_time=TIME_11_00_AM,
+         end_time=TIME_11_30_AM ),
    ]
    removed = [
       ItineraryAttractionRecord(
          attraction=KANGAROO_WALK_THRU,
          old_likelihood=None,
          new_likelihood=100,
-         start_time='11:00 AM',
-         end_time='11:30 AM' ),
+         start_time=TIME_11_00_AM,
+         end_time=TIME_11_30_AM ),
    ]
 
    result = AttractionAnimalCoverer.uncover_for_removed(
@@ -420,7 +431,7 @@ def Test_UncoverForRemoved_TestCoveredAnimal_ExpectDefaultDuration(
       removed )
 
    assert result[ Position.FIRST ].covered_by_talk is False
-   assert result[ Position.FIRST ].start_time == '11:00 AM'
+   assert result[ Position.FIRST ].start_time == TIME_11_00_AM
    assert result[ Position.FIRST ].end_time == '11:08 AM'
 
 
@@ -434,21 +445,21 @@ def Test_UncoverForRemoved_TestMissingDuration_ExpectClearedTimes(
 
    animals = [
       AnimalDiff(
-         species='Western Grey Kangaroo',
-         exhibit='Australasia Outdoor',
+         species=WESTERN_GREY_KANGAROO,
+         exhibit=AUSTRALASIA_OUTDOOR,
          old_likelihood=None,
          new_likelihood=100,
          covered_by_talk=True,
-         start_time='11:00 AM',
-         end_time='11:30 AM' ),
+         start_time=TIME_11_00_AM,
+         end_time=TIME_11_30_AM ),
    ]
    removed = [
       ItineraryAttractionRecord(
          attraction=KANGAROO_WALK_THRU,
          old_likelihood=None,
          new_likelihood=100,
-         start_time='11:00 AM',
-         end_time='11:30 AM' ),
+         start_time=TIME_11_00_AM,
+         end_time=TIME_11_30_AM ),
    ]
 
    result = AttractionAnimalCoverer.uncover_for_removed(
@@ -466,13 +477,13 @@ def Test_UncoverForRemoved_TestInvalidAttractionTimes_ExpectUncoverOnly(
 
    animals = [
       AnimalDiff(
-         species='Western Grey Kangaroo',
-         exhibit='Australasia Outdoor',
+         species=WESTERN_GREY_KANGAROO,
+         exhibit=AUSTRALASIA_OUTDOOR,
          old_likelihood=None,
          new_likelihood=100,
          covered_by_talk=True,
-         start_time='11:00 AM',
-         end_time='11:30 AM' ),
+         start_time=TIME_11_00_AM,
+         end_time=TIME_11_30_AM ),
    ]
    removed = [
       ItineraryAttractionRecord(
@@ -496,11 +507,11 @@ def Test_UncoverForRemoved_TestInvalidAttractionTimes_ExpectUncoverOnly(
 def Test_RestoreAfterRemoved_TestUncoveredAnimal_ExpectSkipped(
       coverer_conn: sqlite3.Connection ) -> None:
    uncovered = ItineraryAnimalRecord(
-      species='Western Grey Kangaroo',
-      exhibit='Australasia Outdoor',
+      species=WESTERN_GREY_KANGAROO,
+      exhibit=AUSTRALASIA_OUTDOOR,
       covered_by_talk=False,
-      start_time='11:00 AM',
-      end_time='11:30 AM',
+      start_time=TIME_11_00_AM,
+      end_time=TIME_11_30_AM,
    )
    cur = coverer_conn.cursor()
    restored = AttractionAnimalCoverer.restore_after_removed(
@@ -522,21 +533,21 @@ def Test_UncoverForRemoved_TestUncoveredAnimal_ExpectUnchanged(
 
    animals = [
       AnimalDiff(
-         species='Western Grey Kangaroo',
-         exhibit='Australasia Outdoor',
+         species=WESTERN_GREY_KANGAROO,
+         exhibit=AUSTRALASIA_OUTDOOR,
          old_likelihood=None,
          new_likelihood=100,
          covered_by_talk=False,
-         start_time='11:00 AM',
-         end_time='11:30 AM' ),
+         start_time=TIME_11_00_AM,
+         end_time=TIME_11_30_AM ),
    ]
    removed = [
       ItineraryAttractionRecord(
          attraction=KANGAROO_WALK_THRU,
          old_likelihood=None,
          new_likelihood=100,
-         start_time='11:00 AM',
-         end_time='11:30 AM' ),
+         start_time=TIME_11_00_AM,
+         end_time=TIME_11_30_AM ),
    ]
 
    result = AttractionAnimalCoverer.uncover_for_removed(
@@ -545,8 +556,8 @@ def Test_UncoverForRemoved_TestUncoveredAnimal_ExpectUnchanged(
       removed )
 
    assert result[ Position.FIRST ].covered_by_talk is False
-   assert result[ Position.FIRST ].start_time == '11:00 AM'
-   assert result[ Position.FIRST ].end_time == '11:30 AM'
+   assert result[ Position.FIRST ].start_time == TIME_11_00_AM
+   assert result[ Position.FIRST ].end_time == TIME_11_30_AM
 
 
 def Test_MergeKeys_TestMultipleMaps_ExpectUnion() -> None:
@@ -560,10 +571,10 @@ def Test_MergeKeys_TestMultipleMaps_ExpectUnion() -> None:
 
 def Test_SpeciesExhibitKey_TestLinkedAnimal_ExpectKey() -> None:
    record = AttractionAnimalRecord(
-      attraction='Kangaroo Walk-Thru',
-      species='Western Grey Kangaroo',
-      exhibit='Australasia Outdoor' )
+      attraction=KANGAROO_WALK_THRU,
+      species=WESTERN_GREY_KANGAROO,
+      exhibit=AUSTRALASIA_OUTDOOR )
 
    assert record.species_exhibit_key() == SpeciesExhibitKey.from_values(
-      'Western Grey Kangaroo',
-      'Australasia Outdoor' )
+      WESTERN_GREY_KANGAROO,
+      AUSTRALASIA_OUTDOOR )

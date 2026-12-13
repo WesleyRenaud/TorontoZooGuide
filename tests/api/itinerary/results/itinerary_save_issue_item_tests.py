@@ -7,12 +7,13 @@ from api.models.wild_encounter_diff import WildEncounterDiff
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums import ItineraryVisitWindowOverflowEnd
 
+TIME_2_00_PM = '2:00 PM'
 
 def Test_FromGuardiansTalkDiff_TestTalk_ExpectIssueItemDict() -> None:
    talk = GuardiansTalkDiff(
       name='African Lion',
       is_deleted=False,
-      start_time='2:00 PM',
+      start_time=TIME_2_00_PM,
       end_time='2:30 PM',
       location='Africa Savanna' )
 
@@ -54,7 +55,7 @@ def Test_FromWildEncounterDiff_TestEncounter_ExpectIssueItemDict() -> None:
    encounter = WildEncounterDiff(
       name='African Rainforest',
       is_deleted=False,
-      start_time='2:00 PM',
+      start_time=TIME_2_00_PM,
       end_time='2:45 PM',
       meeting_spot='Wild Encounter - Africa Meeting Spot',
       link='https://www.torontozoo.com/tickets/weafricarainforest' )

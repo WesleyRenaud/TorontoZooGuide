@@ -12,6 +12,7 @@ from tools.checks.animal_temporary_off_display_in_app_not_on_website_checker imp
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
+DATE_2026_11_01 = '2026-11-01'
 
 TODAY = date( 2026, 11, 8 )
 YESTERDAY = '2026-11-07'
@@ -51,14 +52,14 @@ def _database( path: Path ) -> None:
    connection = sqlite3.connect( path )
    connection.executescript( SCHEMA )
    rows = (
-      ( GORILLA, RAINFOREST, 'Habitat', '2026-11-01', STILL_OFF, 0, None, None ),
-      ( ORANGUTAN, INDO_MALAYA, 'Indoor', '2026-05-13', STILL_OFF, 0, CLOSURE, CLOSURE_START ),
-      ( PYTHON, INDO_MALAYA, 'Reptiles', '2026-05-13', STILL_OFF, 0, CLOSURE, CLOSURE_START ),
-      ( BONYTONGUE, INDO_MALAYA, 'Aquarium', '2026-05-13', STILL_OFF, 0, CLOSURE, CLOSURE_START ),
-      ( BARB, INDO_MALAYA, 'Stream', '2026-05-13', STILL_OFF, 0, CLOSURE, CLOSURE_START ),
+      ( GORILLA, RAINFOREST, 'Habitat', DATE_2026_11_01, STILL_OFF, 0, None, None ),
+      ( ORANGUTAN, INDO_MALAYA, 'Indoor', CLOSURE_START, STILL_OFF, 0, CLOSURE, CLOSURE_START ),
+      ( PYTHON, INDO_MALAYA, 'Reptiles', CLOSURE_START, STILL_OFF, 0, CLOSURE, CLOSURE_START ),
+      ( BONYTONGUE, INDO_MALAYA, 'Aquarium', CLOSURE_START, STILL_OFF, 0, CLOSURE, CLOSURE_START ),
+      ( BARB, INDO_MALAYA, 'Stream', CLOSURE_START, STILL_OFF, 0, CLOSURE, CLOSURE_START ),
       ( BETTONG, AUSTRALASIA, 'Outdoor', '2026-11-08', '2026-11-15', 0, None, None ),
-      ( STORK, AFRICA, 'Savanna', '2026-11-01', '2026-11-30', 1, None, None ),
-      ( TAPIR, INDO_MALAYA, 'Habitat', '2026-11-01', YESTERDAY, 0, None, None ),
+      ( STORK, AFRICA, 'Savanna', DATE_2026_11_01, '2026-11-30', 1, None, None ),
+      ( TAPIR, INDO_MALAYA, 'Habitat', DATE_2026_11_01, YESTERDAY, 0, None, None ),
    )
 
    for row in rows:

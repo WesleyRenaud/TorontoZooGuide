@@ -6,6 +6,9 @@ import pytest
 
 from api.animals.data_access.animal_off_display_exhibit_name_provider import AnimalOffDisplayExhibitNameProvider
 
+DATE_2026_09_01 = '2026-09-01'
+DATE_2026_09_30 = '2026-09-30'
+DATE_2026_10_01 = '2026-10-01'
 
 TODAY = '2026-09-16'
 LION = 'African Lion'
@@ -92,19 +95,19 @@ def Test_FetchOffDisplayExhibitNames_TestCurrentAndFuture_ExpectDistinctSortedEx
       off_display_exhibit_conn,
       species=LION,
       exhibit=SAVANNA,
-      start_date='2026-09-01',
-      end_date='2026-09-30' )
+      start_date=DATE_2026_09_01,
+      end_date=DATE_2026_09_30 )
    _insert_status(
       off_display_exhibit_conn,
       species=TIGER,
       exhibit=EURASIA,
-      start_date='2026-10-01',
+      start_date=DATE_2026_10_01,
       end_date='2026-10-15' )
    _insert_status(
       off_display_exhibit_conn,
       species=GIRAFFE,
       exhibit=SAVANNA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
 
    off_display_exhibit_names = AnimalOffDisplayExhibitNameProvider.fetch_off_display_exhibit_names(
@@ -128,8 +131,8 @@ def Test_FetchOffDisplayExhibitNames_TestExpiredAndOnDisplay_ExpectExcluded(
       species=TIGER,
       exhibit=EURASIA,
       is_off_display=0,
-      start_date='2026-09-01',
-      end_date='2026-09-30' )
+      start_date=DATE_2026_09_01,
+      end_date=DATE_2026_09_30 )
 
    off_display_exhibit_names = AnimalOffDisplayExhibitNameProvider.fetch_off_display_exhibit_names(
       off_display_exhibit_conn,
@@ -145,7 +148,7 @@ def Test_FetchOffDisplayExhibitNames_TestEndingToday_ExpectIncluded(
       off_display_exhibit_conn,
       species=LION,
       exhibit=SAVANNA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=TODAY )
 
    off_display_exhibit_names = AnimalOffDisplayExhibitNameProvider.fetch_off_display_exhibit_names(
@@ -163,14 +166,14 @@ def Test_FetchOffDisplayExhibitNames_TestDuplicateScopes_ExpectDistinctExhibit(
       species=LION,
       exhibit=SAVANNA,
       viewing_scope='indoor',
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
    _insert_status(
       off_display_exhibit_conn,
       species=LION,
       exhibit=SAVANNA,
       viewing_scope='outdoor',
-      start_date='2026-10-01',
+      start_date=DATE_2026_10_01,
       end_date='2026-10-31' )
 
    off_display_exhibit_names = AnimalOffDisplayExhibitNameProvider.fetch_off_display_exhibit_names(
@@ -187,13 +190,13 @@ def Test_FetchOffDisplayExhibitNamesForSpecies_TestMatchingSpecies_ExpectThoseEx
       off_display_exhibit_conn,
       species=LION,
       exhibit=SAVANNA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
    _insert_status(
       off_display_exhibit_conn,
       species=TIGER,
       exhibit=EURASIA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
 
    off_display_exhibit_names_for_species = AnimalOffDisplayExhibitNameProvider.fetch_off_display_exhibit_names_for_species(
@@ -211,14 +214,14 @@ def Test_FetchOffDisplayExhibitNames_TestForSeasonOnly_ExpectSeasonExhibitsOnly(
       off_display_exhibit_conn,
       species=LION,
       exhibit=SAVANNA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
    _insert_status(
       off_display_exhibit_conn,
       species=TIGER,
       exhibit=EURASIA,
       is_off_display_for_season=1,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
 
    off_display_exhibit_names = AnimalOffDisplayExhibitNameProvider.fetch_off_display_exhibit_names(
@@ -235,14 +238,14 @@ def Test_FetchOffDisplayExhibitNamesForSpecies_TestForSeasonOnly_ExpectSeasonExh
       off_display_exhibit_conn,
       species=LION,
       exhibit=SAVANNA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
    _insert_status(
       off_display_exhibit_conn,
       species=LION,
       exhibit=EURASIA,
       is_off_display_for_season=1,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
 
    off_display_exhibit_names_for_species = AnimalOffDisplayExhibitNameProvider.fetch_off_display_exhibit_names_for_species(

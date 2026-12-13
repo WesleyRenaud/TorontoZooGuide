@@ -4,6 +4,7 @@ from api.updates.domain.update_type import UpdateType
 from api.updates.domain.update_type_display_order_resolver import UpdateTypeDisplayOrderResolver
 from api.updates.domain.update_type_value_normalizer import UpdateTypeValueNormalizer
 
+UNKNOWN_TYPE = 'Unknown Type'
 
 def Test_Normalize_TestCanonicalValue_ExpectSameType() -> None:
    value = UpdateType.CLOSURE.value
@@ -22,7 +23,7 @@ def Test_Normalize_TestAlias_ExpectMappedType() -> None:
 
 
 def Test_Normalize_TestUnknownValue_ExpectNone() -> None:
-   value = 'Unknown Type'
+   value = UNKNOWN_TYPE
 
    update_type = UpdateType.normalize( value )
 
@@ -62,7 +63,7 @@ def Test_DisplayOrderResolver_TestKnownType_ExpectConfiguredOrder() -> None:
 
 
 def Test_DisplayOrderResolver_TestUnknownType_ExpectSortsAfterKnownTypes() -> None:
-   update_type = 'Unknown Type'
+   update_type = UNKNOWN_TYPE
 
    order = UpdateTypeDisplayOrderResolver.resolve( update_type )
 

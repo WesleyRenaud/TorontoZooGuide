@@ -3,21 +3,23 @@ from __future__ import annotations
 from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
 from api.models.transportation_diff import TransportationDiff
 
+TIME_10_00_AM = '10:00 AM'
+TIME_10_20_AM = '10:20 AM'
 
 def Test_ToDict_TestLegsAndFlags_ExpectFrontendShape() -> None:
    leg = ItineraryTransportationLeg(
       transportation='Zoomobile',
       from_station='Main Zoomobile Station',
       to_station='Eurasia Zoomobile Station',
-      start_time='10:00 AM',
-      end_time='10:20 AM',
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_20_AM,
       added_as_attraction=False )
    diff = TransportationDiff(
       name='Zoomobile',
       old_likelihood=90,
       new_likelihood=70,
-      start_time='10:00 AM',
-      end_time='10:20 AM',
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_20_AM,
       legs=[ leg ],
       route='summer',
       route_marker_sequences=[ [ 'zm-s-001' ] ],

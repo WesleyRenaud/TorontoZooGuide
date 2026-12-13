@@ -8,6 +8,7 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
+TIME_11_00_AM = '11:00 AM'
 
 MAIN = 'Main Zoomobile Station'
 CANADA = 'Canadian Domain Zoomobile Station'
@@ -21,7 +22,7 @@ SEGMENTS = [
 
 def Test_Expand_TestTimedLegs_ExpectCursorTimesAndEndKey() -> None:
    transportation = TransportationName.ZOOMOBILE
-   start_time = '11:00 AM'
+   start_time = TIME_11_00_AM
    added_as_attraction = False
    first_end = DateValues.add_minutes_to_time(
       start_time,
@@ -59,7 +60,7 @@ def Test_Expand_TestTimedLegs_ExpectCursorTimesAndEndKey() -> None:
 
 def Test_Expand_TestEmptyLegs_ExpectStartAsEnd() -> None:
    transportation = TransportationName.ZOOMOBILE
-   start_time = '11:00 AM'
+   start_time = TIME_11_00_AM
    added_as_attraction = True
 
    timed_legs, end_time = TimedTransportationLegExpander.expand(

@@ -36,6 +36,7 @@ from api.transportation.status.transportation_station_closed_status import Trans
 from api.transportation.status.transportation_station_status_builder import TransportationStationStatusBuilder
 from api.types import Types
 
+DATE_2026_09_16 = '2026-09-16'
 
 VISIT_DAY = 15
 VISIT_MONTH = 'June'
@@ -193,7 +194,7 @@ def Test_GetClosedTransportationStationOptions_TestProviderNames_ExpectReturned(
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       ClosedTransportationStationNameProvider,
       'fetch_closed_transportation_station_names',
@@ -204,7 +205,7 @@ def Test_GetClosedTransportationStationOptions_TestProviderNames_ExpectReturned(
    assert closed_transportation_station_options == [ STATION_NAME ]
    assert captured == {
       'transportation': TransportationName.ZOOMOBILE,
-      'today': '2026-09-16',
+      'today': DATE_2026_09_16,
    }
 
 

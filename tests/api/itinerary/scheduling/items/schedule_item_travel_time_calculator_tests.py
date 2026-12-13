@@ -28,6 +28,23 @@ from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 from api.walk_graph.map_location_walk_node_lookup import MapLocationWalkNodeLookup
 from api.walk_graph.viewing_spot_walk_node_id_resolver import ViewingSpotWalkNodeIdResolver
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station'
+DATE_2026_06_20 = '2026-06-20'
+MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_08_AM = '10:08 AM'
+TIME_10_20_AM = '10:20 AM'
+TIME_10_45_AM = '10:45 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_11_15_AM = '11:15 AM'
+TIME_11_30_AM = '11:30 AM'
+TIME_12_00_PM = '12:00 PM'
+TIME_12_30_PM = '12:30 PM'
+TIME_1_00_PM = '1:00 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 ENTRANCE_NODE_ID = 'n-entrance'
 LION_NODE_ID = 'n-lion'
@@ -37,9 +54,9 @@ TALK_NODE_ID = 'n-talk'
 ENCOUNTER_NODE_ID = 'n-encounter'
 OFFBOARD_NODE_ID = 'n-offboard'
 ONBOARD_NODE_ID = 'n-onboard'
-ARRIVAL_SECONDS = DateValues.time_value_in_seconds( '9:30 AM' )
-LION_END_SECONDS = DateValues.time_value_in_seconds( '10:08 AM' )
-CAROUSEL_END_SECONDS = DateValues.time_value_in_seconds( '11:15 AM' )
+ARRIVAL_SECONDS = DateValues.time_value_in_seconds( TIME_9_30_AM )
+LION_END_SECONDS = DateValues.time_value_in_seconds( TIME_10_08_AM )
+CAROUSEL_END_SECONDS = DateValues.time_value_in_seconds( TIME_11_15_AM )
 TRAVEL_MINUTES = 6
 TRAVEL_SECONDS = TRAVEL_MINUTES * 60
 EDGE_LENGTH_PX = WalkTravelTimeCalculator.WALK_PX_PER_MINUTE * TRAVEL_MINUTES
@@ -184,7 +201,7 @@ def stub_schedule_item_travel_time_calculator(
       ViewingSpotWalkNodeIdResolver,
       'resolve',
       lambda species, exhibit, enclosure_name=None: {
-         ( 'African Lion', 'Africa Savanna', None ): LION_NODE_ID,
+         ( AFRICAN_LION, AFRICA_SAVANNA, None ): LION_NODE_ID,
          ( 'Cheetah', 'Indo-Malaya Outdoor', None ): CHEETAH_NODE_ID,
       }.get( ( species, exhibit, enclosure_name ) ) )
 
@@ -230,31 +247,31 @@ def stub_schedule_item_travel_time_calculator(
 
 def _saved_itinerary() -> SavedItinerary:
    return SavedItinerary(
-      date_value='2026-06-20',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_20,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='10:00 AM',
-            end_time='10:08 AM' ),
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_08_AM ),
       ],
    )
 
 
 def _itinerary_with_lion() -> Itinerary:
    return ItineraryBuilder.build(
-      date='2026-06-20',
+      date=DATE_2026_06_20,
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna',
-            start_time='10:00 AM',
-            end_time='10:08 AM' ),
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_08_AM ),
       ],
       attractions=[],
       transportations=[],
@@ -262,13 +279,13 @@ def _itinerary_with_lion() -> Itinerary:
       guardians_talks=[],
       wild_encounters=[],
       events=[],
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM' )
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM )
 
 
 def _empty_itinerary() -> Itinerary:
    return ItineraryBuilder.build(
-      date='2026-06-20',
+      date=DATE_2026_06_20,
       selected_exhibits=[],
       animals=[],
       attractions=[],
@@ -277,13 +294,13 @@ def _empty_itinerary() -> Itinerary:
       guardians_talks=[],
       wild_encounters=[],
       events=[],
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM' )
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM )
 
 
 def _event_only_itinerary() -> Itinerary:
    return ItineraryBuilder.build(
-      date='2026-06-20',
+      date=DATE_2026_06_20,
       selected_exhibits=[],
       animals=[],
       attractions=[],
@@ -294,18 +311,18 @@ def _event_only_itinerary() -> Itinerary:
       events=[
          ItineraryEvent(
             event_type=ItineraryEventType.LUNCH,
-            start_time='12:00 PM',
-            end_time='12:30 PM' ),
+            start_time=TIME_12_00_PM,
+            end_time=TIME_12_30_PM ),
       ],
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM' )
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM )
 
 
 def Test_WalkNodeIdForAnimal_TestKnownAnimal_ExpectResolvedNode(
       stub_schedule_item_travel_time_calculator: None ) -> None:
    result = ScheduleItemTravelTimeCalculator.walk_node_id_for_animal(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       enclosure_name=None )
 
    assert result == LION_NODE_ID
@@ -331,7 +348,7 @@ def Test_WalkNodeIdForGuardiansTalk_TestKnownTalk_ExpectResolvedNode(
       stub_schedule_item_travel_time_calculator: None ) -> None:
    result = ScheduleItemTravelTimeCalculator.walk_node_id_for_guardians_talk(
       ZEBRA_TALK,
-      location='Africa Savanna',
+      location=AFRICA_SAVANNA,
       enclosure_name=None )
 
    assert result == TALK_NODE_ID
@@ -416,11 +433,11 @@ def Test_EntranceTravelSecondsFromLatestItem_TestGuardiansTalk_ExpectTravelToEnt
    itinerary.guardians_talks = [
       GuardiansTalk(
          name=ZEBRA_TALK,
-         location='Africa Savanna',
+         location=AFRICA_SAVANNA,
          x_coord=0.0,
          y_coord=0.0,
-         start_time='12:00 PM',
-         end_time='12:30 PM' ),
+         start_time=TIME_12_00_PM,
+         end_time=TIME_12_30_PM ),
    ]
 
    result = ScheduleItemTravelTimeCalculator.walk_node_id_for_latest_scheduled_item(
@@ -443,12 +460,12 @@ def Test_EntranceTravelSecondsFromLatestItem_TestSeedAfricanPenguinTalk_ExpectNo
    itinerary.guardians_talks = [
       GuardiansTalk(
          name='African Penguin',
-         location='Africa Savanna',
+         location=AFRICA_SAVANNA,
          enclosure_name='Outdoor',
          x_coord=0.0,
          y_coord=0.0,
-         start_time='12:00 PM',
-         end_time='12:30 PM' ),
+         start_time=TIME_12_00_PM,
+         end_time=TIME_12_30_PM ),
    ]
 
    result = ScheduleItemTravelTimeCalculator.walk_node_id_for_latest_scheduled_item(
@@ -466,23 +483,23 @@ def Test_WalkNodeIdForLatestScheduledItem_TestTransportationOffboard_ExpectOffbo
    itinerary = _empty_itinerary()
    itinerary.animals = [
       Animal(
-         species='African Lion',
-         exhibit='Africa Savanna',
-         start_time='10:00 AM',
-         end_time='10:08 AM' ),
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
+         start_time=TIME_10_00_AM,
+         end_time=TIME_10_08_AM ),
    ]
    itinerary.transportations = [
       ItineraryTransportation(
          name=TransportationName.ZOOMOBILE,
          added_as_attraction=False,
-         start_time='11:00 AM',
-         end_time='11:30 AM',
+         start_time=TIME_11_00_AM,
+         end_time=TIME_11_30_AM,
          legs=[
             ItineraryTransportationLeg(
                from_station='Africa',
                to_station='Americas',
-               start_time='11:00 AM',
-               end_time='11:30 AM',
+               start_time=TIME_11_00_AM,
+               end_time=TIME_11_30_AM,
                transportation=TransportationName.ZOOMOBILE,
                added_as_attraction=False ),
          ] ),
@@ -499,10 +516,10 @@ def Test_WalkNodeIdForEarliestScheduledItem_TestCoveredByTalkExcluded_ExpectAttr
    itinerary = _empty_itinerary()
    itinerary.animals = [
       Animal(
-         species='African Lion',
-         exhibit='Africa Savanna',
-         start_time='10:00 AM',
-         end_time='10:08 AM',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
+         start_time=TIME_10_00_AM,
+         end_time=TIME_10_08_AM,
          covered_by_talk=True ),
    ]
    itinerary.attractions = [
@@ -510,7 +527,7 @@ def Test_WalkNodeIdForEarliestScheduledItem_TestCoveredByTalkExcluded_ExpectAttr
          name=CAROUSEL,
          free_with_admission=True,
          start_time='10:30 AM',
-         end_time='10:45 AM' ),
+         end_time=TIME_10_45_AM ),
    ]
 
    result = ScheduleItemTravelTimeCalculator.walk_node_id_for_earliest_scheduled_item(
@@ -525,11 +542,11 @@ def Test_ScheduledStopsWithWalkNodes_TestTalkAndEncounter_ExpectWalkNodes(
    itinerary.guardians_talks = [
       GuardiansTalk(
          name=ZEBRA_TALK,
-         location='Africa Savanna',
+         location=AFRICA_SAVANNA,
          x_coord=0.0,
          y_coord=0.0,
-         start_time='12:00 PM',
-         end_time='12:30 PM' ),
+         start_time=TIME_12_00_PM,
+         end_time=TIME_12_30_PM ),
    ]
    itinerary.wild_encounters = [
       WildEncounter(
@@ -538,15 +555,15 @@ def Test_ScheduledStopsWithWalkNodes_TestTalkAndEncounter_ExpectWalkNodes(
          link='african-rainforest',
          x_coord=0.0,
          y_coord=0.0,
-         start_time='1:00 PM',
+         start_time=TIME_1_00_PM,
          end_time='1:45 PM' ),
    ]
 
    stops = ScheduleItemTravelTimeCalculator._scheduled_stops_with_walk_nodes( itinerary )
 
    assert [ ( stop.walk_node_id, stop.start_seconds ) for stop in stops ] == [
-      ( TALK_NODE_ID, DateValues.time_value_in_seconds( '12:00 PM' ) ),
-      ( ENCOUNTER_NODE_ID, DateValues.time_value_in_seconds( '1:00 PM' ) ),
+      ( TALK_NODE_ID, DateValues.time_value_in_seconds( TIME_12_00_PM ) ),
+      ( ENCOUNTER_NODE_ID, DateValues.time_value_in_seconds( TIME_1_00_PM ) ),
    ]
 
 
@@ -591,10 +608,10 @@ def Test_EarliestScheduleStartSecondsWithTravel_TestOpenAnchorAtNineThirty_Expec
       monkeypatch: pytest.MonkeyPatch ) -> None:
    empty_saved_itinerary = SavedItinerary(
       date_value='2026-06-22',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
    )
-   open_seconds = DateValues.time_value_in_seconds( '9:30 AM' )
+   open_seconds = DateValues.time_value_in_seconds( TIME_9_30_AM )
 
    monkeypatch.setattr(
       ItineraryBuilder,
@@ -629,17 +646,17 @@ def Test_EarliestScheduleStartSecondsWithTravel_TestStartTimeFilter_ExpectEarlie
    itinerary = _empty_itinerary()
    itinerary.animals = [
       Animal(
-         species='African Lion',
-         exhibit='Africa Savanna',
-         start_time='10:00 AM',
-         end_time='10:08 AM' ),
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
+         start_time=TIME_10_00_AM,
+         end_time=TIME_10_08_AM ),
    ]
    itinerary.attractions = [
       Attraction(
          name=CAROUSEL,
          free_with_admission=True,
-         start_time='11:00 AM',
-         end_time='11:15 AM' ),
+         start_time=TIME_11_00_AM,
+         end_time=TIME_11_15_AM ),
    ]
 
    monkeypatch.setattr(
@@ -652,7 +669,7 @@ def Test_EarliestScheduleStartSecondsWithTravel_TestStartTimeFilter_ExpectEarlie
       candidate_walk_node_id=CHEETAH_NODE_ID,
       visit_anchor_seconds=ARRIVAL_SECONDS,
       itinerary_context={},
-      start_time='10:45 AM' )
+      start_time=TIME_10_45_AM )
 
    assert earliest_start == LION_END_SECONDS + ( 2 * TRAVEL_SECONDS )
    assert earliest_start != CAROUSEL_END_SECONDS + TRAVEL_SECONDS
@@ -678,14 +695,14 @@ def Test_WalkNodeIdForLatestScheduledItem_TestEarlierTransportSkipped_ExpectLate
    earlier = ItineraryTransportation(
       name=TransportationName.ZOOMOBILE,
       added_as_attraction=False,
-      start_time='10:00 AM',
-      end_time='10:20 AM',
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_20_AM,
       legs=[
          ItineraryTransportationLeg(
-            'Main Zoomobile Station',
-            'Canadian Domain Zoomobile Station',
-            '10:00 AM',
-            '10:20 AM',
+            MAIN_ZOOMOBILE_STATION,
+            CANADIAN_DOMAIN_ZOOMOBILE_STATION,
+            TIME_10_00_AM,
+            TIME_10_20_AM,
             TransportationName.ZOOMOBILE,
             False ),
       ] )
@@ -693,8 +710,8 @@ def Test_WalkNodeIdForLatestScheduledItem_TestEarlierTransportSkipped_ExpectLate
       name=CAROUSEL,
       free_with_admission=0,
       likelihood=100,
-      start_time='11:00 AM',
-      end_time='11:15 AM' )
+      start_time=TIME_11_00_AM,
+      end_time=TIME_11_15_AM )
 
    monkeypatch.setattr(
       TransportationWalkNodeResolver,
@@ -719,7 +736,7 @@ def Test_WalkNodeIdForLatestScheduledItem_TestEarlierTransportSkipped_ExpectLate
          else None ) )
 
    itinerary = ItineraryBuilder.build(
-      date='2026-06-20',
+      date=DATE_2026_06_20,
       selected_exhibits=[],
       animals=[],
       attractions=[ later_attraction ],
@@ -728,8 +745,8 @@ def Test_WalkNodeIdForLatestScheduledItem_TestEarlierTransportSkipped_ExpectLate
       guardians_talks=[],
       wild_encounters=[],
       events=[],
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM' )
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM )
 
    result = ScheduleItemTravelTimeCalculator.walk_node_id_for_latest_scheduled_item(
       itinerary )
@@ -750,7 +767,7 @@ def Test_ScheduledStopsWithWalkNodes_TestTransportDeletedTalkEncounterAndMissing
       lambda kind, name, *, location='', enclosure_name=None: None )
 
    itinerary = ItineraryBuilder.build(
-      date='2026-06-20',
+      date=DATE_2026_06_20,
       selected_exhibits=[],
       animals=[],
       attractions=[
@@ -758,21 +775,21 @@ def Test_ScheduledStopsWithWalkNodes_TestTransportDeletedTalkEncounterAndMissing
             name='Unknown Attraction',
             free_with_admission=0,
             likelihood=100,
-            start_time='11:00 AM',
-            end_time='11:15 AM' ),
+            start_time=TIME_11_00_AM,
+            end_time=TIME_11_15_AM ),
       ],
       transportations=[
          ItineraryTransportation(
             name=TransportationName.ZOOMOBILE,
             added_as_attraction=False,
-            start_time='10:00 AM',
-            end_time='10:20 AM',
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_20_AM,
             legs=[
                ItineraryTransportationLeg(
-                  'Main Zoomobile Station',
-                  'Canadian Domain Zoomobile Station',
-                  '10:00 AM',
-                  '10:20 AM',
+                  MAIN_ZOOMOBILE_STATION,
+                  CANADIAN_DOMAIN_ZOOMOBILE_STATION,
+                  TIME_10_00_AM,
+                  TIME_10_20_AM,
                   TransportationName.ZOOMOBILE,
                   False ),
             ] ),
@@ -784,7 +801,7 @@ def Test_ScheduledStopsWithWalkNodes_TestTransportDeletedTalkEncounterAndMissing
             location='Africa',
             x_coord=0.0,
             y_coord=0.0,
-            start_time='1:00 PM',
+            start_time=TIME_1_00_PM,
             end_time='1:15 PM',
             is_deleted=True ),
       ],
@@ -798,8 +815,8 @@ def Test_ScheduledStopsWithWalkNodes_TestTransportDeletedTalkEncounterAndMissing
             is_deleted=True ),
       ],
       events=[],
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM' )
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM )
 
    stops = ScheduleItemTravelTimeCalculator._scheduled_stops_with_walk_nodes( itinerary )
 

@@ -5,20 +5,24 @@ from api.itinerary.data_access.itinerary_guardians_talk_input import ItineraryGu
 from api.models.guardians_talk import GuardiansTalk
 from api.shared.enums.position import Position
 
+AFRICAN_LION = 'African Lion'
+AMUR_TIGER = 'Amur Tiger'
+TIME_15_00 = '15:00'
+TIME_15_30 = '15:30'
 
 CARIBOU_TALK = 'Caribou'
 
 
 DAY_SCHEDULE = [
    GuardiansTalk(
-      name='African Lion',
+      name=AFRICAN_LION,
       location='Africa Savanna',
       x_coord=0.0,
       y_coord=0.0,
       start_time='10:00 AM',
       end_time='10:30 AM' ),
    GuardiansTalk(
-      name='Amur Tiger',
+      name=AMUR_TIGER,
       location='Eurasia Wilds',
       x_coord=1.0,
       y_coord=1.0,
@@ -36,8 +40,8 @@ def Test_ValidateForItinerary_TestCaseInsensitiveNames_ExpectSortedMatches() -> 
       DAY_SCHEDULE )
 
    assert [ diff.name for diff in result if not diff.is_deleted ] == [
-      'African Lion',
-      'Amur Tiger',
+      AFRICAN_LION,
+      AMUR_TIGER,
    ]
 
 
@@ -46,8 +50,8 @@ def Test_ValidateForItinerary_TestTalkNotOnDaySchedule_ExpectDeletedDiff() -> No
       [
          ItineraryGuardiansTalkInput(
             name=CARIBOU_TALK,
-            start_time='15:00',
-            end_time='15:30',
+            start_time=TIME_15_00,
+            end_time=TIME_15_30,
          ),
       ],
       [] )
@@ -55,5 +59,5 @@ def Test_ValidateForItinerary_TestTalkNotOnDaySchedule_ExpectDeletedDiff() -> No
    assert len( result ) == 1
    assert result[ Position.FIRST ].name == CARIBOU_TALK
    assert result[ Position.FIRST ].is_deleted is True
-   assert result[ Position.FIRST ].start_time == '15:00'
-   assert result[ Position.FIRST ].end_time == '15:30'
+   assert result[ Position.FIRST ].start_time == TIME_15_00
+   assert result[ Position.FIRST ].end_time == TIME_15_30

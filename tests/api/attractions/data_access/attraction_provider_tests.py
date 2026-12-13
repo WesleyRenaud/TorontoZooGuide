@@ -11,6 +11,20 @@ from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 from api.shared.peak_months import PeakMonths
 
+CLOSED_FOR_MAINTENANCE = 'Closed for maintenance'
+DATE_2026_05_01 = '2026-05-01'
+DATE_2026_06_01 = '2026-06-01'
+DATE_2026_07_01 = '2026-07-01'
+DATE_2026_07_07 = '2026-07-07'
+DATE_2026_09_30 = '2026-09-30'
+LEARN_MORE = 'Learn more'
+TIME_09_30 = '09:30'
+TIME_10_00 = '10:00'
+TIME_11_00 = '11:00'
+TIME_16_00 = '16:00'
+TIME_17_00 = '17:00'
+TUNDRA_TREK = 'Tundra Trek'
+WEEKDAYS_ONLY = 'Weekdays only'
 
 ATTRACTION_PROVIDER_SCHEMA = """
 CREATE TABLE Attraction (
@@ -112,10 +126,10 @@ def _insert_attraction(
          free_with_admission,
          f'{ name } description',
          f'https://example.test/{ name }',
-         'Learn more',
+         LEARN_MORE,
          10.5,
          20.5,
-         'Tundra Trek',
+         TUNDRA_TREK,
          is_also_transportation,
          months.weekday_start,
          months.weekday_end,
@@ -182,10 +196,10 @@ def Test_FetchAttractionRecords_TestNoMonthsOrHours_ExpectOpenMonthsAndNullHours
    assert record.free_with_admission == 1
    assert record.description == f'{ CAROUSEL } description'
    assert record.info_link == f'https://example.test/{ CAROUSEL }'
-   assert record.hyperlink_text == 'Learn more'
+   assert record.hyperlink_text == LEARN_MORE
    assert record.x_coord == 10.5
    assert record.y_coord == 20.5
-   assert record.region == 'Tundra Trek'
+   assert record.region == TUNDRA_TREK
    assert record.peak_months == PeakMonths()
    assert record.weekday_start_time is None
    assert record.weekday_end_time is None
@@ -217,12 +231,12 @@ def Test_FetchAttractionRecords_TestMonthsAndHours_ExpectJoinedValues(
       """,
       (
          TransportationName.ZOOMOBILE,
-         '2026-06-01',
+         DATE_2026_06_01,
          '2026-08-31',
-         '10:00',
-         '16:00',
-         '09:30',
-         '17:00',
+         TIME_10_00,
+         TIME_16_00,
+         TIME_09_30,
+         TIME_17_00,
       ),
    )
    attraction_provider_conn.commit()
@@ -236,10 +250,10 @@ def Test_FetchAttractionRecords_TestMonthsAndHours_ExpectJoinedValues(
    assert record.name == TransportationName.ZOOMOBILE
    assert record.free_with_admission == 0
    assert record.peak_months == months
-   assert record.weekday_start_time == '10:00'
-   assert record.weekday_end_time == '16:00'
-   assert record.weekend_holiday_start_time == '09:30'
-   assert record.weekend_holiday_end_time == '17:00'
+   assert record.weekday_start_time == TIME_10_00
+   assert record.weekday_end_time == TIME_16_00
+   assert record.weekend_holiday_start_time == TIME_09_30
+   assert record.weekend_holiday_end_time == TIME_17_00
    assert record.is_also_transportation is True
 
 
@@ -262,10 +276,10 @@ def Test_FetchAttractionRecords_TestHoursOutsideVisitDate_ExpectNullHours(
          CAROUSEL,
          '2026-01-01',
          '2026-03-31',
-         '10:00',
+         TIME_10_00,
          '15:00',
-         '10:00',
-         '16:00',
+         TIME_10_00,
+         TIME_16_00,
       ),
    )
    attraction_provider_conn.commit()
@@ -304,7 +318,7 @@ def Test_FetchAttractionRecordForCalendarDay_TestOpenEndedHours_ExpectJoinedHour
             )
             VALUES ( ?, ?, NULL, ?, ?, ?, ? );
       """,
-      ( CAROUSEL, '2026-06-01', '11:00', '17:00', '10:00', '18:00' ),
+      ( CAROUSEL, DATE_2026_06_01, TIME_11_00, TIME_17_00, TIME_10_00, '18:00' ),
    )
    attraction_provider_conn.commit()
 
@@ -318,11 +332,11 @@ def Test_FetchAttractionRecordForCalendarDay_TestOpenEndedHours_ExpectJoinedHour
       OTHER_DAY )
 
    assert matching is not None
-   assert matching.weekday_start_time == '11:00'
+   assert matching.weekday_start_time == TIME_11_00
    assert matching.peak_months == PeakMonths()
    assert other_day is not None
    assert other_day.peak_months == PeakMonths()
-   assert other_day.weekday_start_time == '11:00'
+   assert other_day.weekday_start_time == TIME_11_00
 
 
 def Test_FetchAttractionScheduleRecords_TestEmpty_ExpectEmptyList(
@@ -352,7 +366,7 @@ def Test_FetchAttractionScheduleRecords_TestPopulated_ExpectMappedFields(
             )
             VALUES ( ?, ?, ?, 1, 1, 1, 1, 1, 0, 0, 0, ? );
       """,
-      ( CAROUSEL, '2026-05-01', '2026-09-30', 'Weekdays only' ),
+      ( CAROUSEL, DATE_2026_05_01, DATE_2026_09_30, WEEKDAYS_ONLY ),
    )
    attraction_provider_conn.commit()
 
@@ -362,12 +376,12 @@ def Test_FetchAttractionScheduleRecords_TestPopulated_ExpectMappedFields(
    assert len( records ) == 1
    record = records[ Position.FIRST ]
    assert record.attraction == CAROUSEL
-   assert record.schedule_start_date == '2026-05-01'
-   assert record.schedule_end_date == '2026-09-30'
+   assert record.schedule_start_date == DATE_2026_05_01
+   assert record.schedule_end_date == DATE_2026_09_30
    assert record.monday == 1
    assert record.saturday == 0
    assert record.holidays_only == 0
-   assert record.schedule_message == 'Weekdays only'
+   assert record.schedule_message == WEEKDAYS_ONLY
 
 
 def Test_FetchAttractionScheduleOverrideRecords_TestEmpty_ExpectEmptyList(
@@ -390,7 +404,7 @@ def Test_FetchAttractionScheduleOverrideRecords_TestPopulated_ExpectMappedFields
             )
             VALUES ( ?, ?, ?, 1, ? );
       """,
-      ( CAROUSEL, '2026-07-01', '2026-07-07', 'Closed for maintenance' ),
+      ( CAROUSEL, DATE_2026_07_01, DATE_2026_07_07, CLOSED_FOR_MAINTENANCE ),
    )
    attraction_provider_conn.commit()
 
@@ -400,7 +414,7 @@ def Test_FetchAttractionScheduleOverrideRecords_TestPopulated_ExpectMappedFields
    assert len( records ) == 1
    record = records[ Position.FIRST ]
    assert record.attraction == CAROUSEL
-   assert record.override_start_date == '2026-07-01'
-   assert record.override_end_date == '2026-07-07'
+   assert record.override_start_date == DATE_2026_07_01
+   assert record.override_end_date == DATE_2026_07_07
    assert record.is_closed == 1
-   assert record.override_message == 'Closed for maintenance'
+   assert record.override_message == CLOSED_FOR_MAINTENANCE

@@ -6,6 +6,9 @@ import pytest
 
 from api.wild_encounters.data_access.wild_encounter_schedule_name_provider import WildEncounterScheduleNameProvider
 
+DATE_2026_09_01 = '2026-09-01'
+DATE_2026_09_30 = '2026-09-30'
+DATE_2026_10_01 = '2026-10-01'
 
 TODAY = '2026-09-16'
 GIRAFFE = 'Giraffe Encounter'
@@ -72,23 +75,23 @@ def Test_FetchScheduledWildEncounterNames_TestCurrentAndFuture_ExpectDistinctSor
    _insert_schedule(
       wild_encounter_schedule_name_conn,
       wild_encounter=KANGAROO,
-      start_date='2026-10-01',
+      start_date=DATE_2026_10_01,
       end_date='2026-10-15' )
    _insert_schedule(
       wild_encounter_schedule_name_conn,
       wild_encounter=GIRAFFE,
-      start_date='2026-09-01',
-      end_date='2026-09-30' )
+      start_date=DATE_2026_09_01,
+      end_date=DATE_2026_09_30 )
    _insert_schedule(
       wild_encounter_schedule_name_conn,
       wild_encounter=GIRAFFE,
-      start_date='2026-09-01',
-      end_date='2026-09-30',
+      start_date=DATE_2026_09_01,
+      end_date=DATE_2026_09_30,
       encounter_time='2:00 PM' )
    _insert_schedule(
       wild_encounter_schedule_name_conn,
       wild_encounter=KANGAROO,
-      start_date='2026-10-01',
+      start_date=DATE_2026_10_01,
       end_date=None,
       encounter_time='3:30 PM' )
 
@@ -119,7 +122,7 @@ def Test_FetchScheduledWildEncounterNames_TestEndingToday_ExpectIncluded(
    _insert_schedule(
       wild_encounter_schedule_name_conn,
       wild_encounter=GIRAFFE,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=TODAY )
 
    scheduled_wild_encounter_names = WildEncounterScheduleNameProvider.fetch_scheduled_wild_encounter_names(

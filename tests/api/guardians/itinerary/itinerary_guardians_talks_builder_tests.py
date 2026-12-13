@@ -5,6 +5,10 @@ from api.itinerary.data_access.itinerary_guardians_talk_record import ItineraryG
 from api.models.guardians_talk import GuardiansTalk
 from api.shared.enums.position import Position
 
+TIME_10_00_AM = '10:00 AM'
+TIME_10_20_AM = '10:20 AM'
+TIME_1_00_PM = '1:00 PM'
+TIME_2_00_PM = '2:00 PM'
 
 LION_TALK = 'Lion Talk'
 ZEBRA_TALK = 'Zebra Talk'
@@ -81,8 +85,8 @@ def Test_Build_TestNoMatch_ExpectUnchanged() -> None:
    talks = [
       _guardians_talk(
          ZEBRA_TALK,
-         start_time='10:00 AM',
-         end_time='10:20 AM',
+         start_time=TIME_10_00_AM,
+         end_time=TIME_10_20_AM,
          is_deleted=False ),
    ]
    saved = [
@@ -96,22 +100,22 @@ def Test_Build_TestNoMatch_ExpectUnchanged() -> None:
    result = ItineraryGuardiansTalksBuilder.build( talks, saved )
 
    assert result[ Position.FIRST ].name == ZEBRA_TALK
-   assert result[ Position.FIRST ].start_time == '10:00 AM'
-   assert result[ Position.FIRST ].end_time == '10:20 AM'
+   assert result[ Position.FIRST ].start_time == TIME_10_00_AM
+   assert result[ Position.FIRST ].end_time == TIME_10_20_AM
    assert result[ Position.FIRST ].is_deleted is False
 
 
 def Test_Build_TestSortsByNameAndStartTime_ExpectOrdered() -> None:
    talks = [
-      _guardians_talk( ZEBRA_TALK, start_time='2:00 PM' ),
-      _guardians_talk( LION_TALK, start_time='1:00 PM' ),
-      _guardians_talk( LION_TALK, start_time='11:00 AM' ),
+      _guardians_talk( ZEBRA_TALK, start_time=TIME_2_00_PM ),
+      _guardians_talk( LION_TALK, start_time=TIME_1_00_PM ),
+      _guardians_talk( LION_TALK, start_time=SAVED_START ),
    ]
 
    result = ItineraryGuardiansTalksBuilder.build( talks, [] )
 
    assert [ ( talk.name, talk.start_time ) for talk in result ] == [
-      ( LION_TALK, '11:00 AM' ),
-      ( LION_TALK, '1:00 PM' ),
-      ( ZEBRA_TALK, '2:00 PM' ),
+      ( LION_TALK, SAVED_START ),
+      ( LION_TALK, TIME_1_00_PM ),
+      ( ZEBRA_TALK, TIME_2_00_PM ),
    ]

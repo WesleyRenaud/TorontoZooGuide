@@ -11,6 +11,18 @@ from tools.checks.check_report import CheckReport
 from tools.checks.exhibit_temporary_closure_checker import ExhibitTemporaryClosureChecker
 from tools.checks.website_page import WebsitePage
 
+AMERICAS_PAVILION = 'Americas Pavilion'
+CANADIAN_DOMAIN = 'Canadian Domain'
+DATE_2026_10_01 = '2026-10-01'
+DATE_2026_11_01 = '2026-11-01'
+DATE_2026_11_10 = '2026-11-10'
+DATE_2026_11_18 = '2026-11-18'
+DATE_2026_11_30 = '2026-11-30'
+DATE_2026_12_18 = '2026-12-18'
+DATE_2027_03_31 = '2027-03-31'
+NOVEMBER_10_15 = 'November 10-15'
+THE_AMERICAS_PAVILION_WILL_BE_CLOSED_FOR_MAINTENAN = 'The Americas Pavilion will be closed for maintenance.'
+THE_CANADIAN_DOMAIN_IS_CLOSED_DUE_TO_CURRENT_WEATH = 'The Canadian Domain is closed due to current weather conditions.'
 
 class ExhibitClosureStatus( NamedTuple ):
    exhibit: str
@@ -37,8 +49,8 @@ CREATE TABLE ExhibitStatus (
 );
 """
 NAMES = [
-   'Americas Pavilion',
-   'Canadian Domain',
+   AMERICAS_PAVILION,
+   CANADIAN_DOMAIN,
    'Eurasia Wilds',
    'Tundra Trek',
 ]
@@ -124,7 +136,7 @@ def Test_CheckSchedules_TestUndatedNotice_ExpectStandardMonthWindow(
    html = page( [
       box(
          'Weather',
-         'The Canadian Domain is closed due to current weather conditions.',
+         THE_CANADIAN_DOMAIN_IS_CLOSED_DUE_TO_CURRENT_WEATH,
       ),
    ] )
 
@@ -134,11 +146,11 @@ def Test_CheckSchedules_TestUndatedNotice_ExpectStandardMonthWindow(
    assert CheckReport.fixed_count == 1
    assert status( database_path ) == [
       ExhibitClosureStatus(
-         'Canadian Domain',
+         CANADIAN_DOMAIN,
          1,
-         'The Canadian Domain is closed due to current weather conditions.',
-         '2026-11-18',
-         '2026-12-18',
+         THE_CANADIAN_DOMAIN_IS_CLOSED_DUE_TO_CURRENT_WEATH,
+         DATE_2026_11_18,
+         DATE_2026_12_18,
          0,
       ),
    ]
@@ -162,7 +174,7 @@ def Test_CheckSchedules_TestSameTodayNotice_ExpectNoSecondWrite(
 
    assert result == 0
    assert CheckReport.fixed_count == 0
-   assert status( database_path )[ 0 ][ 3 : 5 ] == ( '2026-11-18', '2026-11-18' )
+   assert status( database_path )[ 0 ][ 3 : 5 ] == ( DATE_2026_11_18, DATE_2026_11_18 )
 
 
 def Test_CheckSchedules_TestNamedRange_ExpectThatRange(
@@ -182,7 +194,7 @@ def Test_CheckSchedules_TestNamedRange_ExpectThatRange(
    assert result == 0
    assert status( database_path ) == [
       ExhibitClosureStatus(
-         'Americas Pavilion',
+         AMERICAS_PAVILION,
          1,
          'The Americas Pavilion will be closed from Monday, March 23rd until Friday, March 27th due to maintenance.',
          '2026-03-23',
@@ -197,29 +209,29 @@ def Test_CheckSchedules_TestMidMonthNotice_ExpectRollingEndUntilRemoved(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   message = 'The Americas Pavilion will be closed for maintenance.'
-   insert_status( database_path, 'Americas Pavilion', message, '2026-11-30', '2026-11-30' )
+   message = THE_AMERICAS_PAVILION_WILL_BE_CLOSED_FOR_MAINTENAN
+   insert_status( database_path, AMERICAS_PAVILION, message, DATE_2026_11_30, DATE_2026_11_30 )
    html = page( [ box( 'Monday, November 30 - Mid-December (Subject to Change)', message ) ] )
 
    assert check( database_path, html, date( 2026, 11, 25 ), monkeypatch ) == 0
-   assert status( database_path )[ 0 ][ 3 : 5 ] == ( '2026-11-30', '2026-12-15' )
+   assert status( database_path )[ 0 ][ 3 : 5 ] == ( DATE_2026_11_30, '2026-12-15' )
 
    assert check( database_path, html, date( 2026, 12, 3 ), monkeypatch ) == 0
    assert CheckReport.fixed_count == 0
 
    assert check( database_path, html, date( 2026, 12, 10 ), monkeypatch ) == 0
-   assert status( database_path )[ 0 ][ 3 : 5 ] == ( '2026-11-30', '2026-12-17' )
+   assert status( database_path )[ 0 ][ 3 : 5 ] == ( DATE_2026_11_30, '2026-12-17' )
 
    assert check( database_path, page( [] ), date( 2026, 12, 11 ), monkeypatch ) == 0
    assert status( database_path )[ 0 ] == ExhibitClosureStatus(
-      'Americas Pavilion', 0, None, '2026-11-30', '2026-12-10', 0,
+      AMERICAS_PAVILION, 0, None, DATE_2026_11_30, '2026-12-10', 0,
    )
 
 
 def Test_Notices_TestExpiredUndatedAndDatedNotices_ExpectAllNotices() -> None:
-   message = 'The Americas Pavilion will be closed for maintenance.'
+   message = THE_AMERICAS_PAVILION_WILL_BE_CLOSED_FOR_MAINTENAN
    html = page( [
-      box( 'November 10-15', message ),
+      box( NOVEMBER_10_15, message ),
       box( 'Maintenance', message ),
       box( 'November 30 - mid-December', message ),
    ] )
@@ -235,12 +247,12 @@ def Test_CheckSchedules_TestPostedExpiredNotice_ExpectPublishedEndDate(
    database_path = tmp_path / 'animals.db'
    database( database_path )
    message = 'The Americas Pavilion was closed for maintenance.'
-   insert_status( database_path, 'Americas Pavilion', message, '2026-11-10', '2026-11-30' )
-   html = page( [ box( 'November 10-15', message ) ] )
+   insert_status( database_path, AMERICAS_PAVILION, message, DATE_2026_11_10, DATE_2026_11_30 )
+   html = page( [ box( NOVEMBER_10_15, message ) ] )
 
    assert check( database_path, html, TODAY, monkeypatch ) == 0
    assert CheckReport.fixed_count == 1
-   assert status( database_path )[ 0 ][ 3 : 5 ] == ( '2026-11-10', '2026-11-15' )
+   assert status( database_path )[ 0 ][ 3 : 5 ] == ( DATE_2026_11_10, '2026-11-15' )
 
 
 def Test_CheckSchedules_TestNameUsedForSomethingElse_ExpectNoClosure(
@@ -273,10 +285,10 @@ def Test_CheckSchedules_TestMissingNotice_ExpectOpened(
    database( database_path )
    insert_status(
       database_path,
-      'Canadian Domain',
-      'The Canadian Domain is closed due to current weather conditions.',
-      '2026-11-01',
-      '2026-11-30',
+      CANADIAN_DOMAIN,
+      THE_CANADIAN_DOMAIN_IS_CLOSED_DUE_TO_CURRENT_WEATH,
+      DATE_2026_11_01,
+      DATE_2026_11_30,
    )
 
    result = check( database_path, page( [] ), TODAY, monkeypatch )
@@ -284,10 +296,10 @@ def Test_CheckSchedules_TestMissingNotice_ExpectOpened(
    assert result == 0
    assert status( database_path ) == [
       ExhibitClosureStatus(
-         'Canadian Domain',
+         CANADIAN_DOMAIN,
          0,
          None,
-         '2026-11-01',
+         DATE_2026_11_01,
          '2026-11-17',
          0,
       ),
@@ -301,10 +313,10 @@ def Test_CheckSchedules_TestSeasonalClosure_ExpectLeftAlone(
    database( database_path )
    insert_status(
       database_path,
-      'Canadian Domain',
+      CANADIAN_DOMAIN,
       '',
-      '2026-11-01',
-      '2027-03-31',
+      DATE_2026_11_01,
+      DATE_2027_03_31,
       1,
    )
 
@@ -313,7 +325,7 @@ def Test_CheckSchedules_TestSeasonalClosure_ExpectLeftAlone(
    assert result == 0
    assert CheckReport.fixed_count == 0
    assert status( database_path ) == [
-      ExhibitClosureStatus( 'Canadian Domain', 1, '', '2026-11-01', '2027-03-31', 1 ),
+      ExhibitClosureStatus( CANADIAN_DOMAIN, 1, '', DATE_2026_11_01, DATE_2027_03_31, 1 ),
    ]
 
 
@@ -322,8 +334,8 @@ def Test_CheckSchedules_TestLapsedAndStillListed_ExpectEndExtendedStartKept(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   message = 'The Canadian Domain is closed due to current weather conditions.'
-   insert_status( database_path, 'Canadian Domain', message, '2026-10-01', '2026-11-01' )
+   message = THE_CANADIAN_DOMAIN_IS_CLOSED_DUE_TO_CURRENT_WEATH
+   insert_status( database_path, CANADIAN_DOMAIN, message, DATE_2026_10_01, DATE_2026_11_01 )
    html = page( [ box( 'Weather', message ) ] )
 
    result = check( database_path, html, TODAY, monkeypatch )
@@ -331,7 +343,7 @@ def Test_CheckSchedules_TestLapsedAndStillListed_ExpectEndExtendedStartKept(
    assert result == 0
    assert CheckReport.fixed_count == 1
    assert status( database_path ) == [
-      ExhibitClosureStatus( 'Canadian Domain', 1, message, '2026-10-01', '2026-12-18', 0 ),
+      ExhibitClosureStatus( CANADIAN_DOMAIN, 1, message, DATE_2026_10_01, DATE_2026_12_18, 0 ),
    ]
 
 
@@ -342,10 +354,10 @@ def Test_CheckSchedules_TestLapsedAndNotListed_ExpectUnchanged(
    database( database_path )
    insert_status(
       database_path,
-      'Canadian Domain',
-      'The Canadian Domain is closed due to current weather conditions.',
-      '2026-10-01',
-      '2026-11-01',
+      CANADIAN_DOMAIN,
+      THE_CANADIAN_DOMAIN_IS_CLOSED_DUE_TO_CURRENT_WEATH,
+      DATE_2026_10_01,
+      DATE_2026_11_01,
    )
    before = status( database_path )
 
@@ -361,8 +373,8 @@ def Test_CheckSchedules_TestOpenEndedAndStillListed_ExpectUnchanged(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   message = 'The Canadian Domain is closed due to current weather conditions.'
-   insert_status( database_path, 'Canadian Domain', message, '2026-10-01', None )
+   message = THE_CANADIAN_DOMAIN_IS_CLOSED_DUE_TO_CURRENT_WEATH
+   insert_status( database_path, CANADIAN_DOMAIN, message, DATE_2026_10_01, None )
    html = page( [ box( 'Weather', message ) ] )
    before = status( database_path )
 

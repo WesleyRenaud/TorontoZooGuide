@@ -20,6 +20,34 @@ from tools.checks.paths import Paths
 from tools.checks.viewing_alert_sentence import ViewingAlertSentence
 from tools.checks.viewing_alert_sentence_builder import ViewingAlertSentenceBuilder
 
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_05_02 = '2026-05-02'
+DATE_2026_05_08 = '2026-05-08'
+DATE_2026_07_09 = '2026-07-09'
+DATE_2026_11_01 = '2026-11-01'
+DATE_2026_11_12 = '2026-11-12'
+DATE_2026_11_13 = '2026-11-13'
+DATE_2026_12_09 = '2026-12-09'
+DATE_2026_12_13 = '2026-12-13'
+DATE_2026_12_14 = '2026-12-14'
+EURASIA_WILDS = 'Eurasia Wilds'
+INDO_MALAYA_PAVILION = 'Indo-Malaya Pavilion'
+OLD_SENTENCE = 'Old sentence.'
+PEMBA_IS_MOVING_TO_A_NEW_ZOO = 'Pemba is moving to a new zoo.'
+PEMBA_THE_SNOW_LEOPARD_IS_MOVING_TO_A_NEW_ZOO = 'Pemba the snow leopard is moving to a new zoo.'
+POLAR_BEAR = 'Polar Bear'
+RED_PANDA = 'Red Panda'
+REMOVED_THE_VIEWING_ALERT = 'Removed the viewing alert.'
+SHE_CAN_BE_SEEN_THROUGH_MAY_8 = 'She can be seen through May 8.'
+SNOW_LEOPARD = 'Snow Leopard'
+SUMATRAN_ORANGUTAN = 'Sumatran Orangutan'
+THE_POLAR_BEAR_HABITAT_IS_CLOSED = 'The polar bear habitat is closed.'
+THE_POLAR_BEAR_IS_TEMPORARILY_OFF_DISPLAY_AT_TUNDR = 'The polar bear is temporarily off display at Tundra Trek.'
+THE_POLAR_BEAR_UNDERWATER_VIEWING_AREA_IS_CLOSED = 'The polar bear underwater viewing area is closed.'
+THE_POOL_IS_STILL_OPEN = 'The pool is still open.'
+TUNDRA_TREK = 'Tundra Trek'
+UNDERWATER_VIEWING_IS_CLOSED = 'Underwater viewing is closed.'
+UPDATED_THE_VIEWING_ALERT = 'Updated the viewing alert.'
 
 class StoredAlert( NamedTuple ):
    species: str
@@ -151,7 +179,7 @@ def insert_away( path: Path, species: str, exhibit: str ) -> None:
 
 
 def insert_alert( path: Path, message: str, end: str ) -> None:
-   insert_viewing_alert( path, 'Polar Bear', 'Tundra Trek', message, '2026-07-09', end )
+   insert_viewing_alert( path, POLAR_BEAR, TUNDRA_TREK, message, DATE_2026_07_09, end )
 
 
 def insert_viewing_alert(
@@ -201,19 +229,19 @@ def written_sentence(
 def Test_Choose_TestOneHome_ExpectThatExhibit() -> None:
    alerts = ClosureViewingAlert.choose(
       [ notice(
-         'The polar bear underwater viewing area is closed.',
-         'The pool is still open.',
-         '2026-07-09',
-         '2026-12-13',
+         THE_POLAR_BEAR_UNDERWATER_VIEWING_AREA_IS_CLOSED,
+         THE_POOL_IS_STILL_OPEN,
+         DATE_2026_07_09,
+         DATE_2026_12_13,
       ) ],
-      [ home( 'Polar Bear', 'Tundra Trek' ) ],
+      [ home( POLAR_BEAR, TUNDRA_TREK ) ],
       [],
       [],
       TODAY,
    )
 
    assert len( alerts ) == 1
-   assert alerts[ 0 ].exhibit == 'Tundra Trek'
+   assert alerts[ 0 ].exhibit == TUNDRA_TREK
    assert alerts[ 0 ].off_display == False
    assert alerts[ 0 ].replacing == False
    assert alerts[ 0 ].end == date( 2026, 12, 13 )
@@ -225,10 +253,10 @@ def Test_Choose_TestCafeNamedInClosure_ExpectNoAnimal() -> None:
          'Wednesday, December 9',
          'The nearest alternative washrooms are located at the Caribou Café. '
          'The washrooms will close early at 1:00pm.',
-         '2026-12-09',
-         '2026-12-09',
+         DATE_2026_12_09,
+         DATE_2026_12_09,
       ) ],
-      [ home( 'Caribou', 'Tundra Trek' ) ],
+      [ home( 'Caribou', TUNDRA_TREK ) ],
       [],
       [],
       TODAY,
@@ -242,10 +270,10 @@ def Test_Choose_TestCaribouHabitat_ExpectSpecies() -> None:
       [ notice(
          'The caribou habitat is closed.',
          '',
-         '2026-12-09',
-         '2026-12-09',
+         DATE_2026_12_09,
+         DATE_2026_12_09,
       ) ],
-      [ home( 'Caribou', 'Tundra Trek' ) ],
+      [ home( 'Caribou', TUNDRA_TREK ) ],
       [],
       [],
       TODAY,
@@ -253,7 +281,7 @@ def Test_Choose_TestCaribouHabitat_ExpectSpecies() -> None:
 
    assert len( alerts ) == 1
    assert alerts[ 0 ].species == 'Caribou'
-   assert alerts[ 0 ].exhibit == 'Tundra Trek'
+   assert alerts[ 0 ].exhibit == TUNDRA_TREK
 
 
 def Test_Choose_TestFormerHabitat_ExpectCurrentExhibit() -> None:
@@ -261,18 +289,18 @@ def Test_Choose_TestFormerHabitat_ExpectCurrentExhibit() -> None:
       [ notice(
          'Eurasia Wilds Loop Pathway Closure',
          'A portion of the pathway between the former red panda habitat and the camels is closed due to construction.',
-         '2026-11-12',
-         '2026-12-13',
+         DATE_2026_11_12,
+         DATE_2026_12_13,
       ) ],
-      [ home( 'Red Panda', 'Africa Savanna' ) ],
+      [ home( RED_PANDA, AFRICA_SAVANNA ) ],
       [],
       [],
       TODAY,
    )
 
    assert len( alerts ) == 1
-   assert alerts[ 0 ].species == 'Red Panda'
-   assert alerts[ 0 ].exhibit == 'Africa Savanna'
+   assert alerts[ 0 ].species == RED_PANDA
+   assert alerts[ 0 ].exhibit == AFRICA_SAVANNA
    assert alerts[ 0 ].off_display == False
    assert alerts[ 0 ].scope == ''
 
@@ -282,16 +310,16 @@ def Test_Choose_TestPluralName_ExpectSpecies() -> None:
       [ notice(
          'The polar bears are closed indoors.',
          '',
-         '2026-11-13',
-         '2026-12-13',
+         DATE_2026_11_13,
+         DATE_2026_12_13,
       ) ],
-      [ home( 'Polar Bear', 'Tundra Trek' ) ],
+      [ home( POLAR_BEAR, TUNDRA_TREK ) ],
       [],
       [],
       TODAY,
    )
 
-   assert [ alert.species for alert in alerts ] == [ 'Polar Bear' ]
+   assert [ alert.species for alert in alerts ] == [ POLAR_BEAR ]
 
 
 def Test_Choose_TestNamedExhibit_ExpectNamedExhibit() -> None:
@@ -299,32 +327,32 @@ def Test_Choose_TestNamedExhibit_ExpectNamedExhibit() -> None:
       [ notice(
          'The Tundra Trek polar bear habitat is closed.',
          '',
-         '2026-11-13',
-         '2026-12-13',
+         DATE_2026_11_13,
+         DATE_2026_12_13,
       ) ],
       [
-         home( 'Polar Bear', 'Tundra Trek' ),
-         home( 'Polar Bear', 'Eurasia Wilds' ),
+         home( POLAR_BEAR, TUNDRA_TREK ),
+         home( POLAR_BEAR, EURASIA_WILDS ),
       ],
       [],
       [],
       TODAY,
    )
 
-   assert [ alert.exhibit for alert in alerts ] == [ 'Tundra Trek' ]
+   assert [ alert.exhibit for alert in alerts ] == [ TUNDRA_TREK ]
 
 
 def Test_Choose_TestSeveralHomes_ExpectNoAlert() -> None:
    alerts = ClosureViewingAlert.choose(
       [ notice(
-         'The polar bear habitat is closed.',
+         THE_POLAR_BEAR_HABITAT_IS_CLOSED,
          '',
-         '2026-11-13',
-         '2026-12-13',
+         DATE_2026_11_13,
+         DATE_2026_12_13,
       ) ],
       [
-         home( 'Polar Bear', 'Tundra Trek' ),
-         home( 'Polar Bear', 'Eurasia Wilds' ),
+         home( POLAR_BEAR, TUNDRA_TREK ),
+         home( POLAR_BEAR, EURASIA_WILDS ),
       ],
       [],
       [],
@@ -337,22 +365,22 @@ def Test_Choose_TestSeveralHomes_ExpectNoAlert() -> None:
 def Test_Choose_TestTemporarilyOffDisplay_ExpectOffDisplayExhibit() -> None:
    alerts = ClosureViewingAlert.choose(
       [ notice(
-         'The polar bear habitat is closed.',
+         THE_POLAR_BEAR_HABITAT_IS_CLOSED,
          '',
-         '2026-11-13',
-         '2026-12-13',
+         DATE_2026_11_13,
+         DATE_2026_12_13,
       ) ],
       [
-         home( 'Polar Bear', 'Tundra Trek' ),
-         home( 'Polar Bear', 'Eurasia Wilds' ),
+         home( POLAR_BEAR, TUNDRA_TREK ),
+         home( POLAR_BEAR, EURASIA_WILDS ),
       ],
-      [ away( 'Polar Bear', 'Tundra Trek' ) ],
+      [ away( POLAR_BEAR, TUNDRA_TREK ) ],
       [],
       TODAY,
    )
 
    assert len( alerts ) == 1
-   assert alerts[ 0 ].exhibit == 'Tundra Trek'
+   assert alerts[ 0 ].exhibit == TUNDRA_TREK
    assert alerts[ 0 ].off_display == True
 
 
@@ -362,37 +390,37 @@ def Test_Choose_TestLaterClosure_ExpectLaterWindow() -> None:
          notice(
             'Indoor viewing is closed.',
             'The polar bear pool is still open.',
-            '2026-07-09',
-            '2026-11-13',
+            DATE_2026_07_09,
+            DATE_2026_11_13,
          ),
          notice(
-            'Underwater viewing is closed.',
+            UNDERWATER_VIEWING_IS_CLOSED,
             'The polar bear can be seen in the pool.',
-            '2026-11-13',
-            '2026-12-13',
+            DATE_2026_11_13,
+            DATE_2026_12_13,
          ),
       ],
-      [ home( 'Polar Bear', 'Tundra Trek' ) ],
+      [ home( POLAR_BEAR, TUNDRA_TREK ) ],
       [],
       [],
       TODAY,
    )
 
    assert len( alerts ) == 1
-   assert alerts[ 0 ].title == 'Underwater viewing is closed.'
+   assert alerts[ 0 ].title == UNDERWATER_VIEWING_IS_CLOSED
    assert alerts[ 0 ].end == date( 2026, 12, 13 )
 
 
 def Test_Choose_TestDeparture_ExpectNoAlert() -> None:
    alerts = ClosureViewingAlert.choose(
       [ notice(
-         'Pemba the snow leopard is moving to a new zoo.',
-         'She can be seen through May 8.',
-         '2026-05-02',
-         '2026-05-08',
+         PEMBA_THE_SNOW_LEOPARD_IS_MOVING_TO_A_NEW_ZOO,
+         SHE_CAN_BE_SEEN_THROUGH_MAY_8,
+         DATE_2026_05_02,
+         DATE_2026_05_08,
          UpdateType.DEPARTURE.value,
       ) ],
-      [ home( 'Snow Leopard', 'Eurasia Wilds' ) ],
+      [ home( SNOW_LEOPARD, EURASIA_WILDS ) ],
       [],
       [],
       TODAY,
@@ -404,19 +432,19 @@ def Test_Choose_TestDeparture_ExpectNoAlert() -> None:
 def Test_Choose_TestStoredAlert_ExpectReplacing() -> None:
    alerts = ClosureViewingAlert.choose(
       [ notice(
-         'The polar bear underwater viewing area is closed.',
+         THE_POLAR_BEAR_UNDERWATER_VIEWING_AREA_IS_CLOSED,
          '',
-         '2026-07-09',
-         '2026-12-13',
+         DATE_2026_07_09,
+         DATE_2026_12_13,
       ) ],
-      [ home( 'Polar Bear', 'Tundra Trek' ) ],
+      [ home( POLAR_BEAR, TUNDRA_TREK ) ],
       [],
       [ AnimalViewingAlert(
-         'Polar Bear',
-         'Tundra Trek',
-         '2026-07-09',
-         '2026-12-13',
-         'Old sentence.',
+         POLAR_BEAR,
+         TUNDRA_TREK,
+         DATE_2026_07_09,
+         DATE_2026_12_13,
+         OLD_SENTENCE,
       ) ],
       TODAY,
    )
@@ -431,13 +459,13 @@ def Test_CheckSchedules_TestClosureNamesAnimal_ExpectAlert(
       capsys: pytest.CaptureFixture[ str ] ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   insert_home( database_path, 'Polar Bear', 'Tundra Trek' )
+   insert_home( database_path, POLAR_BEAR, TUNDRA_TREK )
    insert_closure(
       database_path,
-      'The polar bear underwater viewing area is closed.',
-      'The pool is still open.',
-      '2026-07-09',
-      '2026-12-13',
+      THE_POLAR_BEAR_UNDERWATER_VIEWING_AREA_IS_CLOSED,
+      THE_POOL_IS_STILL_OPEN,
+      DATE_2026_07_09,
+      DATE_2026_12_13,
    )
    monkeypatch.setattr( ViewingAlertSentenceBuilder, 'write', classmethod( written_sentence ) )
    CheckReport.reset_fixed_count()
@@ -449,12 +477,12 @@ def Test_CheckSchedules_TestClosureNamesAnimal_ExpectAlert(
    output = capsys.readouterr().out
    assert 'Set the viewing alert.' in output
    assert SENTENCE in output
-   photo = AnimalDetailImage.source( 'Tundra Trek', 'Polar Bear' )
+   photo = AnimalDetailImage.source( TUNDRA_TREK, POLAR_BEAR )
 
    if ( Paths.ROOT / photo ).is_file():
       assert photo in output
    assert stored_alerts( database_path ) == [
-      StoredAlert( 'Polar Bear', 'Tundra Trek', SENTENCE, '2026-12-13' ),
+      StoredAlert( POLAR_BEAR, TUNDRA_TREK, SENTENCE, DATE_2026_12_13 ),
    ]
 
 
@@ -464,24 +492,24 @@ def Test_CheckSchedules_TestDifferentSentence_ExpectUpdatedAlert(
       capsys: pytest.CaptureFixture[ str ] ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   insert_home( database_path, 'Polar Bear', 'Tundra Trek' )
+   insert_home( database_path, POLAR_BEAR, TUNDRA_TREK )
    insert_closure(
       database_path,
-      'The polar bear underwater viewing area is closed.',
-      'The pool is still open.',
-      '2026-07-09',
-      '2026-12-13',
+      THE_POLAR_BEAR_UNDERWATER_VIEWING_AREA_IS_CLOSED,
+      THE_POOL_IS_STILL_OPEN,
+      DATE_2026_07_09,
+      DATE_2026_12_13,
    )
-   insert_alert( database_path, 'Old sentence.', '2026-12-13' )
+   insert_alert( database_path, OLD_SENTENCE, DATE_2026_12_13 )
    monkeypatch.setattr( ViewingAlertSentenceBuilder, 'write', classmethod( written_sentence ) )
    CheckReport.reset_fixed_count()
 
    result = ClosureViewingAlertChecker.check_schedules( database_path, TODAY )
 
    assert result == 0
-   assert 'Updated the viewing alert.' in capsys.readouterr().out
+   assert UPDATED_THE_VIEWING_ALERT in capsys.readouterr().out
    assert stored_alerts( database_path ) == [
-      StoredAlert( 'Polar Bear', 'Tundra Trek', SENTENCE, '2026-12-13' ),
+      StoredAlert( POLAR_BEAR, TUNDRA_TREK, SENTENCE, DATE_2026_12_13 ),
    ]
 
 
@@ -491,15 +519,15 @@ def Test_CheckSchedules_TestLaterEnd_ExpectExtendedAlert(
       capsys: pytest.CaptureFixture[ str ] ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   insert_home( database_path, 'Polar Bear', 'Tundra Trek' )
+   insert_home( database_path, POLAR_BEAR, TUNDRA_TREK )
    insert_closure(
       database_path,
-      'The polar bear underwater viewing area is closed.',
-      'The pool is still open.',
-      '2026-07-09',
-      '2026-12-14',
+      THE_POLAR_BEAR_UNDERWATER_VIEWING_AREA_IS_CLOSED,
+      THE_POOL_IS_STILL_OPEN,
+      DATE_2026_07_09,
+      DATE_2026_12_14,
    )
-   insert_alert( database_path, SENTENCE, '2026-12-13' )
+   insert_alert( database_path, SENTENCE, DATE_2026_12_13 )
    monkeypatch.setattr( ViewingAlertSentenceBuilder, 'write', classmethod( written_sentence ) )
    CheckReport.reset_fixed_count()
 
@@ -508,10 +536,10 @@ def Test_CheckSchedules_TestLaterEnd_ExpectExtendedAlert(
    output = capsys.readouterr().out
    assert result == 0
    assert 'Extended the viewing alert through December 14, 2026.' in output
-   assert 'Updated the viewing alert.' not in output
+   assert UPDATED_THE_VIEWING_ALERT not in output
    assert SENTENCE not in output
    assert stored_alerts( database_path ) == [
-      StoredAlert( 'Polar Bear', 'Tundra Trek', SENTENCE, '2026-12-14' ),
+      StoredAlert( POLAR_BEAR, TUNDRA_TREK, SENTENCE, DATE_2026_12_14 ),
    ]
 
 
@@ -520,13 +548,13 @@ def Test_CheckSchedules_TestClosureEndsToday_ExpectAlertEndsToday(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   insert_home( database_path, 'Polar Bear', 'Tundra Trek' )
+   insert_home( database_path, POLAR_BEAR, TUNDRA_TREK )
    insert_closure(
       database_path,
-      'The polar bear underwater viewing area is closed.',
-      'The pool is still open.',
-      '2026-07-09',
-      '2026-11-13',
+      THE_POLAR_BEAR_UNDERWATER_VIEWING_AREA_IS_CLOSED,
+      THE_POOL_IS_STILL_OPEN,
+      DATE_2026_07_09,
+      DATE_2026_11_13,
    )
    monkeypatch.setattr( ViewingAlertSentenceBuilder, 'write', classmethod( written_sentence ) )
    CheckReport.reset_fixed_count()
@@ -534,7 +562,7 @@ def Test_CheckSchedules_TestClosureEndsToday_ExpectAlertEndsToday(
    ClosureViewingAlertChecker.check_schedules( database_path, TODAY )
 
    assert stored_alerts( database_path ) == [
-      StoredAlert( 'Polar Bear', 'Tundra Trek', SENTENCE, '2026-11-13' ),
+      StoredAlert( POLAR_BEAR, TUNDRA_TREK, SENTENCE, DATE_2026_11_13 ),
    ]
 
 
@@ -543,13 +571,13 @@ def Test_CheckSchedules_TestNoOutsideService_ExpectLocalSentence(
       capsys: pytest.CaptureFixture[ str ] ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   insert_home( database_path, 'Polar Bear', 'Tundra Trek' )
+   insert_home( database_path, POLAR_BEAR, TUNDRA_TREK )
    insert_closure(
       database_path,
-      'The polar bear underwater viewing area is closed.',
-      'The pool is still open.',
-      '2026-07-09',
-      '2026-12-13',
+      THE_POLAR_BEAR_UNDERWATER_VIEWING_AREA_IS_CLOSED,
+      THE_POOL_IS_STILL_OPEN,
+      DATE_2026_07_09,
+      DATE_2026_12_13,
    )
    CheckReport.reset_fixed_count()
 
@@ -562,7 +590,7 @@ def Test_CheckSchedules_TestNoOutsideService_ExpectLocalSentence(
    assert result == 0
    assert sentence in capsys.readouterr().out
    assert stored_alerts( database_path ) == [
-      StoredAlert( 'Polar Bear', 'Tundra Trek', sentence, '2026-12-13' ),
+      StoredAlert( POLAR_BEAR, TUNDRA_TREK, sentence, DATE_2026_12_13 ),
    ]
 
 
@@ -572,15 +600,15 @@ def Test_CheckSchedules_TestSameAlert_ExpectNoRewrite(
       capsys: pytest.CaptureFixture[ str ] ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   insert_home( database_path, 'Polar Bear', 'Tundra Trek' )
+   insert_home( database_path, POLAR_BEAR, TUNDRA_TREK )
    insert_closure(
       database_path,
-      'The polar bear underwater viewing area is closed.',
-      'The pool is still open.',
-      '2026-07-09',
-      '2026-12-13',
+      THE_POLAR_BEAR_UNDERWATER_VIEWING_AREA_IS_CLOSED,
+      THE_POOL_IS_STILL_OPEN,
+      DATE_2026_07_09,
+      DATE_2026_12_13,
    )
-   insert_alert( database_path, SENTENCE, '2026-12-13' )
+   insert_alert( database_path, SENTENCE, DATE_2026_12_13 )
    monkeypatch.setattr( ViewingAlertSentenceBuilder, 'write', classmethod( written_sentence ) )
    CheckReport.reset_fixed_count()
 
@@ -596,13 +624,13 @@ def Test_CheckSchedules_TestDeparture_ExpectNoAlert(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   insert_home( database_path, 'Snow Leopard', 'Eurasia Wilds' )
+   insert_home( database_path, SNOW_LEOPARD, EURASIA_WILDS )
    insert_closure(
       database_path,
-      'Pemba the snow leopard is moving to a new zoo.',
-      'She can be seen through May 8.',
-      '2026-05-02',
-      '2026-05-08',
+      PEMBA_THE_SNOW_LEOPARD_IS_MOVING_TO_A_NEW_ZOO,
+      SHE_CAN_BE_SEEN_THROUGH_MAY_8,
+      DATE_2026_05_02,
+      DATE_2026_05_08,
       UpdateType.DEPARTURE.value,
    )
    calls: list[ bool ] = []
@@ -634,15 +662,15 @@ def Test_CheckSchedules_TestOffDisplay_ExpectOffDisplayFact(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   insert_home( database_path, 'Polar Bear', 'Tundra Trek' )
-   insert_home( database_path, 'Polar Bear', 'Eurasia Wilds' )
-   insert_away( database_path, 'Polar Bear', 'Tundra Trek' )
+   insert_home( database_path, POLAR_BEAR, TUNDRA_TREK )
+   insert_home( database_path, POLAR_BEAR, EURASIA_WILDS )
+   insert_away( database_path, POLAR_BEAR, TUNDRA_TREK )
    insert_closure(
       database_path,
-      'The polar bear habitat is closed.',
+      THE_POLAR_BEAR_HABITAT_IS_CLOSED,
       '',
-      '2026-11-13',
-      '2026-12-13',
+      DATE_2026_11_13,
+      DATE_2026_12_13,
    )
    calls: list[ bool ] = []
 
@@ -658,7 +686,7 @@ def Test_CheckSchedules_TestOffDisplay_ExpectOffDisplayFact(
          closed: list[ str ] ) -> ViewingAlertSentence:
       calls.append( off_display )
       return ViewingAlertSentence(
-         'The polar bear is temporarily off display at Tundra Trek.',
+         THE_POLAR_BEAR_IS_TEMPORARILY_OFF_DISPLAY_AT_TUNDR,
       )
 
    monkeypatch.setattr( ViewingAlertSentenceBuilder, 'write', classmethod( write ) )
@@ -669,10 +697,10 @@ def Test_CheckSchedules_TestOffDisplay_ExpectOffDisplayFact(
    assert calls == [ True ]
    assert stored_alerts( database_path ) == [
       StoredAlert(
-         'Polar Bear',
-         'Tundra Trek',
-         'The polar bear is temporarily off display at Tundra Trek.',
-         '2026-12-13',
+         POLAR_BEAR,
+         TUNDRA_TREK,
+         THE_POLAR_BEAR_IS_TEMPORARILY_OFF_DISPLAY_AT_TUNDR,
+         DATE_2026_12_13,
       ),
    ]
 
@@ -684,11 +712,11 @@ def Test_CheckSchedules_TestEndedAlertWithoutClosure_ExpectKept(
    database( database_path )
    insert_viewing_alert(
       database_path,
-      'Snow Leopard',
-      'Eurasia Wilds',
-      'Pemba is moving to a new zoo.',
-      '2026-05-02',
-      '2026-05-08',
+      SNOW_LEOPARD,
+      EURASIA_WILDS,
+      PEMBA_IS_MOVING_TO_A_NEW_ZOO,
+      DATE_2026_05_02,
+      DATE_2026_05_08,
    )
    CheckReport.reset_fixed_count()
 
@@ -696,9 +724,9 @@ def Test_CheckSchedules_TestEndedAlertWithoutClosure_ExpectKept(
 
    assert result == 0
    assert CheckReport.fixed_count == 0
-   assert 'Removed the viewing alert.' not in capsys.readouterr().out
+   assert REMOVED_THE_VIEWING_ALERT not in capsys.readouterr().out
    assert stored_alerts( database_path ) == [
-      StoredAlert( 'Snow Leopard', 'Eurasia Wilds', 'Pemba is moving to a new zoo.', '2026-05-08' ),
+      StoredAlert( SNOW_LEOPARD, EURASIA_WILDS, PEMBA_IS_MOVING_TO_A_NEW_ZOO, DATE_2026_05_08 ),
    ]
 
 
@@ -710,22 +738,22 @@ def Test_CheckSchedules_TestActiveAlertWithoutClosure_ExpectRemoved(
    message = 'The polar bears may spend more time off display.'
    insert_viewing_alert(
       database_path,
-      'Polar Bear',
-      'Tundra Trek',
+      POLAR_BEAR,
+      TUNDRA_TREK,
       message,
-      '2026-11-01',
-      '2026-12-13',
+      DATE_2026_11_01,
+      DATE_2026_12_13,
    )
    CheckReport.reset_fixed_count()
 
    result = ClosureViewingAlertChecker.check_schedules( database_path, TODAY )
 
    output = capsys.readouterr().out
-   photo = AnimalDetailImage.source( 'Tundra Trek', 'Polar Bear' )
+   photo = AnimalDetailImage.source( TUNDRA_TREK, POLAR_BEAR )
 
    assert result == 0
    assert CheckReport.fixed_count == 1
-   assert 'Removed the viewing alert.' in output
+   assert REMOVED_THE_VIEWING_ALERT in output
    assert message in output
    assert stored_alerts( database_path ) == []
 
@@ -739,23 +767,23 @@ def Test_CheckSchedules_TestClosureBesideUnrelatedAlert_ExpectUnrelatedRemoved(
       capsys: pytest.CaptureFixture[ str ] ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   insert_home( database_path, 'Polar Bear', 'Tundra Trek' )
+   insert_home( database_path, POLAR_BEAR, TUNDRA_TREK )
    insert_closure(
       database_path,
-      'The polar bear underwater viewing area is closed.',
-      'The pool is still open.',
-      '2026-07-09',
-      '2026-12-13',
+      THE_POLAR_BEAR_UNDERWATER_VIEWING_AREA_IS_CLOSED,
+      THE_POOL_IS_STILL_OPEN,
+      DATE_2026_07_09,
+      DATE_2026_12_13,
    )
-   insert_alert( database_path, SENTENCE, '2026-12-13' )
+   insert_alert( database_path, SENTENCE, DATE_2026_12_13 )
    message = 'The snow leopards can be seen on Mondays.'
    insert_viewing_alert(
       database_path,
-      'Snow Leopard',
-      'Eurasia Wilds',
+      SNOW_LEOPARD,
+      EURASIA_WILDS,
       message,
-      '2026-11-01',
-      '2026-12-13',
+      DATE_2026_11_01,
+      DATE_2026_12_13,
    )
    monkeypatch.setattr( ViewingAlertSentenceBuilder, 'write', classmethod( written_sentence ) )
    CheckReport.reset_fixed_count()
@@ -766,10 +794,10 @@ def Test_CheckSchedules_TestClosureBesideUnrelatedAlert_ExpectUnrelatedRemoved(
 
    assert result == 0
    assert CheckReport.fixed_count == 1
-   assert 'Removed the viewing alert.' in output
+   assert REMOVED_THE_VIEWING_ALERT in output
    assert message in output
    assert stored_alerts( database_path ) == [
-      StoredAlert( 'Polar Bear', 'Tundra Trek', SENTENCE, '2026-12-13' ),
+      StoredAlert( POLAR_BEAR, TUNDRA_TREK, SENTENCE, DATE_2026_12_13 ),
    ]
 
 
@@ -778,7 +806,7 @@ def Test_CheckSchedules_TestIndoorEnclosure_ExpectOnlyThatHabitat(
       capsys: pytest.CaptureFixture[ str ] ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   insert_home( database_path, 'Sumatran Orangutan', 'Indo-Malaya Pavilion' )
+   insert_home( database_path, SUMATRAN_ORANGUTAN, INDO_MALAYA_PAVILION )
    connection = sqlite3.connect( database_path )
    connection.execute(
       """   INSERT INTO EnclosureViewing ( SPECIES, EXHIBIT, NAME )
@@ -808,8 +836,8 @@ def Test_CheckSchedules_TestIndoorEnclosure_ExpectOnlyThatHabitat(
       'Indo-Malaya Pavilion Construction',
       'The Sumatran orangutan indoor habitat and a portion of the '
       'Indo-Malaya Pavilion are closed due to construction.',
-      '2026-11-12',
-      '2026-12-13',
+      DATE_2026_11_12,
+      DATE_2026_12_13,
    )
    CheckReport.reset_fixed_count()
 
@@ -822,6 +850,6 @@ def Test_CheckSchedules_TestIndoorEnclosure_ExpectOnlyThatHabitat(
    assert result == 0
    assert sentence in capsys.readouterr().out
    assert stored_alerts( database_path ) == [
-      StoredAlert( 'Sumatran Orangutan', 'Indo-Malaya Pavilion', sentence, '2026-12-13' ),
+      StoredAlert( SUMATRAN_ORANGUTAN, INDO_MALAYA_PAVILION, sentence, DATE_2026_12_13 ),
    ]
 

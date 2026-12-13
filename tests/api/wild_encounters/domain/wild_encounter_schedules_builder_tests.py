@@ -6,6 +6,9 @@ from api.wild_encounters.data_access.wild_encounter_schedule_listing_record impo
 from api.wild_encounters.domain.wild_encounter_schedule import WildEncounterSchedule
 from api.wild_encounters.domain.wild_encounter_schedules_builder import WildEncounterSchedulesBuilder
 
+DATE_2026_11_01 = '2026-11-01'
+DATE_2026_11_05 = '2026-11-05'
+TIME_11_00_AM = '11:00 AM'
 
 GIRAFFE = 'Giraffe'
 
@@ -21,7 +24,7 @@ def _record(
       wild_encounter=name,
       schedule_start_date=start,
       schedule_end_date=end,
-      encounter_time='11:00 AM',
+      encounter_time=TIME_11_00_AM,
       monday=monday,
       tuesday=False,
       wednesday=False,
@@ -34,13 +37,13 @@ def _record(
 
 def _monday_schedule() -> WildEncounterSchedule:
    return WildEncounterSchedulesBuilder.build( [
-      _record( GIRAFFE, '2026-11-01', '2026-11-05', monday=True ),
+      _record( GIRAFFE, DATE_2026_11_01, DATE_2026_11_05, monday=True ),
    ] )[ 0 ]
 
 
 def Test_Build_TestListings_ExpectNameDatesAndWeekdays() -> None:
    schedules = WildEncounterSchedulesBuilder.build( [
-      _record( GIRAFFE, '2026-11-01', '2026-11-05', monday=True ),
+      _record( GIRAFFE, DATE_2026_11_01, DATE_2026_11_05, monday=True ),
       _record( 'Kangaroo', '2026-11-02', None, sunday=True ),
    ] )
 
@@ -49,7 +52,7 @@ def Test_Build_TestListings_ExpectNameDatesAndWeekdays() -> None:
          name=GIRAFFE,
          start=date( 2026, 11, 1 ),
          end=date( 2026, 11, 5 ),
-         encounter_time='11:00 AM',
+         encounter_time=TIME_11_00_AM,
          monday=True,
          tuesday=False,
          wednesday=False,
@@ -62,7 +65,7 @@ def Test_Build_TestListings_ExpectNameDatesAndWeekdays() -> None:
          name='Kangaroo',
          start=date( 2026, 11, 2 ),
          end=None,
-         encounter_time='11:00 AM',
+         encounter_time=TIME_11_00_AM,
          monday=False,
          tuesday=False,
          wednesday=False,
@@ -89,7 +92,7 @@ def Test_Covers_TestMissingStart_ExpectNotCovered() -> None:
       name=GIRAFFE,
       start=None,
       end=date( 2026, 11, 5 ),
-      encounter_time='11:00 AM',
+      encounter_time=TIME_11_00_AM,
       monday=True,
       tuesday=False,
       wednesday=False,
@@ -108,7 +111,7 @@ def Test_LastDay_TestEndDate_ExpectThatDay() -> None:
 
 def Test_LastDay_TestOpenEnded_ExpectNone() -> None:
    schedule = WildEncounterSchedulesBuilder.build( [
-      _record( GIRAFFE, '2026-11-01', None, monday=True ),
+      _record( GIRAFFE, DATE_2026_11_01, None, monday=True ),
    ] )[ 0 ]
 
    assert schedule.last_day() == None
@@ -116,7 +119,7 @@ def Test_LastDay_TestOpenEnded_ExpectNone() -> None:
 
 def Test_WeekdayIndexes_TestMondayAndSunday_ExpectPythonWeekdays() -> None:
    schedule = WildEncounterSchedulesBuilder.build( [
-      _record( GIRAFFE, '2026-11-01', None, monday=True, sunday=True ),
+      _record( GIRAFFE, DATE_2026_11_01, None, monday=True, sunday=True ),
    ] )[ 0 ]
 
    assert schedule.weekday_indexes() == { 0, 6 }

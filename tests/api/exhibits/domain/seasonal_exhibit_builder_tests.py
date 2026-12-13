@@ -6,13 +6,15 @@ from api.exhibits.data_access.exhibit_closure_record import ExhibitClosureRecord
 from api.exhibits.domain.seasonal_exhibit import SeasonalExhibit
 from api.exhibits.domain.seasonal_exhibit_builder import SeasonalExhibitBuilder
 
+AFRICA_SAVANNA = 'Africa Savanna'
+TUNDRA_TREK = 'Tundra Trek'
 
 KIDS_ZOO = 'Kids Zoo'
 
 
 def Test_Build_TestClosures_ExpectExhibitNameStatusAndDates() -> None:
    exhibits = SeasonalExhibitBuilder.build(
-      exhibits=[ KIDS_ZOO, 'Africa Savanna' ],
+      exhibits=[ KIDS_ZOO, AFRICA_SAVANNA ],
       closure_records=[
          ExhibitClosureRecord(
             exhibit=KIDS_ZOO,
@@ -29,7 +31,7 @@ def Test_Build_TestClosures_ExpectExhibitNameStatusAndDates() -> None:
             is_closed_for_season=True,
          ),
          ExhibitClosureRecord(
-            exhibit='Tundra Trek',
+            exhibit=TUNDRA_TREK,
             closed_start='2026-10-01',
             closed_end=None,
             closed_message='',
@@ -47,14 +49,14 @@ def Test_Build_TestClosures_ExpectExhibitNameStatusAndDates() -> None:
          closed_for_season=True,
       ),
       SeasonalExhibit(
-         name='Africa Savanna',
+         name=AFRICA_SAVANNA,
          is_closed=False,
          start=None,
          end=None,
          closed_for_season=False,
       ),
       SeasonalExhibit(
-         name='Tundra Trek',
+         name=TUNDRA_TREK,
          is_closed=True,
          start=date( 2026, 10, 1 ),
          end=None,
@@ -89,4 +91,4 @@ def Test_Lookup_TestCasefoldName_ExpectExhibit() -> None:
 
 
 def Test_Lookup_TestMissingName_ExpectNone() -> None:
-   assert SeasonalExhibit.lookup( 'Kids Zoo', [] ) == None
+   assert SeasonalExhibit.lookup( KIDS_ZOO, [] ) == None

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from api.wild_encounters.domain.wild_encounter_name_filter import WildEncounterNameFilter
 
+AFRICAN_RAINFOREST = 'African Rainforest'
 
 def Test_ShouldReturnEmpty_TestBlankName_ExpectTrue() -> None:
    name = ''
@@ -13,7 +14,7 @@ def Test_ShouldReturnEmpty_TestBlankName_ExpectTrue() -> None:
 
 
 def Test_AllowsWildEncounterName_TestNormalizedMatch_ExpectTrue() -> None:
-   name = 'African Rainforest'
+   name = AFRICAN_RAINFOREST
    encounter_filter = WildEncounterNameFilter( name=f' { name.lower() } ' )
 
    allowed = encounter_filter.allows_wild_encounter_name( name )
@@ -22,7 +23,7 @@ def Test_AllowsWildEncounterName_TestNormalizedMatch_ExpectTrue() -> None:
 
 
 def Test_AllowsWildEncounterName_TestDifferentName_ExpectFalse() -> None:
-   name = 'African Rainforest'
+   name = AFRICAN_RAINFOREST
    other_name = 'Kangaroo'
    encounter_filter = WildEncounterNameFilter( name=name )
 

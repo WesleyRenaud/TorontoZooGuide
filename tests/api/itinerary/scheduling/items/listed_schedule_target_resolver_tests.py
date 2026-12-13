@@ -21,6 +21,13 @@ from api.shared.duration_values import DurationValues
 from api.shared.enums.position import Position
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_06_15 = '2026-06-15'
+MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_20_AM = '10:20 AM'
+TIME_9_00_AM = '9:00 AM'
+
 TARGET_SCHEMA = """
 CREATE TABLE EnclosureViewing (
    SPECIES                              TEXT        NOT NULL,
@@ -58,13 +65,13 @@ CREATE TABLE ItineraryAttraction (
 
 LION_KEY = ViewingSpotNameKey(
    species='African Lion',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
 )
 LION_DURATION_MINUTES = 8
 
 PENGUIN_KEY = ViewingSpotNameKey(
    species='African Penguin',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
 )
 PENGUIN_DURATION_MINUTES = 8
 
@@ -76,10 +83,10 @@ ZOOMOBILE_KEY = AttractionScheduleItemKey( name='Zoomobile' )
 DAY_LOOP = TransportationDayLoop(
    transportation='Zoomobile',
    route='summer',
-   main_station='Main Zoomobile Station',
+   main_station=MAIN_ZOOMOBILE_STATION,
    legs=[
       TransportationRouteLegSegment(
-         'Main Zoomobile Station',
+         MAIN_ZOOMOBILE_STATION,
          'Canadian Domain Zoomobile Station',
          20 ),
    ],
@@ -153,7 +160,7 @@ def Test_Resolve_TestAttractionDefault_ExpectAttractionDuration(
 
 def Test_Apply_TestExistingAnimal_ExpectScheduleUpdated(
       target_conn: sqlite3.Connection ) -> None:
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    end_time = DateValues.add_minutes_to_time( start_time, LION_DURATION_MINUTES )
 
    updated = ListedScheduleTargetResolver.apply(
@@ -287,8 +294,8 @@ def Test_Apply_TestExistingAttraction_ExpectUpdated(
       """,
       (
          CAROUSEL_KEY.name,
-         '9:00 AM',
-         DateValues.add_minutes_to_time( '9:00 AM', CAROUSEL_DURATION_MINUTES ) ) )
+         TIME_9_00_AM,
+         DateValues.add_minutes_to_time( TIME_9_00_AM, CAROUSEL_DURATION_MINUTES ) ) )
    target_conn.commit()
 
    monkeypatch.setattr(
@@ -341,7 +348,7 @@ def Test_Apply_TestTransportationDayLoop_ExpectProviderApplied(
    monkeypatch.setattr(
       ItineraryProvider,
       'fetch_itinerary_date',
-      lambda _conn: '2026-06-15' )
+      lambda _conn: DATE_2026_06_15 )
    monkeypatch.setattr(
       TransportationDayLoopFetcher,
       'fetch',
@@ -366,7 +373,7 @@ def Test_Apply_TestTransportationDayLoop_ExpectProviderApplied(
       'apply_itinerary_transportation_schedule',
       apply_itinerary_transportation_schedule )
 
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    end_time = DateValues.add_minutes_to_time(
       start_time,
       DAY_LOOP.legs[ Position.FIRST ].duration_minutes )
@@ -406,8 +413,8 @@ def Test_Apply_TestTransportationMissingVisitDate_ExpectFalse(
    result = ListedScheduleTargetResolver.apply(
       target_conn.cursor(),
       ZOOMOBILE_KEY,
-      '10:00 AM',
-      '10:20 AM',
+      TIME_10_00_AM,
+      TIME_10_20_AM,
       insert_if_missing=False )
 
    assert result is False
@@ -427,7 +434,7 @@ def Test_Apply_TestTransportationMissingDayLoop_ExpectFalse(
    monkeypatch.setattr(
       ItineraryProvider,
       'fetch_itinerary_date',
-      lambda _conn: '2026-06-15' )
+      lambda _conn: DATE_2026_06_15 )
    monkeypatch.setattr(
       TransportationDayLoopFetcher,
       'fetch',
@@ -436,8 +443,8 @@ def Test_Apply_TestTransportationMissingDayLoop_ExpectFalse(
    result = ListedScheduleTargetResolver.apply(
       target_conn.cursor(),
       ZOOMOBILE_KEY,
-      '10:00 AM',
-      '10:20 AM',
+      TIME_10_00_AM,
+      TIME_10_20_AM,
       insert_if_missing=False )
 
    assert result is False
@@ -452,8 +459,8 @@ def Test_Apply_TestAttractionInsertIfMissingAlreadyPresent_ExpectUpdated(
       """,
       (
          CAROUSEL_KEY.name,
-         '9:00 AM',
-         DateValues.add_minutes_to_time( '9:00 AM', CAROUSEL_DURATION_MINUTES ) ) )
+         TIME_9_00_AM,
+         DateValues.add_minutes_to_time( TIME_9_00_AM, CAROUSEL_DURATION_MINUTES ) ) )
    target_conn.commit()
 
    monkeypatch.setattr(

@@ -5,6 +5,7 @@ import pytest
 from api.shared.calendar_dates import DateValues
 from api.shared.map_schedule_time_sorter import MapScheduleTimeSorter
 
+TIME_10_00_AM = '10:00 AM'
 
 def Test_UniqueSorted_TestDuplicateAndMixedFormats_ExpectNormalizedAscendingTimes() -> None:
    earlier = '2:00 PM'
@@ -31,7 +32,7 @@ def Test_UniqueSorted_TestEmptyInput_ExpectEmptyList() -> None:
 
 
 def Test_UniqueSorted_TestInvalidTime_ExpectSkipped() -> None:
-   valid_time = '10:00 AM'
+   valid_time = TIME_10_00_AM
    times = [ 'bad-time', valid_time ]
 
    unique_times = MapScheduleTimeSorter.unique_sorted( times )
@@ -41,7 +42,7 @@ def Test_UniqueSorted_TestInvalidTime_ExpectSkipped() -> None:
 
 def Test_UniqueSorted_TestUnparseableSeconds_ExpectSkipped(
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   times = [ '10:00 AM' ]
+   times = [ TIME_10_00_AM ]
    monkeypatch.setattr(
       DateValues,
       'time_value_in_seconds',

@@ -16,13 +16,31 @@ from api.models.transportation_diff import TransportationDiff
 from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryEventType, Position
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+CONSERVATION_CAROUSEL = 'Conservation Carousel'
+DATE_2026_06_15 = '2026-06-15'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_08_AM = '10:08 AM'
+TIME_10_15_AM = '10:15 AM'
+TIME_10_30_AM = '10:30 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_12_00_PM = '12:00 PM'
+TIME_12_30_PM = '12:30 PM'
+TIME_1_00_PM = '1:00 PM'
+TIME_1_30_PM = '1:30 PM'
+TIME_2_45_PM = '2:45 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_00_AM = '9:00 AM'
+TIME_9_30_AM = '9:30 AM'
+
 def Test_OverlapsAnyTimeBlock_TestOverlappingTimes_ExpectTrue() -> None:
    blocks = [
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ), end_seconds=DateValues.time_value_in_seconds( '10:30 AM' ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ), end_seconds=DateValues.time_value_in_seconds( TIME_10_30_AM ) ),
    ]
 
    result = FixedTimeActivityUnschedulePreparer.overlaps_any_time_block(
-      '10:15 AM',
+      TIME_10_15_AM,
       '10:45 AM',
       blocks )
 
@@ -31,12 +49,12 @@ def Test_OverlapsAnyTimeBlock_TestOverlappingTimes_ExpectTrue() -> None:
 
 def Test_OverlapsAnyTimeBlock_TestAdjacentTimes_ExpectFalse() -> None:
    blocks = [
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ), end_seconds=DateValues.time_value_in_seconds( '10:30 AM' ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ), end_seconds=DateValues.time_value_in_seconds( TIME_10_30_AM ) ),
    ]
 
    result = FixedTimeActivityUnschedulePreparer.overlaps_any_time_block(
-      '10:30 AM',
-      '11:00 AM',
+      TIME_10_30_AM,
+      TIME_11_00_AM,
       blocks )
 
    assert not result
@@ -44,21 +62,21 @@ def Test_OverlapsAnyTimeBlock_TestAdjacentTimes_ExpectFalse() -> None:
 
 def Test_SavedItineraryHasOverlap_TestOverlappingAnimal_ExpectTrue() -> None:
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='10:00 AM',
-            end_time='10:08 AM' ),
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_08_AM ),
       ],
    )
    blocks = [
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ), end_seconds=DateValues.time_value_in_seconds( '10:30 AM' ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ), end_seconds=DateValues.time_value_in_seconds( TIME_10_30_AM ) ),
    ]
 
    result = FixedTimeActivityUnschedulePreparer.saved_itinerary_has_overlap( saved, blocks )
@@ -68,21 +86,21 @@ def Test_SavedItineraryHasOverlap_TestOverlappingAnimal_ExpectTrue() -> None:
 
 def Test_SavedItineraryHasOverlap_TestNoOverlap_ExpectFalse() -> None:
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='10:00 AM',
-            end_time='10:08 AM' ),
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_08_AM ),
       ],
    )
    blocks = [
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '1:00 PM' ), end_seconds=DateValues.time_value_in_seconds( '1:30 PM' ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( TIME_1_00_PM ), end_seconds=DateValues.time_value_in_seconds( TIME_1_30_PM ) ),
    ]
 
    result = FixedTimeActivityUnschedulePreparer.saved_itinerary_has_overlap( saved, blocks )
@@ -92,16 +110,16 @@ def Test_SavedItineraryHasOverlap_TestNoOverlap_ExpectFalse() -> None:
 
 def Test_PrepareValidatedForReschedule_TestActivityBlocks_ExpectClearedGuestSchedules() -> None:
    validated = ValidatedItinerary(
-      arrival_time='9:00 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_00_AM,
+      departure_time=TIME_5_00_PM,
       animals=[
          AnimalDiff(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=100,
             new_likelihood=100,
             start_time='2:30 PM',
-            end_time='2:45 PM' ),
+            end_time=TIME_2_45_PM ),
       ],
       attractions=[],
       guardians_talks=[],
@@ -109,12 +127,12 @@ def Test_PrepareValidatedForReschedule_TestActivityBlocks_ExpectClearedGuestSche
       events=[
          ItineraryEvent(
             event_type=ItineraryEventType.LUNCH,
-            start_time='12:00 PM',
-            end_time='12:30 PM' ),
+            start_time=TIME_12_00_PM,
+            end_time=TIME_12_30_PM ),
       ],
    )
    blocks = [
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '2:00 PM' ), end_seconds=DateValues.time_value_in_seconds( '2:45 PM' ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '2:00 PM' ), end_seconds=DateValues.time_value_in_seconds( TIME_2_45_PM ) ),
    ]
 
    result = FixedTimeActivityUnschedulePreparer.prepare_validated_for_reschedule(
@@ -128,7 +146,7 @@ def Test_PrepareValidatedForReschedule_TestActivityBlocks_ExpectClearedGuestSche
 
 def Test_OverlapsAnyTimeBlock_TestInvalidScheduleTimes_ExpectFalse() -> None:
    blocks = [
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ), end_seconds=DateValues.time_value_in_seconds( '10:30 AM' ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ), end_seconds=DateValues.time_value_in_seconds( TIME_10_30_AM ) ),
    ]
 
    result = FixedTimeActivityUnschedulePreparer.overlaps_any_time_block(
@@ -141,20 +159,20 @@ def Test_OverlapsAnyTimeBlock_TestInvalidScheduleTimes_ExpectFalse() -> None:
 
 def Test_SavedItineraryHasOverlap_TestOverlappingAttraction_ExpectTrue() -> None:
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       attraction_rows=[
          ItineraryAttractionRecord(
-            attraction='Conservation Carousel',
+            attraction=CONSERVATION_CAROUSEL,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='10:00 AM',
-            end_time='10:15 AM' ),
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_15_AM ),
       ],
    )
    blocks = [
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ), end_seconds=DateValues.time_value_in_seconds( '10:30 AM' ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ), end_seconds=DateValues.time_value_in_seconds( TIME_10_30_AM ) ),
    ]
 
    result = FixedTimeActivityUnschedulePreparer.saved_itinerary_has_overlap( saved, blocks )
@@ -164,21 +182,21 @@ def Test_SavedItineraryHasOverlap_TestOverlappingAttraction_ExpectTrue() -> None
 
 def Test_SavedItineraryHasOverlap_TestOverlappingTransportation_ExpectTrue() -> None:
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       transportation_rows=[
          ItineraryTransportationRecord(
             transportation='Zoomobile',
             old_likelihood=None,
             new_likelihood=3,
             added_as_attraction=False,
-            start_time='10:00 AM',
+            start_time=TIME_10_00_AM,
             end_time='10:20 AM' ),
       ],
    )
    blocks = [
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ), end_seconds=DateValues.time_value_in_seconds( '10:30 AM' ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ), end_seconds=DateValues.time_value_in_seconds( TIME_10_30_AM ) ),
    ]
 
    result = FixedTimeActivityUnschedulePreparer.saved_itinerary_has_overlap( saved, blocks )
@@ -188,18 +206,18 @@ def Test_SavedItineraryHasOverlap_TestOverlappingTransportation_ExpectTrue() -> 
 
 def Test_SavedItineraryHasOverlap_TestOverlappingEvent_ExpectTrue() -> None:
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       event_rows=[
          ItineraryEventRecord(
             event_type=ItineraryEventType.LUNCH,
-            start_time='10:00 AM',
-            end_time='10:30 AM' ),
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_30_AM ),
       ],
    )
    blocks = [
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ), end_seconds=DateValues.time_value_in_seconds( '10:30 AM' ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ), end_seconds=DateValues.time_value_in_seconds( TIME_10_30_AM ) ),
    ]
 
    result = FixedTimeActivityUnschedulePreparer.saved_itinerary_has_overlap( saved, blocks )
@@ -209,15 +227,15 @@ def Test_SavedItineraryHasOverlap_TestOverlappingEvent_ExpectTrue() -> None:
 
 def Test_PrepareValidatedForReschedule_TestAttractionAndTransportation_ExpectCleared() -> None:
    validated = ValidatedItinerary(
-      arrival_time='9:00 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_00_AM,
+      departure_time=TIME_5_00_PM,
       animals=[],
       attractions=[
          AttractionDiff(
-            name='Conservation Carousel',
+            name=CONSERVATION_CAROUSEL,
             old_likelihood=100,
             new_likelihood=100,
-            start_time='11:00 AM',
+            start_time=TIME_11_00_AM,
             end_time='11:15 AM' ),
       ],
       guardians_talks=[],
@@ -228,14 +246,14 @@ def Test_PrepareValidatedForReschedule_TestAttractionAndTransportation_ExpectCle
             name='Zoomobile',
             old_likelihood=None,
             new_likelihood=3,
-            start_time='1:00 PM',
-            end_time='1:30 PM',
+            start_time=TIME_1_00_PM,
+            end_time=TIME_1_30_PM,
             legs=[
                ItineraryTransportationLeg(
                   from_station='A',
                   to_station='B',
-                  start_time='1:00 PM',
-                  end_time='1:30 PM',
+                  start_time=TIME_1_00_PM,
+                  end_time=TIME_1_30_PM,
                   transportation='Zoomobile',
                   added_as_attraction=False ),
             ],
@@ -256,8 +274,8 @@ def Test_PrepareValidatedForReschedule_TestAttractionAndTransportation_ExpectCle
 
 def Test_RemoveOverlappingEvents_TestLunchOverlaps_ExpectLunchRemoved() -> None:
    validated = ValidatedItinerary(
-      arrival_time='9:00 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_00_AM,
+      departure_time=TIME_5_00_PM,
       animals=[],
       attractions=[],
       guardians_talks=[],
@@ -265,16 +283,16 @@ def Test_RemoveOverlappingEvents_TestLunchOverlaps_ExpectLunchRemoved() -> None:
       events=[
          ItineraryEvent(
             event_type=ItineraryEventType.LUNCH,
-            start_time='12:00 PM',
-            end_time='12:30 PM' ),
+            start_time=TIME_12_00_PM,
+            end_time=TIME_12_30_PM ),
          ItineraryEvent(
             event_type=ItineraryEventType.ARRIVAL,
-            start_time='9:00 AM',
+            start_time=TIME_9_00_AM,
             end_time='9:15 AM' ),
       ],
    )
    blocks = [
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '12:00 PM' ), end_seconds=DateValues.time_value_in_seconds( '12:45 PM' ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ), end_seconds=DateValues.time_value_in_seconds( '12:45 PM' ) ),
    ]
 
    FixedTimeActivityUnschedulePreparer.remove_overlapping_events( validated, blocks )

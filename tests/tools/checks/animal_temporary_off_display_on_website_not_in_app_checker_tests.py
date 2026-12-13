@@ -13,6 +13,7 @@ from tools.checks.animal_temporary_off_display_on_website_not_in_app_checker imp
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
+DATE_2026_11_01 = '2026-11-01'
 
 TODAY = date( 2026, 11, 8 )
 LAST_DAY = date( 2026, 11, 15 )
@@ -83,7 +84,7 @@ def _database( path: Path ) -> None:
                CLOSURE_UPDATE_TITLE, CLOSURE_UPDATE_START
             ) VALUES ( ?, ?, 1, 'Aviary', '', ?, ?, 0, ?, ? )
       """,
-      ( COCKATOO, AUSTRALASIA, '2026-11-01', YESTERDAY, CLOSURE, CLOSURE_START ),
+      ( COCKATOO, AUSTRALASIA, DATE_2026_11_01, YESTERDAY, CLOSURE, CLOSURE_START ),
    )
    connection.execute(
       """   INSERT INTO AnimalStatus (
@@ -191,9 +192,9 @@ def Test_CheckSchedules_TestWebsiteOnlyTemporary_ExpectOffDisplayForOneWeek(
    assert CheckReport.fixed_count == 2
    assert _statuses( database ) == [
       ( BETTONG, TODAY.isoformat(), LAST_DAY.isoformat(), 0, None ),
-      ( STORK, '2026-11-01', '2026-11-30', 1, None ),
+      ( STORK, DATE_2026_11_01, '2026-11-30', 1, None ),
       ( COCKATOO, TODAY.isoformat(), LAST_DAY.isoformat(), 0, None ),
-      ( ORANGUTAN, '2026-05-13', STILL_OFF, 0, CLOSURE ),
+      ( ORANGUTAN, CLOSURE_START, STILL_OFF, 0, CLOSURE ),
    ]
    assert capsys.readouterr().out == (
       CheckReport.heading( 'temporaryOffDisplay', TODAY )
@@ -236,4 +237,4 @@ def Test_CheckSchedules_TestAlreadyOffDisplay_ExpectUnchanged(
    assert capsys.readouterr().out == ''
    statuses = _statuses( database )
    assert len( statuses ) == 3
-   assert ( ORANGUTAN, '2026-05-13', STILL_OFF, 0, CLOSURE ) in statuses
+   assert ( ORANGUTAN, CLOSURE_START, STILL_OFF, 0, CLOSURE ) in statuses

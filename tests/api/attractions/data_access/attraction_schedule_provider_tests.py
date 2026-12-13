@@ -10,6 +10,15 @@ from api.attractions.scheduling.attraction_opening_schedule import AttractionOpe
 from api.attractions.scheduling.attraction_schedule_override import AttractionScheduleOverride
 from api.shared.enums.position import Position
 
+DATE_2026_06_14 = '2026-06-14'
+DATE_2026_06_15 = '2026-06-15'
+DATE_2026_07_01 = '2026-07-01'
+DATE_2026_07_15 = '2026-07-15'
+DATE_2026_07_31 = '2026-07-31'
+DATE_2026_08_01 = '2026-08-01'
+DATE_2026_08_31 = '2026-08-31'
+SPECIAL_OPEN_DAY = 'Special open day.'
+UPDATED_SUMMER_HOURS = 'Updated summer hours.'
 
 ATTRACTION = 'Kids Zoo'
 START_DATE = '2026-06-01'
@@ -164,10 +173,10 @@ def Test_SaveOpeningSchedule_TestSameStartDate_ExpectUpdatesRow(
    result = AttractionScheduleProvider.save_opening_schedule(
       attraction_schedule_conn,
       _opening_schedule(
-         end_date='2026-07-15',
+         end_date=DATE_2026_07_15,
          saturday=True,
          sunday=True,
-         message='Updated summer hours.' ) )
+         message=UPDATED_SUMMER_HOURS ) )
 
    assert result is True
 
@@ -176,7 +185,7 @@ def Test_SaveOpeningSchedule_TestSameStartDate_ExpectUpdatesRow(
    assert tuple( row ) == (
       ATTRACTION,
       START_DATE,
-      '2026-07-15',
+      DATE_2026_07_15,
       1,
       1,
       1,
@@ -185,7 +194,7 @@ def Test_SaveOpeningSchedule_TestSameStartDate_ExpectUpdatesRow(
       1,
       1,
       0,
-      'Updated summer hours.',
+      UPDATED_SUMMER_HOURS,
    )
 
 
@@ -198,13 +207,13 @@ def Test_SaveOpeningSchedule_TestOverlappingDates_ExpectReturnsFalse(
    result = AttractionScheduleProvider.save_opening_schedule(
       attraction_schedule_conn,
       _opening_schedule(
-         start_date='2026-06-15',
-         end_date='2026-07-15',
+         start_date=DATE_2026_06_15,
+         end_date=DATE_2026_07_15,
          message='Overlapping.' ) )
 
    assert result is False
 
-   assert _fetch_opening_row( attraction_schedule_conn, '2026-06-15' ) is None
+   assert _fetch_opening_row( attraction_schedule_conn, DATE_2026_06_15 ) is None
 
 
 def Test_FetchOpeningScheduleConflicts_TestOverlappingSchedule_ExpectConflictRecord(
@@ -216,8 +225,8 @@ def Test_FetchOpeningScheduleConflicts_TestOverlappingSchedule_ExpectConflictRec
    conflicts = AttractionScheduleProvider.fetch_opening_schedule_conflicts(
       attraction_schedule_conn,
       _opening_schedule(
-         start_date='2026-06-15',
-         end_date='2026-07-15' ) )
+         start_date=DATE_2026_06_15,
+         end_date=DATE_2026_07_15 ) )
 
    assert len( conflicts ) == 1
    assert conflicts[ Position.FIRST ].attraction == ATTRACTION
@@ -235,8 +244,8 @@ def Test_FetchOpeningScheduleConflicts_TestNonOverlappingSchedule_ExpectEmpty(
    conflicts = AttractionScheduleProvider.fetch_opening_schedule_conflicts(
       attraction_schedule_conn,
       _opening_schedule(
-         start_date='2026-07-01',
-         end_date='2026-07-31' ) )
+         start_date=DATE_2026_07_01,
+         end_date=DATE_2026_07_31 ) )
 
    assert conflicts == []
 
@@ -263,16 +272,16 @@ def Test_UpdateOpeningScheduleDates_TestExistingSchedule_ExpectUpdatesDates(
    AttractionScheduleProvider.update_opening_schedule_dates(
       attraction_schedule_conn,
       _schedule_record(),
-      '2026-07-01',
-      '2026-07-31' )
+      DATE_2026_07_01,
+      DATE_2026_07_31 )
 
    assert _fetch_opening_row( attraction_schedule_conn, START_DATE ) is None
 
-   row = _fetch_opening_row( attraction_schedule_conn, '2026-07-01' )
+   row = _fetch_opening_row( attraction_schedule_conn, DATE_2026_07_01 )
 
    assert row is not None
-   assert row[ 'SCHEDULE_START_DATE' ] == '2026-07-01'
-   assert row[ 'SCHEDULE_END_DATE' ] == '2026-07-31'
+   assert row[ 'SCHEDULE_START_DATE' ] == DATE_2026_07_01
+   assert row[ 'SCHEDULE_END_DATE' ] == DATE_2026_07_31
    assert row[ 'SCHEDULE_MESSAGE' ] == MESSAGE
 
 
@@ -285,15 +294,15 @@ def Test_InsertCopiedOpeningSchedule_TestExistingSchedule_ExpectInsertsCopy(
    AttractionScheduleProvider.insert_copied_opening_schedule(
       attraction_schedule_conn,
       _schedule_record(),
-      '2026-08-01',
-      '2026-08-31' )
+      DATE_2026_08_01,
+      DATE_2026_08_31 )
 
-   row = _fetch_opening_row( attraction_schedule_conn, '2026-08-01' )
+   row = _fetch_opening_row( attraction_schedule_conn, DATE_2026_08_01 )
 
    assert tuple( row ) == (
       ATTRACTION,
-      '2026-08-01',
-      '2026-08-31',
+      DATE_2026_08_01,
+      DATE_2026_08_31,
       1,
       1,
       1,
@@ -360,9 +369,9 @@ def Test_SaveScheduleOverride_TestExistingOverride_ExpectUpdatesRow(
       AttractionScheduleOverride(
          attraction=ATTRACTION,
          start_date=OVERRIDE_START,
-         end_date='2026-06-14',
+         end_date=DATE_2026_06_14,
          is_closed=False,
-         message='Special open day.' ) )
+         message=SPECIAL_OPEN_DAY ) )
 
    assert result is True
 
@@ -374,4 +383,4 @@ def Test_SaveScheduleOverride_TestExistingOverride_ExpectUpdatesRow(
       """,
       ( ATTRACTION, OVERRIDE_START ) ).fetchone()
 
-   assert tuple( row ) == ( '2026-06-14', 0, 'Special open day.' )
+   assert tuple( row ) == ( DATE_2026_06_14, 0, SPECIAL_OPEN_DAY )

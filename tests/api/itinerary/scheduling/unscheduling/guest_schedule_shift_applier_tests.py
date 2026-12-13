@@ -27,6 +27,43 @@ from api.shared.enums import ItineraryEventType, Position
 from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
+AFRICAN_LION = 'African Lion'
+AFRICAN_PENGUIN = 'African Penguin'
+AFRICA_SAVANNA = 'Africa Savanna'
+CONSERVATION_CAROUSEL = 'Conservation Carousel'
+DATE_2026_06_15 = '2026-06-15'
+MASAI_GIRAFFE = 'Masai Giraffe'
+STATION_A = 'Station A'
+STATION_B = 'Station B'
+STATION_C = 'Station C'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_15_AM = '10:15 AM'
+TIME_10_17_AM = '10:17 AM'
+TIME_10_30_AM = '10:30 AM'
+TIME_10_32_AM = '10:32 AM'
+TIME_10_45_AM = '10:45 AM'
+TIME_10_47_AM = '10:47 AM'
+TIME_10_52_AM = '10:52 AM'
+TIME_11_08_AM = '11:08 AM'
+TIME_11_15_AM = '11:15 AM'
+TIME_11_38_AM = '11:38 AM'
+TIME_11_45_AM = '11:45 AM'
+TIME_12_30_PM = '12:30 PM'
+TIME_12_38_PM = '12:38 PM'
+TIME_12_40_PM = '12:40 PM'
+TIME_1_00_PM = '1:00 PM'
+TIME_1_08_PM = '1:08 PM'
+TIME_1_10_PM = '1:10 PM'
+TIME_1_15_PM = '1:15 PM'
+TIME_2_00_PM = '2:00 PM'
+TIME_2_20_PM = '2:20 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_00_AM = '9:00 AM'
+TIME_9_15_AM = '9:15 AM'
+TIME_9_30_AM = '9:30 AM'
+ZOOMOBILE_ATTRACTION_END = '11:30 AM'
+ZOOMOBILE_ATTRACTION_START = '11:00 AM'
+ZOOMOBILE_TRANSIT_END = '12:00 PM'
 
 class ShiftedTimes( NamedTuple ):
    start_time: str
@@ -35,14 +72,11 @@ class ShiftedTimes( NamedTuple ):
 
 CHEETAH_KEY = ViewingSpotNameKey(
    species='Cheetah',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
 )
 
 
-ZOOMOBILE_ATTRACTION_START = '11:00 AM'
-ZOOMOBILE_ATTRACTION_END = '11:30 AM'
-ZOOMOBILE_TRANSIT_START = '11:30 AM'
-ZOOMOBILE_TRANSIT_END = '12:00 PM'
+ZOOMOBILE_TRANSIT_START = ZOOMOBILE_ATTRACTION_END
 ZOOMOBILE_TRANSIT_ROUTE = 'zoomobile-route'
 ZEBRA_TALK = "Grevy's Zebra"
 CAMEL_TALK = 'Bactrian Camel'
@@ -159,7 +193,7 @@ def _insert_three_animal_schedule(
             )
             VALUES ( ?, ?, NULL, ?, ? );
       """,
-      ( 'African Lion', 'Africa Savanna', '10:00 AM', '10:15 AM' ) )
+      ( AFRICAN_LION, AFRICA_SAVANNA, TIME_10_00_AM, TIME_10_15_AM ) )
    conn.execute(
       """   INSERT INTO ItineraryAnimal (
                SPECIES,
@@ -170,7 +204,7 @@ def _insert_three_animal_schedule(
             )
             VALUES ( ?, ?, NULL, ?, ? );
       """,
-      ( 'Cheetah', 'Africa Savanna', '10:17 AM', '10:32 AM' ) )
+      ( 'Cheetah', AFRICA_SAVANNA, TIME_10_17_AM, TIME_10_32_AM ) )
    conn.execute(
       """   INSERT INTO ItineraryAnimal (
                SPECIES,
@@ -181,29 +215,29 @@ def _insert_three_animal_schedule(
             )
             VALUES ( ?, ?, ?, ?, ? );
       """,
-      ( 'African Penguin', 'Africa Savanna', 'Outdoor', penguin_start, penguin_end ) )
+      ( AFRICAN_PENGUIN, AFRICA_SAVANNA, 'Outdoor', penguin_start, penguin_end ) )
    conn.commit()
 
    return SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
-            start_time='10:00 AM',
-            end_time='10:15 AM',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_15_AM,
          ),
          ItineraryAnimalRecord(
             species='Cheetah',
-            exhibit='Africa Savanna',
-            start_time='10:17 AM',
-            end_time='10:32 AM',
+            exhibit=AFRICA_SAVANNA,
+            start_time=TIME_10_17_AM,
+            end_time=TIME_10_32_AM,
          ),
          ItineraryAnimalRecord(
-            species='African Penguin',
-            exhibit='Africa Savanna',
+            species=AFRICAN_PENGUIN,
+            exhibit=AFRICA_SAVANNA,
             enclosure_name='Outdoor',
             start_time=penguin_start,
             end_time=penguin_end,
@@ -257,7 +291,7 @@ def _insert_zoomobile_transportation_schedule( conn: sqlite3.Connection ) -> Sav
             )
             VALUES ( ?, 0, ?, ?, ?, ? );
       """,
-      ( TransportationName.ZOOMOBILE, 'Station A', 'Station B', '11:30 AM', '11:45 AM' ) )
+      ( TransportationName.ZOOMOBILE, STATION_A, STATION_B, ZOOMOBILE_ATTRACTION_END, TIME_11_45_AM ) )
    conn.execute(
       """   INSERT INTO ItineraryTransportationLeg (
                TRANSPORTATION,
@@ -269,13 +303,13 @@ def _insert_zoomobile_transportation_schedule( conn: sqlite3.Connection ) -> Sav
             )
             VALUES ( ?, 0, ?, ?, ?, ? );
       """,
-      ( TransportationName.ZOOMOBILE, 'Station B', 'Station C', '11:45 AM', '12:00 PM' ) )
+      ( TransportationName.ZOOMOBILE, STATION_B, STATION_C, TIME_11_45_AM, ZOOMOBILE_TRANSIT_END ) )
    conn.commit()
 
    return SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       transportation_rows=(
          ItineraryTransportationRecord(
             transportation=TransportationName.ZOOMOBILE,
@@ -298,18 +332,18 @@ def _insert_zoomobile_transportation_schedule( conn: sqlite3.Connection ) -> Sav
                ItineraryTransportationLeg(
                   transportation=TransportationName.ZOOMOBILE,
                   added_as_attraction=False,
-                  from_station='Station A',
-                  to_station='Station B',
-                  start_time='11:30 AM',
-                  end_time='11:45 AM',
+                  from_station=STATION_A,
+                  to_station=STATION_B,
+                  start_time=ZOOMOBILE_ATTRACTION_END,
+                  end_time=TIME_11_45_AM,
                ),
                ItineraryTransportationLeg(
                   transportation=TransportationName.ZOOMOBILE,
                   added_as_attraction=False,
-                  from_station='Station B',
-                  to_station='Station C',
-                  start_time='11:45 AM',
-                  end_time='12:00 PM',
+                  from_station=STATION_B,
+                  to_station=STATION_C,
+                  start_time=TIME_11_45_AM,
+                  end_time=ZOOMOBILE_TRANSIT_END,
                ),
             ],
          ),
@@ -331,7 +365,7 @@ def _insert_adjacent_talk_unschedule_fixture(
             )
             VALUES ( ?, ?, ?, ?, ? );
       """,
-      ( 'Masai Giraffe', 'Africa Savanna', 'Outdoor', '1:00 PM', '1:10 PM' ) )
+      ( MASAI_GIRAFFE, AFRICA_SAVANNA, 'Outdoor', TIME_1_00_PM, TIME_1_10_PM ) )
    conn.execute(
       """   INSERT INTO ItineraryGuardiansTalk (
                TALK_NAME,
@@ -343,7 +377,7 @@ def _insert_adjacent_talk_unschedule_fixture(
             )
             VALUES ( ?, '', NULL, ?, ?, 0 );
       """,
-      ( ZEBRA_TALK, '12:00 PM', '12:30 PM' ) )
+      ( ZEBRA_TALK, ZOOMOBILE_TRANSIT_END, TIME_12_30_PM ) )
 
    if include_camel_talk:
       conn.execute(
@@ -357,36 +391,36 @@ def _insert_adjacent_talk_unschedule_fixture(
                )
                VALUES ( ?, '', NULL, ?, ?, 0 );
          """,
-         ( CAMEL_TALK, '12:30 PM', '1:00 PM' ) )
+         ( CAMEL_TALK, TIME_12_30_PM, TIME_1_00_PM ) )
 
    conn.commit()
 
    return SavedItinerary(
       date_value='2026-07-01',
-      arrival_time='9:00 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_00_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='Masai Giraffe',
-            exhibit='Africa Savanna',
+            species=MASAI_GIRAFFE,
+            exhibit=AFRICA_SAVANNA,
             enclosure_name='Outdoor',
-            start_time='1:00 PM',
-            end_time='1:10 PM',
+            start_time=TIME_1_00_PM,
+            end_time=TIME_1_10_PM,
          ),
       ],
       guardians_talk_rows=[
          ItineraryGuardiansTalkRecord(
             talk_name=ZEBRA_TALK,
-            start_time='12:00 PM',
-            end_time='12:30 PM',
+            start_time=ZOOMOBILE_TRANSIT_END,
+            end_time=TIME_12_30_PM,
             is_deleted=False,
          ),
          *(
             [
                ItineraryGuardiansTalkRecord(
                   talk_name=CAMEL_TALK,
-                  start_time='12:30 PM',
-                  end_time='1:00 PM',
+                  start_time=TIME_12_30_PM,
+                  end_time=TIME_1_00_PM,
                   is_deleted=False,
                ),
             ]
@@ -398,28 +432,28 @@ def _insert_adjacent_talk_unschedule_fixture(
 
 
 def Test_ShiftedScheduleTimes_TestNegativeShift_ExpectEarlierBlock() -> None:
-   shifted = GuestScheduleShiftApplier.shifted_schedule_times( '10:45 AM', '11:00 AM', -15 * 60 )
+   shifted = GuestScheduleShiftApplier.shifted_schedule_times( TIME_10_45_AM, ZOOMOBILE_ATTRACTION_START, -15 * 60 )
 
-   assert shifted == ( '10:30 AM', '10:45 AM' )
+   assert shifted == ( TIME_10_30_AM, TIME_10_45_AM )
 
 
 def Test_ShiftedScheduleTimes_TestInvalidShift_ExpectNone() -> None:
-   result = GuestScheduleShiftApplier.shifted_schedule_times( '10:00 AM', '10:15 AM', -DateValues.time_value_in_seconds( '11:00 AM' ) )
+   result = GuestScheduleShiftApplier.shifted_schedule_times( TIME_10_00_AM, TIME_10_15_AM, -DateValues.time_value_in_seconds( ZOOMOBILE_ATTRACTION_START ) )
 
    assert result is None
 
 
 def Test_ResolveUnscheduledItemTimeBlock_TestAnimal_ExpectAnimalBlock() -> None:
    saved_itinerary = SavedItinerary(
-      date_value='2026-06-15',
+      date_value=DATE_2026_06_15,
       arrival_time=None,
       departure_time=None,
       animal_rows=(
          ItineraryAnimalRecord(
-            species='Masai Giraffe',
-            exhibit='Africa Savanna',
-            start_time='10:15 AM',
-            end_time='10:30 AM',
+            species=MASAI_GIRAFFE,
+            exhibit=AFRICA_SAVANNA,
+            start_time=TIME_10_15_AM,
+            end_time=TIME_10_30_AM,
          ),
       ),
       attraction_rows=(),
@@ -430,30 +464,30 @@ def Test_ResolveUnscheduledItemTimeBlock_TestAnimal_ExpectAnimalBlock() -> None:
    block = GuestScheduleShiftApplier.resolve_unscheduled_item_time_block(
       saved_itinerary,
       ViewingSpotNameKey(
-         species='Masai Giraffe',
-         exhibit='Africa Savanna',
+         species=MASAI_GIRAFFE,
+         exhibit=AFRICA_SAVANNA,
       ),
    )
 
    assert block == TimeBlock(
-      start_seconds=DateValues.time_value_in_seconds( '10:15 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '10:30 AM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_10_15_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_10_30_AM ),
    )
 
 
 def Test_ResolveUnscheduledItemTimeBlock_TestAttraction_ExpectAttractionBlock() -> None:
    saved_itinerary = SavedItinerary(
-      date_value='2026-06-15',
+      date_value=DATE_2026_06_15,
       arrival_time=None,
       departure_time=None,
       animal_rows=(),
       attraction_rows=(
          ItineraryAttractionRecord(
-            attraction='Conservation Carousel',
+            attraction=CONSERVATION_CAROUSEL,
             old_likelihood=None,
             new_likelihood=None,
-            start_time='1:00 PM',
-            end_time='1:15 PM',
+            start_time=TIME_1_00_PM,
+            end_time=TIME_1_15_PM,
          ),
       ),
       guardians_talk_rows=(),
@@ -462,18 +496,18 @@ def Test_ResolveUnscheduledItemTimeBlock_TestAttraction_ExpectAttractionBlock() 
 
    block = GuestScheduleShiftApplier.resolve_unscheduled_item_time_block(
       saved_itinerary,
-      AttractionScheduleItemKey( name='Conservation Carousel' ),
+      AttractionScheduleItemKey( name=CONSERVATION_CAROUSEL ),
    )
 
    assert block == TimeBlock(
-      start_seconds=DateValues.time_value_in_seconds( '1:00 PM' ),
-      end_seconds=DateValues.time_value_in_seconds( '1:15 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_1_00_PM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_1_15_PM ),
    )
 
 
 def Test_ResolveUnscheduledItemTimeBlock_TestEvent_ExpectEventBlock() -> None:
    saved_itinerary = SavedItinerary(
-      date_value='2026-06-15',
+      date_value=DATE_2026_06_15,
       arrival_time=None,
       departure_time=None,
       animal_rows=(),
@@ -483,8 +517,8 @@ def Test_ResolveUnscheduledItemTimeBlock_TestEvent_ExpectEventBlock() -> None:
       event_rows=(
          ItineraryEventRecord(
             event_type=ItineraryEventType.LUNCH,
-            start_time='12:00 PM',
-            end_time='12:30 PM',
+            start_time=ZOOMOBILE_TRANSIT_END,
+            end_time=TIME_12_30_PM,
          ),
       ),
    )
@@ -495,8 +529,8 @@ def Test_ResolveUnscheduledItemTimeBlock_TestEvent_ExpectEventBlock() -> None:
    )
 
    assert block == TimeBlock(
-      start_seconds=DateValues.time_value_in_seconds( '12:00 PM' ),
-      end_seconds=DateValues.time_value_in_seconds( '12:30 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( ZOOMOBILE_TRANSIT_END ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_12_30_PM ),
    )
 
 
@@ -504,7 +538,7 @@ def Test_ApplyForUnschedule_TestMiddleAnimal_ExpectLaterItemsShiftedEarlier(
       shift_applier_conn: sqlite3.Connection ) -> None:
    saved_itinerary = _insert_three_animal_schedule(
       shift_applier_conn,
-      penguin_start='10:47 AM',
+      penguin_start=TIME_10_47_AM,
       penguin_end='11:02 AM' )
    cur = shift_applier_conn.cursor()
 
@@ -523,19 +557,19 @@ def Test_ApplyForUnschedule_TestMiddleAnimal_ExpectLaterItemsShiftedEarlier(
               AND EXHIBIT = ?
               AND ENCLOSURE_NAME = ?;
       """,
-      ( 'African Penguin', 'Africa Savanna', 'Outdoor' ),
+      ( AFRICAN_PENGUIN, AFRICA_SAVANNA, 'Outdoor' ),
    ).fetchone()
 
    assert penguin is not None
-   assert penguin[ 'START_TIME' ] == '10:32 AM'
-   assert penguin[ 'END_TIME' ] == '10:47 AM'
+   assert penguin[ 'START_TIME' ] == TIME_10_32_AM
+   assert penguin[ 'END_TIME' ] == TIME_10_47_AM
 
 
 def Test_ApplyForUnschedule_TestMiddleAnimalWithDeliberateGap_ExpectGapPreserved(
       shift_applier_conn: sqlite3.Connection ) -> None:
    saved_itinerary = _insert_three_animal_schedule(
       shift_applier_conn,
-      penguin_start='10:52 AM',
+      penguin_start=TIME_10_52_AM,
       penguin_end='11:07 AM' )
    cur = shift_applier_conn.cursor()
 
@@ -554,12 +588,12 @@ def Test_ApplyForUnschedule_TestMiddleAnimalWithDeliberateGap_ExpectGapPreserved
               AND EXHIBIT = ?
               AND ENCLOSURE_NAME = ?;
       """,
-      ( 'African Penguin', 'Africa Savanna', 'Outdoor' ),
+      ( AFRICAN_PENGUIN, AFRICA_SAVANNA, 'Outdoor' ),
    ).fetchone()
 
    assert penguin is not None
    assert penguin[ 'START_TIME' ] == '10:37 AM'
-   assert penguin[ 'END_TIME' ] == '10:52 AM'
+   assert penguin[ 'END_TIME' ] == TIME_10_52_AM
 
 
 def Test_ApplyForUnschedule_TestAttractionZoomobile_ExpectTransitLegsShiftedEarlier(
@@ -594,18 +628,18 @@ def Test_ApplyForUnschedule_TestAttractionZoomobile_ExpectTransitLegsShiftedEarl
    ).fetchall()
 
    assert transit_row is not None
-   assert transit_row[ 'START_TIME' ] == '11:00 AM'
-   assert transit_row[ 'END_TIME' ] == '11:30 AM'
+   assert transit_row[ 'START_TIME' ] == ZOOMOBILE_ATTRACTION_START
+   assert transit_row[ 'END_TIME' ] == ZOOMOBILE_ATTRACTION_END
    assert transit_row[ 'BULK_TRANSIT_EVALUATED' ] == 1
    assert len( legs ) == 2
-   assert legs[ Position.FIRST ][ 'FROM_STATION' ] == 'Station A'
-   assert legs[ Position.FIRST ][ 'TO_STATION' ] == 'Station B'
-   assert legs[ Position.FIRST ][ 'START_TIME' ] == '11:00 AM'
-   assert legs[ Position.FIRST ][ 'END_TIME' ] == '11:15 AM'
-   assert legs[ Position.SECOND ][ 'FROM_STATION' ] == 'Station B'
-   assert legs[ Position.SECOND ][ 'TO_STATION' ] == 'Station C'
-   assert legs[ Position.SECOND ][ 'START_TIME' ] == '11:15 AM'
-   assert legs[ Position.SECOND ][ 'END_TIME' ] == '11:30 AM'
+   assert legs[ Position.FIRST ][ 'FROM_STATION' ] == STATION_A
+   assert legs[ Position.FIRST ][ 'TO_STATION' ] == STATION_B
+   assert legs[ Position.FIRST ][ 'START_TIME' ] == ZOOMOBILE_ATTRACTION_START
+   assert legs[ Position.FIRST ][ 'END_TIME' ] == TIME_11_15_AM
+   assert legs[ Position.SECOND ][ 'FROM_STATION' ] == STATION_B
+   assert legs[ Position.SECOND ][ 'TO_STATION' ] == STATION_C
+   assert legs[ Position.SECOND ][ 'START_TIME' ] == TIME_11_15_AM
+   assert legs[ Position.SECOND ][ 'END_TIME' ] == ZOOMOBILE_ATTRACTION_END
 
 
 def Test_ShiftItemsAfterUnschedule_TestWovenTalkRemoved_ExpectLaterAnimalShiftedEarlier(
@@ -620,7 +654,7 @@ def Test_ShiftItemsAfterUnschedule_TestWovenTalkRemoved_ExpectLaterAnimalShifted
             )
             VALUES ( ?, ?, NULL, ?, ? );
       """,
-      ( 'African Lion', 'Africa Savanna', '11:00 AM', '11:08 AM' ) )
+      ( AFRICAN_LION, AFRICA_SAVANNA, ZOOMOBILE_ATTRACTION_START, TIME_11_08_AM ) )
    shift_applier_conn.execute(
       """   INSERT INTO ItineraryAnimal (
                SPECIES,
@@ -631,18 +665,18 @@ def Test_ShiftItemsAfterUnschedule_TestWovenTalkRemoved_ExpectLaterAnimalShifted
             )
             VALUES ( ?, ?, NULL, ?, ? );
       """,
-      ( 'Cheetah', 'Africa Savanna', '11:30 AM', '11:38 AM' ) )
+      ( 'Cheetah', AFRICA_SAVANNA, ZOOMOBILE_ATTRACTION_END, TIME_11_38_AM ) )
    shift_applier_conn.commit()
    cur = shift_applier_conn.cursor()
 
    GuestScheduleShiftApplier.shift_items_after_unschedule(
       shift_applier_conn,
       cur,
-      anchor_end_seconds=DateValues.time_value_in_seconds( '11:30 AM' ),
+      anchor_end_seconds=DateValues.time_value_in_seconds( ZOOMOBILE_ATTRACTION_END ),
       shift_seconds=-22 * 60,
       freed_block=TimeBlock(
-         start_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
-         end_seconds=DateValues.time_value_in_seconds( '11:30 AM' ),
+         start_seconds=DateValues.time_value_in_seconds( ZOOMOBILE_ATTRACTION_START ),
+         end_seconds=DateValues.time_value_in_seconds( ZOOMOBILE_ATTRACTION_END ),
       ) )
    shift_applier_conn.commit()
    cur.close()
@@ -652,11 +686,11 @@ def Test_ShiftItemsAfterUnschedule_TestWovenTalkRemoved_ExpectLaterAnimalShifted
             FROM ItineraryAnimal
             WHERE SPECIES = ? AND EXHIBIT = ?;
       """,
-      ( 'Cheetah', 'Africa Savanna' ),
+      ( 'Cheetah', AFRICA_SAVANNA ),
    ).fetchone()
 
    assert cheetah is not None
-   assert cheetah[ 'START_TIME' ] == '11:08 AM'
+   assert cheetah[ 'START_TIME' ] == TIME_11_08_AM
    assert cheetah[ 'END_TIME' ] == '11:16 AM'
 
 
@@ -682,12 +716,12 @@ def Test_ApplyForUnschedule_TestZebraRemovedWithAdjacentCamel_ExpectGiraffeUnshi
               AND EXHIBIT = ?
               AND ENCLOSURE_NAME = ?;
       """,
-      ( 'Masai Giraffe', 'Africa Savanna', 'Outdoor' ),
+      ( MASAI_GIRAFFE, AFRICA_SAVANNA, 'Outdoor' ),
    ).fetchone()
 
    assert giraffe is not None
-   assert giraffe[ 'START_TIME' ] == '1:00 PM'
-   assert giraffe[ 'END_TIME' ] == '1:10 PM'
+   assert giraffe[ 'START_TIME' ] == TIME_1_00_PM
+   assert giraffe[ 'END_TIME' ] == TIME_1_10_PM
 
 
 def Test_ApplyForUnschedule_TestZebraRemovedWithoutReplacement_ExpectGiraffeShiftedEarlier(
@@ -712,17 +746,17 @@ def Test_ApplyForUnschedule_TestZebraRemovedWithoutReplacement_ExpectGiraffeShif
               AND EXHIBIT = ?
               AND ENCLOSURE_NAME = ?;
       """,
-      ( 'Masai Giraffe', 'Africa Savanna', 'Outdoor' ),
+      ( MASAI_GIRAFFE, AFRICA_SAVANNA, 'Outdoor' ),
    ).fetchone()
 
    assert giraffe is not None
-   assert giraffe[ 'START_TIME' ] == '12:30 PM'
-   assert giraffe[ 'END_TIME' ] == '12:40 PM'
+   assert giraffe[ 'START_TIME' ] == TIME_12_30_PM
+   assert giraffe[ 'END_TIME' ] == TIME_12_40_PM
 
 
 def Test_ResolveUnscheduledItemTimeBlock_TestUnknownKey_ExpectNone() -> None:
    saved_itinerary = SavedItinerary(
-      date_value='2026-06-15',
+      date_value=DATE_2026_06_15,
       arrival_time=None,
       departure_time=None,
       animal_rows=(),
@@ -735,7 +769,7 @@ def Test_ResolveUnscheduledItemTimeBlock_TestUnknownKey_ExpectNone() -> None:
       saved_itinerary,
       ViewingSpotNameKey(
          species='Missing Animal',
-         exhibit='Africa Savanna',
+         exhibit=AFRICA_SAVANNA,
       ),
    )
 
@@ -754,7 +788,7 @@ def Test_ApplyForUnschedule_TestUnknownKey_ExpectNoop(
             )
             VALUES ( ?, ?, NULL, ?, ? );
       """,
-      ( 'African Lion', 'Africa Savanna', '11:00 AM', '11:08 AM' ) )
+      ( AFRICAN_LION, AFRICA_SAVANNA, ZOOMOBILE_ATTRACTION_START, TIME_11_08_AM ) )
    shift_applier_conn.commit()
    cur = shift_applier_conn.cursor()
 
@@ -762,9 +796,9 @@ def Test_ApplyForUnschedule_TestUnknownKey_ExpectNoop(
       shift_applier_conn,
       cur,
       saved_itinerary=SavedItinerary(
-         date_value='2026-06-15',
-         arrival_time='9:30 AM',
-         departure_time='5:00 PM',
+         date_value=DATE_2026_06_15,
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_5_00_PM,
          animal_rows=(),
       ),
       schedule_item_key=CHEETAH_KEY )
@@ -776,12 +810,12 @@ def Test_ApplyForUnschedule_TestUnknownKey_ExpectNoop(
             FROM ItineraryAnimal
             WHERE SPECIES = ? AND EXHIBIT = ?;
       """,
-      ( 'African Lion', 'Africa Savanna' ),
+      ( AFRICAN_LION, AFRICA_SAVANNA ),
    ).fetchone()
 
    assert lion is not None
-   assert lion[ 'START_TIME' ] == '11:00 AM'
-   assert lion[ 'END_TIME' ] == '11:08 AM'
+   assert lion[ 'START_TIME' ] == ZOOMOBILE_ATTRACTION_START
+   assert lion[ 'END_TIME' ] == TIME_11_08_AM
 
 
 def Test_ShiftItemsAfterUnschedule_TestZeroShiftSeconds_ExpectNoop(
@@ -796,14 +830,14 @@ def Test_ShiftItemsAfterUnschedule_TestZeroShiftSeconds_ExpectNoop(
             )
             VALUES ( ?, ?, NULL, ?, ? );
       """,
-      ( 'Cheetah', 'Africa Savanna', '11:30 AM', '11:38 AM' ) )
+      ( 'Cheetah', AFRICA_SAVANNA, ZOOMOBILE_ATTRACTION_END, TIME_11_38_AM ) )
    shift_applier_conn.commit()
    cur = shift_applier_conn.cursor()
 
    GuestScheduleShiftApplier.shift_items_after_unschedule(
       shift_applier_conn,
       cur,
-      anchor_end_seconds=DateValues.time_value_in_seconds( '11:30 AM' ),
+      anchor_end_seconds=DateValues.time_value_in_seconds( ZOOMOBILE_ATTRACTION_END ),
       shift_seconds=0 )
    shift_applier_conn.commit()
    cur.close()
@@ -813,12 +847,12 @@ def Test_ShiftItemsAfterUnschedule_TestZeroShiftSeconds_ExpectNoop(
             FROM ItineraryAnimal
             WHERE SPECIES = ? AND EXHIBIT = ?;
       """,
-      ( 'Cheetah', 'Africa Savanna' ),
+      ( 'Cheetah', AFRICA_SAVANNA ),
    ).fetchone()
 
    assert cheetah is not None
-   assert cheetah[ 'START_TIME' ] == '11:30 AM'
-   assert cheetah[ 'END_TIME' ] == '11:38 AM'
+   assert cheetah[ 'START_TIME' ] == ZOOMOBILE_ATTRACTION_END
+   assert cheetah[ 'END_TIME' ] == TIME_11_38_AM
 
 
 def Test_ShiftItemsAfterUnschedule_TestOverlapWithTalk_ExpectNoShift(
@@ -833,7 +867,7 @@ def Test_ShiftItemsAfterUnschedule_TestOverlapWithTalk_ExpectNoShift(
             )
             VALUES ( ?, ?, NULL, ?, ? );
       """,
-      ( 'Cheetah', 'Africa Savanna', '12:30 PM', '12:38 PM' ) )
+      ( 'Cheetah', AFRICA_SAVANNA, TIME_12_30_PM, TIME_12_38_PM ) )
    shift_applier_conn.execute(
       """   INSERT INTO ItineraryGuardiansTalk (
                TALK_NAME,
@@ -845,17 +879,17 @@ def Test_ShiftItemsAfterUnschedule_TestOverlapWithTalk_ExpectNoShift(
             )
             VALUES ( ?, '', NULL, ?, ?, 0 );
       """,
-      ( CAMEL_TALK, '12:00 PM', '12:30 PM' ) )
+      ( CAMEL_TALK, ZOOMOBILE_TRANSIT_END, TIME_12_30_PM ) )
    shift_applier_conn.commit()
    cur = shift_applier_conn.cursor()
 
    GuestScheduleShiftApplier.shift_items_after_unschedule(
       shift_applier_conn,
       cur,
-      anchor_end_seconds=DateValues.time_value_in_seconds( '12:30 PM' ),
+      anchor_end_seconds=DateValues.time_value_in_seconds( TIME_12_30_PM ),
       shift_seconds=-20 * 60,
       freed_block=TimeBlock(
-         start_seconds=DateValues.time_value_in_seconds( '12:00 PM' ),
+         start_seconds=DateValues.time_value_in_seconds( ZOOMOBILE_TRANSIT_END ),
          end_seconds=DateValues.time_value_in_seconds( '12:20 PM' ),
       ) )
    shift_applier_conn.commit()
@@ -866,12 +900,12 @@ def Test_ShiftItemsAfterUnschedule_TestOverlapWithTalk_ExpectNoShift(
             FROM ItineraryAnimal
             WHERE SPECIES = ? AND EXHIBIT = ?;
       """,
-      ( 'Cheetah', 'Africa Savanna' ),
+      ( 'Cheetah', AFRICA_SAVANNA ),
    ).fetchone()
 
    assert cheetah is not None
-   assert cheetah[ 'START_TIME' ] == '12:30 PM'
-   assert cheetah[ 'END_TIME' ] == '12:38 PM'
+   assert cheetah[ 'START_TIME' ] == TIME_12_30_PM
+   assert cheetah[ 'END_TIME' ] == TIME_12_38_PM
 
 
 def Test_ShiftItemsAfterUnschedule_TestLaterAttraction_ExpectShiftedEarlier(
@@ -886,14 +920,14 @@ def Test_ShiftItemsAfterUnschedule_TestLaterAttraction_ExpectShiftedEarlier(
             )
             VALUES ( ?, NULL, 3, ?, ? );
       """,
-      ( 'Conservation Carousel', '11:30 AM', '11:45 AM' ) )
+      ( CONSERVATION_CAROUSEL, ZOOMOBILE_ATTRACTION_END, TIME_11_45_AM ) )
    shift_applier_conn.commit()
    cur = shift_applier_conn.cursor()
 
    GuestScheduleShiftApplier.shift_items_after_unschedule(
       shift_applier_conn,
       cur,
-      anchor_end_seconds=DateValues.time_value_in_seconds( '11:30 AM' ),
+      anchor_end_seconds=DateValues.time_value_in_seconds( ZOOMOBILE_ATTRACTION_END ),
       shift_seconds=-15 * 60 )
    shift_applier_conn.commit()
    cur.close()
@@ -903,12 +937,12 @@ def Test_ShiftItemsAfterUnschedule_TestLaterAttraction_ExpectShiftedEarlier(
             FROM ItineraryAttraction
             WHERE ATTRACTION = ?;
       """,
-      ( 'Conservation Carousel', ),
+      ( CONSERVATION_CAROUSEL, ),
    ).fetchone()
 
    assert attraction is not None
-   assert attraction[ 'START_TIME' ] == '11:15 AM'
-   assert attraction[ 'END_TIME' ] == '11:30 AM'
+   assert attraction[ 'START_TIME' ] == TIME_11_15_AM
+   assert attraction[ 'END_TIME' ] == ZOOMOBILE_ATTRACTION_END
 
 
 def Test_ShiftItemsAfterUnschedule_TestLunchShiftedArrivalDepartureUntouched_ExpectShiftedSchedule(
@@ -921,7 +955,7 @@ def Test_ShiftItemsAfterUnschedule_TestLunchShiftedArrivalDepartureUntouched_Exp
             )
             VALUES ( ?, ?, ? );
       """,
-      ( ItineraryEventType.ARRIVAL.value, '9:30 AM', '9:30 AM' ) )
+      ( ItineraryEventType.ARRIVAL.value, TIME_9_30_AM, TIME_9_30_AM ) )
    shift_applier_conn.execute(
       """   INSERT INTO ItineraryEvent (
                EVENT_TYPE,
@@ -930,7 +964,7 @@ def Test_ShiftItemsAfterUnschedule_TestLunchShiftedArrivalDepartureUntouched_Exp
             )
             VALUES ( ?, ?, ? );
       """,
-      ( ItineraryEventType.LUNCH.value, '12:30 PM', '1:00 PM' ) )
+      ( ItineraryEventType.LUNCH.value, TIME_12_30_PM, TIME_1_00_PM ) )
    shift_applier_conn.execute(
       """   INSERT INTO ItineraryEvent (
                EVENT_TYPE,
@@ -939,14 +973,14 @@ def Test_ShiftItemsAfterUnschedule_TestLunchShiftedArrivalDepartureUntouched_Exp
             )
             VALUES ( ?, ?, ? );
       """,
-      ( ItineraryEventType.DEPARTURE.value, '5:00 PM', '5:00 PM' ) )
+      ( ItineraryEventType.DEPARTURE.value, TIME_5_00_PM, TIME_5_00_PM ) )
    shift_applier_conn.commit()
    cur = shift_applier_conn.cursor()
 
    GuestScheduleShiftApplier.shift_items_after_unschedule(
       shift_applier_conn,
       cur,
-      anchor_end_seconds=DateValues.time_value_in_seconds( '12:30 PM' ),
+      anchor_end_seconds=DateValues.time_value_in_seconds( TIME_12_30_PM ),
       shift_seconds=-20 * 60 )
    shift_applier_conn.commit()
    cur.close()
@@ -960,9 +994,9 @@ def Test_ShiftItemsAfterUnschedule_TestLunchShiftedArrivalDepartureUntouched_Exp
       ).fetchall()
    }
 
-   assert events[ ItineraryEventType.ARRIVAL.value ] == ( '9:30 AM', '9:30 AM' )
-   assert events[ ItineraryEventType.LUNCH.value ] == ( '12:10 PM', '12:40 PM' )
-   assert events[ ItineraryEventType.DEPARTURE.value ] == ( '5:00 PM', '5:00 PM' )
+   assert events[ ItineraryEventType.ARRIVAL.value ] == ( TIME_9_30_AM, TIME_9_30_AM )
+   assert events[ ItineraryEventType.LUNCH.value ] == ( '12:10 PM', TIME_12_40_PM )
+   assert events[ ItineraryEventType.DEPARTURE.value ] == ( TIME_5_00_PM, TIME_5_00_PM )
 
 
 def Test_ShiftItemsAfterUnschedule_TestWildEncounterOccupied_ExpectNoShift(
@@ -977,7 +1011,7 @@ def Test_ShiftItemsAfterUnschedule_TestWildEncounterOccupied_ExpectNoShift(
             )
             VALUES ( ?, ?, NULL, ?, ? );
       """,
-      ( 'Cheetah', 'Africa Savanna', '1:00 PM', '1:08 PM' ) )
+      ( 'Cheetah', AFRICA_SAVANNA, TIME_1_00_PM, TIME_1_08_PM ) )
    shift_applier_conn.execute(
       """   INSERT INTO ItineraryWildEncounter (
                WILD_ENCOUNTER,
@@ -987,18 +1021,18 @@ def Test_ShiftItemsAfterUnschedule_TestWildEncounterOccupied_ExpectNoShift(
             )
             VALUES ( ?, ?, ?, 0 );
       """,
-      ( 'African Rainforest', '12:30 PM', '1:00 PM' ) )
+      ( 'African Rainforest', TIME_12_30_PM, TIME_1_00_PM ) )
    shift_applier_conn.commit()
    cur = shift_applier_conn.cursor()
 
    GuestScheduleShiftApplier.shift_items_after_unschedule(
       shift_applier_conn,
       cur,
-      anchor_end_seconds=DateValues.time_value_in_seconds( '1:00 PM' ),
+      anchor_end_seconds=DateValues.time_value_in_seconds( TIME_1_00_PM ),
       shift_seconds=-20 * 60,
       freed_block=TimeBlock(
-         start_seconds=DateValues.time_value_in_seconds( '12:40 PM' ),
-         end_seconds=DateValues.time_value_in_seconds( '1:00 PM' ),
+         start_seconds=DateValues.time_value_in_seconds( TIME_12_40_PM ),
+         end_seconds=DateValues.time_value_in_seconds( TIME_1_00_PM ),
       ) )
    shift_applier_conn.commit()
    cur.close()
@@ -1008,12 +1042,12 @@ def Test_ShiftItemsAfterUnschedule_TestWildEncounterOccupied_ExpectNoShift(
             FROM ItineraryAnimal
             WHERE SPECIES = ? AND EXHIBIT = ?;
       """,
-      ( 'Cheetah', 'Africa Savanna' ),
+      ( 'Cheetah', AFRICA_SAVANNA ),
    ).fetchone()
 
    assert cheetah is not None
-   assert cheetah[ 'START_TIME' ] == '1:00 PM'
-   assert cheetah[ 'END_TIME' ] == '1:08 PM'
+   assert cheetah[ 'START_TIME' ] == TIME_1_00_PM
+   assert cheetah[ 'END_TIME' ] == TIME_1_08_PM
 
 
 def Test_ShiftItemsAfterUnschedule_TestCoveredByTalk_ExpectNotShifted(
@@ -1029,7 +1063,7 @@ def Test_ShiftItemsAfterUnschedule_TestCoveredByTalk_ExpectNotShifted(
             )
             VALUES ( ?, ?, NULL, 1, ?, ? );
       """,
-      ( 'African Lion', 'Africa Savanna', '11:30 AM', '11:38 AM' ) )
+      ( AFRICAN_LION, AFRICA_SAVANNA, ZOOMOBILE_ATTRACTION_END, TIME_11_38_AM ) )
    shift_applier_conn.execute(
       """   INSERT INTO ItineraryAnimal (
                SPECIES,
@@ -1041,14 +1075,14 @@ def Test_ShiftItemsAfterUnschedule_TestCoveredByTalk_ExpectNotShifted(
             )
             VALUES ( ?, ?, NULL, 0, ?, ? );
       """,
-      ( 'Cheetah', 'Africa Savanna', '11:40 AM', '11:48 AM' ) )
+      ( 'Cheetah', AFRICA_SAVANNA, '11:40 AM', '11:48 AM' ) )
    shift_applier_conn.commit()
    cur = shift_applier_conn.cursor()
 
    GuestScheduleShiftApplier.shift_items_after_unschedule(
       shift_applier_conn,
       cur,
-      anchor_end_seconds=DateValues.time_value_in_seconds( '11:30 AM' ),
+      anchor_end_seconds=DateValues.time_value_in_seconds( ZOOMOBILE_ATTRACTION_END ),
       shift_seconds=-10 * 60 )
    shift_applier_conn.commit()
    cur.close()
@@ -1058,22 +1092,22 @@ def Test_ShiftItemsAfterUnschedule_TestCoveredByTalk_ExpectNotShifted(
             FROM ItineraryAnimal
             WHERE SPECIES = ? AND EXHIBIT = ?;
       """,
-      ( 'African Lion', 'Africa Savanna' ),
+      ( AFRICAN_LION, AFRICA_SAVANNA ),
    ).fetchone()
    cheetah = shift_applier_conn.execute(
       """   SELECT START_TIME, END_TIME
             FROM ItineraryAnimal
             WHERE SPECIES = ? AND EXHIBIT = ?;
       """,
-      ( 'Cheetah', 'Africa Savanna' ),
+      ( 'Cheetah', AFRICA_SAVANNA ),
    ).fetchone()
 
    assert lion is not None
-   assert lion[ 'START_TIME' ] == '11:30 AM'
-   assert lion[ 'END_TIME' ] == '11:38 AM'
+   assert lion[ 'START_TIME' ] == ZOOMOBILE_ATTRACTION_END
+   assert lion[ 'END_TIME' ] == TIME_11_38_AM
    assert cheetah is not None
-   assert cheetah[ 'START_TIME' ] == '11:30 AM'
-   assert cheetah[ 'END_TIME' ] == '11:38 AM'
+   assert cheetah[ 'START_TIME' ] == ZOOMOBILE_ATTRACTION_END
+   assert cheetah[ 'END_TIME' ] == TIME_11_38_AM
 
 
 def Test_ShiftedScheduleTimes_TestInvalidSourceTimes_ExpectNone() -> None:
@@ -1091,13 +1125,13 @@ def Test_CollectFixedActivityBlocks_TestDeletedRows_ExpectSkipped(
       lambda conn: [
          ItineraryGuardiansTalkRecord(
             talk_name='Deleted Talk',
-            start_time='10:00 AM',
-            end_time='10:30 AM',
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_30_AM,
             is_deleted=True ),
          ItineraryGuardiansTalkRecord(
             talk_name='Live Talk',
-            start_time='11:00 AM',
-            end_time='11:30 AM',
+            start_time=ZOOMOBILE_ATTRACTION_START,
+            end_time=ZOOMOBILE_ATTRACTION_END,
             is_deleted=False ),
       ] )
    monkeypatch.setattr(
@@ -1106,13 +1140,13 @@ def Test_CollectFixedActivityBlocks_TestDeletedRows_ExpectSkipped(
       lambda conn: [
          ItineraryWildEncounterRecord(
             wild_encounter='Deleted Encounter',
-            start_time='1:00 PM',
+            start_time=TIME_1_00_PM,
             end_time='1:20 PM',
             is_deleted=True ),
          ItineraryWildEncounterRecord(
             wild_encounter='Live Encounter',
-            start_time='2:00 PM',
-            end_time='2:20 PM',
+            start_time=TIME_2_00_PM,
+            end_time=TIME_2_20_PM,
             is_deleted=False ),
       ] )
 
@@ -1121,16 +1155,16 @@ def Test_CollectFixedActivityBlocks_TestDeletedRows_ExpectSkipped(
       freed_block=None )
 
    assert blocks == [
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '11:00 AM' ), end_seconds=DateValues.time_value_in_seconds( '11:30 AM' ) ),
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '2:00 PM' ), end_seconds=DateValues.time_value_in_seconds( '2:20 PM' ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( ZOOMOBILE_ATTRACTION_START ), end_seconds=DateValues.time_value_in_seconds( ZOOMOBILE_ATTRACTION_END ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( TIME_2_00_PM ), end_seconds=DateValues.time_value_in_seconds( TIME_2_20_PM ) ),
    ]
 
 
 def Test_ShiftedBlockOverlapsOccupied_TestInvalidShift_ExpectTrue() -> None:
    result = GuestScheduleShiftApplier._shifted_block_overlaps_occupied(
-      '10:00 AM',
-      '10:15 AM',
-      -DateValues.time_value_in_seconds( '11:00 AM' ),
+      TIME_10_00_AM,
+      TIME_10_15_AM,
+      -DateValues.time_value_in_seconds( ZOOMOBILE_ATTRACTION_START ),
       [] )
 
    assert result
@@ -1148,11 +1182,11 @@ def Test_GuestShiftWouldOverlapFixedActivity_TestAttractionOverlap_ExpectTrue(
       'fetch_itinerary_attraction_rows',
       lambda conn: [
          ItineraryAttractionRecord(
-            attraction='Conservation Carousel',
+            attraction=CONSERVATION_CAROUSEL,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='11:00 AM',
-            end_time='11:15 AM' ),
+            start_time=ZOOMOBILE_ATTRACTION_START,
+            end_time=TIME_11_15_AM ),
       ] )
    monkeypatch.setattr(
       ItineraryProvider,
@@ -1164,12 +1198,12 @@ def Test_GuestShiftWouldOverlapFixedActivity_TestAttractionOverlap_ExpectTrue(
       lambda conn: [] )
 
    occupied = [
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '10:45 AM' ), end_seconds=DateValues.time_value_in_seconds( '11:00 AM' ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( TIME_10_45_AM ), end_seconds=DateValues.time_value_in_seconds( ZOOMOBILE_ATTRACTION_START ) ),
    ]
 
    result = GuestScheduleShiftApplier._guest_shift_would_overlap_fixed_activity(
       object(),
-      anchor_end_time='10:30 AM',
+      anchor_end_time=TIME_10_30_AM,
       delta_seconds=-15 * 60,
       occupied_blocks=occupied )
 
@@ -1196,8 +1230,8 @@ def Test_GuestShiftWouldOverlapFixedActivity_TestTransportationOverlap_ExpectTru
             old_likelihood=None,
             new_likelihood=3,
             added_as_attraction=False,
-            start_time='11:00 AM',
-            end_time='11:30 AM' ),
+            start_time=ZOOMOBILE_ATTRACTION_START,
+            end_time=ZOOMOBILE_ATTRACTION_END ),
       ] )
    monkeypatch.setattr(
       ItineraryProvider,
@@ -1205,12 +1239,12 @@ def Test_GuestShiftWouldOverlapFixedActivity_TestTransportationOverlap_ExpectTru
       lambda conn: [] )
 
    occupied = [
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '10:45 AM' ), end_seconds=DateValues.time_value_in_seconds( '11:00 AM' ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( TIME_10_45_AM ), end_seconds=DateValues.time_value_in_seconds( ZOOMOBILE_ATTRACTION_START ) ),
    ]
 
    result = GuestScheduleShiftApplier._guest_shift_would_overlap_fixed_activity(
       object(),
-      anchor_end_time='10:30 AM',
+      anchor_end_time=TIME_10_30_AM,
       delta_seconds=-15 * 60,
       occupied_blocks=occupied )
 
@@ -1238,17 +1272,17 @@ def Test_GuestShiftWouldOverlapFixedActivity_TestEventOverlap_ExpectTrue(
       lambda conn: [
          ItineraryEventRecord(
             event_type=ItineraryEventType.LUNCH,
-            start_time='11:00 AM',
-            end_time='11:30 AM' ),
+            start_time=ZOOMOBILE_ATTRACTION_START,
+            end_time=ZOOMOBILE_ATTRACTION_END ),
       ] )
 
    occupied = [
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '10:45 AM' ), end_seconds=DateValues.time_value_in_seconds( '11:00 AM' ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( TIME_10_45_AM ), end_seconds=DateValues.time_value_in_seconds( ZOOMOBILE_ATTRACTION_START ) ),
    ]
 
    result = GuestScheduleShiftApplier._guest_shift_would_overlap_fixed_activity(
       object(),
-      anchor_end_time='10:30 AM',
+      anchor_end_time=TIME_10_30_AM,
       delta_seconds=-15 * 60,
       occupied_blocks=occupied )
 
@@ -1265,10 +1299,10 @@ def Test_ShiftGuestScheduledAnimalRows_TestInvalidShiftTimes_ExpectSkip(
       'fetch_itinerary_animal_rows',
       lambda conn: [
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
-            start_time='11:00 AM',
-            end_time='11:08 AM' ),
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
+            start_time=ZOOMOBILE_ATTRACTION_START,
+            end_time=TIME_11_08_AM ),
       ] )
    monkeypatch.setattr(
       GuestScheduleShiftApplier,
@@ -1282,7 +1316,7 @@ def Test_ShiftGuestScheduledAnimalRows_TestInvalidShiftTimes_ExpectSkip(
    GuestScheduleShiftApplier._shift_guest_scheduled_animal_rows(
       object(),
       object(),
-      anchor_end_time='10:30 AM',
+      anchor_end_time=TIME_10_30_AM,
       delta_seconds=-15 * 60 )
 
    assert update_calls == []
@@ -1298,11 +1332,11 @@ def Test_ShiftGuestScheduledAttractionRows_TestBeforeAnchor_ExpectSkip(
       'fetch_itinerary_attraction_rows',
       lambda conn: [
          ItineraryAttractionRecord(
-            attraction='Conservation Carousel',
+            attraction=CONSERVATION_CAROUSEL,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='9:00 AM',
-            end_time='9:15 AM' ),
+            start_time=TIME_9_00_AM,
+            end_time=TIME_9_15_AM ),
          ItineraryAttractionRecord(
             attraction='Kids Zoo',
             old_likelihood=None,
@@ -1318,7 +1352,7 @@ def Test_ShiftGuestScheduledAttractionRows_TestBeforeAnchor_ExpectSkip(
    GuestScheduleShiftApplier._shift_guest_scheduled_attraction_rows(
       object(),
       object(),
-      anchor_end_time='10:30 AM',
+      anchor_end_time=TIME_10_30_AM,
       delta_seconds=-15 * 60 )
 
    assert update_calls == []
@@ -1338,7 +1372,7 @@ def Test_ShiftGuestScheduledTransportationRows_TestNoRouteOrBadLeg_ExpectSkip(
       call_count[ 'n' ] += 1
 
       if call_count[ 'n' ] == 1:
-         return ShiftedTimes( '11:45 AM', '12:15 PM' )
+         return ShiftedTimes( TIME_11_45_AM, '12:15 PM' )
 
       return None
 
@@ -1351,23 +1385,23 @@ def Test_ShiftGuestScheduledTransportationRows_TestNoRouteOrBadLeg_ExpectSkip(
             old_likelihood=None,
             new_likelihood=3,
             added_as_attraction=False,
-            start_time='11:00 AM',
-            end_time='11:30 AM',
+            start_time=ZOOMOBILE_ATTRACTION_START,
+            end_time=ZOOMOBILE_ATTRACTION_END,
             route=None ),
          ItineraryTransportationRecord(
             transportation='Zoomobile',
             old_likelihood=None,
             new_likelihood=3,
             added_as_attraction=True,
-            start_time='12:00 PM',
-            end_time='12:30 PM',
+            start_time=ZOOMOBILE_TRANSIT_END,
+            end_time=TIME_12_30_PM,
             route='summer',
             legs=[
                ItineraryTransportationLeg(
                   from_station='A',
                   to_station='B',
-                  start_time='12:00 PM',
-                  end_time='12:30 PM',
+                  start_time=ZOOMOBILE_TRANSIT_END,
+                  end_time=TIME_12_30_PM,
                   transportation='Zoomobile',
                   added_as_attraction=True ),
             ] ),
@@ -1389,7 +1423,7 @@ def Test_ShiftGuestScheduledTransportationRows_TestNoRouteOrBadLeg_ExpectSkip(
    GuestScheduleShiftApplier._shift_guest_scheduled_transportation_rows(
       object(),
       object(),
-      anchor_end_time='10:30 AM',
+      anchor_end_time=TIME_10_30_AM,
       delta_seconds=-15 * 60 )
 
    assert update_calls == []
@@ -1406,20 +1440,20 @@ def Test_ShiftGuestScheduledEventRows_TestInvalidShift_ExpectSkip(
       lambda conn: [
          ItineraryEventRecord(
             event_type=ItineraryEventType.ARRIVAL,
-            start_time='9:00 AM',
-            end_time='9:15 AM' ),
+            start_time=TIME_9_00_AM,
+            end_time=TIME_9_15_AM ),
          ItineraryEventRecord(
             event_type=ItineraryEventType.LUNCH,
-            start_time='11:00 AM',
-            end_time='11:30 AM' ),
+            start_time=ZOOMOBILE_ATTRACTION_START,
+            end_time=ZOOMOBILE_ATTRACTION_END ),
          ItineraryEventRecord(
             event_type=ItineraryEventType.LUNCH,
             start_time=None,
             end_time=None ),
          ItineraryEventRecord(
             event_type=ItineraryEventType.LUNCH,
-            start_time='9:00 AM',
-            end_time='9:30 AM' ),
+            start_time=TIME_9_00_AM,
+            end_time=TIME_9_30_AM ),
       ] )
    monkeypatch.setattr(
       GuestScheduleShiftApplier,
@@ -1433,7 +1467,7 @@ def Test_ShiftGuestScheduledEventRows_TestInvalidShift_ExpectSkip(
    GuestScheduleShiftApplier._shift_guest_scheduled_event_rows(
       object(),
       object(),
-      anchor_end_time='10:30 AM',
+      anchor_end_time=TIME_10_30_AM,
       delta_seconds=-15 * 60 )
 
    assert update_calls == []
@@ -1451,8 +1485,8 @@ def Test_ShiftedBlockOverlapsOccupied_TestUnparseableShiftedTimes_ExpectTrue(
       lambda start_time, end_time: None )
 
    result = GuestScheduleShiftApplier._shifted_block_overlaps_occupied(
-      '11:00 AM',
-      '11:30 AM',
+      ZOOMOBILE_ATTRACTION_START,
+      ZOOMOBILE_ATTRACTION_END,
       -15 * 60,
       [] )
 
@@ -1468,14 +1502,14 @@ def Test_GuestShiftWouldOverlapFixedActivity_TestUnscheduledAndBeforeAnchor_Expe
       lambda conn: [
          ItineraryAnimalRecord(
             species='Cheetah',
-            exhibit='Africa Savanna',
+            exhibit=AFRICA_SAVANNA,
             start_time=None,
             end_time=None ),
          ItineraryAnimalRecord(
             species='Lion',
-            exhibit='Africa Savanna',
-            start_time='9:00 AM',
-            end_time='9:30 AM' ),
+            exhibit=AFRICA_SAVANNA,
+            start_time=TIME_9_00_AM,
+            end_time=TIME_9_30_AM ),
       ] )
    monkeypatch.setattr(
       ItineraryProvider,
@@ -1491,8 +1525,8 @@ def Test_GuestShiftWouldOverlapFixedActivity_TestUnscheduledAndBeforeAnchor_Expe
             attraction='Carousel',
             old_likelihood=None,
             new_likelihood=1,
-            start_time='9:00 AM',
-            end_time='9:30 AM' ),
+            start_time=TIME_9_00_AM,
+            end_time=TIME_9_30_AM ),
       ] )
    monkeypatch.setattr(
       ItineraryProvider,
@@ -1516,13 +1550,13 @@ def Test_GuestShiftWouldOverlapFixedActivity_TestUnscheduledAndBeforeAnchor_Expe
             end_time=None ),
          ItineraryEventRecord(
             event_type=ItineraryEventType.LUNCH,
-            start_time='9:00 AM',
-            end_time='9:30 AM' ),
+            start_time=TIME_9_00_AM,
+            end_time=TIME_9_30_AM ),
       ] )
 
    result = GuestScheduleShiftApplier._guest_shift_would_overlap_fixed_activity(
       object(),
-      anchor_end_time='10:30 AM',
+      anchor_end_time=TIME_10_30_AM,
       delta_seconds=-15 * 60,
       occupied_blocks=[] )
 
@@ -1542,8 +1576,8 @@ def Test_ShiftGuestScheduledAttractionRows_TestInvalidShiftTimes_ExpectSkip(
             attraction='Splash',
             old_likelihood=None,
             new_likelihood=1,
-            start_time='11:00 AM',
-            end_time='11:30 AM' ),
+            start_time=ZOOMOBILE_ATTRACTION_START,
+            end_time=ZOOMOBILE_ATTRACTION_END ),
       ] )
    monkeypatch.setattr(
       GuestScheduleShiftApplier,
@@ -1557,7 +1591,7 @@ def Test_ShiftGuestScheduledAttractionRows_TestInvalidShiftTimes_ExpectSkip(
    GuestScheduleShiftApplier._shift_guest_scheduled_attraction_rows(
       object(),
       object(),
-      anchor_end_time='10:30 AM',
+      anchor_end_time=TIME_10_30_AM,
       delta_seconds=-15 * 60 )
 
    assert update_calls == []
@@ -1574,7 +1608,7 @@ def Test_ShiftGuestScheduledAnimalRows_TestUnscheduled_ExpectSkip(
       lambda conn: [
          ItineraryAnimalRecord(
             species='Cheetah',
-            exhibit='Africa Savanna',
+            exhibit=AFRICA_SAVANNA,
             start_time=None,
             end_time=None ),
       ] )
@@ -1586,7 +1620,7 @@ def Test_ShiftGuestScheduledAnimalRows_TestUnscheduled_ExpectSkip(
    GuestScheduleShiftApplier._shift_guest_scheduled_animal_rows(
       object(),
       object(),
-      anchor_end_time='10:30 AM',
+      anchor_end_time=TIME_10_30_AM,
       delta_seconds=-15 * 60 )
 
    assert update_calls == []
@@ -1614,8 +1648,8 @@ def Test_ShiftGuestScheduledTransportationRows_TestUnscheduled_ExpectSkip(
             old_likelihood=None,
             new_likelihood=1,
             added_as_attraction=True,
-            start_time='12:00 PM',
-            end_time='12:30 PM',
+            start_time=ZOOMOBILE_TRANSIT_END,
+            end_time=TIME_12_30_PM,
             route='summer',
             legs=[] ),
       ] )
@@ -1631,7 +1665,7 @@ def Test_ShiftGuestScheduledTransportationRows_TestUnscheduled_ExpectSkip(
    GuestScheduleShiftApplier._shift_guest_scheduled_transportation_rows(
       object(),
       object(),
-      anchor_end_time='10:30 AM',
+      anchor_end_time=TIME_10_30_AM,
       delta_seconds=-15 * 60 )
 
    assert update_calls == []

@@ -2,26 +2,30 @@ from __future__ import annotations
 
 from tools.checks.weekday_window import WeekdayWindow
 
+OPEN_DAILY = 'Open Daily'
+OPEN_WEEKENDS = 'Open Weekends'
+OPEN_WEEKENDS_HOLIDAYS = 'Open Weekends & Holidays'
+THURSDAY_TO_SUNDAY = 'Thursday to Sunday'
 
 def Test_Parse_TestOpenDaily_ExpectEveryDay() -> None:
-   window = WeekdayWindow.parse( 'Open Daily' )
+   window = WeekdayWindow.parse( OPEN_DAILY )
 
    assert window == WeekdayWindow( frozenset( range( 7 ) ), False )
 
 
 def Test_Parse_TestWeekendsAndHolidays_ExpectWeekendHolidays() -> None:
-   window = WeekdayWindow.parse( 'Open Weekends & Holidays' )
+   window = WeekdayWindow.parse( OPEN_WEEKENDS_HOLIDAYS )
 
    assert window == WeekdayWindow( frozenset( { 5, 6 } ), True )
 
 
 def Test_Parse_TestWeekends_ExpectSaturdayAndSunday() -> None:
    assert WeekdayWindow.parse( 'Weekends' ) == WeekdayWindow( frozenset( { 5, 6 } ), False )
-   assert WeekdayWindow.parse( 'Open Weekends' ) == WeekdayWindow( frozenset( { 5, 6 } ), False )
+   assert WeekdayWindow.parse( OPEN_WEEKENDS ) == WeekdayWindow( frozenset( { 5, 6 } ), False )
 
 
 def Test_Parse_TestThursdayToSunday_ExpectThoseDays() -> None:
-   window = WeekdayWindow.parse( 'Thursday to Sunday' )
+   window = WeekdayWindow.parse( THURSDAY_TO_SUNDAY )
 
    assert window == WeekdayWindow( frozenset( { 3, 4, 5, 6 } ), False )
 
@@ -38,25 +42,25 @@ def Test_Parse_TestClosedForSeason_ExpectNoWindow() -> None:
 
 
 def Test_WeekendOnly_TestOpenDaily_ExpectWeekdayMonths() -> None:
-   pattern = WeekdayWindow.parse( 'Open Daily' )
+   pattern = WeekdayWindow.parse( OPEN_DAILY )
 
    assert pattern.weekend_only() == False
 
 
 def Test_WeekendOnly_TestThursdayToSunday_ExpectWeekdayMonths() -> None:
-   pattern = WeekdayWindow.parse( 'Thursday to Sunday' )
+   pattern = WeekdayWindow.parse( THURSDAY_TO_SUNDAY )
 
    assert pattern.weekend_only() == False
 
 
 def Test_WeekendOnly_TestOpenWeekends_ExpectWeekendMonths() -> None:
-   pattern = WeekdayWindow.parse( 'Open Weekends' )
+   pattern = WeekdayWindow.parse( OPEN_WEEKENDS )
 
    assert pattern.weekend_only() == True
 
 
 def Test_WeekendOnly_TestWeekendsAndHolidays_ExpectWeekendMonths() -> None:
-   pattern = WeekdayWindow.parse( 'Open Weekends & Holidays' )
+   pattern = WeekdayWindow.parse( OPEN_WEEKENDS_HOLIDAYS )
 
    assert pattern.weekend_only() == True
 

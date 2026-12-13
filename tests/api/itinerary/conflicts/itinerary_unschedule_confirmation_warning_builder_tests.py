@@ -7,18 +7,19 @@ from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.models.wild_encounter_diff import WildEncounterDiff
 from api.shared.enums import ItineraryErrorType
 
+TIME_12_00_PM = '12:00 PM'
 
 ZEBRA_TALK = GuardiansTalkDiff(
    name="Grevy's Zebra",
    is_deleted=False,
-   start_time='12:00 PM',
+   start_time=TIME_12_00_PM,
    end_time='12:30 PM',
    location='Africa Savanna',
 )
 RAINFOREST = WildEncounterDiff(
    name='African Rainforest',
    is_deleted=False,
-   start_time='12:00 PM',
+   start_time=TIME_12_00_PM,
    end_time='12:45 PM',
 )
 

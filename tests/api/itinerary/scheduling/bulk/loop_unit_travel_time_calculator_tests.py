@@ -11,6 +11,9 @@ from api.itinerary.scheduling.bulk.prepared_loop_schedule_unit import PreparedLo
 from api.walk_graph.domain.walk_graph import WalkGraph
 from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
 
 ENTRANCE_NODE_ID = 'n-1'
 CHEETAH_NODE_ID = 'n-cheetah'
@@ -108,8 +111,8 @@ def _prepared_loop_unit(
 
 def _walk_node_id_for_stop( stop: ItineraryAnimalRecord ) -> str | None:
    return {
-      ( 'Cheetah', 'Indo-Malaya Outdoor', None ): CHEETAH_NODE_ID,
-      ( 'African Lion', 'Africa Savanna', None ): LION_NODE_ID,
+      ( 'Cheetah', INDO_MALAYA_OUTDOOR, None ): CHEETAH_NODE_ID,
+      ( AFRICAN_LION, AFRICA_SAVANNA, None ): LION_NODE_ID,
    }.get( ( stop.species, stop.exhibit, stop.enclosure_name ) )
 
 
@@ -124,7 +127,7 @@ def stub_loop_unit_walk_nodes( monkeypatch: pytest.MonkeyPatch ) -> None:
 def Test_ApproachSecondsToUnit_TestFromEntryNode_ExpectZero() -> None:
    unit = _loop_unit(
       loop_id='indo_malaya',
-      stops=[ _animal_record( species='Cheetah', exhibit='Indo-Malaya Outdoor' ) ],
+      stops=[ _animal_record( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR ) ],
       entry_walk_node_id=CHEETAH_NODE_ID,
       exit_walk_node_id=CHEETAH_NODE_ID )
 
@@ -139,7 +142,7 @@ def Test_ApproachSecondsToUnit_TestFromEntryNode_ExpectZero() -> None:
 def Test_ApproachSecondsToUnit_TestFromEntrance_ExpectApproachSeconds() -> None:
    unit = _loop_unit(
       loop_id='indo_malaya',
-      stops=[ _animal_record( species='Cheetah', exhibit='Indo-Malaya Outdoor' ) ],
+      stops=[ _animal_record( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR ) ],
       entry_walk_node_id=CHEETAH_NODE_ID,
       exit_walk_node_id=CHEETAH_NODE_ID )
 
@@ -154,8 +157,8 @@ def Test_ApproachSecondsToUnit_TestFromEntrance_ExpectApproachSeconds() -> None:
 def Test_InterStopSeconds_TestTwoAnimals_ExpectTravelBetweenStops(
       stub_loop_unit_walk_nodes: None ) -> None:
    stops = [
-      _animal_record( species='Cheetah', exhibit='Indo-Malaya Outdoor' ),
-      _animal_record( species='African Lion', exhibit='Africa Savanna' ),
+      _animal_record( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR ),
+      _animal_record( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA ),
    ]
    travels = LoopUnitTravelTimeCalculator.inter_stop_seconds( TEST_GRAPH, stops )
 
@@ -170,13 +173,13 @@ def Test_InterStopSeconds_TestTwoAnimals_ExpectTravelBetweenStops(
 def Test_PackedUnitsOccupiedSeconds_TestTwoUnits_ExpectApproachAndDwell() -> None:
    indo_unit = _prepared_loop_unit(
       loop_id='indo_malaya',
-      stops=[ _animal_record( species='Cheetah', exhibit='Indo-Malaya Outdoor' ) ],
+      stops=[ _animal_record( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR ) ],
       entry_walk_node_id=CHEETAH_NODE_ID,
       exit_walk_node_id=CHEETAH_NODE_ID,
       duration_seconds=300 )
    africa_unit = _prepared_loop_unit(
       loop_id='africa_savanna_canadian_domain',
-      stops=[ _animal_record( species='African Lion', exhibit='Africa Savanna' ) ],
+      stops=[ _animal_record( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA ) ],
       entry_walk_node_id=LION_NODE_ID,
       exit_walk_node_id=LION_NODE_ID,
       duration_seconds=480 )
@@ -201,13 +204,13 @@ def Test_PackedUnitsOccupiedSeconds_TestTwoUnits_ExpectApproachAndDwell() -> Non
 def Test_PackedUnitsOccupiedSeconds_TestUntilUnit_ExpectFinalApproachIncluded() -> None:
    indo_unit = _prepared_loop_unit(
       loop_id='indo_malaya',
-      stops=[ _animal_record( species='Cheetah', exhibit='Indo-Malaya Outdoor' ) ],
+      stops=[ _animal_record( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR ) ],
       entry_walk_node_id=CHEETAH_NODE_ID,
       exit_walk_node_id=CHEETAH_NODE_ID,
       duration_seconds=300 )
    africa_unit = _loop_unit(
       loop_id='africa_savanna',
-      stops=[ _animal_record( species='African Lion', exhibit='Africa Savanna' ) ],
+      stops=[ _animal_record( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA ) ],
       entry_walk_node_id=LION_NODE_ID,
       exit_walk_node_id=LION_NODE_ID )
 
@@ -241,8 +244,8 @@ def Test_InterStopSeconds_TestMissingWalkNode_ExpectZeroTravel(
       'walk_node_id_for_stop',
       lambda stop: None )
    stops = [
-      _animal_record( species='Cheetah', exhibit='Indo-Malaya Outdoor' ),
-      _animal_record( species='African Lion', exhibit='Africa Savanna' ),
+      _animal_record( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR ),
+      _animal_record( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA ),
    ]
 
    result = LoopUnitTravelTimeCalculator.inter_stop_seconds( TEST_GRAPH, stops )

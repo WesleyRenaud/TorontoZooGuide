@@ -6,6 +6,7 @@ import pytest
 
 from api.restrooms.data_access.restroom_alert_name_provider import RestroomAlertNameProvider
 
+DATE_2026_09_01 = '2026-09-01'
 
 TODAY = '2026-09-16'
 AFRICA = 'Africa Restaurant Restroom'
@@ -71,7 +72,7 @@ def Test_FetchRestroomAlertNames_TestCurrentAndFuture_ExpectDistinctSortedRestro
    _insert_alert(
       restroom_alert_name_conn,
       restroom=AFRICA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date='2026-09-30' )
    _insert_alert(
       restroom_alert_name_conn,
@@ -81,7 +82,7 @@ def Test_FetchRestroomAlertNames_TestCurrentAndFuture_ExpectDistinctSortedRestro
    _insert_alert(
       restroom_alert_name_conn,
       restroom=SPLASH,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
 
    restroom_alert_names = RestroomAlertNameProvider.fetch_restroom_alert_names(
@@ -111,7 +112,7 @@ def Test_FetchRestroomAlertNames_TestEndingToday_ExpectIncluded(
    _insert_alert(
       restroom_alert_name_conn,
       restroom=AFRICA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=TODAY )
 
    restroom_alert_names = RestroomAlertNameProvider.fetch_restroom_alert_names(

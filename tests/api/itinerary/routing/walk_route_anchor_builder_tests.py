@@ -22,6 +22,9 @@ from api.walk_graph.domain.walk_graph import WalkGraph
 from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 from api.walk_graph.viewing_walk_node_id_resolver import ViewingWalkNodeIdResolver
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+TIME_10_00_AM = '10:00 AM'
 
 VISIT_DATE = '2026-06-20'
 ARRIVAL_TIME = '9:30 AM'
@@ -37,8 +40,8 @@ ATTRACTION_MODE_START_TIME = '11:00 AM'
 ATTRACTION_MODE_END_TIME = '11:30 AM'
 
 UNSCHEDULED_LION = Animal(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=AFRICAN_LION,
+   exhibit=AFRICA_SAVANNA,
    enclosure_name='Outdoor',
    enclosure_type='Outdoor',
    x_coord=50.0,
@@ -46,13 +49,13 @@ UNSCHEDULED_LION = Animal(
 )
 
 SCHEDULED_LION = Animal(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=AFRICAN_LION,
+   exhibit=AFRICA_SAVANNA,
    enclosure_name='Outdoor',
    enclosure_type='Outdoor',
    x_coord=50.0,
    y_coord=60.0,
-   start_time='10:00 AM',
+   start_time=TIME_10_00_AM,
    end_time='10:30 AM',
 )
 
@@ -60,7 +63,7 @@ ZOOMOBILE_LEGS = [
    ItineraryTransportationLeg(
       MAIN_STATION,
       CANADA_STATION,
-      '10:00 AM',
+      TIME_10_00_AM,
       '10:20 AM',
       TransportationName.ZOOMOBILE,
       False ),

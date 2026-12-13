@@ -22,6 +22,15 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import ScheduleItemKind
 from api.walk_graph.data_access.walk_graph_provider import WalkGraphProvider
 
+TIME_10_00_AM = '10:00 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_11_30_AM = '11:30 AM'
+TIME_12_00_PM = '12:00 PM'
+TIME_12_30_PM = '12:30 PM'
+TIME_1_00_PM = '1:00 PM'
+TIME_8_00_AM = '8:00 AM'
+TIME_9_00_AM = '9:00 AM'
+
 LION = ItineraryAnimalRecord(
    species='African Lion',
    exhibit='Africa Savanna',
@@ -38,12 +47,12 @@ CHEETAH = ItineraryAnimalRecord(
 
 LOOP_ID = 'africa_savanna'
 
-PIN_START_SECONDS = DateValues.time_value_in_seconds( '12:00 PM' )
-PIN_END_SECONDS = DateValues.time_value_in_seconds( '12:30 PM' )
+PIN_START_SECONDS = DateValues.time_value_in_seconds( TIME_12_00_PM )
+PIN_END_SECONDS = DateValues.time_value_in_seconds( TIME_12_30_PM )
 ANIMAL_DURATION_SECONDS = 30 * 60
-WINDOW_START_SECONDS = DateValues.time_value_in_seconds( '9:00 AM' )
+WINDOW_START_SECONDS = DateValues.time_value_in_seconds( TIME_9_00_AM )
 WINDOW_END_SECONDS = DateValues.time_value_in_seconds( '5:00 PM' )
-CURSOR_SECONDS = DateValues.time_value_in_seconds( '10:00 AM' )
+CURSOR_SECONDS = DateValues.time_value_in_seconds( TIME_10_00_AM )
 
 
 def _raise_persist_error() -> None:
@@ -106,14 +115,14 @@ def pin_scheduler_conn() -> sqlite3.Connection:
 
 def Test_PinsForUnit_TestMixedLoopIds_ExpectSortedUnitPins() -> None:
    pins = [
-      _pin( loop_id=LOOP_ID, start_seconds=DateValues.time_value_in_seconds( '11:00 AM' ) ),
-      _pin( loop_id='other-loop', start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) ),
-      _pin( loop_id=LOOP_ID, start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ) ),
+      _pin( loop_id=LOOP_ID, start_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ) ),
+      _pin( loop_id='other-loop', start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) ),
+      _pin( loop_id=LOOP_ID, start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ) ),
    ]
 
    unit_pins = LoopUnitPinScheduler.pins_for_unit( LOOP_ID, pins )
 
-   assert [ pin.start_seconds for pin in unit_pins ] == [ DateValues.time_value_in_seconds( '10:00 AM' ), DateValues.time_value_in_seconds( '11:00 AM' ) ]
+   assert [ pin.start_seconds for pin in unit_pins ] == [ DateValues.time_value_in_seconds( TIME_10_00_AM ), DateValues.time_value_in_seconds( TIME_11_00_AM ) ]
 
 
 def Test_Schedule_TestNoLoopId_ExpectStopsAndCursorUnchanged(
@@ -140,7 +149,7 @@ def Test_Schedule_TestNoPinsForUnit_ExpectStopsAndCursorUnchanged(
    still_unscheduled, cursor_seconds = LoopUnitPinScheduler.schedule(
       pin_scheduler_conn,
       prepared_unit,
-      [ _pin( loop_id='other-loop', start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ) ) ],
+      [ _pin( loop_id='other-loop', start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ) ) ],
       blockers=[],
       window_start_seconds=WINDOW_START_SECONDS,
       window_end_seconds=WINDOW_END_SECONDS,
@@ -163,7 +172,7 @@ def Test_Schedule_TestPersistError_ExpectErrorStopsReturned(
    still_unscheduled, cursor_seconds = LoopUnitPinScheduler.schedule(
       pin_scheduler_conn,
       prepared_unit,
-      [ _pin( loop_id=LOOP_ID, start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ) ) ],
+      [ _pin( loop_id=LOOP_ID, start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ) ) ],
       blockers=[],
       window_start_seconds=WINDOW_START_SECONDS,
       window_end_seconds=WINDOW_END_SECONDS,
@@ -292,7 +301,7 @@ def Test_Schedule_TestAroundPinsHappyPath_ExpectAnimalsScheduledAndCursorAtPinEn
       'assign_contiguous_ending_by',
       lambda prepared_stops, *, end_seconds: (
          [
-            LoopScheduleSlot( LION, '11:30 AM', '12:00 PM' ),
+            LoopScheduleSlot( LION, TIME_11_30_AM, TIME_12_00_PM ),
          ],
          end_seconds,
       ) )
@@ -314,7 +323,7 @@ def Test_Schedule_TestAroundPinsHappyPath_ExpectAnimalsScheduledAndCursorAtPinEn
 
    assert still_unscheduled == []
    assert cursor_seconds == PIN_END_SECONDS
-   assert saved_slots == [ LoopScheduleSlot( LION, '11:30 AM', '12:00 PM' ) ]
+   assert saved_slots == [ LoopScheduleSlot( LION, TIME_11_30_AM, TIME_12_00_PM ) ]
 
 
 def Test_Schedule_TestPrepareStopsFailure_ExpectPersistErrorStops(
@@ -418,7 +427,7 @@ def Test_Schedule_TestGapAlreadyPassed_ExpectSkipGapAndScheduleForward(
       LoopScheduleSlotAssigner,
       'assign_contiguous',
       lambda prepared_stops, *, start_seconds: (
-         [ LoopScheduleSlot( LION, '12:30 PM', '1:00 PM' ) ],
+         [ LoopScheduleSlot( LION, TIME_12_30_PM, TIME_1_00_PM ) ],
          start_seconds + ANIMAL_DURATION_SECONDS,
       ) )
    monkeypatch.setattr(
@@ -438,7 +447,7 @@ def Test_Schedule_TestGapAlreadyPassed_ExpectSkipGapAndScheduleForward(
 
    assert still_unscheduled == []
    assert cursor_seconds == PIN_END_SECONDS + ANIMAL_DURATION_SECONDS
-   assert saved_slots == [ LoopScheduleSlot( LION, '12:30 PM', '1:00 PM' ) ]
+   assert saved_slots == [ LoopScheduleSlot( LION, TIME_12_30_PM, TIME_1_00_PM ) ]
 
 
 def Test_Schedule_TestPinPastWindow_ExpectUnscheduledReturned(
@@ -501,7 +510,7 @@ def Test_Schedule_TestSkipBeforePinSegment_ExpectRemainingForward(
       LoopScheduleSlotAssigner,
       'assign_contiguous',
       lambda prepared_stops, *, start_seconds: (
-         [ LoopScheduleSlot( LION, '12:30 PM', '1:00 PM' ) ],
+         [ LoopScheduleSlot( LION, TIME_12_30_PM, TIME_1_00_PM ) ],
          start_seconds + ANIMAL_DURATION_SECONDS,
       ) )
    monkeypatch.setattr(
@@ -521,7 +530,7 @@ def Test_Schedule_TestSkipBeforePinSegment_ExpectRemainingForward(
 
    assert still_unscheduled == []
    assert cursor_seconds == PIN_END_SECONDS + ANIMAL_DURATION_SECONDS
-   assert saved_slots == [ LoopScheduleSlot( LION, '12:30 PM', '1:00 PM' ) ]
+   assert saved_slots == [ LoopScheduleSlot( LION, TIME_12_30_PM, TIME_1_00_PM ) ]
 
 
 def Test_Schedule_TestForwardDoesNotFit_ExpectUnscheduledKept(
@@ -541,11 +550,11 @@ def Test_Schedule_TestForwardDoesNotFit_ExpectUnscheduledKept(
    monkeypatch.setattr(
       LoopScheduleSlotAssigner,
       'prepare_stops',
-      lambda *_args, **_kwargs: [ _timed_stop( LION, duration_seconds=DateValues.time_value_in_seconds( '8:00 AM' ) ) ] )
+      lambda *_args, **_kwargs: [ _timed_stop( LION, duration_seconds=DateValues.time_value_in_seconds( TIME_8_00_AM ) ) ] )
    monkeypatch.setattr(
       LoopScheduleSlotAssigner,
       'total_occupied_seconds',
-      lambda prepared_stops: DateValues.time_value_in_seconds( '8:00 AM' ) )
+      lambda prepared_stops: DateValues.time_value_in_seconds( TIME_8_00_AM ) )
 
    still_unscheduled, cursor_seconds = LoopUnitPinScheduler.schedule(
       pin_scheduler_conn,
@@ -664,7 +673,7 @@ def Test_Schedule_TestForwardSaveFails_ExpectPersistErrorStops(
       LoopScheduleSlotAssigner,
       'assign_contiguous',
       lambda prepared_stops, *, start_seconds: (
-         [ LoopScheduleSlot( LION, '12:30 PM', '1:00 PM' ) ],
+         [ LoopScheduleSlot( LION, TIME_12_30_PM, TIME_1_00_PM ) ],
          start_seconds + ANIMAL_DURATION_SECONDS,
       ) )
    monkeypatch.setattr(
@@ -924,7 +933,7 @@ def Test_Schedule_TestSegmentSaveFails_ExpectPersistErrorStops(
       LoopScheduleSlotAssigner,
       'assign_contiguous',
       lambda prepared_stops, *, start_seconds: (
-         [ LoopScheduleSlot( LION, '12:30 PM', '1:00 PM' ) ],
+         [ LoopScheduleSlot( LION, TIME_12_30_PM, TIME_1_00_PM ) ],
          start_seconds + ANIMAL_DURATION_SECONDS,
       ) )
    monkeypatch.setattr(

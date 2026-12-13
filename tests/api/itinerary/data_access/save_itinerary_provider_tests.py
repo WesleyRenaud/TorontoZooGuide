@@ -20,6 +20,13 @@ from api.shared.enums import ItineraryEventType
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
+MASAI_GIRAFFE = 'Masai Giraffe'
+TIME_10_00 = '10:00'
+TIME_11_00 = '11:00'
+TIME_11_30_AM = '11:30 AM'
+TIME_11_45_AM = '11:45 AM'
+TIME_12_00 = '12:00'
+TIME_12_00_PM = '12:00 PM'
 
 KANGAROO = 'Kangaroo'
 KANGAROO_ENCOUNTER_TIME = '3:30 PM'
@@ -190,8 +197,8 @@ def Test_SaveItineraryWildEncounters_Test24HourStartTime_ExpectDisplayFormat(
 
 def Test_SaveItineraryGuardiansTalks_TestScheduledTalk_ExpectDisplayFormat(
       save_provider_conn: sqlite3.Connection ) -> None:
-   talk_name = 'African Lion'
-   start_time = '10:00'
+   talk_name = LION
+   start_time = TIME_10_00
    duration_minutes = 30
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    guardians_talks = [
@@ -388,7 +395,7 @@ def Test_SaveItineraryDate_TestVisitWindow_ExpectPersistedRow(
 def Test_SaveItineraryAnimals_TestScheduledAnimal_ExpectPersistedRow(
       save_provider_conn: sqlite3.Connection ) -> None:
    enclosure_name = 'Outdoor'
-   start_time = '10:00'
+   start_time = TIME_10_00
    duration_minutes = 8
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    is_added = True
@@ -432,11 +439,11 @@ def Test_SaveItineraryAnimals_TestScheduledAnimal_ExpectPersistedRow(
 
 def Test_SaveValidatedItinerary_TestExistingTransportationAnimal_ExpectPromotedToGuest(
       save_provider_conn: sqlite3.Connection ) -> None:
-   species = 'Masai Giraffe'
+   species = MASAI_GIRAFFE
    enclosure_name = 'Outdoor'
    old_likelihood = 80
    new_likelihood = 65
-   start_time = '10:00'
+   start_time = TIME_10_00
    duration_minutes = 8
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    save_provider_conn.execute(
@@ -505,7 +512,7 @@ def Test_SaveItineraryAnimals_TestUnrelatedTransportationAnimal_ExpectUnrelatedR
             )
             VALUES ( ?, ?, ?, ?, ? );
       """,
-      ( 'Masai Giraffe', SAVANNA, 'Outdoor', 80, 1 ) )
+      ( MASAI_GIRAFFE, SAVANNA, 'Outdoor', 80, 1 ) )
    save_provider_conn.commit()
 
    cur = save_provider_conn.cursor()
@@ -520,8 +527,8 @@ def Test_SaveItineraryAnimals_TestUnrelatedTransportationAnimal_ExpectUnrelatedR
             new_likelihood=100,
             is_added=True,
             covered_by_talk=False,
-            start_time='10:00',
-            end_time=DateValues.add_minutes_to_time( '10:00', 8 ) ),
+            start_time=TIME_10_00,
+            end_time=DateValues.add_minutes_to_time( TIME_10_00, 8 ) ),
       ] )
    save_provider_conn.commit()
    cur.close()
@@ -533,7 +540,7 @@ def Test_SaveItineraryAnimals_TestUnrelatedTransportationAnimal_ExpectUnrelatedR
               AND EXHIBIT = ?
               AND ENCLOSURE_NAME = ?;
       """,
-      ( 'Masai Giraffe', SAVANNA, 'Outdoor' ),
+      ( MASAI_GIRAFFE, SAVANNA, 'Outdoor' ),
    ).fetchone()
 
    lion_row = save_provider_conn.execute(
@@ -578,8 +585,8 @@ def Test_SaveItineraryAttractions_TestScheduledAttraction_ExpectPersistedRow(
             name=CAROUSEL,
             old_likelihood=None,
             new_likelihood=3,
-            start_time='11:00',
-            end_time=DateValues.add_minutes_to_time( '11:00', 15 ) ),
+            start_time=TIME_11_00,
+            end_time=DateValues.add_minutes_to_time( TIME_11_00, 15 ) ),
       ] )
    save_provider_conn.commit()
    cur.close()
@@ -594,8 +601,8 @@ def Test_SaveItineraryAttractions_TestScheduledAttraction_ExpectPersistedRow(
    assert dict( row ) == {
       'ATTRACTION': CAROUSEL,
       'NEW_LIKELIHOOD': 3,
-      'START_TIME': DateValues.normalize_itinerary_schedule_time( '11:00' ),
-      'END_TIME': DateValues.add_minutes_to_time( '11:00', 15 ),
+      'START_TIME': DateValues.normalize_itinerary_schedule_time( TIME_11_00 ),
+      'END_TIME': DateValues.add_minutes_to_time( TIME_11_00, 15 ),
    }
 
 
@@ -610,23 +617,23 @@ def Test_SaveItineraryTransportations_TestLegsAndMarkers_ExpectPersistedChildren
             old_likelihood=None,
             new_likelihood=3,
             added_as_attraction=False,
-            start_time='11:30 AM',
-            end_time='12:00 PM',
+            start_time=TIME_11_30_AM,
+            end_time=TIME_12_00_PM,
             route='summer',
             bulk_transit_evaluated=True,
             legs=[
                ItineraryTransportationLeg(
                   from_station=AFRICA,
                   to_station=AMERICAS,
-                  start_time='11:30 AM',
-                  end_time='11:45 AM',
+                  start_time=TIME_11_30_AM,
+                  end_time=TIME_11_45_AM,
                   transportation=TransportationName.ZOOMOBILE,
                   added_as_attraction=False ),
                ItineraryTransportationLeg(
                   from_station=AMERICAS,
                   to_station=AFRICA,
-                  start_time='11:45 AM',
-                  end_time='12:00 PM',
+                  start_time=TIME_11_45_AM,
+                  end_time=TIME_12_00_PM,
                   transportation=TransportationName.ZOOMOBILE,
                   added_as_attraction=False ),
             ],
@@ -657,8 +664,8 @@ def Test_SaveItineraryTransportations_TestLegsAndMarkers_ExpectPersistedChildren
 
    assert transport is not None
    assert dict( transport ) == {
-      'START_TIME': '11:30 AM',
-      'END_TIME': '12:00 PM',
+      'START_TIME': TIME_11_30_AM,
+      'END_TIME': TIME_12_00_PM,
       'ROUTE': 'summer',
       'BULK_TRANSIT_EVALUATED': 1,
    }
@@ -674,14 +681,14 @@ def Test_SaveItineraryTransportations_TestLegsAndMarkers_ExpectPersistedChildren
       {
          'FROM_STATION': AFRICA,
          'TO_STATION': AMERICAS,
-         'START_TIME': '11:30 AM',
-         'END_TIME': '11:45 AM',
+         'START_TIME': TIME_11_30_AM,
+         'END_TIME': TIME_11_45_AM,
       },
       {
          'FROM_STATION': AMERICAS,
          'TO_STATION': AFRICA,
-         'START_TIME': '11:45 AM',
-         'END_TIME': '12:00 PM',
+         'START_TIME': TIME_11_45_AM,
+         'END_TIME': TIME_12_00_PM,
       },
    ]
    assert [
@@ -706,8 +713,8 @@ def Test_SaveItineraryEvents_TestLunchEvent_ExpectPersistedRow(
       [
          ItineraryEvent(
             event_type=ItineraryEventType.LUNCH,
-            start_time='12:00',
-            end_time=DateValues.add_minutes_to_time( '12:00', 30 ) ),
+            start_time=TIME_12_00,
+            end_time=DateValues.add_minutes_to_time( TIME_12_00, 30 ) ),
       ] )
    save_provider_conn.commit()
    cur.close()
@@ -721,8 +728,8 @@ def Test_SaveItineraryEvents_TestLunchEvent_ExpectPersistedRow(
    assert row is not None
    assert dict( row ) == {
       'EVENT_TYPE': ItineraryEventType.LUNCH.value,
-      'START_TIME': DateValues.normalize_itinerary_schedule_time( '12:00' ),
-      'END_TIME': DateValues.add_minutes_to_time( '12:00', 30 ),
+      'START_TIME': DateValues.normalize_itinerary_schedule_time( TIME_12_00 ),
+      'END_TIME': DateValues.add_minutes_to_time( TIME_12_00, 30 ),
    }
 
 
@@ -761,8 +768,8 @@ def Test_SaveValidatedItinerary_TestOrchestration_ExpectSubSaversInvoked(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    calls: list[ str ] = []
    validated = ValidatedItinerary(
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=ARRIVAL_TIME,
+      departure_time=DEPARTURE_TIME,
       animals=[
          AnimalDiff(
             species=LION,
@@ -781,8 +788,8 @@ def Test_SaveValidatedItinerary_TestOrchestration_ExpectSubSaversInvoked(
       events=[
          ItineraryEvent(
             event_type=ItineraryEventType.LUNCH,
-            start_time='12:00 PM',
-            end_time=DateValues.add_minutes_to_time( '12:00 PM', 30 ) ),
+            start_time=TIME_12_00_PM,
+            end_time=DateValues.add_minutes_to_time( TIME_12_00_PM, 30 ) ),
       ],
       transportations=[
          TransportationDiff(

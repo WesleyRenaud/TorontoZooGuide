@@ -7,10 +7,13 @@ from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 from api.shared.value_conversion import ValueConversion
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+TIME_10_00_AM = '10:00 AM'
 
 def Test_MapRecord_TestRow_ExpectAnimalRecord() -> None:
-   species = 'African Lion'
-   exhibit = 'Africa Savanna'
+   species = AFRICAN_LION
+   exhibit = AFRICA_SAVANNA
    enclosure_name = None
    old_likelihood = 80
    new_likelihood = 100
@@ -18,7 +21,7 @@ def Test_MapRecord_TestRow_ExpectAnimalRecord() -> None:
    covered_by_talk = 0
    added_by_transportation = 0
    transportation = None
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    duration_minutes = 8
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    row = {
@@ -52,8 +55,8 @@ def Test_MapRecord_TestRow_ExpectAnimalRecord() -> None:
 
 
 def Test_MapRecords_TestRows_ExpectMappedRecords() -> None:
-   species = 'African Lion'
-   exhibit = 'Africa Savanna'
+   species = AFRICAN_LION
+   exhibit = AFRICA_SAVANNA
    enclosure_name = None
    old_likelihood = 80
    new_likelihood = 100
@@ -61,7 +64,7 @@ def Test_MapRecords_TestRows_ExpectMappedRecords() -> None:
    covered_by_talk = 0
    added_by_transportation = 0
    transportation = None
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    duration_minutes = 8
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    row = {
@@ -86,8 +89,8 @@ def Test_MapRecords_TestRows_ExpectMappedRecords() -> None:
 
 
 def Test_MapRecord_TestAddedByTransportation_ExpectTransportationName() -> None:
-   species = 'African Lion'
-   exhibit = 'Africa Savanna'
+   species = AFRICAN_LION
+   exhibit = AFRICA_SAVANNA
    enclosure_name = None
    old_likelihood = 80
    new_likelihood = 100
@@ -95,7 +98,7 @@ def Test_MapRecord_TestAddedByTransportation_ExpectTransportationName() -> None:
    covered_by_talk = 0
    added_by_transportation = 1
    transportation = TransportationName.ZOOMOBILE
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    duration_minutes = 8
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    row = {

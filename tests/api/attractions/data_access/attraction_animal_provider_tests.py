@@ -7,6 +7,8 @@ import pytest
 from api.attractions.data_access.attraction_animal_provider import AttractionAnimalProvider
 from api.shared.enums.position import Position
 
+AUSTRALASIA_OUTDOOR = 'Australasia Outdoor'
+WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo'
 
 ATTRACTION_ANIMAL_SCHEMA = """
 CREATE TABLE AttractionAnimal (
@@ -37,8 +39,8 @@ def attraction_animal_db() -> sqlite3.Connection:
       """,
       (
          KANGAROO_WALK_THRU,
-         'Western Grey Kangaroo',
-         'Australasia Outdoor',
+         WESTERN_GREY_KANGAROO,
+         AUSTRALASIA_OUTDOOR,
          None,
       ) )
    conn.commit()
@@ -63,8 +65,8 @@ def Test_FetchAttractionAnimalLinks_TestKangarooWalkThru_ExpectLinkedAnimal(
    ] == [
       (
          KANGAROO_WALK_THRU,
-         'Western Grey Kangaroo',
-         'Australasia Outdoor',
+         WESTERN_GREY_KANGAROO,
+         AUSTRALASIA_OUTDOOR,
          None,
       ),
    ]

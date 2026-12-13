@@ -17,6 +17,13 @@ from api.shared.enums import ItineraryEventType
 from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
+AFRICAN_LION = 'African Lion'
+AFRICAN_RAINFOREST = 'African Rainforest'
+AFRICA_SAVANNA = 'Africa Savanna'
+TIME_12_00_PM = '12:00 PM'
+TIME_3_30_PM = '3:30 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 VISIT_DATE = '2026-06-15'
 
@@ -27,7 +34,7 @@ class _UnknownScheduleItemKey:
 
 def Test_FindSavedItineraryScheduleItemRow_TestAnimalKey_ExpectAnimalRow() -> None:
    species = 'Masai Giraffe'
-   exhibit = 'Africa Savanna'
+   exhibit = AFRICA_SAVANNA
    start_time = '10:15 AM'
    duration_minutes = 15
    animal_row = ItineraryAnimalRecord(
@@ -160,7 +167,7 @@ def Test_FindSavedItineraryScheduleItemRow_TestTransportationKey_ExpectTransitRo
 
 def Test_FindSavedItineraryScheduleItemRow_TestEventType_ExpectEventRow() -> None:
    event_type = ItineraryEventType.LUNCH
-   start_time = '12:00 PM'
+   start_time = TIME_12_00_PM
    duration_minutes = 30
    event_row = ItineraryEventRecord(
       event_type=event_type,
@@ -185,8 +192,8 @@ def Test_FindSavedItineraryScheduleItemRow_TestEventType_ExpectEventRow() -> Non
 
 
 def Test_FindSavedItineraryScheduleItemRow_TestWildEncounterKey_ExpectMatchingStart() -> None:
-   encounter_name = 'African Rainforest'
-   start_time = '3:30 PM'
+   encounter_name = AFRICAN_RAINFOREST
+   start_time = TIME_3_30_PM
    key_start_time = '15:30'
    duration_minutes = 45
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
@@ -217,8 +224,8 @@ def Test_FindSavedItineraryScheduleItemRow_TestWildEncounterKey_ExpectMatchingSt
 
 
 def Test_FindSavedItineraryScheduleItemRow_TestWildEncounterDifferentStart_ExpectNone() -> None:
-   encounter_name = 'African Rainforest'
-   start_time = '3:30 PM'
+   encounter_name = AFRICAN_RAINFOREST
+   start_time = TIME_3_30_PM
    duration_minutes = 45
    other_start_time = '14:00'
    encounter_row = ItineraryWildEncounterRecord(
@@ -246,14 +253,14 @@ def Test_FindSavedItineraryScheduleItemRow_TestWildEncounterDifferentStart_Expec
 
 
 def Test_SavedScheduleItemIsAlreadyScheduled_TestScheduledAnimal_ExpectTrue() -> None:
-   species = 'African Lion'
-   exhibit = 'Africa Savanna'
+   species = AFRICAN_LION
+   exhibit = AFRICA_SAVANNA
    start_time = '10:00 AM'
    duration_minutes = 8
    saved_itinerary = SavedItinerary(
       date_value=VISIT_DATE,
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
             species=species,
@@ -275,12 +282,12 @@ def Test_SavedScheduleItemIsAlreadyScheduled_TestScheduledAnimal_ExpectTrue() ->
 
 
 def Test_SavedScheduleItemIsAlreadyScheduled_TestUnscheduledAnimal_ExpectFalse() -> None:
-   species = 'African Lion'
-   exhibit = 'Africa Savanna'
+   species = AFRICAN_LION
+   exhibit = AFRICA_SAVANNA
    saved_itinerary = SavedItinerary(
       date_value=VISIT_DATE,
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
             species=species,
@@ -299,12 +306,12 @@ def Test_SavedScheduleItemIsAlreadyScheduled_TestUnscheduledAnimal_ExpectFalse()
 
 def Test_SavedScheduleItemIsAlreadyScheduled_TestScheduledLunch_ExpectTrue() -> None:
    event_type = ItineraryEventType.LUNCH
-   start_time = '12:00 PM'
+   start_time = TIME_12_00_PM
    duration_minutes = 40
    saved_itinerary = SavedItinerary(
       date_value=VISIT_DATE,
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       event_rows=[
          ItineraryEventRecord(
             event_type=event_type,
@@ -322,7 +329,7 @@ def Test_SavedScheduleItemIsAlreadyScheduled_TestScheduledLunch_ExpectTrue() -> 
 
 
 def Test_FindSavedItineraryScheduleItemRow_TestDeletedGuardiansTalk_ExpectNone() -> None:
-   talk_name = 'African Lion'
+   talk_name = AFRICAN_LION
    start_time = '2:00 PM'
    duration_minutes = 30
    saved_itinerary = SavedItinerary(

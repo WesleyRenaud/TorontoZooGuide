@@ -10,21 +10,27 @@ from api.shared.enums import ItineraryErrorType
 from api.types import Types
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
+DATE_2026_06_20 = '2026-06-20'
+TIME_09_00 = '09:00'
+TIME_09_15 = '09:15'
+TIME_09_30 = '09:30'
+TIME_18_00 = '18:00'
+TIME_19_00 = '19:00'
 
 EARLY_ADMISSION_HOURS = ZooHoursRecord(
-   operating_date='2026-06-20',
-   early_admission_time='09:00',
-   open_time='09:30',
-   last_admission_time='18:00',
-   close_time='19:00',
+   operating_date=DATE_2026_06_20,
+   early_admission_time=TIME_09_00,
+   open_time=TIME_09_30,
+   last_admission_time=TIME_18_00,
+   close_time=TIME_19_00,
 )
 
 STANDARD_HOURS = ZooHoursRecord(
    operating_date='2026-06-15',
    early_admission_time=None,
-   open_time='09:30',
-   last_admission_time='18:00',
-   close_time='19:00',
+   open_time=TIME_09_30,
+   last_admission_time=TIME_18_00,
+   close_time=TIME_19_00,
 )
 
 
@@ -46,7 +52,7 @@ def stub_early_admission_suppressed( monkeypatch: pytest.MonkeyPatch ) -> None:
 
 
 def Test_ArrivalIsDuringEarlyAdmission_TestInWindow_ExpectTrue() -> None:
-   arrival_time = '09:15'
+   arrival_time = TIME_09_15
 
    during = EarlyAdmissionWarningBuilder.arrival_is_during_early_admission(
       arrival_time,
@@ -66,7 +72,7 @@ def Test_ArrivalIsDuringEarlyAdmission_TestAtOpen_ExpectFalse() -> None:
 
 
 def Test_ArrivalIsDuringEarlyAdmission_TestNoEarlyAdmission_ExpectFalse() -> None:
-   arrival_time = '09:15'
+   arrival_time = TIME_09_15
 
    during = EarlyAdmissionWarningBuilder.arrival_is_during_early_admission(
       arrival_time,
@@ -77,7 +83,7 @@ def Test_ArrivalIsDuringEarlyAdmission_TestNoEarlyAdmission_ExpectFalse() -> Non
 
 def Test_IsRequired_TestConfirming_ExpectFalse(
       stub_no_suppressed_status: None ) -> None:
-   arrival_time = '09:15'
+   arrival_time = TIME_09_15
    confirming_early_admission = True
 
    required = EarlyAdmissionWarningBuilder.is_required(
@@ -91,7 +97,7 @@ def Test_IsRequired_TestConfirming_ExpectFalse(
 
 def Test_IsRequired_TestDuringEarlyAdmission_ExpectTrue(
       stub_no_suppressed_status: None ) -> None:
-   arrival_time = '09:15'
+   arrival_time = TIME_09_15
    confirming_early_admission = False
 
    required = EarlyAdmissionWarningBuilder.is_required(
@@ -105,7 +111,7 @@ def Test_IsRequired_TestDuringEarlyAdmission_ExpectTrue(
 
 def Test_IsRequired_TestSuppressed_ExpectFalseAndTracked(
       stub_early_admission_suppressed: None ) -> None:
-   arrival_time = '09:15'
+   arrival_time = TIME_09_15
    confirming_early_admission = False
    suppressed_warnings: list[ ItineraryErrorType ] = []
    expected_warning = ItineraryErrorType.EARLY_ADMISSION_REQUIRES_MEMBERSHIP
@@ -125,13 +131,13 @@ def Test_ArrivalIsDuringEarlyAdmission_TestInvalidOpenTime_ExpectFalse(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    original = DateValues.time_value_in_seconds
    invalid_open_time = 'bad-open'
-   arrival_time = '09:15'
+   arrival_time = TIME_09_15
    hours = ZooHoursRecord(
-      operating_date='2026-06-20',
-      early_admission_time='09:00',
+      operating_date=DATE_2026_06_20,
+      early_admission_time=TIME_09_00,
       open_time=invalid_open_time,
-      last_admission_time='18:00',
-      close_time='19:00' )
+      last_admission_time=TIME_18_00,
+      close_time=TIME_19_00 )
 
    def fake_time_in_seconds( value: Types.TimeInput ) -> int | None:
       if value == invalid_open_time:

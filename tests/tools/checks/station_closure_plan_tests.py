@@ -6,6 +6,9 @@ from api.transportation.data_access.transportation_station_status_record import 
 from tools.checks.station_closure import StationClosure
 from tools.checks.station_closure_plan import StationClosurePlan
 
+DATE_2026_04_30 = '2026-04-30'
+DATE_2026_11_01 = '2026-11-01'
+DATE_2026_12_01 = '2026-12-01'
 
 TODAY = date( 2026, 11, 14 )
 EURASIA = 'Eurasia Zoomobile Station'
@@ -61,7 +64,7 @@ def Test_Build_TestDatedNotice_ExpectPageRange() -> None:
 def Test_Build_TestMissingNotice_ExpectEnded() -> None:
    plan = StationClosurePlan.build(
       [],
-      [ record( EURASIA, 1, MESSAGE, '2026-11-01', '2026-12-01' ) ],
+      [ record( EURASIA, 1, MESSAGE, DATE_2026_11_01, DATE_2026_12_01 ) ],
       TODAY,
    )
 
@@ -73,7 +76,7 @@ def Test_Build_TestMissingNotice_ExpectEnded() -> None:
 def Test_Build_TestSoonerEnd_ExpectExtended() -> None:
    plan = StationClosurePlan.build(
       [ StationClosure( EURASIA, MESSAGE, None, None ) ],
-      [ record( EURASIA, 1, MESSAGE, '2026-11-01', '2026-11-20' ) ],
+      [ record( EURASIA, 1, MESSAGE, DATE_2026_11_01, '2026-11-20' ) ],
       TODAY,
    )
 
@@ -87,7 +90,7 @@ def Test_Build_TestSoonerEnd_ExpectExtended() -> None:
 def Test_Build_TestLaterEnd_ExpectLeftAlone() -> None:
    plan = StationClosurePlan.build(
       [ StationClosure( EURASIA, MESSAGE, None, None ) ],
-      [ record( EURASIA, 1, MESSAGE, '2026-11-01', '2026-12-01' ) ],
+      [ record( EURASIA, 1, MESSAGE, DATE_2026_11_01, DATE_2026_12_01 ) ],
       TODAY,
    )
 
@@ -99,7 +102,7 @@ def Test_Build_TestLaterEnd_ExpectLeftAlone() -> None:
 def Test_Build_TestDifferentRange_ExpectRealigned() -> None:
    plan = StationClosurePlan.build(
       [ StationClosure( TUNDRA, SRT, date( 2026, 4, 20 ), date( 2026, 4, 22 ) ) ],
-      [ record( TUNDRA, 1, SRT, '2026-04-20', '2026-04-30' ) ],
+      [ record( TUNDRA, 1, SRT, '2026-04-20', DATE_2026_04_30 ) ],
       date( 2026, 4, 21 ),
    )
 
@@ -113,7 +116,7 @@ def Test_Build_TestDifferentRange_ExpectRealigned() -> None:
 def Test_Build_TestPastRow_ExpectLeftAlone() -> None:
    plan = StationClosurePlan.build(
       [],
-      [ record( TUNDRA, 1, SRT, '2026-04-23', '2026-04-30' ) ],
+      [ record( TUNDRA, 1, SRT, '2026-04-23', DATE_2026_04_30 ) ],
       TODAY,
    )
 
@@ -125,7 +128,7 @@ def Test_Build_TestPastRow_ExpectLeftAlone() -> None:
 def Test_Build_TestOpenEndedRowMissing_ExpectEnded() -> None:
    plan = StationClosurePlan.build(
       [],
-      [ record( EURASIA, 1, MESSAGE, '2026-11-01', None ) ],
+      [ record( EURASIA, 1, MESSAGE, DATE_2026_11_01, None ) ],
       TODAY,
    )
 
@@ -136,7 +139,7 @@ def Test_Build_TestOpenEndedRowMissing_ExpectEnded() -> None:
 def Test_Build_TestOpenEndedRow_ExpectLeftAlone() -> None:
    plan = StationClosurePlan.build(
       [ StationClosure( EURASIA, MESSAGE, None, None ) ],
-      [ record( EURASIA, 1, MESSAGE, '2026-11-01', None ) ],
+      [ record( EURASIA, 1, MESSAGE, DATE_2026_11_01, None ) ],
       TODAY,
    )
 
@@ -149,7 +152,7 @@ def Test_Build_TestChangedMessage_ExpectEndedAndAdded() -> None:
    replacement = 'The Eurasia Zoomobile station is closed for maintenance.'
    plan = StationClosurePlan.build(
       [ StationClosure( EURASIA, replacement, None, None ) ],
-      [ record( EURASIA, 1, MESSAGE, '2026-11-01', '2026-12-01' ) ],
+      [ record( EURASIA, 1, MESSAGE, DATE_2026_11_01, DATE_2026_12_01 ) ],
       TODAY,
    )
 

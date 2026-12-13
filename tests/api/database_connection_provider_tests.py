@@ -9,6 +9,7 @@ from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.database_connection_provider import DatabaseConnectionProvider
 from api.shared.enums.position import Position
 
+PRAGMA_DATABASE_LIST = 'PRAGMA database_list;'
 
 def Test_GetAnimalSpeciesNames_TestSeededDatabase_ExpectReturnsSpecies(
       db: SeededDatabase ) -> None:
@@ -33,7 +34,7 @@ def Test_Open_TestAnimalsPath_ExpectItineraryAttached(
    connection = DatabaseConnectionProvider.open( str( animals_path ) )
    schemas = {
       row[ Position.SECOND ]
-      for row in connection.execute( 'PRAGMA database_list;' )
+      for row in connection.execute( PRAGMA_DATABASE_LIST )
    }
    itinerary_tables = {
       row[ Position.FIRST ]
@@ -82,7 +83,7 @@ def Test_AttachItinerary_TestMemoryDatabase_ExpectNoOp() -> None:
    DatabaseConnectionProvider.attach_itinerary( conn, ':memory:' )
    schemas = {
       row[ Position.SECOND ]
-      for row in conn.execute( 'PRAGMA database_list;' )
+      for row in conn.execute( PRAGMA_DATABASE_LIST )
    }
    DatabaseConnectionProvider.close( conn )
 
@@ -98,7 +99,7 @@ def Test_AttachItinerary_TestAlreadyAttached_ExpectIdempotent(
    DatabaseConnectionProvider.attach_itinerary( conn, animals_path_text )
    schemas = {
       row[ Position.SECOND ]
-      for row in conn.execute( 'PRAGMA database_list;' )
+      for row in conn.execute( PRAGMA_DATABASE_LIST )
    }
    DatabaseConnectionProvider.close( conn )
 

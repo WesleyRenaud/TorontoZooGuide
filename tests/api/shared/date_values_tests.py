@@ -15,6 +15,22 @@ from api.app_string_provider import AppStringProvider
 from api.shared.calendar_dates import DateValues
 from api.types import Types
 
+DATE_2026_06_14 = '2026-06-14'
+DATE_2026_06_15 = '2026-06-15'
+JUNE_15_2026 = 'June 15, 2026'
+LEFT_RIGHT_EXPECTED = 'left, right, expected'
+TEXT_1_45_30_PM = '1:45:30 PM'
+TIME_09_30 = '09:30'
+TIME_10_00 = '10:00'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_15_AM = '10:15 AM'
+TIME_10_30_AM = '10:30 AM'
+TIME_13_45 = '13:45'
+TIME_1_00_PM = '1:00 PM'
+TIME_1_45_PM = '1:45 PM'
+TIME_2_00_PM = '2:00 PM'
+TIME_3_30_PM = '3:30 PM'
+VALUE_EXPECTED = 'value, expected'
 
 MISSING_START_FALLBACK_DATE = date( 2026, 6, 15 )
 
@@ -40,12 +56,12 @@ def freeze_database_today( monkeypatch: pytest.MonkeyPatch ) -> Callable[ [ date
 
 
 @pytest.mark.parametrize(
-   'value, expected',
+   VALUE_EXPECTED,
    [
       ( None, None ),
       ( date( 2026, 6, 15 ), date( 2026, 6, 15 ) ),
       ( datetime( 2026, 6, 15, 9, 30 ), date( 2026, 6, 15 ) ),
-      ( '2026-06-15', date( 2026, 6, 15 ) ),
+      ( DATE_2026_06_15, date( 2026, 6, 15 ) ),
       ( '2026-06-15 09:30', date( 2026, 6, 15 ) )
    ]
 )
@@ -56,14 +72,14 @@ def Test_ParseDateValue( value: Types.DateInput, expected: date | None ) -> None
 
 
 @pytest.mark.parametrize(
-   'value, expected',
+   VALUE_EXPECTED,
    [
       ( None, None ),
       ( '', None ),
       ( '  ', None ),
-      ( '2026-06-15', '2026-06-15' ),
-      ( date( 2026, 6, 15 ), '2026-06-15' ),
-      ( datetime( 2026, 6, 15, 9, 30 ), '2026-06-15' ),
+      ( DATE_2026_06_15, DATE_2026_06_15 ),
+      ( date( 2026, 6, 15 ), DATE_2026_06_15 ),
+      ( datetime( 2026, 6, 15, 9, 30 ), DATE_2026_06_15 ),
    ]
 )
 def Test_normalize_date_key( value: Types.DateInput, expected: Types.DateKey | None ) -> None:
@@ -73,7 +89,7 @@ def Test_normalize_date_key( value: Types.DateInput, expected: Types.DateKey | N
 
 
 def Test_NormalizeDateKey_TestUnsupportedDateStrings_ExpectNone() -> None:
-   value = 'June 15, 2026'
+   value = JUNE_15_2026
 
    date_key = DateValues.normalize_date_key( value )
 
@@ -105,24 +121,24 @@ def Test_ResolveOpenEndedDateRange_TestMissingStart_ExpectUsesFrozenToday(
 
 
 def Test_ParseDateValue_TestUnsupportedFormat_ExpectValueError() -> None:
-   value = 'June 15, 2026'
+   value = JUNE_15_2026
 
    with pytest.raises( ValueError ):
       DateValues.parse_date_value( value )
 
 
 @pytest.mark.parametrize(
-   'value, expected',
+   VALUE_EXPECTED,
    [
       ( None, None ),
       ( '', None ),
       ( '   ', None ),
-      ( '1:00 PM', '1:00 PM' ),
-      ( '1:00pm', '1:00 PM' ),
-      ( '1:00PM', '1:00 PM' ),
-      ( '13:45', '1:45 PM' ),
-      ( '13:45:30', '1:45:30 PM' ),
-      ( '10:00', '10:00 AM' ),
+      ( TIME_1_00_PM, TIME_1_00_PM ),
+      ( '1:00pm', TIME_1_00_PM ),
+      ( '1:00PM', TIME_1_00_PM ),
+      ( TIME_13_45, TIME_1_45_PM ),
+      ( '13:45:30', TEXT_1_45_30_PM ),
+      ( TIME_10_00, TIME_10_00_AM ),
       ( 'not-a-time', None ),
    ]
 )
@@ -135,17 +151,17 @@ def Test_normalize_schedule_time(
 
 
 @pytest.mark.parametrize(
-   'value, expected',
+   VALUE_EXPECTED,
    [
       ( None, None ),
       ( '', None ),
       ( '   ', None ),
-      ( '1:00 PM', '1:00 PM' ),
-      ( '1:00pm', '1:00 PM' ),
-      ( '1:00PM', '1:00 PM' ),
-      ( '13:45', '1:45 PM' ),
-      ( '13:45:30', '1:45:30 PM' ),
-      ( '10:00', '10:00 AM' ),
+      ( TIME_1_00_PM, TIME_1_00_PM ),
+      ( '1:00pm', TIME_1_00_PM ),
+      ( '1:00PM', TIME_1_00_PM ),
+      ( TIME_13_45, TIME_1_45_PM ),
+      ( '13:45:30', TEXT_1_45_30_PM ),
+      ( TIME_10_00, TIME_10_00_AM ),
       ( 'not-a-time', None ),
    ]
 )
@@ -161,9 +177,9 @@ def Test_normalize_itinerary_schedule_time(
    'values, expected',
    [
       ( [], [] ),
-      ( [ '2:00 PM', '3:30 PM' ], [ '2:00 PM', '3:30 PM' ] ),
-      ( [ '3:30 PM', '15:30', '2:00 PM' ], [ '3:30 PM', '2:00 PM' ] ),
-      ( [ '1:00 PM', 'not-a-time', '13:00' ], [ '1:00 PM' ] ),
+      ( [ TIME_2_00_PM, TIME_3_30_PM ], [ TIME_2_00_PM, TIME_3_30_PM ] ),
+      ( [ TIME_3_30_PM, '15:30', TIME_2_00_PM ], [ TIME_3_30_PM, TIME_2_00_PM ] ),
+      ( [ TIME_1_00_PM, 'not-a-time', '13:00' ], [ TIME_1_00_PM ] ),
    ]
 )
 def Test_normalize_unique_schedule_times(
@@ -175,13 +191,13 @@ def Test_normalize_unique_schedule_times(
 
 
 @pytest.mark.parametrize(
-   'value, expected',
+   VALUE_EXPECTED,
    [
       ( None, '' ),
       ( '', '' ),
       ( '   ', '' ),
-      ( '09:30', '09:30' ),
-      ( ' 1:00 PM ', '1:00 PM' ),
+      ( TIME_09_30, TIME_09_30 ),
+      ( ' 1:00 PM ', TIME_1_00_PM ),
    ]
 )
 def Test_normalize_schedule_time_key(
@@ -222,7 +238,7 @@ def Test_TimeValueInSeconds_TestHoursMinutesSeconds_ExpectSeconds() -> None:
 
 
 def Test_TimeValueInSeconds_TestAfternoonClock_ExpectSeconds() -> None:
-   value = '1:00 PM'
+   value = TIME_1_00_PM
 
    seconds = DateValues.time_value_in_seconds( value )
 
@@ -231,7 +247,7 @@ def Test_TimeValueInSeconds_TestAfternoonClock_ExpectSeconds() -> None:
 
 
 def Test_TimeValueIsAtOrAfter_TestEqualTimes_ExpectTrue() -> None:
-   same_time = '10:30 AM'
+   same_time = TIME_10_30_AM
 
    is_at_or_after = DateValues.time_value_is_at_or_after( same_time, same_time )
 
@@ -239,8 +255,8 @@ def Test_TimeValueIsAtOrAfter_TestEqualTimes_ExpectTrue() -> None:
 
 
 def Test_TimeValueIsAtOrAfter_TestLaterTime_ExpectTrue() -> None:
-   later = '10:30 AM'
-   earlier = '10:15 AM'
+   later = TIME_10_30_AM
+   earlier = TIME_10_15_AM
 
    is_at_or_after = DateValues.time_value_is_at_or_after( later, earlier )
 
@@ -250,8 +266,8 @@ def Test_TimeValueIsAtOrAfter_TestLaterTime_ExpectTrue() -> None:
 
 
 def Test_TimeValueIsAtOrAfter_TestEarlierTime_ExpectFalse() -> None:
-   earlier = '10:15 AM'
-   later = '10:30 AM'
+   earlier = TIME_10_15_AM
+   later = TIME_10_30_AM
 
    is_at_or_after = DateValues.time_value_is_at_or_after( earlier, later )
 
@@ -262,7 +278,7 @@ def Test_TimeValueIsAtOrAfter_TestEarlierTime_ExpectFalse() -> None:
 
 def Test_TimeValueIsAtOrAfter_TestMissingLeft_ExpectFalse() -> None:
    left = None
-   right = '10:30 AM'
+   right = TIME_10_30_AM
 
    is_at_or_after = DateValues.time_value_is_at_or_after( left, right )
 
@@ -270,7 +286,7 @@ def Test_TimeValueIsAtOrAfter_TestMissingLeft_ExpectFalse() -> None:
 
 
 def Test_TimeValueIsAtOrAfter_TestMissingRight_ExpectFalse() -> None:
-   left = '10:30 AM'
+   left = TIME_10_30_AM
    right = None
 
    is_at_or_after = DateValues.time_value_is_at_or_after( left, right )
@@ -301,12 +317,12 @@ def Test_ScheduleTimeKeyFromSeconds_TestWithSeconds_ExpectDisplayTime() -> None:
 
 
 @pytest.mark.parametrize(
-   'left, right, expected',
+   LEFT_RIGHT_EXPECTED,
    [
       ( date( 2026, 6, 15 ), None, True ),
-      ( date( 2026, 6, 15 ), '2026-06-15', True ),
-      ( date( 2026, 6, 14 ), '2026-06-15', False ),
-      ( date( 2026, 6, 16 ), '2026-06-14', True ),
+      ( date( 2026, 6, 15 ), DATE_2026_06_15, True ),
+      ( date( 2026, 6, 14 ), DATE_2026_06_15, False ),
+      ( date( 2026, 6, 16 ), DATE_2026_06_14, True ),
    ]
 )
 def Test_is_date_on_or_after( left: date, right: Types.DateInput, expected: bool ) -> None:
@@ -316,12 +332,12 @@ def Test_is_date_on_or_after( left: date, right: Types.DateInput, expected: bool
 
 
 @pytest.mark.parametrize(
-   'left, right, expected',
+   LEFT_RIGHT_EXPECTED,
    [
       ( date( 2026, 6, 15 ), None, True ),
-      ( date( 2026, 6, 15 ), '2026-06-15', True ),
-      ( date( 2026, 6, 16 ), '2026-06-15', False ),
-      ( date( 2026, 6, 14 ), '2026-06-14', True ),
+      ( date( 2026, 6, 15 ), DATE_2026_06_15, True ),
+      ( date( 2026, 6, 16 ), DATE_2026_06_15, False ),
+      ( date( 2026, 6, 14 ), DATE_2026_06_14, True ),
    ]
 )
 def Test_is_date_on_or_before( left: date, right: Types.DateInput, expected: bool ) -> None:
@@ -334,9 +350,9 @@ def Test_is_date_on_or_before( left: date, right: Types.DateInput, expected: boo
    'target, start, end, expected',
    [
       ( date( 2026, 6, 15 ), None, None, True ),
-      ( date( 2026, 6, 15 ), '2026-06-15', '2026-06-15', True ),
-      ( date( 2026, 6, 14 ), '2026-06-15', None, False ),
-      ( date( 2026, 6, 16 ), None, '2026-06-15', False )
+      ( date( 2026, 6, 15 ), DATE_2026_06_15, DATE_2026_06_15, True ),
+      ( date( 2026, 6, 14 ), DATE_2026_06_15, None, False ),
+      ( date( 2026, 6, 16 ), None, DATE_2026_06_15, False )
    ]
 )
 def Test_is_date_in_range(
@@ -375,7 +391,7 @@ def Test_ScheduleTimeKeyFromMinutes_TestInvalidMinutes_ExpectValueError() -> Non
 
 
 def Test_AddMinutesToTime_TestZeroDuration_ExpectNone() -> None:
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    minutes = 0
 
    result = DateValues.add_minutes_to_time( start_time, minutes )
@@ -384,7 +400,7 @@ def Test_AddMinutesToTime_TestZeroDuration_ExpectNone() -> None:
 
 
 def Test_AddMinutesToTime_TestNegativeDuration_ExpectNone() -> None:
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    minutes = -5
 
    result = DateValues.add_minutes_to_time( start_time, minutes )
@@ -401,7 +417,7 @@ def Test_NormalizeDateKey_TestInvalidDate_ExpectNone() -> None:
 
 
 def Test_FormatDisplayDateValue_TestValidDate_ExpectMonthDayYear() -> None:
-   value = '2026-06-15'
+   value = DATE_2026_06_15
    parsed = DateValues.parse_date_value( value )
 
    display = DateValues.format_display_date_value( value )
@@ -484,7 +500,7 @@ def Test_ScheduleTimeKeyFromMinutes_TestFormatReturnsNone_ExpectValueError(
 
 def Test_NormalizeDateKey_TestParseReturnsNone_ExpectNone(
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   value = '2026-06-15'
+   value = DATE_2026_06_15
    monkeypatch.setattr(
       DateValues,
       'parse_date_value',

@@ -3,10 +3,14 @@ from __future__ import annotations
 from api.guardians.search.guardians_talks_matching_query_builder import GuardiansTalksMatchingQueryBuilder
 from api.models.guardians_talk import GuardiansTalk
 
+ARCTIC_WOLF = 'Arctic Wolf'
+AUSTRALASIA_PAVILION = 'Australasia Pavilion'
+KOMODO_DRAGON = 'Komodo Dragon'
+TUNDRA_TREK = 'Tundra Trek'
 
 def Test_Build_TestMatchingQuery_ExpectMatchingTalkOnly() -> None:
-   komodo_dragon = GuardiansTalk( 'Komodo Dragon', 'Australasia Pavilion', 0, 0 )
-   arctic_wolf = GuardiansTalk( 'Arctic Wolf', 'Tundra Trek', 0, 0 )
+   komodo_dragon = GuardiansTalk( KOMODO_DRAGON, AUSTRALASIA_PAVILION, 0, 0 )
+   arctic_wolf = GuardiansTalk( ARCTIC_WOLF, TUNDRA_TREK, 0, 0 )
    guardians_talks = [ komodo_dragon, arctic_wolf ]
    query = 'komodo'
 
@@ -16,8 +20,8 @@ def Test_Build_TestMatchingQuery_ExpectMatchingTalkOnly() -> None:
 
 
 def Test_Build_TestEmptyQuery_ExpectAllTalks() -> None:
-   komodo_dragon = GuardiansTalk( 'Komodo Dragon', 'Australasia Pavilion', 0, 0 )
-   arctic_wolf = GuardiansTalk( 'Arctic Wolf', 'Tundra Trek', 0, 0 )
+   komodo_dragon = GuardiansTalk( KOMODO_DRAGON, AUSTRALASIA_PAVILION, 0, 0 )
+   arctic_wolf = GuardiansTalk( ARCTIC_WOLF, TUNDRA_TREK, 0, 0 )
    guardians_talks = [ komodo_dragon, arctic_wolf ]
    query = ''
 

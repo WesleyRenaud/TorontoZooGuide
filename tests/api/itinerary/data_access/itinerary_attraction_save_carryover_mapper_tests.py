@@ -5,11 +5,13 @@ from api.itinerary.data_access.itinerary_attraction_save_carryover_mapper import
 from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
+CONSERVATION_CAROUSEL = 'Conservation Carousel'
+TIME_11_00_AM = '11:00 AM'
 
 def Test_MapFromSavedAttractionRows_TestMatchingName_ExpectScheduleCarryover() -> None:
-   attraction = 'Conservation Carousel'
+   attraction = CONSERVATION_CAROUSEL
    new_likelihood = 100
-   start_time = '11:00 AM'
+   start_time = TIME_11_00_AM
    duration_minutes = 8
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    saved_rows = [
@@ -34,8 +36,8 @@ def Test_MapFromSavedAttractionRows_TestMatchingName_ExpectScheduleCarryover() -
 
 
 def Test_MapFromSavedAttractionRows_TestNoOldVisitDate_ExpectEmptyCarryover() -> None:
-   attraction = 'Conservation Carousel'
-   start_time = '11:00 AM'
+   attraction = CONSERVATION_CAROUSEL
+   start_time = TIME_11_00_AM
    duration_minutes = 8
    saved_rows = [
       ItineraryAttractionRecord(

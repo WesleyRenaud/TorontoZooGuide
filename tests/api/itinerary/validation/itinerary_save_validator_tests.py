@@ -22,6 +22,12 @@ from api.shared.duration_values import DurationValues
 from api.shared.enums.position import Position
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
+TIME_09_30 = '09:30'
+TIME_15_00 = '15:00'
+TIME_17_00 = '17:00'
+TIME_3_00_PM = '3:00 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 AFRICA_SAVANNA = 'Africa Savanna'
 TUNDRA_TREK = 'Tundra Trek'
@@ -122,7 +128,7 @@ def Test_ValidateForSave_TestDateChangeAdjustedArrivalCutsOffAnimal_ExpectNeedsR
    saved = SavedItinerary(
       date_value=SAVED_VISIT_DATE.isoformat(),
       arrival_time=early_arrival,
-      departure_time='5:00 PM',
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
             species=LION_INPUT.species,
@@ -137,8 +143,8 @@ def Test_ValidateForSave_TestDateChangeAdjustedArrivalCutsOffAnimal_ExpectNeedsR
    )
    save_input = ItinerarySaveInput(
       date=NEXT_VISIT_DATE,
-      arrival_time='09:30',
-      departure_time='17:00',
+      arrival_time=TIME_09_30,
+      departure_time=TIME_17_00,
       animals=[ LION_INPUT ],
    )
    monkeypatch.setattr(
@@ -165,7 +171,7 @@ def Test_ValidateForSave_TestDateChangeShorterDepartureCutsOffAnimal_ExpectNeeds
    animal_start = '6:30 PM'
    saved = SavedItinerary(
       date_value=SAVED_VISIT_DATE.isoformat(),
-      arrival_time='9:30 AM',
+      arrival_time=TIME_9_30_AM,
       departure_time='8:00 PM',
       animal_rows=[
          ItineraryAnimalRecord(
@@ -181,7 +187,7 @@ def Test_ValidateForSave_TestDateChangeShorterDepartureCutsOffAnimal_ExpectNeeds
    )
    save_input = ItinerarySaveInput(
       date=NEXT_VISIT_DATE,
-      arrival_time='09:30',
+      arrival_time=TIME_09_30,
       departure_time='18:00',
       animals=[ LION_INPUT ],
    )
@@ -207,7 +213,7 @@ def Test_ValidateForSave_TestDateChangeDeletedTalkUncoversCaribou_ExpectEnclosur
       stub_save_validator_coordinators: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    enclosure_duration_minutes = 3
-   talk_start = '3:00 PM'
+   talk_start = TIME_3_00_PM
    saved_caribou = ItineraryAnimalRecord(
       species=CARIBOU_INPUT.species,
       exhibit=CARIBOU_INPUT.exhibit,
@@ -220,18 +226,18 @@ def Test_ValidateForSave_TestDateChangeDeletedTalkUncoversCaribou_ExpectEnclosur
          TALK_DURATION_MINUTES ) )
    saved = SavedItinerary(
       date_value=SAVED_VISIT_DATE.isoformat(),
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[ saved_caribou ],
    )
    talk_input = ItineraryGuardiansTalkInput(
       name=CARIBOU_TALK_LINK.talk_name,
-      start_time='15:00',
+      start_time=TIME_15_00,
       end_time='15:30' )
    save_input = ItinerarySaveInput(
       date=CARIBOU_VISIT_DATE,
-      arrival_time='09:30',
-      departure_time='17:00',
+      arrival_time=TIME_09_30,
+      departure_time=TIME_17_00,
       animals=[ CARIBOU_INPUT ],
       guardians_talks=[ talk_input ],
    )
@@ -298,13 +304,13 @@ def Test_ValidateForSave_TestDateChangeGuestAnimalTimes_ExpectCarryoverPreserved
    saved = SavedItinerary(
       date_value=SAVED_VISIT_DATE.isoformat(),
       arrival_time='9:15 AM',
-      departure_time='5:00 PM',
+      departure_time=TIME_5_00_PM,
       animal_rows=[ lion_row, cheetah_row ],
    )
    save_input = ItinerarySaveInput(
       date=NEXT_VISIT_DATE,
-      arrival_time='09:30',
-      departure_time='17:00',
+      arrival_time=TIME_09_30,
+      departure_time=TIME_17_00,
       animals=[ LION_INPUT, CHEETAH_INPUT ],
    )
    monkeypatch.setattr(
@@ -350,7 +356,7 @@ def Test_ValidateForSave_TestSameDateFixedTimeTalk_ExpectArrivalAndDepartureAdju
    saved = SavedItinerary(
       date_value=SAVED_VISIT_DATE.isoformat(),
       arrival_time='11:00 AM',
-      departure_time='3:00 PM',
+      departure_time=TIME_3_00_PM,
       selected_exhibits=[ AFRICA_SAVANNA ],
    )
    talk = GuardiansTalk(
@@ -367,7 +373,7 @@ def Test_ValidateForSave_TestSameDateFixedTimeTalk_ExpectArrivalAndDepartureAdju
    save_input = ItinerarySaveInput(
       date=SAVED_VISIT_DATE,
       arrival_time='11:00',
-      departure_time='15:00',
+      departure_time=TIME_15_00,
       selected_exhibits=saved.selected_exhibits,
       animals=[ LION_INPUT ],
       guardians_talks=[ talk_input ],

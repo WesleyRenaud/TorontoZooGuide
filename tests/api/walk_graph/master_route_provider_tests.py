@@ -13,15 +13,21 @@ from api.walk_graph.domain.master_route_loop_side_cluster import MasterRouteLoop
 from api.walk_graph.domain.viewing_spot_reference import ViewingSpotReference
 from api.walk_graph.master_route_provider import MasterRouteProvider
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+CONSERVATION_CAROUSEL = 'Conservation Carousel'
+MASAI_GIRAFFE = 'Masai Giraffe'
+TEST_ROUTE = 'Test route'
+
 LION = ViewingSpotReference(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=AFRICAN_LION,
+   exhibit=AFRICA_SAVANNA,
    name=None )
 GIRAFFE = ViewingSpotReference(
-   species='Masai Giraffe',
-   exhibit='Africa Savanna',
+   species=MASAI_GIRAFFE,
+   exhibit=AFRICA_SAVANNA,
    name=None )
-CAROUSEL = AttractionRouteStop( name='Conservation Carousel' )
+CAROUSEL = AttractionRouteStop( name=CONSERVATION_CAROUSEL )
 
 LOOP_AFRICA = MasterRouteLoop(
    loop_id='africa-loop',
@@ -36,7 +42,7 @@ LOOP_ATTRACTION = MasterRouteLoop(
 
 MASTER_ROUTE = MasterRoute(
    route_id='main',
-   description='Test route',
+   description=TEST_ROUTE,
    loops=[ LOOP_AFRICA, LOOP_ATTRACTION ],
    loop_side_clusters=[
       MasterRouteLoopSideCluster(
@@ -46,7 +52,7 @@ MASTER_ROUTE = MasterRoute(
 
 MASTER_ROUTE_PAYLOAD = {
    'id': 'main',
-   'description': 'Test route',
+   'description': TEST_ROUTE,
    'loops': [
       {
          'id': 'africa-loop',
@@ -55,11 +61,11 @@ MASTER_ROUTE_PAYLOAD = {
          'viewing_spots': [
             {
                'kind': 'animal',
-               'key': [ 'African Lion', 'Africa Savanna', None ],
+               'key': [ AFRICAN_LION, AFRICA_SAVANNA, None ],
             },
             {
                'kind': 'animal',
-               'key': [ 'Masai Giraffe', 'Africa Savanna', None ],
+               'key': [ MASAI_GIRAFFE, AFRICA_SAVANNA, None ],
             },
          ],
       },
@@ -70,7 +76,7 @@ MASTER_ROUTE_PAYLOAD = {
          'viewing_spots': [
             {
                'kind': 'attraction',
-               'key': [ 'Conservation Carousel' ],
+               'key': [ CONSERVATION_CAROUSEL ],
             },
          ],
       },

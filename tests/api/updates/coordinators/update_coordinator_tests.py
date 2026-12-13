@@ -9,6 +9,10 @@ import pytest
 from api.shared.enums.position import Position
 from api.updates.coordinators.update_coordinator import UpdateCoordinator
 
+DATE_2026_06_01 = '2026-06-01'
+DATE_2026_06_30 = '2026-06-30'
+DATE_2026_07_15 = '2026-07-15'
+UPDATED_CALF_DETAILS = 'Updated calf details.'
 
 UPDATE_TITLE = 'New baby giraffe'
 UPDATE_DESCRIPTION = 'Come meet the new calf.'
@@ -39,7 +43,7 @@ def Test_CreateUpdate_TestBlankStartDate_ExpectUsesToday(
       year=VISIT_YEAR )
 
    assert len( updates ) == 1
-   assert updates[ Position.FIRST ].start_date == '2026-06-15'
+   assert updates[ Position.FIRST ].start_date == UPDATE_START_DATE
 
 
 def Test_CreateEndAndEditUpdate_TestLifecycle_ExpectActiveUpdateResultsChange(
@@ -75,9 +79,9 @@ def Test_CreateEndAndEditUpdate_TestLifecycle_ExpectActiveUpdateResultsChange(
    result = UpdateCoordinator.edit_update(
       title=UPDATE_TITLE,
       start_date=UPDATE_START_DATE,
-      description='Updated calf details.',
+      description=UPDATED_CALF_DETAILS,
       update_type='Closure',
-      end_date='2026-07-15' )
+      end_date=DATE_2026_07_15 )
 
    assert result is True
 
@@ -88,16 +92,16 @@ def Test_CreateEndAndEditUpdate_TestLifecycle_ExpectActiveUpdateResultsChange(
 
    assert result == {
       'title': UPDATE_TITLE,
-      'description': 'Updated calf details.',
+      'description': UPDATED_CALF_DETAILS,
       'type': 'Closure',
       'start_date': UPDATE_START_DATE,
-      'end_date': '2026-07-15',
+      'end_date': DATE_2026_07_15,
    }
 
    result = UpdateCoordinator.edit_update(
       title=UPDATE_TITLE,
       start_date=UPDATE_START_DATE,
-      description='Updated calf details.',
+      description=UPDATED_CALF_DETAILS,
       update_type='Closure',
       end_date=None )
 
@@ -135,7 +139,7 @@ def Test_EndUpdate_TestEndsOnVisitDate_ExpectShownOnThatDate(
    result = UpdateCoordinator.end_update(
       UPDATE_TITLE,
       UPDATE_START_DATE,
-      '2026-06-15' )
+      UPDATE_START_DATE )
 
    assert result is True
    updates_for_visit_date = UpdateCoordinator.get_updates_for_visit_date(
@@ -187,8 +191,8 @@ def Test_CreateUpdate_TestConsoleStatusTypes_ExpectPersistAnimalBirthAndPassing(
       'Animal birth',
       'A new animal was born.',
       'animal birth',
-      '2026-06-01',
-      '2026-06-30',
+      DATE_2026_06_01,
+      DATE_2026_06_30,
    )
 
    assert result is True
@@ -196,8 +200,8 @@ def Test_CreateUpdate_TestConsoleStatusTypes_ExpectPersistAnimalBirthAndPassing(
       'Animal passing',
       'An animal has passed.',
       'animal_passing',
-      '2026-06-01',
-      '2026-06-30',
+      DATE_2026_06_01,
+      DATE_2026_06_30,
    )
 
    assert result is True

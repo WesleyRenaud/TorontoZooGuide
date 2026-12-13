@@ -5,6 +5,11 @@ from api.models.wild_encounter import WildEncounter
 from api.shared.enums.position import Position
 from api.wild_encounters.itinerary.itinerary_wild_encounters_builder import ItineraryWildEncountersBuilder
 
+TIME_10_00_AM = '10:00 AM'
+TIME_10_20_AM = '10:20 AM'
+TIME_1_00_PM = '1:00 PM'
+TIME_2_00_PM = '2:00 PM'
+
 BEAVER = 'Canadian Beaver Encounter'
 OTTER = 'Otter Encounter'
 SAVED_START = '11:00 AM'
@@ -57,8 +62,8 @@ def Test_Build_TestNoMatch_ExpectUnchanged() -> None:
    encounters = [
       _wild_encounter(
          OTTER,
-         start_time='10:00 AM',
-         end_time='10:20 AM',
+         start_time=TIME_10_00_AM,
+         end_time=TIME_10_20_AM,
          is_deleted=False ),
    ]
    saved = [
@@ -72,22 +77,22 @@ def Test_Build_TestNoMatch_ExpectUnchanged() -> None:
    result = ItineraryWildEncountersBuilder.build( encounters, saved )
 
    assert result[ Position.FIRST ].name == OTTER
-   assert result[ Position.FIRST ].start_time == '10:00 AM'
-   assert result[ Position.FIRST ].end_time == '10:20 AM'
+   assert result[ Position.FIRST ].start_time == TIME_10_00_AM
+   assert result[ Position.FIRST ].end_time == TIME_10_20_AM
    assert result[ Position.FIRST ].is_deleted is False
 
 
 def Test_Build_TestSortsByNameAndStartTime_ExpectOrdered() -> None:
    encounters = [
-      _wild_encounter( OTTER, start_time='2:00 PM' ),
-      _wild_encounter( BEAVER, start_time='1:00 PM' ),
-      _wild_encounter( BEAVER, start_time='11:00 AM' ),
+      _wild_encounter( OTTER, start_time=TIME_2_00_PM ),
+      _wild_encounter( BEAVER, start_time=TIME_1_00_PM ),
+      _wild_encounter( BEAVER, start_time=SAVED_START ),
    ]
 
    result = ItineraryWildEncountersBuilder.build( encounters, [] )
 
    assert [ ( encounter.name, encounter.start_time ) for encounter in result ] == [
-      ( BEAVER, '11:00 AM' ),
-      ( BEAVER, '1:00 PM' ),
-      ( OTTER, '2:00 PM' ),
+      ( BEAVER, SAVED_START ),
+      ( BEAVER, TIME_1_00_PM ),
+      ( OTTER, TIME_2_00_PM ),
    ]

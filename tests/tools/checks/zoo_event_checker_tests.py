@@ -17,6 +17,16 @@ from tools.checks.website_page import WebsitePage
 from tools.checks.website_zoo_event import WebsiteZooEvent
 from tools.checks.zoo_event_checker import ZooEventChecker
 
+DATE_2026_08_02 = '2026-08-02'
+DATE_2026_08_31 = '2026-08-31'
+DATE_2026_09_02 = '2026-09-02'
+DATE_2027_01_03 = '2027-01-03'
+GET_20_OFF_ALL_NOVEMBER_LONG = 'Get 20% Off All November Long!'
+GLOW_IN_THE_WILD = 'Glow In The Wild'
+JOURNEY_THROUGH_AN_ILLUMINATED_ANIMAL_LANTERN_EXPE = 'Journey Through an Illuminated Animal Lantern Experience!'
+MEMBER_MONDAYS = 'Member Mondays'
+STORED_DESCRIPTION = 'Stored description'
+VETERANS_MILITARY_APPRECIATION_WEEK = 'Veterans & Military Appreciation Week'
 
 class ZooEventRow( NamedTuple ):
    name: str
@@ -102,7 +112,7 @@ def stored_rows( path: Path ) -> list[ ZooEventRow ]:
 
 def Test_Window_TestCardRange_ExpectThoseDates() -> None:
    found = WebsiteZooEvent.window(
-      'Veterans & Military Appreciation Week',
+      VETERANS_MILITARY_APPRECIATION_WEEK,
       'Sunday, November 8 Friday, November 13',
       '',
       TODAY,
@@ -124,8 +134,8 @@ def Test_Window_TestTitleSpan_ExpectTitleDates() -> None:
 
 def Test_Window_TestPageSeason_ExpectRolledEnd() -> None:
    found = WebsiteZooEvent.window(
-      'Glow In The Wild',
-      'Get 20% Off All November Long!',
+      GLOW_IN_THE_WILD,
+      GET_20_OFF_ALL_NOVEMBER_LONG,
       'Glow in the Wild runs from September 3 to January 3.',
       TODAY,
    )
@@ -178,20 +188,20 @@ def Test_CheckSchedules_TestUnreadableDates_ExpectReportedAndKept(
       tmp_path: Path ) -> None:
    path = database( tmp_path / 'animals.db', [
       Event(
-         'Glow In The Wild',
+         GLOW_IN_THE_WILD,
          '',
-         'Stored description',
+         STORED_DESCRIPTION,
          'https://www.torontozoo.com/glow',
-         '2026-09-02',
-         '2027-01-03',
+         DATE_2026_09_02,
+         DATE_2027_01_03,
       ),
    ] )
    html = home(
       card(
-         'Glow In The Wild',
+         GLOW_IN_THE_WILD,
          'https://www.torontozoo.com/glowinthewild',
-         'Get 20% Off All November Long!',
-         'Journey Through an Illuminated Animal Lantern Experience!',
+         GET_20_OFF_ALL_NOVEMBER_LONG,
+         JOURNEY_THROUGH_AN_ILLUMINATED_ANIMAL_LANTERN_EXPE,
       ),
       card(
          'Rain Barrel Art Project - Season 3',
@@ -207,7 +217,7 @@ def Test_CheckSchedules_TestUnreadableDates_ExpectReportedAndKept(
    assert issues == 1
    assert CheckReport.fixed_count == 0
    assert stored_rows( path ) == [
-      ZooEventRow( 'Glow In The Wild', '2026-09-02', '2027-01-03' ),
+      ZooEventRow( GLOW_IN_THE_WILD, DATE_2026_09_02, DATE_2027_01_03 ),
    ]
 
 
@@ -219,30 +229,30 @@ def Test_CheckSchedules_TestMissingAndExtra_ExpectAddedAndRemoved(
       Event(
          'Glow in the Wild',
          '',
-         'Stored description',
+         STORED_DESCRIPTION,
          'https://www.torontozoo.com/glow',
-         '2026-09-02',
-         '2027-01-03',
+         DATE_2026_09_02,
+         DATE_2027_01_03,
       ),
       Event(
-         'Member Mondays',
+         MEMBER_MONDAYS,
          '',
          'Mondays',
          'https://www.torontozoo.com/membermondays',
-         '2026-08-02',
-         '2026-08-31',
+         DATE_2026_08_02,
+         DATE_2026_08_31,
       ),
    ] )
    html = home(
       card(
-         'Glow In The Wild',
+         GLOW_IN_THE_WILD,
          'https://www.torontozoo.com/glowinthewild',
          'September 3 to January 3',
-         'Journey Through an Illuminated Animal Lantern Experience!',
+         JOURNEY_THROUGH_AN_ILLUMINATED_ANIMAL_LANTERN_EXPE,
          '/!/img/event/26/glowthumb1080n.webp',
       ),
       card(
-         'Veterans & Military Appreciation Week',
+         VETERANS_MILITARY_APPRECIATION_WEEK,
          'https://www.torontozoo.com/events/veteran#evt',
          'Sunday, November 8<br>Friday, November 13',
          'Complimentary admission.',
@@ -258,15 +268,15 @@ def Test_CheckSchedules_TestMissingAndExtra_ExpectAddedAndRemoved(
 
    assert issues == 0
    assert CheckReport.fixed_count == 3
-   description = 'Journey Through an Illuminated Animal Lantern Experience!'
+   description = JOURNEY_THROUGH_AN_ILLUMINATED_ANIMAL_LANTERN_EXPE
    added = CheckReport.text( 'checks.addedZooEvent' )
 
    assert 'Photo: https://www.torontozoo.com/!/img/event/26/glowthumb1080n.webp' in output
    assert output.index( description ) < output.index( added )
    assert stored_rows( path ) == [
-      ZooEventRow( 'Glow In The Wild', '2026-09-03', '2027-01-03' ),
-      ZooEventRow( 'Member Mondays', '2026-08-02', '2026-08-31' ),
-      ZooEventRow( 'Veterans & Military Appreciation Week', '2026-11-08', '2026-11-13' ),
+      ZooEventRow( GLOW_IN_THE_WILD, '2026-09-03', DATE_2027_01_03 ),
+      ZooEventRow( MEMBER_MONDAYS, DATE_2026_08_02, DATE_2026_08_31 ),
+      ZooEventRow( VETERANS_MILITARY_APPRECIATION_WEEK, '2026-11-08', '2026-11-13' ),
    ]
    glow = ( tmp_path / 'glow-in-the-wild.png' ).read_bytes()
    veterans = ( tmp_path / 'veterans-and-military-appreciation-week.png' ).read_bytes()

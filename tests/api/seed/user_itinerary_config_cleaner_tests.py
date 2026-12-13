@@ -11,6 +11,8 @@ from api.itinerary.data_access.itinerary_status_provider import ItineraryStatusP
 from api.seed.user_itinerary_config_cleaner import UserItineraryConfigCleaner
 from api.shared.enums import ItineraryErrorType
 
+NO_DON_T_SHOW_THIS_AGAIN_SUPPRESSIONS_WERE_ENABLED = "No Don't show this again suppressions were enabled."
+USER_ITINERARY_CONFIG_CLEARED_SUCCESSFULLY = 'User itinerary config cleared successfully.'
 
 STATUS_SCHEMA = """
 CREATE TABLE ItineraryStatus (
@@ -71,8 +73,8 @@ def Test_Main_TestNoneSuppressed_ExpectReportsNoneEnabled(
    UserItineraryConfigCleaner.main( db_path=str( config_cleaner_db ) )
 
    out = capsys.readouterr().out
-   assert "No Don't show this again suppressions were enabled." in out
-   assert 'User itinerary config cleared successfully.' in out
+   assert NO_DON_T_SHOW_THIS_AGAIN_SUPPRESSIONS_WERE_ENABLED in out
+   assert USER_ITINERARY_CONFIG_CLEARED_SUCCESSFULLY in out
 
 
 def Test_Main_TestSuppressedWarning_ExpectReportsClearedStatuses(
@@ -98,7 +100,7 @@ def Test_Main_TestSuppressedWarning_ExpectReportsClearedStatuses(
       "Cleared Don't show this again for: "
       + ItineraryErrorType.ARRIVAL_DEPARTURE_TOO_CLOSE.value
       + '.' ) in out
-   assert 'User itinerary config cleared successfully.' in out
+   assert USER_ITINERARY_CONFIG_CLEARED_SUCCESSFULLY in out
    assert not suppressed
 
 
@@ -124,5 +126,5 @@ def Test_ModuleMain_TestDefaultAnimalsPath_ExpectClearSucceeds(
    runpy.run_module( 'api.seed.user_itinerary_config_cleaner', run_name='__main__' )
 
    out = capsys.readouterr().out
-   assert "No Don't show this again suppressions were enabled." in out
-   assert 'User itinerary config cleared successfully.' in out
+   assert NO_DON_T_SHOW_THIS_AGAIN_SUPPRESSIONS_WERE_ENABLED in out
+   assert USER_ITINERARY_CONFIG_CLEARED_SUCCESSFULLY in out

@@ -24,6 +24,21 @@ from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType, Position
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+AUSTRALASIA_OUTDOOR = 'Australasia Outdoor'
+DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_20 = '2026-06-20'
+KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_15_AM = '10:15 AM'
+TIME_10_30_AM = '10:30 AM'
+TIME_10_45_AM = '10:45 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_11_30_AM = '11:30 AM'
+TIME_12_00_PM = '12:00 PM'
+TIME_9_50_AM = '9:50 AM'
+WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo'
 
 class ClearedLabels( NamedTuple ):
    cleared: list[ str ]
@@ -38,11 +53,11 @@ class _RestoredGuestScheduleState:
 
 CHEETAH_KEY = ViewingSpotNameKey(
    species='Cheetah',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
 )
 
 KANGAROO_WALK_THRU_KEY = AttractionScheduleItemKey(
-   name='Kangaroo Walk-Thru',
+   name=KANGAROO_WALK_THRU,
 )
 
 ZEBRA_TALK_KEY = GuardiansTalkScheduleItemKey(
@@ -51,19 +66,19 @@ ZEBRA_TALK_KEY = GuardiansTalkScheduleItemKey(
 )
 
 FULLY_SCHEDULED_ITINERARY = ItineraryBuilder.build(
-   date='2026-06-15',
+   date=DATE_2026_06_15,
    selected_exhibits=[],
    animals=[
       Animal(
-         species='African Lion',
-         exhibit='Africa Savanna',
-         start_time='10:00 AM',
-         end_time='10:15 AM' ),
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
+         start_time=TIME_10_00_AM,
+         end_time=TIME_10_15_AM ),
       Animal(
          species='Cheetah',
-         exhibit='Africa Savanna',
-         start_time='10:30 AM',
-         end_time='10:45 AM' ),
+         exhibit=AFRICA_SAVANNA,
+         start_time=TIME_10_30_AM,
+         end_time=TIME_10_45_AM ),
    ],
    attractions=[],
    transportations=[],
@@ -71,21 +86,21 @@ FULLY_SCHEDULED_ITINERARY = ItineraryBuilder.build(
    guardians_talks=[],
    wild_encounters=[],
    events=[],
-   arrival_time='9:50 AM',
-   departure_time='11:00 AM' )
+   arrival_time=TIME_9_50_AM,
+   departure_time=TIME_11_00_AM )
 
 INCOMPLETE_ITINERARY = ItineraryBuilder.build(
-   date='2026-06-15',
+   date=DATE_2026_06_15,
    selected_exhibits=[],
    animals=[
       Animal(
-         species='African Lion',
-         exhibit='Africa Savanna',
-         start_time='10:00 AM',
-         end_time='10:15 AM' ),
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
+         start_time=TIME_10_00_AM,
+         end_time=TIME_10_15_AM ),
       Animal(
          species='Cheetah',
-         exhibit='Africa Savanna' ),
+         exhibit=AFRICA_SAVANNA ),
    ],
    attractions=[],
    transportations=[],
@@ -97,44 +112,44 @@ INCOMPLETE_ITINERARY = ItineraryBuilder.build(
    departure_time=None )
 
 COVERING_ATTRACTION_SCHEDULED_ITINERARY = ItineraryBuilder.build(
-   date='2026-06-20',
+   date=DATE_2026_06_20,
    selected_exhibits=[],
    animals=[
       Animal(
-         species='Western Grey Kangaroo',
-         exhibit='Australasia Outdoor',
-         start_time='11:00 AM',
-         end_time='11:30 AM',
+         species=WESTERN_GREY_KANGAROO,
+         exhibit=AUSTRALASIA_OUTDOOR,
+         start_time=TIME_11_00_AM,
+         end_time=TIME_11_30_AM,
          covered_by_talk=True ),
    ],
    attractions=[
       Attraction(
-         name='Kangaroo Walk-Thru',
+         name=KANGAROO_WALK_THRU,
          free_with_admission=0,
-         start_time='11:00 AM',
-         end_time='11:30 AM' ),
+         start_time=TIME_11_00_AM,
+         end_time=TIME_11_30_AM ),
    ],
    transportations=[],
    transportation_stations=[],
    guardians_talks=[],
    wild_encounters=[],
    events=[],
-   arrival_time='10:45 AM',
-   departure_time='12:00 PM' )
+   arrival_time=TIME_10_45_AM,
+   departure_time=TIME_12_00_PM )
 
 COVERING_ATTRACTION_INCOMPLETE_ITINERARY = ItineraryBuilder.build(
-   date='2026-06-20',
+   date=DATE_2026_06_20,
    selected_exhibits=[],
    animals=[
       Animal(
-         species='Western Grey Kangaroo',
-         exhibit='Australasia Outdoor',
-         start_time='11:00 AM',
+         species=WESTERN_GREY_KANGAROO,
+         exhibit=AUSTRALASIA_OUTDOOR,
+         start_time=TIME_11_00_AM,
          end_time='11:05 AM' ),
    ],
    attractions=[
       Attraction(
-         name='Kangaroo Walk-Thru',
+         name=KANGAROO_WALK_THRU,
          free_with_admission=0 ),
    ],
    transportations=[],
@@ -197,21 +212,21 @@ def Test_Commit_TestUnscheduleMiddleAnimal_ExpectVisitTimesCleared(
       committer_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    saved_itinerary = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:50 AM',
-      departure_time='11:00 AM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_50_AM,
+      departure_time=TIME_11_00_AM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
-            start_time='10:00 AM',
-            end_time='10:15 AM',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_15_AM,
          ),
          ItineraryAnimalRecord(
             species=CHEETAH_KEY.species,
             exhibit=CHEETAH_KEY.exhibit,
-            start_time='10:30 AM',
-            end_time='10:45 AM',
+            start_time=TIME_10_30_AM,
+            end_time=TIME_10_45_AM,
          ),
       ],
    )
@@ -238,15 +253,15 @@ def Test_Commit_TestUnscheduleCoveringAttraction_ExpectVisitTimesCleared(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    kangaroo = COVERING_ATTRACTION_INCOMPLETE_ITINERARY.animals[ Position.FIRST ]
    saved_itinerary = SavedItinerary(
-      date_value='2026-06-20',
-      arrival_time='10:45 AM',
-      departure_time='12:00 PM',
+      date_value=DATE_2026_06_20,
+      arrival_time=TIME_10_45_AM,
+      departure_time=TIME_12_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='Western Grey Kangaroo',
-            exhibit='Australasia Outdoor',
-            start_time='11:00 AM',
-            end_time='11:30 AM',
+            species=WESTERN_GREY_KANGAROO,
+            exhibit=AUSTRALASIA_OUTDOOR,
+            start_time=TIME_11_00_AM,
+            end_time=TIME_11_30_AM,
             covered_by_talk=True,
          ),
       ],
@@ -255,8 +270,8 @@ def Test_Commit_TestUnscheduleCoveringAttraction_ExpectVisitTimesCleared(
             attraction=KANGAROO_WALK_THRU_KEY.name,
             old_likelihood=None,
             new_likelihood=None,
-            start_time='11:00 AM',
-            end_time='11:30 AM',
+            start_time=TIME_11_00_AM,
+            end_time=TIME_11_30_AM,
          ),
       ],
    )
@@ -292,13 +307,13 @@ def Test_Commit_TestUnscheduleGuardiansTalk_ExpectCoveredAnimalsRestored(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    zebra_row = ItineraryAnimalRecord(
       species=ZEBRA_TALK_KEY.name,
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
       start_time=ZEBRA_TALK_KEY.start_time,
       end_time='2:30 PM',
       covered_by_talk=True,
    )
    saved_itinerary = SavedItinerary(
-      date_value='2026-06-15',
+      date_value=DATE_2026_06_15,
       arrival_time='9:30 AM',
       departure_time='5:00 PM',
       guardians_talk_rows=[],

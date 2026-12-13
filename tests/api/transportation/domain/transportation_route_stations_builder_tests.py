@@ -7,6 +7,12 @@ from api.transportation.data_access.transportation_station_status_record import 
 from api.transportation.domain.transportation_route_stations_builder import TransportationRouteStationsBuilder
 from api.transportation.domain.transportation_station_context import TransportationStationContext
 
+AFRICA_STATION = 'Africa Station'
+AMERICAS_STATION = 'Americas Station'
+CLOSED_FOR_MAINTENANCE = 'Closed for maintenance.'
+DATE_2026_06_01 = '2026-06-01'
+DATE_2026_06_30 = '2026-06-30'
+MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station'
 
 STATION_COORD = 0.0
 VISIT_DATE = date( 2026, 6, 15 )
@@ -35,23 +41,23 @@ def _context(
 def Test_ResolveTransportationStationContext_TestVisitDate_ExpectNormalizedContext() -> None:
    context = TransportationRouteStationsBuilder.resolve_transportation_station_context(
       route=ROUTE_NAME,
-      stations_on_route=[ 'Africa Station' ],
+      stations_on_route=[ AFRICA_STATION ],
       year=2026,
       month=6,
       day=15,
-      transportation_stations_to_include=[ 'Americas Station' ] )
+      transportation_stations_to_include=[ AMERICAS_STATION ] )
 
    assert context.route == ROUTE_NAME
    assert context.target_date == VISIT_DATE
-   assert context.stations_on_route == [ 'Africa Station' ]
-   assert context.transportation_stations_to_include == [ 'Americas Station' ]
+   assert context.stations_on_route == [ AFRICA_STATION ]
+   assert context.transportation_stations_to_include == [ AMERICAS_STATION ]
 
 
 def Test_IsTransportationStationOnRoute_TestIncludedOffRouteStation_ExpectTrue() -> None:
-   station_record = _station_record( 'Americas Station' )
+   station_record = _station_record( AMERICAS_STATION )
    context = _context(
-      stations_on_route=[ 'Africa Station' ],
-      transportation_stations_to_include=[ 'Americas Station' ] )
+      stations_on_route=[ AFRICA_STATION ],
+      transportation_stations_to_include=[ AMERICAS_STATION ] )
 
    flag = TransportationRouteStationsBuilder.is_transportation_station_on_route(
       station_record,
@@ -63,11 +69,11 @@ def Test_IsTransportationStationOnRoute_TestIncludedOffRouteStation_ExpectTrue()
 def Test_IsTransportationStationClosed_TestActiveClosure_ExpectTrue() -> None:
    status_records = [
       TransportationStationStatusRecord(
-         station='Africa Station',
-         closed_start='2026-06-01',
-         closed_end='2026-06-30',
+         station=AFRICA_STATION,
+         closed_start=DATE_2026_06_01,
+         closed_end=DATE_2026_06_30,
          is_closed=True,
-         closed_message='Closed for maintenance.' ),
+         closed_message=CLOSED_FOR_MAINTENANCE ),
    ]
 
    flag = TransportationRouteStationsBuilder.is_transportation_station_closed(
@@ -79,37 +85,37 @@ def Test_IsTransportationStationClosed_TestActiveClosure_ExpectTrue() -> None:
 
 def Test_BuildRouteTransportationStations_TestClosedOnRouteStation_ExpectExcluded() -> None:
    station_records = [
-      _station_record( 'Africa Station' ),
-      _station_record( 'Americas Station' ),
+      _station_record( AFRICA_STATION ),
+      _station_record( AMERICAS_STATION ),
    ]
    status_records = [
       TransportationStationStatusRecord(
-         station='Africa Station',
-         closed_start='2026-06-01',
-         closed_end='2026-06-30',
+         station=AFRICA_STATION,
+         closed_start=DATE_2026_06_01,
+         closed_end=DATE_2026_06_30,
          is_closed=True,
-         closed_message='Closed for maintenance.' ),
+         closed_message=CLOSED_FOR_MAINTENANCE ),
    ]
-   context = _context( stations_on_route=[ 'Africa Station', 'Americas Station' ] )
+   context = _context( stations_on_route=[ AFRICA_STATION, AMERICAS_STATION ] )
 
    stations = TransportationRouteStationsBuilder.build_route_transportation_stations(
       station_records,
       status_records,
       context )
 
-   assert [ station.name for station in stations ] == [ 'Americas Station' ]
+   assert [ station.name for station in stations ] == [ AMERICAS_STATION ]
 
 
 def Test_BuildRouteTransportationStations_TestWinterRouteStationList_ExpectOffRouteStationExcluded() -> None:
    station_records = [
       _station_record( 'Africa Zoomobile Station' ),
-      _station_record( 'Main Zoomobile Station' ),
+      _station_record( MAIN_ZOOMOBILE_STATION ),
    ]
-   context = _context( stations_on_route=[ 'Main Zoomobile Station' ] )
+   context = _context( stations_on_route=[ MAIN_ZOOMOBILE_STATION ] )
 
    stations = TransportationRouteStationsBuilder.build_route_transportation_stations(
       station_records,
       [],
       context )
 
-   assert [ station.name for station in stations ] == [ 'Main Zoomobile Station' ]
+   assert [ station.name for station in stations ] == [ MAIN_ZOOMOBILE_STATION ]

@@ -7,6 +7,8 @@ from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
 from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.transportation_route_leg_marker_provider import TransportationRouteLegMarkerProvider
 
+TIME_10_00_AM = '10:00 AM'
+TIME_10_20_AM = '10:20 AM'
 
 MAIN = 'Main Zoomobile Station'
 CANADA = 'Canadian Domain Zoomobile Station'
@@ -49,8 +51,8 @@ def Test_Build_TestDiscontinuousLegs_ExpectSplitSequences(
    first_leg = _leg(
       from_station=MAIN,
       to_station=CANADA,
-      start_time='10:00 AM',
-      end_time='10:20 AM' )
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_20_AM )
    second_leg = _leg(
       from_station=TUNDRA,
       to_station=EURASIA,
@@ -74,8 +76,8 @@ def Test_Build_TestConsecutiveLegs_ExpectConcatenatedSequence(
    first_leg = _leg(
       from_station=MAIN,
       to_station=CANADA,
-      start_time='10:00 AM',
-      end_time='10:20 AM' )
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_20_AM )
    second_leg = _leg(
       from_station=CANADA,
       to_station=AFRICA,

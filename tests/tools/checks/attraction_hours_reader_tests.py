@@ -4,6 +4,21 @@ import pytest
 
 from tools.checks.attraction_hours_reader import AttractionHoursReader
 
+OPEN_DAILY = 'Open Daily'
+OPEN_WEEKENDS_HOLIDAYS = 'Open Weekends & Holidays'
+SPLASH_ISLAND = 'Splash Island'
+STRONG_10_00AM_4_30PM_STRONG_STRONG_WEATHER_PERMIT = '<strong>10:00am - 4:30pm</strong><strong>Weather Permitting</strong>'
+STRONG_10_30AM_6_00PM_STRONG = '<strong>10:30am - 6:00pm</strong>'
+STRONG_DURING_ZOO_HOURS_STRONG = '<strong>During Zoo Hours</strong>'
+STRONG_WEATHER_PERMITTING_STRONG = '<strong>Weather Permitting</strong>'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_30_AM = '10:30 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_4_00_PM = '4:00 PM'
+TIME_4_30_PM = '4:30 PM'
+TIME_6_00_PM = '6:00 PM'
+TIME_9_30_AM = '9:30 AM'
+TUNDRAAIR_RIDE = 'TundraAir Ride'
 
 def _card( title: str, status: str, extra: str = '' ) -> str:
    return (
@@ -16,49 +31,49 @@ def _card( title: str, status: str, extra: str = '' ) -> str:
 def Test_Parse_TestLabeledWeekdayAndWeekend_ExpectBothPairs() -> None:
    card = _card(
       'Zoomobile',
-      'Open Daily',
+      OPEN_DAILY,
       '<strong>Weekdays: 10:00am - 4:00pm Weekends/Holidays: 10:00am - 5:30pm</strong>',
    )
    hours = AttractionHoursReader.parse( card, card )
 
    assert hours != None
-   assert hours.weekday_opens == '10:00 AM'
-   assert hours.weekday_closes == '4:00 PM'
-   assert hours.weekend_opens == '10:00 AM'
+   assert hours.weekday_opens == TIME_10_00_AM
+   assert hours.weekday_closes == TIME_4_00_PM
+   assert hours.weekend_opens == TIME_10_00_AM
    assert hours.weekend_closes == '5:30 PM'
 
 
 def Test_Parse_TestFridayAndWeekend_ExpectFridayOnWeekdays() -> None:
    card = _card(
-      'TundraAir Ride',
+      TUNDRAAIR_RIDE,
       'Open Fridays/Weekends/Holidays',
       '<strong>Fridays: 11:00am - 4:30pm Weekends/Holidays: 11:00am - 6:00pm</strong>',
    )
    hours = AttractionHoursReader.parse( card, card )
 
    assert hours != None
-   assert hours.weekday_opens == '11:00 AM'
-   assert hours.weekday_closes == '4:30 PM'
-   assert hours.weekend_opens == '11:00 AM'
-   assert hours.weekend_closes == '6:00 PM'
+   assert hours.weekday_opens == TIME_11_00_AM
+   assert hours.weekday_closes == TIME_4_30_PM
+   assert hours.weekend_opens == TIME_11_00_AM
+   assert hours.weekend_closes == TIME_6_00_PM
 
 
 def Test_Parse_TestWeekdaysAfterFriday_ExpectWeekdayLabel() -> None:
    card = _card(
-      'TundraAir Ride',
-      'Open Daily',
+      TUNDRAAIR_RIDE,
+      OPEN_DAILY,
       '<strong>Fridays: 11:00am - 4:30pm Weekdays: 10:00am - 6:00pm</strong>',
    )
    hours = AttractionHoursReader.parse( card, card )
 
    assert hours != None
-   assert hours.weekday_opens == '10:00 AM'
-   assert hours.weekday_closes == '6:00 PM'
+   assert hours.weekday_opens == TIME_10_00_AM
+   assert hours.weekday_closes == TIME_6_00_PM
 
 
 def Test_Parse_TestSingleWeekendSpan_ExpectWeekendOnly() -> None:
    card = _card(
-      'Splash Island',
+      SPLASH_ISLAND,
       'Open Weekends Until September 29',
       '<strong>11:00am - 5:00pm</strong>',
    )
@@ -66,23 +81,23 @@ def Test_Parse_TestSingleWeekendSpan_ExpectWeekendOnly() -> None:
 
    assert hours != None
    assert hours.weekday_opens == None
-   assert hours.weekend_opens == '11:00 AM'
+   assert hours.weekend_opens == TIME_11_00_AM
    assert hours.weekend_closes == '5:00 PM'
 
 
 def Test_Parse_TestSingleDailySpan_ExpectBothPairs() -> None:
    card = _card(
-      'Splash Island',
-      'Open Daily',
-      '<strong>10:30am - 6:00pm</strong>',
+      SPLASH_ISLAND,
+      OPEN_DAILY,
+      STRONG_10_30AM_6_00PM_STRONG,
    )
    hours = AttractionHoursReader.parse( card, card )
 
    assert hours != None
-   assert hours.weekday_opens == '10:30 AM'
-   assert hours.weekday_closes == '6:00 PM'
-   assert hours.weekend_opens == '10:30 AM'
-   assert hours.weekend_closes == '6:00 PM'
+   assert hours.weekday_opens == TIME_10_30_AM
+   assert hours.weekday_closes == TIME_6_00_PM
+   assert hours.weekend_opens == TIME_10_30_AM
+   assert hours.weekend_closes == TIME_6_00_PM
 
 
 def Test_Parse_TestWordTo_ExpectWeekendSpan() -> None:
@@ -95,36 +110,36 @@ def Test_Parse_TestWordTo_ExpectWeekendSpan() -> None:
 
    assert hours != None
    assert hours.weekday_opens == None
-   assert hours.weekend_opens == '11:00 AM'
-   assert hours.weekend_closes == '6:00 PM'
+   assert hours.weekend_opens == TIME_11_00_AM
+   assert hours.weekend_closes == TIME_6_00_PM
 
 
 def Test_Parse_TestDuringZooHours_ExpectHeaderPairs() -> None:
-   card = _card( 'Kids Zoo', 'Open Daily', '<strong>During Zoo Hours</strong>' )
+   card = _card( 'Kids Zoo', OPEN_DAILY, STRONG_DURING_ZOO_HOURS_STRONG )
    page = 'Weekdays: 9:30am - 4:30pm Weekends: 9:30am - 6:00pm' + card
    hours = AttractionHoursReader.parse( card, page )
 
    assert hours != None
-   assert hours.weekday_opens == '9:30 AM'
-   assert hours.weekday_closes == '4:30 PM'
-   assert hours.weekend_opens == '9:30 AM'
-   assert hours.weekend_closes == '6:00 PM'
+   assert hours.weekday_opens == TIME_9_30_AM
+   assert hours.weekday_closes == TIME_4_30_PM
+   assert hours.weekend_opens == TIME_9_30_AM
+   assert hours.weekend_closes == TIME_6_00_PM
 
 
 def Test_Parse_TestDailyHeader_ExpectBothPairs() -> None:
-   card = _card( 'Greenhouse', 'Open Daily', '<strong>During Zoo Hours</strong>' )
+   card = _card( 'Greenhouse', OPEN_DAILY, STRONG_DURING_ZOO_HOURS_STRONG )
    page = 'Daily 9:30am – 4:30pm' + card
    hours = AttractionHoursReader.parse( card, page )
 
    assert hours != None
-   assert hours.weekday_opens == '9:30 AM'
-   assert hours.weekday_closes == '4:30 PM'
-   assert hours.weekend_opens == '9:30 AM'
-   assert hours.weekend_closes == '4:30 PM'
+   assert hours.weekday_opens == TIME_9_30_AM
+   assert hours.weekday_closes == TIME_4_30_PM
+   assert hours.weekend_opens == TIME_9_30_AM
+   assert hours.weekend_closes == TIME_4_30_PM
 
 
 def Test_Parse_TestWeatherPermitting_ExpectNoHours() -> None:
-   card = _card( 'Zoomobile', 'Open Daily', '<strong>Weather Permitting</strong>' )
+   card = _card( 'Zoomobile', OPEN_DAILY, STRONG_WEATHER_PERMITTING_STRONG )
 
    assert AttractionHoursReader.parse( card, card ) == None
 
@@ -132,7 +147,7 @@ def Test_Parse_TestWeatherPermitting_ExpectNoHours() -> None:
 def Test_Parse_TestTimesMayVary_ExpectNoHours() -> None:
    card = _card(
       'Kangaroo Walk-Thru',
-      'Open Weekends & Holidays',
+      OPEN_WEEKENDS_HOLIDAYS,
       '<strong>Times May Vary</strong>',
    )
 
@@ -141,8 +156,8 @@ def Test_Parse_TestTimesMayVary_ExpectNoHours() -> None:
 
 def Test_Parse_TestCommentedHours_ExpectNoHours() -> None:
    card = _card(
-      'Splash Island',
-      'Open Daily',
+      SPLASH_ISLAND,
+      OPEN_DAILY,
       '<!-- <b>10:30am - 6:00pm</b> --><strong>Weather Permitting</strong>',
    )
 
@@ -151,40 +166,40 @@ def Test_Parse_TestCommentedHours_ExpectNoHours() -> None:
 
 def Test_Parse_TestClosedForTheSeason_ExpectNoHours() -> None:
    card = _card(
-      'Splash Island',
+      SPLASH_ISLAND,
       'Closed for the Season',
-      '<strong>10:30am - 6:00pm</strong>',
+      STRONG_10_30AM_6_00PM_STRONG,
    )
 
    assert AttractionHoursReader.parse( card, card ) == None
 
 
 def Test_Parse_TestWeekendStatusOnDescription_ExpectWeekendOnly() -> None:
-   description = '<strong>10:00am - 4:30pm</strong><strong>Weather Permitting</strong>'
+   description = STRONG_10_00AM_4_30PM_STRONG_STRONG_WEATHER_PERMIT
    hours = AttractionHoursReader.parse(
       description,
       description,
-      'Open Weekends & Holidays',
+      OPEN_WEEKENDS_HOLIDAYS,
    )
 
    assert hours != None
    assert hours.weekday_opens == None
-   assert hours.weekend_opens == '10:00 AM'
-   assert hours.weekend_closes == '4:30 PM'
+   assert hours.weekend_opens == TIME_10_00_AM
+   assert hours.weekend_closes == TIME_4_30_PM
 
 
 def Test_Parse_TestClockWithoutSpace_ExpectHours() -> None:
    description = '<strong>10:00am-4:00pm</strong>'
-   hours = AttractionHoursReader.parse( description, description, 'Open Weekends & Holidays' )
+   hours = AttractionHoursReader.parse( description, description, OPEN_WEEKENDS_HOLIDAYS )
 
    assert hours != None
-   assert hours.weekend_opens == '10:00 AM'
-   assert hours.weekend_closes == '4:00 PM'
+   assert hours.weekend_opens == TIME_10_00_AM
+   assert hours.weekend_closes == TIME_4_00_PM
 
 
 def Test_Published_TestTourDescription_ExpectWeekendHours( monkeypatch: pytest.MonkeyPatch ) -> None:
    def tour_description( cls: type, href: str ) -> str:
-      return '<strong>10:00am - 4:30pm</strong><strong>Weather Permitting</strong>'
+      return STRONG_10_00AM_4_30PM_STRONG_STRONG_WEATHER_PERMIT
 
    monkeypatch.setattr(
       AttractionHoursReader,
@@ -193,12 +208,12 @@ def Test_Published_TestTourDescription_ExpectWeekendHours( monkeypatch: pytest.M
    )
    card = _card(
       'Conservation Carousel',
-      'Open Weekends & Holidays',
-      '<strong>Weather Permitting</strong>',
+      OPEN_WEEKENDS_HOLIDAYS,
+      STRONG_WEATHER_PERMITTING_STRONG,
    )
    hours = AttractionHoursReader.published( card, card, '/tickets/carousel' )
 
    assert hours != None
    assert hours.weekday_opens == None
-   assert hours.weekend_opens == '10:00 AM'
-   assert hours.weekend_closes == '4:30 PM'
+   assert hours.weekend_opens == TIME_10_00_AM
+   assert hours.weekend_closes == TIME_4_30_PM

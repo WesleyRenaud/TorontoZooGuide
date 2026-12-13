@@ -3,6 +3,9 @@ from __future__ import annotations
 from api.guardians.data_access.meet_the_guardians_talk_record import MeetTheGuardiansTalkRecord
 from api.guardians.domain.guardians_talk_builder import GuardiansTalkBuilder
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+ZEBRA_TALK = 'Zebra Talk'
 
 STATION_COORD = 0.0
 
@@ -17,8 +20,8 @@ def _talk_record( *, name: str, location: str ) -> MeetTheGuardiansTalkRecord:
 
 
 def Test_BuildDetails_TestNoIncludeFilter_ExpectAllTalksSorted() -> None:
-   zebra_talk = _talk_record( name='Zebra Talk', location='Africa Savanna' )
-   african_lion = _talk_record( name='African Lion', location='Africa Savanna' )
+   zebra_talk = _talk_record( name=ZEBRA_TALK, location=AFRICA_SAVANNA )
+   african_lion = _talk_record( name=AFRICAN_LION, location=AFRICA_SAVANNA )
    records = [ zebra_talk, african_lion ]
 
    talks = GuardiansTalkBuilder.build_details( records )
@@ -30,8 +33,8 @@ def Test_BuildDetails_TestNoIncludeFilter_ExpectAllTalksSorted() -> None:
 
 
 def Test_BuildDetails_TestIncludeFilter_ExpectMatchingTalkOnly() -> None:
-   african_lion = _talk_record( name='African Lion', location='Africa Savanna' )
-   zebra_talk = _talk_record( name='Zebra Talk', location='Africa Savanna' )
+   african_lion = _talk_record( name=AFRICAN_LION, location=AFRICA_SAVANNA )
+   zebra_talk = _talk_record( name=ZEBRA_TALK, location=AFRICA_SAVANNA )
    records = [ african_lion, zebra_talk ]
    include = [ african_lion.name.lower() ]
 
@@ -43,7 +46,7 @@ def Test_BuildDetails_TestIncludeFilter_ExpectMatchingTalkOnly() -> None:
 
 
 def Test_BuildDetails_TestEmptyIncludeList_ExpectNoTalks() -> None:
-   african_lion = _talk_record( name='African Lion', location='Africa Savanna' )
+   african_lion = _talk_record( name=AFRICAN_LION, location=AFRICA_SAVANNA )
    records = [ african_lion ]
 
    talks = GuardiansTalkBuilder.build_details(

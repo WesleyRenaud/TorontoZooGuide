@@ -24,6 +24,11 @@ from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums import ItineraryVisitWindowOverflowEnd
 from api.shared.enums.position import Position
 
+AFRICAN_RAINFOREST = 'African Rainforest'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_30_AM = '10:30 AM'
+TIME_12_30_PM = '12:30 PM'
+TIME_2_00_PM = '2:00 PM'
 
 ARRIVAL_TIME = '11:00 AM'
 DEPARTURE_TIME = '1:00 PM'
@@ -36,8 +41,8 @@ def _talk_diff() -> GuardiansTalkDiff:
    return GuardiansTalkDiff(
       name=TALK_NAME,
       is_deleted=False,
-      start_time='10:00 AM',
-      end_time='10:30 AM' )
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_30_AM )
 
 
 def _attraction_diff() -> AttractionDiff:
@@ -45,15 +50,15 @@ def _attraction_diff() -> AttractionDiff:
       name=ATTRACTION_NAME,
       old_likelihood=None,
       new_likelihood=100,
-      start_time='12:30 PM',
-      end_time='2:00 PM' )
+      start_time=TIME_12_30_PM,
+      end_time=TIME_2_00_PM )
 
 
 def _talk_issue() -> ItinerarySaveIssueItem:
    return ItinerarySaveIssueItem(
       name=TALK_NAME,
-      start_time='10:00 AM',
-      end_time='10:30 AM',
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_30_AM,
       item_type=ItinerarySaveIssueItemType.GUARDIANS_TALK,
       overflow_end=ItineraryVisitWindowOverflowEnd.ARRIVAL )
 
@@ -61,8 +66,8 @@ def _talk_issue() -> ItinerarySaveIssueItem:
 def _attraction_issue() -> ItinerarySaveIssueItem:
    return ItinerarySaveIssueItem(
       name=ATTRACTION_NAME,
-      start_time='12:30 PM',
-      end_time='2:00 PM',
+      start_time=TIME_12_30_PM,
+      end_time=TIME_2_00_PM,
       item_type=ItinerarySaveIssueItemType.ATTRACTION,
       overflow_end=ItineraryVisitWindowOverflowEnd.DEPARTURE )
 
@@ -109,7 +114,7 @@ def Test_Resolve_TestKeepTalkDropAttraction_ExpectPartitionAndExpandedTimes(
          VisitWindowOverflowKeepItem(
             name=TALK_NAME,
             item_type=ItinerarySaveIssueItemType.GUARDIANS_TALK,
-            start_time='10:00 AM' ),
+            start_time=TIME_10_00_AM ),
       ],
       ARRIVAL_TIME,
       DEPARTURE_TIME )
@@ -157,7 +162,7 @@ def Test_ApplyToContext_TestDropAttractionKeepTalk_ExpectFilteredAndExpanded(
          VisitWindowOverflowKeepItem(
             name=TALK_NAME,
             item_type=ItinerarySaveIssueItemType.GUARDIANS_TALK,
-            start_time='10:00 AM' ),
+            start_time=TIME_10_00_AM ),
       ] )
 
    conn.close()
@@ -197,15 +202,15 @@ def Test_DropSavedItems_TestTalkEncounterAndUnknown_ExpectTypedKeysAndSkip(
       'apply',
       lambda cur, schedule_item_key: applied.append( schedule_item_key ) )
    encounter_issue = ItinerarySaveIssueItem(
-      name='African Rainforest',
-      start_time='12:30 PM',
-      end_time='2:00 PM',
+      name=AFRICAN_RAINFOREST,
+      start_time=TIME_12_30_PM,
+      end_time=TIME_2_00_PM,
       item_type=ItinerarySaveIssueItemType.WILD_ENCOUNTER,
       overflow_end=ItineraryVisitWindowOverflowEnd.DEPARTURE )
    unknown_issue = ItinerarySaveIssueItem(
-      name='African Lion',
-      start_time='10:00 AM',
-      end_time='10:30 AM',
+      name=TALK_NAME,
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_30_AM,
       item_type=ItinerarySaveIssueItemType.ANIMAL,
       overflow_end=ItineraryVisitWindowOverflowEnd.ARRIVAL )
 
@@ -218,12 +223,12 @@ def Test_DropSavedItems_TestTalkEncounterAndUnknown_ExpectTypedKeysAndSkip(
    assert applied == [
       GuardiansTalkScheduleItemKey(
          name=TALK_NAME,
-         start_time='10:00 AM',
-         end_time='10:30 AM' ),
+         start_time=TIME_10_00_AM,
+         end_time=TIME_10_30_AM ),
       WildEncounterScheduleItemKey(
-         name='African Rainforest',
-         start_time='12:30 PM',
-         end_time='2:00 PM' ),
+         name=AFRICAN_RAINFOREST,
+         start_time=TIME_12_30_PM,
+         end_time=TIME_2_00_PM ),
    ]
 
 

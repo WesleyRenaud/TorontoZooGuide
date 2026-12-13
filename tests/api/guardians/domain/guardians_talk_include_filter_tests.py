@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from api.guardians.domain.guardians_talk_include_filter import GuardiansTalkIncludeFilter
 
+AFRICAN_LION = 'African Lion'
 
 def Test_FromOptionalList_TestNone_ExpectAllTalksAllowed() -> None:
-   talk_name = 'African Lion'
+   talk_name = AFRICAN_LION
 
    include_filter = GuardiansTalkIncludeFilter.from_optional_list( None )
 
@@ -21,7 +22,7 @@ def Test_ShouldReturnEmpty_TestExplicitEmptyList_ExpectTrue() -> None:
 
 
 def Test_AllowsTalkName_TestIncludedName_ExpectTrue() -> None:
-   talk_name = 'African Lion'
+   talk_name = AFRICAN_LION
    include_filter = GuardiansTalkIncludeFilter.from_optional_list( [ f' { talk_name } ' ] )
 
    allowed = include_filter.allows_talk_name( talk_name.lower() )
@@ -30,7 +31,7 @@ def Test_AllowsTalkName_TestIncludedName_ExpectTrue() -> None:
 
 
 def Test_AllowsTalkName_TestExcludedName_ExpectFalse() -> None:
-   talk_name = 'African Lion'
+   talk_name = AFRICAN_LION
    other_name = 'Masai Giraffe'
    include_filter = GuardiansTalkIncludeFilter.from_optional_list( [ talk_name ] )
 

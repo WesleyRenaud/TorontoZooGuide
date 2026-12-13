@@ -13,6 +13,8 @@ from tools.checks.animal_off_for_season_in_app_not_on_website_checker import Ani
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
+AFRICA_SAVANNA = 'Africa Savanna'
+MARABOU_STORK = 'Marabou stork'
 
 class OffSeasonAnimal( NamedTuple ):
    species: str
@@ -103,7 +105,7 @@ def _write_database(
       off_season: list[ OffSeasonAnimal ],
       curves: list[ SeasonCurve ],
       closures: list[ SeasonClosure ] | None = None,
-      home_exhibit: str = 'Africa Savanna',
+      home_exhibit: str = AFRICA_SAVANNA,
       until_month: int = 4 ) -> None:
    if closures == None:
       closures = []
@@ -147,7 +149,7 @@ def _write_database(
                   OFF_DISPLAY_FOR_SEASON
                ) VALUES ( ?, ?, 1, ?, ?, ?, 1 )
          """,
-         ( name, 'Africa Savanna', name, start, end ),
+         ( name, AFRICA_SAVANNA, name, start, end ),
       )
 
    for scheduled_date, yesterday_value, today_value in curves:
@@ -161,7 +163,7 @@ def _write_database(
                   VALUE
                ) VALUES ( ?, ?, ?, ?, ? )
          """,
-         ( STORK, 'Africa Savanna', yesterday.month, yesterday.day, yesterday_value ),
+         ( STORK, AFRICA_SAVANNA, yesterday.month, yesterday.day, yesterday_value ),
       )
       connection.execute(
          """   INSERT INTO AnimalDaySeasonalViewabilityMultiplier (
@@ -172,7 +174,7 @@ def _write_database(
                   VALUE
                ) VALUES ( ?, ?, ?, ?, ? )
          """,
-         ( STORK, 'Africa Savanna', scheduled_date.month, scheduled_date.day, today_value ),
+         ( STORK, AFRICA_SAVANNA, scheduled_date.month, scheduled_date.day, today_value ),
       )
 
    for exhibit, start, end, closed_for_season in closures:
@@ -196,7 +198,7 @@ def _write_database(
    connection.close()
 
 
-def _page( animals: list[ str ], section: str = 'Africa Savanna' ) -> str:
+def _page( animals: list[ str ], section: str = AFRICA_SAVANNA ) -> str:
    cards = []
 
    for name in animals:
@@ -261,7 +263,7 @@ def Test_CheckSchedules_TestRampDownAppOnly_ExpectAppMiss(
 
    assert result == 0
    assert f'  { STORK }' in output
-   assert AnimalDetailImage.source( 'Africa Savanna', STORK ) in output
+   assert AnimalDetailImage.source( AFRICA_SAVANNA, STORK ) in output
    assert CheckReport.text( 'checks.setOnDisplayForSeason' ) in output
    assert TORTOISE not in output
    assert species == [ ( TORTOISE, ) ]
@@ -280,7 +282,7 @@ def Test_CheckSchedules_TestRampDownMatch_ExpectNoIssues(
       [ OffSeasonAnimal( STORK, STEADY.isoformat(), None ) ],
       [ SeasonCurve( STEADY, 1.0, 0.5 ) ],
    )
-   _install_page( monkeypatch, _page( [ 'Marabou stork' ] ) )
+   _install_page( monkeypatch, _page( [ MARABOU_STORK ] ) )
 
    result, output = _check( database, STEADY, capsys )
 
@@ -373,7 +375,7 @@ def Test_CheckSchedules_TestOffDisplayOnSteadyDate_ExpectNoAppMiss(
       [ OffSeasonAnimal( STORK, STEADY.isoformat(), None ) ],
       [ SeasonCurve( STEADY, 1.0, 1.0 ) ],
    )
-   _install_page( monkeypatch, _page( [ 'Marabou stork' ] ) )
+   _install_page( monkeypatch, _page( [ MARABOU_STORK ] ) )
 
    result, output = _check( database, STEADY, capsys )
 

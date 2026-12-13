@@ -3,6 +3,7 @@ from __future__ import annotations
 from api.guardians.scheduling.guardians_talk_day_schedule_finder import GuardiansTalkDayScheduleFinder
 from api.models.guardians_talk import GuardiansTalk
 
+AFRICAN_LION = 'African Lion'
 
 STATION_COORD = 0.0
 TALK_TIME = '10:00 AM'
@@ -10,7 +11,7 @@ TALK_TIME = '10:00 AM'
 
 def _talk(
       *,
-      name: str = 'African Lion',
+      name: str = AFRICAN_LION,
       start_time: str = TALK_TIME,
       is_available: bool = True,
       enclosure_name: str | None = None ) -> GuardiansTalk:
@@ -29,7 +30,7 @@ def Test_FindOnDaySchedule_TestInvalidStartTime_ExpectNone() -> None:
 
    match = GuardiansTalkDayScheduleFinder.find_on_day_schedule(
       day_schedule,
-      'African Lion',
+      AFRICAN_LION,
       start_time='not-a-time',
       enclosure_name=None )
 
@@ -46,7 +47,7 @@ def Test_FindOnDaySchedule_TestMatchingTalk_ExpectTalk() -> None:
       enclosure_name=None )
 
    assert match is not None
-   assert match.name == 'African Lion'
+   assert match.name == AFRICAN_LION
    assert match.start_time == TALK_TIME
 
 
@@ -67,7 +68,7 @@ def Test_FindOnDaySchedule_TestWrongStartTime_ExpectNone() -> None:
 
    match = GuardiansTalkDayScheduleFinder.find_on_day_schedule(
       day_schedule,
-      'African Lion',
+      AFRICAN_LION,
       start_time='11:00 AM',
       enclosure_name=None )
 
@@ -80,7 +81,7 @@ def Test_FindOnDaySchedule_TestDifferentEnclosure_ExpectNone() -> None:
 
    match = GuardiansTalkDayScheduleFinder.find_on_day_schedule(
       day_schedule,
-      'African Lion',
+      AFRICAN_LION,
       start_time=TALK_TIME,
       enclosure_name='Giraffe House' )
 
@@ -96,7 +97,7 @@ def Test_FindOnDaySchedule_TestUnavailableTalk_ExpectUnavailableMatch() -> None:
 
    match = GuardiansTalkDayScheduleFinder.find_on_day_schedule(
       day_schedule,
-      'African Lion',
+      AFRICAN_LION,
       start_time=TALK_TIME,
       enclosure_name=None )
 

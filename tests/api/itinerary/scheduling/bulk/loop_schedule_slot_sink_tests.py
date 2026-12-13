@@ -14,6 +14,12 @@ from api.itinerary.transportation.transportation_route_leg_segment import Transp
 from api.shared.calendar_dates import DateValues
 from api.shared.enums.position import Position
 
+DATE_2026_06_20 = '2026-06-20'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_08_AM = '10:08 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_11_20_AM = '11:20 AM'
+
 LION = ItineraryAnimalRecord(
    species='African Lion',
    exhibit='Africa Savanna',
@@ -83,11 +89,11 @@ def Test_Save_TestPersistDisabled_ExpectSlotsRecordedAndBlockersUpdated(
       slot_sink_conn: sqlite3.Connection ) -> None:
    sink = LoopScheduleSlotSink( persist=False )
    blockers: list[ TimeBlock ] = []
-   animal_start_time = '10:00 AM'
-   attraction_start_time = '11:00 AM'
+   animal_start_time = TIME_10_00_AM
+   attraction_start_time = TIME_11_00_AM
    slots = [
-      ( LION, animal_start_time, '10:08 AM' ),
-      ( CAROUSEL, attraction_start_time, '11:20 AM' ),
+      ( LION, animal_start_time, TIME_10_08_AM ),
+      ( CAROUSEL, attraction_start_time, TIME_11_20_AM ),
    ]
 
    saved = sink.save( slot_sink_conn, blockers, slots )
@@ -105,8 +111,8 @@ def Test_Save_TestPersistAnimalSlot_ExpectDatabaseUpdated(
       slot_sink_conn: sqlite3.Connection ) -> None:
    sink = LoopScheduleSlotSink( persist=True )
    blockers: list[ TimeBlock ] = []
-   start_time = '10:00 AM'
-   end_time = '10:08 AM'
+   start_time = TIME_10_00_AM
+   end_time = TIME_10_08_AM
 
    saved = sink.save(
       slot_sink_conn,
@@ -132,8 +138,8 @@ def Test_Save_TestPersistAttractionSlot_ExpectDatabaseUpdated(
       slot_sink_conn: sqlite3.Connection ) -> None:
    sink = LoopScheduleSlotSink( persist=True )
    blockers: list[ TimeBlock ] = []
-   start_time = '11:00 AM'
-   end_time = '11:20 AM'
+   start_time = TIME_11_00_AM
+   end_time = TIME_11_20_AM
 
    saved = sink.save(
       slot_sink_conn,
@@ -172,7 +178,7 @@ def Test_Save_TestPersistTransportationSlot_ExpectScheduleApplied(
 
    monkeypatch.setattr(
       'api.itinerary.scheduling.bulk.loop_schedule_slot_sink.ItineraryProvider.fetch_itinerary_date',
-      lambda conn: '2026-06-20' )
+      lambda conn: DATE_2026_06_20 )
    monkeypatch.setattr(
       'api.itinerary.scheduling.bulk.loop_schedule_slot_sink.TransportationDayLoopFetcher.fetch',
       lambda conn, *, transportation, target_date: day_loop )
@@ -185,10 +191,10 @@ def Test_Save_TestPersistTransportationSlot_ExpectScheduleApplied(
    saved = sink.save(
       slot_sink_conn,
       [],
-      [ ( zoomobile, '10:00 AM', '11:00 AM' ) ] )
+      [ ( zoomobile, TIME_10_00_AM, TIME_11_00_AM ) ] )
 
    assert saved is True
-   assert apply_calls == [ ( 'Zoomobile', '10:00 AM', 'summer' ) ]
+   assert apply_calls == [ ( 'Zoomobile', TIME_10_00_AM, 'summer' ) ]
 
 
 def Test_Save_TestTransportationDayLoopMissing_ExpectFalse(
@@ -202,7 +208,7 @@ def Test_Save_TestTransportationDayLoopMissing_ExpectFalse(
 
    monkeypatch.setattr(
       'api.itinerary.scheduling.bulk.loop_schedule_slot_sink.ItineraryProvider.fetch_itinerary_date',
-      lambda conn: '2026-06-20' )
+      lambda conn: DATE_2026_06_20 )
    monkeypatch.setattr(
       'api.itinerary.scheduling.bulk.loop_schedule_slot_sink.TransportationDayLoopFetcher.fetch',
       lambda conn, *, transportation, target_date: None )
@@ -211,7 +217,7 @@ def Test_Save_TestTransportationDayLoopMissing_ExpectFalse(
    saved = sink.save(
       slot_sink_conn,
       [],
-      [ ( zoomobile, '10:00 AM', '11:00 AM' ) ] )
+      [ ( zoomobile, TIME_10_00_AM, TIME_11_00_AM ) ] )
 
    assert saved is False
 
@@ -228,7 +234,7 @@ def Test_Save_TestPersistFailure_ExpectRollbackAndFalse(
    saved = sink.save(
       slot_sink_conn,
       blockers,
-      [ ( LION, '10:00 AM', '10:08 AM' ) ] )
+      [ ( LION, TIME_10_00_AM, TIME_10_08_AM ) ] )
 
    assert saved is False
    assert blockers == []

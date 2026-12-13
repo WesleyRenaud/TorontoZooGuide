@@ -6,6 +6,16 @@ import pytest
 
 from api.animals.data_access.animal_information_provider import AnimalInformationProvider
 
+BEST_IN_MORNING = 'Best in morning.'
+CUBS_STAY_WITH_MOTHER = 'Cubs stay with mother.'
+LARGE_ORANGE_CAT_WITH_STRIPES = 'Large orange cat with stripes.'
+LOOK_FOR_STRIPED_COATS = 'Look for striped coats.'
+MORE_ACTIVE_IN_COOL_WEATHER = 'More active in cool weather.'
+OUTDOOR_YARDS_PREFERRED = 'Outdoor yards preferred.'
+PANTHERA_TIGRIS_ALTAICA = 'Panthera tigris altaica'
+RUSSIAN_FAR_EAST = 'Russian Far East.'
+THICK_COAT = 'Thick coat.'
+TWO_ADULTS_ON_EXHIBIT = 'Two adults on exhibit.'
 
 SPECIES = 'Amur Tiger'
 OTHER_SPECIES = 'Snow Leopard'
@@ -71,16 +81,16 @@ def _insert_animal(
       """,
       (
          species,
-         'Panthera tigris altaica',
-         'Look for striped coats.',
-         'More active in cool weather.',
-         'Large orange cat with stripes.',
-         'Russian Far East.',
+         PANTHERA_TIGRIS_ALTAICA,
+         LOOK_FOR_STRIPED_COATS,
+         MORE_ACTIVE_IN_COOL_WEATHER,
+         LARGE_ORANGE_CAT_WITH_STRIPES,
+         RUSSIAN_FAR_EAST,
          'Meat.',
          'Solitary.',
-         'Thick coat.',
-         'Cubs stay with mother.',
-         'Two adults on exhibit.',
+         THICK_COAT,
+         CUBS_STAY_WITH_MOTHER,
+         TWO_ADULTS_ON_EXHIBIT,
       ),
    )
 
@@ -102,8 +112,8 @@ def _insert_enclosure(
       (
          species,
          exhibit,
-         'Best in morning.',
-         'Outdoor yards preferred.',
+         BEST_IN_MORNING,
+         OUTDOOR_YARDS_PREFERRED,
          1,
       ),
    )
@@ -151,16 +161,16 @@ def Test_FetchAnimalInformation_TestMatching_ExpectMappedAnimal(
 
    assert animal is not None
    assert animal.species == SPECIES
-   assert animal.latin_name == 'Panthera tigris altaica'
-   assert animal.general_viewing_tips == 'Look for striped coats.'
-   assert animal.seasonal_viewing_tips == 'More active in cool weather.'
-   assert animal.identification == 'Large orange cat with stripes.'
-   assert animal.habitat_and_range == 'Russian Far East.'
+   assert animal.latin_name == PANTHERA_TIGRIS_ALTAICA
+   assert animal.general_viewing_tips == LOOK_FOR_STRIPED_COATS
+   assert animal.seasonal_viewing_tips == MORE_ACTIVE_IN_COOL_WEATHER
+   assert animal.identification == LARGE_ORANGE_CAT_WITH_STRIPES
+   assert animal.habitat_and_range == RUSSIAN_FAR_EAST
    assert animal.diet_and_feeding == 'Meat.'
    assert animal.behaviour_and_life_cycle == 'Solitary.'
-   assert animal.adaptations == 'Thick coat.'
-   assert animal.reproduction_and_life_cycle == 'Cubs stay with mother.'
-   assert animal.animals_at_the_zoo == 'Two adults on exhibit.'
+   assert animal.adaptations == THICK_COAT
+   assert animal.reproduction_and_life_cycle == CUBS_STAY_WITH_MOTHER
+   assert animal.animals_at_the_zoo == TWO_ADULTS_ON_EXHIBIT
    assert animal.exhibit == EXHIBIT
-   assert animal.seasonal_viewing_summary == 'Best in morning.'
-   assert animal.seasonal_viewing_information == 'Outdoor yards preferred.'
+   assert animal.seasonal_viewing_summary == BEST_IN_MORNING
+   assert animal.seasonal_viewing_information == OUTDOOR_YARDS_PREFERRED

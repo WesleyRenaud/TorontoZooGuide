@@ -5,6 +5,14 @@ from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRec
 from api.models.animal import Animal
 from api.shared.enums.position import Position
 
+AFRICAN_LION = 'African Lion'
+AFRICAN_PENGUIN = 'African Penguin'
+AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
+AFRICA_SAVANNA = 'Africa Savanna'
+INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_08_AM = '10:08 AM'
+WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla'
 
 def _animal(
       *,
@@ -59,38 +67,38 @@ def Test_Build_TestEmptyInputs_ExpectEmpty() -> None:
 
 def Test_Build_TestFiltersToSavedSpots_ExpectOnlyMatchingAnimals() -> None:
    viewable_animals = [
-      _animal( species='African Lion', exhibit='Africa Savanna' ),
-      _animal( species='African Penguin', exhibit='Africa Savanna', enclosure_name='Outdoor' ),
-      _animal( species='Masai Giraffe', exhibit='Africa Savanna' ),
+      _animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA ),
+      _animal( species=AFRICAN_PENGUIN, exhibit=AFRICA_SAVANNA, enclosure_name='Outdoor' ),
+      _animal( species='Masai Giraffe', exhibit=AFRICA_SAVANNA ),
    ]
    saved_animals = [
       _saved_animal(
-         species='African Penguin',
-         exhibit='Africa Savanna',
+         species=AFRICAN_PENGUIN,
+         exhibit=AFRICA_SAVANNA,
          enclosure_name='Outdoor' ),
       _saved_animal(
-         species='African Lion',
-         exhibit='Africa Savanna' ),
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA ),
    ]
 
    animals = ItineraryAnimalsBuilder.build( viewable_animals, saved_animals )
 
-   assert { animal.species for animal in animals } == { 'African Lion', 'African Penguin' }
+   assert { animal.species for animal in animals } == { AFRICAN_LION, AFRICAN_PENGUIN }
 
 
 def Test_Build_TestSortsBySpecies_ExpectSortedOrder() -> None:
    viewable_animals = [
-      _animal( species='African Penguin', exhibit='Africa Savanna', enclosure_name='Outdoor' ),
-      _animal( species='African Lion', exhibit='Africa Savanna' ),
+      _animal( species=AFRICAN_PENGUIN, exhibit=AFRICA_SAVANNA, enclosure_name='Outdoor' ),
+      _animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA ),
    ]
    saved_animals = [
       _saved_animal(
-         species='African Penguin',
-         exhibit='Africa Savanna',
+         species=AFRICAN_PENGUIN,
+         exhibit=AFRICA_SAVANNA,
          enclosure_name='Outdoor' ),
       _saved_animal(
-         species='African Lion',
-         exhibit='Africa Savanna' ),
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA ),
    ]
 
    animals = ItineraryAnimalsBuilder.build( viewable_animals, saved_animals )
@@ -103,13 +111,13 @@ def Test_Build_TestSortsBySpecies_ExpectSortedOrder() -> None:
 
 def Test_Build_TestSameSpeciesMultipleExhibits_ExpectBothRows() -> None:
    viewable_animals = [
-      _animal( species='Cheetah', exhibit='Africa Savanna' ),
-      _animal( species='Cheetah', exhibit='Indo-Malaya Outdoor' ),
-      _animal( species='African Lion', exhibit='Africa Savanna' ),
+      _animal( species='Cheetah', exhibit=AFRICA_SAVANNA ),
+      _animal( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR ),
+      _animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA ),
    ]
    saved_animals = [
-      _saved_animal( species='Cheetah', exhibit='Africa Savanna' ),
-      _saved_animal( species='Cheetah', exhibit='Indo-Malaya Outdoor' ),
+      _saved_animal( species='Cheetah', exhibit=AFRICA_SAVANNA ),
+      _saved_animal( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR ),
    ]
 
    animals = ItineraryAnimalsBuilder.build( viewable_animals, saved_animals )
@@ -119,40 +127,40 @@ def Test_Build_TestSameSpeciesMultipleExhibits_ExpectBothRows() -> None:
       for animal in animals
       if animal.species == 'Cheetah'
    ] == [
-      ( 'Cheetah', 'Africa Savanna' ),
-      ( 'Cheetah', 'Indo-Malaya Outdoor' ),
+      ( 'Cheetah', AFRICA_SAVANNA ),
+      ( 'Cheetah', INDO_MALAYA_OUTDOOR ),
    ]
 
 
 def Test_Build_TestIndoorAndOutdoorGorillas_ExpectBothSpots() -> None:
    viewable_animals = [
       _animal(
-         species='Western Lowland Gorilla',
-         exhibit='African Rainforest Pavilion',
+         species=WESTERN_LOWLAND_GORILLA,
+         exhibit=AFRICAN_RAINFOREST_PAVILION,
          enclosure_name='Indoor',
          enclosure_type='Indoor',
          x_coord=47.487,
          y_coord=62.703,
          likelihood=100 ),
       _animal(
-         species='Western Lowland Gorilla',
-         exhibit='African Rainforest Pavilion',
+         species=WESTERN_LOWLAND_GORILLA,
+         exhibit=AFRICAN_RAINFOREST_PAVILION,
          enclosure_name='Outdoor',
          enclosure_type='Outdoor',
          x_coord=48.951,
          y_coord=59.856,
          likelihood=100 ),
-      _animal( species='African Lion', exhibit='Africa Savanna' ),
+      _animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA ),
    ]
    saved_animals = [
       _saved_animal(
-         species='Western Lowland Gorilla',
-         exhibit='African Rainforest Pavilion',
+         species=WESTERN_LOWLAND_GORILLA,
+         exhibit=AFRICAN_RAINFOREST_PAVILION,
          enclosure_name='Indoor',
          old_likelihood=100 ),
       _saved_animal(
-         species='Western Lowland Gorilla',
-         exhibit='African Rainforest Pavilion',
+         species=WESTERN_LOWLAND_GORILLA,
+         exhibit=AFRICAN_RAINFOREST_PAVILION,
          enclosure_name='Outdoor',
          old_likelihood=100 ),
    ]
@@ -162,15 +170,15 @@ def Test_Build_TestIndoorAndOutdoorGorillas_ExpectBothSpots() -> None:
    gorillas = [
       animal
       for animal in animals
-      if animal.species == 'Western Lowland Gorilla'
+      if animal.species == WESTERN_LOWLAND_GORILLA
    ]
 
    assert sorted( [
       ( gorilla.exhibit, gorilla.enclosure_type, gorilla.x_coord, gorilla.y_coord )
       for gorilla in gorillas
    ] ) == [
-      ( 'African Rainforest Pavilion', 'Indoor', 47.487, 62.703 ),
-      ( 'African Rainforest Pavilion', 'Outdoor', 48.951, 59.856 ),
+      ( AFRICAN_RAINFOREST_PAVILION, 'Indoor', 47.487, 62.703 ),
+      ( AFRICAN_RAINFOREST_PAVILION, 'Outdoor', 48.951, 59.856 ),
    ]
    assert all( gorilla.likelihood == 100 for gorilla in gorillas )
    assert all( gorilla.old_likelihood == 100 for gorilla in gorillas )
@@ -178,19 +186,19 @@ def Test_Build_TestIndoorAndOutdoorGorillas_ExpectBothSpots() -> None:
 
 def Test_Build_TestAppliesSavedSchedule_ExpectTimesAndFlags() -> None:
    viewable_animals = [
-      _animal( species='African Lion', exhibit='Africa Savanna' ),
+      _animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA ),
    ]
    saved_animals = [
       _saved_animal(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          old_likelihood=80,
          is_added=True,
          covered_by_talk=True,
          added_by_transportation=True,
          transportation='Zoomobile',
-         start_time='10:00 AM',
-         end_time='10:08 AM' ),
+         start_time=TIME_10_00_AM,
+         end_time=TIME_10_08_AM ),
    ]
 
    animals = ItineraryAnimalsBuilder.build( viewable_animals, saved_animals )
@@ -201,12 +209,12 @@ def Test_Build_TestAppliesSavedSchedule_ExpectTimesAndFlags() -> None:
    assert lion.covered_by_talk is True
    assert lion.added_by_transportation is True
    assert lion.transportation == 'Zoomobile'
-   assert lion.start_time == '10:00 AM'
-   assert lion.end_time == '10:08 AM'
+   assert lion.start_time == TIME_10_00_AM
+   assert lion.end_time == TIME_10_08_AM
 
 
 def Test_FindSavedAnimalForViewableAnimal_TestNoMatch_ExpectNone() -> None:
-   animal = _animal( species='African Lion', exhibit='Africa Savanna' )
+   animal = _animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA )
 
    result = ItineraryAnimalsBuilder._find_saved_animal_for_viewable_animal( [], animal )
 
@@ -214,7 +222,7 @@ def Test_FindSavedAnimalForViewableAnimal_TestNoMatch_ExpectNone() -> None:
 
 
 def Test_ApplyOldLikelihood_TestNoSavedMatch_ExpectUnchanged() -> None:
-   animal = _animal( species='African Lion', exhibit='Africa Savanna' )
+   animal = _animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA )
 
    ItineraryAnimalsBuilder._apply_old_likelihood( [ animal ], [] )
 
@@ -222,7 +230,7 @@ def Test_ApplyOldLikelihood_TestNoSavedMatch_ExpectUnchanged() -> None:
 
 
 def Test_ApplyIsAdded_TestNoSavedMatch_ExpectUnchanged() -> None:
-   animal = _animal( species='African Lion', exhibit='Africa Savanna' )
+   animal = _animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA )
 
    ItineraryAnimalsBuilder._apply_is_added( [ animal ], [] )
 
@@ -230,7 +238,7 @@ def Test_ApplyIsAdded_TestNoSavedMatch_ExpectUnchanged() -> None:
 
 
 def Test_ApplySchedule_TestNoSavedMatch_ExpectUnchanged() -> None:
-   animal = _animal( species='African Lion', exhibit='Africa Savanna' )
+   animal = _animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA )
 
    ItineraryAnimalsBuilder._apply_schedule( [ animal ], [] )
 

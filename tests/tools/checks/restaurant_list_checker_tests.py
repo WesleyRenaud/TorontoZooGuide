@@ -11,6 +11,12 @@ from tools.checks.check_report import CheckReport
 from tools.checks.restaurant_list_checker import RestaurantListChecker as restaurant_list_checker
 from tools.checks.website_page import WebsitePage
 
+COCOA_FLOW = 'Cocoa Flow'
+COCOA_FLOW_FRONT_COURTYARD = '  Cocoa Flow · Front Courtyard'
+DISCOVERY_GRILL = 'Discovery Grill'
+DISCOVERY_GRILL_2 = '  Discovery Grill'
+TACOS = 'Tundra Tacos'
+WOLF_S_DEN_CAFE = "Wolf's Den Café"
 
 class RestaurantMenu( NamedTuple ):
    name: str
@@ -29,7 +35,6 @@ class CheckResult( NamedTuple ):
 
 AFRICA = 'Africa Restaurant'
 SAVANNA = 'Savanna Snack Bar'
-TACOS = 'Tundra Tacos'
 THORNTREE = 'Thorntree Café'
 PALGONG = 'Caribou Café Palgong'
 SHARED_LINK = 'https://www.torontozoo.com/!/pdfs/food/Palgong-Menu.pdf'
@@ -142,7 +147,7 @@ def Test_CheckLists_TestWebsiteOnly_ExpectWebsiteMiss(
       monkeypatch,
       _page( [
          MenuCard( '/!/pdfs/food/africa.pdf', AFRICA ),
-         MenuCard( '/!/pdfs/food/ice.pdf', 'Discovery Grill' ),
+         MenuCard( '/!/pdfs/food/ice.pdf', DISCOVERY_GRILL ),
       ] ),
    )
 
@@ -150,7 +155,7 @@ def Test_CheckLists_TestWebsiteOnly_ExpectWebsiteMiss(
 
    assert result == 1
    assert CheckReport.category_line( 'checks.websiteOnly', 1 ) in output
-   assert '  Discovery Grill' in output
+   assert DISCOVERY_GRILL_2 in output
    assert CheckReport.category_line( 'checks.appOnly', 0 ) in output
    assert 'Pizza Window' not in output
 
@@ -195,7 +200,7 @@ def Test_CheckLists_TestNormalizedNames_ExpectMatched(
       _page( [
          MenuCard( '/!/pdfs/food/other-africa.pdf', 'Africa-Restaurant' ),
          MenuCard( '', 'Singh’s Trini Vibes' ),
-         MenuCard( '', 'Tundra Tacos' ),
+         MenuCard( '', TACOS ),
       ] ),
    )
 
@@ -213,17 +218,17 @@ def Test_CheckLists_TestCardWithoutHours_ExpectMatched(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ RestaurantMenu( "Wolf's Den Café", 'https://www.torontozoo.com/!/pdfs/food/wolf.pdf' ) ],
+      [ RestaurantMenu( WOLF_S_DEN_CAFE, 'https://www.torontozoo.com/!/pdfs/food/wolf.pdf' ) ],
    )
    _install_page(
       monkeypatch,
-      _page( [ MenuCard( '/!/pdfs/food/Wolf%20Den%20Menu.pdf', "Wolf's Den Café" ) ] ),
+      _page( [ MenuCard( '/!/pdfs/food/Wolf%20Den%20Menu.pdf', WOLF_S_DEN_CAFE ) ] ),
    )
 
    result, output = _check( database, TODAY, capsys )
 
    assert result == 0
-   assert "Wolf's Den Café" not in output
+   assert WOLF_S_DEN_CAFE not in output
 
 
 def Test_CheckLists_TestDifferentTitle_ExpectBothSides(
@@ -309,12 +314,12 @@ def Test_CheckLists_TestEmptyHrefDoesNotMatchNullLink_ExpectBothSides(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
    _write_database( database, [ RestaurantMenu( TACOS, None ) ] )
-   _install_page( monkeypatch, _page( [ MenuCard( '', 'Discovery Grill' ) ] ) )
+   _install_page( monkeypatch, _page( [ MenuCard( '', DISCOVERY_GRILL ) ] ) )
 
    result, output = _check( database, TODAY, capsys )
 
    assert result == 2
-   assert '  Discovery Grill' in output
+   assert DISCOVERY_GRILL_2 in output
    assert f'  { TACOS }' in output
 
 
@@ -334,7 +339,7 @@ def Test_CheckLists_TestBothSides_ExpectIssueCount(
       monkeypatch,
       _page( [
          MenuCard( '/!/pdfs/food/africa.pdf', AFRICA ),
-         MenuCard( '', 'Discovery Grill' ),
+         MenuCard( '', DISCOVERY_GRILL ),
       ] ),
    )
 
@@ -342,7 +347,7 @@ def Test_CheckLists_TestBothSides_ExpectIssueCount(
 
    assert result == 2
    assert output.startswith( f'Restaurant list check for { TODAY.isoformat() }.' )
-   assert '  Discovery Grill' in output
+   assert DISCOVERY_GRILL_2 in output
    assert f'  { SAVANNA }' in output
 
 
@@ -362,7 +367,7 @@ def Test_CheckLists_TestAllowedWebsiteRestaurant_ExpectIgnored(
       _page( [
          MenuCard( '/!/pdfs/food/africa.pdf', AFRICA ),
          MenuCard( '/!/pdfs/food/ice.pdf', name ),
-         MenuCard( '', 'Discovery Grill' ),
+         MenuCard( '', DISCOVERY_GRILL ),
       ] ),
    )
 
@@ -370,7 +375,7 @@ def Test_CheckLists_TestAllowedWebsiteRestaurant_ExpectIgnored(
 
    assert result == 1
    assert f'  { name }' not in output
-   assert '  Discovery Grill' in output
+   assert DISCOVERY_GRILL_2 in output
    assert CheckReport.category_line( 'checks.websiteOnly', 1 ) in output
 
 
@@ -383,7 +388,7 @@ def Test_CheckLists_TestAllowedRestaurantMissingFromWebsite_ExpectAppMiss(
       database,
       [
          RestaurantMenu( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
-         RestaurantMenu( 'Cocoa Flow', 'https://www.torontozoo.com/!/pdfs/food/ice.pdf' ),
+         RestaurantMenu( COCOA_FLOW, 'https://www.torontozoo.com/!/pdfs/food/ice.pdf' ),
       ],
    )
    _install_page(
@@ -394,7 +399,7 @@ def Test_CheckLists_TestAllowedRestaurantMissingFromWebsite_ExpectAppMiss(
    result, output = _check( database, TODAY, capsys )
 
    assert result == 1
-   assert '  Cocoa Flow · Front Courtyard' in output
+   assert COCOA_FLOW_FRONT_COURTYARD in output
    assert CheckReport.category_line( 'checks.appOnly', 1 ) in output
 
 
@@ -420,7 +425,7 @@ def Test_CheckLists_TestWebsiteImage_ExpectWebPhoto(
 
    assert result == 1
    assert 'https://www.torontozoo.com/!/img/pg/food/grill.jpg' in output
-   assert '  Discovery Grill' in output
+   assert DISCOVERY_GRILL_2 in output
 
 
 def Test_CheckLists_TestAppPhoto_ExpectDetailImage(
@@ -432,7 +437,7 @@ def Test_CheckLists_TestAppPhoto_ExpectDetailImage(
       database,
       [
          RestaurantMenu( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
-         RestaurantMenu( 'Cocoa Flow', None ),
+         RestaurantMenu( COCOA_FLOW, None ),
       ],
    )
    _install_page( monkeypatch, _page( [ MenuCard( '/!/pdfs/food/africa.pdf', AFRICA ) ] ) )
@@ -441,4 +446,4 @@ def Test_CheckLists_TestAppPhoto_ExpectDetailImage(
 
    assert result == 1
    assert 'images/details/restaurants/cocoa-flow.png' in output
-   assert '  Cocoa Flow · Front Courtyard' in output
+   assert COCOA_FLOW_FRONT_COURTYARD in output

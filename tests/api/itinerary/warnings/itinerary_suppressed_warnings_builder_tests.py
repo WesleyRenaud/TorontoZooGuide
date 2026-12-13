@@ -8,6 +8,7 @@ from api.itinerary.warnings.itinerary_suppressed_warnings_builder import Itinera
 from api.models import Itinerary
 from api.shared.enums import ItineraryErrorType
 
+DATE_2026_06_15 = '2026-06-15'
 
 @pytest.fixture
 def stub_suppressed_status_provider( monkeypatch: pytest.MonkeyPatch ) -> None:
@@ -31,7 +32,7 @@ def Test_AppendSuppressedWarning_TestDuplicate_ExpectSingleEntry() -> None:
 
 
 def Test_WithSuppressedWarnings_TestEmpty_ExpectOriginalResult() -> None:
-   date = '2026-06-15'
+   date = DATE_2026_06_15
    result = ItinerarySaveResult( itinerary=Itinerary( date=date ) )
    empty_warnings: list[ ItineraryErrorType ] = []
 
@@ -43,7 +44,7 @@ def Test_WithSuppressedWarnings_TestEmpty_ExpectOriginalResult() -> None:
 
 
 def Test_WithSuppressedWarnings_TestMerge_ExpectUniqueWarningTypes() -> None:
-   date = '2026-06-15'
+   date = DATE_2026_06_15
    existing = ItineraryErrorType.ITEM_NOT_ON_ITINERARY
    added = ItineraryErrorType.ARRIVAL_DEPARTURE_TOO_CLOSE
    result = ItinerarySaveResult(

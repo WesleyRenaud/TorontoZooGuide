@@ -8,12 +8,13 @@ from api.itinerary.timed_name_schedule_item_key import TimedNameScheduleItemKey
 from api.itinerary.wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
 from api.shared.calendar_dates import DateValues
 
+TIME_13_00 = '13:00'
 
 OTTER_FEED = 'Otter Feed'
 
 
 def Test_FromWire_TestStartAndEndTime_ExpectNormalizedKey() -> None:
-   start_time = '13:00'
+   start_time = TIME_13_00
    end_time = '13:45'
    wire = ScheduleItemKeySeparator.VALUE.join(
       [ OTTER_FEED, start_time, end_time ] )
@@ -31,7 +32,7 @@ def Test_FromWire_TestStartAndEndTime_ExpectNormalizedKey() -> None:
 
 
 def Test_FromRow_TestDefaultNameField_ExpectScheduleItemKey() -> None:
-   start_time = '13:00'
+   start_time = TIME_13_00
    row = {
       'name': OTTER_FEED,
       'start_time': start_time,
@@ -55,7 +56,7 @@ def Test_PostInit_TestInvalidStartTime_ExpectDefaultLabel() -> None:
 def Test_FromRow_TestSubclassNameFieldOrder_ExpectPrimaryFieldPreferred() -> None:
    name = 'Kangaroo'
    ignored_name = 'Ignored'
-   start_time = '13:00'
+   start_time = TIME_13_00
    row = {
       'wild_encounter': name,
       'name': ignored_name,

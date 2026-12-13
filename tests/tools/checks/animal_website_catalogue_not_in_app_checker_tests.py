@@ -16,6 +16,16 @@ from tools.checks.animal_website_catalogue_not_in_app_checker import AnimalWebsi
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
+AFRICA_SAVANNA = 'Africa Savanna'
+AUSTRALASIA_PAVILION = 'Australasia Pavilion'
+CANADIAN_DOMAIN = 'Canadian Domain'
+EDWARDS_S_PHEASANT = "Edwards's Pheasant"
+GREVY_S_ZEBRA = "Grevy's Zebra"
+LAU = 'Lau Banded Iguana'
+LAU_BANDED_IGUANA = 'Lau banded iguana'
+MANTELLA_POISON_FROG = 'Mantella (Poison Frog)'
+RED_PANDA = 'Red Panda'
+WHITE_RHINOCEROS = 'White Rhinoceros'
 
 class CheckResult( NamedTuple ):
    code: int
@@ -23,7 +33,6 @@ class CheckResult( NamedTuple ):
 
 
 LION = 'African Lion'
-LAU = 'Lau Banded Iguana'
 TODAY = date( 2026, 11, 3 )
 SCHEMA = """
 CREATE TABLE Animal (
@@ -46,13 +55,13 @@ def _write_database( path: Path, species: list[ str ] ) -> None:
    )
    connection.executemany(
       'INSERT INTO Enclosure ( SPECIES, EXHIBIT ) VALUES ( ?, ? )',
-      [ ( name, 'Africa Savanna' ) for name in species ],
+      [ ( name, AFRICA_SAVANNA ) for name in species ],
    )
    connection.commit()
    connection.close()
 
 
-def _page( names: list[ str ], exhibit: str = 'Africa Savanna' ) -> str:
+def _page( names: list[ str ], exhibit: str = AFRICA_SAVANNA ) -> str:
    parts = [ f'<h1>{ exhibit }</h1><a href="/animals/africa">Africa</a>' ]
 
    for name in names:
@@ -72,7 +81,7 @@ def _install_pages(
    def fetch_text( url: str ) -> str:
       path = url.rstrip( '/' ).rsplit( '/', 1 )[ -1 ]
       page = _page( shared_names )
-      exhibit = 'Australasia Pavilion' if path == 'australasia' else 'Africa Savanna'
+      exhibit = AUSTRALASIA_PAVILION if path == 'australasia' else AFRICA_SAVANNA
       return page + _page( extra_names.get( path, [] ), exhibit )
 
    monkeypatch.setattr( WebsitePage, 'fetch_text', fetch_text )
@@ -98,7 +107,7 @@ def Test_CheckLists_TestWebsiteOnly_ExpectWebsiteMiss(
 
    assert result == 1
    assert CheckReport.category_line( 'checks.websiteCatalogueNotInApp', 1 ) in output
-   assert '  ' + AppStringProvider.format( 'format.middleDotPair', first='Tiger', second='Africa Savanna' ) in output
+   assert '  ' + AppStringProvider.format( 'format.middleDotPair', first='Tiger', second=AFRICA_SAVANNA ) in output
    assert CheckReport.text( 'checks.appCatalogueNotOnWebsite' ) not in output
 
 
@@ -114,7 +123,7 @@ def Test_CheckLists_TestNormalizedNames_ExpectMatched(
          'Naked Mole Rat',
          "Hamilton's Pond Turtle",
          'Green-Winged Dove',
-         'Mantella (Poison Frog)',
+         MANTELLA_POISON_FROG,
       ],
    )
    _install_pages(
@@ -124,7 +133,7 @@ def Test_CheckLists_TestNormalizedNames_ExpectMatched(
             'naked mole-rat',
             'Hamilton’s Pond Turtle',
             'Green-winged dove (grey-capped emerald dove)',
-            'Mantella (Poison Frog)',
+            MANTELLA_POISON_FROG,
          ],
       },
    )
@@ -144,9 +153,9 @@ def Test_CheckLists_TestKnownWebsiteAliases_ExpectMatched(
       database,
       [
          LION,
-         "Edwards's Pheasant",
+         EDWARDS_S_PHEASANT,
          'Live Reef Corals',
-         'White Rhinoceros',
+         WHITE_RHINOCEROS,
          'Tri-Colour Shark',
          'Wood Bison',
       ],
@@ -168,8 +177,8 @@ def Test_CheckLists_TestKnownWebsiteAliases_ExpectMatched(
    result, output = _check( database, TODAY, capsys )
 
    assert result == 0
-   assert "Edwards's Pheasant" not in output
-   assert 'White Rhinoceros' not in output
+   assert EDWARDS_S_PHEASANT not in output
+   assert WHITE_RHINOCEROS not in output
    assert 'Wood bison' not in output
 
 
@@ -182,8 +191,8 @@ def Test_CheckLists_TestDifferentSpellingsOnTwoExhibits_ExpectTwoListings(
    _install_pages(
       monkeypatch,
       {
-         'africa': [ 'Lau Banded Iguana' ],
-         'australasia': [ 'Lau banded iguana' ],
+         'africa': [ LAU ],
+         'australasia': [ LAU_BANDED_IGUANA ],
       },
    )
 
@@ -191,8 +200,8 @@ def Test_CheckLists_TestDifferentSpellingsOnTwoExhibits_ExpectTwoListings(
 
    assert result == 2
    assert CheckReport.category_line( 'checks.websiteCatalogueNotInApp', 2 ) in output
-   assert '  ' + AppStringProvider.format( 'format.middleDotPair', first=LAU, second='Africa Savanna' ) in output
-   assert '  ' + AppStringProvider.format( 'format.middleDotPair', first='Lau banded iguana', second='Australasia Pavilion' ) in output
+   assert '  ' + AppStringProvider.format( 'format.middleDotPair', first=LAU, second=AFRICA_SAVANNA ) in output
+   assert '  ' + AppStringProvider.format( 'format.middleDotPair', first=LAU_BANDED_IGUANA, second=AUSTRALASIA_PAVILION ) in output
 
 
 def Test_CheckLists_TestAllowedPairMissingFromApp_ExpectWebsiteMiss(
@@ -204,7 +213,7 @@ def Test_CheckLists_TestAllowedPairMissingFromApp_ExpectWebsiteMiss(
       AnimalCatalogue,
       'fetch_website_animals',
       lambda: [
-         AnimalSpeciesExhibit( species="Grevy's Zebra", exhibit='Canadian Domain' ),
+         AnimalSpeciesExhibit( species=GREVY_S_ZEBRA, exhibit=CANADIAN_DOMAIN ),
       ],
    )
 
@@ -212,7 +221,7 @@ def Test_CheckLists_TestAllowedPairMissingFromApp_ExpectWebsiteMiss(
 
    assert result == 1
    assert CheckReport.category_line( 'checks.websiteCatalogueNotInApp', 1 ) in output
-   assert '  ' + AppStringProvider.format( 'format.middleDotPair', first="Grevy's Zebra", second='Canadian Domain' ) in output
+   assert '  ' + AppStringProvider.format( 'format.middleDotPair', first=GREVY_S_ZEBRA, second=CANADIAN_DOMAIN ) in output
 
 
 def Test_CheckLists_TestWebsiteMissAtKnownExhibit_ExpectAppPhoto(
@@ -224,12 +233,12 @@ def Test_CheckLists_TestWebsiteMissAtKnownExhibit_ExpectAppPhoto(
       AnimalCatalogue,
       'fetch_website_animals',
       lambda: [
-         AnimalSpeciesExhibit( species='Red Panda', exhibit='Africa Savanna' ),
+         AnimalSpeciesExhibit( species=RED_PANDA, exhibit=AFRICA_SAVANNA ),
       ],
    )
 
    result, output = _check( tmp_path / 'animals.db', TODAY, capsys )
-   photo = AnimalDetailImage.source( 'Africa Savanna', 'Red Panda' )
+   photo = AnimalDetailImage.source( AFRICA_SAVANNA, RED_PANDA )
 
    assert result == 1
    assert photo in output

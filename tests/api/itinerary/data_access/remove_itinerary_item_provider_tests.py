@@ -59,7 +59,7 @@ CREATE TABLE ItineraryEvent (
 LION_SPECIES = 'African Lion'
 LION_EXHIBIT = 'Africa Savanna'
 CAROUSEL = 'Conservation Carousel'
-GUARDIANS_TALK = 'African Lion'
+GUARDIANS_TALK = LION_SPECIES
 WILD_ENCOUNTER = 'African Rainforest'
 LUNCH_START_TIME = '12:00 PM'
 LUNCH_DURATION_MINUTES = 30

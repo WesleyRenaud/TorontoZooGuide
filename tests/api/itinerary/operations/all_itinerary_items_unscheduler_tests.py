@@ -19,18 +19,23 @@ from api.models import Animal, Attraction
 from api.shared.enums import ItineraryErrorType, ItineraryEventType, Position
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_06_15 = '2026-06-15'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 CAROUSEL = 'Conservation Carousel'
 ITINERARY_CONTEXT = { 'visit_date_temp': 20.0 }
 
 SCHEDULED_SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-15',
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   date_value=DATE_2026_06_15,
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
    animal_rows=[
       ItineraryAnimalRecord(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          start_time='10:00 AM',
          end_time='10:08 AM',
       ),
@@ -54,13 +59,13 @@ SCHEDULED_SAVED_ITINERARY = SavedItinerary(
 )
 
 UNSCHEDULED_SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-15',
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   date_value=DATE_2026_06_15,
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
    animal_rows=[
       ItineraryAnimalRecord(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
       ),
    ],
    attraction_rows=[
@@ -73,12 +78,12 @@ UNSCHEDULED_SAVED_ITINERARY = SavedItinerary(
 )
 
 CLEARED_ITINERARY = ItineraryBuilder.build(
-   date='2026-06-15',
+   date=DATE_2026_06_15,
    selected_exhibits=[],
    animals=[
       Animal(
-         species='African Lion',
-         exhibit='Africa Savanna' ),
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA ),
    ],
    attractions=[
       Attraction( name=CAROUSEL, free_with_admission=0 ),
@@ -88,8 +93,8 @@ CLEARED_ITINERARY = ItineraryBuilder.build(
    guardians_talks=[],
    wild_encounters=[],
    events=[],
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM' )
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM )
 
 
 def _cleared_save_result(
