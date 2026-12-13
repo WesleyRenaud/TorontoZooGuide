@@ -2,10 +2,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import cast
+from typing import NamedTuple
 
 from api.shared.enums.position import Position
 from api.shared.opening_schedule_conflict_saver import OpeningScheduleConflictSaver
 from api.types import Types
+
+
+class TrimmedConflict( NamedTuple ):
+   conflict: object
+   schedule: SampleSchedule
 
 
 @dataclass
@@ -46,17 +52,17 @@ def Test_SaveTrimmingOverlaps_TestConflicts_ExpectTrimInsertAndCommit() -> None:
    schedule = SampleSchedule( start_date='2026-06-01', end_date='2026-06-30' )
    conn = StubConnection()
    conflicts = [ object() ]
-   trimmed: list[ tuple[ object, SampleSchedule ] ] = []
+   trimmed: list[ TrimmedConflict ] = []
    inserted: list[ SampleSchedule ] = []
 
    saved = OpeningScheduleConflictSaver.save_trimming_overlaps(
       cast( Types.Connection, conn ),
       schedule,
       fetch_conflicts=lambda _conn, _schedule: conflicts,
-      trim_conflict=lambda _conn, conflict, item: trimmed.append( ( conflict, item ) ),
+      trim_conflict=lambda _conn, conflict, item: trimmed.append( TrimmedConflict( conflict, item ) ),
       insert_or_update=lambda _conn, item: inserted.append( item ) )
 
    assert saved is True
-   assert trimmed == [ ( conflicts[ Position.FIRST ], schedule ) ]
+   assert trimmed == [ TrimmedConflict( conflicts[ Position.FIRST ], schedule ) ]
    assert inserted == [ schedule ]
    assert conn.commits == 1

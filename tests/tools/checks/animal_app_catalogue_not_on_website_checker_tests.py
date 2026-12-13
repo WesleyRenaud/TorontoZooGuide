@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 from urllib.parse import quote
 
 import pytest
@@ -13,6 +14,11 @@ from tools.checks.animal_app_catalogue_not_on_website_checker import AnimalAppCa
 from tools.checks.animal_catalogue import AnimalCatalogue
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
+
+
+class CheckResult( NamedTuple ):
+   code: int
+   output: str
 
 
 LION = 'African Lion'
@@ -73,9 +79,9 @@ def _install_pages(
 def _check(
       database: Path,
       today: date,
-      capsys: pytest.CaptureFixture[ str ] ) -> tuple[ int, str ]:
+      capsys: pytest.CaptureFixture[ str ] ) -> CheckResult:
    result = AnimalAppCatalogueNotOnWebsiteChecker.check_lists( database, today )
-   return result, capsys.readouterr().out
+   return CheckResult( result, capsys.readouterr().out )
 
 
 def Test_CheckLists_TestAppOnly_ExpectAppMiss(

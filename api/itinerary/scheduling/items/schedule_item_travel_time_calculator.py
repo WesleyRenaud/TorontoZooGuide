@@ -4,6 +4,7 @@ from ..core.time_block_builder import TimeBlockBuilder
 from ...data_access.saved_itinerary import SavedItinerary
 from ...domain.itinerary_builder import ItineraryBuilder
 from ....models import Itinerary
+from .previous_walk_stop import PreviousWalkStop
 from ...routing.transit_ride_endpoint import TransitRideEndpoint
 from ...routing.transportation_walk_node_resolver import TransportationWalkNodeResolver
 from ...routing.walk_travel_time_calculator import WalkTravelTimeCalculator
@@ -292,12 +293,12 @@ class ScheduleItemTravelTimeCalculator():
          *,
          visit_anchor_seconds: int,
          itinerary_context: dict,
-         before_start_seconds: int | None ) -> tuple[ int, str ]:
+         before_start_seconds: int | None ) -> PreviousWalkStop:
       walk_graph = WalkGraphProvider.fetch()
       entrance_node_id = str( walk_graph[ 'entrance_node_id' ] )
       itinerary = ItineraryBuilder.build_current( saved_itinerary, **itinerary_context )
-      previous_candidates: list[ tuple[ int, str ] ] = [
-         ( visit_anchor_seconds, entrance_node_id ),
+      previous_candidates: list[ PreviousWalkStop ] = [
+         PreviousWalkStop( visit_anchor_seconds, entrance_node_id ),
       ]
 
       for stop in cls._scheduled_stops_with_walk_nodes( itinerary ):
@@ -306,6 +307,7 @@ class ScheduleItemTravelTimeCalculator():
                and stop.end_seconds > before_start_seconds ):
             continue
 
-         previous_candidates.append( ( stop.end_seconds, stop.walk_node_id ) )
+         previous_candidates.append(
+            PreviousWalkStop( stop.end_seconds, stop.walk_node_id ) )
 
       return max( previous_candidates, key=lambda item: item[ Position.FIRST ] )

@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
 from api.itinerary.data_access.itinerary_transportation_record import ItineraryTransportationRecord
 from api.itinerary.data_access.saved_itinerary import SavedItinerary
@@ -19,6 +19,14 @@ from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
 from api.shared.enums import ItineraryErrorType
 from api.shared.enums import ItineraryEventType
 from api.shared.enums.transportation_name import TransportationName
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
+
+
+class TransitLeg( NamedTuple ):
+   from_station: str
+   to_station: str
+   start_time: str
+   end_time: str
 
 
 UNSCHEDULER_SCHEMA = """
@@ -111,7 +119,7 @@ ZOOMOBILE_ATTRACTION_END = '11:30 AM'
 ZOOMOBILE_TRANSIT_START = '11:30 AM'
 ZOOMOBILE_TRANSIT_END = '12:00 PM'
 ZOOMOBILE_TRANSIT_ROUTE = 'zoomobile-route'
-LION_KEY = AnimalScheduleItemKey(
+LION_KEY = ViewingSpotNameKey(
    species='African Lion',
    exhibit='Africa Savanna',
 )
@@ -247,7 +255,7 @@ def _fetch_transportation_row(
    return row
 
 
-def _fetch_transit_legs( conn: sqlite3.Connection ) -> list[ tuple[ str, str, str, str ] ]:
+def _fetch_transit_legs( conn: sqlite3.Connection ) -> list[ TransitLeg ]:
    rows = conn.execute(
       """   SELECT FROM_STATION, TO_STATION, START_TIME, END_TIME
             FROM ItineraryTransportationLeg
@@ -259,7 +267,7 @@ def _fetch_transit_legs( conn: sqlite3.Connection ) -> list[ tuple[ str, str, st
    ).fetchall()
 
    return [
-      (
+      TransitLeg(
          row[ 'FROM_STATION' ],
          row[ 'TO_STATION' ],
          row[ 'START_TIME' ],

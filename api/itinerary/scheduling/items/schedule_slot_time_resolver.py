@@ -4,14 +4,17 @@ from typing import Any
 
 from ..core.available_schedule_slot_finder import AvailableScheduleSlotFinder
 from ..core.schedule_slot_resolver import ScheduleSlotResolver
+from ..core.time_block import TimeBlock
 from ..core.time_block_builder import TimeBlockBuilder
 from ...data_access.saved_itinerary import SavedItinerary
 from ...domain.itinerary_builder import ItineraryBuilder
 from .itinerary_save_result_builder import ItinerarySaveResultBuilder
+from .resolved_schedule_slot import ResolvedScheduleSlot
 from ...results.itinerary_save_result import ItinerarySaveResult
 from .schedule_window_preparer import ScheduleWindowPreparer
 from ....shared.duration_values import DurationValues
 from ....shared.enums import ItineraryErrorType
+from ....shared.schedule_time_range import ScheduleTimeRange
 from ....types import Types
 
 
@@ -21,12 +24,12 @@ class ScheduleSlotTimeResolver():
          cls,
          conn: Types.Connection,
          saved_itinerary: SavedItinerary,
-         window: tuple[ int, int ],
+         window: TimeBlock,
          duration_seconds: int,
          *,
          start_time: Types.ScheduleTimeKey | None,
          itinerary_context: dict[ str, Any ],
-         earliest_start_seconds: int | None = None ) -> tuple[ tuple[ Types.ScheduleTimeKey, Types.ScheduleTimeKey ] | None, ItinerarySaveResult | None ]:
+         earliest_start_seconds: int | None = None ) -> ResolvedScheduleSlot:
       anchor_seconds, day_end_seconds = window
 
       if earliest_start_seconds is not None:
@@ -47,12 +50,14 @@ class ScheduleSlotTimeResolver():
             if start_time is not None
             else ItineraryErrorType.NO_AVAILABLE_SLOT )
 
-         return None, ItinerarySaveResultBuilder.save_result(
-            conn,
-            error_type,
-            **itinerary_context )
+         return ResolvedScheduleSlot(
+            None,
+            ItinerarySaveResultBuilder.save_result(
+               conn,
+               error_type,
+               **itinerary_context ) )
 
-      return slot, None
+      return ResolvedScheduleSlot( slot, None )
 
 
    @classmethod
@@ -60,14 +65,14 @@ class ScheduleSlotTimeResolver():
          cls,
          conn: Types.Connection,
          saved_itinerary: SavedItinerary,
-         visit_window: tuple[ int, int ],
+         visit_window: TimeBlock,
          duration_seconds: int,
          *,
          start_time: Types.ScheduleTimeKey | None,
          itinerary_context: dict[ str, Any ],
-         day_hours_window: tuple[ int, int ] | None = None,
+         day_hours_window: TimeBlock | None = None,
          earliest_start_seconds: int | None = None,
-      ) -> tuple[ tuple[ Types.ScheduleTimeKey, Types.ScheduleTimeKey ] | None, ItinerarySaveResult | None ]:
+      ) -> ResolvedScheduleSlot:
       """Prefer the guest visit window; if full, search day hours near existing schedule."""
       slot, slot_error = cls.resolve(
          conn,
@@ -79,12 +84,12 @@ class ScheduleSlotTimeResolver():
          earliest_start_seconds=earliest_start_seconds )
 
       if slot_error is None:
-         return slot, None
+         return ResolvedScheduleSlot( slot, None )
 
       if slot_error.status not in (
             ItineraryErrorType.NO_AVAILABLE_SLOT,
             ItineraryErrorType.REQUESTED_TIME_NOT_AVAILABLE ):
-         return None, slot_error
+         return ResolvedScheduleSlot( None, slot_error )
 
       if day_hours_window is None:
          prepared_day_hours = ScheduleWindowPreparer.prepare_zoo_hours(
@@ -93,12 +98,12 @@ class ScheduleSlotTimeResolver():
             **itinerary_context )
 
          if isinstance( prepared_day_hours, ItinerarySaveResult ):
-            return None, slot_error
+            return ResolvedScheduleSlot( None, slot_error )
 
          day_hours_window = prepared_day_hours.window
 
       if day_hours_window == visit_window:
-         return None, slot_error
+         return ResolvedScheduleSlot( None, slot_error )
 
       if start_time is not None:
          return cls.resolve(
@@ -118,9 +123,9 @@ class ScheduleSlotTimeResolver():
          itinerary_context=itinerary_context )
 
       if slot is None:
-         return None, slot_error
+         return ResolvedScheduleSlot( None, slot_error )
 
-      return slot, None
+      return ResolvedScheduleSlot( slot, None )
 
 
    @classmethod
@@ -128,11 +133,11 @@ class ScheduleSlotTimeResolver():
          cls,
          saved_itinerary: SavedItinerary,
          *,
-         visit_window: tuple[ int, int ],
-         day_hours_window: tuple[ int, int ],
+         visit_window: TimeBlock,
+         day_hours_window: TimeBlock,
          duration_seconds: int,
          itinerary_context: dict[ str, Any ],
-      ) -> tuple[ Types.ScheduleTimeKey, Types.ScheduleTimeKey ] | None:
+      ) -> ScheduleTimeRange | None:
       """After the visit window is full, try duration before arrival, then after departure."""
       itinerary = ItineraryBuilder.build_current( saved_itinerary, **itinerary_context )
       blockers = TimeBlockBuilder.collect_from_itinerary( itinerary )

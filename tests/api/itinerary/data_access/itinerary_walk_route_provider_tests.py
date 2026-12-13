@@ -4,7 +4,6 @@ import sqlite3
 
 import pytest
 
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.data_access.itinerary_walk_route_provider import ItineraryWalkRouteProvider
 from api.itinerary.routing.itinerary_walk_route import ItineraryWalkRoute
 from api.itinerary.routing.itinerary_walk_route_builder import ItineraryWalkRouteBuilder
@@ -13,6 +12,7 @@ from api.itinerary.routing.walk_route_leg import WalkRouteLeg
 from api.itinerary.routing.walk_route_point import WalkRoutePoint
 from api.shared.date_values import DateValues
 from api.shared.enums import ScheduleItemKind
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 
 ENTRANCE_ITEM_KEY = 'entrance'
@@ -21,7 +21,7 @@ LION_NODE_ID = 'n-2'
 LION_SPECIES = 'African Lion'
 LION_EXHIBIT = 'Africa Savanna'
 LION_ENCLOSURE = 'Outdoor'
-LION_ITEM_KEY = AnimalScheduleItemKey.wire(
+LION_ITEM_KEY = ViewingSpotNameKey.wire(
    species=LION_SPECIES,
    exhibit=LION_EXHIBIT,
    enclosure_name=LION_ENCLOSURE )

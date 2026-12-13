@@ -7,7 +7,6 @@ import pytest
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.attractions.coordinators.attraction_coordinator import AttractionCoordinator
 from api.guardians.coordinators.guardians_coordinator import GuardiansCoordinator
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.itinerary.guardians_talk_schedule_item_key import GuardiansTalkScheduleItemKey
@@ -23,12 +22,13 @@ from api.itinerary.scheduling.items.wild_encounter_itinerary_item_scheduler impo
 from api.itinerary.wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
 from api.shared.enums import ItineraryErrorType
 from api.shared.enums import ItineraryEventType
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
 
 ITINERARY_CONTEXT = { 'visit_date_temp': None }
 
-ANIMAL_KEY = AnimalScheduleItemKey(
+ANIMAL_KEY = ViewingSpotNameKey(
    species='African Lion',
    exhibit='Africa Savanna',
 )

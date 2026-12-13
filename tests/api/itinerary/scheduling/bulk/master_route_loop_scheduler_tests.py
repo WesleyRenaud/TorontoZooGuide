@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -28,6 +29,21 @@ from api.shared.enums import Position, ScheduleItemKind
 from api.walk_graph.data_access.walk_graph_provider import WalkGraphProvider
 from api.walk_graph.domain.walk_graph import WalkGraph
 from api.walk_graph.domain.walk_graph_node import WalkGraphNode
+
+
+class PackAbort( NamedTuple ):
+   cursor_seconds: int
+   aborted: bool
+
+
+class DrainCursor( NamedTuple ):
+   cursor_seconds: int
+   node_id: str
+
+
+class SoftSchedule( NamedTuple ):
+   units: list
+   cursor_seconds: int
 
 
 ENTRANCE_NODE_ID = 'n-1'
@@ -807,9 +823,9 @@ def Test_Schedule_TestPersistAbort_ExpectShouldAbortPropagated(
          *_args: object,
          remaining_animals: list[ ItineraryAnimalRecord ],
          **_kwargs: object,
-      ) -> tuple[ int, bool ]:
+      ) -> PackAbort:
       remaining_animals.append( free_animal )
-      return HARD_PIN_READY_SECONDS, True
+      return PackAbort( HARD_PIN_READY_SECONDS, True )
 
    monkeypatch.setattr(
       LoopWindowPacker,
@@ -1698,7 +1714,7 @@ def Test_Schedule_TestWaitFillerFreePackThenCascadeSoftPins_ExpectFreeScheduledA
          *_args: object,
          remaining_units: list[ PreparedLoopScheduleUnit ] | None = None,
          **kwargs: object,
-      ) -> tuple[ int, str ]:
+      ) -> DrainCursor:
       units = remaining_units if remaining_units is not None else _args[ Position.SECOND ]
       cascade_calls.append( int( kwargs[ 'cascade_end_seconds' ] ) )
       units[ : ] = [
@@ -1706,13 +1722,13 @@ def Test_Schedule_TestWaitFillerFreePackThenCascadeSoftPins_ExpectFreeScheduledA
          for prepared_unit in units
          if prepared_unit.unit.loop_id != ZOOMOBILE_LOOP_ID
       ]
-      return ( KANGAROO_OPEN_SECONDS, ENTRANCE_NODE_ID )
+      return DrainCursor( KANGAROO_OPEN_SECONDS, ENTRANCE_NODE_ID )
 
    def _drain_soft(
          *_args: object,
          remaining_units: list[ PreparedLoopScheduleUnit ] | None = None,
          **kwargs: object,
-      ) -> tuple[ int, str ]:
+      ) -> DrainCursor:
       units = remaining_units if remaining_units is not None else _args[ Position.SECOND ]
       soft_drain_calls.append( {
          'late_place': kwargs.get( 'late_place' ),
@@ -1723,7 +1739,7 @@ def Test_Schedule_TestWaitFillerFreePackThenCascadeSoftPins_ExpectFreeScheduledA
          for prepared_unit in units
          if prepared_unit.unit.loop_id != AUSTRALASIA_LOOP_ID
       ]
-      return ( KANGAROO_OPEN_SECONDS + KANGAROO_DWELL_SECONDS, ENTRANCE_NODE_ID )
+      return DrainCursor( KANGAROO_OPEN_SECONDS + KANGAROO_DWELL_SECONDS, ENTRANCE_NODE_ID )
 
    monkeypatch.setattr(
       LoopWindowPacker,
@@ -1813,15 +1829,15 @@ def Test_Schedule_TestWaitFillerFreePackWithHardPin_ExpectLatePlaceSoftPin(
          *_args: object,
          remaining_units: list[ PreparedLoopScheduleUnit ] | None = None,
          **_kwargs: object,
-      ) -> tuple[ int, str ]:
+      ) -> DrainCursor:
       units = remaining_units if remaining_units is not None else _args[ Position.SECOND ]
-      return ( KANGAROO_OPEN_SECONDS, units and ENTRANCE_NODE_ID or ENTRANCE_NODE_ID )
+      return DrainCursor( KANGAROO_OPEN_SECONDS, units and ENTRANCE_NODE_ID or ENTRANCE_NODE_ID )
 
    def _drain_soft(
          *_args: object,
          remaining_units: list[ PreparedLoopScheduleUnit ] | None = None,
          **kwargs: object,
-      ) -> tuple[ int, str ]:
+      ) -> DrainCursor:
       units = remaining_units if remaining_units is not None else _args[ Position.SECOND ]
       soft_drain_calls.append( {
          'late_place': kwargs.get( 'late_place' ),
@@ -1832,7 +1848,7 @@ def Test_Schedule_TestWaitFillerFreePackWithHardPin_ExpectLatePlaceSoftPin(
          for prepared_unit in units
          if prepared_unit.unit.loop_id != AUSTRALASIA_LOOP_ID
       ]
-      return ( CAMEL_TALK_START_SECONDS, ENTRANCE_NODE_ID )
+      return DrainCursor( CAMEL_TALK_START_SECONDS, ENTRANCE_NODE_ID )
 
    monkeypatch.setattr(
       LoopWindowPacker,
@@ -1955,10 +1971,10 @@ def Test_Schedule_TestPinnedWaitAdvancesCursor_ExpectSoftOpenWait(
       occupied_seconds=KANGAROO_DWELL_SECONDS )
    seen_cursors: list[ int ] = []
 
-   def _soft_schedule( *_args: object, **kwargs: object ) -> tuple[ list, int ]:
+   def _soft_schedule( *_args: object, **kwargs: object ) -> SoftSchedule:
       cursor_seconds = int( kwargs.get( 'cursor_seconds', 0 ) )
       seen_cursors.append( cursor_seconds )
-      return ( [], cursor_seconds + KANGAROO_DWELL_SECONDS )
+      return SoftSchedule( [], cursor_seconds + KANGAROO_DWELL_SECONDS )
 
    monkeypatch.setattr(
       LoopWindowPacker,
@@ -2007,10 +2023,10 @@ def Test_ProcessScheduleWindow_TestOpenSoftPinHardPinDeadline_ExpectLatePlace(
    remaining = [ kangaroo ]
    soft_drain_kwargs: list[ dict[ str, object ] ] = []
 
-   def _drain_soft( *_args: object, **kwargs: object ) -> tuple[ int, str ]:
+   def _drain_soft( *_args: object, **kwargs: object ) -> DrainCursor:
       soft_drain_kwargs.append( dict( kwargs ) )
       remaining.clear()
-      return ( CAMEL_TALK_START_SECONDS, ENTRANCE_NODE_ID )
+      return DrainCursor( CAMEL_TALK_START_SECONDS, ENTRANCE_NODE_ID )
 
    monkeypatch.setattr(
       MasterRouteLoopScheduler,

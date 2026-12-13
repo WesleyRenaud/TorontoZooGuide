@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -10,6 +11,19 @@ from tools.checks.check_report import CheckReport
 from tools.checks.restroom_notice_checker import RestroomNoticeChecker
 from tools.checks.restroom_notice_reader import RestroomNoticeReader
 from tools.checks.website_page import WebsitePage
+
+
+class RestroomStatus( NamedTuple ):
+   is_closed: int
+   message: str | None
+   start: str | None
+   end: str | None
+
+
+class RestroomAlertRow( NamedTuple ):
+   message: str
+   start: str | None
+   end: str | None
 
 
 TODAY = date( 2026, 11, 14 )
@@ -98,10 +112,10 @@ def insert_alert(
    connection.close()
 
 
-def status_rows( path: Path ) -> dict[ str, tuple[ int, str | None, str | None, str | None ] ]:
+def status_rows( path: Path ) -> dict[ str, RestroomStatus ]:
    connection = sqlite3.connect( path )
    loaded = {
-      row[ 0 ]: ( row[ 1 ], row[ 2 ], row[ 3 ], row[ 4 ] )
+      row[ 0 ]: RestroomStatus( row[ 1 ], row[ 2 ], row[ 3 ], row[ 4 ] )
       for row in connection.execute(
          """   SELECT RESTROOM, IS_CLOSED, CLOSED_MESSAGE, CLOSED_START, CLOSED_END
                FROM RestroomStatus
@@ -112,10 +126,10 @@ def status_rows( path: Path ) -> dict[ str, tuple[ int, str | None, str | None, 
    return loaded
 
 
-def alert_rows( path: Path ) -> dict[ str, tuple[ str, str | None, str | None ] ]:
+def alert_rows( path: Path ) -> dict[ str, RestroomAlertRow ]:
    connection = sqlite3.connect( path )
    loaded = {
-      row[ 0 ]: ( row[ 1 ], row[ 2 ], row[ 3 ] )
+      row[ 0 ]: RestroomAlertRow( row[ 1 ], row[ 2 ], row[ 3 ] )
       for row in connection.execute(
          """   SELECT RESTROOM, ALERT_MESSAGE, ALERT_START_DATE, ALERT_END_DATE
                FROM RestroomAlert
@@ -225,7 +239,7 @@ def Test_CheckSchedules_TestSameSentence_ExpectEndMovedForward(
 
    RestroomNoticeChecker.check_schedules( database_path, TODAY )
 
-   assert status_rows( database_path )[ 'Eurasia Restroom' ] == (
+   assert status_rows( database_path )[ 'Eurasia Restroom' ] == RestroomStatus(
       1,
       message,
       '2026-11-01',

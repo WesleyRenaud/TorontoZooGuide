@@ -4,6 +4,7 @@ from datetime import date
 from datetime import timedelta
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -11,6 +12,30 @@ from tools.checks.animal_detail_image import AnimalDetailImage
 from tools.checks.animal_off_for_season_in_app_not_on_website_checker import AnimalOffForSeasonInAppNotOnWebsiteChecker as CHECKER
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
+
+
+class OffSeasonAnimal( NamedTuple ):
+   species: str
+   exhibit: str
+   scope: str | None
+
+
+class SeasonCurve( NamedTuple ):
+   scheduled_date: date
+   yesterday_value: float
+   today_value: float
+
+
+class SeasonClosure( NamedTuple ):
+   species: str
+   start: str | None
+   end: str | None
+   closed: bool
+
+
+class CheckResult( NamedTuple ):
+   code: int
+   output: str
 
 
 STORK = 'Marabou Stork'
@@ -75,9 +100,9 @@ CREATE TABLE EnclosureViewing (
 def _write_database(
       path: Path,
       species: list[ str ],
-      off_season: list[ tuple[ str, str, str | None ] ],
-      curves: list[ tuple[ date, float, float ] ],
-      closures: list[ tuple[ str, str | None, str | None, bool ] ] | None = None,
+      off_season: list[ OffSeasonAnimal ],
+      curves: list[ SeasonCurve ],
+      closures: list[ SeasonClosure ] | None = None,
       home_exhibit: str = 'Africa Savanna',
       until_month: int = 4 ) -> None:
    if closures == None:
@@ -205,9 +230,9 @@ def _install_page( monkeypatch: pytest.MonkeyPatch, page: str ) -> None:
 def _check(
       database: Path,
       today: date,
-      capsys: pytest.CaptureFixture[ str ] ) -> tuple[ int, str ]:
+      capsys: pytest.CaptureFixture[ str ] ) -> CheckResult:
    result = CHECKER.check_schedules( database, today )
-   return result, capsys.readouterr().out
+   return CheckResult( result, capsys.readouterr().out )
 
 
 def Test_CheckSchedules_TestRampDownAppOnly_ExpectAppMiss(
@@ -221,10 +246,10 @@ def Test_CheckSchedules_TestRampDownAppOnly_ExpectAppMiss(
       database,
       [ STORK, TORTOISE ],
       [
-         ( STORK, today.isoformat(), None ),
-         ( TORTOISE, None, ended.isoformat() ),
+         OffSeasonAnimal( STORK, today.isoformat(), None ),
+         OffSeasonAnimal( TORTOISE, None, ended.isoformat() ),
       ],
-      [ ( today, 1.0, 0.5 ) ],
+      [ SeasonCurve( today, 1.0, 0.5 ) ],
    )
    _install_page( monkeypatch, _page( [] ) )
 
@@ -252,8 +277,8 @@ def Test_CheckSchedules_TestRampDownMatch_ExpectNoIssues(
    _write_database(
       database,
       [ STORK ],
-      [ ( STORK, STEADY.isoformat(), None ) ],
-      [ ( STEADY, 1.0, 0.5 ) ],
+      [ OffSeasonAnimal( STORK, STEADY.isoformat(), None ) ],
+      [ SeasonCurve( STEADY, 1.0, 0.5 ) ],
    )
    _install_page( monkeypatch, _page( [ 'Marabou stork' ] ) )
 
@@ -277,7 +302,7 @@ def Test_CheckSchedules_TestDifferentAnimalsOffDisplay_ExpectAppMiss(
    _write_database(
       database,
       [ STORK, TORTOISE ],
-      [ ( STORK, STEADY.isoformat(), None ) ],
+      [ OffSeasonAnimal( STORK, STEADY.isoformat(), None ) ],
       [],
    )
    _install_page( monkeypatch, _page( [ TORTOISE ] ) )
@@ -304,7 +329,7 @@ def Test_CheckSchedules_TestMarchStorkOffInApp_ExpectAppMiss(
    _write_database(
       database,
       [ 'Zebra', STORK ],
-      [ ( STORK, today.isoformat(), None ) ],
+      [ OffSeasonAnimal( STORK, today.isoformat(), None ) ],
       [],
    )
    _install_page( monkeypatch, _page( [ 'Zebra' ] ) )
@@ -345,8 +370,8 @@ def Test_CheckSchedules_TestOffDisplayOnSteadyDate_ExpectNoAppMiss(
    _write_database(
       database,
       [ STORK ],
-      [ ( STORK, STEADY.isoformat(), None ) ],
-      [ ( STEADY, 1.0, 1.0 ) ],
+      [ OffSeasonAnimal( STORK, STEADY.isoformat(), None ) ],
+      [ SeasonCurve( STEADY, 1.0, 1.0 ) ],
    )
    _install_page( monkeypatch, _page( [ 'Marabou stork' ] ) )
 
@@ -365,7 +390,7 @@ def Test_CheckSchedules_TestNovember_ExpectOpened(
    _write_database(
       database,
       [ STORK ],
-      [ ( STORK, TODAY.isoformat(), None ) ],
+      [ OffSeasonAnimal( STORK, TODAY.isoformat(), None ) ],
       [],
    )
    _install_page( monkeypatch, _page( [] ) )

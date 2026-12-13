@@ -5,6 +5,7 @@ from collections.abc import Mapping
 from ....attractions.data_access.attraction_animal_provider import AttractionAnimalProvider
 from ..core.time_block import TimeBlock
 from ..core.time_block_builder import TimeBlockBuilder
+from .covered_animal_attraction import CoveredAnimalAttraction
 from ...data_access.itinerary_animal_record import ItineraryAnimalRecord
 from ...data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from ...data_access.itinerary_default_duration_provider import ItineraryDefaultDurationProvider
@@ -16,9 +17,6 @@ from .restored_attraction_covered_animals import RestoredAttractionCoveredAnimal
 from ....shared.calendar_dates import DateValues
 from ....types import Types
 from ....walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
-
-
-CoveredAnimalAttraction = tuple[ ItineraryAnimalRecord, str ]
 
 
 class AttractionAnimalCoverer():
@@ -45,7 +43,7 @@ class AttractionAnimalCoverer():
             if animal_row is None:
                continue
 
-            covered[ spot_key ] = ( animal_row, attraction_name )
+            covered[ spot_key ] = CoveredAnimalAttraction( animal_row, attraction_name )
 
       return covered
 

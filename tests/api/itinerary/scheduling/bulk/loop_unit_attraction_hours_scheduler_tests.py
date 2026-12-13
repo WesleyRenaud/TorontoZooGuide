@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -24,6 +25,12 @@ from api.walk_graph.data_access.walk_graph_provider import WalkGraphProvider
 from api.walk_graph.domain.walk_graph import WalkGraph
 
 
+class ViewingSpotKey( NamedTuple ):
+   species: str
+   exhibit: str
+   enclosure_name: str | None
+
+
 SPLASH_ISLAND = 'Splash Island'
 KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
 SPLASH_OPEN_SECONDS = DateValues.time_value_in_seconds( '12:00 PM' )
@@ -38,7 +45,7 @@ CAMEL_ENCOUNTER_START_SECONDS = DateValues.time_value_in_seconds( '3:30 PM' )
 GREENHOUSE = 'Greenhouse'
 
 DURATION_SECONDS_BY_STOP: dict[ int, int ] = {}
-VIEWING_SPOT_INDEX_BY_ANIMAL: dict[ tuple[ str, str, str | None ], int ] = {}
+VIEWING_SPOT_INDEX_BY_ANIMAL: dict[ ViewingSpotKey, int ] = {}
 VIEWING_SPOT_INDEX_BY_ATTRACTION: dict[ str, int ] = {}
 
 
@@ -48,7 +55,7 @@ def _viewing_spot_index_for_stop(
       ) -> int | None:
    if isinstance( stop, ItineraryAnimalRecord ):
       return VIEWING_SPOT_INDEX_BY_ANIMAL.get(
-         ( stop.species, stop.exhibit, stop.enclosure_name ) )
+         ViewingSpotKey( stop.species, stop.exhibit, stop.enclosure_name ) )
 
    if isinstance( stop, ( ItineraryAttractionRecord, ItineraryTransportationRecord ) ):
       return VIEWING_SPOT_INDEX_BY_ATTRACTION.get( stop.attraction )
@@ -362,7 +369,7 @@ def Test_Schedule_TestBeforeAnimalsPackedContiguously_ExpectEndingAtAttractionOp
       new_likelihood=100 )
    DURATION_SECONDS_BY_STOP[ id( wombat ) ] = 30 * 60
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ (
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
       'Southern Hairy-Nosed Wombat',
       'Australasia Pavilion',
       'Outdoor',
@@ -454,13 +461,13 @@ def Test_Schedule_TestWeaveAnimalsAroundWalkThru_ExpectBeforeAfterOrdering(
    DURATION_SECONDS_BY_STOP[ id( wombat ) ] = 30 * 60
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
    DURATION_SECONDS_BY_STOP[ id( tiger ) ] = 8 * 60
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ (
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
       'Southern Hairy-Nosed Wombat',
       'Australasia Pavilion',
       'Outdoor',
    ) ] = 0
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ ( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
    prepared = PreparedLoopScheduleUnit(
       unit=_loop_unit(
          'australasia',
@@ -743,7 +750,7 @@ def Test_EarliestStartSeconds_TestBeforeStopsPrepared_ExpectOpenMinusOccupied(
       new_likelihood=100 )
    DURATION_SECONDS_BY_STOP[ id( wombat ) ] = 30 * 60
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ (
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
       'Southern Hairy-Nosed Wombat',
       'Australasia Pavilion',
       'Outdoor',
@@ -780,7 +787,7 @@ def Test_EarliestStartSeconds_TestBeforeStopsPrepareFails_ExpectNone(
       attraction=KANGAROO_WALK_THRU,
       old_likelihood=None,
       new_likelihood=100 )
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ (
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
       'Southern Hairy-Nosed Wombat',
       'Australasia Pavilion',
       'Outdoor',
@@ -852,7 +859,7 @@ def Test_Schedule_TestBeforeStopsSaveFails_ExpectUnscheduled(
       new_likelihood=100 )
    DURATION_SECONDS_BY_STOP[ id( wombat ) ] = 30 * 60
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ (
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
       'Southern Hairy-Nosed Wombat',
       'Australasia Pavilion',
       'Outdoor',
@@ -901,7 +908,7 @@ def Test_Schedule_TestAfterStopsWontFit_ExpectAttractionScheduledAfterUnschedule
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
    DURATION_SECONDS_BY_STOP[ id( tiger ) ] = 60 * 60
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ ( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
    prepared = PreparedLoopScheduleUnit(
       unit=_loop_unit( 'australasia', [ walk_thru, tiger ] ),
       occupied_seconds=120 * 60 )
@@ -944,7 +951,7 @@ def Test_Schedule_TestAfterStopsSaveFails_ExpectAttractionKeptAfterUnscheduled(
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
    DURATION_SECONDS_BY_STOP[ id( tiger ) ] = 8 * 60
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ ( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
    prepared = PreparedLoopScheduleUnit(
       unit=_loop_unit( 'australasia', [ walk_thru, tiger ] ),
       occupied_seconds=68 * 60 )
@@ -1014,7 +1021,7 @@ def Test_Schedule_TestBeforeStopsPrepareFails_ExpectUnscheduled(
       attraction=KANGAROO_WALK_THRU,
       old_likelihood=None,
       new_likelihood=100 )
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ (
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
       'Southern Hairy-Nosed Wombat',
       'Australasia Pavilion',
       'Outdoor',
@@ -1064,7 +1071,7 @@ def Test_Schedule_TestBeforeStopsAssignNone_ExpectUnscheduled(
       new_likelihood=100 )
    DURATION_SECONDS_BY_STOP[ id( wombat ) ] = 30 * 60
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ (
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
       'Southern Hairy-Nosed Wombat',
       'Australasia Pavilion',
       'Outdoor',
@@ -1170,7 +1177,7 @@ def Test_Schedule_TestAfterStopsPrepareFails_ExpectAttractionUnscheduled(
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
    DURATION_SECONDS_BY_STOP[ id( tiger ) ] = 8 * 60
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ ( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
    prepared = PreparedLoopScheduleUnit(
       unit=_loop_unit( 'australasia', [ walk_thru, tiger ] ),
       occupied_seconds=68 * 60 )
@@ -1230,7 +1237,7 @@ def Test_Schedule_TestAfterStopsAssignEmpty_ExpectAttractionUnscheduled(
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
    DURATION_SECONDS_BY_STOP[ id( tiger ) ] = 8 * 60
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ ( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
    prepared = PreparedLoopScheduleUnit(
       unit=_loop_unit( 'australasia', [ walk_thru, tiger ] ),
       occupied_seconds=68 * 60 )
@@ -1275,7 +1282,7 @@ def Test_Schedule_TestCursorPastWindowEnd_ExpectUnscheduled(
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
    DURATION_SECONDS_BY_STOP[ id( tiger ) ] = 8 * 60
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ ( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
    prepared = PreparedLoopScheduleUnit(
       unit=_loop_unit( 'australasia', [ walk_thru, tiger ] ),
       occupied_seconds=68 * 60 )

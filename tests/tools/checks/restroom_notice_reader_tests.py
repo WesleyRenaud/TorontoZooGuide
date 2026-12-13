@@ -1,6 +1,13 @@
 from __future__ import annotations
 
+from typing import NamedTuple
+
 from tools.checks.restroom_notice_reader import RestroomNoticeReader
+
+
+class RestroomNotice( NamedTuple ):
+   restroom: str
+   closure: bool
 
 
 def page( boxes: list[ str ] ) -> str:
@@ -8,9 +15,9 @@ def page( boxes: list[ str ] ) -> str:
    return f'<h2 id="notices">Notices</h2>{ body }<h2 id="animals">Animals</h2>'
 
 
-def notices( boxes: list[ str ] ) -> list[ tuple[ str, bool ] ]:
+def notices( boxes: list[ str ] ) -> list[ RestroomNotice ]:
    return [
-      ( notice.restroom, notice.closure )
+      RestroomNotice( notice.restroom, notice.closure )
       for notice in RestroomNoticeReader.read( page( boxes ) )
    ]
 
@@ -25,7 +32,7 @@ def Test_Read_TestRainforestClosure_ExpectClosedRestroomOnly() -> None:
       ),
    ] )
 
-   assert found == [ ( 'African Rainforest Restroom', True ) ]
+   assert found == [ RestroomNotice( 'African Rainforest Restroom', True ) ]
 
 
 def Test_Read_TestRestaurantClosure_ExpectOpenMentionsLeftOut() -> None:
@@ -38,7 +45,7 @@ def Test_Read_TestRestaurantClosure_ExpectOpenMentionsLeftOut() -> None:
       ),
    ] )
 
-   assert found == [ ( 'Africa Restaurant Restroom', True ) ]
+   assert found == [ RestroomNotice( 'Africa Restaurant Restroom', True ) ]
 
 
 def Test_Read_TestWeekdayWashroom_ExpectAlert() -> None:
@@ -52,7 +59,7 @@ def Test_Read_TestWeekdayWashroom_ExpectAlert() -> None:
       ),
    ] )
 
-   assert found == [ ( 'Zootique Restroom', False ) ]
+   assert found == [ RestroomNotice( 'Zootique Restroom', False ) ]
 
 
 def Test_Read_TestOpenLate_ExpectAlert() -> None:
@@ -64,7 +71,7 @@ def Test_Read_TestOpenLate_ExpectAlert() -> None:
       ),
    ] )
 
-   assert found == [ ( 'Zootique Restroom', False ) ]
+   assert found == [ RestroomNotice( 'Zootique Restroom', False ) ]
 
 
 def Test_Read_TestFrontEntrance_ExpectClosure() -> None:
@@ -76,7 +83,7 @@ def Test_Read_TestFrontEntrance_ExpectClosure() -> None:
       ),
    ] )
 
-   assert found == [ ( 'Entrance Restroom', True ) ]
+   assert found == [ RestroomNotice( 'Entrance Restroom', True ) ]
 
 
 def Test_Read_TestUnnamedWashroom_ExpectNothing() -> None:
@@ -106,6 +113,6 @@ def Test_Read_TestZoomobileAndDomain_ExpectBothClosures() -> None:
    ] )
 
    assert found == [
-      ( 'Canadian Domain Zoomobile Stop Restroom', True ),
-      ( 'Canadian Domain Restroom', True ),
+      RestroomNotice( 'Canadian Domain Zoomobile Stop Restroom', True ),
+      RestroomNotice( 'Canadian Domain Restroom', True ),
    ]

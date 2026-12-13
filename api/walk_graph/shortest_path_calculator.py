@@ -6,6 +6,7 @@ from .domain.walk_graph import WalkGraph
 from ..shared.enums.position import Position
 from .shortest_path import ShortestPath
 from .shortest_path import WalkGraphAdjacency
+from .shortest_path_frontier_entry import ShortestPathFrontierEntry
 from .walk_graph_adjacency_builder import WalkGraphAdjacencyBuilder
 
 
@@ -20,7 +21,9 @@ class ShortestPathCalculator():
       if adjacency is None:
          adjacency = WalkGraphAdjacencyBuilder.build( graph )
       distances: dict[ str, float ] = { start_node_id: 0.0 }
-      queue: list[ tuple[ float, str ] ] = [ ( 0.0, start_node_id ) ]
+      queue: list[ ShortestPathFrontierEntry ] = [
+         ShortestPathFrontierEntry( 0.0, start_node_id ),
+      ]
 
       while queue:
          distance, node_id = heapq.heappop( queue )
@@ -35,7 +38,9 @@ class ShortestPathCalculator():
                   neighbor_id not in distances
                   or next_distance < distances[ neighbor_id ] ):
                distances[ neighbor_id ] = next_distance
-               heapq.heappush( queue, ( next_distance, neighbor_id ) )
+               heapq.heappush(
+                  queue,
+                  ShortestPathFrontierEntry( next_distance, neighbor_id ) )
 
       return distances
 
@@ -73,7 +78,9 @@ class ShortestPathCalculator():
 
       distances: dict[ str, float ] = { from_node_id: 0.0 }
       previous: dict[ str, str ] = {}
-      queue: list[ tuple[ float, str ] ] = [ ( 0.0, from_node_id ) ]
+      queue: list[ ShortestPathFrontierEntry ] = [
+         ShortestPathFrontierEntry( 0.0, from_node_id ),
+      ]
 
       while queue:
          distance, node_id = heapq.heappop( queue )
@@ -98,7 +105,9 @@ class ShortestPathCalculator():
                   or next_distance < distances[ neighbor_id ] ):
                distances[ neighbor_id ] = next_distance
                previous[ neighbor_id ] = node_id
-               heapq.heappush( queue, ( next_distance, neighbor_id ) )
+               heapq.heappush(
+                  queue,
+                  ShortestPathFrontierEntry( next_distance, neighbor_id ) )
 
       return None
 

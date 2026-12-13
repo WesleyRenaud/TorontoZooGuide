@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..core.scheduling_anchor_resolver import SchedulingAnchorResolver
+from ..core.time_block import TimeBlock
 from ...data_access.itinerary_provider import ItineraryProvider
 from ...data_access.itinerary_status_provider import ItineraryStatusProvider
 from ...data_access.saved_itinerary import SavedItinerary
@@ -125,7 +126,7 @@ class ScheduleWindowPreparer():
          zoo_hours_record: ZooHoursRecord | None,
          *,
          fixed_zoo_start_times: list[ Types.ScheduleTimeKey ] | None = None,
-         allow_early_admission: bool = False ) -> tuple[ int, int ] | None:
+         allow_early_admission: bool = False ) -> TimeBlock | None:
       anchor_seconds = SchedulingAnchorResolver.covering_fixed_zoo_starts(
          zoo_hours_record,
          None,
@@ -136,7 +137,7 @@ class ScheduleWindowPreparer():
       if anchor_seconds is None or day_end_seconds is None:
          return None
 
-      return ( anchor_seconds, day_end_seconds )
+      return TimeBlock( anchor_seconds, day_end_seconds )
 
 
    @classmethod

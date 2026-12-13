@@ -4,6 +4,7 @@ from collections.abc import Collection
 
 from ..core.time_block import TimeBlock
 from ..core.time_block_builder import TimeBlockBuilder
+from .covered_animal_talk import CoveredAnimalTalk
 from ...data_access.itinerary_animal_record import ItineraryAnimalRecord
 from ...data_access.itinerary_default_duration_provider import ItineraryDefaultDurationProvider
 from ...data_access.schedule_itinerary_item_provider import ScheduleItineraryItemProvider
@@ -17,9 +18,6 @@ from ...routing.loop_schedule_pin import LoopSchedulePin
 from ....shared.calendar_dates import DateValues
 from ....types import Types
 from ....walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
-
-
-CoveredAnimalTalk = tuple[ ItineraryAnimalRecord, LoopSchedulePin ]
 
 
 class GuardiansTalkAnimalCoverer():
@@ -50,7 +48,7 @@ class GuardiansTalkAnimalCoverer():
             if animal_row is None:
                continue
 
-            covered[ spot_key ] = ( animal_row, loop_pin )
+            covered[ spot_key ] = CoveredAnimalTalk( animal_row, loop_pin )
 
       return covered
 

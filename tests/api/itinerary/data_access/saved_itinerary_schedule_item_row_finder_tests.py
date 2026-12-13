@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
@@ -16,6 +15,7 @@ from api.itinerary.wild_encounter_schedule_item_key import WildEncounterSchedule
 from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryEventType
 from api.shared.enums.transportation_name import TransportationName
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 
 VISIT_DATE = '2026-06-15'
@@ -43,7 +43,7 @@ def Test_FindSavedItineraryScheduleItemRow_TestAnimalKey_ExpectAnimalRow() -> No
       attraction_rows=(),
       guardians_talk_rows=(),
       wild_encounter_rows=() )
-   schedule_item_key = AnimalScheduleItemKey(
+   schedule_item_key = ViewingSpotNameKey(
       species=species,
       exhibit=exhibit )
 
@@ -263,7 +263,7 @@ def Test_SavedScheduleItemIsAlreadyScheduled_TestScheduledAnimal_ExpectTrue() ->
                start_time,
                duration_minutes ) ),
       ] )
-   schedule_item_key = AnimalScheduleItemKey(
+   schedule_item_key = ViewingSpotNameKey(
       species=species,
       exhibit=exhibit )
 
@@ -286,7 +286,7 @@ def Test_SavedScheduleItemIsAlreadyScheduled_TestUnscheduledAnimal_ExpectFalse()
             species=species,
             exhibit=exhibit ),
       ] )
-   schedule_item_key = AnimalScheduleItemKey(
+   schedule_item_key = ViewingSpotNameKey(
       species=species,
       exhibit=exhibit )
 

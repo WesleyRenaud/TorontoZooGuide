@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from .map_location_key import MapLocationKey
 from .map_location_kind import MapLocationKind
+from .map_location_sort_key import MapLocationSortKey
 
 
 @dataclass( frozen=True )
@@ -26,7 +27,7 @@ class MapLocationWalkNode:
          enclosure_name=self.enclosure_name )
 
 
-   def sort_key( self ) -> tuple[ str, str, str ]:
+   def sort_key( self ) -> MapLocationSortKey:
       return self.location_key().sort_key()
 
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from ....attractions.scheduling.attraction_operating_hours_resolver import AttractionOperatingHoursResolver
 from .bulk_schedule_walk_order_builder import BulkScheduleWalkOrderBuilder
+from ..core.time_block import TimeBlock
 from ...data_access.itinerary_animal_record import ItineraryAnimalRecord
 from ...data_access.itinerary_provider import ItineraryProvider
 from ...data_access.itinerary_transportation_provider import ItineraryTransportationProvider
@@ -10,6 +11,7 @@ from ...data_access.saved_itinerary_schedule_item_row_finder import SavedItinera
 from ...data_access.schedule_itinerary_item_provider import ScheduleItineraryItemProvider
 from ...data_access.schedule_itinerary_transportation_provider import ScheduleItineraryTransportationProvider
 from .planned_transit_ride import PlannedTransitRide
+from .planned_transit_rides import PlannedTransitRides
 from ...routing.transit_ride_endpoint import TransitRideEndpoint
 from ...routing.transportation_boarding_station_resolver import TransportationBoardingStationResolver
 from ...routing.walk_travel_time_calculator import WalkTravelTimeCalculator
@@ -19,11 +21,14 @@ from ....shared.constants import Constants
 from ....shared.duration_values import DurationValues
 from ....shared.enums.position import Position
 from ....shared.operating_hours import OperatingHours
+from .shifted_animal_schedule import ShiftedAnimalSchedule
+from .timed_animal_span import TimedAnimalSpan
+from .transit_timeline_start import TransitTimelineStart
 from ....transportation.data_access.transportation_station_provider import TransportationStationProvider
 from ...transportation.transportation_day_loop import TransportationDayLoop
 from ...transportation.transportation_day_loop_fetcher import TransportationDayLoopFetcher
 from ...transportation.transportation_day_loop_leg_selector import TransportationDayLoopLegSelector
-from ...transportation.transportation_route_leg_segment import TransportationRouteLegSegment
+from ...transportation.transportation_ride_segment import TransportationRideSegment
 from ...transportation_schedule_item_key import TransportationScheduleItemKey
 from ....types import Types
 from ....walk_graph.data_access.walk_graph_provider import WalkGraphProvider
@@ -149,9 +154,9 @@ class TransportationTransitRideApplier():
          schedule_anchor_seconds: int,
          station_walk_nodes: dict[ str, str ],
          entrance_node_id: str,
-   ) -> tuple[ int, str ]:
+   ) -> TransitTimelineStart:
       if companion_attraction_row is None:
-         return schedule_anchor_seconds, entrance_node_id
+         return TransitTimelineStart( schedule_anchor_seconds, entrance_node_id )
 
       end_seconds = DateValues.time_value_in_seconds( companion_attraction_row.end_time )
       timeline_start_seconds = (
@@ -160,14 +165,16 @@ class TransportationTransitRideApplier():
          else max( schedule_anchor_seconds, end_seconds ) )
 
       if not companion_attraction_row.legs:
-         return timeline_start_seconds, entrance_node_id
+         return TransitTimelineStart( timeline_start_seconds, entrance_node_id )
 
       alight_node_id = station_walk_nodes.get(
          TransportationBoardingStationResolver.station_for_legs(
             companion_attraction_row.legs,
             TransitRideEndpoint.OFFBOARDING ) )
 
-      return timeline_start_seconds, alight_node_id or entrance_node_id
+      return TransitTimelineStart(
+         timeline_start_seconds,
+         alight_node_id or entrance_node_id )
 
 
    @classmethod
@@ -207,7 +214,7 @@ class TransportationTransitRideApplier():
          entrance_node_id: str,
          scheduled_animals: list[ ItineraryAnimalRecord ],
    ) -> list[ ScheduledAnimalAnchor ]:
-      timed_animals: list[ tuple[ int, int, ItineraryAnimalRecord ] ] = []
+      timed_animals: list[ TimedAnimalSpan ] = []
 
       for animal in scheduled_animals:
          start_seconds = DateValues.time_value_in_seconds( animal.start_time )
@@ -216,7 +223,7 @@ class TransportationTransitRideApplier():
          if start_seconds is None or end_seconds is None:
             continue
 
-         timed_animals.append( ( start_seconds, end_seconds, animal ) )
+         timed_animals.append( TimedAnimalSpan( start_seconds, end_seconds, animal ) )
 
       timed_animals.sort( key=lambda item: item[ Position.FIRST ] )
       anchors: list[ ScheduledAnimalAnchor ] = []
@@ -258,7 +265,7 @@ class TransportationTransitRideApplier():
          animal_anchors: list[ ScheduledAnimalAnchor ],
          walk_graph: WalkGraph,
          adjacency: WalkGraphAdjacency,
-   ) -> tuple[ list[ PlannedTransitRide | None ], PlannedTransitRide | None ]:
+   ) -> PlannedTransitRides:
       rides_before_animals: list[ PlannedTransitRide | None ] = []
       current_node_id = start_node_id
 
@@ -281,7 +288,7 @@ class TransportationTransitRideApplier():
          walk_graph=walk_graph,
          adjacency=adjacency )
 
-      return rides_before_animals, return_ride
+      return PlannedTransitRides( rides_before_animals, return_ride )
 
 
    @classmethod
@@ -391,9 +398,9 @@ class TransportationTransitRideApplier():
          ride_start: int,
          ride_duration: int,
          operating_hours: OperatingHours | None,
-   ) -> tuple[ int, int ] | None:
+   ) -> TimeBlock | None:
       if operating_hours is None:
-         return ride_start, ride_start + ride_duration
+         return TimeBlock( ride_start, ride_start + ride_duration )
 
       adjusted_start = max( ride_start, operating_hours.open_seconds )
       adjusted_end = adjusted_start + ride_duration
@@ -401,7 +408,7 @@ class TransportationTransitRideApplier():
       if adjusted_end > operating_hours.close_seconds:
          return None
 
-      return adjusted_start, adjusted_end
+      return TimeBlock( adjusted_start, adjusted_end )
 
 
    @classmethod
@@ -420,8 +427,8 @@ class TransportationTransitRideApplier():
          adjacency: WalkGraphAdjacency,
          station_walk_nodes: dict[ str, str ],
          operating_hours: OperatingHours | None ) -> None:
-      segments: list[ tuple[ Types.ScheduleTimeKey, list[ TransportationRouteLegSegment ] ] ] = []
-      animal_updates: list[ tuple[ ItineraryAnimalRecord, Types.ScheduleTimeKey, Types.ScheduleTimeKey ] ] = []
+      segments: list[ TransportationRideSegment ] = []
+      animal_updates: list[ ShiftedAnimalSchedule ] = []
       shift_seconds = 0
       cursor_seconds = timeline_start_seconds
       current_node_id = start_node_id
@@ -462,7 +469,7 @@ class TransportationTransitRideApplier():
                   animal_end += extra
 
                segments.append(
-                  (
+                  TransportationRideSegment(
                      DateValues.schedule_time_key_from_seconds( ride_start ),
                      list( ride.legs ),
                   ) )
@@ -472,7 +479,7 @@ class TransportationTransitRideApplier():
                   or current_node_id )
 
          animal_updates.append(
-            (
+            ShiftedAnimalSchedule(
                anchor.animal,
                DateValues.schedule_time_key_from_seconds( animal_start ),
                DateValues.schedule_time_key_from_seconds( animal_end ),
@@ -499,7 +506,7 @@ class TransportationTransitRideApplier():
          if return_window is not None:
             return_start, _return_end = return_window
             segments.append(
-               (
+               TransportationRideSegment(
                   DateValues.schedule_time_key_from_seconds( return_start ),
                   list( return_ride.legs ),
                ) )

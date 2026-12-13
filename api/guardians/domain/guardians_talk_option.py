@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .guardians_talk_name import GuardiansTalkName
+
 
 @dataclass( frozen=True )
 class GuardiansTalkOption:
@@ -12,7 +14,7 @@ class GuardiansTalkOption:
    @classmethod
    def from_rows(
          cls,
-         rows: list[ tuple[ str, str | None ] ] ) -> list[ GuardiansTalkOption ]:
+         rows: list[ GuardiansTalkName ] ) -> list[ GuardiansTalkOption ]:
       enclosure_names_by_name: dict[ str, list[ str ] ] = {}
 
       for name, enclosure_name in rows:

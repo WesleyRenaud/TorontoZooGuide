@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -10,6 +11,12 @@ from tools.checks.check_report import CheckReport
 from tools.checks.zoomobile_route import ZoomobileRoute
 from tools.checks.zoomobile_route_checker import ZoomobileRouteChecker
 from tools.checks.zoomobile_route_reader import ZoomobileRouteReader
+
+
+class RouteSchedule( NamedTuple ):
+   route: str
+   start_date: str
+   end_date: str | None
 
 
 TODAY = date( 2026, 11, 14 )
@@ -54,7 +61,7 @@ def insert_route( path: Path, route: str, start: str, end: str ) -> None:
    connection.close()
 
 
-def rows( path: Path ) -> list[ tuple[ str, str, str | None ] ]:
+def rows( path: Path ) -> list[ RouteSchedule ]:
    connection = sqlite3.connect( path )
    loaded = list( connection.execute(
       """   SELECT ROUTE, SCHEDULE_START_DATE, SCHEDULE_END_DATE
@@ -63,7 +70,7 @@ def rows( path: Path ) -> list[ tuple[ str, str, str | None ] ]:
       """
    ) )
    connection.close()
-   return loaded
+   return [ RouteSchedule( *row ) for row in loaded ]
 
 
 def Test_CheckSchedules_TestSummerInNovember_ExpectTwoWeeks(
@@ -83,7 +90,7 @@ def Test_CheckSchedules_TestSummerInNovember_ExpectTwoWeeks(
    output = capsys.readouterr().out
 
    assert result == 0
-   assert rows( database_path ) == [ ( 'summer', '2026-11-14', '2026-11-28' ) ]
+   assert rows( database_path ) == [ RouteSchedule( 'summer', '2026-11-14', '2026-11-28' ) ]
    assert 'Set the route to Summer until November 28, 2026.' in output
 
 
@@ -102,7 +109,7 @@ def Test_CheckSchedules_TestLongerSummer_ExpectTrimmed(
 
    ZoomobileRouteChecker.check_schedules( database_path, TODAY )
 
-   assert rows( database_path ) == [ ( 'summer', '2026-11-01', '2026-11-28' ) ]
+   assert rows( database_path ) == [ RouteSchedule( 'summer', '2026-11-01', '2026-11-28' ) ]
 
 
 def Test_CheckSchedules_TestWinterStored_ExpectSummerFromToday(
@@ -121,8 +128,8 @@ def Test_CheckSchedules_TestWinterStored_ExpectSummerFromToday(
    ZoomobileRouteChecker.check_schedules( database_path, TODAY )
 
    assert rows( database_path ) == [
-      ( 'winter', '2026-11-08', '2026-11-13' ),
-      ( 'summer', '2026-11-14', '2026-11-28' ),
+      RouteSchedule( 'winter', '2026-11-08', '2026-11-13' ),
+      RouteSchedule( 'summer', '2026-11-14', '2026-11-28' ),
    ]
 
 
@@ -142,6 +149,6 @@ def Test_CheckSchedules_TestAprilSummer_ExpectFullSummer(
    ZoomobileRouteChecker.check_schedules( database_path, date( 2027, 4, 15 ) )
 
    assert rows( database_path ) == [
-      ( 'winter', '2026-11-01', '2027-04-14' ),
-      ( 'summer', '2027-04-15', '2027-10-31' ),
+      RouteSchedule( 'winter', '2026-11-01', '2027-04-14' ),
+      RouteSchedule( 'summer', '2027-04-15', '2027-10-31' ),
    ]

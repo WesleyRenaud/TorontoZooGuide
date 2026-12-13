@@ -19,6 +19,7 @@ from .embedded_html import EmbeddedHtml
 from .exhibit_region_colors import ExhibitRegionColors
 from .font_tokens import FontTokens
 from .paths import Paths
+from .photo_and_details import PhotoAndDetails
 from .report import Report
 from .section import Section
 from .status_copy import StatusCopy
@@ -324,7 +325,7 @@ class CheckEmailRenderer():
 
 
    @classmethod
-   def photo_and_details( cls, details: list[ str ] ) -> tuple[ str, list[ str ] ]:
+   def photo_and_details( cls, details: list[ str ] ) -> PhotoAndDetails:
       prefix = AppStringProvider.format( 'checks.photo' )
       photo = ''
       rest: list[ str ] = []
@@ -336,7 +337,7 @@ class CheckEmailRenderer():
 
          rest.append( detail )
 
-      return photo, rest
+      return PhotoAndDetails( photo, rest )
 
 
    @classmethod

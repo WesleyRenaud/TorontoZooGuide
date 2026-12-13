@@ -4,6 +4,9 @@ import os
 import re
 from typing import ClassVar
 
+from .module_file_signature import ModuleFileSignature
+from .module_preload_cache import ModulePreloadCache
+
 
 class ModulePreloadBuilder():
    MODULE_SCRIPT_RE: ClassVar[ re.Pattern[ str ] ] = re.compile(
@@ -13,7 +16,7 @@ class ModulePreloadBuilder():
    IMPORT_RE: ClassVar[ re.Pattern[ str ] ] = re.compile(
       r'''(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"](\.[^'"]+)['"]''',
    )
-   graphs: ClassVar[ dict[ str, tuple[ list[ tuple[ float, int ] ], list[ str ] ] ] ] = {}
+   graphs: ClassVar[ dict[ str, ModulePreloadCache ] ] = {}
 
 
    @classmethod
@@ -55,16 +58,18 @@ class ModulePreloadBuilder():
 
       files = cls._collect( abs_entry )
       signature = [
-         ( os.path.getmtime( file_path ), os.path.getsize( file_path ) )
+         ModuleFileSignature(
+            os.path.getmtime( file_path ),
+            os.path.getsize( file_path ) )
          for file_path in files
       ]
       cached = cls.graphs.get( abs_entry )
 
-      if cached is not None and cached[ 0 ] == signature:
-         return cached[ 1 ]
+      if cached is not None and cached.signatures == signature:
+         return cached.urls
 
       urls = [ cls._url_for( file_path ) for file_path in files ]
-      cls.graphs[ abs_entry ] = ( signature, urls )
+      cls.graphs[ abs_entry ] = ModulePreloadCache( signature, urls )
 
       return urls
 

@@ -1,10 +1,16 @@
 from __future__ import annotations
 
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
 from api.itinerary.data_access.itinerary_time_provider import ItineraryTimeProvider
+
+
+class ItineraryTimes( NamedTuple ):
+   arrival_time: str | None
+   departure_time: str | None
 
 
 TIME_PROVIDER_SCHEMA = """
@@ -41,7 +47,7 @@ def time_provider_conn() -> sqlite3.Connection:
    conn.close()
 
 
-def _fetch_times( conn: sqlite3.Connection ) -> tuple[ str | None, str | None ]:
+def _fetch_times( conn: sqlite3.Connection ) -> ItineraryTimes:
    row = conn.execute(
       """   SELECT ARRIVAL_TIME, DEPARTURE_TIME
             FROM ItineraryDate
@@ -50,7 +56,7 @@ def _fetch_times( conn: sqlite3.Connection ) -> tuple[ str | None, str | None ]:
    ).fetchone()
 
    assert row is not None
-   return row[ 'ARRIVAL_TIME' ], row[ 'DEPARTURE_TIME' ]
+   return ItineraryTimes( row[ 'ARRIVAL_TIME' ], row[ 'DEPARTURE_TIME' ] )
 
 
 def Test_SetItineraryArrivalTime_TestNewTime_ExpectUpdatedArrivalOnly(

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import pytest
 
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.itinerary.routing.itinerary_stop import ENTRANCE_ITEM_KEY
 from api.itinerary.routing.itinerary_stop import ItineraryStop
@@ -18,6 +17,7 @@ from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
 from api.shared.enums import Position, ScheduleItemKind
 from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.data_access.walk_graph_provider import WalkGraphProvider
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 from api.walk_graph.domain.walk_graph import WalkGraph
 from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 from api.walk_graph.viewing_walk_node_id_resolver import ViewingWalkNodeIdResolver
@@ -121,7 +121,7 @@ def _resolve_station_node( transportation_name: str, station_name: str ) -> str 
 
 
 def _lion_item_key( animal: Animal ) -> str:
-   return AnimalScheduleItemKey.wire(
+   return ViewingSpotNameKey.wire(
       species=animal.species,
       exhibit=animal.exhibit,
       enclosure_name=animal.enclosure_name )

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .guardians_talk_name import GuardiansTalkName
 from ...itinerary.schedule_item_key_separator import ScheduleItemKeySeparator
 
 
@@ -23,14 +24,14 @@ class GuardiansTalkIdentity():
 
 
    @classmethod
-   def parse_item_key( cls, item_key: str ) -> tuple[ str, str | None ]:
+   def parse_item_key( cls, item_key: str ) -> GuardiansTalkName:
       name, separator, enclosure_name = item_key.partition(
          ScheduleItemKeySeparator.VALUE )
 
       if not separator or not enclosure_name:
-         return name, None
+         return GuardiansTalkName( name, None )
 
-      return name, enclosure_name
+      return GuardiansTalkName( name, enclosure_name )
 
 
    @classmethod

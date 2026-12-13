@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
@@ -25,9 +25,15 @@ from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
 from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryEventType, Position
 from api.shared.enums.transportation_name import TransportationName
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 
-CHEETAH_KEY = AnimalScheduleItemKey(
+class ShiftedTimes( NamedTuple ):
+   start_time: str
+   end_time: str
+
+
+CHEETAH_KEY = ViewingSpotNameKey(
    species='Cheetah',
    exhibit='Africa Savanna',
 )
@@ -423,7 +429,7 @@ def Test_ResolveUnscheduledItemTimeBlock_TestAnimal_ExpectAnimalBlock() -> None:
 
    block = GuestScheduleShiftApplier.resolve_unscheduled_item_time_block(
       saved_itinerary,
-      AnimalScheduleItemKey(
+      ViewingSpotNameKey(
          species='Masai Giraffe',
          exhibit='Africa Savanna',
       ),
@@ -727,7 +733,7 @@ def Test_ResolveUnscheduledItemTimeBlock_TestUnknownKey_ExpectNone() -> None:
 
    result = GuestScheduleShiftApplier.resolve_unscheduled_item_time_block(
       saved_itinerary,
-      AnimalScheduleItemKey(
+      ViewingSpotNameKey(
          species='Missing Animal',
          exhibit='Africa Savanna',
       ),
@@ -1328,11 +1334,11 @@ def Test_ShiftGuestScheduledTransportationRows_TestNoRouteOrBadLeg_ExpectSkip(
          start_time: str | None,
          end_time: str | None,
          delta_seconds: int,
-      ) -> tuple[ str, str ] | None:
+      ) -> ShiftedTimes | None:
       call_count[ 'n' ] += 1
 
       if call_count[ 'n' ] == 1:
-         return ( '11:45 AM', '12:15 PM' )
+         return ShiftedTimes( '11:45 AM', '12:15 PM' )
 
       return None
 

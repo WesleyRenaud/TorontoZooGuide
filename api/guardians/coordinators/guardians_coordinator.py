@@ -16,6 +16,7 @@ from ..data_access.meet_the_guardians_talk_provider import MeetTheGuardiansTalkP
 from ..domain.guardians_talk_builder import GuardiansTalkBuilder
 from ..domain.guardians_talk_linked_animals_builder import GuardiansTalkLinkedAnimalsBuilder
 from ..domain.guardians_talk_option import GuardiansTalkOption
+from .guardians_talk_occurrence_result import GuardiansTalkOccurrenceResult
 from ...itinerary.data_access.itinerary_guardians_talk_record import ItineraryGuardiansTalkRecord
 from ..itinerary.itinerary_guardians_talks_builder import ItineraryGuardiansTalksBuilder
 from ...models import GuardiansTalk
@@ -336,7 +337,7 @@ class GuardiansCoordinator():
          date: Types.DateKey,
          talk_times: list[ str ],
          *,
-         enclosure_name: str ) -> tuple[ bool, ApiOperationFailure | None ]:
+         enclosure_name: str ) -> GuardiansTalkOccurrenceResult:
       conn = RequestConnectionProvider.get()
 
       for talk_time in DateValues.normalize_unique_schedule_times(
@@ -355,7 +356,7 @@ class GuardiansCoordinator():
                occurrence.occurrence_date,
                occurrence.talk_time,
                enclosure_name=occurrence.enclosure_name ):
-            return (
+            return GuardiansTalkOccurrenceResult(
                False,
                ApiOperationFailure(
                   error_type=(
@@ -370,7 +371,7 @@ class GuardiansCoordinator():
          if not GuardiansTalkOccurrenceProvider.save_occurrence(
                conn,
                occurrence=occurrence ):
-            return (
+            return GuardiansTalkOccurrenceResult(
                False,
                ApiOperationFailure(
                   error_type=ApiErrorType.COULD_NOT_ADD_GUARDIANS_TALK_OCCURRENCE,
@@ -380,7 +381,7 @@ class GuardiansCoordinator():
                      'date': date,
                   } ) )
 
-      return True, None
+      return GuardiansTalkOccurrenceResult( True, None )
 
 
    @classmethod

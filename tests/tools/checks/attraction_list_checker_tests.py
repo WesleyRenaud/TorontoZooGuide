@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -10,6 +11,21 @@ from tools.checks.attraction_list_checker import AttractionListChecker as attrac
 from tools.checks.attraction_listing import AttractionListing
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
+
+
+class AttractionLink( NamedTuple ):
+   name: str
+   link: str
+
+
+class PageCard( NamedTuple ):
+   href: str
+   title: str
+
+
+class CheckResult( NamedTuple ):
+   code: int
+   output: str
 
 
 SPLASH = 'Splash Island'
@@ -27,7 +43,7 @@ CREATE TABLE Attraction (
 """
 
 
-def _write_database( path: Path, attractions: list[ tuple[ str, str ] ] ) -> None:
+def _write_database( path: Path, attractions: list[ AttractionLink ] ) -> None:
    connection = sqlite3.connect( path )
    connection.executescript( SCHEMA )
    connection.executemany(
@@ -38,7 +54,7 @@ def _write_database( path: Path, attractions: list[ tuple[ str, str ] ] ) -> Non
    connection.close()
 
 
-def _page( cards: list[ tuple[ str, str ] ] ) -> str:
+def _page( cards: list[ PageCard ] ) -> str:
    parts = [ '<a href="/tz/carousel">Conservation Carousel</a>' ]
 
    for href, title in cards:
@@ -62,9 +78,9 @@ def _install_page( monkeypatch: pytest.MonkeyPatch, page: str ) -> None:
 def _check(
       database: Path,
       today: date,
-      capsys: pytest.CaptureFixture[ str ] ) -> tuple[ int, str ]:
+      capsys: pytest.CaptureFixture[ str ] ) -> CheckResult:
    result = attraction_list_checker.check_lists( database, today )
-   return result, capsys.readouterr().out
+   return CheckResult( result, capsys.readouterr().out )
 
 
 def Test_CheckLists_TestWebsiteOnly_ExpectWebsiteMiss(
@@ -72,12 +88,12 @@ def Test_CheckLists_TestWebsiteOnly_ExpectWebsiteMiss(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ ( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ] )
+   _write_database( database, [ AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ] )
    _install_page(
       monkeypatch,
       _page( [
-         ( '/tz/splash', SPLASH ),
-         ( '/tz/stingray', 'Stingray Bay' ),
+         PageCard( '/tz/splash', SPLASH ),
+         PageCard( '/tz/stingray', 'Stingray Bay' ),
       ] ),
    )
 
@@ -95,10 +111,10 @@ def Test_CheckLists_TestWebsiteImage_ExpectWebPhoto(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ ( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ] )
+   _write_database( database, [ AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ] )
    _install_page(
       monkeypatch,
-      _page( [ ( '/tz/splash', SPLASH ) ] )
+      _page( [ PageCard( '/tz/splash', SPLASH ) ] )
       + (
          '<a class="col3" href="/tz/stingray">'
          '<img alt="" src="/!/img/pg/attractions/stingray.jpg" />'
@@ -123,11 +139,11 @@ def Test_CheckLists_TestAppOnly_ExpectAppMiss(
    _write_database(
       database,
       [
-         ( SPLASH, 'https://www.torontozoo.com/tz/splash' ),
-         ( CLIMB, 'https://www.torontozoo.com/tz/gorillaclimb' ),
+         AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ),
+         AttractionLink( CLIMB, 'https://www.torontozoo.com/tz/gorillaclimb' ),
       ],
    )
-   _install_page( monkeypatch, _page( [ ( '/tz/splash', SPLASH ) ] ) )
+   _install_page( monkeypatch, _page( [ PageCard( '/tz/splash', SPLASH ) ] ) )
 
    result, output = _check( database, TODAY, capsys )
 
@@ -147,17 +163,17 @@ def Test_CheckLists_TestNormalizedNames_ExpectMatched(
    _write_database(
       database,
       [
-         ( SPLASH, 'https://www.torontozoo.com/tz/splash' ),
-         ( "Splash's Island", 'https://www.torontozoo.com/tz/other' ),
-         ( 'TundraAir Ride (Zipline)', 'https://www.torontozoo.com/tz/tundraair' ),
+         AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ),
+         AttractionLink( "Splash's Island", 'https://www.torontozoo.com/tz/other' ),
+         AttractionLink( 'TundraAir Ride (Zipline)', 'https://www.torontozoo.com/tz/tundraair' ),
       ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( '/tickets/splash', 'Splash-Island' ),
-         ( '/tickets/other', 'Splash’s Island' ),
-         ( '/tickets/ride', 'TundraAir Ride' ),
+         PageCard( '/tickets/splash', 'Splash-Island' ),
+         PageCard( '/tickets/other', 'Splash’s Island' ),
+         PageCard( '/tickets/ride', 'TundraAir Ride' ),
       ] ),
    )
 
@@ -176,16 +192,16 @@ def Test_CheckLists_TestSharedLink_ExpectMatched(
    _write_database(
       database,
       [
-         ( SPLASH, 'https://www.torontozoo.com/tz/splash' ),
-         ( FRONT_GATES, FACE_PAINTING_LINK ),
-         ( TUNDRA, FACE_PAINTING_LINK ),
+         AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ),
+         AttractionLink( FRONT_GATES, FACE_PAINTING_LINK ),
+         AttractionLink( TUNDRA, FACE_PAINTING_LINK ),
       ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( '/tz/splash', SPLASH ),
-         ( '/tz/facepainting', 'Face Painting, Body Art, and Henna!' ),
+         PageCard( '/tz/splash', SPLASH ),
+         PageCard( '/tz/facepainting', 'Face Painting, Body Art, and Henna!' ),
       ] ),
    )
 
@@ -204,8 +220,8 @@ def Test_CheckLists_TestDifferentLinkSameName_ExpectMatched(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ ( CLIMB, 'https://www.torontozoo.com/tz/gorillaclimb' ) ] )
-   _install_page( monkeypatch, _page( [ ( '/tickets/gorillaclimb', CLIMB ) ] ) )
+   _write_database( database, [ AttractionLink( CLIMB, 'https://www.torontozoo.com/tz/gorillaclimb' ) ] )
+   _install_page( monkeypatch, _page( [ PageCard( '/tickets/gorillaclimb', CLIMB ) ] ) )
 
    result, output = _check( database, TODAY, capsys )
 
@@ -221,15 +237,15 @@ def Test_CheckLists_TestBothSides_ExpectIssueCount(
    _write_database(
       database,
       [
-         ( SPLASH, 'https://www.torontozoo.com/tz/splash' ),
-         ( CLIMB, 'https://www.torontozoo.com/tz/gorillaclimb' ),
+         AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ),
+         AttractionLink( CLIMB, 'https://www.torontozoo.com/tz/gorillaclimb' ),
       ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( '/tz/splash', SPLASH ),
-         ( '/tz/stingray', 'Stingray Bay' ),
+         PageCard( '/tz/splash', SPLASH ),
+         PageCard( '/tz/stingray', 'Stingray Bay' ),
       ] ),
    )
 
@@ -251,13 +267,13 @@ def Test_CheckLists_TestAllowedWebsiteAttraction_ExpectIgnored(
       monkeypatch: pytest.MonkeyPatch,
       name: str ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ ( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ] )
+   _write_database( database, [ AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ] )
    _install_page(
       monkeypatch,
       _page( [
-         ( '/tz/splash', SPLASH ),
-         ( '/tz/allowed', name ),
-         ( '/tz/stingray', 'Stingray Bay' ),
+         PageCard( '/tz/splash', SPLASH ),
+         PageCard( '/tz/allowed', name ),
+         PageCard( '/tz/stingray', 'Stingray Bay' ),
       ] ),
    )
 
@@ -277,11 +293,11 @@ def Test_CheckLists_TestAllowedAttractionMissingFromWebsite_ExpectAppMiss(
    _write_database(
       database,
       [
-         ( SPLASH, 'https://www.torontozoo.com/tz/splash' ),
-         ( 'Kids Zoo', 'https://www.torontozoo.com/tz/kidszoo' ),
+         AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ),
+         AttractionLink( 'Kids Zoo', 'https://www.torontozoo.com/tz/kidszoo' ),
       ],
    )
-   _install_page( monkeypatch, _page( [ ( '/tz/splash', SPLASH ) ] ) )
+   _install_page( monkeypatch, _page( [ PageCard( '/tz/splash', SPLASH ) ] ) )
 
    result, output = _check( database, TODAY, capsys )
 

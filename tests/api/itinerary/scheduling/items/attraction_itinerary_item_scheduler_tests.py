@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -22,6 +23,11 @@ from api.models import Animal
 from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.shared.operating_hours import OperatingHours
+
+
+class CommittedTime( NamedTuple ):
+   start_time: str
+   end_time: str
 
 
 SPLASH_ISLAND = 'Splash Island'
@@ -213,7 +219,7 @@ def Test_Schedule_TestDefaultTimeAtAttractionOpen_ExpectOpenStart(
       window=( zoo_hours.open_seconds, zoo_hours.close_seconds ),
       visit_date=VISIT_DATE,
       zoo_operating_hours=zoo_hours )
-   committed_times: list[ tuple[ str, str ] ] = []
+   committed_times: list[ CommittedTime ] = []
 
    monkeypatch.setattr(
       'api.itinerary.scheduling.items.attraction_itinerary_item_scheduler.ItineraryProvider.fetch_saved_itinerary',
@@ -249,7 +255,7 @@ def Test_Schedule_TestDefaultTimeAtAttractionOpen_ExpectOpenStart(
          end_time: str,
          insert_if_missing: bool,
          itinerary_context: dict[ str, object ] ) -> ItinerarySaveResult:
-      committed_times.append( ( start_time, end_time ) )
+      committed_times.append( CommittedTime( start_time, end_time ) )
       return ItinerarySaveResult(
          status=ItineraryErrorType.SUCCESS,
          reasons=[],
@@ -268,7 +274,7 @@ def Test_Schedule_TestDefaultTimeAtAttractionOpen_ExpectOpenStart(
       confirming_attraction_outside_operating_hours=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ ( '12:00 PM', '1:00 PM' ) ]
+   assert committed_times == [ CommittedTime( '12:00 PM', '1:00 PM' ) ]
 
 
 def Test_Schedule_TestDefaultTimeAfterPriorAnimal_ExpectAttractionOpenStart(
@@ -296,7 +302,7 @@ def Test_Schedule_TestDefaultTimeAfterPriorAnimal_ExpectAttractionOpenStart(
       window=( zoo_hours.open_seconds, zoo_hours.close_seconds ),
       visit_date=VISIT_DATE,
       zoo_operating_hours=zoo_hours )
-   committed_times: list[ tuple[ str, str ] ] = []
+   committed_times: list[ CommittedTime ] = []
 
    monkeypatch.setattr(
       'api.itinerary.scheduling.items.attraction_itinerary_item_scheduler.ItineraryProvider.fetch_saved_itinerary',
@@ -349,7 +355,7 @@ def Test_Schedule_TestDefaultTimeAfterPriorAnimal_ExpectAttractionOpenStart(
          end_time: str,
          insert_if_missing: bool,
          itinerary_context: dict[ str, object ] ) -> ItinerarySaveResult:
-      committed_times.append( ( start_time, end_time ) )
+      committed_times.append( CommittedTime( start_time, end_time ) )
       return ItinerarySaveResult(
          status=ItineraryErrorType.SUCCESS,
          reasons=[],
@@ -368,7 +374,7 @@ def Test_Schedule_TestDefaultTimeAfterPriorAnimal_ExpectAttractionOpenStart(
       confirming_attraction_outside_operating_hours=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ ( '12:00 PM', '1:00 PM' ) ]
+   assert committed_times == [ CommittedTime( '12:00 PM', '1:00 PM' ) ]
 
 
 def Test_Schedule_TestShortVisitWindow_ExpectSlotAfterPriorAnimal(
@@ -396,7 +402,7 @@ def Test_Schedule_TestShortVisitWindow_ExpectSlotAfterPriorAnimal(
       window=short_visit_window,
       visit_date=VISIT_DATE,
       zoo_operating_hours=OperatingHours.from_schedule_times( '9:30 AM', '5:00 PM' ) )
-   committed_times: list[ tuple[ str, str ] ] = []
+   committed_times: list[ CommittedTime ] = []
 
    monkeypatch.setattr(
       'api.itinerary.scheduling.items.attraction_itinerary_item_scheduler.ItineraryProvider.fetch_saved_itinerary',
@@ -453,7 +459,7 @@ def Test_Schedule_TestShortVisitWindow_ExpectSlotAfterPriorAnimal(
          end_time: str,
          insert_if_missing: bool,
          itinerary_context: dict[ str, object ] ) -> ItinerarySaveResult:
-      committed_times.append( ( start_time, end_time ) )
+      committed_times.append( CommittedTime( start_time, end_time ) )
       return ItinerarySaveResult(
          status=ItineraryErrorType.SUCCESS,
          reasons=[],
@@ -472,7 +478,7 @@ def Test_Schedule_TestShortVisitWindow_ExpectSlotAfterPriorAnimal(
       confirming_attraction_outside_operating_hours=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ ( '12:30 PM', '1:30 PM' ) ]
+   assert committed_times == [ CommittedTime( '12:30 PM', '1:30 PM' ) ]
 
 
 def Test_Schedule_TestPrepareWindowFailed_ExpectPropagatedResult(

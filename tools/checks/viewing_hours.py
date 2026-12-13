@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 
 from .animal_detail_image import AnimalDetailImage
+from api.animals.search.species_exhibit_key import SpeciesExhibitKey
 from api.app_string_provider import AppStringProvider
 from api.shared.date_values import DateValues
 from .check_report import CheckReport
@@ -37,8 +38,8 @@ class ViewingHours():
       self.subject = subject if subject != '' else species
 
 
-   def sort_key( self ) -> tuple[ str, str ]:
-      return ( self.species.casefold(), self.exhibit.casefold() )
+   def sort_key( self ) -> SpeciesExhibitKey:
+      return SpeciesExhibitKey.from_values( self.species, self.exhibit )
 
 
    def label( self ) -> str:

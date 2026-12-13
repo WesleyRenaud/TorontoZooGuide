@@ -6,6 +6,7 @@ from ...models import Update
 from ...shared.calendar_dates import DateValues
 from ...shared.constants import Constants
 from ...shared.text_values import TextValues
+from .update_display_sort_key import UpdateDisplaySortKey
 from .update_type_display_order_resolver import UpdateTypeDisplayOrderResolver
 
 
@@ -23,10 +24,10 @@ class UpdatesDisplayBuilder():
 
 
    @classmethod
-   def display_sort_key( cls, update: Update ) -> tuple[ int, str, str ]:
+   def display_sort_key( cls, update: Update ) -> UpdateDisplaySortKey:
       end_date = update.end_date or Constants.OPEN_ENDED_SQL_DATE
 
-      return (
+      return UpdateDisplaySortKey(
          UpdateTypeDisplayOrderResolver.resolve( update.update_type ),
          end_date,
          TextValues.normalize_for_matching( update.title ),

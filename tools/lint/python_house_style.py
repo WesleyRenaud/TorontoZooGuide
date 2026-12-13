@@ -11,6 +11,7 @@ from typing import Any
 from api.app_string_provider import AppStringProvider
 from tools.lint.house_style_violation import HouseStyleViolation
 from tools.lint.project_root import ProjectRoot
+from tools.lint.source_position import SourcePosition
 
 
 class PythonHouseStyle():
@@ -148,50 +149,59 @@ class PythonHouseStyle():
 
 
    @classmethod
-   def annotation_contains_tuple( cls, node: ast.expr ) -> bool:
-      for child in ast.walk( node ):
-         if isinstance( child, ast.Subscript ) and cls.annotation_type_name( child.value ) in { 'tuple', 'Tuple' }:
-            return True
-
-      return False
-
-
-   @classmethod
-   def tuple_dict_key_nodes( cls, annotation: ast.expr | None ) -> list[ ast.expr ]:
-      if annotation is None:
-         return []
-
-      found: list[ ast.expr ] = []
-
-      for child in ast.walk( annotation ):
-         if not isinstance( child, ast.Subscript ):
-            continue
-
-         if cls.annotation_type_name( child.value ) not in { 'dict', 'Dict', 'Mapping' }:
-            continue
-
-         if not isinstance( child.slice, ast.Tuple ) or child.slice.elts == []:
-            continue
-
-         if cls.annotation_contains_tuple( child.slice.elts[ 0 ] ):
-            found.append( child )
-
-      return found
+   def is_tuple_annotation( cls, node: ast.expr ) -> bool:
+      return (
+         isinstance( node, ast.Subscript )
+         and cls.annotation_type_name( node.value ) in { 'tuple', 'Tuple' }
+      )
 
 
    @classmethod
-   def report_tuple_dict_keys(
+   def is_dict_key_tuple( cls, node: ast.expr, parents: dict[ ast.AST, ast.AST ] ) -> bool:
+      parent = parents.get( node )
+
+      if not isinstance( parent, ast.Tuple ) or parent.elts == [] or parent.elts[ 0 ] is not node:
+         return False
+
+      mapping = parents.get( parent )
+
+      if not isinstance( mapping, ast.Subscript ):
+         return False
+
+      return cls.annotation_type_name( mapping.value ) in { 'dict', 'Dict', 'Mapping' }
+
+
+   @classmethod
+   def report_tuple_types(
          cls,
          violations: list[ HouseStyleViolation ],
          path: Path,
-         annotation: ast.expr | None ) -> None:
-      for node in cls.tuple_dict_key_nodes( annotation ):
+         tree: ast.AST ) -> None:
+      parents: dict[ ast.AST, ast.AST ] = {}
+
+      for parent in ast.walk( tree ):
+         for child in ast.iter_child_nodes( parent ):
+            parents[ child ] = parent
+
+      for node in ast.walk( tree ):
+         if not isinstance( node, ast.expr ) or not cls.is_tuple_annotation( node ):
+            continue
+
+         if cls.is_variadic_tuple_annotation( node ):
+            message_key = 'lint.messages.variadicTuple'
+         elif node in cls.date_tuple_nodes( node ):
+            message_key = 'lint.messages.dateTuple'
+         elif cls.is_dict_key_tuple( node, parents ):
+            message_key = 'lint.messages.tupleDictKey'
+         else:
+            message_key = 'lint.messages.tupleRecord'
+
          cls.add_violation(
             violations,
             path,
             node.lineno or 1,
             ( node.col_offset or 0 ) + 1,
-            AppStringProvider.format( 'lint.messages.tupleDictKey' ) )
+            AppStringProvider.format( message_key ) )
 
 
    @classmethod
@@ -238,21 +248,6 @@ class PythonHouseStyle():
 
 
    @classmethod
-   def report_date_tuples(
-         cls,
-         violations: list[ HouseStyleViolation ],
-         path: Path,
-         annotation: ast.expr | None ) -> None:
-      for node in cls.date_tuple_nodes( annotation ):
-         cls.add_violation(
-            violations,
-            path,
-            node.lineno or 1,
-            ( node.col_offset or 0 ) + 1,
-            AppStringProvider.format( 'lint.messages.dateTuple' ) )
-
-
-   @classmethod
    def disallowed_homogeneous_collection_message( cls, node: ast.expr ) -> str | None:
       if isinstance( node, ast.Subscript ):
          subscript_name = cls.annotation_type_name( node.value )
@@ -261,9 +256,6 @@ class PythonHouseStyle():
             return AppStringProvider.format(
                'lint.messages.homogeneousCollection',
                name=subscript_name )
-
-         if cls.is_variadic_tuple_annotation( node ):
-            return AppStringProvider.format( 'lint.messages.variadicTuple' )
 
          return None
 
@@ -357,8 +349,7 @@ class PythonHouseStyle():
    def check_typing_annotations(
          cls,
          path: Path,
-         file_text: str,
-         report_tuple_keys: bool = True ) -> list[ HouseStyleViolation ]:
+         file_text: str ) -> list[ HouseStyleViolation ]:
       try:
          tree = ast.parse( file_text )
       except SyntaxError:
@@ -366,14 +357,11 @@ class PythonHouseStyle():
 
       violations: list[ HouseStyleViolation ] = []
       violations.extend( cls.check_disallowed_collection_imports( path, tree ) )
+      cls.report_tuple_types( violations, path, tree )
 
       for node in ast.walk( tree ):
          if isinstance( node, ast.AnnAssign ):
             cls.report_disallowed_homogeneous_collections( violations, path, node.annotation )
-            cls.report_date_tuples( violations, path, node.annotation )
-
-            if report_tuple_keys:
-               cls.report_tuple_dict_keys( violations, path, node.annotation )
 
             continue
 
@@ -412,10 +400,6 @@ class PythonHouseStyle():
                      name=arg.arg ) )
 
             cls.report_disallowed_homogeneous_collections( violations, path, arg.annotation )
-            cls.report_date_tuples( violations, path, arg.annotation )
-
-            if report_tuple_keys:
-               cls.report_tuple_dict_keys( violations, path, arg.annotation )
 
          if node.args.vararg is not None:
             if node.args.vararg.annotation is None:
@@ -432,10 +416,6 @@ class PythonHouseStyle():
                   violations,
                   path,
                   node.args.vararg.annotation )
-               cls.report_date_tuples( violations, path, node.args.vararg.annotation )
-
-               if report_tuple_keys:
-                  cls.report_tuple_dict_keys( violations, path, node.args.vararg.annotation )
 
          if node.args.kwarg is not None:
             if node.args.kwarg.annotation is None:
@@ -452,10 +432,6 @@ class PythonHouseStyle():
                   violations,
                   path,
                   node.args.kwarg.annotation )
-               cls.report_date_tuples( violations, path, node.args.kwarg.annotation )
-
-               if report_tuple_keys:
-                  cls.report_tuple_dict_keys( violations, path, node.args.kwarg.annotation )
 
          if node.name == '__init__':
             if node.returns is None:
@@ -475,10 +451,6 @@ class PythonHouseStyle():
                      'lint.messages.objectReturnType',
                      name=node.name ) )
             cls.report_disallowed_homogeneous_collections( violations, path, node.returns )
-            cls.report_date_tuples( violations, path, node.returns )
-
-            if report_tuple_keys:
-               cls.report_tuple_dict_keys( violations, path, node.returns )
          elif node.returns is None:
             cls.add_violation(
                violations,
@@ -500,10 +472,6 @@ class PythonHouseStyle():
                      name=node.name ) )
 
             cls.report_disallowed_homogeneous_collections( violations, path, node.returns )
-            cls.report_date_tuples( violations, path, node.returns )
-
-            if report_tuple_keys:
-               cls.report_tuple_dict_keys( violations, path, node.returns )
 
       return violations
 
@@ -802,12 +770,12 @@ class PythonHouseStyle():
    def build_char_positions(
          cls,
          text: str,
-         start: tuple[ int, int ] ) -> list[ tuple[ int, int ] ]:
+         start: SourcePosition ) -> list[ SourcePosition ]:
       line, column = start
-      positions: list[ tuple[ int, int ] ] = []
+      positions: list[ SourcePosition ] = []
 
       for character in text:
-         positions.append( ( line, column ) )
+         positions.append( SourcePosition( line, column ) )
 
          if character == '\n':
             line += 1
@@ -824,7 +792,7 @@ class PythonHouseStyle():
          cls,
          violations: list[ HouseStyleViolation ],
          path: Path,
-         positions: list[ tuple[ int, int ] ],
+         positions: list[ SourcePosition ],
          text: str,
          index: int ) -> None:
       if index + 1 >= len( text ):
@@ -852,7 +820,7 @@ class PythonHouseStyle():
          cls,
          violations: list[ HouseStyleViolation ],
          path: Path,
-         positions: list[ tuple[ int, int ] ],
+         positions: list[ SourcePosition ],
          text: str,
          index: int ) -> None:
       if index == 0:
@@ -927,7 +895,7 @@ class PythonHouseStyle():
          cls,
          violations: list[ HouseStyleViolation ],
          path: Path,
-         positions: list[ tuple[ int, int ] ],
+         positions: list[ SourcePosition ],
          text: str,
          start_index: int ) -> int:
       stack = [ '{' ]
@@ -971,7 +939,9 @@ class PythonHouseStyle():
       if token.type != tokenize.STRING or not cls.is_f_string_token( token.string ):
          return []
 
-      positions = cls.build_char_positions( token.string, token.start )
+      positions = cls.build_char_positions(
+         token.string,
+         SourcePosition( token.start[ 0 ], token.start[ 1 ] ) )
       violations: list[ HouseStyleViolation ] = []
       index = 0
 
@@ -995,8 +965,7 @@ class PythonHouseStyle():
          cls,
          path: Path,
          blank_lines_between_methods: int,
-         enforce_typing: bool,
-         report_tuple_keys: bool = True ) -> list[ HouseStyleViolation ]:
+         enforce_typing: bool ) -> list[ HouseStyleViolation ]:
       file_text = path.read_text()
       tokens = [
          token
@@ -1008,7 +977,7 @@ class PythonHouseStyle():
       violations.extend( cls.check_class_field_assignments( path, file_text ) )
 
       if enforce_typing:
-         violations.extend( cls.check_typing_annotations( path, file_text, report_tuple_keys ) )
+         violations.extend( cls.check_typing_annotations( path, file_text ) )
 
       for index, token in enumerate( tokens ):
          if token.type == tokenize.STRING:
@@ -1065,7 +1034,6 @@ class PythonHouseStyle():
    def main( cls ) -> int:
       style_config = cls.load_style_config()
       excluded_patterns = style_config.get( 'exclude', [] )
-      tuple_dict_key_exclude = style_config.get( 'tuple_dict_key_exclude', [] )
       blank_lines_between_methods = style_config.get( 'blank_lines_between_methods', 2 )
       enforce_typing = style_config.get( 'enforce_typing', True )
       violations: list[ HouseStyleViolation ] = []
@@ -1078,8 +1046,7 @@ class PythonHouseStyle():
             cls.check_file(
                path,
                blank_lines_between_methods,
-               enforce_typing,
-               not cls.is_excluded_path( path, tuple_dict_key_exclude ) ) )
+               enforce_typing ) )
 
       if not violations:
          return 0

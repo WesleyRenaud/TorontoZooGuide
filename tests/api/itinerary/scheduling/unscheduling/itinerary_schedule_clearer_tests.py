@@ -1,11 +1,17 @@
 from __future__ import annotations
 
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
 from api.itinerary.scheduling.unscheduling.itinerary_schedule_clearer import ItineraryScheduleClearer
 from api.shared.enums import ItineraryEventType
+
+
+class ScheduledAnimalTimes( NamedTuple ):
+   start_time: str | None
+   end_time: str | None
 
 
 CAROUSEL = 'Conservation Carousel'
@@ -161,7 +167,7 @@ def schedule_clearer_conn() -> sqlite3.Connection:
    conn.close()
 
 
-def _scheduled_animal_times( conn: sqlite3.Connection ) -> tuple[ str | None, str | None ]:
+def _scheduled_animal_times( conn: sqlite3.Connection ) -> ScheduledAnimalTimes:
    row = conn.execute(
       """   SELECT START_TIME, END_TIME
             FROM ItineraryAnimal
@@ -172,7 +178,7 @@ def _scheduled_animal_times( conn: sqlite3.Connection ) -> tuple[ str | None, st
    ).fetchone()
 
    assert row is not None
-   return row[ 'START_TIME' ], row[ 'END_TIME' ]
+   return ScheduledAnimalTimes( row[ 'START_TIME' ], row[ 'END_TIME' ] )
 
 
 def Test_ClearAll_TestScheduledRows_ExpectClearedSchedulesAndWalkRoute(

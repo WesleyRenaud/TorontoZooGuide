@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .map_location_kind import MapLocationKind
+from .map_location_sort_key import MapLocationSortKey
 
 
 @dataclass( frozen=True )
@@ -27,8 +28,8 @@ class MapLocationKey:
          enclosure_name=enclosure_name or '' )
 
 
-   def sort_key( self ) -> tuple[ str, str, str, str ]:
-      return (
+   def sort_key( self ) -> MapLocationSortKey:
+      return MapLocationSortKey(
          self.kind.value,
          self.name.lower(),
          self.location.lower(),

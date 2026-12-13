@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from ...animal_schedule_item_key import AnimalScheduleItemKey
 from .attraction_or_transportation_duration_resolver import AttractionOrTransportationDurationResolver
 from ...attraction_schedule_item_key import AttractionScheduleItemKey
 from ...data_access.itinerary_default_duration_provider import ItineraryDefaultDurationProvider
@@ -14,6 +13,7 @@ from .listed_schedule_target import ListedScheduleTarget
 from ....shared.calendar_dates import DateValues
 from ...transportation.transportation_day_loop_fetcher import TransportationDayLoopFetcher
 from ....types import Types
+from ....walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 
 class ListedScheduleTargetResolver():
@@ -22,7 +22,7 @@ class ListedScheduleTargetResolver():
          cls,
          conn: Types.Connection,
          schedule_item_key: ListedScheduleItemKey.Key ) -> ListedScheduleTarget:
-      if isinstance( schedule_item_key, AnimalScheduleItemKey ):
+      if isinstance( schedule_item_key, ViewingSpotNameKey ):
          return ListedScheduleTarget(
             default_duration_seconds=ItineraryDefaultDurationProvider.fetch_enclosure_viewing_default_duration_seconds(
                conn,
@@ -45,7 +45,7 @@ class ListedScheduleTargetResolver():
          start_time: Types.ScheduleTimeKey,
          end_time: Types.ScheduleTimeKey,
          insert_if_missing: bool ) -> bool:
-      if isinstance( schedule_item_key, AnimalScheduleItemKey ):
+      if isinstance( schedule_item_key, ViewingSpotNameKey ):
          if insert_if_missing:
             inserted = ScheduleItineraryItemProvider.insert_itinerary_animal_schedule(
                cur,

@@ -3,6 +3,7 @@ from __future__ import annotations
 from .itinerary_stop import ItineraryStop
 from ...shared.calendar_dates import DateValues
 from ...shared.enums import ScheduleItemKind
+from .walk_route_stop_sort_key import WalkRouteStopSortKey
 
 
 class ItineraryStopWalkRouteSorter():
@@ -36,10 +37,10 @@ class ItineraryStopWalkRouteSorter():
    @classmethod
    def _walk_route_stop_sort_key(
          cls,
-         stop: ItineraryStop ) -> tuple[ int, str, str ]:
+         stop: ItineraryStop ) -> WalkRouteStopSortKey:
       start_seconds = DateValues.time_value_in_seconds( stop.start_time )
 
-      return (
+      return WalkRouteStopSortKey(
          start_seconds,
          stop.schedule_item_kind.value,
          stop.item_key.lower(),

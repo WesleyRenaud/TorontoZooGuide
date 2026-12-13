@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from ..animal_schedule_item_key import AnimalScheduleItemKey
 from ...guardians.domain.guardians_talk_identity import GuardiansTalkIdentity
 from .itinerary_stop import ENTRANCE_ITEM_KEY
 from .itinerary_stop import ItineraryStop
@@ -12,6 +11,7 @@ from ...types import Types
 from ...walk_graph.data_access.walk_graph_provider import WalkGraphProvider
 from ...walk_graph.domain.map_location_kind import MapLocationKind
 from ...walk_graph.domain.map_location_walk_node import MapLocationWalkNode
+from ...walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 from ...walk_graph.domain.walk_graph import WalkGraph
 from ...walk_graph.domain.walk_graph_node import WalkGraphNode
 from ...walk_graph.map_location_walk_node_lookup import MapLocationWalkNodeLookup
@@ -53,7 +53,7 @@ class ItineraryStopResolver():
          stops.append(
             ItineraryStop(
                schedule_item_kind=ScheduleItemKind.ANIMAL,
-               item_key=AnimalScheduleItemKey.wire(
+               item_key=ViewingSpotNameKey.wire(
                   animal.species,
                   animal.exhibit,
                   animal.enclosure_name ),

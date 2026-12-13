@@ -15,6 +15,7 @@ from .check_exit_code import CheckExitCode
 from .constants import Constants
 from .date_patterns import DatePatterns
 from .pattern_group import PatternGroup
+from .website_page_read import WebsitePageRead
 
 
 class WebsitePage():
@@ -104,7 +105,7 @@ class WebsitePage():
 
 
    @classmethod
-   def read( cls, url: str ) -> tuple[ int, str ]:
+   def read( cls, url: str ) -> WebsitePageRead:
       with tempfile.TemporaryDirectory() as folder:
          page = Path( folder ) / 'page'
          result = cls.run_curl(
@@ -124,7 +125,7 @@ class WebsitePage():
             url,
          )
 
-         return int( result.stdout.decode() ), page.read_text()
+         return WebsitePageRead( int( result.stdout.decode() ), page.read_text() )
 
 
    @classmethod

@@ -3,6 +3,7 @@ from __future__ import annotations
 from .animal_viewability_context import AnimalViewabilityContext
 from ...shared.calendar_dates import CalendarDates
 from ...shared.weather import Weather
+from .temperature_likelihood_context import TemperatureLikelihoodContext
 from ...types import Types
 
 
@@ -12,15 +13,15 @@ class AnimalViewabilityContextBuilder():
          cls,
          month: int,
          day: int,
-         temp: float | None = None ) -> tuple[ float, int ]:
+         temp: float | None = None ) -> TemperatureLikelihoodContext:
       if temp is None:
          # Historical average temperatures are less precise than a user-supplied forecast/current temperature,
          # so the likelihood model uses a wider distribution when falling back to seasonal averages.
-         return (
+         return TemperatureLikelihoodContext(
             Weather.get_average_temperature( month=month, day=day ),
             3 )
 
-      return ( temp, 2 )
+      return TemperatureLikelihoodContext( temp, 2 )
 
 
    @classmethod

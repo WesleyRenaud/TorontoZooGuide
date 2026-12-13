@@ -6,20 +6,16 @@ from pathlib import Path
 import sys
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
-from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
-from api.animals.domain.temporary_off_display_animal import TemporaryOffDisplayAnimal
-from api.animals.status.animal_viewing_alert import AnimalViewingAlert
 from api.app_string_provider import AppStringProvider
 from api.database_connection_provider import DatabaseConnectionProvider
-from api.models import Update
 from api.request_connection_provider import RequestConnectionProvider
 from api.shared.date_values import DateValues
 from api.updates.coordinators.update_coordinator import UpdateCoordinator
-from api.walk_graph.domain.viewing_spot_reference import ViewingSpotReference
 from .check_args_parser import CheckArgsParser
 from .check_exit_code import CheckExitCode
 from .check_report import CheckReport
 from .closure_viewing_alert import ClosureViewingAlert
+from .closure_viewing_alert_load import ClosureViewingAlertLoad
 from tools.fix.closure_viewing_alert_fixer import ClosureViewingAlertFixer
 from .viewing_alert_sentence_builder import ViewingAlertSentenceBuilder
 
@@ -36,18 +32,12 @@ class ClosureViewingAlertChecker():
    def load(
          cls,
          database: Path,
-         today: date ) -> tuple[
-            list[ Update ],
-            list[ AnimalSpeciesExhibit ],
-            list[ TemporaryOffDisplayAnimal ],
-            list[ AnimalViewingAlert ],
-            list[ ViewingSpotReference ],
-         ]:
+         today: date ) -> ClosureViewingAlertLoad:
       connection = DatabaseConnectionProvider.open( str( database ) )
       RequestConnectionProvider.set( connection )
 
       try:
-         return (
+         return ClosureViewingAlertLoad(
             UpdateCoordinator.get_current_closures( today ),
             AnimalCoordinator.get_animal_species_exhibits(),
             AnimalCoordinator.get_temporary_off_display_animals(),

@@ -11,6 +11,7 @@ from ..data_access.itinerary_animal_save_carryover_mapper import ItineraryAnimal
 from ..domain.itinerary_visit_window_builder import ItineraryVisitWindowBuilder
 from ...models import Animal
 from ...models import AnimalDiff
+from .removed_habitat_schedule import RemovedHabitatSchedule
 from ...shared.enums.position import Position
 from ...shared.value_conversion import ValueConversion
 from ...types import Types
@@ -31,11 +32,7 @@ class ItineraryAnimalValidator():
          saved_animal_rows: list[ ItineraryAnimalRecord ] | None = None,
          visit_date_is_changing: bool = False ) -> list[ AnimalDiff ]:
       diffs: list[ AnimalDiff ] = []
-      removed_habitats: list[ tuple[
-         ItineraryAnimalSaveCarryover,
-         Types.ScheduleTimeKey,
-         Types.ScheduleTimeKey,
-      ] ] = []
+      removed_habitats: list[ RemovedHabitatSchedule ] = []
 
       for animal in animals:
          carryover = ItineraryAnimalSaveCarryoverMapper.map_from_saved_animal_rows(
@@ -66,7 +63,8 @@ class ItineraryAnimalValidator():
          )
 
          if not saved_animals:
-            removed_habitats.append( ( carryover, start_time, end_time ) )
+            removed_habitats.append(
+               RemovedHabitatSchedule( carryover, start_time, end_time ) )
             continue
 
          diffs.append(

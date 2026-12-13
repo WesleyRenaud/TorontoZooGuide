@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from .active_viewability_status import ActiveViewabilityStatus
 from ...app_string_provider import AppStringProvider
 from ..data_access.animal_viewability_record import AnimalViewabilityRecord
 from .indoor_outdoor_viewing_visibility_builder import IndoorOutdoorViewingVisibilityBuilder
@@ -9,6 +10,7 @@ from ...models import Animal
 from ...shared.calendar_dates import DateValues
 from ...shared.enums import EnclosureType
 from ...shared.enums import ScheduleStatus
+from ...shared.schedule_status_message import ScheduleStatusMessage
 from ...shared.value_conversion import ValueConversion
 from ...shared.weather import Weather
 from ...walk_graph.viewing_walk_node_id_applier import ViewingWalkNodeIdApplier
@@ -19,11 +21,11 @@ class AnimalViewabilityBuilder():
    def get_active_off_display_status(
          cls,
          animal: AnimalViewabilityRecord,
-         target_date: date ) -> tuple[ bool, str | None ]:
+         target_date: date ) -> ActiveViewabilityStatus:
       stored_is_off_display = bool( animal.is_off_display ) if animal.is_off_display != None else False
 
       if not stored_is_off_display:
-         return False, None
+         return ActiveViewabilityStatus( False, None )
 
       off_display_message = animal.off_display_message
       off_display_start = animal.off_display_start
@@ -35,16 +37,16 @@ class AnimalViewabilityBuilder():
          end_date_value=off_display_end )
 
       if is_off_display:
-         return True, off_display_message
+         return ActiveViewabilityStatus( True, off_display_message )
 
-      return False, None
+      return ActiveViewabilityStatus( False, None )
 
 
    @classmethod
    def get_active_limited_viewing_status(
          cls,
          animal: AnimalViewabilityRecord,
-         target_date: date ) -> tuple[ bool, str | None ]:
+         target_date: date ) -> ActiveViewabilityStatus:
       schedule_start_date = animal.schedule_start_date
       schedule_end_date = animal.schedule_end_date
       daily_start_time = animal.daily_start_time
@@ -52,7 +54,7 @@ class AnimalViewabilityBuilder():
       viewing_message = animal.viewing_message
 
       if daily_start_time == None or daily_end_time == None:
-         return False, None
+         return ActiveViewabilityStatus( False, None )
 
       is_active = DateValues.is_date_in_range(
          target_date=target_date,
@@ -60,22 +62,22 @@ class AnimalViewabilityBuilder():
          end_date_value=schedule_end_date )
 
       if is_active:
-         return True, viewing_message
+         return ActiveViewabilityStatus( True, viewing_message )
 
-      return False, None
+      return ActiveViewabilityStatus( False, None )
 
 
    @classmethod
    def get_active_viewing_alert_status(
          cls,
          animal: AnimalViewabilityRecord,
-         target_date: date ) -> tuple[ bool, str | None ]:
+         target_date: date ) -> ActiveViewabilityStatus:
       alert_message = animal.alert_message
       alert_start_date = animal.alert_start_date
       alert_end_date = animal.alert_end_date
 
       if alert_message == None:
-         return False, None
+         return ActiveViewabilityStatus( False, None )
 
       is_active = DateValues.is_date_in_range(
          target_date=target_date,
@@ -83,18 +85,18 @@ class AnimalViewabilityBuilder():
          end_date_value=alert_end_date )
 
       if is_active:
-         return True, alert_message
+         return ActiveViewabilityStatus( True, alert_message )
 
-      return False, None
+      return ActiveViewabilityStatus( False, None )
 
 
    @classmethod
    def get_active_exhibit_status(
          cls,
          animal: AnimalViewabilityRecord,
-         target_date: date ) -> tuple[ ScheduleStatus, str | None ]:
+         target_date: date ) -> ScheduleStatusMessage:
       if animal.is_closed == None:
-         return ScheduleStatus.UNKNOWN, None
+         return ScheduleStatusMessage( ScheduleStatus.UNKNOWN, None )
 
       start_date = animal.closed_start
       end_date = animal.closed_end
@@ -105,12 +107,12 @@ class AnimalViewabilityBuilder():
          end_date_value=end_date )
 
       if not is_active:
-         return ScheduleStatus.UNKNOWN, None
+         return ScheduleStatusMessage( ScheduleStatus.UNKNOWN, None )
 
       if bool( animal.is_closed ):
-         return ScheduleStatus.CLOSED, animal.closed_message
+         return ScheduleStatusMessage( ScheduleStatus.CLOSED, animal.closed_message )
 
-      return ScheduleStatus.OPEN, None
+      return ScheduleStatusMessage( ScheduleStatus.OPEN, None )
 
 
    @classmethod

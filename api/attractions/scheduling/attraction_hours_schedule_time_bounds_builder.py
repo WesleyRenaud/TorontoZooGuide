@@ -5,10 +5,11 @@ from .attraction_hours_coverage import AttractionHoursCoverage
 from .attraction_hours_schedule_time_bounds import AttractionHoursScheduleTimeBounds
 from .attraction_hours_seen_days import AttractionHoursSeenDays
 from .attraction_hours_segment import AttractionHoursSegment
-from .attraction_hours_span import AttractionHoursSpan
 from .attraction_hours_time_bounds import AttractionHoursTimeBounds
+from ...models.date_range import DateRange
 from ...shared.calendar_dates import CalendarDates
 from ...shared.calendar_dates import DateValues
+from ...shared.date_span import DateSpan
 from ...types import Types
 from ...zoo_hours.data_access.zoo_hours_provider import ZooHoursProvider
 from ...zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
@@ -49,11 +50,10 @@ class AttractionHoursScheduleTimeBoundsBuilder():
    def resolve_date_range(
          cls,
          start_date: Types.DateInput,
-         end_date: Types.DateInput ) -> tuple[ Types.DateKey, Types.DateKey | None ]:
-      date_range = DateValues.resolve_open_ended_date_range(
+         end_date: Types.DateInput ) -> DateRange:
+      return DateValues.resolve_open_ended_date_range(
          start_date=start_date,
          end_date=end_date )
-      return ( date_range.start_date, date_range.end_date )
 
 
    @classmethod
@@ -62,8 +62,11 @@ class AttractionHoursScheduleTimeBoundsBuilder():
          conn: Types.Connection,
          start_date: Types.DateInput = None,
          end_date: Types.DateInput = None ) -> AttractionHoursScheduleTimeBounds | None:
-      range_start, range_end = cls.resolve_date_range( start_date, end_date )
-      records = ZooHoursProvider.fetch_zoo_hours_records_between( conn, range_start, range_end )
+      date_range = cls.resolve_date_range( start_date, end_date )
+      records = ZooHoursProvider.fetch_zoo_hours_records_between(
+         conn,
+         date_range.start_date,
+         date_range.end_date )
       weekday_records = cls._records_for_day_kind( records, weekend_or_holiday=False )
       weekend_records = cls._records_for_day_kind( records, weekend_or_holiday=True )
 
@@ -149,7 +152,7 @@ class AttractionHoursScheduleTimeBoundsBuilder():
    def _zoo_hour_records(
          cls,
          conn: Types.Connection,
-         span: AttractionHoursSpan ) -> list[ ZooHoursRecord ]:
+         span: DateSpan ) -> list[ ZooHoursRecord ]:
       date_range = DateValues.resolve_open_ended_date_range(
          start_date=span.start,
          end_date=span.end )
@@ -163,9 +166,9 @@ class AttractionHoursScheduleTimeBoundsBuilder():
    def fitting_spans(
          cls,
          conn: Types.Connection,
-         span: AttractionHoursSpan,
-         clock: AttractionHoursClock ) -> list[ AttractionHoursSpan ]:
-      spans: list[ AttractionHoursSpan ] = []
+         span: DateSpan,
+         clock: AttractionHoursClock ) -> list[ DateSpan ]:
+      spans: list[ DateSpan ] = []
       start = span.start
 
       for segment in AttractionHoursSegment.split_on_christmas( cls._zoo_hour_records( conn, span ) ):

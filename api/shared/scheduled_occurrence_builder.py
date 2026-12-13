@@ -9,6 +9,7 @@ from .calendar_dates import CalendarDates
 from .date_values import DateValues
 from ..models import ScheduledOccurrence
 from .scheduled_occurrence_sorter import ScheduledOccurrenceSorter
+from .weekday_flags import WeekdayFlags
 
 
 class ScheduledOccurrenceBuilder():
@@ -20,7 +21,7 @@ class ScheduledOccurrenceBuilder():
          days_ahead: int,
          start_date: date,
          get_time: Callable[ [ Any ], str | None ],
-         get_weekday_flags: Callable[ [ Any ], tuple[ bool, bool, bool, bool, bool, bool, bool ] ],
+         get_weekday_flags: Callable[ [ Any ], WeekdayFlags ],
          is_cancelled: Callable[ [ str, str ], bool ],
          extra_occurrences: list[ ScheduledOccurrence ] | None = None ) -> list[ ScheduledOccurrence ]:
       schedule_start_date = start_date

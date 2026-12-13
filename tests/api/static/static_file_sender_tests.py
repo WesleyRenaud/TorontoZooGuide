@@ -6,6 +6,8 @@ from pathlib import Path
 import time
 
 from api_test_support.fake_handler import FakeHandler
+from api_test_support.fake_handler import HandlerError
+from api_test_support.fake_handler import SentHeader
 
 from api.shared.enums.position import Position
 from api.static.static_file_sender import StaticFileSender
@@ -19,8 +21,8 @@ def Test_Send_TestCssFile_ExpectGuessesContentType() -> None:
 
    content_type, _ = mimetypes.guess_type( filepath )
    assert handler.statuses == [ 200 ]
-   assert ( 'Content-type', content_type ) in handler.sent_headers
-   assert ( 'Cache-Control', StaticFileSender.STATIC_CACHE_CONTROL ) in handler.sent_headers
+   assert SentHeader( 'Content-type', content_type ) in handler.sent_headers
+   assert SentHeader( 'Cache-Control', StaticFileSender.STATIC_CACHE_CONTROL ) in handler.sent_headers
    assert handler.wfile.getvalue()
 
 
@@ -34,7 +36,7 @@ def Test_Send_TestPngFile_ExpectServesBinaryInChunks() -> None:
    assert handler.statuses == [ 200 ]
    assert handler.sent_headers[ Position.FIRST ][ Position.SECOND ] == content_type
    assert handler.wfile.getvalue().startswith( b'\x89PNG' )
-   assert ( 'Cache-Control', StaticFileSender.STATIC_CACHE_CONTROL ) in handler.sent_headers
+   assert SentHeader( 'Cache-Control', StaticFileSender.STATIC_CACHE_CONTROL ) in handler.sent_headers
 
 
 def Test_Send_TestHtmlFile_ExpectRevalidates() -> None:
@@ -44,7 +46,7 @@ def Test_Send_TestHtmlFile_ExpectRevalidates() -> None:
 
    body = handler.wfile.getvalue()
    assert handler.statuses == [ 200 ]
-   assert ( 'Cache-Control', StaticFileSender.HTML_CACHE_CONTROL ) in handler.sent_headers
+   assert SentHeader( 'Cache-Control', StaticFileSender.HTML_CACHE_CONTROL ) in handler.sent_headers
    assert body.startswith( b'<!DOCTYPE html>' )
    assert b'rel="modulepreload"' in body
    assert b'href="/scripts/pages/animalsBootstrap.js"' in body
@@ -110,7 +112,7 @@ def Test_Send_TestUnmodifiedScript_ExpectNotModified() -> None:
 
    assert handler.statuses == [ 304 ]
    assert handler.wfile.getvalue() == b''
-   assert ( 'Cache-Control', StaticFileSender.STATIC_CACHE_CONTROL ) in handler.sent_headers
+   assert SentHeader( 'Cache-Control', StaticFileSender.STATIC_CACHE_CONTROL ) in handler.sent_headers
 
 
 def Test_Send_TestStaleScript_ExpectFullBody() -> None:
@@ -129,7 +131,7 @@ def Test_Send_TestMissingFile_ExpectReturns404() -> None:
 
    StaticFileSender.send( handler, './pages/missing-static-file.html' )
 
-   assert handler.errors == [ ( 404, 'Not Found' ) ]
+   assert handler.errors == [ HandlerError( 404, 'Not Found' ) ]
 
 
 def Test_Send_TestMissingHeaders_ExpectSendsBody() -> None:
@@ -169,5 +171,5 @@ def Test_Send_TestUnknownFileType_ExpectOctetStream( tmp_path: Path ) -> None:
    StaticFileSender.send( handler, str( filepath ) )
 
    assert handler.statuses == [ 200 ]
-   assert ( 'Content-type', 'application/octet-stream' ) in handler.sent_headers
+   assert SentHeader( 'Content-type', 'application/octet-stream' ) in handler.sent_headers
    assert handler.wfile.getvalue() == b'hello'

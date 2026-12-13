@@ -7,6 +7,7 @@ from ..data_access.itinerary_save_input import ItinerarySaveInput
 from ..data_access.saved_itinerary import SavedItinerary
 from ..domain.itinerary_adjustment import ItineraryAdjustment
 from ..domain.itinerary_adjustment_reason import ItineraryAdjustmentReason
+from .restrictive_hours_adjustment import RestrictiveHoursAdjustment
 from ...shared.calendar_dates import DateValues
 from ...shared.enums import ItineraryAdjustmentType
 from ...types import Types
@@ -22,12 +23,9 @@ class ItinerarySaveRestrictiveHoursAdjuster():
          conn: Types.Connection,
          save_input: ItinerarySaveInput,
          *,
-         old_visit_date: str | None ) -> tuple[
-            ItinerarySaveInput,
-            list[ ItineraryAdjustment ],
-         ]:
+         old_visit_date: str | None ) -> RestrictiveHoursAdjustment:
       if old_visit_date == save_input.date.isoformat():
-         return ( save_input, [] )
+         return RestrictiveHoursAdjustment( save_input, [] )
 
       zoo_hours_record = ZooHoursProvider.fetch_zoo_hours_record(
          conn,
@@ -61,7 +59,7 @@ class ItinerarySaveRestrictiveHoursAdjuster():
             updated_input,
             departure_time=departure_adjustment.value )
 
-      return ( updated_input, adjustments )
+      return RestrictiveHoursAdjustment( updated_input, adjustments )
 
 
    @classmethod

@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from typing import NamedTuple
 
 
-@dataclass( frozen=True )
-class TimeBlock:
+class TimeBlock( NamedTuple ):
    start_seconds: int
    end_seconds: int

@@ -3,6 +3,7 @@ from __future__ import annotations
 import mimetypes
 
 from api_test_support.fake_handler import FakeHandler
+from api_test_support.fake_handler import SentHeader
 
 from api.static.static_file_handler_mixin import StaticFileHandlerMixin
 
@@ -19,5 +20,5 @@ def Test_SendFile_TestCssFile_ExpectDelegatesToStaticFileSender() -> None:
 
    content_type, _ = mimetypes.guess_type( filepath )
    assert handler.statuses == [ 200 ]
-   assert ( 'Content-type', content_type ) in handler.sent_headers
+   assert SentHeader( 'Content-type', content_type ) in handler.sent_headers
    assert handler.wfile.getvalue()

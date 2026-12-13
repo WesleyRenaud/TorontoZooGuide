@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from ..animal_schedule_item_key import AnimalScheduleItemKey
 from ...animals.search.species_exhibit_key_builder import SpeciesExhibitKeyBuilder
 from ...animals.search.viewing_spot_key_builder import ViewingSpotKeyBuilder
 from ..data_access.itinerary_status_provider import ItineraryStatusProvider
@@ -9,6 +8,7 @@ from .itinerary_suppressed_warnings_builder import ItinerarySuppressedWarningsBu
 from ..scheduling.items.listed_schedule_item_key import ListedScheduleItemKey
 from ...shared.enums import ItineraryErrorType
 from ...types import Types
+from ...walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 
 class ScheduleItemNotOnItineraryWarningBuilder():
@@ -17,7 +17,7 @@ class ScheduleItemNotOnItineraryWarningBuilder():
          cls,
          saved_itinerary: SavedItinerary,
          schedule_item_key: ListedScheduleItemKey.Key ) -> bool:
-      if isinstance( schedule_item_key, AnimalScheduleItemKey ):
+      if isinstance( schedule_item_key, ViewingSpotNameKey ):
          if schedule_item_key.enclosure_name != None:
             spot_key = ViewingSpotKeyBuilder.from_values(
                schedule_item_key.species,

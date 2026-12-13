@@ -4,6 +4,7 @@ import math
 
 from .domain.walk_graph import WalkGraph
 from .map_coordinate_converter import MapCoordinateConverter
+from .walk_node_snap import WalkNodeSnap
 
 
 class WalkNodeSnapper():
@@ -12,7 +13,7 @@ class WalkNodeSnapper():
          cls,
          x_percent: float,
          y_percent: float,
-         graph: WalkGraph ) -> tuple[ str, float ]:
+         graph: WalkGraph ) -> WalkNodeSnap:
       x_px, y_px = MapCoordinateConverter.percent_to_px(
          x_percent,
          y_percent,
@@ -29,4 +30,4 @@ class WalkNodeSnapper():
          nearest_node[ 'x_px' ] - x_px,
          nearest_node[ 'y_px' ] - y_px )
 
-      return nearest_node[ 'id' ], snap_distance_px
+      return WalkNodeSnap( nearest_node[ 'id' ], snap_distance_px )

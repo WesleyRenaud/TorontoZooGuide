@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import pytest
 
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.itinerary.routing.itinerary_stop import ENTRANCE_ITEM_KEY
 from api.itinerary.routing.itinerary_walk_route_builder import ItineraryWalkRouteBuilder
@@ -16,6 +15,7 @@ from api.models import Itinerary
 from api.shared.enums import Position, ScheduleItemKind
 from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.data_access.walk_graph_provider import WalkGraphProvider
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 from api.walk_graph.domain.walk_graph import WalkGraph
 from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 from api.walk_graph.representative_walk_node_resolver import RepresentativeWalkNodeResolver
@@ -117,7 +117,7 @@ def _itinerary( *animals: Animal ) -> Itinerary:
 
 
 def _lion_item_key( animal: Animal ) -> str:
-   return AnimalScheduleItemKey.wire(
+   return ViewingSpotNameKey.wire(
       species=animal.species,
       exhibit=animal.exhibit,
       enclosure_name=animal.enclosure_name )
@@ -238,7 +238,7 @@ def Test_Build_TestUnresolvedAnchorNode_ExpectSkipped(
       end_time=ARRIVAL_TIME )
    empty_anchor = WalkRouteAnchor(
       schedule_item_kind=ScheduleItemKind.ANIMAL,
-      item_key=AnimalScheduleItemKey.wire(
+      item_key=ViewingSpotNameKey.wire(
          species='Missing',
          exhibit='Exhibit',
          enclosure_name='Outdoor' ),

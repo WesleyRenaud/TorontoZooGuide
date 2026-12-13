@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .partitioned_overflow_items import PartitionedOverflowItems
 from ..results.itinerary_save_issue_item import ItinerarySaveIssueItem
 from ...shared.calendar_dates import DateValues
 from .visit_window_overflow_keep_item import VisitWindowOverflowKeepItem
@@ -21,7 +22,7 @@ class VisitWindowOverflowItemMatcher():
          cls,
          overflow_items: list[ ItinerarySaveIssueItem ],
          kept_items: list[ VisitWindowOverflowKeepItem ]
-         ) -> tuple[ list[ ItinerarySaveIssueItem ], list[ ItinerarySaveIssueItem ] ]:
+         ) -> PartitionedOverflowItems:
       kept_overflow_items: list[ ItinerarySaveIssueItem ] = []
       dropped_overflow_items: list[ ItinerarySaveIssueItem ] = []
 
@@ -32,7 +33,7 @@ class VisitWindowOverflowItemMatcher():
 
          dropped_overflow_items.append( overflow_item )
 
-      return ( kept_overflow_items, dropped_overflow_items )
+      return PartitionedOverflowItems( kept_overflow_items, dropped_overflow_items )
 
 
    @classmethod

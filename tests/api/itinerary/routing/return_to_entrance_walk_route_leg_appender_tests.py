@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import pytest
 
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.routing.itinerary_stop import ENTRANCE_ITEM_KEY
 from api.itinerary.routing.itinerary_walk_route_stop import ItineraryWalkRouteStop
 from api.itinerary.routing.return_to_entrance_walk_route_leg_appender import ReturnToEntranceWalkRouteLegAppender
 from api.itinerary.routing.walk_route_anchor import WalkRouteAnchor
 from api.itinerary.routing.walk_route_leg import WalkRouteLeg
 from api.shared.enums import Position, ScheduleItemKind
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 from api.walk_graph.domain.walk_graph import WalkGraph
 from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 from api.walk_graph.shortest_path_calculator import ShortestPathCalculator
@@ -46,7 +46,7 @@ ENTRANCE_ANCHOR = WalkRouteAnchor(
    item_key=ENTRANCE_ITEM_KEY,
    walk_node_ids=[ ENTRANCE_NODE_ID ] )
 
-LION_ITEM_KEY = AnimalScheduleItemKey.wire(
+LION_ITEM_KEY = ViewingSpotNameKey.wire(
    species='Lion',
    exhibit='Africa Savanna' )
 

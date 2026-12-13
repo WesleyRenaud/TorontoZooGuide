@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.routing.itinerary_fixed_time_stop_builder import ItineraryFixedTimeStopBuilder
 from api.itinerary.routing.itinerary_stop import ItineraryStop
 from api.itinerary.scheduling.core.time_block_builder import TimeBlockBuilder
 from api.shared.enums import Position, ScheduleItemKind
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 
 FIXED_TIME_STOP = ItineraryStop(
@@ -19,7 +19,7 @@ FIXED_TIME_STOP = ItineraryStop(
 
 UNSCHEDULED_STOP = ItineraryStop(
    schedule_item_kind=ScheduleItemKind.ANIMAL,
-   item_key=AnimalScheduleItemKey.wire(
+   item_key=ViewingSpotNameKey.wire(
       species='African Lion',
       exhibit='Africa Savanna' ),
    walk_node_ids=( 'n-1002', ),

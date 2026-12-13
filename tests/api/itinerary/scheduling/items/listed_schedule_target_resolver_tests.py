@@ -6,7 +6,6 @@ from typing import Any
 
 import pytest
 
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
 from api.itinerary.data_access.itinerary_provider import ItineraryProvider
 from api.itinerary.data_access.itinerary_transportation_record import ItineraryTransportationRecord
@@ -20,6 +19,7 @@ from api.itinerary.transportation.transportation_route_leg_segment import Transp
 from api.shared.calendar_dates import DateValues
 from api.shared.duration_values import DurationValues
 from api.shared.enums.position import Position
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 TARGET_SCHEMA = """
 CREATE TABLE EnclosureViewing (
@@ -56,13 +56,13 @@ CREATE TABLE ItineraryAttraction (
 );
 """
 
-LION_KEY = AnimalScheduleItemKey(
+LION_KEY = ViewingSpotNameKey(
    species='African Lion',
    exhibit='Africa Savanna',
 )
 LION_DURATION_MINUTES = 8
 
-PENGUIN_KEY = AnimalScheduleItemKey(
+PENGUIN_KEY = ViewingSpotNameKey(
    species='African Penguin',
    exhibit='Africa Savanna',
 )

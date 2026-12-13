@@ -9,6 +9,7 @@ from api.models import Event
 from api.request_connection_provider import RequestConnectionProvider
 from tools.checks.check_report import CheckReport
 from tools.checks.website_zoo_event import WebsiteZooEvent
+from tools.fix.zoo_event_fix_result import ZooEventFixResult
 
 
 class ZooEventFixer():
@@ -51,9 +52,9 @@ class ZooEventFixer():
          cls,
          database: Path,
          missing: list[ WebsiteZooEvent ],
-         extra: list[ Event ] ) -> tuple[ list[ WebsiteZooEvent ], list[ Event ] ]:
+         extra: list[ Event ] ) -> ZooEventFixResult:
       if len( missing ) == 0 and len( extra ) == 0:
-         return [], []
+         return ZooEventFixResult( [], [] )
 
       connection = DatabaseConnectionProvider.open( str( database ) )
       RequestConnectionProvider.set( connection )
@@ -70,4 +71,4 @@ class ZooEventFixer():
       if changed > 0:
          CheckReport.note_fixed( changed )
 
-      return saved, removed
+      return ZooEventFixResult( saved, removed )

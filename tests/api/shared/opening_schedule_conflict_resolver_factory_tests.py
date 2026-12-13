@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 from typing import cast
+from typing import NamedTuple
 
 import pytest
 
@@ -11,6 +12,11 @@ from api.shared.opening_schedule_conflict_resolver_factory import OpeningSchedul
 from api.shared.opening_schedule_conflict_saver import OpeningScheduleConflictSaver
 from api.shared.opening_schedule_conflict_trimmer import OpeningScheduleConflictTrimmer
 from api.types import Types
+
+
+class TrimCall( NamedTuple ):
+   conflict: SampleConflict
+   schedule: SampleSchedule
 
 
 @dataclass
@@ -116,7 +122,7 @@ def Test_CreateOpeningScheduleConflictResolver_TestTrimConflict_ExpectTrimmerDel
    conflict = SampleConflict(
       schedule_start_date='2026-06-01',
       schedule_end_date='2026-06-30' )
-   calls: list[ tuple[ SampleConflict, SampleSchedule ] ] = []
+   calls: list[ TrimCall ] = []
 
    def trim(
          _conn: Types.Connection,
@@ -127,7 +133,7 @@ def Test_CreateOpeningScheduleConflictResolver_TestTrimConflict_ExpectTrimmerDel
          update_dates: Any,
          insert_copy: Any,
    ) -> None:
-      calls.append( ( item, schedule_item ) )
+      calls.append( TrimCall( item, schedule_item ) )
       assert delete_conflict is _delete_conflict
       assert update_dates is _update_dates
       assert insert_copy is _insert_copy
@@ -142,4 +148,4 @@ def Test_CreateOpeningScheduleConflictResolver_TestTrimConflict_ExpectTrimmerDel
 
    resolution.trim_conflict( STUB_CONNECTION, conflict, schedule )
 
-   assert calls == [ ( conflict, schedule ) ]
+   assert calls == [ TrimCall( conflict, schedule ) ]

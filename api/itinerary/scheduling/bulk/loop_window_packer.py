@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+from .anchored_sequence_score import AnchoredSequenceScore
 from .loop_schedule_slot_assigner import LoopScheduleSlotAssigner
 from .loop_schedule_unit import LoopScheduleUnit
 from .loop_schedule_unit_builder import LoopScheduleUnitBuilder
 from .loop_unit_travel_time_calculator import LoopUnitTravelTimeCalculator
+from .open_window_unit_sort_key import OpenWindowUnitSortKey
 from .prepared_loop_schedule_unit import PreparedLoopScheduleUnit
+from .prepared_unit_sort_key import PreparedUnitSortKey
 from ...routing.itinerary_schedule_window import ItineraryScheduleWindow
 from ....shared.enums.position import Position
+from .side_cluster_packing_order import SideClusterPackingOrder
 from ....types import Types
 from ....walk_graph.domain.loop_side_cluster_id import LoopSideClusterId
 from ....walk_graph.domain.master_route_loop_traversal_checker import MasterRouteLoopTraversalChecker
@@ -96,7 +100,7 @@ class LoopWindowPacker():
             departure_side_cluster_id=departure_side_cluster_id )
 
       best_sequence: list[ PreparedLoopScheduleUnit ] = []
-      best_score: tuple[ float, float, str ] | None = None
+      best_score: AnchoredSequenceScore | None = None
 
       for terminal_unit in prepared_units:
          for oriented_terminal_unit in cls._prepared_unit_orientations( terminal_unit ):
@@ -381,7 +385,7 @@ class LoopWindowPacker():
          window_end_seconds: int,
          window_start_seconds: int,
          current_node_id: str,
-         anchor_node_id: str ) -> tuple[ float, float, str ]:
+         anchor_node_id: str ) -> AnchoredSequenceScore:
       terminal_unit = sequence[ Position.LAST ]
       occupied_seconds = LoopUnitTravelTimeCalculator.packed_units_occupied_seconds(
          walk_graph,
@@ -395,7 +399,7 @@ class LoopWindowPacker():
          terminal_exit_node_id,
          anchor_node_id )
 
-      return (
+      return AnchoredSequenceScore(
          event_travel_distance,
          dead_time_seconds,
          terminal_unit.unit.loop_id or '',
@@ -411,7 +415,7 @@ class LoopWindowPacker():
          from_node_id: str,
          terminal_side_cluster_id: str | None,
          adjacency: WalkGraphAdjacency,
-         prefer_side_cluster_loop_order: bool ) -> tuple[ float, float, str ]:
+         prefer_side_cluster_loop_order: bool ) -> PreparedUnitSortKey:
       return cls._prepared_unit_sort_key(
          walk_graph,
          prepared_unit,
@@ -434,7 +438,7 @@ class LoopWindowPacker():
          remaining_units: list[ PreparedLoopScheduleUnit ],
          preferred_side_cluster_sequence: list[ LoopSideClusterId ] | None = None,
          prefer_soft_pin_loop_ids: list[ str ] | None = None,
-      ) -> tuple[ float, float, float, float, str ]:
+      ) -> OpenWindowUnitSortKey:
       remaining_cluster_ids = [
          unit.unit.side_cluster_id
          for unit in remaining_units
@@ -461,7 +465,7 @@ class LoopWindowPacker():
          prefer_side_cluster_loop_order=prefer_side_cluster_loop_order,
          reference_side_cluster_id=previous_side_cluster_id )
 
-      return (
+      return OpenWindowUnitSortKey(
          float( corridor_rank ),
          float( pin_rank ),
          distance_rank,
@@ -478,7 +482,7 @@ class LoopWindowPacker():
          from_node_id: str,
          adjacency: WalkGraphAdjacency,
          prefer_side_cluster_loop_order: bool,
-         reference_side_cluster_id: str | None ) -> tuple[ float, float, str ]:
+         reference_side_cluster_id: str | None ) -> PreparedUnitSortKey:
       travel_distance = cls._travel_distance_to_unit_entry(
          walk_graph,
          from_node_id=from_node_id,
@@ -487,7 +491,7 @@ class LoopWindowPacker():
       loop_index_in_side_cluster = prepared_unit.unit.loop_index_in_side_cluster
 
       if prefer_side_cluster_loop_order and loop_index_in_side_cluster is not None:
-         return (
+         return PreparedUnitSortKey(
             float( -loop_index_in_side_cluster ),
             travel_distance,
             prepared_unit.unit.loop_id or '',
@@ -498,7 +502,7 @@ class LoopWindowPacker():
             prepared_unit.unit.side_cluster_id,
             reference_side_cluster_id ) )
 
-      return (
+      return PreparedUnitSortKey(
          travel_distance,
          float( -same_side_cluster ),
          prepared_unit.unit.loop_id or '',
@@ -536,14 +540,14 @@ class LoopWindowPacker():
          walk_graph: WalkGraph,
          current_node_id: str,
          cursor_seconds: int,
-      ) -> tuple[ list[ LoopSideClusterId ] | None, list[ str ] | None ]:
+      ) -> SideClusterPackingOrder:
       """Prefer the soft-pin corridor later when hours allow; otherwise front-load it."""
       soft_pin_loop_ids = cls._soft_pin_loop_ids_in_units(
          schedule_window,
          prepared_units )
 
       if not soft_pin_loop_ids:
-         return None, None
+         return SideClusterPackingOrder( None, None )
 
       soft_cluster_id = next(
          (
@@ -556,7 +560,7 @@ class LoopWindowPacker():
          None )
 
       if soft_cluster_id is None:
-         return None, None
+         return SideClusterPackingOrder( None, None )
 
       present_cluster_ids = [
          cluster_id
@@ -582,9 +586,9 @@ class LoopWindowPacker():
             walk_graph=walk_graph,
             current_node_id=current_node_id,
             cursor_seconds=cursor_seconds ):
-         return pin_later_order, None
+         return SideClusterPackingOrder( pin_later_order, None )
 
-      return pin_first_order, soft_pin_loop_ids
+      return SideClusterPackingOrder( pin_first_order, soft_pin_loop_ids )
 
 
    @classmethod

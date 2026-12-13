@@ -7,4 +7,4 @@ from .attraction_master_route_stop_key import AttractionMasterRouteStopKey
 
 
 class MasterRouteStopKey():
-   Key: TypeAlias = AnimalMasterRouteStopKey.Key | AttractionMasterRouteStopKey.Key
+   Key: TypeAlias = AnimalMasterRouteStopKey | AttractionMasterRouteStopKey

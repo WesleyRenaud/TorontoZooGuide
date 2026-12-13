@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .expanded_transportation_legs import ExpandedTransportationLegs
 from ...models.itinerary_transportation_leg import ItineraryTransportationLeg
 from ...shared.calendar_dates import DateValues
 from ...shared.duration_values import DurationValues
@@ -15,7 +16,7 @@ class TimedTransportationLegExpander():
          start_time: Types.ScheduleTimeKey,
          legs: list[ TransportationRouteLegSegment ],
          added_as_attraction: bool,
-         ) -> tuple[ list[ ItineraryTransportationLeg ], Types.ScheduleTimeKey ]:
+         ) -> ExpandedTransportationLegs:
       start_seconds = DateValues.time_value_in_seconds( start_time )
 
       if start_seconds is None:
@@ -39,4 +40,4 @@ class TimedTransportationLegExpander():
                transportation=transportation,
                added_as_attraction=added_as_attraction ) )
 
-      return timed_legs, end_time_key
+      return ExpandedTransportationLegs( timed_legs, end_time_key )

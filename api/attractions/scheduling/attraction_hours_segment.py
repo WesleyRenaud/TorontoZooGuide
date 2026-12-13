@@ -4,9 +4,9 @@ from dataclasses import dataclass
 from datetime import date
 
 from .attraction_hours_coverage import AttractionHoursCoverage
-from .attraction_hours_span import AttractionHoursSpan
 from ...shared.calendar_dates import CalendarDates
 from ...shared.calendar_dates import DateValues
+from ...shared.date_span import DateSpan
 from ...zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
 
@@ -40,7 +40,7 @@ class AttractionHoursSegment:
          self,
          start: date,
          season_end: date | None,
-         coverage: AttractionHoursCoverage ) -> AttractionHoursSpan | None:
+         coverage: AttractionHoursCoverage ) -> DateSpan | None:
       if coverage.stops_fitting_on is not None:
          end = CalendarDates.one_day_earlier( coverage.stops_fitting_on )
       elif self.christmas is not None:
@@ -54,4 +54,4 @@ class AttractionHoursSegment:
       if end is not None and start > end:
          return None
 
-      return AttractionHoursSpan( start=start, end=end )
+      return DateSpan( start=start, end=end )

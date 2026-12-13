@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -14,9 +15,29 @@ from tools.checks.zoo_hours_checker import ZooHoursChecker as zoo_hours_checker
 from tools.checks.zoo_hours_page import ZooHoursPage
 
 
+class ZooHoursRow( NamedTuple ):
+   day: date
+   early: str | None
+   open_time: str
+   last_admission: str
+   close: str
+
+
+class ZooHoursClocks( NamedTuple ):
+   early: str | None
+   open_time: str
+   last_admission: str
+   close: str
+
+
+class CheckResult( NamedTuple ):
+   code: int
+   output: str
+
+
 TODAY = date( 2026, 11, 3 )
-WINTER = ( None, '09:30', '15:30', '16:30' )
-CHRISTMAS = ( None, '11:00', '15:00', '16:00' )
+WINTER = ZooHoursClocks( None, '09:30', '15:30', '16:30' )
+CHRISTMAS = ZooHoursClocks( None, '11:00', '15:00', '16:00' )
 SCHEMA = """
 CREATE TABLE ZooHours (
    OPERATING_DATE DATE NOT NULL PRIMARY KEY,
@@ -30,7 +51,7 @@ CREATE TABLE ZooHours (
 
 def _write_database(
       path: Path,
-      rows: list[ tuple[ date, str | None, str, str, str ] ] ) -> None:
+      rows: list[ ZooHoursRow ] ) -> None:
    connection = sqlite3.connect( path )
    connection.executescript( SCHEMA )
    connection.executemany(
@@ -71,9 +92,9 @@ def _install_page( monkeypatch: pytest.MonkeyPatch, page: str ) -> None:
 def _check(
       database: Path,
       today: date,
-      capsys: pytest.CaptureFixture[ str ] ) -> tuple[ int, str ]:
+      capsys: pytest.CaptureFixture[ str ] ) -> CheckResult:
    result = zoo_hours_checker.check_lists( database, today )
-   return result, capsys.readouterr().out
+   return CheckResult( result, capsys.readouterr().out )
 
 
 def _hours_on( hours: list[ ZooHours ], day: date ) -> ZooHours:
@@ -108,7 +129,7 @@ def _stored( path: Path ) -> list[ ZooHoursRecord ]:
 
 def _row(
       day: date,
-      clocks: tuple[ str | None, str, str, str ] ) -> ZooHoursRecord:
+      clocks: ZooHoursClocks ) -> ZooHoursRecord:
    early, open_time, last_admission, close = clocks
    return ZooHoursRecord(
       operating_date=day.isoformat(),
@@ -154,9 +175,9 @@ def Test_CheckLists_TestMatchingHours_ExpectNoIssues(
    _write_database(
       database,
       [
-         ( TODAY, *WINTER ),
-         ( date( 2026, 11, 4 ), *WINTER ),
-         ( date( 2026, 11, 2 ), None, '11:00', '14:00', '15:00' ),
+         ZooHoursRow( TODAY, *WINTER ),
+         ZooHoursRow( date( 2026, 11, 4 ), *WINTER ),
+         ZooHoursRow( date( 2026, 11, 2 ), None, '11:00', '14:00', '15:00' ),
       ],
    )
    _install_page( monkeypatch, _page( 'Now Through - Wednesday, November 4, 2026' ) )
@@ -168,7 +189,7 @@ def Test_CheckLists_TestMatchingHours_ExpectNoIssues(
    assert CheckReport.category_line( 'checks.appOnly', 0 ) in output
    assert '2026-11-02' not in output
    assert _stored( database ) == [
-      _row( date( 2026, 11, 2 ), ( None, '11:00', '14:00', '15:00' ) ),
+      _row( date( 2026, 11, 2 ), ZooHoursClocks( None, '11:00', '14:00', '15:00' ) ),
       _row( TODAY, WINTER ),
       _row( date( 2026, 11, 4 ), WINTER ),
    ]
@@ -179,7 +200,7 @@ def Test_CheckLists_TestWebsiteOnly_ExpectWebsiteMiss(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ ( TODAY, *WINTER ) ] )
+   _write_database( database, [ ZooHoursRow( TODAY, *WINTER ) ] )
    _install_page( monkeypatch, _page( 'Now Through - Friday, November 6, 2026' ) )
 
    result, output = _check( database, TODAY, capsys )
@@ -206,8 +227,8 @@ def Test_CheckLists_TestAppOnly_ExpectAppMiss(
    _write_database(
       database,
       [
-         ( TODAY, *WINTER ),
-         ( date( 2026, 11, 4 ), None, '09:30', '17:00', '18:00' ),
+         ZooHoursRow( TODAY, *WINTER ),
+         ZooHoursRow( date( 2026, 11, 4 ), None, '09:30', '17:00', '18:00' ),
       ],
    )
    _install_page( monkeypatch, _page( 'Now Through - Tuesday, November 3, 2026' ) )
@@ -228,7 +249,7 @@ def Test_CheckLists_TestDifferentHours_ExpectUpdated(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ ( TODAY, '09:00', '09:30', '15:30', '16:30' ) ] )
+   _write_database( database, [ ZooHoursRow( TODAY, '09:00', '09:30', '15:30', '16:30' ) ] )
    _install_page( monkeypatch, _page( 'Now Through - Tuesday, November 3, 2026' ) )
 
    result, output = _check( database, TODAY, capsys )
@@ -258,9 +279,9 @@ def Test_CheckLists_TestChristmasException_ExpectMatched(
    _write_database(
       database,
       [
-         ( date( 2026, 12, 24 ), *WINTER ),
-         ( date( 2026, 12, 25 ), *CHRISTMAS ),
-         ( date( 2026, 12, 26 ), *WINTER ),
+         ZooHoursRow( date( 2026, 12, 24 ), *WINTER ),
+         ZooHoursRow( date( 2026, 12, 25 ), *CHRISTMAS ),
+         ZooHoursRow( date( 2026, 12, 26 ), *WINTER ),
       ],
    )
    _install_page(

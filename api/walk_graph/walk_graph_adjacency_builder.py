@@ -4,6 +4,7 @@ from collections import defaultdict
 
 from .domain.walk_graph import WalkGraph
 from .shortest_path import WalkGraphAdjacency
+from .walk_graph_neighbor import WalkGraphNeighbor
 
 
 class WalkGraphAdjacencyBuilder():
@@ -16,6 +17,6 @@ class WalkGraphAdjacencyBuilder():
          to_id = str( edge[ 'to' ] )
          length_px = float( edge[ 'length_px' ] )
 
-         adjacency[ from_id ].append( ( to_id, length_px ) )
+         adjacency[ from_id ].append( WalkGraphNeighbor( to_id, length_px ) )
 
       return dict( adjacency )

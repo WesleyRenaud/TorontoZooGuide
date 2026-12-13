@@ -32,7 +32,7 @@ def _animal_record(
    )
 
 
-def _stop_key( animal: ItineraryAnimalRecord ) -> AnimalMasterRouteStopKey.Key:
+def _stop_key( animal: ItineraryAnimalRecord ) -> AnimalMasterRouteStopKey:
    return animal.master_route_stop_key()
 
 

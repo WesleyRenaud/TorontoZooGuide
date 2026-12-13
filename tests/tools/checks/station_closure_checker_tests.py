@@ -3,12 +3,20 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
 from tools.checks.check_report import CheckReport
 from tools.checks.station_closure_checker import StationClosureChecker
 from tools.checks.website_page import WebsitePage
+
+
+class StationStatus( NamedTuple ):
+   is_closed: int
+   message: str | None
+   start: str | None
+   end: str | None
 
 
 TODAY = date( 2026, 11, 14 )
@@ -63,10 +71,10 @@ def insert_status(
    connection.close()
 
 
-def status_rows( path: Path ) -> dict[ str, tuple[ int, str | None, str | None, str | None ] ]:
+def status_rows( path: Path ) -> dict[ str, StationStatus ]:
    connection = sqlite3.connect( path )
    loaded = {
-      row[ 0 ]: ( row[ 1 ], row[ 2 ], row[ 3 ], row[ 4 ] )
+      row[ 0 ]: StationStatus( row[ 1 ], row[ 2 ], row[ 3 ], row[ 4 ] )
       for row in connection.execute(
          """   SELECT STATION, IS_CLOSED, CLOSED_MESSAGE, CLOSED_START, CLOSED_END
                FROM TransportationStationStatus
@@ -99,7 +107,7 @@ def Test_CheckSchedules_TestUndatedNotice_ExpectTwoWeekClosure(
    output = capsys.readouterr().out
 
    assert result == 0
-   assert status_rows( database_path )[ EURASIA ] == (
+   assert status_rows( database_path )[ EURASIA ] == StationStatus(
       1,
       MESSAGE,
       '2026-11-14',
@@ -207,7 +215,7 @@ def Test_CheckSchedules_TestChangedMessage_ExpectReplaced(
    result = StationClosureChecker.check_schedules( database_path, TODAY )
 
    assert result == 0
-   assert status_rows( database_path )[ EURASIA ] == (
+   assert status_rows( database_path )[ EURASIA ] == StationStatus(
       1,
       replacement,
       '2026-11-14',

@@ -29,12 +29,12 @@ def _zoo_hours_record(
 
 
 def Test_ResolveDateRange_TestExplicitDates_ExpectNormalizedRange() -> None:
-   start_date, end_date = AttractionHoursScheduleTimeBoundsBuilder.resolve_date_range(
+   date_range = AttractionHoursScheduleTimeBoundsBuilder.resolve_date_range(
       START_DATE,
       END_DATE )
 
-   assert start_date == START_DATE
-   assert end_date == END_DATE
+   assert date_range.start_date == START_DATE
+   assert date_range.end_date == END_DATE
 
 
 def Test_RecordsForDayKind_TestWeekdayAndWeekendRecords_ExpectFilteredByDayKind() -> None:

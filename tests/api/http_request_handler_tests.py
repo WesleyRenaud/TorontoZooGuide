@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 from api_test_support.fake_handler import FakeHandler
+from api_test_support.fake_handler import HandlerError
+from api_test_support.fake_handler import SentFile
+from api_test_support.fake_handler import SentHeader
 from api_test_support.post_handler import make_handler
 import pytest
 
@@ -14,7 +17,7 @@ def Test_SendFile_TestExistingStaticPage_ExpectServesHtml() -> None:
    server.HttpRequestHandler._send_file( handler, './pages/map.html', 'text/html' )
 
    assert handler.statuses == [ 200 ]
-   assert ( 'Content-type', 'text/html' ) in handler.sent_headers
+   assert SentHeader( 'Content-type', 'text/html' ) in handler.sent_headers
    assert handler.wfile.getvalue().startswith( b'<!DOCTYPE html>' )
 
 
@@ -106,7 +109,7 @@ def Test_SendFile_TestMissingFile_ExpectReturns404() -> None:
 
    server.HttpRequestHandler._send_file( handler, './pages/missing.html' )
 
-   assert handler.errors == [ ( 404, 'Not Found' ) ]
+   assert handler.errors == [ HandlerError( 404, 'Not Found' ) ]
 
 
 @pytest.mark.parametrize(
@@ -126,7 +129,7 @@ def Test_DoGet_TestStaticRoutes_ExpectSendsFile( path: str ) -> None:
    handler.path = path
    handler.statuses = []
    handler.files = []
-   handler._send_file = lambda filepath, content_type=None: handler.files.append( ( filepath, content_type ) )
+   handler._send_file = lambda filepath, content_type=None: handler.files.append( SentFile( filepath, content_type ) )
 
    server.HttpRequestHandler.do_GET( handler )
 
@@ -149,4 +152,4 @@ def Test_DoPost_TestUnknownRoute_ExpectReturns404() -> None:
 
    server.HttpRequestHandler.do_POST( handler )
 
-   assert handler.errors == [ ( 404, 'Not Found' ) ]
+   assert handler.errors == [ HandlerError( 404, 'Not Found' ) ]

@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from ...animal_schedule_item_key import AnimalScheduleItemKey
 from ...attraction_schedule_item_key import AttractionScheduleItemKey
 from ...guardians_talk_schedule_item_key import GuardiansTalkScheduleItemKey
 from .schedule_item_key import ScheduleItemKey
 from ....shared.enums import ItineraryEventType
 from ....shared.enums import ScheduleItemKind
 from ...transportation_schedule_item_key import TransportationScheduleItemKey
+from ....walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 from ...wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
 
 
@@ -36,7 +36,7 @@ class ScheduleItemKeyMapper():
          return ItineraryEventType.normalize( normalized_key )
 
       if item_kind == ScheduleItemKind.ANIMAL:
-         return AnimalScheduleItemKey.from_wire( normalized_key )
+         return ViewingSpotNameKey.from_wire( normalized_key )
 
       if item_kind == ScheduleItemKind.ATTRACTION:
          return AttractionScheduleItemKey.from_wire( normalized_key )

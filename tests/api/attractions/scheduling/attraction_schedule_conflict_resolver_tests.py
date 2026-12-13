@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Any
+from typing import NamedTuple
 
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
 import pytest
@@ -12,6 +13,16 @@ from api.attractions.scheduling.attraction_schedule_conflict_resolver import Att
 from api.shared.opening_schedule_conflict_saver import OpeningScheduleConflictSaver
 from api.shared.opening_schedule_conflict_trimmer import OpeningScheduleConflictTrimmer
 from api.types import Types
+
+class SaverCall( NamedTuple ):
+   item: AttractionOpeningSchedule
+   fetch_conflicts: Any
+
+
+class TrimCall( NamedTuple ):
+   conflict: AttractionScheduleRecord
+   schedule: AttractionOpeningSchedule
+
 
 CAROUSEL = 'Conservation Carousel'
 START_DATE = '2026-06-01'
@@ -55,7 +66,7 @@ def Test_SaveReplacingOverlaps_TestSchedule_ExpectProviderBackedSaver(
       monkeypatch: pytest.MonkeyPatch,
 ) -> None:
    schedule = _schedule()
-   saver_calls: list[ tuple[ AttractionOpeningSchedule, Any ] ] = []
+   saver_calls: list[ SaverCall ] = []
 
    def save_replacing_overlaps(
          _conn: Types.Connection,
@@ -65,7 +76,7 @@ def Test_SaveReplacingOverlaps_TestSchedule_ExpectProviderBackedSaver(
          delete_conflict: Any,
          insert_or_update: Any,
    ) -> bool:
-      saver_calls.append( ( item, fetch_conflicts ) )
+      saver_calls.append( SaverCall( item, fetch_conflicts ) )
       return True
 
    monkeypatch.setattr(
@@ -79,7 +90,7 @@ def Test_SaveReplacingOverlaps_TestSchedule_ExpectProviderBackedSaver(
 
    assert result is True
    assert saver_calls == [
-      ( schedule, AttractionScheduleProvider.fetch_opening_schedule_conflicts ),
+      SaverCall( schedule, AttractionScheduleProvider.fetch_opening_schedule_conflicts ),
    ]
 
 
@@ -118,7 +129,7 @@ def Test_TrimConflict_TestConflictAndSchedule_ExpectTrimmerDelegation(
 ) -> None:
    conflict = _conflict_record()
    schedule = _schedule()
-   trim_calls: list[ tuple[ AttractionScheduleRecord, AttractionOpeningSchedule ] ] = []
+   trim_calls: list[ TrimCall ] = []
 
    def trim(
          _conn: Types.Connection,
@@ -129,7 +140,7 @@ def Test_TrimConflict_TestConflictAndSchedule_ExpectTrimmerDelegation(
          update_dates: Any,
          insert_copy: Any,
    ) -> None:
-      trim_calls.append( ( item, schedule_item ) )
+      trim_calls.append( TrimCall( item, schedule_item ) )
 
    monkeypatch.setattr( OpeningScheduleConflictTrimmer, 'trim', trim )
 
@@ -138,4 +149,4 @@ def Test_TrimConflict_TestConflictAndSchedule_ExpectTrimmerDelegation(
       conflict,
       schedule )
 
-   assert trim_calls == [ ( conflict, schedule ) ]
+   assert trim_calls == [ TrimCall( conflict, schedule ) ]

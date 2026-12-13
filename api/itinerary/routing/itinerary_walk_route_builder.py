@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from ..animal_schedule_item_key import AnimalScheduleItemKey
 from .itinerary_walk_route import ItineraryWalkRoute
 from .itinerary_walk_route_completion_checker import ItineraryWalkRouteCompletionChecker
 from .itinerary_walk_route_stop import ItineraryWalkRouteStop
@@ -10,6 +9,7 @@ from ...shared.enums import ScheduleItemKind
 from ...shared.enums.position import Position
 from .transit_station_ride_gap_checker import TransitStationRideGapChecker
 from ...walk_graph.data_access.walk_graph_provider import WalkGraphProvider
+from ...walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 from ...walk_graph.domain.walk_graph import WalkGraph
 from ...walk_graph.domain.walk_graph_node import WalkGraphNode
 from ...walk_graph.representative_walk_node_resolver import RepresentativeWalkNodeResolver
@@ -137,7 +137,7 @@ class ItineraryWalkRouteBuilder():
          return anchor.walk_node_ids[ Position.FIRST ]
 
       if anchor.schedule_item_kind == ScheduleItemKind.ANIMAL:
-         parsed_key = AnimalScheduleItemKey.parse_species_exhibit( anchor.item_key )
+         parsed_key = ViewingSpotNameKey.parse_species_exhibit( anchor.item_key )
 
          if parsed_key is not None:
             return RepresentativeWalkNodeResolver.resolve(

@@ -8,6 +8,7 @@ from typing import Any
 from api.app_string_provider import AppStringProvider
 from api.shared.calendar_dates import CalendarDates
 from api.shared.schedule_row_input import SCHEDULE_ROW_WEEKDAY_KEYS
+from api.shared.weekday_flags import WeekdayFlags
 from .website_page import WebsitePage
 
 
@@ -42,8 +43,8 @@ class WeekdayWindow():
       return ', '.join( label for label in labels if label != '' )
 
 
-   def weekday_values( self ) -> tuple[ bool, bool, bool, bool, bool, bool, bool ]:
-      return (
+   def weekday_values( self ) -> WeekdayFlags:
+      return WeekdayFlags(
          0 in self.weekdays,
          1 in self.weekdays,
          2 in self.weekdays,

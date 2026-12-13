@@ -13,6 +13,7 @@ from .transit_ride_endpoint import TransitRideEndpoint
 from .transportation_station_walk_node_resolver import TransportationStationWalkNodeResolver
 from .transportation_walk_node_resolver import TransportationWalkNodeResolver
 from .walk_route_anchor import WalkRouteAnchor
+from .walk_route_anchor_sort_key import WalkRouteAnchorSortKey
 
 
 class WalkRouteAnchorBuilder():
@@ -173,10 +174,10 @@ class WalkRouteAnchorBuilder():
    def _walk_route_anchor_sort_key(
          cls,
          anchor: WalkRouteAnchor,
-         ) -> tuple[ int, int, str, str ]:
+         ) -> WalkRouteAnchorSortKey:
       start_seconds = DateValues.time_value_in_seconds( anchor.start_time )
 
-      return (
+      return WalkRouteAnchorSortKey(
          start_seconds if start_seconds is not None else 0,
          (
             int( anchor.transit_endpoint )

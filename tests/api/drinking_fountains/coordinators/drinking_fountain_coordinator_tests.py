@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from typing import NamedTuple
 
 import pytest
 
@@ -16,6 +17,13 @@ from api.drinking_fountains.status.drinking_fountain_closed_status import Drinki
 from api.drinking_fountains.status.drinking_fountain_status_builder import DrinkingFountainStatusBuilder
 from api.models.drinking_fountain import DrinkingFountain
 from api.shared.calendar_dates import CalendarDates
+
+class SavedFountainStatus( NamedTuple ):
+   is_closed: bool
+   start_date: str
+   end_date: str
+   message: str
+
 
 VISIT_DAY = 15
 VISIT_MONTH = 'June'
@@ -205,7 +213,7 @@ def Test_GetDrinkingFountains_TestJanuaryWithoutStatus_ExpectClosed(
 def Test_SetDrinkingFountainsAsClosed_TestBuilderAndProvider_ExpectDelegated(
       stub_request_connection: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   saved: list[ tuple[ bool, str, str, str ] ] = []
+   saved: list[ SavedFountainStatus ] = []
 
    monkeypatch.setattr(
       DrinkingFountainStatusBuilder,
@@ -215,7 +223,7 @@ def Test_SetDrinkingFountainsAsClosed_TestBuilderAndProvider_ExpectDelegated(
       DrinkingFountainStatusProvider,
       'save_drinking_fountain_status',
       lambda _conn, *, is_closed, start_date, end_date, message: saved.append(
-         ( is_closed, start_date, end_date, message )
+         SavedFountainStatus( is_closed, start_date, end_date, message )
       ) or True )
 
    saved_closed = DrinkingFountainCoordinator.set_drinking_fountains_as_closed(
@@ -224,7 +232,7 @@ def Test_SetDrinkingFountainsAsClosed_TestBuilderAndProvider_ExpectDelegated(
       message=MESSAGE )
 
    assert saved_closed is True
-   assert saved == [ ( True, START_DATE, END_DATE, MESSAGE ) ]
+   assert saved == [ SavedFountainStatus( True, START_DATE, END_DATE, MESSAGE ) ]
 
 
 def Test_SetDrinkingFountainsAsOpen_TestProvider_ExpectDeleted(

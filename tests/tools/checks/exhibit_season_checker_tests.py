@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -12,6 +13,30 @@ from tools.checks.check_report_parser import CheckReportParser
 from tools.checks.exhibit_detail_image import ExhibitDetailImage
 from tools.checks.exhibit_season_checker import ExhibitSeasonChecker
 from tools.checks.website_page import WebsitePage
+
+
+class ExhibitMonths( NamedTuple ):
+   start_month: int
+   end_month: int
+
+
+class ExhibitSeasonStatus( NamedTuple ):
+   is_closed: int
+   closed_start: str
+   closed_end: str
+   closed_for_season: int
+
+
+class AnimalSeasonEnd( NamedTuple ):
+   species: str
+   start: str
+   end: str
+   off_for_season: int
+
+
+class CheckResult( NamedTuple ):
+   code: int
+   output: str
 
 
 TODAY = date( 2026, 11, 11 )
@@ -66,9 +91,9 @@ CREATE TABLE AnimalStatus (
 def _write_database(
       path: Path,
       exhibit: str,
-      months: tuple[ int, int ] | None,
+      months: ExhibitMonths | None,
       species: list[ str ],
-      status: tuple[ int, str, str, int ] | None = None ) -> None:
+      status: ExhibitSeasonStatus | None = None ) -> None:
    connection = sqlite3.connect( path )
    connection.executescript( SCHEMA )
    start_month = None if months is None else months[ 0 ]
@@ -135,13 +160,13 @@ def _install_page( monkeypatch: pytest.MonkeyPatch, animals: list[ str ] ) -> No
 
 def _check(
       database: Path,
-      capsys: pytest.CaptureFixture[ str ] ) -> tuple[ int, str ]:
+      capsys: pytest.CaptureFixture[ str ] ) -> CheckResult:
    CheckReport.reset_fixed_count()
    result = ExhibitSeasonChecker.check_schedules( database, TODAY )
-   return result, capsys.readouterr().out
+   return CheckResult( result, capsys.readouterr().out )
 
 
-def _status( database: Path ) -> tuple[ int, str, str, int ]:
+def _status( database: Path ) -> ExhibitSeasonStatus:
    connection = sqlite3.connect( database )
    row = connection.execute(
       """   SELECT IS_CLOSED, CLOSED_START, CLOSED_END, CLOSED_FOR_SEASON
@@ -149,10 +174,10 @@ def _status( database: Path ) -> tuple[ int, str, str, int ]:
       """
    ).fetchone()
    connection.close()
-   return ( row[ 0 ], row[ 1 ], row[ 2 ], row[ 3 ] )
+   return ExhibitSeasonStatus( row[ 0 ], row[ 1 ], row[ 2 ], row[ 3 ] )
 
 
-def _animal_ends( database: Path ) -> list[ tuple[ str, str, str, int ] ]:
+def _animal_ends( database: Path ) -> list[ AnimalSeasonEnd ]:
    connection = sqlite3.connect( database )
    rows = connection.execute(
       """   SELECT SPECIES, OFF_DISPLAY_START, OFF_DISPLAY_END, OFF_DISPLAY_FOR_SEASON
@@ -161,7 +186,7 @@ def _animal_ends( database: Path ) -> list[ tuple[ str, str, str, int ] ]:
       """
    ).fetchall()
    connection.close()
-   return [ ( row[ 0 ], row[ 1 ], row[ 2 ], row[ 3 ] ) for row in rows ]
+   return [ AnimalSeasonEnd( row[ 0 ], row[ 1 ], row[ 2 ], row[ 3 ] ) for row in rows ]
 
 
 def Test_CheckSchedules_TestEveryAnimalOff_ExpectExhibitClosed(
@@ -170,7 +195,7 @@ def Test_CheckSchedules_TestEveryAnimalOff_ExpectExhibitClosed(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
    species = [ 'Capybara', 'Turkey Vulture' ]
-   _write_database( database, MAYAN, ( 4, 10 ), species )
+   _write_database( database, MAYAN, ExhibitMonths( 4, 10 ), species )
    _install_page( monkeypatch, [ 'Turkey vulture', 'Capybara' ] )
 
    result, output = _check( database, capsys )
@@ -192,10 +217,10 @@ def Test_CheckSchedules_TestEveryAnimalOff_ExpectExhibitClosed(
    assert 'border:3px solid' not in html
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) in output
    assert 'March 31, 2027' in output
-   assert _status( database ) == ( 1, '2026-11-11', '2027-03-31', 1 )
+   assert _status( database ) == ExhibitSeasonStatus( 1, '2026-11-11', '2027-03-31', 1 )
    assert _animal_ends( database ) == [
-      ( 'Capybara', '2026-11-11', '2027-03-31', 1 ),
-      ( 'Turkey Vulture', '2026-11-11', '2027-03-31', 1 ),
+      AnimalSeasonEnd( 'Capybara', '2026-11-11', '2027-03-31', 1 ),
+      AnimalSeasonEnd( 'Turkey Vulture', '2026-11-11', '2027-03-31', 1 ),
    ]
 
 
@@ -207,9 +232,9 @@ def Test_CheckSchedules_TestAppClosedWebOpen_ExpectReopened(
    _write_database(
       database,
       CANADIAN,
-      ( 4, 11 ),
+      ExhibitMonths( 4, 11 ),
       [ 'Moose', 'Bison' ],
-      ( 1, '2026-11-01', '2027-03-31', 1 ),
+      ExhibitSeasonStatus( 1, '2026-11-01', '2027-03-31', 1 ),
    )
    _install_page( monkeypatch, [ 'Moose' ] )
 
@@ -218,7 +243,7 @@ def Test_CheckSchedules_TestAppClosedWebOpen_ExpectReopened(
    assert result == 0
    assert CheckReport.text( 'checks.setOpenForSeasonFrom' ) in output
    assert 'November 30, 2026' in output
-   assert _status( database ) == ( 0, '2026-11-11', '2026-11-30', 0 )
+   assert _status( database ) == ExhibitSeasonStatus( 0, '2026-11-11', '2026-11-30', 0 )
    assert _animal_ends( database ) == []
 
 
@@ -230,18 +255,18 @@ def Test_CheckSchedules_TestClosedBeyondTheWindow_ExpectShortened(
    _write_database(
       database,
       MAYAN,
-      ( 4, 10 ),
+      ExhibitMonths( 4, 10 ),
       [ 'Turkey Vulture' ],
-      ( 1, '2026-10-01', '2027-06-30', 1 ),
+      ExhibitSeasonStatus( 1, '2026-10-01', '2027-06-30', 1 ),
    )
    _install_page( monkeypatch, [ 'Turkey vulture' ] )
 
    result, output = _check( database, capsys )
 
    assert result == 0
-   assert _status( database ) == ( 1, TODAY.isoformat(), '2027-03-31', 1 )
+   assert _status( database ) == ExhibitSeasonStatus( 1, TODAY.isoformat(), '2027-03-31', 1 )
    assert _animal_ends( database ) == [
-      ( 'Turkey Vulture', TODAY.isoformat(), '2027-03-31', 1 ),
+      AnimalSeasonEnd( 'Turkey Vulture', TODAY.isoformat(), '2027-03-31', 1 ),
    ]
 
 
@@ -253,9 +278,9 @@ def Test_CheckSchedules_TestOpenBeyondTheWindow_ExpectShortened(
    _write_database(
       database,
       CANADIAN,
-      ( 4, 11 ),
+      ExhibitMonths( 4, 11 ),
       [ 'Moose', 'Bison' ],
-      ( 0, '2026-04-01', '2026-12-31', 0 ),
+      ExhibitSeasonStatus( 0, '2026-04-01', '2026-12-31', 0 ),
    )
    _install_page( monkeypatch, [ 'Moose' ] )
 
@@ -263,7 +288,7 @@ def Test_CheckSchedules_TestOpenBeyondTheWindow_ExpectShortened(
 
    assert result == 0
    assert CheckReport.text( 'checks.trimmedOpenForSeasonThrough' ) in output
-   assert _status( database ) == ( 0, TODAY.isoformat(), '2026-11-30', 0 )
+   assert _status( database ) == ExhibitSeasonStatus( 0, TODAY.isoformat(), '2026-11-30', 0 )
 
 
 def Test_CheckSchedules_TestExpiredOpenWebStillOpen_ExpectReopened(
@@ -274,9 +299,9 @@ def Test_CheckSchedules_TestExpiredOpenWebStillOpen_ExpectReopened(
    _write_database(
       database,
       MAYAN,
-      ( 4, 10 ),
+      ExhibitMonths( 4, 10 ),
       [ 'Capybara', 'Turkey Vulture' ],
-      ( 0, '2026-04-29', '2026-10-31', 0 ),
+      ExhibitSeasonStatus( 0, '2026-04-29', '2026-10-31', 0 ),
    )
    _install_page( monkeypatch, [ 'Capybara' ] )
 
@@ -285,7 +310,7 @@ def Test_CheckSchedules_TestExpiredOpenWebStillOpen_ExpectReopened(
    assert result == 0
    assert CheckReport.text( 'checks.setOpenForSeasonFrom' ) in output
    assert 'November 25, 2026' in output
-   assert _status( database ) == ( 0, '2026-11-11', '2026-11-25', 0 )
+   assert _status( database ) == ExhibitSeasonStatus( 0, '2026-11-11', '2026-11-25', 0 )
    assert _animal_ends( database ) == []
 
 
@@ -297,9 +322,9 @@ def Test_CheckSchedules_TestFutureMaintenanceClosure_ExpectLeftAlone(
    _write_database(
       database,
       CANADIAN,
-      ( 4, 11 ),
+      ExhibitMonths( 4, 11 ),
       [ 'Moose' ],
-      ( 1, '2026-11-20', '2026-11-22', 0 ),
+      ExhibitSeasonStatus( 1, '2026-11-20', '2026-11-22', 0 ),
    )
    _install_page( monkeypatch, [ 'Moose' ] )
 
@@ -307,7 +332,7 @@ def Test_CheckSchedules_TestFutureMaintenanceClosure_ExpectLeftAlone(
 
    assert result == 0
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 0 ) in output
-   assert _status( database ) == ( 1, '2026-11-20', '2026-11-22', 0 )
+   assert _status( database ) == ExhibitSeasonStatus( 1, '2026-11-20', '2026-11-22', 0 )
 
 
 def Test_CheckSchedules_TestMaintenanceClosure_ExpectLeftAlone(
@@ -318,9 +343,9 @@ def Test_CheckSchedules_TestMaintenanceClosure_ExpectLeftAlone(
    _write_database(
       database,
       CANADIAN,
-      ( 4, 11 ),
+      ExhibitMonths( 4, 11 ),
       [ 'Moose' ],
-      ( 1, '2026-11-01', '2026-11-20', 0 ),
+      ExhibitSeasonStatus( 1, '2026-11-01', '2026-11-20', 0 ),
    )
    _install_page( monkeypatch, [] )
 
@@ -328,4 +353,4 @@ def Test_CheckSchedules_TestMaintenanceClosure_ExpectLeftAlone(
 
    assert result == 0
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 0 ) in output
-   assert _status( database ) == ( 1, '2026-11-01', '2026-11-20', 0 )
+   assert _status( database ) == ExhibitSeasonStatus( 1, '2026-11-01', '2026-11-20', 0 )

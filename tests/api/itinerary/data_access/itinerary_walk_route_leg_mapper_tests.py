@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.data_access.itinerary_walk_route_leg_mapper import ItineraryWalkRouteLegMapper
 from api.itinerary.data_access.itinerary_walk_route_leg_record import ItineraryWalkRouteLegRecord
 from api.itinerary.routing.walk_route_leg import WalkRouteLeg
@@ -8,13 +7,14 @@ from api.itinerary.routing.walk_route_point import WalkRoutePoint
 from api.itinerary.routing.walk_route_polyline_builder import WalkRoutePolylineBuilder
 from api.shared.enums import ScheduleItemKind
 from api.shared.enums.position import Position
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 
 def Test_MapRecord_TestRow_ExpectLegRecord() -> None:
    species = 'African Lion'
    exhibit = 'Africa Savanna'
    from_item_key = 'entrance'
-   to_item_key = AnimalScheduleItemKey.wire( species=species, exhibit=exhibit )
+   to_item_key = ViewingSpotNameKey.wire( species=species, exhibit=exhibit )
    from_schedule_item_kind = ScheduleItemKind.ENTRANCE
    to_schedule_item_kind = ScheduleItemKind.ANIMAL
    from_point_sequence = Position.FIRST
@@ -51,7 +51,7 @@ def Test_MapToWalkRouteLeg_TestRecordAndPoints_ExpectWalkRouteLeg() -> None:
    species = 'African Lion'
    exhibit = 'Africa Savanna'
    from_item_key = 'entrance'
-   to_item_key = AnimalScheduleItemKey.wire( species=species, exhibit=exhibit )
+   to_item_key = ViewingSpotNameKey.wire( species=species, exhibit=exhibit )
    from_point_sequence = Position.FIRST
    to_point_sequence = Position.SECOND
    travel_time_minutes = 5

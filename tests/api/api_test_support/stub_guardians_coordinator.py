@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Any
+from typing import NamedTuple
 
 from api_test_support.coordinator_call import CoordinatorCall
 
@@ -8,6 +9,11 @@ from api.guardians.domain.guardians_talk_option import GuardiansTalkOption
 from api.models.guardians_talk import GuardiansTalk
 from api.models.scheduled_occurrence import ScheduledOccurrence
 from api.shared.api_operation_failure import ApiOperationFailure
+
+
+class OccurrenceAddResult( NamedTuple ):
+   success: bool
+   failure: ApiOperationFailure | None
 
 
 class StubGuardiansCoordinator():
@@ -167,10 +173,10 @@ class StubGuardiansCoordinator():
 
    def add_guardians_talk_occurrence(
          self,
-         **kwargs: Any ) -> tuple[ bool, ApiOperationFailure | None ]:
+         **kwargs: Any ) -> OccurrenceAddResult:
       self.calls.append( CoordinatorCall( 'add_guardians_talk_occurrence', kwargs ) )
 
       if StubGuardiansCoordinator.default_failure is not None:
-         return ( False, StubGuardiansCoordinator.default_failure )
+         return OccurrenceAddResult( False, StubGuardiansCoordinator.default_failure )
 
-      return ( StubGuardiansCoordinator.default_success, None )
+      return OccurrenceAddResult( StubGuardiansCoordinator.default_success, None )

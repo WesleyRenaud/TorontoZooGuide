@@ -7,7 +7,7 @@ from .itinerary_name_key_builder import ItineraryNameKeyBuilder
 from ...models.itinerary_transportation_leg import ItineraryTransportationLeg
 from ...shared.enums import ScheduleItemKind
 from ...types import Types
-from ...walk_graph.domain.master_route_stop_key import AttractionMasterRouteStopKey
+from ...walk_graph.domain.attraction_master_route_stop_key import AttractionMasterRouteStopKey
 from ...walk_graph.domain.master_route_stop_key_builder import MasterRouteStopKeyBuilder
 
 
@@ -29,7 +29,7 @@ class ItineraryTransportationRecord:
       return ItineraryNameKeyBuilder.build( self.transportation )
 
 
-   def master_route_stop_key( self ) -> AttractionMasterRouteStopKey.Key:
+   def master_route_stop_key( self ) -> AttractionMasterRouteStopKey:
       # Reuse attraction master-route key shape so bulk packing can locate the
       # stop the same way Zoomobile did when it lived on ItineraryAttraction.
       return MasterRouteStopKeyBuilder.attraction( self.transportation )

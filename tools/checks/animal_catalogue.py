@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import sys
 
+from .animal_catalogue_listings import AnimalCatalogueListings
 from .animal_detail_image import AnimalDetailImage
 from .animal_listing import AnimalListing
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
@@ -224,10 +225,7 @@ class AnimalCatalogue():
    @classmethod
    def listings(
          cls,
-         database: Path ) -> tuple[
-            dict[ SpeciesExhibitKey, AnimalListing ],
-            dict[ SpeciesExhibitKey, AnimalListing ],
-         ]:
+         database: Path ) -> AnimalCatalogueListings:
       app_listings: dict[ SpeciesExhibitKey, AnimalListing ] = {}
       website_listings: dict[ SpeciesExhibitKey, AnimalListing ] = {}
 
@@ -243,4 +241,4 @@ class AnimalCatalogue():
             animal.image,
          )
 
-      return app_listings, website_listings
+      return AnimalCatalogueListings( app_listings, website_listings )

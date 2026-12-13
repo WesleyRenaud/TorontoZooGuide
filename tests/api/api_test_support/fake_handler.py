@@ -3,6 +3,22 @@ from __future__ import annotations
 from io import BytesIO
 import json
 from typing import Any
+from typing import NamedTuple
+
+
+class SentHeader( NamedTuple ):
+   name: str
+   value: str
+
+
+class HandlerError( NamedTuple ):
+   code: int
+   message: str | None
+
+
+class SentFile( NamedTuple ):
+   filepath: str
+   content_type: str | None
 
 
 class FakeHandler():
@@ -11,10 +27,10 @@ class FakeHandler():
    rfile: BytesIO
    wfile: BytesIO
    statuses: list[ int ]
-   sent_headers: list[ tuple[ str, str ] ]
+   sent_headers: list[ SentHeader ]
    ended: bool
-   errors: list[ tuple[ int, str | None ] ]
-   files: list[ tuple[ str, str | None ] ]
+   errors: list[ HandlerError ]
+   files: list[ SentFile ]
 
 
    def __init__(
@@ -38,7 +54,7 @@ class FakeHandler():
 
 
    def send_header( self, name: str, value: str ) -> None:
-      self.sent_headers.append( ( name, value ) )
+      self.sent_headers.append( SentHeader( name, value ) )
 
 
    def end_headers( self ) -> None:
@@ -46,5 +62,5 @@ class FakeHandler():
 
 
    def send_error( self, code: int, message: str | None = None ) -> None:
-      self.errors.append( ( code, message ) )
+      self.errors.append( HandlerError( code, message ) )
       self.statuses.append( code )

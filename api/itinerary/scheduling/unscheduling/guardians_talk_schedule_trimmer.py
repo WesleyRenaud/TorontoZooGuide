@@ -3,8 +3,10 @@ from __future__ import annotations
 from ....app_string_provider import AppStringProvider
 from ....models.guardians_talk_diff import GuardiansTalkDiff
 from ....models.wild_encounter_diff import WildEncounterDiff
+from .schedule_minutes_range import ScheduleMinutesRange
 from ....scheduled_item import ScheduledItem
 from ....shared.calendar_dates import DateValues
+from ....shared.schedule_time_range import ScheduleTimeRange
 from ....types import Types
 
 
@@ -13,11 +15,11 @@ class GuardiansTalkScheduleTrimmer():
    def time_range_minutes(
          cls,
          start_time: Types.ScheduleTimeKey,
-         end_time: Types.ScheduleTimeKey ) -> tuple[ int, int ]:
+         end_time: Types.ScheduleTimeKey ) -> ScheduleMinutesRange:
       start = DateValues.time_value_in_minutes( start_time )
       end = DateValues.time_value_in_minutes( end_time )
 
-      return ( start, end )
+      return ScheduleMinutesRange( start, end )
 
 
    @classmethod
@@ -26,22 +28,22 @@ class GuardiansTalkScheduleTrimmer():
          start: int,
          end: int,
          blocker_start: int,
-         blocker_end: int ) -> tuple[ int, int ]:
+         blocker_end: int ) -> ScheduleMinutesRange:
       if blocker_end <= start or blocker_start >= end:
-         return ( start, end )
+         return ScheduleMinutesRange( start, end )
 
       if blocker_start <= start and blocker_end >= end:
          raise ValueError(
             AppStringProvider.format( 'guestStatus.itinerary.guardiansTalkFullyCoveredByBlocker' ) )
 
       if blocker_start <= start and blocker_end < end:
-         return ( blocker_end, end )
+         return ScheduleMinutesRange( blocker_end, end )
 
       if blocker_start > start and blocker_end >= end:
-         return ( start, blocker_start )
+         return ScheduleMinutesRange( start, blocker_start )
 
       if blocker_start > start and blocker_end < end:
-         return ( blocker_end, end )
+         return ScheduleMinutesRange( blocker_end, end )
 
 
    @classmethod
@@ -49,7 +51,7 @@ class GuardiansTalkScheduleTrimmer():
          cls,
          start_time: Types.ScheduleTimeKey,
          end_time: Types.ScheduleTimeKey,
-         blockers: list[ ScheduledItem.Item ] ) -> tuple[ Types.ScheduleTimeKey, Types.ScheduleTimeKey ]:
+         blockers: list[ ScheduledItem.Item ] ) -> ScheduleTimeRange:
       start, end = cls.time_range_minutes( start_time, end_time )
 
       for blocker in blockers:
@@ -68,7 +70,7 @@ class GuardiansTalkScheduleTrimmer():
          raise ValueError(
             AppStringProvider.format( 'guestStatus.itinerary.guardiansTalkNoRemainingTimeAfterTrimming' ) )
 
-      return (
+      return ScheduleTimeRange(
          DateValues.schedule_time_key_from_minutes( start ),
          DateValues.schedule_time_key_from_minutes( end ),
       )

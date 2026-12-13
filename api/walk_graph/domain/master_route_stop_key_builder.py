@@ -11,10 +11,14 @@ class MasterRouteStopKeyBuilder():
          cls,
          species: str,
          exhibit: str,
-         name: str | None ) -> AnimalMasterRouteStopKey.Key:
-      return ( ScheduleItemKind.ANIMAL, species, exhibit, name )
+         name: str | None ) -> AnimalMasterRouteStopKey:
+      return AnimalMasterRouteStopKey(
+         ScheduleItemKind.ANIMAL,
+         species,
+         exhibit,
+         name )
 
 
    @classmethod
-   def attraction( cls, name: str ) -> AttractionMasterRouteStopKey.Key:
-      return ( ScheduleItemKind.ATTRACTION, name )
+   def attraction( cls, name: str ) -> AttractionMasterRouteStopKey:
+      return AttractionMasterRouteStopKey( ScheduleItemKind.ATTRACTION, name )

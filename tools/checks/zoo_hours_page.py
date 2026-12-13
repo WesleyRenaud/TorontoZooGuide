@@ -9,8 +9,8 @@ import re
 from api.app_string_provider import AppStringProvider
 from api.models import ZooHours
 from api.shared.calendar_dates import CalendarDates
+from api.shared.date_span import DateSpan
 from .date_patterns import DatePatterns
-from .date_span import DateSpan
 
 
 class ZooHoursPage():

@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from datetime import date
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
 from api.itinerary.data_access.attraction_also_transportation_provider import AttractionAlsoTransportationProvider
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -25,10 +25,21 @@ from api.itinerary.scheduling.items.schedule_item_travel_time_calculator import 
 from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.shared.operating_hours import OperatingHours
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
+
+
+class TimeWindow( NamedTuple ):
+   start_seconds: int
+   end_seconds: int
+
+
+class CommittedTime( NamedTuple ):
+   start_time: str
+   end_time: str
 
 
 VISIT_DATE = date( 2026, 6, 20 )
-VISIT_WINDOW = ( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) )
+VISIT_WINDOW = TimeWindow( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) )
 ZOO_HOURS = OperatingHours.from_schedule_times( '9:30 AM', '5:00 PM' )
 assert ZOO_HOURS is not None
 
@@ -45,7 +56,7 @@ SAVED_ITINERARY = SavedItinerary(
    ],
 )
 
-SCHEDULE_ITEM_KEY = AnimalScheduleItemKey(
+SCHEDULE_ITEM_KEY = ViewingSpotNameKey(
    species='African Lion',
    exhibit='Africa Savanna',
 )
@@ -89,9 +100,9 @@ def _stub_listed_schedule_flow(
       *,
       saved_itinerary: SavedItinerary = SAVED_ITINERARY,
       default_duration_seconds: int = 8 * 60,
-      committed_times: list[ tuple[ str, str ] ] | None = None,
-      visit_window: tuple[ int, int ] = VISIT_WINDOW,
-      day_hours_window: tuple[ int, int ] | None = None,
+      committed_times: list[ CommittedTime ] | None = None,
+      visit_window: TimeWindow = VISIT_WINDOW,
+      day_hours_window: TimeWindow | None = None,
       ) -> None:
    prepared_window = PreparedScheduleWindow(
       saved_itinerary=saved_itinerary,
@@ -134,12 +145,12 @@ def _stub_listed_schedule_flow(
    def commit(
          conn: sqlite3.Connection,
          *,
-         schedule_item_key: AnimalScheduleItemKey,
+         schedule_item_key: ViewingSpotNameKey,
          start_time: str,
          end_time: str,
          insert_if_missing: bool,
          itinerary_context: dict[ str, object ] ) -> ItinerarySaveResult:
-      committed_times.append( ( start_time, end_time ) )
+      committed_times.append( CommittedTime( start_time, end_time ) )
       return ItinerarySaveResult(
          status=ItineraryErrorType.SUCCESS,
          reasons=[],
@@ -154,7 +165,7 @@ def _stub_listed_schedule_window(
       monkeypatch: pytest.MonkeyPatch,
       *,
       saved_itinerary: SavedItinerary = SAVED_ITINERARY,
-      visit_window: tuple[ int, int ] = VISIT_WINDOW,
+      visit_window: TimeWindow = VISIT_WINDOW,
       ) -> None:
    prepared_window = PreparedScheduleWindow(
       saved_itinerary=saved_itinerary,
@@ -181,7 +192,7 @@ def Test_Schedule_TestHonorsRequestedStartTime_ExpectExplicitStart(
       scheduler_conn: sqlite3.Connection,
       stub_save_result: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   committed_times: list[ tuple[ str, str ] ] = []
+   committed_times: list[ CommittedTime ] = []
    _stub_listed_schedule_flow( monkeypatch, committed_times=committed_times )
 
    result = ListedItineraryItemScheduler.schedule(
@@ -192,14 +203,14 @@ def Test_Schedule_TestHonorsRequestedStartTime_ExpectExplicitStart(
       confirming_schedule_item_not_on_itinerary=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ ( '10:00 AM', '10:08 AM' ) ]
+   assert committed_times == [ CommittedTime( '10:00 AM', '10:08 AM' ) ]
 
 
 def Test_Schedule_TestHonorsRequestedDuration_ExpectExplicitEnd(
       scheduler_conn: sqlite3.Connection,
       stub_save_result: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   committed_times: list[ tuple[ str, str ] ] = []
+   committed_times: list[ CommittedTime ] = []
    _stub_listed_schedule_flow( monkeypatch, committed_times=committed_times )
 
    result = ListedItineraryItemScheduler.schedule(
@@ -210,7 +221,7 @@ def Test_Schedule_TestHonorsRequestedDuration_ExpectExplicitEnd(
       confirming_schedule_item_not_on_itinerary=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ ( '10:00 AM', '10:20 AM' ) ]
+   assert committed_times == [ CommittedTime( '10:00 AM', '10:20 AM' ) ]
 
 
 def Test_Schedule_TestRejectedEarlyAdmissionStart_ExpectRequestedTimeNotAvailable(
@@ -298,7 +309,7 @@ def Test_Schedule_TestSuppressedItemNotOnItinerary_ExpectSuccess(
       scheduler_conn: sqlite3.Connection,
       stub_save_result: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   committed_times: list[ tuple[ str, str ] ] = []
+   committed_times: list[ CommittedTime ] = []
    _stub_listed_schedule_window(
       monkeypatch,
       saved_itinerary=SavedItinerary(
@@ -321,12 +332,12 @@ def Test_Schedule_TestSuppressedItemNotOnItinerary_ExpectSuccess(
    def commit(
          conn: sqlite3.Connection,
          *,
-         schedule_item_key: AnimalScheduleItemKey,
+         schedule_item_key: ViewingSpotNameKey,
          start_time: str,
          end_time: str,
          insert_if_missing: bool,
          itinerary_context: dict[ str, object ] ) -> ItinerarySaveResult:
-      committed_times.append( ( start_time, end_time ) )
+      committed_times.append( CommittedTime( start_time, end_time ) )
       return ItinerarySaveResult(
          status=ItineraryErrorType.SUCCESS,
          reasons=[],
@@ -345,14 +356,14 @@ def Test_Schedule_TestSuppressedItemNotOnItinerary_ExpectSuccess(
 
    assert result.status == ItineraryErrorType.SUCCESS
    assert result.suppressed_warnings == [ ItineraryErrorType.ITEM_NOT_ON_ITINERARY ]
-   assert committed_times == [ ( '9:30 AM', '9:38 AM' ) ]
+   assert committed_times == [ CommittedTime( '9:30 AM', '9:38 AM' ) ]
 
 
 def Test_Schedule_TestHonorsDurationWithoutTime_ExpectAutoStart(
       scheduler_conn: sqlite3.Connection,
       stub_save_result: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   committed_times: list[ tuple[ str, str ] ] = []
+   committed_times: list[ CommittedTime ] = []
    _stub_listed_schedule_flow( monkeypatch, committed_times=committed_times )
 
    result = ListedItineraryItemScheduler.schedule(
@@ -363,14 +374,14 @@ def Test_Schedule_TestHonorsDurationWithoutTime_ExpectAutoStart(
       confirming_schedule_item_not_on_itinerary=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ ( '9:30 AM', '9:50 AM' ) ]
+   assert committed_times == [ CommittedTime( '9:30 AM', '9:50 AM' ) ]
 
 
 def Test_Schedule_TestRequestedStartAfterDeparture_ExpectExplicitStart(
       scheduler_conn: sqlite3.Connection,
       stub_save_result: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   committed_times: list[ tuple[ str, str ] ] = []
+   committed_times: list[ CommittedTime ] = []
    _stub_listed_schedule_flow(
       monkeypatch,
       committed_times=committed_times,
@@ -380,8 +391,8 @@ def Test_Schedule_TestRequestedStartAfterDeparture_ExpectExplicitStart(
          departure_time='12:00 PM',
          animal_rows=SAVED_ITINERARY.animal_rows,
       ),
-      visit_window=( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '12:00 PM' ) ),
-      day_hours_window=( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) ),
+      visit_window=TimeWindow( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '12:00 PM' ) ),
+      day_hours_window=TimeWindow( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) ),
    )
 
    result = ListedItineraryItemScheduler.schedule(
@@ -392,15 +403,15 @@ def Test_Schedule_TestRequestedStartAfterDeparture_ExpectExplicitStart(
       confirming_schedule_item_not_on_itinerary=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ ( '1:00 PM', '1:08 PM' ) ]
+   assert committed_times == [ CommittedTime( '1:00 PM', '1:08 PM' ) ]
 
 
 def Test_Schedule_TestEarlyAdmissionWindow_ExpectNineAmStart(
       scheduler_conn: sqlite3.Connection,
       stub_save_result: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   committed_times: list[ tuple[ str, str ] ] = []
-   early_admission_window = ( DateValues.time_value_in_seconds( '9:00 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) )
+   committed_times: list[ CommittedTime ] = []
+   early_admission_window = TimeWindow( DateValues.time_value_in_seconds( '9:00 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) )
    prepared_window = PreparedScheduleWindow(
       saved_itinerary=SavedItinerary(
          date_value='2026-06-20',
@@ -444,12 +455,12 @@ def Test_Schedule_TestEarlyAdmissionWindow_ExpectNineAmStart(
    def commit(
          conn: sqlite3.Connection,
          *,
-         schedule_item_key: AnimalScheduleItemKey,
+         schedule_item_key: ViewingSpotNameKey,
          start_time: str,
          end_time: str,
          insert_if_missing: bool,
          itinerary_context: dict[ str, object ] ) -> ItinerarySaveResult:
-      committed_times.append( ( start_time, end_time ) )
+      committed_times.append( CommittedTime( start_time, end_time ) )
       return ItinerarySaveResult(
          status=ItineraryErrorType.SUCCESS,
          reasons=[],
@@ -467,7 +478,7 @@ def Test_Schedule_TestEarlyAdmissionWindow_ExpectNineAmStart(
       confirming_schedule_item_not_on_itinerary=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ ( '9:00 AM', '9:08 AM' ) ]
+   assert committed_times == [ CommittedTime( '9:00 AM', '9:08 AM' ) ]
 
 
 def Test_Schedule_TestPrepareWindowFailed_ExpectPropagatedResult(

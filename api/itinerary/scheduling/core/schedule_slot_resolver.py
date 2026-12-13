@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from .available_schedule_slot_finder import AvailableScheduleSlotFinder
 from ....shared.calendar_dates import DateValues
+from ....shared.schedule_time_range import ScheduleTimeRange
 from .time_block import TimeBlock
 from .time_block_builder import TimeBlockBuilder
 from ....types import Types
@@ -16,7 +17,7 @@ class ScheduleSlotResolver():
          duration_seconds: int,
          day_end_seconds: int,
          *,
-         start_time: Types.ScheduleTimeKey | None = None ) -> tuple[ Types.ScheduleTimeKey, Types.ScheduleTimeKey ] | None:
+         start_time: Types.ScheduleTimeKey | None = None ) -> ScheduleTimeRange | None:
       if start_time is None:
          return AvailableScheduleSlotFinder.find_next(
             blockers,
@@ -45,7 +46,7 @@ class ScheduleSlotResolver():
             for blocker in blockers ):
          return None
 
-      return (
+      return ScheduleTimeRange(
          DateValues.schedule_time_key_from_seconds( start_seconds ),
          DateValues.schedule_time_key_from_seconds( end_seconds ),
       )

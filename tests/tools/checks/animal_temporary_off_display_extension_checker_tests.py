@@ -13,6 +13,11 @@ from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
 
+class OffDisplayWindow( NamedTuple ):
+   start: str
+   end: str | None
+
+
 class StatusKey( NamedTuple ):
    species: str
    scope: str
@@ -143,14 +148,14 @@ def _install_page( monkeypatch: pytest.MonkeyPatch, listed: dict[ str, list[ str
    monkeypatch.setattr( WebsitePage, 'fetch_text', fetch_text )
 
 
-def _rows( path: Path ) -> dict[ StatusKey, tuple[ str, str | None ] ]:
+def _rows( path: Path ) -> dict[ StatusKey, OffDisplayWindow ]:
    connection = sqlite3.connect( path )
    rows = connection.execute(
       'SELECT SPECIES, VIEWING_SCOPE, OFF_DISPLAY_START, OFF_DISPLAY_END FROM AnimalStatus'
    ).fetchall()
    connection.close()
    return {
-      StatusKey( species, scope ): ( start, end )
+      StatusKey( species, scope ): OffDisplayWindow( start, end )
       for species, scope, start, end in rows
    }
 
@@ -181,8 +186,8 @@ def Test_CheckSchedules_TestEndAtOrBeyondAWeek_ExpectUnchanged(
    CHECKER.check_schedules( database, TODAY )
 
    after = _rows( database )
-   assert after[ StatusKey( CAIMAN, '' ) ] == ( STARTED, BEYOND )
-   assert after[ StatusKey( SEAL, '' ) ] == ( STARTED, HORIZON )
+   assert after[ StatusKey( CAIMAN, '' ) ] == OffDisplayWindow( STARTED, BEYOND )
+   assert after[ StatusKey( SEAL, '' ) ] == OffDisplayWindow( STARTED, HORIZON )
 
 
 def Test_CheckSchedules_TestOpenEnded_ExpectUnchanged(
@@ -192,7 +197,7 @@ def Test_CheckSchedules_TestOpenEnded_ExpectUnchanged(
 
    CHECKER.check_schedules( database, TODAY )
 
-   assert _rows( database )[ StatusKey( BISON, 'Female Herd' ) ] == ( STARTED, None )
+   assert _rows( database )[ StatusKey( BISON, 'Female Herd' ) ] == OffDisplayWindow( STARTED, None )
 
 
 def Test_CheckSchedules_TestSeasonalAndClosureLinked_ExpectUnchanged(
@@ -203,8 +208,8 @@ def Test_CheckSchedules_TestSeasonalAndClosureLinked_ExpectUnchanged(
    CHECKER.check_schedules( database, TODAY )
 
    after = _rows( database )
-   assert after[ StatusKey( STORK, '' ) ] == ( STARTED, SOON )
-   assert after[ StatusKey( ORANGUTAN, 'Indoor' ) ] == ( STARTED, SOON )
+   assert after[ StatusKey( STORK, '' ) ] == OffDisplayWindow( STARTED, SOON )
+   assert after[ StatusKey( ORANGUTAN, 'Indoor' ) ] == OffDisplayWindow( STARTED, SOON )
 
 
 def Test_CheckSchedules_TestNotListedOnWebsite_ExpectUnchanged(
@@ -219,8 +224,8 @@ def Test_CheckSchedules_TestNotListedOnWebsite_ExpectUnchanged(
    assert result == 0
    assert CheckReport.fixed_count == 0
    assert capsys.readouterr().out == ''
-   assert after[ StatusKey( SNOW_LEOPARD, '' ) ] == ( STARTED, SOON )
-   assert after[ StatusKey( TAPIR, '' ) ] == ( STARTED, SOON )
+   assert after[ StatusKey( SNOW_LEOPARD, '' ) ] == OffDisplayWindow( STARTED, SOON )
+   assert after[ StatusKey( TAPIR, '' ) ] == OffDisplayWindow( STARTED, SOON )
 
 
 def Test_CheckSchedules_TestLapsedAndStillListed_ExpectEndExtendedStartKept(
@@ -230,7 +235,7 @@ def Test_CheckSchedules_TestLapsedAndStillListed_ExpectEndExtendedStartKept(
 
    CHECKER.check_schedules( database, TODAY )
 
-   assert _rows( database )[ StatusKey( HERON, '' ) ] == ( '2026-11-20', HORIZON )
+   assert _rows( database )[ StatusKey( HERON, '' ) ] == OffDisplayWindow( '2026-11-20', HORIZON )
 
 
 def Test_CheckSchedules_TestEndsAtOrBeyondAWeekAndCovering_ExpectNoWebsiteRequest(

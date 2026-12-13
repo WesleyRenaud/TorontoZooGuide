@@ -5,6 +5,7 @@ from ..data_access.wild_encounter_schedule_record import WildEncounterScheduleRe
 from ...models import ScheduledOccurrence
 from ...shared.date_values import DateValues
 from ...shared.scheduled_occurrence_builder import ScheduledOccurrenceBuilder
+from ...shared.weekday_flags import WeekdayFlags
 
 
 class WildEncounterOccurrencesBuilder():
@@ -19,7 +20,7 @@ class WildEncounterOccurrencesBuilder():
          days_ahead=days_ahead,
          start_date=DateValues.parse_date_value( DateValues.today_date_key() ),
          get_time=lambda schedule_record: schedule_record.encounter_time,
-         get_weekday_flags=lambda schedule_record: (
+         get_weekday_flags=lambda schedule_record: WeekdayFlags(
             schedule_record.monday,
             schedule_record.tuesday,
             schedule_record.wednesday,

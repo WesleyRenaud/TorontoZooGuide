@@ -4,6 +4,7 @@ from datetime import date
 from datetime import timedelta
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -16,6 +17,62 @@ from tools.checks.guardians_talk_detail_image import GuardiansTalkDetailImage
 from tools.checks.guardians_talk_listing import GuardiansTalkListing
 from tools.checks.guardians_talk_schedule_checker import GuardiansTalkScheduleChecker as CHECKER
 from tools.checks.website_page import WebsitePage
+
+
+class WeekdayFlags( NamedTuple ):
+   monday: int
+   tuesday: int
+   wednesday: int
+   thursday: int
+   friday: int
+   saturday: int
+   sunday: int
+
+
+class CatalogListing( NamedTuple ):
+   name: str
+   location: str
+
+
+class CatalogWithEnclosure( NamedTuple ):
+   name: str
+   location: str
+   enclosure_name: str | None
+
+
+class TalkSchedule( NamedTuple ):
+   name: str
+   location: str
+   start: str
+   end: str | None
+   talk_time: str
+   weekdays: set[ int ]
+
+
+class TalkScheduleDetail( NamedTuple ):
+   name: str
+   location: str
+   enclosure_name: str | None
+   start: str
+   end: str | None
+   talk_time: str
+   weekdays: set[ int ]
+
+
+class TalkSlot( NamedTuple ):
+   talk_time: str
+   name: str
+   location: str
+
+
+class TalkDay( NamedTuple ):
+   scheduled_date: date
+   talks: list[ TalkSlot ]
+
+
+class CheckResult( NamedTuple ):
+   code: int
+   output: str
 
 
 TALK = 'Snow Leopard'
@@ -91,37 +148,33 @@ CREATE TABLE GuardiansTalkCancellation (
 
 
 
-def _weekday_values( weekdays: set[ int ] ) -> tuple[ int, int, int, int, int, int, int ]:
+def _weekday_values( weekdays: set[ int ] ) -> WeekdayFlags:
    flags = [ 1 if index in weekdays else 0 for index in range( 7 ) ]
-   return flags[ 0 ], flags[ 1 ], flags[ 2 ], flags[ 3 ], flags[ 4 ], flags[ 5 ], flags[ 6 ]
+   return WeekdayFlags( flags[ 0 ], flags[ 1 ], flags[ 2 ], flags[ 3 ], flags[ 4 ], flags[ 5 ], flags[ 6 ] )
 
 
 def _catalog_row(
-      row: tuple[ str, str ] | tuple[ str, str, str | None ],
-      ) -> tuple[ str, str, str | None ]:
+      row: CatalogListing | CatalogWithEnclosure,
+      ) -> CatalogWithEnclosure:
    if len( row ) == 2:
-      return row[ 0 ], row[ 1 ], None
+      return CatalogWithEnclosure( row[ 0 ], row[ 1 ], None )
 
-   return row
+   return CatalogWithEnclosure( *row )
 
 
 def _schedule_row(
-      row: tuple[ str, str, str, str | None, str, set[ int ] ]
-      | tuple[ str, str, str | None, str, str | None, str, set[ int ] ],
-      ) -> tuple[ str, str, str | None, str, str | None, str, set[ int ] ]:
+      row: TalkSchedule | TalkScheduleDetail,
+      ) -> TalkScheduleDetail:
    if len( row ) == 6:
-      return row[ 0 ], row[ 1 ], None, row[ 2 ], row[ 3 ], row[ 4 ], row[ 5 ]
+      return TalkScheduleDetail( row[ 0 ], row[ 1 ], None, row[ 2 ], row[ 3 ], row[ 4 ], row[ 5 ] )
 
-   return row
+   return TalkScheduleDetail( *row )
 
 
 def _write_database(
       path: Path,
-      catalog: list[ tuple[ str, str ] | tuple[ str, str, str | None ] ],
-      schedules: list[
-         tuple[ str, str, str, str | None, str, set[ int ] ]
-         | tuple[ str, str, str | None, str, str | None, str, set[ int ] ]
-      ] ) -> None:
+      catalog: list[ CatalogListing | CatalogWithEnclosure ],
+      schedules: list[ TalkSchedule | TalkScheduleDetail ] ) -> None:
    connection = sqlite3.connect( path )
    connection.executescript( SCHEMA )
    connection.executemany(
@@ -168,7 +221,7 @@ def _write_database(
    connection.close()
 
 
-def _page( days: list[ tuple[ date, list[ tuple[ str, str, str ] ] ] ] ) -> str:
+def _page( days: list[ TalkDay ] ) -> str:
    parts = [ '<div class="programme-schedule">' ]
 
    for scheduled_date, talks in days:
@@ -235,9 +288,9 @@ def _schedule_count( path: Path, name: str ) -> int:
    return row[ 0 ]
 
 
-def _check( database: Path, capsys: pytest.CaptureFixture[ str ] ) -> tuple[ int, str ]:
+def _check( database: Path, capsys: pytest.CaptureFixture[ str ] ) -> CheckResult:
    result = CHECKER.check_schedules( database, TODAY )
-   return result, capsys.readouterr().out
+   return CheckResult( result, capsys.readouterr().out )
 
 
 def _email( output: str, issues: int ) -> str:
@@ -275,9 +328,9 @@ def Test_CheckSchedules_TestClosedToday_ExpectTodayFixed(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( TALK, LOCATION ), ( 'Domestic Goat', LOCATION ) ],
+      [ CatalogListing( TALK, LOCATION ), CatalogListing( 'Domestic Goat', LOCATION ) ],
       [
-         (
+         TalkSchedule(
             'Domestic Goat',
             LOCATION,
             TODAY.isoformat(),
@@ -285,7 +338,7 @@ def Test_CheckSchedules_TestClosedToday_ExpectTodayFixed(
             CLOCK,
             { TODAY.weekday() },
          ),
-         (
+         TalkSchedule(
             TALK,
             LOCATION,
             tomorrow.isoformat(),
@@ -298,8 +351,8 @@ def Test_CheckSchedules_TestClosedToday_ExpectTodayFixed(
    _install_page(
       monkeypatch,
       _page( [
-         ( TODAY, [ ( WEBSITE_CLOCK, 'West Caucasian tur', WEBSITE_LOCATION ) ] ),
-         ( tomorrow, [ ( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
+         TalkDay( TODAY, [ TalkSlot( WEBSITE_CLOCK, 'West Caucasian tur', WEBSITE_LOCATION ) ] ),
+         TalkDay( tomorrow, [ TalkSlot( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
       ] ),
    )
 
@@ -322,9 +375,9 @@ def Test_CheckSchedules_TestOtherEnclosureSchedule_ExpectIgnored(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( TALK, LOCATION, 'Indoor' ) ],
+      [ CatalogWithEnclosure( TALK, LOCATION, 'Indoor' ) ],
       [
-         (
+         TalkScheduleDetail(
             TALK,
             LOCATION,
             None,
@@ -333,7 +386,7 @@ def Test_CheckSchedules_TestOtherEnclosureSchedule_ExpectIgnored(
             CLOCK,
             { friday.weekday() },
          ),
-         (
+         TalkScheduleDetail(
             TALK,
             LOCATION,
             'Indoor',
@@ -347,8 +400,8 @@ def Test_CheckSchedules_TestOtherEnclosureSchedule_ExpectIgnored(
    _install_page(
       monkeypatch,
       _page( [
-         ( friday, [] ),
-         ( saturday, [ ( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
+         TalkDay( friday, [] ),
+         TalkDay( saturday, [ TalkSlot( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
       ] ),
    )
 
@@ -365,9 +418,9 @@ def Test_CheckSchedules_TestAppTalkAfterWindow_ExpectScheduleRemoved(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( 'Amur Tiger', LOCATION ), ( TALK, LOCATION ) ],
+      [ CatalogListing( 'Amur Tiger', LOCATION ), CatalogListing( TALK, LOCATION ) ],
       [
-         (
+         TalkSchedule(
             'Amur Tiger',
             LOCATION,
             TODAY.isoformat(),
@@ -375,7 +428,7 @@ def Test_CheckSchedules_TestAppTalkAfterWindow_ExpectScheduleRemoved(
             '11:00 AM',
             { TODAY.weekday() },
          ),
-         (
+         TalkSchedule(
             TALK,
             LOCATION,
             THURSDAY.isoformat(),
@@ -387,7 +440,7 @@ def Test_CheckSchedules_TestAppTalkAfterWindow_ExpectScheduleRemoved(
    )
    _install_page(
       monkeypatch,
-      _page( [ ( TODAY, [ ( '11:00am', 'Amur tiger', WEBSITE_LOCATION ) ] ) ] ),
+      _page( [ TalkDay( TODAY, [ TalkSlot( '11:00am', 'Amur tiger', WEBSITE_LOCATION ) ] ) ] ),
    )
 
    result, output = _check( database, capsys )
@@ -408,8 +461,8 @@ def Test_CheckSchedules_TestAppOnlyInsideWindow_ExpectScheduleRemoved(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( TALK, LOCATION ) ],
-      [ (
+      [ CatalogListing( TALK, LOCATION ) ],
+      [ TalkSchedule(
          TALK,
          LOCATION,
          THURSDAY.isoformat(),
@@ -418,7 +471,7 @@ def Test_CheckSchedules_TestAppOnlyInsideWindow_ExpectScheduleRemoved(
          { THURSDAY.weekday() },
       ) ],
    )
-   _install_page( monkeypatch, _page( [ ( THURSDAY, [] ) ] ) )
+   _install_page( monkeypatch, _page( [ TalkDay( THURSDAY, [] ) ] ) )
    connection = sqlite3.connect( database )
    connection.execute(
       """   INSERT INTO GuardiansTalkAnimal (
@@ -459,10 +512,10 @@ def Test_CheckSchedules_TestWebsiteOnly_ExpectWebsiteViolation(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ ( TALK, LOCATION ) ], [] )
+   _write_database( database, [ CatalogListing( TALK, LOCATION ) ], [] )
    _install_page(
       monkeypatch,
-      _page( [ ( THURSDAY, [ ( WEBSITE_CLOCK, 'West Caucasian tur', WEBSITE_LOCATION ) ] ) ] ),
+      _page( [ TalkDay( THURSDAY, [ TalkSlot( WEBSITE_CLOCK, 'West Caucasian tur', WEBSITE_LOCATION ) ] ) ] ),
    )
 
    result, output = _check( database, capsys )
@@ -487,10 +540,10 @@ def Test_CheckSchedules_TestCatalogTalkWithoutSchedule_ExpectWindowFixed(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ ( TALK, LOCATION ) ], [] )
+   _write_database( database, [ CatalogListing( TALK, LOCATION ) ], [] )
    _install_page(
       monkeypatch,
-      _page( [ ( THURSDAY, [ ( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ) ] ),
+      _page( [ TalkDay( THURSDAY, [ TalkSlot( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ) ] ),
    )
 
    result, output = _check( database, capsys )
@@ -517,8 +570,8 @@ def Test_CheckSchedules_TestScheduleEndedBeforeWindow_ExpectWindowFixed(
    ended = date( 2026, 10, 29 )
    _write_database(
       database,
-      [ ( TALK, LOCATION ) ],
-      [ (
+      [ CatalogListing( TALK, LOCATION ) ],
+      [ TalkSchedule(
          TALK,
          LOCATION,
          ended.isoformat(),
@@ -529,7 +582,7 @@ def Test_CheckSchedules_TestScheduleEndedBeforeWindow_ExpectWindowFixed(
    )
    _install_page(
       monkeypatch,
-      _page( [ ( THURSDAY, [ ( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ) ] ),
+      _page( [ TalkDay( THURSDAY, [ TalkSlot( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ) ] ),
    )
 
    result, output = _check( database, capsys )
@@ -554,8 +607,8 @@ def Test_CheckSchedules_TestDifferentTime_ExpectWindowFixed(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( TALK, LOCATION ) ],
-      [ (
+      [ CatalogListing( TALK, LOCATION ) ],
+      [ TalkSchedule(
          TALK,
          LOCATION,
          THURSDAY.isoformat(),
@@ -566,7 +619,7 @@ def Test_CheckSchedules_TestDifferentTime_ExpectWindowFixed(
    )
    _install_page(
       monkeypatch,
-      _page( [ ( THURSDAY, [ ( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ) ] ),
+      _page( [ TalkDay( THURSDAY, [ TalkSlot( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ) ] ),
    )
 
    result, output = _check( database, capsys )
@@ -589,8 +642,8 @@ def Test_CheckSchedules_TestNamedEnclosure_ExpectEnclosureOnTheLine(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( TALK, LOCATION, 'Giraffe House' ) ],
-      [ (
+      [ CatalogWithEnclosure( TALK, LOCATION, 'Giraffe House' ) ],
+      [ TalkScheduleDetail(
          TALK,
          LOCATION,
          'Giraffe House',
@@ -602,7 +655,7 @@ def Test_CheckSchedules_TestNamedEnclosure_ExpectEnclosureOnTheLine(
    )
    _install_page(
       monkeypatch,
-      _page( [ ( THURSDAY, [ ( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ) ] ),
+      _page( [ TalkDay( THURSDAY, [ TalkSlot( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ) ] ),
    )
 
    result, output = _check( database, capsys )
@@ -636,8 +689,8 @@ def Test_CheckSchedules_TestWebsiteWindowLonger_ExpectWindowFixed(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( TALK, LOCATION ) ],
-      [ (
+      [ CatalogListing( TALK, LOCATION ) ],
+      [ TalkSchedule(
          TALK,
          LOCATION,
          THURSDAY.isoformat(),
@@ -649,8 +702,8 @@ def Test_CheckSchedules_TestWebsiteWindowLonger_ExpectWindowFixed(
    _install_page(
       monkeypatch,
       _page( [
-         ( THURSDAY, [ ( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
-         ( NEXT_THURSDAY, [ ( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
+         TalkDay( THURSDAY, [ TalkSlot( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
+         TalkDay( NEXT_THURSDAY, [ TalkSlot( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
       ] ),
    )
 
@@ -679,8 +732,8 @@ def Test_CheckSchedules_TestAppWindowLonger_ExpectWindowFixed(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( TALK, LOCATION ) ],
-      [ (
+      [ CatalogListing( TALK, LOCATION ) ],
+      [ TalkSchedule(
          TALK,
          LOCATION,
          THURSDAY.isoformat(),
@@ -692,8 +745,8 @@ def Test_CheckSchedules_TestAppWindowLonger_ExpectWindowFixed(
    _install_page(
       monkeypatch,
       _page( [
-         ( THURSDAY, [ ( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
-         ( NEXT_THURSDAY, [] ),
+         TalkDay( THURSDAY, [ TalkSlot( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
+         TalkDay( NEXT_THURSDAY, [] ),
       ] ),
    )
 
@@ -719,8 +772,8 @@ def Test_CheckSchedules_TestAppDateBetweenWebsiteDates_ExpectNoViolation(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( TALK, LOCATION ) ],
-      [ (
+      [ CatalogListing( TALK, LOCATION ) ],
+      [ TalkSchedule(
          TALK,
          LOCATION,
          THURSDAY.isoformat(),
@@ -732,9 +785,9 @@ def Test_CheckSchedules_TestAppDateBetweenWebsiteDates_ExpectNoViolation(
    _install_page(
       monkeypatch,
       _page( [
-         ( THURSDAY, [ ( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
-         ( NEXT_THURSDAY, [] ),
-         ( AFTER_WINDOW, [ ( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
+         TalkDay( THURSDAY, [ TalkSlot( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
+         TalkDay( NEXT_THURSDAY, [] ),
+         TalkDay( AFTER_WINDOW, [ TalkSlot( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
       ] ),
    )
 
@@ -754,8 +807,8 @@ def Test_CheckSchedules_TestAppWindowPastWebsite_ExpectWindowFixed(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( TALK, LOCATION ) ],
-      [ (
+      [ CatalogListing( TALK, LOCATION ) ],
+      [ TalkSchedule(
          TALK,
          LOCATION,
          TODAY.isoformat(),
@@ -766,7 +819,7 @@ def Test_CheckSchedules_TestAppWindowPastWebsite_ExpectWindowFixed(
    )
    _install_page(
       monkeypatch,
-      _page( [ ( THURSDAY, [ ( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ) ] ),
+      _page( [ TalkDay( THURSDAY, [ TalkSlot( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ) ] ),
    )
 
    result, output = _check( database, capsys )

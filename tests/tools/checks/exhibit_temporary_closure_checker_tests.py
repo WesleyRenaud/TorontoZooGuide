@@ -3,12 +3,22 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
 from tools.checks.check_report import CheckReport
 from tools.checks.exhibit_temporary_closure_checker import ExhibitTemporaryClosureChecker
 from tools.checks.website_page import WebsitePage
+
+
+class ExhibitClosureStatus( NamedTuple ):
+   exhibit: str
+   is_closed: int
+   closed_message: str | None
+   closed_start: str | None
+   closed_end: str | None
+   closed_for_season: int
 
 
 TODAY = date( 2026, 11, 18 )
@@ -78,7 +88,7 @@ def insert_status(
    connection.close()
 
 
-def status( path: Path ) -> list[ tuple[ str, int, str | None, str | None, str | None, int ] ]:
+def status( path: Path ) -> list[ ExhibitClosureStatus ]:
    connection = sqlite3.connect( path )
    rows = connection.execute(
       """   SELECT
@@ -93,7 +103,7 @@ def status( path: Path ) -> list[ tuple[ str, int, str | None, str | None, str |
       """
    ).fetchall()
    connection.close()
-   return [ tuple( row ) for row in rows ]
+   return [ ExhibitClosureStatus( *row ) for row in rows ]
 
 
 def check(
@@ -123,7 +133,7 @@ def Test_CheckSchedules_TestUndatedNotice_ExpectStandardMonthWindow(
    assert result == 0
    assert CheckReport.fixed_count == 1
    assert status( database_path ) == [
-      (
+      ExhibitClosureStatus(
          'Canadian Domain',
          1,
          'The Canadian Domain is closed due to current weather conditions.',
@@ -171,7 +181,7 @@ def Test_CheckSchedules_TestNamedRange_ExpectThatRange(
 
    assert result == 0
    assert status( database_path ) == [
-      (
+      ExhibitClosureStatus(
          'Americas Pavilion',
          1,
          'The Americas Pavilion will be closed from Monday, March 23rd until Friday, March 27th due to maintenance.',
@@ -201,7 +211,7 @@ def Test_CheckSchedules_TestMidMonthNotice_ExpectRollingEndUntilRemoved(
    assert status( database_path )[ 0 ][ 3 : 5 ] == ( '2026-11-30', '2026-12-17' )
 
    assert check( database_path, page( [] ), date( 2026, 12, 11 ), monkeypatch ) == 0
-   assert status( database_path )[ 0 ] == (
+   assert status( database_path )[ 0 ] == ExhibitClosureStatus(
       'Americas Pavilion', 0, None, '2026-11-30', '2026-12-10', 0,
    )
 
@@ -273,7 +283,7 @@ def Test_CheckSchedules_TestMissingNotice_ExpectOpened(
 
    assert result == 0
    assert status( database_path ) == [
-      (
+      ExhibitClosureStatus(
          'Canadian Domain',
          0,
          None,
@@ -303,7 +313,7 @@ def Test_CheckSchedules_TestSeasonalClosure_ExpectLeftAlone(
    assert result == 0
    assert CheckReport.fixed_count == 0
    assert status( database_path ) == [
-      ( 'Canadian Domain', 1, '', '2026-11-01', '2027-03-31', 1 ),
+      ExhibitClosureStatus( 'Canadian Domain', 1, '', '2026-11-01', '2027-03-31', 1 ),
    ]
 
 
@@ -321,7 +331,7 @@ def Test_CheckSchedules_TestLapsedAndStillListed_ExpectEndExtendedStartKept(
    assert result == 0
    assert CheckReport.fixed_count == 1
    assert status( database_path ) == [
-      ( 'Canadian Domain', 1, message, '2026-10-01', '2026-12-18', 0 ),
+      ExhibitClosureStatus( 'Canadian Domain', 1, message, '2026-10-01', '2026-12-18', 0 ),
    ]
 
 

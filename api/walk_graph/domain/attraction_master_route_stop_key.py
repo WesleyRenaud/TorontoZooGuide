@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from typing import TypeAlias
+from typing import NamedTuple
 
 from ...shared.enums import ScheduleItemKind
 
 
-class AttractionMasterRouteStopKey():
-   Key: TypeAlias = tuple[ ScheduleItemKind, str ]
+class AttractionMasterRouteStopKey( NamedTuple ):
+   kind: ScheduleItemKind
+   name: str

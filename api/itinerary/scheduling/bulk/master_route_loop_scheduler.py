@@ -5,6 +5,7 @@ from dataclasses import replace
 from .attraction_hours_soft_pin_resolver import AttractionHoursSoftPinResolver
 from ..core.time_block import TimeBlock
 from ...data_access.itinerary_animal_record import ItineraryAnimalRecord
+from .loop_schedule_result import LoopScheduleResult
 from .loop_schedule_slot_assigner import LoopScheduleSlotAssigner
 from .loop_schedule_slot_sink import LoopScheduleSlotSink
 from .loop_schedule_stop import LoopScheduleStop
@@ -16,14 +17,17 @@ from .loop_unit_pin_scheduler import LoopUnitPinScheduler
 from .loop_unit_schedule_persist_error import LoopUnitSchedulePersistError
 from .loop_unit_travel_time_calculator import LoopUnitTravelTimeCalculator
 from .loop_window_packer import LoopWindowPacker
+from .non_pinned_pack_result import NonPinnedPackResult
 from .prepared_loop_schedule_unit import PreparedLoopScheduleUnit
 from ...routing.attraction_hours_soft_pin import AttractionHoursSoftPin
 from ...routing.itinerary_schedule_window import ItineraryScheduleWindow
 from ...routing.loop_schedule_pin import LoopSchedulePin
+from .schedule_cursor_node import ScheduleCursorNode
 from ....shared.calendar_dates import DateValues
 from ....shared.enums.position import Position
 from ....shared.operating_hours import OperatingHours
 from ....types import Types
+from .wait_filler_pack_bounds import WaitFillerPackBounds
 from ....walk_graph.data_access.walk_graph_provider import WalkGraphProvider
 from ....walk_graph.domain.walk_graph import WalkGraph
 
@@ -40,14 +44,16 @@ class MasterRouteLoopScheduler():
          schedule_cursor_seconds: int,
          walk_graph: WalkGraph,
          start_node_id: str,
-         slot_sink: LoopScheduleSlotSink | None = None ) -> tuple[ list[ LoopScheduleStop.Stop ], int ]:
+         slot_sink: LoopScheduleSlotSink | None = None ) -> LoopScheduleResult:
       prepared_units = LoopWindowPacker.prepare_units(
          conn,
          loop_units,
          walk_graph=walk_graph )
 
       if prepared_units is None:
-         return cls._animals_from_loop_units( loop_units ), schedule_cursor_seconds
+         return LoopScheduleResult(
+            cls._animals_from_loop_units( loop_units ),
+            schedule_cursor_seconds )
 
       remaining_units = list( prepared_units )
       window_state = LoopScheduleWindowState(
@@ -134,7 +140,9 @@ class MasterRouteLoopScheduler():
             slot_sink=slot_sink )
 
          if should_abort:
-            return remaining_animals, window_state.cursor_seconds
+            return LoopScheduleResult(
+               remaining_animals,
+               window_state.cursor_seconds )
 
          if window_state.cursor_seconds > cursor_before_window:
             continue
@@ -154,7 +162,7 @@ class MasterRouteLoopScheduler():
 
          window_state.cursor_seconds = schedule_window.end_seconds
 
-      return (
+      return LoopScheduleResult(
          cls._animals_from_prepared_units( remaining_units ),
          window_state.cursor_seconds )
 
@@ -618,7 +626,7 @@ class MasterRouteLoopScheduler():
          active_open_seconds: int,
          hard_pin_deadline_seconds: int | None,
          cursor_seconds: int,
-      ) -> tuple[ int, int ]:
+      ) -> WaitFillerPackBounds:
       """Return (free-pack end, planned active soft-pin start) for wait-fill cascade.
 
       Reserves the active soft pin's late-place slot (against a hard pin when
@@ -638,7 +646,7 @@ class MasterRouteLoopScheduler():
 
       if hard_pin_deadline_seconds is None:
          planned_active_start_seconds = active_open_seconds
-         return (
+         return WaitFillerPackBounds(
             max( cursor_seconds, planned_active_start_seconds - inactive_reserve_seconds ),
             planned_active_start_seconds )
 
@@ -651,7 +659,7 @@ class MasterRouteLoopScheduler():
          active_open_seconds,
          hard_pin_deadline_seconds - active_soft_occupied_seconds )
 
-      return (
+      return WaitFillerPackBounds(
          max(
             cursor_seconds,
             planned_active_start_seconds - inactive_reserve_seconds ),
@@ -700,7 +708,7 @@ class MasterRouteLoopScheduler():
          walk_graph: WalkGraph,
          cascade_end_seconds: int,
          slot_sink: LoopScheduleSlotSink | None = None,
-      ) -> tuple[ int, str ]:
+      ) -> ScheduleCursorNode:
       """Late-place inactive soft pins against a cascade deadline (latest open first).
 
       Zoomobile packs against Face Painting's start, then Carousel against
@@ -711,7 +719,7 @@ class MasterRouteLoopScheduler():
          active_soft_pin_loop_ids )
 
       if active_open_seconds is None:
-         return cursor_seconds, current_node_id
+         return ScheduleCursorNode( cursor_seconds, current_node_id )
 
       inactive_pins = [
          soft_pin
@@ -768,7 +776,7 @@ class MasterRouteLoopScheduler():
             cascade_end = cascade_end - unit_occupied_seconds
             placed_end_seconds = max( placed_end_seconds, new_cursor_seconds )
 
-      return (
+      return ScheduleCursorNode(
          max( schedule_cursor_seconds, placed_end_seconds ),
          resolved_current_node_id )
 
@@ -998,7 +1006,7 @@ class MasterRouteLoopScheduler():
          window_state: LoopScheduleWindowState,
          remaining_animals: list[ LoopScheduleStop.Stop ],
          slot_sink: LoopScheduleSlotSink | None = None,
-      ) -> tuple[ int, bool ]:
+      ) -> NonPinnedPackResult:
       held_loop_ids = set( exclude_loop_ids or pinned_loop_ids )
       held_loop_ids |= pinned_loop_ids
 
@@ -1012,7 +1020,7 @@ class MasterRouteLoopScheduler():
          held_loop_ids )
 
       if not non_pinned_units:
-         return window_state.cursor_seconds, False
+         return NonPinnedPackResult( window_state.cursor_seconds, False )
 
       pinned_deadline_seconds = cls._earliest_pinned_loop_wait_seconds(
          remaining_units,
@@ -1023,7 +1031,7 @@ class MasterRouteLoopScheduler():
       if (
             pinned_deadline_seconds is None
             or window_state.cursor_seconds >= pinned_deadline_seconds ):
-         return window_state.cursor_seconds, False
+         return NonPinnedPackResult( window_state.cursor_seconds, False )
 
       window_start_seconds = cls._packed_units_start_seconds(
          schedule_window,
@@ -1035,7 +1043,7 @@ class MasterRouteLoopScheduler():
          pinned_deadline_seconds=pinned_deadline_seconds )
 
       if until_unit is None:
-         return window_state.cursor_seconds, False
+         return NonPinnedPackResult( window_state.cursor_seconds, False )
 
       packed_units = LoopWindowPacker.pack_all_before_deadline(
          walk_graph,
@@ -1047,7 +1055,7 @@ class MasterRouteLoopScheduler():
          departure_side_cluster_id=window_state.departure_side_cluster_id )
 
       if packed_units is None:
-         return window_state.cursor_seconds, False
+         return NonPinnedPackResult( window_state.cursor_seconds, False )
 
       occupied_seconds = LoopUnitTravelTimeCalculator.packed_units_occupied_seconds(
          walk_graph,
@@ -1083,11 +1091,11 @@ class MasterRouteLoopScheduler():
             remaining_animals.extend( error.stops )
             remaining_animals.extend(
                cls._animals_from_prepared_units( remaining_units ) )
-            return window_state.cursor_seconds, True
+            return NonPinnedPackResult( window_state.cursor_seconds, True )
 
          if unscheduled_animals:
             remaining_animals.extend( unscheduled_animals )
-            return window_state.cursor_seconds, False
+            return NonPinnedPackResult( window_state.cursor_seconds, False )
 
          LoopWindowPacker.remove_matching( remaining_units, prepared_unit )
          schedule_cursor_seconds = (
@@ -1098,7 +1106,7 @@ class MasterRouteLoopScheduler():
 
          window_state.departure_side_cluster_id = prepared_unit.unit.side_cluster_id
 
-      return next_cursor_seconds, False
+      return NonPinnedPackResult( next_cursor_seconds, False )
 
 
    @classmethod
@@ -1233,7 +1241,7 @@ class MasterRouteLoopScheduler():
          late_place: bool = False,
          window_end_seconds: int | None = None,
          slot_sink: LoopScheduleSlotSink | None = None,
-      ) -> tuple[ int, str ]:
+      ) -> ScheduleCursorNode:
       if soft_only_loop_ids is None:
          soft_pin_loop_ids = cls._soft_pin_loop_ids_in_window( schedule_window )
          soft_only_loop_ids = soft_pin_loop_ids - hard_pinned_loop_ids
@@ -1306,7 +1314,7 @@ class MasterRouteLoopScheduler():
          if not made_progress:
             break
 
-      return schedule_cursor_seconds, resolved_current_node_id
+      return ScheduleCursorNode( schedule_cursor_seconds, resolved_current_node_id )
 
 
    @classmethod

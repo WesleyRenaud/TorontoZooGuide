@@ -10,6 +10,7 @@ import pytest
 
 from api.models.scheduled_occurrence import ScheduledOccurrence
 from api.shared.scheduled_occurrence_builder import ScheduledOccurrenceBuilder
+from api.shared.weekday_flags import WeekdayFlags
 
 
 FROZEN_TODAY = date( 2026, 6, 15 )
@@ -37,8 +38,8 @@ def freeze_database_today( monkeypatch: pytest.MonkeyPatch ) -> Callable[ [ date
    return freeze
 
 
-def _weekday_flags( record: SampleScheduleRecord ) -> tuple[ bool, bool, bool, bool, bool, bool, bool ]:
-   return (
+def _weekday_flags( record: SampleScheduleRecord ) -> WeekdayFlags:
+   return WeekdayFlags(
       record.monday,
       record.tuesday,
       record.wednesday,

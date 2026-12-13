@@ -4,11 +4,11 @@ import sqlite3
 
 import pytest
 
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.data_access.remove_itinerary_item_provider import RemoveItineraryItemProvider
 from api.itinerary.operations.itinerary_item_remover import ItineraryItemRemover
 from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryEventType
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 
 REMOVE_PROVIDER_SCHEMA = """
@@ -203,7 +203,7 @@ def Test_DeleteItineraryEvent_TestLunchRow_ExpectRowRemoved(
 
 def Test_ApplyViaRemover_TestAnimalKey_ExpectProviderDeletesRow(
       remove_provider_conn: sqlite3.Connection ) -> None:
-   animal_key = AnimalScheduleItemKey(
+   animal_key = ViewingSpotNameKey(
       species=LION_SPECIES,
       exhibit=LION_EXHIBIT )
    cur = remove_provider_conn.cursor()

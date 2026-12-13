@@ -4,6 +4,7 @@ from contextlib import closing, ExitStack
 from datetime import date
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -19,6 +20,11 @@ from tools.checks.check_report import CheckReport
 from tools.checks.paths import Paths
 from tools.checks.viewing_hours_checker import ViewingHoursChecker
 from tools.checks.website_page import WebsitePage
+
+
+class PageRead( NamedTuple ):
+   status: int
+   body: str
 
 
 TODAY = date( 2026, 11, 12 )
@@ -350,11 +356,11 @@ def Test_CheckSchedules_TestGoneFeaturePage_ExpectOtherHoursStillRead(
       WebsitePage.url( 'wombat' ): WOMBAT_PAGE,
    }
 
-   def read( url: str ) -> tuple[ int, str ]:
+   def read( url: str ) -> PageRead:
       if url == WebsitePage.url( 'veteran' ):
-         return 410, '<title>410 Not found</title>'
+         return PageRead( 410, '<title>410 Not found</title>' )
 
-      return 200, _fetch( pages, url )
+      return PageRead( 200, _fetch( pages, url ) )
 
    monkeypatch.setattr( WebsitePage, 'fetch_text', lambda url: _fetch( pages, url ) )
    monkeypatch.setattr( WebsitePage, 'read', read )

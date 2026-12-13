@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from .itinerary_name_key_builder import ItineraryNameKeyBuilder
 from ...types import Types
-from ...walk_graph.domain.master_route_stop_key import AttractionMasterRouteStopKey
+from ...walk_graph.domain.attraction_master_route_stop_key import AttractionMasterRouteStopKey
 from ...walk_graph.domain.master_route_stop_key_builder import MasterRouteStopKeyBuilder
 
 
@@ -21,5 +21,5 @@ class ItineraryAttractionRecord:
       return ItineraryNameKeyBuilder.build( self.attraction )
 
 
-   def master_route_stop_key( self ) -> AttractionMasterRouteStopKey.Key:
+   def master_route_stop_key( self ) -> AttractionMasterRouteStopKey:
       return MasterRouteStopKeyBuilder.attraction( self.attraction )

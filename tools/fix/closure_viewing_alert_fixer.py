@@ -9,6 +9,7 @@ from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from tools.checks.check_report import CheckReport
 from tools.checks.closure_viewing_alert import ClosureViewingAlert
+from tools.fix.closure_viewing_alert_fix_result import ClosureViewingAlertFixResult
 
 
 class ClosureViewingAlertFixer():
@@ -52,11 +53,9 @@ class ClosureViewingAlertFixer():
          cls,
          database: Path,
          alerts: list[ ClosureViewingAlert ],
-         removals: list[ AnimalViewingAlert ] ) -> tuple[
-            list[ ClosureViewingAlert ],
-            list[ AnimalViewingAlert ] ]:
+         removals: list[ AnimalViewingAlert ] ) -> ClosureViewingAlertFixResult:
       if len( alerts ) == 0 and len( removals ) == 0:
-         return [], []
+         return ClosureViewingAlertFixResult( [], [] )
 
       connection = DatabaseConnectionProvider.open( str( database ) )
       RequestConnectionProvider.set( connection )
@@ -73,4 +72,4 @@ class ClosureViewingAlertFixer():
       if changed > 0:
          CheckReport.note_fixed( changed )
 
-      return saved, removed
+      return ClosureViewingAlertFixResult( saved, removed )
