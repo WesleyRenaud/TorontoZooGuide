@@ -71,9 +71,19 @@ export class MessageFragment {
          closeButtonElement.addEventListener('click', handleCloseClick);
 
          element.append(iconElement, textElement, closeButtonElement);
-         document.body.appendChild(element);
 
          return element;
+      }
+
+      function attach(banner) {
+         const tooltipEl = document.getElementById('tooltip');
+
+         if (tooltipEl) {
+            tooltipEl.appendChild(banner);
+            return;
+         }
+
+         document.body.appendChild(banner);
       }
 
       function hide() {
@@ -108,6 +118,7 @@ export class MessageFragment {
          }
 
          const banner = ensure();
+         attach(banner);
          renderSeason(banner, isOffDisplayForSeason(item));
          renderMessages(messages);
          banner.style.display = 'flex';
