@@ -65,6 +65,7 @@ include = [
    "api/**/*.py",
    "tools/checks/**/*.py",
    "tools/fix/**/*.py",
+   "tools/lint/**/*.py",
 ]
 
 [tool.tzg_python_namespace_style]
@@ -73,6 +74,7 @@ include = [
    "tests/**/*.py",
    "tools/checks/**/*.py",
    "tools/fix/**/*.py",
+   "tools/lint/**/*.py",
 ]
 
 [tool.tzg_python_unit_tests]

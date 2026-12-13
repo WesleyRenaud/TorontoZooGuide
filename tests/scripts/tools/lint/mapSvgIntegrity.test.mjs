@@ -4,24 +4,18 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-import {
-   MAP_SVG_PATH,
-   MIN_FILE_SIZE_BYTES,
-   REQUIRED_FRAGMENTS,
-   SUSPICIOUS_TRUNCATION_SIZE_BYTES,
-   validateMapSvg,
-} from '../../../../tools/lint/mapSvgIntegrity.js';
+import { MapSvgIntegrity } from '../../../../tools/lint/mapSvgIntegrity.js';
 
 
 test('Test_ValidateMapSvg_TestCommittedZooMap_ExpectNoViolations', () => {
-   const violations = validateMapSvg(MAP_SVG_PATH);
+   const violations = MapSvgIntegrity.validateMapSvg(MapSvgIntegrity.MAP_SVG_PATH);
 
    assert.deepEqual(violations, []);
 });
 
 
 test('Test_ZoomobileRouteMarkers_TestSeededLegs_ExpectOneToOneMapping', () => {
-   const svg = fs.readFileSync(MAP_SVG_PATH, 'utf8');
+   const svg = fs.readFileSync(MapSvgIntegrity.MAP_SVG_PATH, 'utf8');
    const markerRows = JSON.parse(
       fs.readFileSync(
          path.resolve('api/seed/data/transportation_route_leg_marker.json'),
@@ -52,7 +46,7 @@ test('Test_ValidateMapSvg_TestTruncationAndMissingFragments_ExpectViolations', (
    ].join('');
    fs.writeFileSync(tempPath, content);
 
-   const violations = validateMapSvg(tempPath);
+   const violations = MapSvgIntegrity.validateMapSvg(tempPath);
 
    assert.ok(violations.some((violation) => violation.includes('below minimum expected')));
    assert.ok(violations.some((violation) => violation.includes('image39_2_6')));
@@ -64,10 +58,10 @@ test('Test_ValidateMapSvg_TestKnownTruncationSize_ExpectViolations', () => {
    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tzg-map-svg-'));
    const tempPath = path.join(tempDir, 'truncated.svg');
    const closingTag = '</svg>';
-   const padding = 'x'.repeat(SUSPICIOUS_TRUNCATION_SIZE_BYTES - closingTag.length);
+   const padding = 'x'.repeat(MapSvgIntegrity.SUSPICIOUS_TRUNCATION_SIZE_BYTES - closingTag.length);
    fs.writeFileSync(tempPath, `${padding}${closingTag}`);
 
-   const violations = validateMapSvg(tempPath);
+   const violations = MapSvgIntegrity.validateMapSvg(tempPath);
 
    assert.ok(violations.some((violation) => violation.includes('known truncation limit')));
    assert.ok(violations.some((violation) => violation.includes('below minimum expected')));
@@ -77,10 +71,10 @@ test('Test_ValidateMapSvg_TestKnownTruncationSize_ExpectViolations', () => {
 test('Test_ValidateMapSvg_TestMissingClosingTag_ExpectViolation', () => {
    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tzg-map-svg-'));
    const tempPath = path.join(tempDir, 'unclosed.svg');
-   const content = `<svg>${REQUIRED_FRAGMENTS.join('')}`;
-   fs.writeFileSync(tempPath, content.padEnd(MIN_FILE_SIZE_BYTES + 1, 'x'));
+   const content = `<svg>${MapSvgIntegrity.REQUIRED_FRAGMENTS.join('')}`;
+   fs.writeFileSync(tempPath, content.padEnd(MapSvgIntegrity.MIN_FILE_SIZE_BYTES + 1, 'x'));
 
-   const violations = validateMapSvg(tempPath);
+   const violations = MapSvgIntegrity.validateMapSvg(tempPath);
 
    assert.ok(violations.some((violation) => violation === 'file does not end with </svg>'));
 });
