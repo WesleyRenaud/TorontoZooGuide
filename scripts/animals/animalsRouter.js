@@ -61,7 +61,7 @@ export class AnimalsRouter {
 
       async function showExhibits(regionName) {
          await runNavigation(() => AnimalsClient.getExhibitsInRegion(regionName), (exhibits) => {
-            listView.renderExhibits(regionName, exhibits, {
+            listView.renderExhibits(exhibits, {
                onBack: showRegions,
                onExhibitSelected: exhibitName => showAnimals(regionName, exhibitName),
             });
@@ -70,7 +70,7 @@ export class AnimalsRouter {
 
       async function showAnimals(regionName, exhibitName) {
          await runNavigation(() => AnimalsClient.getAnimalsInExhibit(exhibitName), (animals) => {
-            listView.renderAnimals(regionName, exhibitName, animals, {
+            listView.renderAnimals(exhibitName, animals, {
                onBack: createAnimalsBackHandler(regionName, exhibitName),
                onAnimalSelected: animalName => showAnimalDetail(regionName, exhibitName, animalName),
             });

@@ -88,7 +88,6 @@ test('Test_CreateAnimalsListView_TestRenderRegions_ExpectButtons', () => {
 
 test('Test_CreateAnimalsListView_TestRenderExhibits_ExpectBackAndExhibit', () => {
    const originalNormalize = _installNormalizeStub();
-   const regionName = 'Africa';
    const exhibit = 'Savanna';
    const exhibitSelected = [];
    let backCalls = Position.FIRST;
@@ -101,7 +100,6 @@ test('Test_CreateAnimalsListView_TestRenderExhibits_ExpectBackAndExhibit', () =>
    const view = ListView.createAnimalsListView({ listEl });
 
    view.renderExhibits(
-      regionName,
       [exhibit],
       {
          onBack: () => { backCalls += 1; },
@@ -124,7 +122,6 @@ test('Test_CreateAnimalsListView_TestRenderExhibits_ExpectBackAndExhibit', () =>
 
 test('Test_CreateAnimalsListView_TestRenderAnimals_ExpectAnimalButton', () => {
    const originalNormalize = _installNormalizeStub();
-   const regionName = 'Africa';
    const exhibit = 'Savanna';
    const animal = 'Lion';
    const animalSelected = [];
@@ -137,7 +134,6 @@ test('Test_CreateAnimalsListView_TestRenderAnimals_ExpectAnimalButton', () => {
    const view = ListView.createAnimalsListView({ listEl });
 
    view.renderAnimals(
-      regionName,
       exhibit,
       [animal],
       {

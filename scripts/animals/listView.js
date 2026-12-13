@@ -41,7 +41,7 @@ export class ListView {
          });
       }
 
-      function renderExhibits(regionName, exhibits, { onBack, onExhibitSelected }) {
+      function renderExhibits(exhibits, { onBack, onExhibitSelected }) {
          clear();
 
          renderButton({
@@ -60,7 +60,7 @@ export class ListView {
          });
       }
 
-      function renderAnimals(regionName, exhibitName, animals, { onBack, onAnimalSelected }) {
+      function renderAnimals(exhibitName, animals, { onBack, onAnimalSelected }) {
          clear();
 
          renderButton({

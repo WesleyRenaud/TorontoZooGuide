@@ -35,12 +35,12 @@ function _installRouterStubs({
          renders.regions.push(regions);
          setListHandlers(handlers);
       },
-      renderExhibits(regionName, exhibits, handlers) {
-         renders.exhibits.push({ regionName, exhibits });
+      renderExhibits(exhibits, handlers) {
+         renders.exhibits.push({ exhibits });
          setListHandlers(handlers);
       },
-      renderAnimals(regionName, exhibitName, animals, handlers) {
-         renders.animals.push({ regionName, exhibitName, animals });
+      renderAnimals(exhibitName, animals, handlers) {
+         renders.animals.push({ exhibitName, animals });
          setListHandlers(handlers);
       },
    });
@@ -121,7 +121,7 @@ test('Test_CreateAnimalsRouter_TestRegionSelected_ExpectExhibits', async () => {
    listHandlers.onRegionSelected(region);
    await _flush();
 
-   assert.equal(renders.exhibits.at(Position.FIRST).regionName, region.name);
+   assert.deepEqual(renders.exhibits.at(Position.FIRST).exhibits, [`${region.name}-exhibit`]);
 });
 
 
@@ -296,7 +296,6 @@ test('Test_CreateAnimalsRouter_TestRegionWithoutExhibits_ExpectAnimals', async (
    await _flush();
    const lastAnimals = renders.animals.at(Position.LAST);
 
-   assert.equal(lastAnimals.regionName, region.name);
    assert.equal(lastAnimals.exhibitName, region.name);
 });
 
