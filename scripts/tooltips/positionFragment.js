@@ -11,15 +11,19 @@ export class PositionFragment {
       let left = (rect.left + rect.width / 2) - parentRect.left - (tooltipRect.width / 2);
       let top = rect.top - parentRect.top - tooltipRect.height - gap;
 
-      if (top < padding) {
+      const minTop = Math.max(padding, padding - parentRect.top);
+      if (top < minTop) {
          top = (rect.bottom - parentRect.top) + gap;
       }
 
       const maxLeft = parentRect.width - tooltipRect.width - padding;
-      const maxTop = parentRect.height - tooltipRect.height - padding;
+      const maxTop = Math.min(
+         parentRect.height - tooltipRect.height - padding,
+         window.innerHeight - parentRect.top - tooltipRect.height - padding
+      );
 
       left = Math.max(padding, Math.min(maxLeft, left));
-      top = Math.max(padding, Math.min(maxTop, top));
+      top = Math.max(minTop, Math.min(maxTop, top));
 
       tooltipEl.style.left = `${left}px`;
       tooltipEl.style.top = `${top}px`;
