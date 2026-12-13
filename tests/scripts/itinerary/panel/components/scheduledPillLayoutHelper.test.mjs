@@ -685,22 +685,6 @@ test('Test_NormalizeLayoutUnitsForDisplay_TestUnderMinChain_ExpectNormalized', (
 });
 
 
-test('Test_ClusterScheduledItemsByDuration_TestAlias_ExpectDelegates', () => {
-   const startMinutes = _minutes('9:30');
-   const minDisplayMinutes = 8;
-   const items = [
-      makeScheduledItem('Capybara', startMinutes, 2, startMinutes),
-      makeScheduledItem('Cheetah', startMinutes + 2, 2, startMinutes),
-   ];
-
-   const byDuration = ScheduledPillLayoutHelper.clusterScheduledItemsByDuration(items, minDisplayMinutes);
-   const byAlias = ScheduledPillLayoutHelper.clusterScheduledItemsByStartTimeProximity(items, minDisplayMinutes);
-
-   assert.equal(byDuration.length, 1);
-   assert.deepEqual(byAlias.map((item) => item.label), byDuration.map((item) => item.label));
-});
-
-
 test('Test_GetScheduledItemDurationMinutes_TestNaNStart_ExpectMaximumDuration', () => {
    const maximumDuration = 12;
 

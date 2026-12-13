@@ -536,22 +536,4 @@ export class ScheduledPillLayoutHelper {
 
       return clusters;
    }
-
-
-   static clusterScheduledItemsByDuration(
-      scheduledItems = [],
-      minDisplayMinutes = ScheduledPillChecker.getScheduledPillMinDisplayMinutes(),
-      _windowStartMinutes = 0
-   ) {
-      return ScheduledPillLayoutHelper.clusterShortScheduledItemsForDisplay(
-         scheduledItems,
-         minDisplayMinutes
-      );
-   }
-
-
-   /** @deprecated */
-   static clusterScheduledItemsByStartTimeProximity(...args) {
-      return ScheduledPillLayoutHelper.clusterScheduledItemsByDuration(...args);
-   }
 }
