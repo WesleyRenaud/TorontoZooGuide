@@ -27,7 +27,6 @@ from .restroom import Restroom
 from .scheduled_occurrence import ScheduledOccurrence
 from .transportation import Transportation
 from .transportation_diff import TransportationDiff
-from .transportation_route_marker import TransportationRouteMarker
 from .transportation_station import TransportationStation
 from .update import Update
 from .wild_encounter import WildEncounter
@@ -69,5 +68,4 @@ __all__ = [
    'WildEncounterDiff',
    'ZooHours',
    'ActiveTransportationRoute',
-   'TransportationRouteMarker',
 ]
