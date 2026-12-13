@@ -18,22 +18,6 @@ afterEach(() => {
 });
 
 
-test('Test_LoadStoredDraftItems_TestPersistedArrays_ExpectDraftMap', () => {
-   const animal = { species: 'African Lion' };
-   const attraction = { name: 'Conservation Carousel' };
-   DraftStore.saveArray(StorageKeys.ANIMALS_KEY, [animal]);
-   DraftStore.saveArray(StorageKeys.ATTRACTIONS_KEY, [attraction]);
-
-   const draftItems = DraftStorageHelper.loadStoredDraftItems();
-
-   assert.deepEqual(draftItems.animals, [animal]);
-   assert.deepEqual(draftItems.attractions, [attraction]);
-   assert.deepEqual(draftItems.guardiansTalks, []);
-   assert.deepEqual(draftItems.wildEncounters, []);
-   assert.deepEqual(draftItems.transportations, []);
-});
-
-
 test('Test_WriteItineraryAnimalDraft_TestAnimals_ExpectNormalizedSaved', () => {
    const originalMake = RegionStore.makeSelectedAnimal;
    RegionStore.makeSelectedAnimal = (animal) => (

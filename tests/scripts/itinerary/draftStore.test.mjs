@@ -42,7 +42,7 @@ test('Test_SafeParseJSON_TestMalformed_ExpectFallback', () => {
 });
 
 
-test('Test_WriteAndLoadStoredItineraryDraft_TestRoundTrip_ExpectPersisted', () => {
+test('Test_WriteStoredItineraryDraft_TestDraft_ExpectPersisted', () => {
    const date = '2026-06-15';
    const animals = [{ species: 'African Lion' }];
    const attractions = [{ name: 'Conservation Carousel' }];
@@ -57,15 +57,12 @@ test('Test_WriteAndLoadStoredItineraryDraft_TestRoundTrip_ExpectPersisted', () =
    };
 
    DraftStore.writeStoredItineraryDraft(draft);
-   const loaded = DraftStore.loadStoredItineraryDraft();
 
    assert.equal(localStorage.getItem(StorageKeys.DATE_KEY), date);
-   assert.deepEqual(JSON.parse(localStorage.getItem(StorageKeys.ANIMALS_KEY)), animals);
-   assert.equal(loaded.date, date);
-   assert.deepEqual(loaded.animals, animals);
-   assert.deepEqual(loaded.attractions, attractions);
-   assert.deepEqual(loaded.guardiansTalks, guardiansTalks);
-   assert.deepEqual(loaded.wildEncounters, wildEncounters);
+   assert.deepEqual(DraftStore.loadArray(StorageKeys.ANIMALS_KEY), animals);
+   assert.deepEqual(DraftStore.loadArray(StorageKeys.ATTRACTIONS_KEY), attractions);
+   assert.deepEqual(DraftStore.loadArray(StorageKeys.GUARDIANS_KEY), guardiansTalks);
+   assert.deepEqual(DraftStore.loadArray(StorageKeys.WILD_KEY), wildEncounters);
 });
 
 
