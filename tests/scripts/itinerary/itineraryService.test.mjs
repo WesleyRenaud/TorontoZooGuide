@@ -243,15 +243,12 @@ test('Test_BulkScheduleItinerary_TestError_ExpectMessagePayload', async () => {
    const originalSuccess = ItineraryErrorTypes.isItinerarySuccess;
    const originalResolve = ItineraryErrorTypes.resolveItineraryErrorMessage;
    const date = '2026-06-15';
-   const errorType = 'fixedTimeItemLongWait';
-   const message = 'long wait';
-   const issues = [{ code: 'wait' }];
+   const errorType = ItineraryErrorType.BULK_SCHEDULE_ITINERARY_ALREADY_SCHEDULED;
+   const message = 'already scheduled';
+   const issues = [{ code: 'scheduled' }];
    ItineraryServiceHelper.fetchSavedItineraryVisitDate = async () => date;
    ItinerarySearchContext.getItineraryDateSearchContext = async () => ({ temp: false });
-   ItineraryClient.bulkScheduleItineraryRequest = async (_temp, options) => {
-      assert.equal(options.confirmingFixedTimeItemLongWait, true);
-      return { errorType, issues };
-   };
+   ItineraryClient.bulkScheduleItineraryRequest = async () => ({ errorType, issues });
    ItineraryErrorTypes.isItinerarySuccess = () => false;
    ItineraryErrorTypes.resolveItineraryErrorMessage = () => message;
 
@@ -263,9 +260,7 @@ test('Test_BulkScheduleItinerary_TestError_ExpectMessagePayload', async () => {
       ItineraryErrorTypes.resolveItineraryErrorMessage = originalResolve;
    });
 
-   const result = await ItineraryService.bulkScheduleItinerary({
-      confirmingFixedTimeItemLongWait: true,
-   });
+   const result = await ItineraryService.bulkScheduleItinerary();
 
    assert.equal(result.errorType, errorType);
    assert.equal(result.message, message);
@@ -495,10 +490,7 @@ test('Test_ItineraryService_TestItineraryServiceBulkScheduleItineraryReturnsNorm
       }
 
       if (url === '/bulk-schedule-itinerary') {
-         assert.deepEqual(JSON.parse(options.body), {
-            temp: null,
-            confirmingFixedTimeItemLongWait: false,
-         });
+         assert.deepEqual(JSON.parse(options.body), { temp: null });
          return mockJsonResponse({
             status: 'success',
             itinerary: {

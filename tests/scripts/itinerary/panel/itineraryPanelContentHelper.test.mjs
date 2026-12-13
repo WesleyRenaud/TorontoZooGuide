@@ -12,8 +12,6 @@ function _appendDayPlanner(deps) {
    const opens = [];
    const feedback = [];
    const refreshes = [];
-   const warnings = [];
-   const longWaits = [];
    let capturedOptions;
    const dayPlannerView = document.createElement('div');
    const dayPlannerClass = 'day-planner';
@@ -35,14 +33,6 @@ function _appendDayPlanner(deps) {
             bulkSchedule: async () => ({ itinerary: { date: '2026-06-01' } }),
             unscheduleAll: async () => ({ itinerary: { date: '2026-06-01' } }),
             hasNotEnoughTimeIssue: () => false,
-            hasMultipleBuildWarnings: () => false,
-            showBuildWarningsConfirmation: (payload) => {
-               warnings.push(payload);
-            },
-            requiresLongWaitConfirmation: () => false,
-            showLongWaitConfirmation: (payload) => {
-               longWaits.push(payload);
-            },
             setActionFeedback: (value) => {
                feedback.push(value);
             },
@@ -66,10 +56,8 @@ function _appendDayPlanner(deps) {
       dayPlannerView,
       feedback,
       genericErrorMessage,
-      longWaits,
       opens,
       refreshes,
-      warnings,
    };
 }
 
@@ -135,55 +123,6 @@ test('Test_AppendDayPlannerViewWithHours_TestNotEnoughTime_ExpectErrorFeedback',
 });
 
 
-test('Test_AppendDayPlannerViewWithHours_TestMultipleBuildWarnings_ExpectConfirmationThenRebuild', async () => {
-   const { capturedOptions, warnings } = _appendDayPlanner({
-      bulkSchedule: async (confirmed) => {
-         if (confirmed) {
-            return { itinerary: {} };
-         }
-
-         return { issues: ['a', 'b'] };
-      },
-      unscheduleAll: async () => ({}),
-      hasMultipleBuildWarnings: (issues) => issues?.length > Position.SECOND,
-      buildEventTypes: () => [],
-      buildScheduleHandlers: () => ({}),
-   });
-
-   await capturedOptions.onRebuildScheduleClick();
-   const warning = warnings.at(Position.FIRST);
-
-   assert.equal(warnings.length, Position.SECOND);
-
-   await warning.onConfirm();
-});
-
-
-test('Test_AppendDayPlannerViewWithHours_TestLongWait_ExpectConfirmationThenRebuild', async () => {
-   const errorType = ItineraryErrorType.FIXED_TIME_ITEM_LONG_WAIT;
-   const { capturedOptions, longWaits } = _appendDayPlanner({
-      bulkSchedule: async (confirmed) => {
-         if (confirmed?.confirmingFixedTimeItemLongWait) {
-            return { itinerary: {} };
-         }
-
-         return { errorType, issues: [] };
-      },
-      unscheduleAll: async () => ({}),
-      requiresLongWaitConfirmation: (resultErrorType) => resultErrorType === errorType,
-      buildEventTypes: () => [],
-      buildScheduleHandlers: () => ({}),
-   });
-
-   await capturedOptions.onRebuildScheduleClick();
-   const longWait = longWaits.at(Position.FIRST);
-
-   assert.equal(longWaits.length, Position.SECOND);
-
-   await longWait.onConfirm();
-});
-
-
 test('Test_AppendDayPlannerViewWithHours_TestRebuildThrows_ExpectErrorFeedback', async () => {
    const originalError = console.error;
    const failure = new Error('rebuild boom');
@@ -202,36 +141,6 @@ test('Test_AppendDayPlannerViewWithHours_TestRebuildThrows_ExpectErrorFeedback',
    });
 
    await capturedOptions.onRebuildScheduleClick();
-   const errorFeedback = feedback.find((entry) => entry?.message === failure.message);
-
-   assert.ok(errorFeedback);
-});
-
-
-test('Test_AppendDayPlannerViewWithHours_TestConfirmThrows_ExpectErrorFeedback', async () => {
-   const originalError = console.error;
-   const failure = new Error('confirm boom');
-   console.error = () => {};
-   const { capturedOptions, feedback, warnings } = _appendDayPlanner({
-      bulkSchedule: async (confirmed) => {
-         if (confirmed) {
-            throw failure;
-         }
-
-         return { issues: ['a', 'b'] };
-      },
-      unscheduleAll: async () => ({}),
-      hasMultipleBuildWarnings: () => true,
-      buildEventTypes: () => [],
-      buildScheduleHandlers: () => ({}),
-   });
-
-   using cleanup = deferCleanup(() => {
-      console.error = originalError;
-   });
-
-   await capturedOptions.onRebuildScheduleClick();
-   await warnings.at(Position.LAST).onConfirm();
    const errorFeedback = feedback.find((entry) => entry?.message === failure.message);
 
    assert.ok(errorFeedback);

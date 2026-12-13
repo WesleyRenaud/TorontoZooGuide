@@ -334,7 +334,7 @@ test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildItineraryPanelCon
 });
 
 
-test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildEmptyItineraryPanelContentRebuildsWithoutLongWaitConfirmationFor_ExpectOk', async () => {
+test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildEmptyItineraryPanelContentQueuesSuccessFeedbackAfterRebuildSchedule_ExpectOk', async () => {
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
       suppressedErrorTypes: [],
    });
@@ -342,16 +342,12 @@ test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildEmptyItineraryPan
    const bodyEl = createDomNode('div', 'side-panel-body');
    let refreshed = false;
    const feedbackCalls = [];
-   const confirmationCalls = [];
    const { deps, getPlannerOptions } = _captureDayPlannerOptions({
       bulkSchedule: async () => ({
          issues: [],
       }),
       setActionFeedback: (feedback) => {
          feedbackCalls.push(feedback);
-      },
-      showLongWaitConfirmation: (options) => {
-         confirmationCalls.push(options);
       },
    });
 
@@ -365,7 +361,6 @@ test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildEmptyItineraryPan
    await getPlannerOptions()?.onRebuildScheduleClick?.();
 
    assert.equal(refreshed, true);
-   assert.equal(confirmationCalls.length, 0);
    assert.deepEqual(feedbackCalls, [{
       variant: 'success',
       message: Strings.itinerary.dayPlanner.rebuildScheduleSuccess,
