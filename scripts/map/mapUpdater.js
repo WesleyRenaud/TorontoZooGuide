@@ -128,7 +128,7 @@ export class MapUpdater {
          );
       }
 
-      async function renderItineraryOnly(dateCtx, itinerary, options) {
+      async function renderItineraryOnly(itinerary, options) {
          try {
             syncItineraryTransportationRoute(itinerary);
             markers.render(LayerRequest.buildItineraryRows(itinerary));
@@ -204,7 +204,7 @@ export class MapUpdater {
          const itinerary = options?.itinerary || null;
 
          if (itinerary) {
-            await renderItineraryOnly(dateCtx, itinerary, options);
+            await renderItineraryOnly(itinerary, options);
             return;
          }
 
