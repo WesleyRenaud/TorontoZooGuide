@@ -24,7 +24,6 @@ export class ItineraryServiceSaveConfirmer {
    static requestSetItineraryConfirmation({
       showConfirmation,
       initialResult,
-      payload,
       diffBaseline,
       buildConfirmedPayload,
       getConfirmedDiffBaseline = () => diffBaseline,
@@ -69,7 +68,6 @@ export class ItineraryServiceSaveConfirmer {
          return ItineraryServiceSaveConfirmer.requestSetItineraryConfirmation({
             showConfirmation: ScheduleTimeConflictFragment.showScheduleTimeConflictConfirmation,
             initialResult,
-            payload,
             diffBaseline,
             buildConfirmedPayload: (selectedItems) => {
                const resultPayload = ItineraryServiceSaveConfirmer.getSetItineraryResultPayload(initialResult);
@@ -102,7 +100,6 @@ export class ItineraryServiceSaveConfirmer {
          return ItineraryServiceSaveConfirmer.requestSetItineraryConfirmation({
             showConfirmation: ItineraryBuildWarningsFragment.showItineraryBuildWarningsConfirmation,
             initialResult,
-            payload,
             diffBaseline,
             buildConfirmedPayload: () => ({
                ...payload,
@@ -116,7 +113,6 @@ export class ItineraryServiceSaveConfirmer {
             return ItineraryServiceSaveConfirmer.requestSetItineraryConfirmation({
                showConfirmation: entry.showConfirmation,
                initialResult,
-               payload,
                diffBaseline,
                buildConfirmedPayload: ItineraryConfirmationRegistry.buildConfirmedPayload(entry, payload),
                beforeConfirm: ItineraryConfirmationRegistry.buildBeforeConfirm(entry),
