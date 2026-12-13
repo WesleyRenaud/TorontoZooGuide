@@ -26,24 +26,8 @@ export class GuardiansTalkWithoutAnimalFragment {
 
    }
 
-   static getGuardiansTalkNamesFromWithoutAnimalIssues(issues = []) {
-      return ScheduleItemWithoutAnimalFragment.getNamesFromWithoutAnimalIssues(
-         issues,
-         GuardiansTalkWithoutAnimalFragment.GUARDIANS_TALK_WITHOUT_ANIMAL_CONFIG
-      );
-
-   }
-
    static getGuardiansTalksFromWithoutAnimalIssues(issues = []) {
       return ScheduleItemWithoutAnimalFragment.getItemsFromWithoutAnimalIssues(
-         issues,
-         GuardiansTalkWithoutAnimalFragment.GUARDIANS_TALK_WITHOUT_ANIMAL_CONFIG
-      );
-
-   }
-
-   static getPrimaryGuardiansTalkFromWithoutAnimalIssues(issues = []) {
-      return ScheduleItemWithoutAnimalFragment.getPrimaryFromWithoutAnimalIssues(
          issues,
          GuardiansTalkWithoutAnimalFragment.GUARDIANS_TALK_WITHOUT_ANIMAL_CONFIG
       );

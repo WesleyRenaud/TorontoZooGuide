@@ -59,22 +59,6 @@ test('Test_HasWithoutAnimalIssue_TestOtherType_ExpectFalse', () => {
 });
 
 
-test('Test_GetPrimaryFromWithoutAnimalIssues_TestItem_ExpectNoTime', () => {
-   const talkName = 'Komodo Dragon';
-   const issues = [{
-      type: guardiansTalkConfig.issueType,
-      items: [{ name: talkName }],
-   }];
-
-   const item = ScheduleItemWithoutAnimalFragment.getPrimaryFromWithoutAnimalIssues(
-      issues,
-      guardiansTalkConfig
-   );
-
-   assert.deepEqual(item, { [guardiansTalkConfig.nameKey]: talkName });
-});
-
-
 test('Test_GetItemsFromWithoutAnimalIssues_TestNamedItems_ExpectAll', () => {
    const kangaroo = 'Western Grey Kangaroo';
    const kangarooTime = '11:00 AM';
@@ -100,24 +84,27 @@ test('Test_GetItemsFromWithoutAnimalIssues_TestNamedItems_ExpectAll', () => {
 });
 
 
-test('Test_GetNamesFromWithoutAnimalIssues_TestNamesAndBlanks_ExpectFiltered', () => {
+test('Test_GetItemsFromWithoutAnimalIssues_TestPaddedAndBlankNames_ExpectTrimmedAndSkipped', () => {
    const kangaroo = 'Kangaroo Walk-Thru';
    const splashIsland = 'Splash Island';
    const issues = [{
       type: attractionConfig.issueType,
       items: [
-         { name: `  ${kangaroo}  `, start_time: '11:00' },
+         { name: `  ${kangaroo}  ` },
          { name: '' },
-         { name: splashIsland, start_time: '2:00 PM' },
+         { name: splashIsland },
       ],
    }];
 
-   const names = ScheduleItemWithoutAnimalFragment.getNamesFromWithoutAnimalIssues(
+   const items = ScheduleItemWithoutAnimalFragment.getItemsFromWithoutAnimalIssues(
       issues,
       attractionConfig
    );
 
-   assert.deepEqual(names, [kangaroo, splashIsland]);
+   assert.deepEqual(items, [
+      { [attractionConfig.nameKey]: kangaroo },
+      { [attractionConfig.nameKey]: splashIsland },
+   ]);
 });
 
 

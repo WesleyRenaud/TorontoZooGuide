@@ -12,18 +12,6 @@ import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 const issueType = ItineraryErrorType.WILD_ENCOUNTER_WILL_UNSCHEDULE_ITEMS;
 
 
-test('Test_GetWildEncounterNamesFromUnscheduleIssues_TestIssues_ExpectNames', () => {
-   const encounterName = 'Giraffe Encounter';
-   const issues = [
-      { type: issueType, items: [{ name: encounterName }] },
-   ];
-
-   const names = WildEncounterUnscheduleFragment.getWildEncounterNamesFromUnscheduleIssues(issues);
-
-   assert.deepEqual(names, [encounterName]);
-});
-
-
 test('Test_GetPrimaryWildEncounterFromUnscheduleIssues_TestWithTime_ExpectEncounter', () => {
    const original = ItineraryItemFormatter.formatClockTime;
    const encounterName = 'Giraffe Encounter';

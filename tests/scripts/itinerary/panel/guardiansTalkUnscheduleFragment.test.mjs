@@ -12,19 +12,6 @@ import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 const issueType = ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS;
 
 
-test('Test_GetGuardiansTalkNamesFromUnscheduleIssues_TestIssues_ExpectNames', () => {
-   const talkName = 'Amur Tiger';
-   const issues = [
-      { type: issueType, items: [{ name: talkName }, { name: '' }] },
-      { type: 'other', items: [{ name: 'Skip' }] },
-   ];
-
-   const names = GuardiansTalkUnscheduleFragment.getGuardiansTalkNamesFromUnscheduleIssues(issues);
-
-   assert.deepEqual(names, [talkName]);
-});
-
-
 test('Test_GetPrimaryGuardiansTalkFromUnscheduleIssues_TestWithTime_ExpectTalk', () => {
    const original = ItineraryItemFormatter.formatClockTime;
    const talkName = 'Amur Tiger';

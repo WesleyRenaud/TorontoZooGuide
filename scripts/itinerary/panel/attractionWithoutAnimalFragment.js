@@ -31,24 +31,8 @@ export class AttractionWithoutAnimalFragment {
 
    }
 
-   static getAttractionNamesFromWithoutAnimalIssues(issues = []) {
-      return ScheduleItemWithoutAnimalFragment.getNamesFromWithoutAnimalIssues(
-         issues,
-         AttractionWithoutAnimalFragment.ATTRACTION_WITHOUT_ANIMAL_CONFIG
-      );
-
-   }
-
    static getAttractionsFromWithoutAnimalIssues(issues = []) {
       return ScheduleItemWithoutAnimalFragment.getItemsFromWithoutAnimalIssues(
-         issues,
-         AttractionWithoutAnimalFragment.ATTRACTION_WITHOUT_ANIMAL_CONFIG
-      );
-
-   }
-
-   static getPrimaryAttractionFromWithoutAnimalIssues(issues = []) {
-      return ScheduleItemWithoutAnimalFragment.getPrimaryFromWithoutAnimalIssues(
          issues,
          AttractionWithoutAnimalFragment.ATTRACTION_WITHOUT_ANIMAL_CONFIG
       );

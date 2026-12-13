@@ -26,19 +26,6 @@ test('Test_HasAttractionWithoutAnimalIssue_TestOtherType_ExpectFalse', () => {
 });
 
 
-test('Test_GetPrimaryAttractionFromWithoutAnimalIssues_TestAttraction_ExpectNoTime', () => {
-   const attractionName = 'Kangaroo Walk-Thru';
-   const issues = [{
-      type: ItineraryErrorType.ATTRACTION_WITHOUT_ANIMAL,
-      items: [{ name: attractionName }],
-   }];
-
-   const attraction = AttractionWithoutAnimalFragment.getPrimaryAttractionFromWithoutAnimalIssues(issues);
-
-   assert.deepEqual(attraction, { attractionName });
-});
-
-
 test('Test_ShowAttractionWithoutAnimalConfirmation_TestMessage_ExpectNoTime', () => {
    const attractionName = 'Kangaroo Walk-Thru';
    let confirmed = false;
@@ -79,24 +66,6 @@ test('Test_ShowAttractionWithoutAnimalConfirmation_TestMissingName_ExpectNoOp', 
    const popup = document.querySelector('.tzg-popup');
 
    assert.equal(popup, null);
-});
-
-
-test('Test_GetAttractionNamesFromWithoutAnimalIssues_TestNamesTimesAndBlanks_ExpectFiltered', () => {
-   const kangaroo = 'Kangaroo Walk-Thru';
-   const splashIsland = 'Splash Island';
-   const issues = [{
-      type: ItineraryErrorType.ATTRACTION_WITHOUT_ANIMAL,
-      items: [
-         { name: `  ${kangaroo}  `, start_time: '11:00' },
-         { name: '   ' },
-         { name: splashIsland, start_time: '2:00 PM' },
-      ],
-   }];
-
-   const names = AttractionWithoutAnimalFragment.getAttractionNamesFromWithoutAnimalIssues(issues);
-
-   assert.deepEqual(names, [kangaroo, splashIsland]);
 });
 
 
