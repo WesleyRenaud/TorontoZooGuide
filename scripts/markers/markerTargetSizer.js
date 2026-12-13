@@ -30,7 +30,7 @@ export class MarkerTargetSizer {
 
    // Capped at the nearest pin's distance so neighbouring hit areas never overlap.
    static computeTargetSizes(centers, minTargetPx = MarkerTargetSizer.WCAG_MIN_TARGET_PX) {
-      return centers.map((center, index) => {
+      return centers.map((_, index) => {
          const nearest = MarkerTargetSizer.findNearestDistance(centers, index);
 
          return Math.min(minTargetPx, nearest);
