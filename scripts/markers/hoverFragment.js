@@ -33,11 +33,21 @@ export class HoverFragment {
          anchorEl = null;
       }
 
+      function handleKeydown(event) {
+         if (event.key !== 'Escape') {
+            return;
+         }
+
+         hide();
+      }
+
       function move() {}
 
       function reposition() {
          place();
       }
+
+      document.addEventListener('keydown', handleKeydown);
 
       return { show, hide, move, reposition };
    }

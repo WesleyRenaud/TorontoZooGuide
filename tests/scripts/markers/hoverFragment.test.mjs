@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { afterEach, beforeEach } from 'node:test';
 
 import { HoverFragment } from '../../../scripts/markers/hoverFragment.js';
 
@@ -9,6 +9,7 @@ function _installTooltipUnit() {
       documentElement: {
          appendChild() {},
       },
+      addEventListener() {},
       createElement() {
          return {
             style: {},
@@ -27,6 +28,46 @@ function _markerAt(top) {
       getBoundingClientRect: () => ({ left: 40, top, width: 20, height: 12 }),
    };
 }
+
+
+let _hoverTooltipEl = null;
+let _hover = null;
+let _keydownHandler = null;
+let _originalAddEventListener = null;
+
+
+function _createHoverTooltipEl() {
+   return {
+      style: { display: 'none' },
+      textContent: '',
+      getBoundingClientRect: () => ({ width: 60, height: 20 }),
+   };
+}
+
+
+function _pressKey(key) {
+   _keydownHandler({ key });
+}
+
+
+beforeEach(() => {
+   _installTooltipUnit();
+   globalThis.window = { innerWidth: 500, innerHeight: 400 };
+   _originalAddEventListener = document.addEventListener;
+   document.addEventListener = (type, handler) => {
+      if (type === 'keydown') {
+         _keydownHandler = handler;
+      }
+   };
+   _hoverTooltipEl = _createHoverTooltipEl();
+   _hover = HoverFragment.createHoverTooltip(_hoverTooltipEl);
+});
+
+
+afterEach(() => {
+   document.addEventListener = _originalAddEventListener;
+   _keydownHandler = null;
+});
 
 
 test('Test_CreateHoverTooltip_TestShow_ExpectVisible', () => {
@@ -105,4 +146,22 @@ test('Test_CreateHoverTooltip_TestHide_ExpectHidden', () => {
    hover.hide();
 
    assert.equal(hoverTooltipEl.style.display, 'none');
+});
+
+
+test('Test_CreateHoverTooltip_TestEscapeKey_ExpectHidden', () => {
+   _hover.show('African Lion', _markerAt(70));
+
+   _pressKey('Escape');
+
+   assert.equal(_hoverTooltipEl.style.display, 'none');
+});
+
+
+test('Test_CreateHoverTooltip_TestOtherKey_ExpectStillVisible', () => {
+   _hover.show('African Lion', _markerAt(70));
+
+   _pressKey('Enter');
+
+   assert.equal(_hoverTooltipEl.style.display, 'block');
 });
