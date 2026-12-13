@@ -75,6 +75,9 @@ def check_python( entry: dict, members: dict, object_shape: bool ) -> list[ str 
 
 
 def check_javascript( entry: dict ) -> list[ str ]:
+   if 'javascriptModule' not in entry:
+      return []
+
    violations: list[ str ] = []
    path = ROOT / entry[ 'javascriptModule' ]
    relative = entry[ 'javascriptModule' ]
