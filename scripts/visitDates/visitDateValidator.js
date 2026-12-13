@@ -166,13 +166,6 @@ export class VisitDateValidator {
    }
 
    /**
-    * @deprecated Use normalizeScheduleTime.
-    */
-   static normalizeItineraryScheduleTime(timeValue) {
-      return VisitDateValidator.normalizeScheduleTime(timeValue);
-   }
-
-   /**
     * True when local wall-clock time is at or after the zoo's close time for the current calendar day.
     */
    static isLocalTimeAtOrPastZooClose(closeTimeStr, now = new Date()) {
