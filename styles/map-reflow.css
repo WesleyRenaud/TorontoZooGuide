@@ -81,6 +81,11 @@ html.map-page {
    --map-marker-reference-height: calc(var(--marker-reference-map-height) * 1px);
 }
 
+html.itinerary-page {
+   --map-marker-reference-width: calc(var(--layout-page-width) - 405px);
+   --map-marker-reference-height: calc(var(--marker-reference-map-height) * 1px);
+}
+
 @media (max-width: 42rem) {
    html.map-page {
       --marker-size: calc(100cqh * var(--marker-map-height-ratio));
