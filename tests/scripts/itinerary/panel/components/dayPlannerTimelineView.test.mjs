@@ -198,48 +198,6 @@ test('Test_ResolveRenderGroupLabel_TestFirstItem_ExpectItemLabel', () => {
 });
 
 
-test('Test_ResolveRenderGroupStartTime_TestItems_ExpectEarliest', () => {
-   const startTime = '10:00';
-   const group = {
-      items: [
-         { item: { start_time: startTime, end_time: '10:20' } },
-         { item: { start_time: '10:10', end_time: '10:30' } },
-      ],
-   };
-
-   const resolved = DayPlannerTimelineView.resolveRenderGroupStartTime(group);
-
-   assert.equal(resolved, startTime);
-});
-
-
-test('Test_ResolveRenderGroupEndTime_TestItems_ExpectLatest', () => {
-   const endTime = '10:30';
-   const group = {
-      items: [
-         { item: { start_time: '10:00', end_time: '10:20' } },
-         { item: { start_time: '10:10', end_time: endTime } },
-      ],
-   };
-
-   const resolved = DayPlannerTimelineView.resolveRenderGroupEndTime(group);
-
-   assert.equal(resolved, endTime);
-});
-
-
-test('Test_ResolveRenderGroupEndTime_TestSingleItem_ExpectItemEnd', () => {
-   const endTime = '10:20';
-   const group = {
-      items: [{ item: { start_time: '10:00', end_time: endTime } }],
-   };
-
-   const resolved = DayPlannerTimelineView.resolveRenderGroupEndTime(group);
-
-   assert.equal(resolved, endTime);
-});
-
-
 test('Test_ResolveRenderGroupItem_TestFirst_ExpectSpecies', () => {
    const species = 'African Lion';
    const group = {

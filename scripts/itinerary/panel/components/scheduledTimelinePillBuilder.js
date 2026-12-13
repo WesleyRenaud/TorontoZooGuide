@@ -196,8 +196,6 @@ export class ScheduledTimelinePillBuilder {
       label,
       durationMinutes,
       {
-         startTime,
-         endTime,
          menuItems = [],
          menuAriaLabel,
          onLabelClick = null,
@@ -238,8 +236,6 @@ export class ScheduledTimelinePillBuilder {
       label,
       durationMinutes,
       {
-         startTime,
-         endTime,
          onLabelClick = null,
          item = null,
       }

@@ -60,18 +60,11 @@ test('Test_AppendTimelinePill_TestBoundaryPlacement_ExpectMarker', () => {
 
 test('Test_AppendScheduledDurationPill_TestDuration_ExpectStripAndPill', () => {
    const { gridLine } = _makeTimelineGridLine();
-   const startTime = '12:00';
    const durationMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
-   const endMinutes = ZooClockTimeHelper.parseMinutes(startTime) + durationMinutes;
-   const hours = Math.floor(endMinutes / 60);
-   const minutes = endMinutes % 60;
-   const endTime = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 
    DayPlannerTimelinePillAppender.appendScheduledDurationPill(gridLine, {
       label: 'African Lion',
       durationMinutes,
-      startTime,
-      endTime,
    });
    const strip = gridLine.querySelector('.itinerary-day-pill-strip');
    const pill = strip?.querySelector('.itinerary-day-scheduled-pill');

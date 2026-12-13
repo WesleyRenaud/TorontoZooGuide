@@ -40,8 +40,6 @@ export class DayPlannerTimelinePillAppender {
          durationMinutes,
          displayDurationMinutes = durationMinutes,
          slotSpanMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES,
-         startTime,
-         endTime,
          groupItems = [],
          menuItems = [],
          menuAriaLabel = '',
@@ -50,8 +48,6 @@ export class DayPlannerTimelinePillAppender {
       }
    ) {
       const pill = ScheduledTimelineView.makeScheduledPill(label, durationMinutes, {
-         startTime,
-         endTime,
          groupItems,
          menuItems,
          menuAriaLabel,
