@@ -7,7 +7,6 @@ from api_test_support.stub_drinking_fountain_coordinator import StubDrinkingFoun
 import pytest
 
 from api import database_connection_provider as connection
-from api.drinking_fountains.controllers.drinking_fountain_controller import DrinkingFountainController
 from api.drinking_fountains.coordinators.drinking_fountain_coordinator import DrinkingFountainCoordinator
 import api.http_request_handler as server
 from api.models.drinking_fountain import DrinkingFountain

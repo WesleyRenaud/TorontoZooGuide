@@ -9,7 +9,6 @@ from api_test_support.stub_event_coordinator import StubEventCoordinator
 import pytest
 
 from api import database_connection_provider as connection
-from api.events.controllers.event_controller import EventController
 from api.events.coordinators.event_coordinator import EventCoordinator
 import api.http_request_handler as server
 from api.models.event import Event

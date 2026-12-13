@@ -150,14 +150,8 @@ class ItineraryController():
       data = handler._read_json_body()
 
       temp = data.get( 'temp' )
-      confirming_fixed_time_item_long_wait = bool(
-         data.get( 'confirmingFixedTimeItemLongWait' ) )
 
-      save_result = ItineraryCoordinator.bulk_schedule_itinerary(
-         visit_date_temp=temp,
-         confirming_fixed_time_item_long_wait=(
-            confirming_fixed_time_item_long_wait ),
- )
+      save_result = ItineraryCoordinator.bulk_schedule_itinerary( visit_date_temp=temp )
 
       response = ItinerarySaveResultResponseBuilder.to_dict(
          save_result,

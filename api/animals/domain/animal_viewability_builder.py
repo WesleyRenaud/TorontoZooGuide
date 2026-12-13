@@ -12,7 +12,6 @@ from ...shared.enums import ScheduleStatus
 from ...shared.value_conversion import ValueConversion
 from ...shared.weather import Weather
 from ...walk_graph.viewing_walk_node_id_applier import ViewingWalkNodeIdApplier
-from ...walk_graph.viewing_walk_node_id_resolver import ViewingWalkNodeIdResolver
 
 
 class AnimalViewabilityBuilder():

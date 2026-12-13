@@ -10,7 +10,7 @@ from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttra
 from api.itinerary.data_access.itinerary_status_provider import ItineraryStatusProvider
 from api.itinerary.data_access.saved_itinerary import SavedItinerary
 from api.itinerary.warnings.schedule_item_not_on_itinerary_warning_builder import ScheduleItemNotOnItineraryWarningBuilder
-from api.shared.enums import ItineraryErrorType, Position
+from api.shared.enums import Position
 
 
 SAVED = SavedItinerary(

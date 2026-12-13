@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from ..data_access.itinerary_status_provider import ItineraryStatusProvider
 from .itinerary_suppressed_warnings_builder import ItinerarySuppressedWarningsBuilder
-from ...shared.calendar_dates import DateValues
 from ...shared.enums import ItineraryErrorType
 from ...types import Types
 from ..validation.itinerary_visit_duration_validator import ItineraryVisitDurationValidator

@@ -8,7 +8,6 @@ from ...scheduled_item import ScheduledItem
 from ..scheduling.core.time_block_builder import TimeBlockBuilder
 from ...shared.calendar_dates import DateValues
 from ...shared.enums import ItineraryErrorType
-from ...types import Types
 
 
 class ScheduleTimeConflictIssueFinder():

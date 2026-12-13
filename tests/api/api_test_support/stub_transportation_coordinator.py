@@ -6,7 +6,6 @@ from api_test_support.coordinator_call import CoordinatorCall
 
 from api.models.active_transportation_route import ActiveTransportationRoute
 from api.models.transportation import Transportation
-from api.models.transportation_station import TransportationStation
 
 
 class StubTransportationCoordinator():

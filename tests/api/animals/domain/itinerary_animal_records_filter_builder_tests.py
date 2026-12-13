@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from datetime import date
-
 from api.animals.data_access.animal_viewability_record import AnimalViewabilityRecord
 from api.animals.domain.itinerary_animal_records_filter_builder import ItineraryAnimalRecordsFilterBuilder
 

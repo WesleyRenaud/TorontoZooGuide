@@ -6,7 +6,6 @@ import pytest
 
 from api.models.zoo_hours import ZooHours
 from api.shared.calendar_dates import CalendarDates
-from api.types import Types
 from api.zoo_hours.coordinators.zoo_hours_coordinator import ZooHoursCoordinator
 from api.zoo_hours.data_access.zoo_hours_provider import ZooHoursProvider
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord

@@ -42,7 +42,6 @@ class BulkScheduleItineraryRunner():
          guardians_coordinator: type[ GuardiansCoordinator ],
          wild_encounter_coordinator: type[ WildEncounterCoordinator ],
          visit_date_temp: float | None = None,
-         confirming_fixed_time_item_long_wait: bool = False,
          animals_to_schedule: list[ ItineraryAnimalRecord ] | None = None,
          stops_to_schedule: list[ LoopScheduleStop.Stop ] | None = None ) -> ItinerarySaveResult:
       itinerary_context = ItineraryScheduleContextBuilder.build(

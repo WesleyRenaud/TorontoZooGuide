@@ -156,7 +156,6 @@ def Test_BulkScheduleItinerary_TestRunner_ExpectDelegated(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    stops = [ object() ]
    captured: dict[ str, object ] = {}
-   confirming_fixed_time_item_long_wait = True
 
    monkeypatch.setattr(
       ItineraryProvider,
@@ -176,15 +175,12 @@ def Test_BulkScheduleItinerary_TestRunner_ExpectDelegated(
 
    monkeypatch.setattr( BulkScheduleItineraryRunner, 'run', run )
 
-   result = ItineraryCoordinator.bulk_schedule_itinerary(
-      visit_date_temp=VISIT_DATE_TEMP,
-      confirming_fixed_time_item_long_wait=confirming_fixed_time_item_long_wait )
+   result = ItineraryCoordinator.bulk_schedule_itinerary( visit_date_temp=VISIT_DATE_TEMP )
 
    assert result is SAVE_RESULT
    assert captured[ 'conn' ] is STUB_REQUEST_CONNECTION
    assert captured[ 'kwargs' ][ 'stops_to_schedule' ] is stops
    assert captured[ 'kwargs' ][ 'visit_date_temp' ] == VISIT_DATE_TEMP
-   assert captured[ 'kwargs' ][ 'confirming_fixed_time_item_long_wait' ] is confirming_fixed_time_item_long_wait
 
 
 def Test_ClearItinerary_TestProvider_ExpectCleared(

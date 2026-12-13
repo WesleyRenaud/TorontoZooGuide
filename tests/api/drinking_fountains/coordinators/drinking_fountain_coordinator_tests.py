@@ -16,7 +16,6 @@ from api.drinking_fountains.status.drinking_fountain_closed_status import Drinki
 from api.drinking_fountains.status.drinking_fountain_status_builder import DrinkingFountainStatusBuilder
 from api.models.drinking_fountain import DrinkingFountain
 from api.shared.calendar_dates import CalendarDates
-from api.types import Types
 
 VISIT_DAY = 15
 VISIT_MONTH = 'June'
