@@ -163,6 +163,14 @@ html.itinerary-page {
       container-type: size;
    }
 
+   .itinerary-page #mapStage {
+      container-type: size;
+   }
+
+   html.itinerary-page {
+      --marker-size: calc(100cqh * var(--marker-map-height-ratio));
+   }
+
    .map-page #tooltip {
       box-sizing: border-box;
       width: min(318px, calc(100% - 24px));
