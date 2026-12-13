@@ -11,7 +11,7 @@ export class WheelBlocker {
 
             if (!overlay.contains(e.target)) return;
 
-            const scroller = WheelBlockerHelper.findScrollableAncestor(e.target, overlay);
+            const scroller = WheelBlockerHelper.findScrollableAncestor(e.target, overlay.parentElement);
 
             if (scroller) {
                e.stopPropagation();

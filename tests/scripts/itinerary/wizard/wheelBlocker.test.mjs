@@ -72,3 +72,37 @@ test('Test_BlockMapWheelWhileWizardOpen_TestScrollableTarget_ExpectPropagationSt
    assert.deepEqual(prevented, []);
    assert.deepEqual(stopped, [true]);
 });
+
+
+test('Test_BlockMapWheelWhileWizardOpen_TestOverlayScrollable_ExpectNotPrevented', () => {
+   const mountEl = document.createElement('div');
+   const overlay = document.createElement('div');
+   overlay.className = 'itin-overlay';
+   overlay.scrollHeight = 900;
+   overlay.clientHeight = 250;
+   const target = document.createElement('div');
+   overlay.appendChild(target);
+   mountEl.appendChild(overlay);
+   const original = window.getComputedStyle;
+   window.getComputedStyle = (element) => ({
+      overflowY: element === overlay ? 'auto' : 'visible',
+   });
+   globalThis.getComputedStyle = window.getComputedStyle;
+   const prevented = [];
+   const stopped = [];
+
+   using cleanup = deferCleanup(() => {
+      window.getComputedStyle = original;
+      globalThis.getComputedStyle = original;
+   });
+
+   WheelBlocker.blockMapWheelWhileWizardOpen(mountEl);
+   mountEl.listeners.wheel({
+      target,
+      preventDefault: () => { prevented.push(true); },
+      stopPropagation: () => { stopped.push(true); },
+   });
+
+   assert.deepEqual(prevented, []);
+   assert.deepEqual(stopped, [true]);
+});
