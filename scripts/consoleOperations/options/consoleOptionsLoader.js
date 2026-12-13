@@ -150,14 +150,6 @@ export class ConsoleOptionsLoader {
       return result.transportation_stations;
    }
 
-   static async loadGuardiansTalks() {
-      return ConsoleOptionsLoaderHelper.loadCachedOptions({
-         cacheKey: 'guardiansTalks',
-         fetchOptions: ConsoleOperationsClient.getGuardiansTalkNameOptions,
-         resultKey: ScheduleItemKind.GUARDIANS_TALK.itemType,
-      });
-   }
-
    static async loadWildEncounters() {
       return ConsoleOptionsLoaderHelper.loadCachedOptions({
          cacheKey: 'wildEncounters',

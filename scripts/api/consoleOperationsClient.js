@@ -45,10 +45,6 @@ export class ConsoleOperationsClient {
       return ApiClient.postJson('/get-closed-transportation-station-options', {});
    }
 
-   static getGuardiansTalkNameOptions() {
-      return ApiClient.postJson('/get-guardians-talk-names', {});
-   }
-
    static getWildEncounterNameOptions() {
       return ApiClient.postJson('/get-wild-encounter-names', {});
    }
