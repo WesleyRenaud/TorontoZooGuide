@@ -192,7 +192,6 @@ test('Test_RequestSetItineraryConfirmation_TestConfirm_ExpectConfirmedResult', a
          confirmHandler = onConfirm;
       },
       initialResult: { issues: ['a'] },
-      payload: { date },
       diffBaseline,
       buildConfirmedPayload: () => confirmedPayload,
       beforeConfirm: async (...args) => {
@@ -236,7 +235,6 @@ test('Test_RequestSetItineraryConfirmation_TestCancel_ExpectCancelledResult', as
          cancelHandler = onCancel;
       },
       initialResult: { issues },
-      payload: {},
       diffBaseline: null,
       buildConfirmedPayload: () => ({}),
    });
