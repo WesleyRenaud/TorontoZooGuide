@@ -11,6 +11,7 @@ from ...shared.calendar_dates import DateValues
 from ...shared.constants import Constants
 from ...shared.value_conversion import ValueConversion
 from ...types import Types
+from ...walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 
 class SelectedExhibitDateChangeAnimalsBuilder():
@@ -117,7 +118,7 @@ class SelectedExhibitDateChangeAnimalsBuilder():
          selected_exhibits: list[ str ],
          visit_date: Types.DateInput,
          visit_date_temp: float | None = None,
-         threshold: int | None = None ) -> dict[ tuple[ str, str, str | None ], int | None ]:
+         threshold: int | None = None ) -> dict[ ViewingSpotNameKey, int | None ]:
       if not selected_exhibits:
          return {}
 
@@ -133,7 +134,7 @@ class SelectedExhibitDateChangeAnimalsBuilder():
          exhibits_to_include=list( selected_exhibits ) )
 
       return {
-         ViewingSpotKeyBuilder.from_animal( animal ): animal.likelihood
+         ViewingSpotNameKey( *ViewingSpotKeyBuilder.from_animal( animal ) ): animal.likelihood
          for animal in animals
          if animal.exhibit != None
       }

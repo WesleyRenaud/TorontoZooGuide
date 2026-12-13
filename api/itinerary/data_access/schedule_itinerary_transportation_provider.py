@@ -7,6 +7,7 @@ from .itinerary_transportation_route_marker_provider import ItineraryTransportat
 from ...shared.calendar_dates import DateValues
 from ...shared.enums.position import Position
 from ..transportation.timed_transportation_leg_expander import TimedTransportationLegExpander
+from ..transportation.transportation_ride_segment import TransportationRideSegment
 from ..transportation.transportation_route_leg_segment import TransportationRouteLegSegment
 from ...types import Types
 
@@ -55,7 +56,7 @@ class ScheduleItineraryTransportationProvider():
          name=name,
          added_as_attraction=added_as_attraction,
          route=route,
-         segments=[ ( start_time, legs ) ] )
+         segments=[ TransportationRideSegment( start_time, legs ) ] )
 
 
    @classmethod
@@ -65,7 +66,7 @@ class ScheduleItineraryTransportationProvider():
          name: str,
          added_as_attraction: bool,
          route: str,
-         segments: list[ tuple[ Types.ScheduleTimeKey, list[ TransportationRouteLegSegment ] ] ],
+         segments: list[ TransportationRideSegment ],
    ) -> bool:
       if not segments:
          return False

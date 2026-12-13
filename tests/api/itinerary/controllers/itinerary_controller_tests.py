@@ -10,7 +10,6 @@ import pytest
 
 from api import database_connection_provider as connection
 import api.http_request_handler as server
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
 from api.itinerary.conflicts.visit_window_overflow_keep_item import VisitWindowOverflowKeepItem
 from api.itinerary.coordinators.itinerary_coordinator import ItineraryCoordinator
@@ -35,6 +34,7 @@ from api.shared.enums.api_error_type import ApiErrorType
 from api.shared.enums.schedule_item_kind import ScheduleItemKind
 from api.shared.itinerary_config_builder import ItineraryConfigBuilder
 from api.types import Types
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 
 ANIMAL_EXHIBIT = 'Africa Savanna'
@@ -328,7 +328,7 @@ def Test_AcceptItinerary_TestHttpRequest_ExpectAccepted(
 def Test_UnscheduleItineraryItem_TestHttpRequest_ExpectMapsAnimalKey(
       stub_itinerary_coordinator: StubItineraryCoordinator ) -> None:
    item_type = ScheduleItemKind.ANIMAL.item_type
-   key = AnimalScheduleItemKey.wire( ANIMAL_SPECIES, ANIMAL_EXHIBIT )
+   key = ViewingSpotNameKey.wire( ANIMAL_SPECIES, ANIMAL_EXHIBIT )
    save_result = ItinerarySaveResult( itinerary=Itinerary( date=VISIT_DATE ) )
    handler = make_handler(
       '/unschedule-itinerary-item',
@@ -462,7 +462,7 @@ def Test_AcceptItinerary_TestAttractionsToKeep_ExpectMapsPayload(
 def Test_ScheduleItineraryItem_TestHttpRequest_ExpectMapsPayload(
       stub_itinerary_coordinator: StubItineraryCoordinator ) -> None:
    item_type = ScheduleItemKind.ANIMAL.item_type
-   key = AnimalScheduleItemKey.wire( ANIMAL_SPECIES, ANIMAL_EXHIBIT )
+   key = ViewingSpotNameKey.wire( ANIMAL_SPECIES, ANIMAL_EXHIBIT )
    start_time = '14:00'
    duration_minutes = 20
    confirming_schedule_item_not_on_itinerary = True

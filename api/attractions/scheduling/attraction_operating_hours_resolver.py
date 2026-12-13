@@ -7,6 +7,7 @@ from ..data_access.attraction_record import AttractionRecord
 from ...shared.calendar_dates import CalendarDates
 from ...shared.calendar_dates import DateValues
 from ...shared.operating_hours import OperatingHours
+from ...shared.schedule_time_range import ScheduleTimeRange
 from ...types import Types
 
 
@@ -73,11 +74,11 @@ class AttractionOperatingHoursResolver():
          cls,
          attraction_record: AttractionRecord,
          *,
-         visit_date: date ) -> tuple[ Types.ScheduleTimeKey, Types.ScheduleTimeKey ]:
+         visit_date: date ) -> ScheduleTimeRange:
       if CalendarDates.is_weekend_or_holiday( d=visit_date ):
-         return (
+         return ScheduleTimeRange(
             attraction_record.weekend_holiday_start_time,
             attraction_record.weekend_holiday_end_time )
-      return (
+      return ScheduleTimeRange(
          attraction_record.weekday_start_time,
          attraction_record.weekday_end_time )

@@ -4,7 +4,6 @@ import sqlite3
 
 import pytest
 
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_status_provider import ItineraryStatusProvider
 from api.itinerary.data_access.saved_itinerary import SavedItinerary
@@ -14,6 +13,7 @@ from api.itinerary.results.itinerary_save_result import ItinerarySaveResult
 from api.itinerary.scheduling.items.itinerary_save_result_builder import ItinerarySaveResultBuilder
 from api.itinerary.scheduling.items.listed_schedule_item_persister import ListedScheduleItemPersister
 from api.shared.enums import ItineraryErrorType
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 
 SAVED_ITINERARY = SavedItinerary(
@@ -29,12 +29,12 @@ SAVED_ITINERARY = SavedItinerary(
    ],
 )
 
-SCHEDULE_ITEM_KEY = AnimalScheduleItemKey(
+SCHEDULE_ITEM_KEY = ViewingSpotNameKey(
    species='African Lion',
    exhibit='Africa Savanna',
 )
 
-MISSING_ITEM_KEY = AnimalScheduleItemKey(
+MISSING_ITEM_KEY = ViewingSpotNameKey(
    species='Cheetah',
    exhibit='Indo-Malaya Outdoor',
 )

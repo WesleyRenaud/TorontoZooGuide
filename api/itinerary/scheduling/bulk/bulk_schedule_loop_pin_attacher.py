@@ -8,6 +8,7 @@ from ....models import Itinerary
 from ...routing.itinerary_schedule_window import ItineraryScheduleWindow
 from ...routing.itinerary_stop import ItineraryStop
 from ...routing.loop_schedule_pin import LoopSchedulePin
+from .separated_schedule_boundaries import SeparatedScheduleBoundaries
 from ....shared.enums import ScheduleItemKind
 from ....types import Types
 from ....wild_encounters.data_access.wild_encounter_meeting_spot_loop_pin_provider import WildEncounterMeetingSpotLoopPinProvider
@@ -21,7 +22,7 @@ class BulkScheduleLoopPinAttacher():
          conn: Types.Connection,
          itinerary: Itinerary,
          fixed_time_stops: list[ ItineraryStop ],
-      ) -> tuple[ list[ ItineraryStop ], list[ LoopSchedulePin ] ]:
+      ) -> SeparatedScheduleBoundaries:
       fixed_guardians_talk_stops = {
          fixed_time_stop.item_key: fixed_time_stop
          for fixed_time_stop in fixed_time_stops
@@ -79,7 +80,7 @@ class BulkScheduleLoopPinAttacher():
 
       loop_pins.sort( key=lambda loop_pin: loop_pin.start_seconds )
 
-      return fixed_time_stops, loop_pins
+      return SeparatedScheduleBoundaries( fixed_time_stops, loop_pins )
 
 
    @classmethod

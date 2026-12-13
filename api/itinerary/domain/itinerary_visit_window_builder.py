@@ -4,6 +4,7 @@ from ..data_access.itinerary_provider import ItineraryProvider
 from ..data_access.unschedule_itinerary_item_provider import UnscheduleItineraryItemProvider
 from ...shared.calendar_dates import DateValues
 from ...shared.enums import ItineraryEventType
+from ...shared.schedule_time_range import ScheduleTimeRange
 from ...types import Types
 
 
@@ -32,15 +33,15 @@ class ItineraryVisitWindowBuilder():
          end_time: Types.ScheduleTimeKey,
          *,
          arrival_time: Types.ScheduleTimeKey,
-         departure_time: Types.ScheduleTimeKey ) -> tuple[ Types.ScheduleTimeKey, Types.ScheduleTimeKey ]:
+         departure_time: Types.ScheduleTimeKey ) -> ScheduleTimeRange:
       if cls.schedule_time_occurs_outside(
             start_time,
             end_time,
             arrival_time=arrival_time,
             departure_time=departure_time ):
-         return ( None, None )
+         return ScheduleTimeRange( None, None )
 
-      return ( start_time, end_time )
+      return ScheduleTimeRange( start_time, end_time )
 
 
    @classmethod

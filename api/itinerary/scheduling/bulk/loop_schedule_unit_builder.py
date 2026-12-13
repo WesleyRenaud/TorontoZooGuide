@@ -7,6 +7,7 @@ from .loop_schedule_stop_extractor import LoopScheduleStopExtractor
 from .loop_schedule_unit import LoopScheduleUnit
 from ...routing.transportation_walk_node_resolver import TransportationWalkNodeResolver
 from ....shared.enums.position import Position
+from .walk_endpoint_node_ids import WalkEndpointNodeIds
 from ....walk_graph.domain.loop_side_cluster_id import LoopSideClusterId
 from ....walk_graph.domain.map_location_kind import MapLocationKind
 from ....walk_graph.domain.master_route_loop import MasterRouteLoop
@@ -121,11 +122,11 @@ class LoopScheduleUnitBuilder():
    @classmethod
    def _walk_endpoint_node_ids_for_stops(
          cls,
-         stops: list[ LoopScheduleStop.Stop ] ) -> tuple[ str | None, str | None ]:
+         stops: list[ LoopScheduleStop.Stop ] ) -> WalkEndpointNodeIds:
       if not stops:
-         return None, None
+         return WalkEndpointNodeIds( None, None )
 
-      return (
+      return WalkEndpointNodeIds(
          cls.walk_node_id_for_stop( stops[ Position.FIRST ] ),
          cls.walk_node_id_for_stop( stops[ Position.LAST ] ),
       )

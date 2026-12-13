@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from ...models import TransportationStation
 from ...models.active_transportation_route import ActiveTransportationRoute
+from .resolved_transportation_route import ResolvedTransportationRoute
 from ...shared.calendar_dates import CalendarDates
 from ...shared.enums.position import Position
 from ...shared.enums.transportation_route_id import TransportationRouteId
@@ -42,9 +43,11 @@ class ActiveTransportationRouteBuilder():
          requested_route: str,
          active_route: str | None,
          day_route: str | None,
-         valid_routes: list[ str ] ) -> tuple[ str, str ]:
+         valid_routes: list[ str ] ) -> ResolvedTransportationRoute:
       if cls.is_valid_transportation_route( requested_route, valid_routes ):
-         return requested_route, TransportationRouteSource.MANUAL.value
+         return ResolvedTransportationRoute(
+            requested_route,
+            TransportationRouteSource.MANUAL.value )
       return cls.resolve_transportation_route(
          requested_route,
          active_route,
@@ -58,7 +61,7 @@ class ActiveTransportationRouteBuilder():
          requested_route: str,
          active_route: str | None,
          day_route: str | None,
-         valid_routes: list[ str ] ) -> tuple[ str, str ]:
+         valid_routes: list[ str ] ) -> ResolvedTransportationRoute:
       route = requested_route
       route_source = TransportationRouteSource.MANUAL
 
@@ -77,7 +80,7 @@ class ActiveTransportationRouteBuilder():
             else valid_routes[ Position.FIRST ] if valid_routes else TransportationRouteId.SUMMER.value
          )
 
-      return route, route_source.value
+      return ResolvedTransportationRoute( route, route_source.value )
 
 
    @classmethod

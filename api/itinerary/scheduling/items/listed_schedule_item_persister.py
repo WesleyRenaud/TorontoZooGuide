@@ -6,6 +6,7 @@ from ...data_access.itinerary_provider import ItineraryProvider
 from ...data_access.saved_itinerary import SavedItinerary
 from .itinerary_save_result_builder import ItinerarySaveResultBuilder
 from .listed_schedule_item_key import ListedScheduleItemKey
+from .listed_schedule_item_preparation import ListedScheduleItemPreparation
 from .listed_schedule_target_resolver import ListedScheduleTargetResolver
 from ...results.itinerary_save_result import ItinerarySaveResult
 from ..scheduled_activity_visit_times_coverer import ScheduledActivityVisitTimesCoverer
@@ -24,7 +25,7 @@ class ListedScheduleItemPersister():
          *,
          itinerary_context: dict[ str, Any ],
          confirming_schedule_item_not_on_itinerary: bool,
-         ) -> tuple[ list[ ItineraryErrorType ], ItinerarySaveResult | None ]:
+         ) -> ListedScheduleItemPreparation:
       suppressed_warnings: list[ ItineraryErrorType ] = []
 
       if ScheduleItemNotOnItineraryWarningBuilder.is_required(
@@ -35,7 +36,7 @@ class ListedScheduleItemPersister():
                confirming_schedule_item_not_on_itinerary
             ),
             suppressed_warnings=suppressed_warnings ):
-         return (
+         return ListedScheduleItemPreparation(
             suppressed_warnings,
             ItinerarySaveResultBuilder.save_result(
                conn,
@@ -44,7 +45,7 @@ class ListedScheduleItemPersister():
                **itinerary_context ),
          )
 
-      return ( suppressed_warnings, None )
+      return ListedScheduleItemPreparation( suppressed_warnings, None )
 
 
    @classmethod

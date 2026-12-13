@@ -8,6 +8,7 @@ from api.shared.date_values import DateValues
 from api.shared.text_values import TextValues
 from api.updates.domain.update_type import UpdateType
 from .closure_notice_dates import ClosureNoticeDates
+from .closure_realignment import ClosureRealignment
 from .closure_update import ClosureUpdate
 from .closure_update_plan import ClosureUpdatePlan
 from .website_closure import WebsiteClosure
@@ -215,7 +216,7 @@ class ClosureUpdateBuilder():
          cls,
          notices: list[ WebsiteClosure ],
          closures: list[ Update ],
-         today: date ) -> tuple[ list[ ClosureUpdate ], list[ ClosureUpdate ] ]:
+         today: date ) -> ClosureRealignment:
       extended = []
       trimmed = []
 
@@ -247,7 +248,7 @@ class ClosureUpdateBuilder():
          if extension != None:
             extended.append( extension )
 
-      return extended, trimmed
+      return ClosureRealignment( extended, trimmed )
 
 
    @classmethod

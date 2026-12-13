@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -12,6 +13,11 @@ from tools.checks.animal_closure_off_display_extension_checker import AnimalClos
 from tools.checks.animal_detail_image import AnimalDetailImage
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
+
+
+class AnimalScope( NamedTuple ):
+   species: str
+   scope: str
 
 
 TODAY = date( 2026, 11, 8 )
@@ -152,7 +158,7 @@ def _line( species: str, exhibit: str, scope: str ) -> str:
    return '\n'.join( lines )
 
 
-def _ends( path: Path ) -> dict[ tuple[ str, str ], str | None ]:
+def _ends( path: Path ) -> dict[ AnimalScope, str | None ]:
    connection = sqlite3.connect( path )
    rows = connection.execute(
       """   SELECT SPECIES, VIEWING_SCOPE, OFF_DISPLAY_END
@@ -161,7 +167,7 @@ def _ends( path: Path ) -> dict[ tuple[ str, str ], str | None ]:
    ).fetchall()
    connection.close()
    return {
-      ( species, scope ): end
+      AnimalScope( species, scope ): end
       for species, scope, end in rows
    }
 
@@ -193,12 +199,12 @@ def Test_CheckSchedules_TestLinkedAnimalReturnsTomorrow_ExpectClosureExtended(
    assert _update_end( database, ORANGUTAN_UPDATE ) == EXTENDED.isoformat()
    assert _update_end( database, EURASIA_UPDATE ) == None
    ends = _ends( database )
-   assert ends[ ( ORANGUTAN, 'Indoor habitat' ) ] == EXTENDED.isoformat()
+   assert ends[ AnimalScope( ORANGUTAN, 'Indoor habitat' ) ] == EXTENDED.isoformat()
    assert ends[ ( ORANGUTAN, 'Outdoor habitat' ) ] == EXTENDED.isoformat()
-   assert ends[ ( GIBBON, 'Gibbon habitat' ) ] == EXTENDED.isoformat()
+   assert ends[ AnimalScope( GIBBON, 'Gibbon habitat' ) ] == EXTENDED.isoformat()
    assert ends[ ( TAPIR, 'Tapir habitat' ) ] == LAST_DAY
    assert ends[ ( SEASONAL, 'Seasonal habitat' ) ] == LAST_DAY
-   assert ends[ ( PANDA, 'Panda habitat' ) ] == LAST_DAY
+   assert ends[ AnimalScope( PANDA, 'Panda habitat' ) ] == LAST_DAY
    assert output == (
       CheckReport.heading( 'closureOffDisplay', TODAY )
       + '\n\n'
@@ -228,8 +234,8 @@ def Test_CheckSchedules_TestReturningTomorrowNotOnWebsite_ExpectUnchanged(
    assert CheckReport.fixed_count == 0
    assert capsys.readouterr().out == ''
    assert _update_end( database, ORANGUTAN_UPDATE ) == LAST_DAY
-   assert _ends( database )[ ( ORANGUTAN, 'Indoor habitat' ) ] == LAST_DAY
-   assert _ends( database )[ ( GIBBON, 'Gibbon habitat' ) ] == LATER
+   assert _ends( database )[ AnimalScope( ORANGUTAN, 'Indoor habitat' ) ] == LAST_DAY
+   assert _ends( database )[ AnimalScope( GIBBON, 'Gibbon habitat' ) ] == LATER
 
 
 def Test_CheckSchedules_TestEndInsideTheMonth_ExpectExtended(
@@ -260,9 +266,9 @@ def Test_CheckSchedules_TestEndInsideTheMonth_ExpectExtended(
 
    assert result == 0
    assert CheckReport.fixed_count == 4
-   assert _ends( database )[ ( ORANGUTAN, 'Indoor habitat' ) ] == EXTENDED.isoformat()
-   assert _ends( database )[ ( GIBBON, 'Gibbon habitat' ) ] == EXTENDED.isoformat()
-   assert _ends( database )[ ( PANDA, 'Panda habitat' ) ] == EXTENDED.isoformat()
+   assert _ends( database )[ AnimalScope( ORANGUTAN, 'Indoor habitat' ) ] == EXTENDED.isoformat()
+   assert _ends( database )[ AnimalScope( GIBBON, 'Gibbon habitat' ) ] == EXTENDED.isoformat()
+   assert _ends( database )[ AnimalScope( PANDA, 'Panda habitat' ) ] == EXTENDED.isoformat()
    assert _update_end( database, ORANGUTAN_UPDATE ) == EXTENDED.isoformat()
    assert _update_end( database, EURASIA_UPDATE ) == None
    assert CheckReport.category_line( 'checks.closureOffDisplayEndingWithinTheMonth', 4 ) in capsys.readouterr().out
@@ -297,7 +303,7 @@ def Test_CheckSchedules_TestEndAlreadyAMonthOut_ExpectUnchanged(
    assert result == 0
    assert CheckReport.fixed_count == 0
    assert capsys.readouterr().out == ''
-   assert _ends( database )[ ( ORANGUTAN, 'Indoor habitat' ) ] == kept
-   assert _ends( database )[ ( GIBBON, 'Gibbon habitat' ) ] == kept
+   assert _ends( database )[ AnimalScope( ORANGUTAN, 'Indoor habitat' ) ] == kept
+   assert _ends( database )[ AnimalScope( GIBBON, 'Gibbon habitat' ) ] == kept
    assert _update_end( database, ORANGUTAN_UPDATE ) == kept
    assert _update_end( database, EURASIA_UPDATE ) == None

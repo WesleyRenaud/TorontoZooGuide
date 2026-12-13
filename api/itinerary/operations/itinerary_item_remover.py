@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from ..animal_schedule_item_key import AnimalScheduleItemKey
 from ...animals.coordinators.animal_coordinator import AnimalCoordinator
 from ..attraction_schedule_item_key import AttractionScheduleItemKey
 from ...attractions.coordinators.attraction_coordinator import AttractionCoordinator
@@ -22,6 +21,7 @@ from ..scheduling.scheduled_endpoint_visit_times_syncer import ScheduledEndpoint
 from ...shared.enums import ItineraryEventType
 from ..transportation_schedule_item_key import TransportationScheduleItemKey
 from ...types import Types
+from ...walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 from ..wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
 from ...wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
@@ -42,7 +42,7 @@ class ItineraryItemRemover():
          cls,
          cur: Types.Cursor,
          schedule_item_key: ScheduleItemKey.Key ) -> None:
-      if isinstance( schedule_item_key, AnimalScheduleItemKey ):
+      if isinstance( schedule_item_key, ViewingSpotNameKey ):
          RemoveItineraryItemProvider.delete_itinerary_animal(
             cur,
             species=schedule_item_key.species,

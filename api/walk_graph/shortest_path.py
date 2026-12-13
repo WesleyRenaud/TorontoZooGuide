@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .walk_graph_neighbor import WalkGraphNeighbor
+
 
 @dataclass( frozen=True )
 class ShortestPath:
@@ -9,4 +11,4 @@ class ShortestPath:
    length_px: float
 
 
-WalkGraphAdjacency = dict[ str, list[ tuple[ str, float ] ] ]
+WalkGraphAdjacency = dict[ str, list[ WalkGraphNeighbor ] ]

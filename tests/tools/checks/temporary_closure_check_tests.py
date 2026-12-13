@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -13,6 +14,14 @@ from tools.checks.gift_shop_temporary_closure_checker import GiftShopTemporaryCl
 from tools.checks.restaurant_temporary_closure_checker import RestaurantTemporaryClosureChecker
 from tools.checks.temporary_closure_reader import TemporaryClosureReader
 from tools.checks.website_page import WebsitePage
+
+
+class ScheduleOverride( NamedTuple ):
+   place: str
+   start: str
+   end: str | None
+   is_closed: int
+   message: str | None
 
 
 TODAY = date( 2026, 11, 15 )
@@ -110,7 +119,7 @@ def insert_override(
    connection.close()
 
 
-def overrides( path: Path ) -> list[ tuple[ str, str, str | None, int, str | None ] ]:
+def overrides( path: Path ) -> list[ ScheduleOverride ]:
    connection = sqlite3.connect( path )
    loaded = []
 
@@ -129,7 +138,7 @@ def overrides( path: Path ) -> list[ tuple[ str, str, str | None, int, str | Non
       )
 
    connection.close()
-   return [ tuple( row ) for row in loaded ]
+   return [ ScheduleOverride( *row ) for row in loaded ]
 
 
 def notice( html: str, place: str ) -> str:
@@ -179,7 +188,7 @@ def Test_CheckSchedules_TestNewNotice_ExpectMonthWindow(
    assert result == 0
    assert 'Photo: images/details/attractions/splash-island.png' in output
    assert overrides( database_path ) == [
-      (
+      ScheduleOverride(
          'Splash Island',
          '2026-11-15',
          '2026-12-15',
@@ -215,7 +224,7 @@ def Test_CheckSchedules_TestMissingNotice_ExpectOpened(
    assert result == 0
    assert 'Photo: images/details/restaurants/caribou-cafe.png' in output
    assert overrides( database_path ) == [
-      (
+      ScheduleOverride(
          'Caribou Café',
          '2026-11-01',
          '2026-11-14',
@@ -250,7 +259,7 @@ def Test_CheckSchedules_TestShortWindow_ExpectExtended(
    assert result == 0
    assert 'Photo: images/details/gift-shops/zootique.png' in output
    assert overrides( database_path ) == [
-      ( 'Zootique', '2026-11-01', '2026-12-15', 1, message ),
+      ScheduleOverride( 'Zootique', '2026-11-01', '2026-12-15', 1, message ),
    ]
 
 
@@ -278,7 +287,7 @@ def Test_CheckSchedules_TestChangedSentence_ExpectNewClosure(
    assert result == 0
    assert 'Photo: images/details/attractions/waterside-theatre.png' in output
    assert overrides( database_path ) == [
-      (
+      ScheduleOverride(
          'Waterside Theatre',
          '2026-11-01',
          '2026-11-14',
@@ -333,7 +342,7 @@ def Test_CheckSchedules_TestEndPastHorizon_ExpectNoChange(
 
    assert result == 0
    assert overrides( database_path ) == [
-      ( 'Zootique', '2026-11-01', '2026-12-20', 1, message ),
+      ScheduleOverride( 'Zootique', '2026-11-01', '2026-12-20', 1, message ),
    ]
 
 
@@ -364,14 +373,14 @@ def Test_CheckSchedules_TestNamedDay_ExpectThatDayOnly(
    assert result == 0
    assert 'December 9, 2026' in output
    assert overrides( database_path ) == [
-      ( 'Wildlife Health & Science Centre', '2026-12-09', '2026-12-09', 1, message ),
+      ScheduleOverride( 'Wildlife Health & Science Centre', '2026-12-09', '2026-12-09', 1, message ),
    ]
 
    again = check( database_path, html, monkeypatch, AttractionTemporaryClosureChecker )
 
    assert again == 0
    assert overrides( database_path ) == [
-      ( 'Wildlife Health & Science Centre', '2026-12-09', '2026-12-09', 1, message ),
+      ScheduleOverride( 'Wildlife Health & Science Centre', '2026-12-09', '2026-12-09', 1, message ),
    ]
 
 
@@ -401,7 +410,7 @@ def Test_CheckSchedules_TestLapsedAndStillListedSplashIsland_ExpectEndExtendedSt
    assert result == 0
    assert CheckReport.fixed_count == 1
    assert overrides( database_path ) == [
-      ( 'Splash Island', '2026-10-01', '2026-12-15', 1, message ),
+      ScheduleOverride( 'Splash Island', '2026-10-01', '2026-12-15', 1, message ),
    ]
 
 
@@ -431,7 +440,7 @@ def Test_CheckSchedules_TestLapsedAndStillListedCaribouCafe_ExpectEndExtendedSta
    assert result == 0
    assert CheckReport.fixed_count == 1
    assert overrides( database_path ) == [
-      ( 'Caribou Café', '2026-10-01', '2026-12-15', 1, message ),
+      ScheduleOverride( 'Caribou Café', '2026-10-01', '2026-12-15', 1, message ),
    ]
 
 
@@ -461,7 +470,7 @@ def Test_CheckSchedules_TestLapsedAndStillListedZootique_ExpectEndExtendedStartK
    assert result == 0
    assert CheckReport.fixed_count == 1
    assert overrides( database_path ) == [
-      ( 'Zootique', '2026-10-01', '2026-12-15', 1, message ),
+      ScheduleOverride( 'Zootique', '2026-10-01', '2026-12-15', 1, message ),
    ]
 
 

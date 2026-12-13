@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -28,6 +29,12 @@ from api.walk_graph.domain.walk_graph import WalkGraph
 from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 from api.walk_graph.shortest_path import WalkGraphAdjacency
 from api.walk_graph.walk_graph_adjacency_builder import WalkGraphAdjacencyBuilder
+
+
+class AnimalTimeUpdate( NamedTuple ):
+   species: str
+   start_time: str
+   end_time: str
 
 
 MAIN = 'Main Zoomobile Station'
@@ -578,7 +585,7 @@ def Test_ApplyTimeline_TestRidePastAnimalStart_ExpectShiftBumpAndPersisted(
          TransportationRouteLegSegment( CANADA, AFRICA, 10 ),
       ],
       remaining_walk_px=1.0 )
-   animal_updates: list[ tuple[ str, str, str ] ] = []
+   animal_updates: list[ AnimalTimeUpdate ] = []
    ride_segments: list[ object ] = []
    walk_graph = _domain_walk_graph()
    adjacency = WalkGraphAdjacencyBuilder.build( walk_graph )
@@ -590,7 +597,7 @@ def Test_ApplyTimeline_TestRidePastAnimalStart_ExpectShiftBumpAndPersisted(
    monkeypatch.setattr(
       'api.itinerary.scheduling.bulk.transportation_transit_ride_applier.ScheduleItineraryItemProvider.update_itinerary_animal_schedule',
       lambda cur, *, species, exhibit, enclosure_name, start_time, end_time: (
-         animal_updates.append( ( species, start_time, end_time ) ) or True ) )
+         animal_updates.append( AnimalTimeUpdate( species, start_time, end_time ) ) or True ) )
    monkeypatch.setattr(
       'api.itinerary.scheduling.bulk.transportation_transit_ride_applier.ScheduleItineraryTransportationProvider.apply_itinerary_transportation_ride_segments',
       lambda cur, *, name, added_as_attraction, route, segments: (
@@ -616,7 +623,7 @@ def Test_ApplyTimeline_TestRidePastAnimalStart_ExpectShiftBumpAndPersisted(
       station_walk_nodes=_station_walk_nodes( walk_graph ),
       operating_hours=None )
 
-   assert animal_updates == [ ( 'Wood Bison', '11:10 AM', '11:18 AM' ) ]
+   assert animal_updates == [ AnimalTimeUpdate( 'Wood Bison', '11:10 AM', '11:18 AM' ) ]
    assert len( ride_segments ) == 1
    assert ride_segments[ Position.FIRST ][ Position.FIRST ] == '10:40 AM'
    assert ride_segments[ Position.FIRST ][ Position.SECOND ] == list( ride.legs )

@@ -13,6 +13,7 @@ from ...models.itinerary_transportation_leg import ItineraryTransportationLeg
 from ..transportation.timed_transportation_leg_expander import TimedTransportationLegExpander
 from ..transportation.transportation_day_loop_fetcher import TransportationDayLoopFetcher
 from ..transportation.transportation_route_resolver import TransportationRouteResolver
+from .transportation_save_timing import TransportationSaveTiming
 from ...types import Types
 
 
@@ -117,12 +118,12 @@ class ItineraryTransportationValidator():
          carryover_legs: list[ ItineraryTransportationLeg ],
          visit_date_is_changing: bool,
          added_as_attraction: bool,
-   ) -> tuple[ Types.ScheduleTimeKey, list[ ItineraryTransportationLeg ] ]:
+   ) -> TransportationSaveTiming:
       if start_time is None:
-         return None, []
+         return TransportationSaveTiming( None, [] )
 
       if not visit_date_is_changing:
-         return end_time, list( carryover_legs )
+         return TransportationSaveTiming( end_time, list( carryover_legs ) )
 
       day_loop = TransportationDayLoopFetcher.fetch(
          conn,
@@ -130,7 +131,7 @@ class ItineraryTransportationValidator():
          target_date=visit_date )
 
       if day_loop is None:
-         return end_time, []
+         return TransportationSaveTiming( end_time, [] )
 
       timed_legs, expanded_end_time = TimedTransportationLegExpander.expand(
          transportation=transportation_name,
@@ -138,4 +139,4 @@ class ItineraryTransportationValidator():
          legs=day_loop.legs,
          added_as_attraction=added_as_attraction )
 
-      return expanded_end_time, timed_legs
+      return TransportationSaveTiming( expanded_end_time, timed_legs )

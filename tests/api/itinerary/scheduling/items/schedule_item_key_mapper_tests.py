@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
 from api.itinerary.guardians_talk_schedule_item_key import GuardiansTalkScheduleItemKey
 from api.itinerary.scheduling.items.schedule_item_key_mapper import ScheduleItemKeyMapper
@@ -9,6 +8,7 @@ from api.itinerary.wild_encounter_schedule_item_key import WildEncounterSchedule
 from api.shared.enums import ItineraryEventType
 from api.shared.enums import ScheduleItemKind
 from api.shared.enums.transportation_name import TransportationName
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 
 LION_KEY = 'African Lion||Africa Savanna'
@@ -47,16 +47,16 @@ def Test_FromWire_TestEntranceItemType_ExpectNone() -> None:
    assert schedule_item_key is None
 
 
-def Test_FromWire_TestAnimalKey_ExpectAnimalScheduleItemKey() -> None:
+def Test_FromWire_TestAnimalKey_ExpectViewingSpotNameKey() -> None:
    schedule_item_key = ScheduleItemKeyMapper.from_wire( 'animals', LION_KEY )
 
-   assert schedule_item_key == AnimalScheduleItemKey.from_wire( LION_KEY )
+   assert schedule_item_key == ViewingSpotNameKey.from_wire( LION_KEY )
 
 
-def Test_FromWire_TestAnimalKeyWithEnclosure_ExpectAnimalScheduleItemKey() -> None:
+def Test_FromWire_TestAnimalKeyWithEnclosure_ExpectViewingSpotNameKey() -> None:
    schedule_item_key = ScheduleItemKeyMapper.from_wire( 'animals', PENGUIN_KEY )
 
-   assert schedule_item_key == AnimalScheduleItemKey.from_wire( PENGUIN_KEY )
+   assert schedule_item_key == ViewingSpotNameKey.from_wire( PENGUIN_KEY )
 
 
 def Test_FromWire_TestEventTypeAsItemType_ExpectLunchEvent() -> None:

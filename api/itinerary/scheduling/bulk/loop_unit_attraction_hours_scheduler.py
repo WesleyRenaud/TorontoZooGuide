@@ -4,6 +4,8 @@ from .attraction_hours_soft_pin_resolver import AttractionHoursSoftPinResolver
 from ..core.time_block import TimeBlock
 from ...data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from ...data_access.itinerary_transportation_record import ItineraryTransportationRecord
+from .loop_schedule_progress import LoopScheduleProgress
+from .loop_schedule_result import LoopScheduleResult
 from .loop_schedule_slot_assigner import LoopScheduleSlotAssigner
 from .loop_schedule_slot_sink import LoopScheduleSlotSink
 from .loop_schedule_stop import LoopScheduleStop
@@ -31,16 +33,16 @@ class LoopUnitAttractionHoursScheduler():
          cursor_seconds: int,
          late_place: bool = False,
          slot_sink: LoopScheduleSlotSink | None = None,
-      ) -> tuple[ list[ LoopScheduleStop.Stop ], int ]:
+      ) -> LoopScheduleResult:
       loop_id = prepared_unit.unit.loop_id
 
       if loop_id is None or not soft_pins:
-         return list( prepared_unit.unit.stops ), cursor_seconds
+         return LoopScheduleResult( list( prepared_unit.unit.stops ), cursor_seconds )
 
       unit_soft_pins = cls.soft_pins_for_unit( loop_id, soft_pins )
 
       if not unit_soft_pins:
-         return list( prepared_unit.unit.stops ), cursor_seconds
+         return LoopScheduleResult( list( prepared_unit.unit.stops ), cursor_seconds )
 
       try:
          new_cursor_seconds, still_unscheduled = cls._schedule_stops_around_attraction_hours(
@@ -54,9 +56,9 @@ class LoopUnitAttractionHoursScheduler():
             late_place=late_place,
             slot_sink=slot_sink )
       except LoopUnitSchedulePersistError as error:
-         return error.stops, cursor_seconds
+         return LoopScheduleResult( error.stops, cursor_seconds )
 
-      return still_unscheduled, new_cursor_seconds
+      return LoopScheduleResult( still_unscheduled, new_cursor_seconds )
 
 
    @classmethod
@@ -126,7 +128,7 @@ class LoopUnitAttractionHoursScheduler():
          cursor_seconds: int,
          late_place: bool = False,
          slot_sink: LoopScheduleSlotSink | None = None,
-      ) -> tuple[ int, list[ LoopScheduleStop.Stop ] ]:
+      ) -> LoopScheduleProgress:
       stops = list( prepared_unit.unit.stops )
       loop_id = prepared_unit.unit.loop_id
 
@@ -144,9 +146,9 @@ class LoopUnitAttractionHoursScheduler():
          attraction_stop = cls._attraction_stop_for_soft_pin( stops, soft_pin )
 
          if attraction_stop is None:
-            return schedule_cursor_seconds, cls._still_unscheduled_stops(
+            return LoopScheduleProgress( schedule_cursor_seconds, cls._still_unscheduled_stops(
                stops,
-               scheduled_stop_ids=scheduled_stop_ids )
+               scheduled_stop_ids=scheduled_stop_ids ) )
 
          before_stops = [
             stop
@@ -173,9 +175,9 @@ class LoopUnitAttractionHoursScheduler():
                before_stops )
 
             if prepared_before_stops is None:
-               return schedule_cursor_seconds, cls._still_unscheduled_stops(
+               return LoopScheduleProgress( schedule_cursor_seconds, cls._still_unscheduled_stops(
                   stops,
-                  scheduled_stop_ids=scheduled_stop_ids )
+                  scheduled_stop_ids=scheduled_stop_ids ) )
 
             before_total_seconds = LoopScheduleSlotAssigner.total_occupied_seconds( prepared_before_stops )
             attraction_start_seconds = max(
@@ -188,9 +190,9 @@ class LoopUnitAttractionHoursScheduler():
                end_seconds=before_end_seconds )
 
             if slot_assignment is None:
-               return schedule_cursor_seconds, cls._still_unscheduled_stops(
+               return LoopScheduleProgress( schedule_cursor_seconds, cls._still_unscheduled_stops(
                   stops,
-                  scheduled_stop_ids=scheduled_stop_ids )
+                  scheduled_stop_ids=scheduled_stop_ids ) )
 
             before_slots, _ = slot_assignment
 
@@ -199,9 +201,9 @@ class LoopUnitAttractionHoursScheduler():
                   blockers,
                   before_slots,
                   slot_sink=slot_sink ):
-               return schedule_cursor_seconds, cls._still_unscheduled_stops(
+               return LoopScheduleProgress( schedule_cursor_seconds, cls._still_unscheduled_stops(
                   stops,
-                  scheduled_stop_ids=scheduled_stop_ids )
+                  scheduled_stop_ids=scheduled_stop_ids ) )
 
             scheduled_stop_ids.update( id( stop ) for stop in before_stops )
 
@@ -227,9 +229,9 @@ class LoopUnitAttractionHoursScheduler():
          if (
                attraction_end_seconds > soft_pin.close_seconds
                or attraction_end_seconds > window_end_seconds ):
-            return schedule_cursor_seconds, cls._still_unscheduled_stops(
+            return LoopScheduleProgress( schedule_cursor_seconds, cls._still_unscheduled_stops(
                stops,
-               scheduled_stop_ids=scheduled_stop_ids )
+               scheduled_stop_ids=scheduled_stop_ids ) )
 
          attraction_start_time = DateValues.schedule_time_key_from_seconds(
             attraction_start_seconds )
@@ -237,18 +239,18 @@ class LoopUnitAttractionHoursScheduler():
             attraction_end_seconds )
 
          if attraction_start_time is None or attraction_end_time is None:
-            return schedule_cursor_seconds, cls._still_unscheduled_stops(
+            return LoopScheduleProgress( schedule_cursor_seconds, cls._still_unscheduled_stops(
                stops,
-               scheduled_stop_ids=scheduled_stop_ids )
+               scheduled_stop_ids=scheduled_stop_ids ) )
 
          if not LoopScheduleSlotAssigner.save(
                conn,
                blockers,
                [ ( attraction_stop, attraction_start_time, attraction_end_time ) ],
                slot_sink=slot_sink ):
-            return schedule_cursor_seconds, cls._still_unscheduled_stops(
+            return LoopScheduleProgress( schedule_cursor_seconds, cls._still_unscheduled_stops(
                stops,
-               scheduled_stop_ids=scheduled_stop_ids )
+               scheduled_stop_ids=scheduled_stop_ids ) )
 
          scheduled_stop_ids.add( id( attraction_stop ) )
          schedule_cursor_seconds = attraction_end_seconds
@@ -266,16 +268,16 @@ class LoopUnitAttractionHoursScheduler():
             after_stops )
 
          if prepared_after_stops is None:
-            return schedule_cursor_seconds, cls._still_unscheduled_stops(
+            return LoopScheduleProgress( schedule_cursor_seconds, cls._still_unscheduled_stops(
                stops,
-               scheduled_stop_ids=scheduled_stop_ids )
+               scheduled_stop_ids=scheduled_stop_ids ) )
 
          if (
                schedule_cursor_seconds
                + LoopScheduleSlotAssigner.total_occupied_seconds( prepared_after_stops ) > window_end_seconds ):
-            return schedule_cursor_seconds, cls._still_unscheduled_stops(
+            return LoopScheduleProgress( schedule_cursor_seconds, cls._still_unscheduled_stops(
                stops,
-               scheduled_stop_ids=scheduled_stop_ids )
+               scheduled_stop_ids=scheduled_stop_ids ) )
 
          after_slots, schedule_cursor_seconds = (
             LoopScheduleSlotAssigner.assign_contiguous_respecting_attraction_hours(
@@ -289,29 +291,29 @@ class LoopUnitAttractionHoursScheduler():
                } ) )
 
          if not after_slots:
-            return schedule_cursor_seconds, cls._still_unscheduled_stops(
+            return LoopScheduleProgress( schedule_cursor_seconds, cls._still_unscheduled_stops(
                stops,
-               scheduled_stop_ids=scheduled_stop_ids )
+               scheduled_stop_ids=scheduled_stop_ids ) )
 
          if not LoopScheduleSlotAssigner.save(
                conn,
                blockers,
                after_slots,
                slot_sink=slot_sink ):
-            return schedule_cursor_seconds, cls._still_unscheduled_stops(
+            return LoopScheduleProgress( schedule_cursor_seconds, cls._still_unscheduled_stops(
                stops,
-               scheduled_stop_ids=scheduled_stop_ids )
+               scheduled_stop_ids=scheduled_stop_ids ) )
 
          scheduled_stop_ids.update( id( stop ) for stop in after_stops )
 
       if schedule_cursor_seconds > window_end_seconds:
-         return schedule_cursor_seconds, cls._still_unscheduled_stops(
+         return LoopScheduleProgress( schedule_cursor_seconds, cls._still_unscheduled_stops(
             stops,
-            scheduled_stop_ids=scheduled_stop_ids )
+            scheduled_stop_ids=scheduled_stop_ids ) )
 
-      return schedule_cursor_seconds, cls._still_unscheduled_stops(
+      return LoopScheduleProgress( schedule_cursor_seconds, cls._still_unscheduled_stops(
          stops,
-         scheduled_stop_ids=scheduled_stop_ids )
+         scheduled_stop_ids=scheduled_stop_ids ) )
 
 
    @classmethod

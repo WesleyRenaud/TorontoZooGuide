@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -18,6 +19,13 @@ from tools.checks.closure_viewing_alert_checker import ClosureViewingAlertChecke
 from tools.checks.paths import Paths
 from tools.checks.viewing_alert_sentence import ViewingAlertSentence
 from tools.checks.viewing_alert_sentence_builder import ViewingAlertSentenceBuilder
+
+
+class StoredAlert( NamedTuple ):
+   species: str
+   exhibit: str
+   message: str
+   end_date: str | None
 
 
 TODAY = date( 2026, 11, 13 )
@@ -165,7 +173,7 @@ def insert_viewing_alert(
    connection.close()
 
 
-def stored_alerts( path: Path ) -> list[ tuple[ str, str, str, str | None ] ]:
+def stored_alerts( path: Path ) -> list[ StoredAlert ]:
    connection = sqlite3.connect( path )
    loaded = connection.execute(
       """   SELECT SPECIES, EXHIBIT, ALERT_MESSAGE, ALERT_END_DATE
@@ -174,7 +182,7 @@ def stored_alerts( path: Path ) -> list[ tuple[ str, str, str, str | None ] ]:
       """
    ).fetchall()
    connection.close()
-   return loaded
+   return [ StoredAlert( *row ) for row in loaded ]
 
 
 def written_sentence(
@@ -446,7 +454,7 @@ def Test_CheckSchedules_TestClosureNamesAnimal_ExpectAlert(
    if ( Paths.ROOT / photo ).is_file():
       assert photo in output
    assert stored_alerts( database_path ) == [
-      ( 'Polar Bear', 'Tundra Trek', SENTENCE, '2026-12-13' ),
+      StoredAlert( 'Polar Bear', 'Tundra Trek', SENTENCE, '2026-12-13' ),
    ]
 
 
@@ -473,7 +481,7 @@ def Test_CheckSchedules_TestDifferentSentence_ExpectUpdatedAlert(
    assert result == 0
    assert 'Updated the viewing alert.' in capsys.readouterr().out
    assert stored_alerts( database_path ) == [
-      ( 'Polar Bear', 'Tundra Trek', SENTENCE, '2026-12-13' ),
+      StoredAlert( 'Polar Bear', 'Tundra Trek', SENTENCE, '2026-12-13' ),
    ]
 
 
@@ -503,7 +511,7 @@ def Test_CheckSchedules_TestLaterEnd_ExpectExtendedAlert(
    assert 'Updated the viewing alert.' not in output
    assert SENTENCE not in output
    assert stored_alerts( database_path ) == [
-      ( 'Polar Bear', 'Tundra Trek', SENTENCE, '2026-12-14' ),
+      StoredAlert( 'Polar Bear', 'Tundra Trek', SENTENCE, '2026-12-14' ),
    ]
 
 
@@ -526,7 +534,7 @@ def Test_CheckSchedules_TestClosureEndsToday_ExpectAlertEndsToday(
    ClosureViewingAlertChecker.check_schedules( database_path, TODAY )
 
    assert stored_alerts( database_path ) == [
-      ( 'Polar Bear', 'Tundra Trek', SENTENCE, '2026-11-13' ),
+      StoredAlert( 'Polar Bear', 'Tundra Trek', SENTENCE, '2026-11-13' ),
    ]
 
 
@@ -554,7 +562,7 @@ def Test_CheckSchedules_TestNoOutsideService_ExpectLocalSentence(
    assert result == 0
    assert sentence in capsys.readouterr().out
    assert stored_alerts( database_path ) == [
-      ( 'Polar Bear', 'Tundra Trek', sentence, '2026-12-13' ),
+      StoredAlert( 'Polar Bear', 'Tundra Trek', sentence, '2026-12-13' ),
    ]
 
 
@@ -660,7 +668,7 @@ def Test_CheckSchedules_TestOffDisplay_ExpectOffDisplayFact(
 
    assert calls == [ True ]
    assert stored_alerts( database_path ) == [
-      (
+      StoredAlert(
          'Polar Bear',
          'Tundra Trek',
          'The polar bear is temporarily off display at Tundra Trek.',
@@ -690,7 +698,7 @@ def Test_CheckSchedules_TestEndedAlertWithoutClosure_ExpectKept(
    assert CheckReport.fixed_count == 0
    assert 'Removed the viewing alert.' not in capsys.readouterr().out
    assert stored_alerts( database_path ) == [
-      ( 'Snow Leopard', 'Eurasia Wilds', 'Pemba is moving to a new zoo.', '2026-05-08' ),
+      StoredAlert( 'Snow Leopard', 'Eurasia Wilds', 'Pemba is moving to a new zoo.', '2026-05-08' ),
    ]
 
 
@@ -761,7 +769,7 @@ def Test_CheckSchedules_TestClosureBesideUnrelatedAlert_ExpectUnrelatedRemoved(
    assert 'Removed the viewing alert.' in output
    assert message in output
    assert stored_alerts( database_path ) == [
-      ( 'Polar Bear', 'Tundra Trek', SENTENCE, '2026-12-13' ),
+      StoredAlert( 'Polar Bear', 'Tundra Trek', SENTENCE, '2026-12-13' ),
    ]
 
 
@@ -814,6 +822,6 @@ def Test_CheckSchedules_TestIndoorEnclosure_ExpectOnlyThatHabitat(
    assert result == 0
    assert sentence in capsys.readouterr().out
    assert stored_alerts( database_path ) == [
-      ( 'Sumatran Orangutan', 'Indo-Malaya Pavilion', sentence, '2026-12-13' ),
+      StoredAlert( 'Sumatran Orangutan', 'Indo-Malaya Pavilion', sentence, '2026-12-13' ),
    ]
 

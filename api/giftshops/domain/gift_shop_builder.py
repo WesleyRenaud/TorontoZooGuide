@@ -7,10 +7,10 @@ from ..data_access.gift_shop_record import GiftShopRecord
 from ..data_access.gift_shop_schedule_override_record import GiftShopScheduleOverrideRecord
 from ..data_access.gift_shop_schedule_record import GiftShopScheduleRecord
 from ...models import GiftShop
-from ...shared.enums import ScheduleStatus
 from ...shared.opening_schedule_status_resolver import OpeningScheduleStatusResolver
 from ...shared.opening_schedule_visit_context import OpeningScheduleVisitContext
 from ...shared.opening_schedule_visit_context_resolver import OpeningScheduleVisitContextResolver
+from ...shared.schedule_status_message import ScheduleStatusMessage
 from ..status.gift_shop_season_closure_builder import GiftShopSeasonClosureBuilder
 from ...types import Types
 
@@ -46,7 +46,7 @@ class GiftShopBuilder():
    def get_active_schedule_override_status(
          cls,
          override_records: list[ GiftShopScheduleOverrideRecord ],
-         target_date: date ) -> tuple[ ScheduleStatus, str | None ]:
+         target_date: date ) -> ScheduleStatusMessage:
       return OpeningScheduleStatusResolver.get_active_schedule_override_status(
          override_records=override_records,
          target_date=target_date )

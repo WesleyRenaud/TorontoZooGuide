@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 from typing import cast
+from typing import NamedTuple
 
 import pytest
 
@@ -10,6 +11,11 @@ from api.shared.opening_schedule_conflict_resolution import OpeningScheduleConfl
 from api.shared.opening_schedule_conflict_saver import OpeningScheduleConflictSaver
 from api.shared.opening_schedule_conflict_trimmer import OpeningScheduleConflictTrimmer
 from api.types import Types
+
+
+class TrimCall( NamedTuple ):
+   conflict: SampleConflict
+   schedule: SampleSchedule
 
 
 @dataclass
@@ -68,7 +74,7 @@ def Test_TrimConflict_TestResolution_ExpectTrimmerDelegation(
    conflict = SampleConflict(
       schedule_start_date='2026-06-01',
       schedule_end_date='2026-06-30' )
-   calls: list[ tuple[ SampleConflict, SampleSchedule ] ] = []
+   calls: list[ TrimCall ] = []
 
    def trim(
          _conn: Types.Connection,
@@ -79,7 +85,7 @@ def Test_TrimConflict_TestResolution_ExpectTrimmerDelegation(
          update_dates: Any,
          insert_copy: Any,
    ) -> None:
-      calls.append( ( item, schedule_item ) )
+      calls.append( TrimCall( item, schedule_item ) )
 
    monkeypatch.setattr( OpeningScheduleConflictTrimmer, 'trim', trim )
    resolution = OpeningScheduleConflictResolution(
@@ -91,4 +97,4 @@ def Test_TrimConflict_TestResolution_ExpectTrimmerDelegation(
 
    resolution.trim_conflict( STUB_CONNECTION, conflict, schedule )
 
-   assert calls == [ ( conflict, schedule ) ]
+   assert calls == [ TrimCall( conflict, schedule ) ]

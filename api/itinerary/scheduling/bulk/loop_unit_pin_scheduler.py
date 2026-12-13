@@ -4,6 +4,8 @@ from ..core.time_block import TimeBlock
 from .loop_pin_gap_step import LoopPinGapStep
 from .loop_pin_segment_splitter import LoopPinSegmentSplitter
 from .loop_pin_stop_segment import LoopPinStopSegment
+from .loop_schedule_progress import LoopScheduleProgress
+from .loop_schedule_result import LoopScheduleResult
 from .loop_schedule_slot_assigner import LoopScheduleSlotAssigner
 from .loop_schedule_slot_sink import LoopScheduleSlotSink
 from .loop_schedule_stop import LoopScheduleStop
@@ -28,16 +30,16 @@ class LoopUnitPinScheduler():
          window_end_seconds: int,
          cursor_seconds: int,
          slot_sink: LoopScheduleSlotSink | None = None,
-      ) -> tuple[ list[ LoopScheduleStop.Stop ], int ]:
+      ) -> LoopScheduleResult:
       loop_id = prepared_unit.unit.loop_id
 
       if loop_id is None or not loop_pins:
-         return list( prepared_unit.unit.stops ), cursor_seconds
+         return LoopScheduleResult( list( prepared_unit.unit.stops ), cursor_seconds )
 
       unit_pins = cls.pins_for_unit( loop_id, loop_pins )
 
       if not unit_pins:
-         return list( prepared_unit.unit.stops ), cursor_seconds
+         return LoopScheduleResult( list( prepared_unit.unit.stops ), cursor_seconds )
 
       try:
          new_cursor_seconds, still_unscheduled = cls._schedule_animals_around_loop_pins(
@@ -50,9 +52,9 @@ class LoopUnitPinScheduler():
             cursor_seconds=cursor_seconds,
             slot_sink=slot_sink )
       except LoopUnitSchedulePersistError as error:
-         return error.stops, cursor_seconds
+         return LoopScheduleResult( error.stops, cursor_seconds )
 
-      return still_unscheduled, new_cursor_seconds
+      return LoopScheduleResult( still_unscheduled, new_cursor_seconds )
 
 
    @classmethod
@@ -122,7 +124,7 @@ class LoopUnitPinScheduler():
          window_end_seconds: int,
          cursor_seconds: int,
          slot_sink: LoopScheduleSlotSink | None = None,
-      ) -> tuple[ int, list[ LoopScheduleStop.Stop ] ]:
+      ) -> LoopScheduleProgress:
       animals = list( prepared_unit.unit.stops )
       loop_id = prepared_unit.unit.loop_id
 
@@ -145,9 +147,11 @@ class LoopUnitPinScheduler():
                continue
 
             if loop_pin.end_seconds > window_end_seconds:
-               return schedule_cursor_seconds, cls._still_unscheduled_animals(
-                  animals,
-                  scheduled_animal_ids=scheduled_animal_ids )
+               return LoopScheduleProgress(
+                  schedule_cursor_seconds,
+                  cls._still_unscheduled_animals(
+                     animals,
+                     scheduled_animal_ids=scheduled_animal_ids ) )
 
             schedule_cursor_seconds = max(
                schedule_cursor_seconds,
@@ -185,9 +189,11 @@ class LoopUnitPinScheduler():
       if schedule_cursor_seconds > window_end_seconds:
          raise LoopUnitSchedulePersistError( animals )
 
-      return schedule_cursor_seconds, cls._still_unscheduled_animals(
-         animals,
-         scheduled_animal_ids=scheduled_animal_ids )
+      return LoopScheduleProgress(
+         schedule_cursor_seconds,
+         cls._still_unscheduled_animals(
+            animals,
+            scheduled_animal_ids=scheduled_animal_ids ) )
 
 
    @classmethod

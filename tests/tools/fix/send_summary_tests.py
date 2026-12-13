@@ -24,6 +24,11 @@ from tools.fix.send_summary import SendSummary as send_summary
 import tools.fix.send_summary as send_summary_module
 
 
+class CheckRun( NamedTuple ):
+   body: str
+   exit_code: int
+
+
 class SmtpLogin( NamedTuple ):
    username: str
    password: str
@@ -906,7 +911,7 @@ def Test_Main_TestPreview_ExpectOpenedHtml(
    monkeypatch.setattr(
       send_summary,
       'run_check',
-      lambda: (
+      lambda: CheckRun(
          'Zoo Hours check for 2026-11-04.\n\n'
          + CheckReportParser.format_fixed_count( 0 )
          + '\n\n'
@@ -965,7 +970,7 @@ def Test_Main_TestCheckCrashed_ExpectCrash(
    FakeSmtp.instances = []
    monkeypatch.setattr( send_summary_module.smtplib, 'SMTP', FakeSmtp )
    monkeypatch.setenv( send_summary.PASSWORD_VARIABLE, 'app-password' )
-   monkeypatch.setattr( send_summary, 'run_check', lambda: ( 'ValueError: boom\n', 1 ) )
+   monkeypatch.setattr( send_summary, 'run_check', lambda: CheckRun( 'ValueError: boom\n', 1 ) )
    monkeypatch.setattr( sys, 'argv', [ 'fix' ] )
 
    with pytest.raises( RuntimeError, match='ValueError: boom' ):
@@ -1010,7 +1015,7 @@ def Test_Main_TestNoArgs_ExpectCheckEmailed(
    FakeSmtp.instances = []
    monkeypatch.setattr( send_summary_module.smtplib, 'SMTP', FakeSmtp )
    monkeypatch.setenv( send_summary.PASSWORD_VARIABLE, 'app-password' )
-   monkeypatch.setattr( send_summary, 'run_check', lambda: ( report, 1 ) )
+   monkeypatch.setattr( send_summary, 'run_check', lambda: CheckRun( report, 1 ) )
    monkeypatch.setattr( sys, 'argv', [ 'fix' ] )
 
    result = send_summary.main()
@@ -1026,7 +1031,7 @@ def Test_Main_TestNoArgs_ExpectCheckEmailed(
 def Test_Main_TestNoArgsMissingPassword_ExpectExitCode2(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   def run_check() -> tuple[ str, int ]:
+   def run_check() -> CheckRun:
       raise AssertionError( 'run_check' )
 
    monkeypatch.delenv( send_summary.PASSWORD_VARIABLE, raising=False )
@@ -1101,7 +1106,7 @@ def Test_Main_TestWebsiteUnreachable_ExpectMessageAndExitCode2WithoutEmail(
    FakeSmtp.instances = []
    monkeypatch.setattr( send_summary_module.smtplib, 'SMTP', FakeSmtp )
    monkeypatch.setenv( send_summary.PASSWORD_VARIABLE, 'app-password' )
-   monkeypatch.setattr( send_summary, 'run_check', lambda: ( unreachable_body(), 2 ) )
+   monkeypatch.setattr( send_summary, 'run_check', lambda: CheckRun( unreachable_body(), 2 ) )
    monkeypatch.setattr( sys, 'argv', [ 'fix' ] )
 
    result = send_summary.main()
@@ -1119,7 +1124,7 @@ def Test_Main_TestPreviewWebsiteUnreachable_ExpectMessageAndExitCode2(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    html_path = tmp_path / 'email.html'
    opened: list[ Path ] = []
-   monkeypatch.setattr( send_summary, 'run_check', lambda: ( unreachable_body(), 2 ) )
+   monkeypatch.setattr( send_summary, 'run_check', lambda: CheckRun( unreachable_body(), 2 ) )
    monkeypatch.setattr( send_summary, 'open_preview', lambda path: opened.append( path ) )
    monkeypatch.setattr( sys, 'argv', [ 'fix', '--preview', '--html', str( html_path ) ] )
 

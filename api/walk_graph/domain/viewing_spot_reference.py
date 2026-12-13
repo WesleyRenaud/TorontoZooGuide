@@ -26,7 +26,7 @@ class ViewingSpotReference:
       return ViewingSpotNameKey( self.species, self.exhibit, self.name )
 
 
-   def master_route_key( self ) -> AnimalMasterRouteStopKey.Key:
+   def master_route_key( self ) -> AnimalMasterRouteStopKey:
       return MasterRouteStopKeyBuilder.animal(
          self.species,
          self.exhibit,

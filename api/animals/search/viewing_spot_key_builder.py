@@ -5,6 +5,7 @@ from typing import Any
 from ...models.animal import Animal
 from ...shared.value_conversion import ValueConversion
 from .species_exhibit_key_builder import SpeciesExhibitKeyBuilder
+from ...walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 
 class ViewingSpotKeyBuilder():
@@ -18,10 +19,10 @@ class ViewingSpotKeyBuilder():
          cls,
          species: str,
          exhibit: str,
-         enclosure_name: Any = None ) -> tuple[ str, str, str | None ]:
+         enclosure_name: Any = None ) -> ViewingSpotNameKey:
       key = SpeciesExhibitKeyBuilder.from_values( species, exhibit )
 
-      return (
+      return ViewingSpotNameKey(
          key.species,
          key.exhibit,
          cls.name_from_value( enclosure_name ),
@@ -29,7 +30,7 @@ class ViewingSpotKeyBuilder():
 
 
    @classmethod
-   def from_animal( cls, animal: Animal ) -> tuple[ str, str, str | None ]:
+   def from_animal( cls, animal: Animal ) -> ViewingSpotNameKey:
       return cls.from_values(
          animal.species,
          animal.exhibit,

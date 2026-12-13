@@ -8,6 +8,7 @@ from ..conflicts.visit_window_overflow_change_applier import VisitWindowOverflow
 from ..conflicts.visit_window_overflow_keep_item import VisitWindowOverflowKeepItem
 from .itinerary_save_context import ItinerarySaveContext
 from .itinerary_save_context_builder import ItinerarySaveContextBuilder
+from .itinerary_save_warning_check import ItinerarySaveWarningCheck
 from ..results.itinerary_save_result import ItinerarySaveResult
 from ..scheduling.bulk.bulk_reschedule_long_wait_simulator import BulkRescheduleLongWaitSimulator
 from ...shared.enums import ItineraryErrorType
@@ -37,10 +38,7 @@ class ItinerarySaveWarningChecker():
          confirming_attraction_without_animal: bool,
          overriding_conflicting_guardians_talks: bool,
          confirming_visit_window_overflow: bool = False,
-         kept_visit_window_overflow_items: list[ VisitWindowOverflowKeepItem ] | None = None ) -> tuple[
-            ItinerarySaveContext,
-            ItinerarySaveResult | None,
-         ]:
+         kept_visit_window_overflow_items: list[ VisitWindowOverflowKeepItem ] | None = None ) -> ItinerarySaveWarningCheck:
       save_input = context.save_input
       controller_kwargs = context.itinerary_controller_kwargs
       suppressed_warnings: list[ ItineraryErrorType ] = []
@@ -52,7 +50,7 @@ class ItinerarySaveWarningChecker():
 
       if overflow_warning is not None:
          if not confirming_visit_window_overflow:
-            return (
+            return ItinerarySaveWarningCheck(
                replace( context, suppressed_warnings=suppressed_warnings ),
                overflow_warning )
 
@@ -78,7 +76,7 @@ class ItinerarySaveWarningChecker():
                confirming_early_admission=confirming_early_admission,
                suppressed_warnings=suppressed_warnings )
       ):
-         return (
+         return ItinerarySaveWarningCheck(
             replace( context, suppressed_warnings=suppressed_warnings ),
             ItinerarySaveContextBuilder.error_result(
                context.conn,
@@ -97,7 +95,7 @@ class ItinerarySaveWarningChecker():
                confirming_short_visit=confirming_short_visit,
                suppressed_warnings=suppressed_warnings )
       ):
-         return (
+         return ItinerarySaveWarningCheck(
             replace( context, suppressed_warnings=suppressed_warnings ),
             ItinerarySaveContextBuilder.error_result(
                context.conn,
@@ -116,7 +114,7 @@ class ItinerarySaveWarningChecker():
             overriding_conflicting_guardians_talks ) )
 
       if schedule_conflict_warning is not None:
-         return (
+         return ItinerarySaveWarningCheck(
             updated_context,
             ItinerarySuppressedWarningsBuilder.with_suppressed_warnings(
                schedule_conflict_warning,
@@ -181,7 +179,7 @@ class ItinerarySaveWarningChecker():
             pending_reasons.append( long_wait_reason )
 
       if pending_reasons:
-         return (
+         return ItinerarySaveWarningCheck(
             updated_context,
             ItinerarySuppressedWarningsBuilder.with_suppressed_warnings(
                ItinerarySaveResult(
@@ -192,4 +190,4 @@ class ItinerarySaveWarningChecker():
                suppressed_warnings ),
          )
 
-      return ( updated_context, None )
+      return ItinerarySaveWarningCheck( updated_context, None )

@@ -6,10 +6,8 @@ from .itinerary_transportation_route_marker_record import ItineraryTransportatio
 from ...models.itinerary_transportation_leg import ItineraryTransportationLeg
 from ...shared.calendar_dates import DateValues
 from ...shared.value_conversion import ValueConversion
+from .transportation_row_key import TransportationRowKey
 from ...types import Types
-
-
-TransportationRowKey = tuple[ str, bool ]
 
 
 class ItineraryTransportationMapper():
@@ -18,7 +16,7 @@ class ItineraryTransportationMapper():
          cls,
          transportation: str,
          added_as_attraction: bool ) -> TransportationRowKey:
-      return ( transportation, added_as_attraction )
+      return TransportationRowKey( transportation, added_as_attraction )
 
 
    @classmethod

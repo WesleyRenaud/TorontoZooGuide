@@ -6,14 +6,15 @@ from .animal_catalogue import AnimalCatalogue
 from .animal_detail_image import AnimalDetailImage
 from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
 from api.animals.domain.temporary_off_display_animal import TemporaryOffDisplayAnimal
+from api.animals.search.species_exhibit_key import SpeciesExhibitKey
 from api.animals.status.animal_viewing_alert import AnimalViewingAlert
 from api.app_string_provider import AppStringProvider
 from api.models import Update
+from api.shared.date_span import DateSpan
 from api.shared.date_values import DateValues
 from api.shared.text_values import TextValues
 from api.updates.domain.update_type import UpdateType
 from .check_report import CheckReport
-from .date_span import DateSpan
 from .exhibit_name import ExhibitName
 from .paths import Paths
 from .website_page import WebsitePage
@@ -74,8 +75,8 @@ class ClosureViewingAlert():
       self.replacing = replacing
 
 
-   def sort_key( self ) -> tuple[ str, str ]:
-      return ( self.species.casefold(), self.exhibit.casefold() )
+   def sort_key( self ) -> SpeciesExhibitKey:
+      return SpeciesExhibitKey.from_values( self.species, self.exhibit )
 
 
    def closed_scopes(

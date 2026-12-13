@@ -8,7 +8,6 @@ import sys
 from .animal_catalogue import AnimalCatalogue
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
-from api.animals.domain.animal_visibility_schedule import AnimalVisibilitySchedule
 from api.app_string_provider import AppStringProvider
 from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
@@ -17,6 +16,7 @@ from .check_args_parser import CheckArgsParser
 from .check_exit_code import CheckExitCode
 from .check_report import CheckReport
 from tools.fix.viewing_hours_fixer import ViewingHoursFixer
+from .viewing_hour_placements import ViewingHourPlacements
 from .viewing_hours import ViewingHours
 from .viewing_hours_plan import ViewingHoursPlan
 from .website_feature_paths import WebsiteFeaturePaths
@@ -35,15 +35,12 @@ class ViewingHoursChecker():
    @classmethod
    def placements(
          cls,
-         database: Path ) -> tuple[
-            list[ AnimalSpeciesExhibit ],
-            list[ AnimalVisibilitySchedule ],
-         ]:
+         database: Path ) -> ViewingHourPlacements:
       connection = DatabaseConnectionProvider.open( str( database ) )
       RequestConnectionProvider.set( connection )
 
       try:
-         return (
+         return ViewingHourPlacements(
             AnimalCoordinator.get_animal_species_exhibits(),
             AnimalCoordinator.get_animal_visibility_schedules(),
          )

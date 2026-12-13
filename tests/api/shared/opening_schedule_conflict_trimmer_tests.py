@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import date
 from datetime import timedelta
 from typing import cast
+from typing import NamedTuple
 
 from api.shared.opening_schedule_conflict_delete_enclosed_trimmer import OpeningScheduleConflictDeleteEnclosedTrimmer
 from api.shared.opening_schedule_conflict_shorten_end_trimmer import OpeningScheduleConflictShortenEndTrimmer
@@ -12,6 +13,11 @@ from api.shared.opening_schedule_conflict_split_wrap_trimmer import OpeningSched
 from api.shared.opening_schedule_conflict_trimmer import OpeningScheduleConflictTrimmer
 from api.shared.opening_schedule_date_resolver import OpeningScheduleDateResolver
 from api.types import Types
+
+
+class ScheduleDates( NamedTuple ):
+   start_date: str | None
+   end_date: str | None
 
 
 @dataclass
@@ -80,7 +86,7 @@ def Test_ShortenEndTrimmer_TestOverlapAtStart_ExpectEndShortened() -> None:
    conflict = SampleConflict(
       schedule_start_date=conflict_start_date.isoformat(),
       schedule_end_date=conflict_end_date.isoformat() )
-   updates: list[ tuple[ str | None, str | None ] ] = []
+   updates: list[ ScheduleDates ] = []
 
    trimmed = OpeningScheduleConflictShortenEndTrimmer.try_trim(
       STUB_CONNECTION,
@@ -91,10 +97,10 @@ def Test_ShortenEndTrimmer_TestOverlapAtStart_ExpectEndShortened() -> None:
       new_end_date=new_end_date,
       conflict_start_attr='schedule_start_date',
       update_dates=lambda _conn, _item, start_date, end_date: updates.append(
-         ( start_date, end_date ) ) )
+         ScheduleDates( start_date, end_date ) ) )
 
    assert trimmed is True
-   assert updates == [ (
+   assert updates == [ ScheduleDates(
       conflict.schedule_start_date,
       OpeningScheduleDateResolver.format_date(
          new_start_date - timedelta( days=1 ) ),
@@ -109,7 +115,7 @@ def Test_ShortenStartTrimmer_TestOverlapAtEnd_ExpectStartMovedForward() -> None:
    conflict = SampleConflict(
       schedule_start_date=conflict_start_date.isoformat(),
       schedule_end_date=conflict_end_date.isoformat() )
-   updates: list[ tuple[ str | None, str | None ] ] = []
+   updates: list[ ScheduleDates ] = []
 
    trimmed = OpeningScheduleConflictShortenStartTrimmer.try_trim(
       STUB_CONNECTION,
@@ -120,10 +126,10 @@ def Test_ShortenStartTrimmer_TestOverlapAtEnd_ExpectStartMovedForward() -> None:
       new_end_date=new_end_date,
       conflict_end_attr='schedule_end_date',
       update_dates=lambda _conn, _item, start_date, end_date: updates.append(
-         ( start_date, end_date ) ) )
+         ScheduleDates( start_date, end_date ) ) )
 
    assert trimmed is True
-   assert updates == [ (
+   assert updates == [ ScheduleDates(
       OpeningScheduleDateResolver.format_date(
          new_end_date + timedelta( days=1 ) ),
       conflict.schedule_end_date,
@@ -136,8 +142,8 @@ def Test_SplitWrapTrimmer_TestConflictWrapsNewSchedule_ExpectSplitAroundNewRange
    conflict = SampleConflict(
       schedule_start_date='2026-06-01',
       schedule_end_date='2026-06-30' )
-   updates: list[ tuple[ str | None, str | None ] ] = []
-   copies: list[ tuple[ str | None, str | None ] ] = []
+   updates: list[ ScheduleDates ] = []
+   copies: list[ ScheduleDates ] = []
 
    OpeningScheduleConflictSplitWrapTrimmer.trim(
       STUB_CONNECTION,
@@ -147,16 +153,16 @@ def Test_SplitWrapTrimmer_TestConflictWrapsNewSchedule_ExpectSplitAroundNewRange
       conflict_start_attr='schedule_start_date',
       conflict_end_attr='schedule_end_date',
       update_dates=lambda _conn, _item, start_date, end_date: updates.append(
-         ( start_date, end_date ) ),
+         ScheduleDates( start_date, end_date ) ),
       insert_copy=lambda _conn, _item, start_date, end_date: copies.append(
-         ( start_date, end_date ) ) )
+         ScheduleDates( start_date, end_date ) ) )
 
-   assert updates == [ (
+   assert updates == [ ScheduleDates(
       conflict.schedule_start_date,
       OpeningScheduleDateResolver.format_date(
          new_start_date - timedelta( days=1 ) ),
    ) ]
-   assert copies == [ (
+   assert copies == [ ScheduleDates(
       OpeningScheduleDateResolver.format_date(
          new_end_date + timedelta( days=1 ) ),
       conflict.schedule_end_date,
@@ -191,7 +197,7 @@ def Test_ConflictTrimmer_TestOverlapAtStart_ExpectShortenEndPath() -> None:
    schedule = SampleSchedule(
       start_date=new_start_date.isoformat(),
       end_date='2026-06-30' )
-   updates: list[ tuple[ str | None, str | None ] ] = []
+   updates: list[ ScheduleDates ] = []
 
    OpeningScheduleConflictTrimmer.trim(
       STUB_CONNECTION,
@@ -199,10 +205,10 @@ def Test_ConflictTrimmer_TestOverlapAtStart_ExpectShortenEndPath() -> None:
       schedule,
       delete_conflict=lambda _conn, _item: None,
       update_dates=lambda _conn, _item, start_date, end_date: updates.append(
-         ( start_date, end_date ) ),
+         ScheduleDates( start_date, end_date ) ),
       insert_copy=lambda *_args: None )
 
-   assert updates == [ (
+   assert updates == [ ScheduleDates(
       conflict.schedule_start_date,
       OpeningScheduleDateResolver.format_date(
          new_start_date - timedelta( days=1 ) ),
@@ -217,7 +223,7 @@ def Test_ConflictTrimmer_TestOverlapAtEnd_ExpectShortenStartPath() -> None:
    schedule = SampleSchedule(
       start_date='2026-06-01',
       end_date=new_end_date.isoformat() )
-   updates: list[ tuple[ str | None, str | None ] ] = []
+   updates: list[ ScheduleDates ] = []
 
    OpeningScheduleConflictTrimmer.trim(
       STUB_CONNECTION,
@@ -225,10 +231,10 @@ def Test_ConflictTrimmer_TestOverlapAtEnd_ExpectShortenStartPath() -> None:
       schedule,
       delete_conflict=lambda _conn, _item: None,
       update_dates=lambda _conn, _item, start_date, end_date: updates.append(
-         ( start_date, end_date ) ),
+         ScheduleDates( start_date, end_date ) ),
       insert_copy=lambda *_args: None )
 
-   assert updates == [ (
+   assert updates == [ ScheduleDates(
       OpeningScheduleDateResolver.format_date(
          new_end_date + timedelta( days=1 ) ),
       conflict.schedule_end_date,
@@ -244,8 +250,8 @@ def Test_ConflictTrimmer_TestConflictWrapsSchedule_ExpectSplitWrapPath() -> None
    schedule = SampleSchedule(
       start_date=new_start_date.isoformat(),
       end_date=new_end_date.isoformat() )
-   updates: list[ tuple[ str | None, str | None ] ] = []
-   copies: list[ tuple[ str | None, str | None ] ] = []
+   updates: list[ ScheduleDates ] = []
+   copies: list[ ScheduleDates ] = []
 
    OpeningScheduleConflictTrimmer.trim(
       STUB_CONNECTION,
@@ -253,16 +259,16 @@ def Test_ConflictTrimmer_TestConflictWrapsSchedule_ExpectSplitWrapPath() -> None
       schedule,
       delete_conflict=lambda _conn, _item: None,
       update_dates=lambda _conn, _item, start_date, end_date: updates.append(
-         ( start_date, end_date ) ),
+         ScheduleDates( start_date, end_date ) ),
       insert_copy=lambda _conn, _item, start_date, end_date: copies.append(
-         ( start_date, end_date ) ) )
+         ScheduleDates( start_date, end_date ) ) )
 
-   assert updates == [ (
+   assert updates == [ ScheduleDates(
       conflict.schedule_start_date,
       OpeningScheduleDateResolver.format_date(
          new_start_date - timedelta( days=1 ) ),
    ) ]
-   assert copies == [ (
+   assert copies == [ ScheduleDates(
       OpeningScheduleDateResolver.format_date(
          new_end_date + timedelta( days=1 ) ),
       conflict.schedule_end_date,
@@ -274,8 +280,8 @@ def Test_SplitWrapTrimmer_TestOpenEndedNewSchedule_ExpectNoTrailingCopy() -> Non
    conflict = SampleConflict(
       schedule_start_date='2026-06-01',
       schedule_end_date='2026-06-30' )
-   updates: list[ tuple[ str | None, str | None ] ] = []
-   copies: list[ tuple[ str | None, str | None ] ] = []
+   updates: list[ ScheduleDates ] = []
+   copies: list[ ScheduleDates ] = []
 
    OpeningScheduleConflictSplitWrapTrimmer.trim(
       STUB_CONNECTION,
@@ -285,11 +291,11 @@ def Test_SplitWrapTrimmer_TestOpenEndedNewSchedule_ExpectNoTrailingCopy() -> Non
       conflict_start_attr='schedule_start_date',
       conflict_end_attr='schedule_end_date',
       update_dates=lambda _conn, _item, start_date, end_date: updates.append(
-         ( start_date, end_date ) ),
+         ScheduleDates( start_date, end_date ) ),
       insert_copy=lambda _conn, _item, start_date, end_date: copies.append(
-         ( start_date, end_date ) ) )
+         ScheduleDates( start_date, end_date ) ) )
 
-   assert updates == [ (
+   assert updates == [ ScheduleDates(
       conflict.schedule_start_date,
       OpeningScheduleDateResolver.format_date(
          new_start_date - timedelta( days=1 ) ),

@@ -7,10 +7,10 @@ from ..data_access.restaurant_record import RestaurantRecord
 from ..data_access.restaurant_schedule_override_record import RestaurantScheduleOverrideRecord
 from ..data_access.restaurant_schedule_record import RestaurantScheduleRecord
 from ...models import Restaurant
-from ...shared.enums import ScheduleStatus
 from ...shared.opening_schedule_status_resolver import OpeningScheduleStatusResolver
 from ...shared.opening_schedule_visit_context import OpeningScheduleVisitContext
 from ...shared.opening_schedule_visit_context_resolver import OpeningScheduleVisitContextResolver
+from ...shared.schedule_status_message import ScheduleStatusMessage
 from ..status.restaurant_season_closure_builder import RestaurantSeasonClosureBuilder
 from ...types import Types
 
@@ -46,7 +46,7 @@ class RestaurantBuilder():
    def get_active_schedule_override_status(
          cls,
          override_records: list[ RestaurantScheduleOverrideRecord ],
-         target_date: date ) -> tuple[ ScheduleStatus, str | None ]:
+         target_date: date ) -> ScheduleStatusMessage:
       return OpeningScheduleStatusResolver.get_active_schedule_override_status(
          override_records=override_records,
          target_date=target_date )

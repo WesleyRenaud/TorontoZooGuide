@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .excluded_where_clause import ExcludedWhereClause
 from .itinerary_animal_input import ItineraryAnimalInput
 from .itinerary_transportation_provider import ItineraryTransportationProvider
 from ...shared.constants import Constants
@@ -10,9 +11,9 @@ class AcceptItineraryProvider():
    @classmethod
    def build_excluded_animal_where_clause(
          cls,
-         animals_to_keep: list[ ItineraryAnimalInput ] ) -> tuple[ str, list[ str ] ]:
+         animals_to_keep: list[ ItineraryAnimalInput ] ) -> ExcludedWhereClause:
       if not animals_to_keep:
-         return '', []
+         return ExcludedWhereClause( '', [] )
 
       clauses: list[ str ] = []
       params: list[ str ] = []
@@ -26,7 +27,9 @@ class AcceptItineraryProvider():
             animal.enclosure_name,
          ] )
 
-      return f" AND NOT ( { ' OR '.join( clauses ) } )", params
+      return ExcludedWhereClause(
+         f" AND NOT ( { ' OR '.join( clauses ) } )",
+         params )
 
 
    @classmethod
@@ -67,13 +70,15 @@ class AcceptItineraryProvider():
    def build_excluded_name_where_clause(
          cls,
          column: str,
-         names_to_keep: list[ str ] ) -> tuple[ str, list[ str ] ]:
+         names_to_keep: list[ str ] ) -> ExcludedWhereClause:
       if not names_to_keep:
-         return '', []
+         return ExcludedWhereClause( '', [] )
 
       clauses = [ f'{ column } = ?' for _ in names_to_keep ]
 
-      return f" AND NOT ( { ' OR '.join( clauses ) } )", names_to_keep
+      return ExcludedWhereClause(
+         f" AND NOT ( { ' OR '.join( clauses ) } )",
+         names_to_keep )
 
 
    @classmethod

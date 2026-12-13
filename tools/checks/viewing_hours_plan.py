@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 
 from api.animals.domain.animal_visibility_schedule import AnimalVisibilitySchedule
+from api.animals.search.species_exhibit_key import SpeciesExhibitKey
 from api.shared.calendar_dates import CalendarDates
 from api.shared.date_values import DateValues
 from .viewing_hours import ViewingHours
@@ -41,15 +42,15 @@ class ViewingHoursPlan():
 
 
    @classmethod
-   def key( cls, species: str, exhibit: str ) -> tuple[ str, str ]:
-      return ( species.casefold(), exhibit.casefold() )
+   def key( cls, species: str, exhibit: str ) -> SpeciesExhibitKey:
+      return SpeciesExhibitKey.from_values( species, exhibit )
 
 
    @classmethod
    def by_key(
          cls,
-         hours: list[ ViewingHours ] ) -> dict[ tuple[ str, str ], ViewingHours ]:
-      found: dict[ tuple[ str, str ], ViewingHours ] = {}
+         hours: list[ ViewingHours ] ) -> dict[ SpeciesExhibitKey, ViewingHours ]:
+      found: dict[ SpeciesExhibitKey, ViewingHours ] = {}
 
       for item in hours:
          identity = cls.key( item.species, item.exhibit )

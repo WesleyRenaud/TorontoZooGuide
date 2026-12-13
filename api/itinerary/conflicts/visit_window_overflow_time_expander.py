@@ -5,6 +5,7 @@ from ..scheduling.items.schedule_item_travel_time_calculator import ScheduleItem
 from ...shared.calendar_dates import DateValues
 from ...shared.enums import ItinerarySaveIssueItemType
 from ...shared.enums import ItineraryVisitWindowOverflowEnd
+from ...shared.schedule_time_range import ScheduleTimeRange
 from ...types import Types
 
 
@@ -15,7 +16,7 @@ class VisitWindowOverflowTimeExpander():
          arrival_time: Types.ScheduleTimeKey,
          departure_time: Types.ScheduleTimeKey,
          kept_items: list[ ItinerarySaveIssueItem ]
-         ) -> tuple[ Types.ScheduleTimeKey, Types.ScheduleTimeKey ]:
+         ) -> ScheduleTimeRange:
       expanded_arrival_time = arrival_time
       expanded_departure_time = departure_time
       arrival_item = cls._pinched_item(
@@ -31,7 +32,7 @@ class VisitWindowOverflowTimeExpander():
       if departure_item is not None:
          expanded_departure_time = cls._expanded_departure_time( departure_item )
 
-      return ( expanded_arrival_time, expanded_departure_time )
+      return ScheduleTimeRange( expanded_arrival_time, expanded_departure_time )
 
 
    @classmethod

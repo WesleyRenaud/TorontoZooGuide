@@ -4,6 +4,7 @@ from datetime import date
 from datetime import timedelta
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -11,6 +12,35 @@ from tools.checks.check_report import CheckReport
 from tools.checks.seasonal_restaurant_closure_checker import SeasonalRestaurantClosureChecker as CHECKER
 from tools.checks.seasonal_restaurant_comparison import SeasonalRestaurantComparison
 from tools.checks.website_page import WebsitePage
+
+
+class RestaurantMenu( NamedTuple ):
+   name: str
+   link: str | None
+
+
+class SeasonWindow( NamedTuple ):
+   name: str
+   start: str | None
+   end: str | None
+
+
+class PageCard( NamedTuple ):
+   href: str
+   title: str
+   status: str
+
+
+class SeasonClosure( NamedTuple ):
+   is_closed: int
+   closed_start: str | None
+   closed_end: str | None
+   closed_for_season: int
+
+
+class CheckResult( NamedTuple ):
+   code: int
+   output: str
 
 
 AFRICA = 'Africa Restaurant'
@@ -54,8 +84,8 @@ CREATE TABLE RestaurantStatus (
 
 def _write_database(
       path: Path,
-      restaurants: list[ tuple[ str, str | None ] ],
-      closed_for_season: list[ tuple[ str, str | None, str | None ] ] ) -> None:
+      restaurants: list[ RestaurantMenu ],
+      closed_for_season: list[ SeasonWindow ] ) -> None:
    connection = sqlite3.connect( path )
    connection.executescript( SCHEMA )
    connection.executemany(
@@ -88,7 +118,7 @@ def _write_database(
    connection.close()
 
 
-def _page( cards: list[ tuple[ str, str, str ] ] ) -> str:
+def _page( cards: list[ PageCard ] ) -> str:
    parts = []
 
    for href, title, status in cards:
@@ -121,13 +151,13 @@ def _install_page( monkeypatch: pytest.MonkeyPatch, page: str ) -> None:
 def _check(
       database: Path,
       today: date,
-      capsys: pytest.CaptureFixture[ str ] ) -> tuple[ int, str ]:
+      capsys: pytest.CaptureFixture[ str ] ) -> CheckResult:
    CheckReport.reset_fixed_count()
    result = CHECKER.check_schedules( database, today )
-   return result, capsys.readouterr().out
+   return CheckResult( result, capsys.readouterr().out )
 
 
-def _season_row( database: Path, name: str ) -> tuple[ int, str | None, str | None, int ] | None:
+def _season_row( database: Path, name: str ) -> SeasonClosure | None:
    connection = sqlite3.connect( database )
    row = connection.execute(
       """   SELECT
@@ -145,7 +175,7 @@ def _season_row( database: Path, name: str ) -> tuple[ int, str | None, str | No
    if row == None:
       return None
 
-   return ( row[ 0 ], row[ 1 ], row[ 2 ], row[ 3 ] )
+   return SeasonClosure( row[ 0 ], row[ 1 ], row[ 2 ], row[ 3 ] )
 
 
 def Test_CheckSchedules_TestWebsiteOnly_ExpectClosedForSeason(
@@ -155,14 +185,14 @@ def Test_CheckSchedules_TestWebsiteOnly_ExpectClosedForSeason(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( SAVANNA, 'https://www.torontozoo.com/!/pdfs/food/savanna.pdf' ) ],
+      [ RestaurantMenu( SAVANNA, 'https://www.torontozoo.com/!/pdfs/food/savanna.pdf' ) ],
       [],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( '/!/pdfs/food/savanna.pdf', 'Savanna snack bar', 'Closed For The Season' ),
-         ( '/!/pdfs/food/africa.pdf', AFRICA, 'Open Daily' ),
+         PageCard( '/!/pdfs/food/savanna.pdf', 'Savanna snack bar', 'Closed For The Season' ),
+         PageCard( '/!/pdfs/food/africa.pdf', AFRICA, 'Open Daily' ),
       ] ),
    )
 
@@ -173,7 +203,7 @@ def Test_CheckSchedules_TestWebsiteOnly_ExpectClosedForSeason(
    assert 'images/details/restaurants/savanna-snack-bar.png' in output
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) in output
    assert 'April 30, 2027' in output
-   assert _season_row( database, SAVANNA ) == ( 1, TODAY.isoformat(), '2027-04-30', 1 )
+   assert _season_row( database, SAVANNA ) == SeasonClosure( 1, TODAY.isoformat(), '2027-04-30', 1 )
    assert AFRICA not in output
    assert CheckReport.category_line( 'checks.closedForSeasonWebsiteOnly', 1 ) in output
    assert CheckReport.category_line( 'checks.closedForSeasonAppOnly', 0 ) in output
@@ -186,14 +216,14 @@ def Test_CheckSchedules_TestCardWithoutLink_ExpectMatched(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( TACOS, None ) ],
-      [ ( TACOS, TODAY.isoformat(), None ) ],
+      [ RestaurantMenu( TACOS, None ) ],
+      [ SeasonWindow( TACOS, TODAY.isoformat(), None ) ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( '', TACOS, 'Closed for the Season' ),
-         ( '/!/pdfs/food/ice.pdf', 'Ice Cream Carts', 'Closed for the Season' ),
+         PageCard( '', TACOS, 'Closed for the Season' ),
+         PageCard( '/!/pdfs/food/ice.pdf', 'Ice Cream Carts', 'Closed for the Season' ),
       ] ),
    )
 
@@ -215,14 +245,14 @@ def Test_CheckSchedules_TestBlankLink_ExpectNameMatchOnly(
    _write_database(
       database,
       [
-         ( TACOS, None ),
-         ( pretzel, None ),
+         RestaurantMenu( TACOS, None ),
+         RestaurantMenu( pretzel, None ),
       ],
-      [ ( TACOS, TODAY.isoformat(), None ) ],
+      [ SeasonWindow( TACOS, TODAY.isoformat(), None ) ],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '', TACOS, 'Closed for the Season' ) ] ),
+      _page( [ PageCard( '', TACOS, 'Closed for the Season' ) ] ),
    )
 
    result, output = _check( database, TODAY, capsys )
@@ -239,12 +269,12 @@ def Test_CheckSchedules_TestUnknownWebsiteCard_ExpectIgnored(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( AFRICA, None ) ],
+      [ RestaurantMenu( AFRICA, None ) ],
       [],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '/!/pdfs/food/ice.pdf', 'Ice Cream Carts', 'Closed for the Season' ) ] ),
+      _page( [ PageCard( '/!/pdfs/food/ice.pdf', 'Ice Cream Carts', 'Closed for the Season' ) ] ),
    )
 
    result, output = _check( database, TODAY, capsys )
@@ -262,18 +292,18 @@ def Test_CheckSchedules_TestSharedLink_ExpectBothRestaurantsCovered(
    _write_database(
       database,
       [
-         ( EURASIA, SHARED_LINK ),
-         ( PIZZA, SHARED_LINK ),
+         RestaurantMenu( EURASIA, SHARED_LINK ),
+         RestaurantMenu( PIZZA, SHARED_LINK ),
       ],
       [
-         ( EURASIA, TODAY.isoformat(), None ),
-         ( PIZZA, TODAY.isoformat(), None ),
+         SeasonWindow( EURASIA, TODAY.isoformat(), None ),
+         SeasonWindow( PIZZA, TODAY.isoformat(), None ),
       ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         (
+         PageCard(
             '/!/pdfs/food/Eurasia pizza pizza menu 2025.pdf',
             'Eurasia Pizza',
             'Closed for the Season',
@@ -296,15 +326,15 @@ def Test_CheckSchedules_TestSharedLinkOneRestaurant_ExpectClosedForSeason(
    _write_database(
       database,
       [
-         ( EURASIA, SHARED_LINK ),
-         ( PIZZA, SHARED_LINK ),
+         RestaurantMenu( EURASIA, SHARED_LINK ),
+         RestaurantMenu( PIZZA, SHARED_LINK ),
       ],
-      [ ( EURASIA, TODAY.isoformat(), None ) ],
+      [ SeasonWindow( EURASIA, TODAY.isoformat(), None ) ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         (
+         PageCard(
             '/!/pdfs/food/Eurasia pizza pizza menu 2025.pdf',
             'Eurasia Pizza',
             'Closed for the Season',
@@ -317,7 +347,7 @@ def Test_CheckSchedules_TestSharedLinkOneRestaurant_ExpectClosedForSeason(
    assert result == 0
    assert f'  { PIZZA }' in output
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) in output
-   assert _season_row( database, PIZZA ) == ( 1, TODAY.isoformat(), '2027-04-30', 1 )
+   assert _season_row( database, PIZZA ) == SeasonClosure( 1, TODAY.isoformat(), '2027-04-30', 1 )
    assert EURASIA not in output
    assert CheckReport.category_line( 'checks.closedForSeasonWebsiteOnly', 1 ) in output
 
@@ -331,20 +361,20 @@ def Test_CheckSchedules_TestWebsiteAndAppMisses_ExpectOpenedAndClosed(
    _write_database(
       database,
       [
-         ( SAVANNA, 'https://www.torontozoo.com/!/pdfs/food/savanna.pdf' ),
-         ( TACOS, None ),
-         ( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
+         RestaurantMenu( SAVANNA, 'https://www.torontozoo.com/!/pdfs/food/savanna.pdf' ),
+         RestaurantMenu( TACOS, None ),
+         RestaurantMenu( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
       ],
       [
-         ( TACOS, TODAY.isoformat(), None ),
-         ( AFRICA, None, ended.isoformat() ),
+         SeasonWindow( TACOS, TODAY.isoformat(), None ),
+         SeasonWindow( AFRICA, None, ended.isoformat() ),
       ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( '/!/pdfs/food/savanna.pdf', SAVANNA, 'Closed For The Season' ),
-         ( '/!/pdfs/food/africa.pdf', AFRICA, 'Open Daily' ),
+         PageCard( '/!/pdfs/food/savanna.pdf', SAVANNA, 'Closed For The Season' ),
+         PageCard( '/!/pdfs/food/africa.pdf', AFRICA, 'Open Daily' ),
       ] ),
    )
 
@@ -355,7 +385,7 @@ def Test_CheckSchedules_TestWebsiteAndAppMisses_ExpectOpenedAndClosed(
    assert f'  { TACOS }' in output
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) in output
    assert CheckReport.text( 'checks.setOpenForSeason' ) in output
-   assert _season_row( database, SAVANNA ) == ( 1, TODAY.isoformat(), '2027-04-30', 1 )
+   assert _season_row( database, SAVANNA ) == SeasonClosure( 1, TODAY.isoformat(), '2027-04-30', 1 )
    assert _season_row( database, TACOS ) == None
    assert AFRICA not in output
    assert CheckReport.category_line( 'checks.closedForSeasonAppOnly', 1 ) in output
@@ -368,13 +398,13 @@ def Test_CheckSchedules_TestOpenThroughPastDate_ExpectWebsiteSeason(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( TACOS, None ) ],
-      [ ( TACOS, TODAY.isoformat(), None ) ],
+      [ RestaurantMenu( TACOS, None ) ],
+      [ SeasonWindow( TACOS, TODAY.isoformat(), None ) ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( '/!/pdfs/food/tacos.pdf', TACOS, 'Open Weekends Through October 31st' ),
+         PageCard( '/!/pdfs/food/tacos.pdf', TACOS, 'Open Weekends Through October 31st' ),
       ] ),
    )
 
@@ -394,13 +424,13 @@ def Test_CheckSchedules_TestOpenThroughToday_ExpectOpenedForSeason(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( TACOS, None ) ],
-      [ ( TACOS, through_today.isoformat(), None ) ],
+      [ RestaurantMenu( TACOS, None ) ],
+      [ SeasonWindow( TACOS, through_today.isoformat(), None ) ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( '/!/pdfs/food/tacos.pdf', TACOS, 'Open Weekends Through October 31' ),
+         PageCard( '/!/pdfs/food/tacos.pdf', TACOS, 'Open Weekends Through October 31' ),
       ] ),
    )
 
@@ -421,12 +451,12 @@ def Test_CheckSchedules_TestMatchingClosure_ExpectNoIssues(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( SAVANNA, 'https://www.torontozoo.com/!/pdfs/food/savanna.pdf' ) ],
-      [ ( SAVANNA, TODAY.isoformat(), None ) ],
+      [ RestaurantMenu( SAVANNA, 'https://www.torontozoo.com/!/pdfs/food/savanna.pdf' ) ],
+      [ SeasonWindow( SAVANNA, TODAY.isoformat(), None ) ],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '/!/pdfs/food/savanna.pdf', 'Savanna snack bar', 'Closed For The Season' ) ] ),
+      _page( [ PageCard( '/!/pdfs/food/savanna.pdf', 'Savanna snack bar', 'Closed For The Season' ) ] ),
    )
 
    result, output = _check( database, TODAY, capsys )
@@ -444,14 +474,14 @@ def Test_CheckSchedules_TestDifferentRestaurantsClosed_ExpectBothCorrected(
    _write_database(
       database,
       [
-         ( SAVANNA, None ),
-         ( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
+         RestaurantMenu( SAVANNA, None ),
+         RestaurantMenu( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
       ],
-      [ ( SAVANNA, RAMP_UP.isoformat(), None ) ],
+      [ SeasonWindow( SAVANNA, RAMP_UP.isoformat(), None ) ],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '/!/pdfs/food/africa.pdf', AFRICA, 'Closed for the Season' ) ] ),
+      _page( [ PageCard( '/!/pdfs/food/africa.pdf', AFRICA, 'Closed for the Season' ) ] ),
    )
 
    result, output = _check( database, RAMP_UP, capsys )
@@ -463,7 +493,7 @@ def Test_CheckSchedules_TestDifferentRestaurantsClosed_ExpectBothCorrected(
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) in output
    assert 'March 22, 2026' in output
    assert _season_row( database, SAVANNA ) == None
-   assert _season_row( database, AFRICA ) == ( 1, RAMP_UP.isoformat(), '2026-03-22', 1 )
+   assert _season_row( database, AFRICA ) == SeasonClosure( 1, RAMP_UP.isoformat(), '2026-03-22', 1 )
    assert CheckReport.category_line( 'checks.closedForSeasonAppOnly', 1 ) in output
    assert CheckReport.category_line( 'checks.closedForSeasonReturningSoon', 1 ) in output
 
@@ -475,12 +505,12 @@ def Test_CheckSchedules_TestClosedOnSteadyDate_ExpectNoIssues(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( SAVANNA, None ) ],
-      [ ( SAVANNA, STEADY.isoformat(), None ) ],
+      [ RestaurantMenu( SAVANNA, None ) ],
+      [ SeasonWindow( SAVANNA, STEADY.isoformat(), None ) ],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '/!/pdfs/food/savanna.pdf', SAVANNA, 'Closed For The Season' ) ] ),
+      _page( [ PageCard( '/!/pdfs/food/savanna.pdf', SAVANNA, 'Closed For The Season' ) ] ),
    )
 
    result, output = _check( database, STEADY, capsys )
@@ -513,10 +543,10 @@ def Test_CheckSchedules_TestCocoaFlowWebsiteOnly_ExpectDetailImage(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ ( COCOA, None ) ], [] )
+   _write_database( database, [ RestaurantMenu( COCOA, None ) ], [] )
    _install_page(
       monkeypatch,
-      _page( [ ( '', COCOA, 'Closed For The Season' ) ] ),
+      _page( [ PageCard( '', COCOA, 'Closed For The Season' ) ] ),
    )
 
    result, output = _check( database, TODAY, capsys )
@@ -526,7 +556,7 @@ def Test_CheckSchedules_TestCocoaFlowWebsiteOnly_ExpectDetailImage(
    assert '  Cocoa Flow · Front Courtyard' in output
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) in output
    assert 'February 28, 2027' in output
-   assert _season_row( database, COCOA ) == ( 1, TODAY.isoformat(), '2027-02-28', 1 )
+   assert _season_row( database, COCOA ) == SeasonClosure( 1, TODAY.isoformat(), '2027-02-28', 1 )
 
 
 def Test_CheckSchedules_TestSeasonEndToday_ExpectExtendedOneWeek(
@@ -537,12 +567,12 @@ def Test_CheckSchedules_TestSeasonEndToday_ExpectExtendedOneWeek(
    start = '2026-11-08'
    _write_database(
       database,
-      [ ( SAVANNA, 'https://www.torontozoo.com/!/pdfs/food/savanna.pdf' ) ],
-      [ ( SAVANNA, start, APRIL.isoformat() ) ],
+      [ RestaurantMenu( SAVANNA, 'https://www.torontozoo.com/!/pdfs/food/savanna.pdf' ) ],
+      [ SeasonWindow( SAVANNA, start, APRIL.isoformat() ) ],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '/!/pdfs/food/savanna.pdf', SAVANNA, 'Closed For The Season' ) ] ),
+      _page( [ PageCard( '/!/pdfs/food/savanna.pdf', SAVANNA, 'Closed For The Season' ) ] ),
    )
 
    result, output = _check( database, APRIL, capsys )
@@ -550,7 +580,7 @@ def Test_CheckSchedules_TestSeasonEndToday_ExpectExtendedOneWeek(
    assert result == 0
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) in output
    assert 'May 8, 2027' in output
-   assert _season_row( database, SAVANNA ) == ( 1, start, '2027-05-08', 1 )
+   assert _season_row( database, SAVANNA ) == SeasonClosure( 1, start, '2027-05-08', 1 )
    assert CheckReport.category_line( 'checks.closedForSeasonReturningSoon', 1 ) in output
 
 
@@ -560,12 +590,12 @@ def Test_CheckSchedules_TestNoUntilMonth_ExpectCrash(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ) ],
+      [ RestaurantMenu( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ) ],
       [],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '/!/pdfs/food/africa.pdf', AFRICA, 'Closed for the Season' ) ] ),
+      _page( [ PageCard( '/!/pdfs/food/africa.pdf', AFRICA, 'Closed for the Season' ) ] ),
    )
 
    with pytest.raises( TypeError ):

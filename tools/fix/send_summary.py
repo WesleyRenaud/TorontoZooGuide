@@ -14,6 +14,7 @@ from tools.checks.check_email_renderer import CheckEmailRenderer
 from tools.checks.check_exit_code import CheckExitCode
 from tools.checks.check_report_parser import CheckReportParser
 from tools.checks.paths import Paths
+from tools.fix.check_run import CheckRun
 
 
 class SendSummary():
@@ -53,7 +54,7 @@ class SendSummary():
 
 
    @classmethod
-   def run_check( cls ) -> tuple[ str, int ]:
+   def run_check( cls ) -> CheckRun:
       result = subprocess.run(
          [ sys.executable, '-m', 'tools.checks.schedule_checker' ],
          cwd=Paths.ROOT,
@@ -61,7 +62,7 @@ class SendSummary():
          text=True,
          check=False,
       )
-      return f'{ result.stdout }{ result.stderr }', result.returncode
+      return CheckRun( f'{ result.stdout }{ result.stderr }', result.returncode )
 
 
    @classmethod

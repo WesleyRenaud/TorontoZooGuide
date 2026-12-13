@@ -4,17 +4,24 @@ from datetime import date
 from io import BytesIO
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 from PIL import Image
 import pytest
 
 from api.events.operations.event_image_writer import EventImageWriter
 from api.models import Event
+from api.shared.date_span import DateSpan
 from tools.checks.check_report import CheckReport
-from tools.checks.date_span import DateSpan
 from tools.checks.website_page import WebsitePage
 from tools.checks.website_zoo_event import WebsiteZooEvent
 from tools.checks.zoo_event_checker import ZooEventChecker
+
+
+class ZooEventRow( NamedTuple ):
+   name: str
+   start_date: str
+   end_date: str
 
 
 TODAY = date( 2026, 11, 13 )
@@ -84,13 +91,13 @@ def database( path: Path, events: list[ Event ] ) -> Path:
    return path
 
 
-def stored_rows( path: Path ) -> list[ tuple[ str, str, str ] ]:
+def stored_rows( path: Path ) -> list[ ZooEventRow ]:
    connection = sqlite3.connect( path )
    rows = connection.execute(
       'SELECT NAME, START_DATE, END_DATE FROM ZooEvent ORDER BY NAME;'
    ).fetchall()
    connection.close()
-   return rows
+   return [ ZooEventRow( *row ) for row in rows ]
 
 
 def Test_Window_TestCardRange_ExpectThoseDates() -> None:
@@ -200,7 +207,7 @@ def Test_CheckSchedules_TestUnreadableDates_ExpectReportedAndKept(
    assert issues == 1
    assert CheckReport.fixed_count == 0
    assert stored_rows( path ) == [
-      ( 'Glow In The Wild', '2026-09-02', '2027-01-03' ),
+      ZooEventRow( 'Glow In The Wild', '2026-09-02', '2027-01-03' ),
    ]
 
 
@@ -257,9 +264,9 @@ def Test_CheckSchedules_TestMissingAndExtra_ExpectAddedAndRemoved(
    assert 'Photo: https://www.torontozoo.com/!/img/event/26/glowthumb1080n.webp' in output
    assert output.index( description ) < output.index( added )
    assert stored_rows( path ) == [
-      ( 'Glow In The Wild', '2026-09-03', '2027-01-03' ),
-      ( 'Member Mondays', '2026-08-02', '2026-08-31' ),
-      ( 'Veterans & Military Appreciation Week', '2026-11-08', '2026-11-13' ),
+      ZooEventRow( 'Glow In The Wild', '2026-09-03', '2027-01-03' ),
+      ZooEventRow( 'Member Mondays', '2026-08-02', '2026-08-31' ),
+      ZooEventRow( 'Veterans & Military Appreciation Week', '2026-11-08', '2026-11-13' ),
    ]
    glow = ( tmp_path / 'glow-in-the-wild.png' ).read_bytes()
    veterans = ( tmp_path / 'veterans-and-military-appreciation-week.png' ).read_bytes()

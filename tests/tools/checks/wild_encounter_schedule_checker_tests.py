@@ -4,6 +4,7 @@ from datetime import date
 from datetime import timedelta
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -16,6 +17,23 @@ from tools.checks.website_page import WebsitePage
 from tools.checks.wild_encounter_comparison import WildEncounterComparison
 from tools.checks.wild_encounter_detail_image import WildEncounterDetailImage
 from tools.checks.wild_encounter_schedule_checker import WildEncounterScheduleChecker as CHECKER
+
+
+class EncounterListing( NamedTuple ):
+   name: str
+   link: str
+
+
+class EncounterSchedule( NamedTuple ):
+   name: str
+   start: str
+   end: str
+   encounter_time: str
+
+
+class ScheduleSlot( NamedTuple ):
+   encounter_time: str
+   name: str
 
 
 GIRAFFE = 'Giraffe'
@@ -72,8 +90,8 @@ CREATE TABLE WildEncounterSchedule (
 
 def _write_database(
       path: Path,
-      catalog: list[ tuple[ str, str ] ],
-      schedules: list[ tuple[ str, str, str, str ] ] ) -> None:
+      catalog: list[ EncounterListing ],
+      schedules: list[ EncounterSchedule ] ) -> None:
    connection = sqlite3.connect( path )
    connection.executescript( SCHEMA )
    connection.execute(
@@ -125,7 +143,7 @@ def _encounter_card( name: str, image: str ) -> str:
    )
 
 
-def _schedule_page( rows: list[ tuple[ str, str ] ] ) -> str:
+def _schedule_page( rows: list[ ScheduleSlot ] ) -> str:
    header = (
       '<tr><th>Time</th><th>Sunday</th><th>Monday</th><th>Tuesday</th>'
       '<th>Wednesday</th><th>Thursday</th><th>Friday</th><th>Saturday</th></tr>'
@@ -204,8 +222,8 @@ def _email( output: str, issues: int ) -> str:
 def _giraffe_database( path: Path, encounter_time: str ) -> None:
    _write_database(
       path,
-      [ ( GIRAFFE, GIRAFFE_LINK ) ],
-      [ (
+      [ EncounterListing( GIRAFFE, GIRAFFE_LINK ) ],
+      [ EncounterSchedule(
          GIRAFFE,
          SCHEDULE_START.isoformat(),
          SCHEDULE_END.isoformat(),
@@ -228,7 +246,7 @@ def _schedule_end( path: Path, name: str ) -> str:
 
 def _giraffe_pages( website_time: str ) -> dict[ str, str ]:
    return {
-      WebsitePage.url( WildEncounterComparison.PAGE ): _schedule_page( [ ( website_time, GIRAFFE ) ] ),
+      WebsitePage.url( WildEncounterComparison.PAGE ): _schedule_page( [ ScheduleSlot( website_time, GIRAFFE ) ] ),
       GIRAFFE_LINK: _booking_page( GIRAFFE_TOUR ),
    }
 
@@ -261,15 +279,15 @@ def Test_CheckSchedules_TestAppOnlyEncounter_ExpectScheduleRemoved(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( GIRAFFE, GIRAFFE_LINK ), ( 'Masai Giraffe', KANGAROO_LINK ) ],
+      [ EncounterListing( GIRAFFE, GIRAFFE_LINK ), EncounterListing( 'Masai Giraffe', KANGAROO_LINK ) ],
       [
-         (
+         EncounterSchedule(
             GIRAFFE,
             SCHEDULE_START.isoformat(),
             SCHEDULE_END.isoformat(),
             CLOCK,
          ),
-         (
+         EncounterSchedule(
             'Masai Giraffe',
             SCHEDULE_START.isoformat(),
             SCHEDULE_END.isoformat(),
@@ -311,15 +329,15 @@ def Test_CheckSchedules_TestFutureEncounterNotOnWebsite_ExpectScheduleRemoved(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( GIRAFFE, GIRAFFE_LINK ), ( KANGAROO, KANGAROO_LINK ) ],
+      [ EncounterListing( GIRAFFE, GIRAFFE_LINK ), EncounterListing( KANGAROO, KANGAROO_LINK ) ],
       [
-         (
+         EncounterSchedule(
             GIRAFFE,
             SCHEDULE_START.isoformat(),
             SCHEDULE_END.isoformat(),
             CLOCK,
          ),
-         (
+         EncounterSchedule(
             KANGAROO,
             SCHEDULE_END.isoformat(),
             ( SCHEDULE_END + timedelta( days=7 ) ).isoformat(),
@@ -350,15 +368,15 @@ def Test_CheckSchedules_TestScheduleEndedToday_ExpectScheduleRemoved(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( GIRAFFE, GIRAFFE_LINK ), ( KANGAROO, KANGAROO_LINK ) ],
+      [ EncounterListing( GIRAFFE, GIRAFFE_LINK ), EncounterListing( KANGAROO, KANGAROO_LINK ) ],
       [
-         (
+         EncounterSchedule(
             GIRAFFE,
             SCHEDULE_START.isoformat(),
             SCHEDULE_END.isoformat(),
             CLOCK,
          ),
-         (
+         EncounterSchedule(
             KANGAROO,
             TODAY.isoformat(),
             TODAY.isoformat(),
@@ -389,10 +407,10 @@ def Test_CheckSchedules_TestUnscheduledEncounter_ExpectWindowFixed(
    _write_database(
       database,
       [
-         ( GIRAFFE, GIRAFFE_LINK ),
-         ( SNOW_LEOPARD, SNOW_LEOPARD_LINK ),
+         EncounterListing( GIRAFFE, GIRAFFE_LINK ),
+         EncounterListing( SNOW_LEOPARD, SNOW_LEOPARD_LINK ),
       ],
-      [ (
+      [ EncounterSchedule(
          GIRAFFE,
          SCHEDULE_START.isoformat(),
          SCHEDULE_END.isoformat(),
@@ -402,9 +420,9 @@ def Test_CheckSchedules_TestUnscheduledEncounter_ExpectWindowFixed(
    penguin_image = '/!/img/pg/wildencounters/penguin.webp'
    pages[ WebsitePage.url( WildEncounterComparison.PAGE ) ] = (
       _schedule_page( [
-         ( WEBSITE_CLOCK, GIRAFFE ),
-         ( WEBSITE_CLOCK, SNOW_LEOPARD_WEBSITE ),
-         ( WEBSITE_CLOCK, 'Penguin Splash' ),
+         ScheduleSlot( WEBSITE_CLOCK, GIRAFFE ),
+         ScheduleSlot( WEBSITE_CLOCK, SNOW_LEOPARD_WEBSITE ),
+         ScheduleSlot( WEBSITE_CLOCK, 'Penguin Splash' ),
       ] )
       + _encounter_card( 'Penguin Splash', penguin_image )
    )
@@ -556,9 +574,9 @@ def Test_CheckSchedules_TestUnscheduledWithImage_ExpectPhotoAndSchedule(
    database = tmp_path / 'animals.db'
    name = 'Masai Giraffe'
    link = 'https://example.test/masai'
-   _write_database( database, [ ( name, link ) ], [] )
+   _write_database( database, [ EncounterListing( name, link ) ], [] )
    pages = {
-      WebsitePage.url( WildEncounterComparison.PAGE ): _schedule_page( [ ( WEBSITE_CLOCK, name ) ] ),
+      WebsitePage.url( WildEncounterComparison.PAGE ): _schedule_page( [ ScheduleSlot( WEBSITE_CLOCK, name ) ] ),
       link: _booking_page( GIRAFFE_TOUR ),
    }
    _install_web(
@@ -610,8 +628,8 @@ def Test_CheckSchedules_TestLastBookableDayOutsideWeekdays_ExpectWindowKept(
    last = date( 2026, 11, 8 )
    _write_database(
       database,
-      [ ( GIRAFFE, GIRAFFE_LINK ) ],
-      [ (
+      [ EncounterListing( GIRAFFE, GIRAFFE_LINK ) ],
+      [ EncounterSchedule(
          GIRAFFE,
          start.isoformat(),
          last.isoformat(),
@@ -674,8 +692,8 @@ def Test_CheckSchedules_TestTrailingBookableDayOutsideWeekdays_ExpectEndOnLastSc
    sunday = date( 2026, 11, 8 )
    _write_database(
       database,
-      [ ( GIRAFFE, GIRAFFE_LINK ) ],
-      [ ( GIRAFFE, start.isoformat(), start.isoformat(), CLOCK ) ] )
+      [ EncounterListing( GIRAFFE, GIRAFFE_LINK ) ],
+      [ EncounterSchedule( GIRAFFE, start.isoformat(), start.isoformat(), CLOCK ) ] )
    days = [ '', GIRAFFE, '', '', '', GIRAFFE, GIRAFFE ]
    cells = ''.join( f'<td>{ name }</td>' for name in days )
    page = (

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from ...animal_schedule_item_key import AnimalScheduleItemKey
 from ...attraction_schedule_item_key import AttractionScheduleItemKey
 from ...data_access.attraction_also_transportation_provider import AttractionAlsoTransportationProvider
 from ...data_access.itinerary_provider import ItineraryProvider
@@ -20,6 +19,7 @@ from .schedule_window_preparer import ScheduleWindowPreparer
 from ....shared.enums import ItineraryErrorType
 from ....shared.enums.position import Position
 from ....types import Types
+from ....walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 from ...warnings.itinerary_suppressed_warnings_builder import ItinerarySuppressedWarningsBuilder
 from ...warnings.schedule_item_not_on_itinerary_warning_builder import ScheduleItemNotOnItineraryWarningBuilder
 
@@ -121,7 +121,7 @@ class ListedItineraryItemScheduler():
          cls,
          conn: Types.Connection,
          schedule_item_key: ListedScheduleItemKey.Key ) -> str | None:
-      if isinstance( schedule_item_key, AnimalScheduleItemKey ):
+      if isinstance( schedule_item_key, ViewingSpotNameKey ):
          return ScheduleItemTravelTimeCalculator.walk_node_id_for_animal(
             species=schedule_item_key.species,
             exhibit=schedule_item_key.exhibit,

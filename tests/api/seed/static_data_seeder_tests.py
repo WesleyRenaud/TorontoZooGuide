@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+from typing import NamedTuple
 
 from api_test_support.sqlite_schema_support import column_names
 
@@ -8,6 +9,12 @@ from api.seed.migrations.migration_runner import MigrationRunner
 from api.seed.schema_creator import SchemaCreator
 from api.seed.static_data_seeder import StaticDataSeeder
 from api.shared.enums.position import Position
+
+
+class RouteLeg( NamedTuple ):
+   route: str
+   from_station: str
+   to_station: str
 
 
 def marker_ids(
@@ -67,15 +74,15 @@ EXPECTED_ZOOMOBILE_LEGS = {
 }
 
 EXPECTED_ZOOMOBILE_ROUTE_LEGS = {
-   ( 'summer', 'Main Zoomobile Station', 'Canadian Domain Zoomobile Station' ),
-   ( 'summer', 'Canadian Domain Zoomobile Station', 'Africa Zoomobile Station' ),
-   ( 'summer', 'Africa Zoomobile Station', 'Tundra Zoomobile Station' ),
-   ( 'summer', 'Tundra Zoomobile Station', 'Eurasia Zoomobile Station' ),
-   ( 'summer', 'Eurasia Zoomobile Station', 'Main Zoomobile Station' ),
-   ( 'winter', 'Main Zoomobile Station', 'Indo-Malaya Zoomobile Station' ),
-   ( 'winter', 'Indo-Malaya Zoomobile Station', 'Tundra Zoomobile Station' ),
-   ( 'winter', 'Tundra Zoomobile Station', 'Eurasia Zoomobile Station' ),
-   ( 'winter', 'Eurasia Zoomobile Station', 'Main Zoomobile Station' ),
+   RouteLeg( 'summer', 'Main Zoomobile Station', 'Canadian Domain Zoomobile Station' ),
+   RouteLeg( 'summer', 'Canadian Domain Zoomobile Station', 'Africa Zoomobile Station' ),
+   RouteLeg( 'summer', 'Africa Zoomobile Station', 'Tundra Zoomobile Station' ),
+   RouteLeg( 'summer', 'Tundra Zoomobile Station', 'Eurasia Zoomobile Station' ),
+   RouteLeg( 'summer', 'Eurasia Zoomobile Station', 'Main Zoomobile Station' ),
+   RouteLeg( 'winter', 'Main Zoomobile Station', 'Indo-Malaya Zoomobile Station' ),
+   RouteLeg( 'winter', 'Indo-Malaya Zoomobile Station', 'Tundra Zoomobile Station' ),
+   RouteLeg( 'winter', 'Tundra Zoomobile Station', 'Eurasia Zoomobile Station' ),
+   RouteLeg( 'winter', 'Eurasia Zoomobile Station', 'Main Zoomobile Station' ),
 }
 
 EXPECTED_ZOOMOBILE_TRANSPORTATION_ANIMALS = {
@@ -166,23 +173,23 @@ EXPECTED_ZOOMOBILE_TRANSPORTATION_ANIMALS = {
 }
 
 EXPECTED_ROUTE_LEG_MARKERS = {
-   ( 'summer', 'Main Zoomobile Station', 'Canadian Domain Zoomobile Station' ):
+   RouteLeg( 'summer', 'Main Zoomobile Station', 'Canadian Domain Zoomobile Station' ):
       marker_ids( 'zm-s', 5, 85, 297 ),
-   ( 'summer', 'Canadian Domain Zoomobile Station', 'Africa Zoomobile Station' ):
+   RouteLeg( 'summer', 'Canadian Domain Zoomobile Station', 'Africa Zoomobile Station' ):
       marker_ids( 'zm-s', 86, 127, 297 ),
-   ( 'summer', 'Africa Zoomobile Station', 'Tundra Zoomobile Station' ):
+   RouteLeg( 'summer', 'Africa Zoomobile Station', 'Tundra Zoomobile Station' ):
       marker_ids( 'zm-s', 128, 184, 297 ),
-   ( 'summer', 'Tundra Zoomobile Station', 'Eurasia Zoomobile Station' ):
+   RouteLeg( 'summer', 'Tundra Zoomobile Station', 'Eurasia Zoomobile Station' ):
       marker_ids( 'zm-s', 185, 251, 297 ),
-   ( 'summer', 'Eurasia Zoomobile Station', 'Main Zoomobile Station' ):
+   RouteLeg( 'summer', 'Eurasia Zoomobile Station', 'Main Zoomobile Station' ):
       marker_ids( 'zm-s', 252, 4, 297 ),
-   ( 'winter', 'Main Zoomobile Station', 'Indo-Malaya Zoomobile Station' ):
+   RouteLeg( 'winter', 'Main Zoomobile Station', 'Indo-Malaya Zoomobile Station' ):
       marker_ids( 'zm-w', 6, 31, 241 ),
-   ( 'winter', 'Indo-Malaya Zoomobile Station', 'Tundra Zoomobile Station' ):
+   RouteLeg( 'winter', 'Indo-Malaya Zoomobile Station', 'Tundra Zoomobile Station' ):
       marker_ids( 'zm-w', 32, 112, 241 ),
-   ( 'winter', 'Tundra Zoomobile Station', 'Eurasia Zoomobile Station' ):
+   RouteLeg( 'winter', 'Tundra Zoomobile Station', 'Eurasia Zoomobile Station' ):
       marker_ids( 'zm-w', 113, 209, 241 ),
-   ( 'winter', 'Eurasia Zoomobile Station', 'Main Zoomobile Station' ):
+   RouteLeg( 'winter', 'Eurasia Zoomobile Station', 'Main Zoomobile Station' ):
       marker_ids( 'zm-w', 210, 5, 241 ),
 }
 
@@ -402,7 +409,7 @@ def Test_Seed_TestZoomobileTransportationGraph_ExpectSchemaAndSeedIntegrity() ->
    }
    assert route_legs == EXPECTED_ZOOMOBILE_ROUTE_LEGS
 
-   route_leg_markers: dict[ tuple[ str, str, str ], set[ str ] ] = {}
+   route_leg_markers: dict[ RouteLeg, set[ str ] ] = {}
 
    for row in cursor.execute(
          """   SELECT ROUTE, FROM_STATION, TO_STATION, MARKER_ID
@@ -410,7 +417,7 @@ def Test_Seed_TestZoomobileTransportationGraph_ExpectSchemaAndSeedIntegrity() ->
                WHERE TRANSPORTATION = 'Zoomobile';
          """
       ).fetchall():
-      leg = ( row[ 'ROUTE' ], row[ 'FROM_STATION' ], row[ 'TO_STATION' ] )
+      leg = RouteLeg( row[ 'ROUTE' ], row[ 'FROM_STATION' ], row[ 'TO_STATION' ] )
 
       if leg not in route_leg_markers:
          route_leg_markers[ leg ] = set()

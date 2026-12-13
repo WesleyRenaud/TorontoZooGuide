@@ -3,6 +3,7 @@ from __future__ import annotations
 from ..animals.search.species_exhibit_key import SpeciesExhibitKey
 from ..shared.value_conversion import ValueConversion
 from ..types import Types
+from ..walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 
 class AnimalDiff:
@@ -42,10 +43,10 @@ class AnimalDiff:
       self.end_time = end_time
 
 
-   def viewing_spot_key( self ) -> tuple[ str, str, str | None ]:
+   def viewing_spot_key( self ) -> ViewingSpotNameKey:
       key = SpeciesExhibitKey.from_values( self.species, self.exhibit )
 
-      return (
+      return ViewingSpotNameKey(
          key.species,
          key.exhibit,
          ValueConversion.as_nullable_string( self.enclosure_name ),

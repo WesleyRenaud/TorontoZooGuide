@@ -3,12 +3,18 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
 from tools.checks.check_report import CheckReport
 from tools.checks.gift_shop_list_checker import GiftShopListChecker as gift_shop_list_checker
 from tools.checks.website_page import WebsitePage
+
+
+class CheckResult( NamedTuple ):
+   code: int
+   output: str
 
 
 ZOOTIQUE = 'Zootique'
@@ -70,9 +76,9 @@ def _install_page( monkeypatch: pytest.MonkeyPatch, page: str ) -> None:
 def _check(
       database: Path,
       today: date,
-      capsys: pytest.CaptureFixture[ str ] ) -> tuple[ int, str ]:
+      capsys: pytest.CaptureFixture[ str ] ) -> CheckResult:
    result = gift_shop_list_checker.check_lists( database, today )
-   return result, capsys.readouterr().out
+   return CheckResult( result, capsys.readouterr().out )
 
 
 def Test_CheckLists_TestWebsiteOnly_ExpectWebsiteMiss(

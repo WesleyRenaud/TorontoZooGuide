@@ -6,6 +6,7 @@ from ...models.guardians_talk_diff import GuardiansTalkDiff
 from ...models.wild_encounter_diff import WildEncounterDiff
 from ..results.itinerary_result_reason import ItineraryResultReason
 from ..results.itinerary_save_issue_item import ItinerarySaveIssueItem
+from ..scheduling.core.time_block import TimeBlock
 from ..scheduling.core.time_block_builder import TimeBlockBuilder
 from ...shared.calendar_dates import DateValues
 from ...shared.enums import ItineraryErrorType
@@ -109,13 +110,8 @@ class VisitWindowOverflowIssueFinder():
    def _schedule_time_range(
          cls,
          start_time: Types.ScheduleTimeKey,
-         end_time: Types.ScheduleTimeKey ) -> tuple[ int, int ] | None:
-      time_block = TimeBlockBuilder.from_schedule_times( start_time, end_time )
-
-      if time_block is None:
-         return None
-
-      return ( time_block.start_seconds, time_block.end_seconds )
+         end_time: Types.ScheduleTimeKey ) -> TimeBlock | None:
+      return TimeBlockBuilder.from_schedule_times( start_time, end_time )
 
 
    @classmethod

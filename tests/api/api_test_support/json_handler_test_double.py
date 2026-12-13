@@ -3,6 +3,12 @@ from __future__ import annotations
 from io import BytesIO
 import json
 from typing import Any
+from typing import NamedTuple
+
+
+class SentHeader( NamedTuple ):
+   name: str
+   value: str
 
 
 class JsonHandlerTestDouble():
@@ -10,7 +16,7 @@ class JsonHandlerTestDouble():
    rfile: BytesIO
    wfile: BytesIO
    statuses: list[ int ]
-   sent_headers: list[ tuple[ str, str ] ]
+   sent_headers: list[ SentHeader ]
 
 
    def __init__( self, body: dict[ str, Any ] | None = None ) -> None:
@@ -27,7 +33,7 @@ class JsonHandlerTestDouble():
 
 
    def send_header( self, keyword: str, value: str ) -> None:
-      self.sent_headers.append( ( keyword, value ) )
+      self.sent_headers.append( SentHeader( keyword, value ) )
 
 
    def end_headers( self ) -> None:

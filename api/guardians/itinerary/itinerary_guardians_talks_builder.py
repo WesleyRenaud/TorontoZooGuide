@@ -3,6 +3,7 @@ from __future__ import annotations
 from ...itinerary.data_access.itinerary_guardians_talk_record import ItineraryGuardiansTalkRecord
 from ...itinerary.data_access.itinerary_name_key_builder import ItineraryNameKeyBuilder
 from ...models import GuardiansTalk
+from .saved_guardians_talk_key import SavedGuardiansTalkKey
 
 
 class ItineraryGuardiansTalksBuilder():
@@ -12,7 +13,7 @@ class ItineraryGuardiansTalksBuilder():
          guardians_talks: list[ GuardiansTalk ],
          saved_guardians_talks: list[ ItineraryGuardiansTalkRecord ] ) -> list[ GuardiansTalk ]:
       saved_talk_by_key = {
-         (
+         SavedGuardiansTalkKey(
             saved_talk.name_key(),
             saved_talk.enclosure_name,
             saved_talk.location,
@@ -45,13 +46,17 @@ class ItineraryGuardiansTalksBuilder():
    @classmethod
    def _saved_talk_for(
          cls,
-         saved_by_key: dict[ tuple[ str, str, str ], ItineraryGuardiansTalkRecord ],
+         saved_by_key: dict[ SavedGuardiansTalkKey, ItineraryGuardiansTalkRecord ],
          guardians_talk: GuardiansTalk ) -> ItineraryGuardiansTalkRecord | None:
       name_key = ItineraryNameKeyBuilder.build( guardians_talk.name )
       saved_talk = saved_by_key.get(
-         ( name_key, guardians_talk.enclosure_name, guardians_talk.location ) )
+         SavedGuardiansTalkKey(
+            name_key,
+            guardians_talk.enclosure_name,
+            guardians_talk.location ) )
 
       if saved_talk is not None:
          return saved_talk
 
-      return saved_by_key.get( ( name_key, guardians_talk.enclosure_name, '' ) )
+      return saved_by_key.get(
+         SavedGuardiansTalkKey( name_key, guardians_talk.enclosure_name, '' ) )

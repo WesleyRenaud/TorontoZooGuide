@@ -4,12 +4,43 @@ from datetime import date
 from datetime import timedelta
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
 from tools.checks.check_report import CheckReport
 from tools.checks.seasonal_gift_shop_closure_checker import SeasonalGiftShopClosureChecker as CHECKER
 from tools.checks.website_page import WebsitePage
+
+
+class SeasonWindow( NamedTuple ):
+   name: str
+   start: str | None
+   end: str | None
+
+
+class SeasonCurve( NamedTuple ):
+   scheduled_date: date
+   yesterday_value: float
+   today_value: float
+
+
+class PageCard( NamedTuple ):
+   href: str
+   title: str
+   status: str
+
+
+class SeasonClosure( NamedTuple ):
+   is_closed: int
+   closed_start: str | None
+   closed_end: str | None
+   closed_for_season: int
+
+
+class CheckResult( NamedTuple ):
+   code: int
+   output: str
 
 
 ZOOTIQUE = 'Zootique'
@@ -54,8 +85,8 @@ CREATE TABLE AnimalDaySeasonalViewabilityMultiplier (
 def _write_database(
       path: Path,
       gift_shops: list[ str ],
-      closed_for_season: list[ tuple[ str, str | None, str | None ] ],
-      curves: list[ tuple[ date, float, float ] ] ) -> None:
+      closed_for_season: list[ SeasonWindow ],
+      curves: list[ SeasonCurve ] ) -> None:
    connection = sqlite3.connect( path )
    connection.executescript( SCHEMA )
    connection.executemany(
@@ -108,7 +139,7 @@ def _write_database(
    connection.close()
 
 
-def _page( cards: list[ tuple[ str, str, str ] ] ) -> str:
+def _page( cards: list[ PageCard ] ) -> str:
    parts = []
 
    for href, title, status in cards:
@@ -138,13 +169,13 @@ def _install_page( monkeypatch: pytest.MonkeyPatch, page: str ) -> None:
 def _check(
       database: Path,
       today: date,
-      capsys: pytest.CaptureFixture[ str ] ) -> tuple[ int, str ]:
+      capsys: pytest.CaptureFixture[ str ] ) -> CheckResult:
    CheckReport.reset_fixed_count()
    result = CHECKER.check_schedules( database, today )
-   return result, capsys.readouterr().out
+   return CheckResult( result, capsys.readouterr().out )
 
 
-def _season_row( database: Path, name: str ) -> tuple[ int, str | None, str | None, int ] | None:
+def _season_row( database: Path, name: str ) -> SeasonClosure | None:
    connection = sqlite3.connect( database )
    row = connection.execute(
       """   SELECT
@@ -162,7 +193,7 @@ def _season_row( database: Path, name: str ) -> tuple[ int, str | None, str | No
    if row == None:
       return None
 
-   return ( row[ 0 ], row[ 1 ], row[ 2 ], row[ 3 ] )
+   return SeasonClosure( row[ 0 ], row[ 1 ], row[ 2 ], row[ 3 ] )
 
 
 def Test_CheckSchedules_TestRampDownWebsiteOnly_ExpectClosedForSeason(
@@ -174,13 +205,13 @@ def Test_CheckSchedules_TestRampDownWebsiteOnly_ExpectClosedForSeason(
       database,
       [ KIOSK ],
       [],
-      [ ( TODAY, 1.0, 0.5 ) ],
+      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( '', 'Savanna shop', 'Closed For The Season' ),
-         ( '', ZOOTIQUE, 'Open Daily' ),
+         PageCard( '', 'Savanna shop', 'Closed For The Season' ),
+         PageCard( '', ZOOTIQUE, 'Open Daily' ),
       ] ),
    )
 
@@ -191,7 +222,7 @@ def Test_CheckSchedules_TestRampDownWebsiteOnly_ExpectClosedForSeason(
    assert 'images/details/gift-shops/savanna-shop.png' in output
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) in output
    assert 'March 31, 2027' in output
-   assert _season_row( database, KIOSK ) == ( 1, TODAY.isoformat(), '2027-03-31', 1 )
+   assert _season_row( database, KIOSK ) == SeasonClosure( 1, TODAY.isoformat(), '2027-03-31', 1 )
    assert ZOOTIQUE not in output
    assert CheckReport.category_line( 'checks.closedForSeasonWebsiteOnly', 1 ) in output
    assert CheckReport.category_line( 'checks.closedForSeasonAppOnly', 0 ) in output
@@ -205,14 +236,14 @@ def Test_CheckSchedules_TestCardWithoutLink_ExpectUnmatchedReported(
    _write_database(
       database,
       [ KIOSK ],
-      [ ( KIOSK, TODAY.isoformat(), None ) ],
-      [ ( TODAY, 1.0, 0.5 ) ],
+      [ SeasonWindow( KIOSK, TODAY.isoformat(), None ) ],
+      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( '', KIOSK, 'Closed for the Season' ),
-         ( '/retail/discovery', 'Discovery Zone', 'Closed for the Season' ),
+         PageCard( '', KIOSK, 'Closed for the Season' ),
+         PageCard( '/retail/discovery', 'Discovery Zone', 'Closed for the Season' ),
       ] ),
    )
 
@@ -234,7 +265,7 @@ def Test_CheckSchedules_TestCommentedClosedCard_ExpectIgnored(
       database,
       [ KIOSK, ZOOTIQUE ],
       [],
-      [ ( TODAY, 1.0, 0.5 ) ],
+      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -268,11 +299,11 @@ def Test_CheckSchedules_TestUnknownWebsiteCard_ExpectReported(
       database,
       [ ZOOTIQUE ],
       [],
-      [ ( TODAY, 1.0, 0.5 ) ],
+      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '', 'Discovery Zone', 'Closed for the Season' ) ] ),
+      _page( [ PageCard( '', 'Discovery Zone', 'Closed for the Season' ) ] ),
    )
 
    result, output = _check( database, TODAY, capsys )
@@ -292,16 +323,16 @@ def Test_CheckSchedules_TestRampDownAppOnly_ExpectOpenedAndClosed(
       database,
       [ KIOSK, OUTPOST, ZOOTIQUE ],
       [
-         ( OUTPOST, TODAY.isoformat(), None ),
-         ( ZOOTIQUE, None, ended.isoformat() ),
+         SeasonWindow( OUTPOST, TODAY.isoformat(), None ),
+         SeasonWindow( ZOOTIQUE, None, ended.isoformat() ),
       ],
-      [ ( TODAY, 1.0, 0.5 ) ],
+      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( '', KIOSK, 'Closed For The Season' ),
-         ( '', ZOOTIQUE, 'Open Daily' ),
+         PageCard( '', KIOSK, 'Closed For The Season' ),
+         PageCard( '', ZOOTIQUE, 'Open Daily' ),
       ] ),
    )
 
@@ -312,7 +343,7 @@ def Test_CheckSchedules_TestRampDownAppOnly_ExpectOpenedAndClosed(
    assert f'  { OUTPOST }' in output
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) in output
    assert CheckReport.text( 'checks.setOpenForSeason' ) in output
-   assert _season_row( database, KIOSK ) == ( 1, TODAY.isoformat(), '2027-03-31', 1 )
+   assert _season_row( database, KIOSK ) == SeasonClosure( 1, TODAY.isoformat(), '2027-03-31', 1 )
    assert _season_row( database, OUTPOST ) == None
    assert ZOOTIQUE not in output
    assert CheckReport.category_line( 'checks.closedForSeasonAppOnly', 1 ) in output
@@ -326,13 +357,13 @@ def Test_CheckSchedules_TestOpenThroughPastDate_ExpectWebsiteSeason(
    _write_database(
       database,
       [ KIOSK ],
-      [ ( KIOSK, TODAY.isoformat(), None ) ],
-      [ ( TODAY, 1.0, 0.5 ) ],
+      [ SeasonWindow( KIOSK, TODAY.isoformat(), None ) ],
+      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( '', KIOSK, 'Open Weekends Through October 31st' ),
+         PageCard( '', KIOSK, 'Open Weekends Through October 31st' ),
       ] ),
    )
 
@@ -353,13 +384,13 @@ def Test_CheckSchedules_TestOpenThroughToday_ExpectOpenedForSeason(
    _write_database(
       database,
       [ KIOSK ],
-      [ ( KIOSK, through_today.isoformat(), None ) ],
-      [ ( through_today, 1.0, 0.5 ) ],
+      [ SeasonWindow( KIOSK, through_today.isoformat(), None ) ],
+      [ SeasonCurve( through_today, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( '', KIOSK, 'Open Weekends Through October 31' ),
+         PageCard( '', KIOSK, 'Open Weekends Through October 31' ),
       ] ),
    )
 
@@ -381,12 +412,12 @@ def Test_CheckSchedules_TestRampDownMatch_ExpectNoIssues(
    _write_database(
       database,
       [ KIOSK ],
-      [ ( KIOSK, TODAY.isoformat(), None ) ],
-      [ ( TODAY, 1.0, 0.5 ) ],
+      [ SeasonWindow( KIOSK, TODAY.isoformat(), None ) ],
+      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '', 'Savanna shop', 'Closed For The Season' ) ] ),
+      _page( [ PageCard( '', 'Savanna shop', 'Closed For The Season' ) ] ),
    )
 
    result, output = _check( database, TODAY, capsys )
@@ -404,12 +435,12 @@ def Test_CheckSchedules_TestDifferentGiftShopsClosed_ExpectBothCorrected(
    _write_database(
       database,
       [ KIOSK, ZOOTIQUE ],
-      [ ( KIOSK, RAMP_UP.isoformat(), None ) ],
-      [ ( RAMP_UP, 0.5, 1.0 ) ],
+      [ SeasonWindow( KIOSK, RAMP_UP.isoformat(), None ) ],
+      [ SeasonCurve( RAMP_UP, 0.5, 1.0 ) ],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '', ZOOTIQUE, 'Closed for the Season' ) ] ),
+      _page( [ PageCard( '', ZOOTIQUE, 'Closed for the Season' ) ] ),
    )
 
    result, output = _check( database, RAMP_UP, capsys )
@@ -421,7 +452,7 @@ def Test_CheckSchedules_TestDifferentGiftShopsClosed_ExpectBothCorrected(
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) in output
    assert 'March 22, 2026' in output
    assert _season_row( database, KIOSK ) == None
-   assert _season_row( database, ZOOTIQUE ) == ( 1, RAMP_UP.isoformat(), '2026-03-22', 1 )
+   assert _season_row( database, ZOOTIQUE ) == SeasonClosure( 1, RAMP_UP.isoformat(), '2026-03-22', 1 )
    assert CheckReport.category_line( 'checks.closedForSeasonReturningSoon', 1 ) in output
    assert CheckReport.category_line( 'checks.closedForSeasonAppOnly', 1 ) in output
 
@@ -434,12 +465,12 @@ def Test_CheckSchedules_TestClosedOnSteadyDate_ExpectNoIssues(
    _write_database(
       database,
       [ KIOSK ],
-      [ ( KIOSK, STEADY.isoformat(), None ) ],
-      [ ( STEADY, 1.0, 1.0 ) ],
+      [ SeasonWindow( KIOSK, STEADY.isoformat(), None ) ],
+      [ SeasonCurve( STEADY, 1.0, 1.0 ) ],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '', KIOSK, 'Closed For The Season' ) ] ),
+      _page( [ PageCard( '', KIOSK, 'Closed For The Season' ) ] ),
    )
 
    result, output = _check( database, STEADY, capsys )
@@ -459,12 +490,12 @@ def Test_CheckSchedules_TestSeasonEndToday_ExpectExtendedOneWeek(
    _write_database(
       database,
       [ KIOSK ],
-      [ ( KIOSK, start, APRIL.isoformat() ) ],
-      [ ( APRIL, 1.0, 0.5 ) ],
+      [ SeasonWindow( KIOSK, start, APRIL.isoformat() ) ],
+      [ SeasonCurve( APRIL, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '', KIOSK, 'Closed For The Season' ) ] ),
+      _page( [ PageCard( '', KIOSK, 'Closed For The Season' ) ] ),
    )
 
    result, output = _check( database, APRIL, capsys )
@@ -472,7 +503,7 @@ def Test_CheckSchedules_TestSeasonEndToday_ExpectExtendedOneWeek(
    assert result == 0
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) in output
    assert 'May 8, 2027' in output
-   assert _season_row( database, KIOSK ) == ( 1, start, '2027-05-08', 1 )
+   assert _season_row( database, KIOSK ) == SeasonClosure( 1, start, '2027-05-08', 1 )
 
 
 def Test_CheckSchedules_TestNoUntilMonth_ExpectCrash(
@@ -483,11 +514,11 @@ def Test_CheckSchedules_TestNoUntilMonth_ExpectCrash(
       database,
       [ ZOOTIQUE ],
       [],
-      [ ( TODAY, 1.0, 0.5 ) ],
+      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '', ZOOTIQUE, 'Closed for the Season' ) ] ),
+      _page( [ PageCard( '', ZOOTIQUE, 'Closed for the Season' ) ] ),
    )
 
    with pytest.raises( TypeError ):

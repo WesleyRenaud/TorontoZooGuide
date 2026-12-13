@@ -1,12 +1,19 @@
 from __future__ import annotations
 
 from datetime import date
+from typing import NamedTuple
 
 from api.models.update import Update
 from api.updates.domain.update_type import UpdateType
 from tools.checks.closure_update import ClosureUpdate
 from tools.checks.closure_update_builder import ClosureUpdateBuilder
 from tools.checks.website_closure import WebsiteClosure
+
+
+class ClosureUpdateDates( NamedTuple ):
+   title: str
+   start: date
+   end: date
 
 
 TODAY = date( 2026, 11, 11 )
@@ -26,9 +33,9 @@ def stored(
    return Update( title, description, update_type, start, end )
 
 
-def dates( updates: list[ ClosureUpdate ] ) -> list[ tuple[ str, date, date ] ]:
+def dates( updates: list[ ClosureUpdate ] ) -> list[ ClosureUpdateDates ]:
    return [
-      ( update.title, update.start, update.end )
+      ClosureUpdateDates( update.title, update.start, update.end )
       for update in updates
    ]
 
@@ -41,7 +48,7 @@ def Test_Build_TestNewNotice_ExpectMonthLongAddition() -> None:
    )
 
    assert dates( plan.added ) == [
-      ( 'Polar bear viewing is closed.', TODAY, HORIZON ),
+      ClosureUpdateDates( 'Polar bear viewing is closed.', TODAY, HORIZON ),
    ]
    assert plan.ended == []
    assert plan.extended == []
@@ -55,7 +62,7 @@ def Test_Build_TestSoonerEnd_ExpectExtension() -> None:
    )
 
    assert dates( plan.extended ) == [
-      ( 'Pathway is closed.', date( 2026, 5, 3 ), HORIZON ),
+      ClosureUpdateDates( 'Pathway is closed.', date( 2026, 5, 3 ), HORIZON ),
    ]
    assert 'Extended the update through December 11, 2026.' in plan.extended[ 0 ].extended_line()
    assert plan.added == []
@@ -100,7 +107,7 @@ def Test_Build_TestMissingOnWebsite_ExpectEnd() -> None:
    )
 
    assert dates( plan.ended ) == [
-      ( 'Old closure', date( 2026, 5, 3 ), date( 2026, 11, 10 ) ),
+      ClosureUpdateDates( 'Old closure', date( 2026, 5, 3 ), date( 2026, 11, 10 ) ),
    ]
    assert plan.added == []
    assert plan.extended == []
@@ -114,7 +121,7 @@ def Test_Build_TestClosedOnANamedDay_ExpectEndOnThatDay() -> None:
    )
 
    assert dates( plan.added ) == [
-      (
+      ClosureUpdateDates(
          'The VR station is closed for today, Sunday, November 15.',
          TODAY,
          date( 2026, 11, 15 ),
@@ -132,7 +139,7 @@ def Test_Build_TestClosedToday_ExpectEndToday() -> None:
    )
 
    assert dates( plan.added ) == [
-      ( 'The VR station is closed today.', TODAY, TODAY ),
+      ClosureUpdateDates( 'The VR station is closed today.', TODAY, TODAY ),
    ]
 
 
@@ -145,7 +152,7 @@ def Test_Build_TestDateRange_ExpectEndOnTheLastDay() -> None:
    )
 
    assert dates( plan.added ) == [
-      ( 'TundraAir Ride Closure June 2nd-4th.', day, date( 2026, 6, 4 ) ),
+      ClosureUpdateDates( 'TundraAir Ride Closure June 2nd-4th.', day, date( 2026, 6, 4 ) ),
    ]
 
 
@@ -163,8 +170,8 @@ def Test_Build_TestMidMonthRange_ExpectLaterOfMidpointAndOneWeek() -> None:
       date( 2026, 12, 10 ),
    )
 
-   assert dates( first.extended ) == [ ( title, start, date( 2026, 12, 15 ) ) ]
-   assert dates( second.extended ) == [ ( title, start, date( 2026, 12, 17 ) ) ]
+   assert dates( first.extended ) == [ ClosureUpdateDates( title, start, date( 2026, 12, 15 ) ) ]
+   assert dates( second.extended ) == [ ClosureUpdateDates( title, start, date( 2026, 12, 17 ) ) ]
 
 
 def Test_Build_TestMonthEndOnANamedDay_ExpectTrimmed() -> None:
@@ -176,7 +183,7 @@ def Test_Build_TestMonthEndOnANamedDay_ExpectTrimmed() -> None:
    )
 
    assert dates( plan.trimmed ) == [
-      ( title, date( 2026, 11, 15 ), date( 2026, 11, 15 ) ),
+      ClosureUpdateDates( title, date( 2026, 11, 15 ), date( 2026, 11, 15 ) ),
    ]
    assert plan.added == []
    assert plan.extended == []

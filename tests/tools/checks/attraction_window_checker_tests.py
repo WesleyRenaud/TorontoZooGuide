@@ -4,6 +4,7 @@ from datetime import date
 from datetime import timedelta
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -14,6 +15,41 @@ from tools.checks.exhibit_region_colors import ExhibitRegionColors
 from tools.checks.opening_window import OpeningWindow
 from tools.checks.website_page import WebsitePage
 from tools.checks.weekday_window import WeekdayWindow
+
+
+class WindowSchedule( NamedTuple ):
+   name: str
+   start: str
+   end: str | None
+   weekdays: list[ int ]
+   holidays_only: int
+
+
+class PageCard( NamedTuple ):
+   href: str
+   title: str
+   status: str
+
+
+class AttractionHours( NamedTuple ):
+   name: str
+   start: str
+   end: str | None
+   weekday_start: str
+   weekday_end: str
+   weekend_start: str
+   weekend_end: str
+
+
+class HoursOpening( NamedTuple ):
+   name: str
+   months: list[ int ]
+   closed: int
+
+
+class CheckResult( NamedTuple ):
+   code: int
+   output: str
 
 
 ZOOM = 'Zoomobile'
@@ -60,7 +96,7 @@ CREATE TABLE AttractionHoursSchedule (
 
 def _write_database(
       path: Path,
-      schedules: list[ tuple[ str, str, str | None, list[ int ], int ] ] ) -> None:
+      schedules: list[ WindowSchedule ] ) -> None:
    connection = sqlite3.connect( path )
    connection.executescript( SCHEMA )
    connection.executemany(
@@ -94,7 +130,7 @@ def _write_database(
    connection.close()
 
 
-def _page( cards: list[ tuple[ str, str, str ] ] ) -> str:
+def _page( cards: list[ PageCard ] ) -> str:
    return ''.join(
       f'<a class="col3" href="{ href }">'
       f'<div class="col3title">{ title }</div>'
@@ -128,10 +164,10 @@ def _rows( database: Path, name: str ) -> list[ sqlite3.Row ]:
 
 def _check(
       database: Path,
-      capsys: pytest.CaptureFixture[ str ] ) -> tuple[ int, str ]:
+      capsys: pytest.CaptureFixture[ str ] ) -> CheckResult:
    CheckReport.reset_fixed_count()
    result = CHECKER.check_schedules( database, TODAY )
-   return result, capsys.readouterr().out
+   return CheckResult( result, capsys.readouterr().out )
 
 
 HOURS_DAY = date( 2026, 9, 1 )
@@ -199,8 +235,8 @@ def _hours_card( title: str, status: str, extra: str = '' ) -> str:
 def _write_hours(
       path: Path,
       names: list[ str ],
-      hours: list[ tuple[ str, str, str | None, str, str, str, str ] ],
-      openings: list[ tuple[ str, list[ int ], int ] ] ) -> None:
+      hours: list[ AttractionHours ],
+      openings: list[ HoursOpening ] ) -> None:
    connection = sqlite3.connect( path )
    connection.executescript( HOURS_SCHEMA )
    connection.executemany(
@@ -279,10 +315,10 @@ def _hour_rows( database: Path, name: str ) -> list[ sqlite3.Row ]:
 
 def _check_hours(
       database: Path,
-      capsys: pytest.CaptureFixture[ str ] ) -> tuple[ int, str ]:
+      capsys: pytest.CaptureFixture[ str ] ) -> CheckResult:
    CheckReport.reset_fixed_count()
    result = CHECKER.check_schedules( database, HOURS_DAY )
-   return result, capsys.readouterr().out
+   return CheckResult( result, capsys.readouterr().out )
 
 
 
@@ -328,16 +364,16 @@ def Test_CheckSchedules_TestWeekendHolidayMismatch_ExpectNoEnd(
    _write_database(
       database,
       [
-         ( ZOOM, '2026-01-01', '2026-12-31', [ 1, 1, 1, 1, 1, 1, 1 ], 0 ),
-         ( SPLASH, '2026-01-01', '2026-12-31', [ 1, 0, 0, 0, 0, 0, 0 ], 0 ),
+         WindowSchedule( ZOOM, '2026-01-01', '2026-12-31', [ 1, 1, 1, 1, 1, 1, 1 ], 0 ),
+         WindowSchedule( SPLASH, '2026-01-01', '2026-12-31', [ 1, 0, 0, 0, 0, 0, 0 ], 0 ),
       ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( 'https://www.torontozoo.com/tickets/zoomobile', ZOOM, 'Open Weekends & Holidays' ),
-         ( 'https://www.torontozoo.com/tz/kidszoo', 'Kids Zoo', 'Open Daily' ),
-         ( 'https://www.torontozoo.com/tz/splash', SPLASH, 'Closed for the Season' ),
+         PageCard( 'https://www.torontozoo.com/tickets/zoomobile', ZOOM, 'Open Weekends & Holidays' ),
+         PageCard( 'https://www.torontozoo.com/tz/kidszoo', 'Kids Zoo', 'Open Daily' ),
+         PageCard( 'https://www.torontozoo.com/tz/splash', SPLASH, 'Closed for the Season' ),
       ] ),
    )
    pattern = WeekdayWindow.parse( 'Open Weekends & Holidays' )
@@ -369,12 +405,12 @@ def Test_CheckSchedules_TestWindowEndingTomorrow_ExpectNoEnd(
    tomorrow = TODAY + timedelta( days=1 )
    _write_database(
       database,
-      [ ( ZOOM, '2026-01-01', tomorrow.isoformat(), [ 1, 1, 1, 1, 1, 1, 1 ], 0 ) ],
+      [ WindowSchedule( ZOOM, '2026-01-01', tomorrow.isoformat(), [ 1, 1, 1, 1, 1, 1, 1 ], 0 ) ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( 'https://www.torontozoo.com/tickets/zoomobile', ZOOM, 'Open Daily' ),
+         PageCard( 'https://www.torontozoo.com/tickets/zoomobile', ZOOM, 'Open Daily' ),
       ] ),
    )
 
@@ -399,12 +435,12 @@ def Test_CheckSchedules_TestMatchingDaysPastTwoWeeks_ExpectNoEnd(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( ZOOM, '2026-01-01', '2026-12-31', [ 1, 1, 1, 1, 1, 1, 1 ], 0 ) ],
+      [ WindowSchedule( ZOOM, '2026-01-01', '2026-12-31', [ 1, 1, 1, 1, 1, 1, 1 ], 0 ) ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( 'https://www.torontozoo.com/tickets/zoomobile', ZOOM, 'Open Daily' ),
+         PageCard( 'https://www.torontozoo.com/tickets/zoomobile', ZOOM, 'Open Daily' ),
       ] ),
    )
 
@@ -427,7 +463,7 @@ def Test_CheckSchedules_TestBothPairs_ExpectWrittenHours(
       monkeypatch: pytest.MonkeyPatch,
       capsys: pytest.CaptureFixture[ str ] ) -> None:
    database = tmp_path / 'animals.db'
-   _write_hours( database, [ ZOOM ], [], [ ( ZOOM, DAILY, 0 ) ] )
+   _write_hours( database, [ ZOOM ], [], [ HoursOpening( ZOOM, DAILY, 0 ) ] )
    _install_page(
       monkeypatch,
       _hours_card(
@@ -460,8 +496,8 @@ def Test_CheckSchedules_TestMatchingHours_ExpectNoWrite(
    _write_hours(
       database,
       [ ZOOM ],
-      [ ( ZOOM, '2026-07-29', SEASON_END, '10:00 AM', '4:00 PM', '10:00 AM', '5:30 PM' ) ],
-      [ ( ZOOM, DAILY, 0 ) ],
+      [ AttractionHours( ZOOM, '2026-07-29', SEASON_END, '10:00 AM', '4:00 PM', '10:00 AM', '5:30 PM' ) ],
+      [ HoursOpening( ZOOM, DAILY, 0 ) ],
    )
    _install_page(
       monkeypatch,
@@ -490,8 +526,8 @@ def Test_CheckSchedules_TestEarlierEnd_ExpectExtended(
    _write_hours(
       database,
       [ ZOOM ],
-      [ ( ZOOM, '2026-07-29', '2026-09-07', '10:00 AM', '4:00 PM', '10:00 AM', '5:30 PM' ) ],
-      [ ( ZOOM, DAILY, 0 ) ],
+      [ AttractionHours( ZOOM, '2026-07-29', '2026-09-07', '10:00 AM', '4:00 PM', '10:00 AM', '5:30 PM' ) ],
+      [ HoursOpening( ZOOM, DAILY, 0 ) ],
    )
    _install_page(
       monkeypatch,
@@ -522,8 +558,8 @@ def Test_CheckSchedules_TestLaterEnd_ExpectTrimmed(
    _write_hours(
       database,
       [ ZOOM ],
-      [ ( ZOOM, '2026-07-29', '2026-12-31', '10:00 AM', '4:00 PM', '10:00 AM', '5:30 PM' ) ],
-      [ ( ZOOM, DAILY, 0 ) ],
+      [ AttractionHours( ZOOM, '2026-07-29', '2026-12-31', '10:00 AM', '4:00 PM', '10:00 AM', '5:30 PM' ) ],
+      [ HoursOpening( ZOOM, DAILY, 0 ) ],
    )
    _install_page(
       monkeypatch,
@@ -551,8 +587,8 @@ def Test_CheckSchedules_TestWeekendSpan_ExpectStoredWeekdays(
    _write_hours(
       database,
       [ SPLASH ],
-      [ ( SPLASH, '2026-07-29', SEASON_END, '10:00 AM', '4:00 PM', '11:00 AM', '6:00 PM' ) ],
-      [ ( SPLASH, WEEKEND, 0 ) ],
+      [ AttractionHours( SPLASH, '2026-07-29', SEASON_END, '10:00 AM', '4:00 PM', '11:00 AM', '6:00 PM' ) ],
+      [ HoursOpening( SPLASH, WEEKEND, 0 ) ],
    )
    _install_page(
       monkeypatch,
@@ -575,7 +611,7 @@ def Test_CheckSchedules_TestDuringZooHours_ExpectHeaderHours(
       monkeypatch: pytest.MonkeyPatch,
       capsys: pytest.CaptureFixture[ str ] ) -> None:
    database = tmp_path / 'animals.db'
-   _write_hours( database, [ GREENHOUSE ], [], [ ( GREENHOUSE, DAILY, 0 ) ] )
+   _write_hours( database, [ GREENHOUSE ], [], [ HoursOpening( GREENHOUSE, DAILY, 0 ) ] )
    card = _hours_card( GREENHOUSE, 'Open Daily', '<strong>During Zoo Hours</strong>' )
    _install_page(
       monkeypatch,
@@ -602,8 +638,8 @@ def Test_CheckSchedules_TestNoPublishedClock_ExpectNoWrite(
       [ ZOOM, SPLASH, 'Kangaroo Walk-Thru' ],
       [],
       [
-         ( ZOOM, DAILY, 0 ),
-         ( 'Kangaroo Walk-Thru', WEEKEND, 1 ),
+         HoursOpening( ZOOM, DAILY, 0 ),
+         HoursOpening( 'Kangaroo Walk-Thru', WEEKEND, 1 ),
       ],
    )
    _install_page(
@@ -635,8 +671,8 @@ def Test_CheckSchedules_TestTourDescription_ExpectWeekendHours(
    _write_hours(
       database,
       [ carousel ],
-      [ ( carousel, '2026-07-29', SEASON_END, '9:30 AM', '6:00 PM', '9:30 AM', '7:00 PM' ) ],
-      [ ( carousel, WEEKEND, 1 ) ],
+      [ AttractionHours( carousel, '2026-07-29', SEASON_END, '9:30 AM', '6:00 PM', '9:30 AM', '7:00 PM' ) ],
+      [ HoursOpening( carousel, WEEKEND, 1 ) ],
    )
    _install_page(
       monkeypatch,
@@ -669,7 +705,7 @@ def Test_CheckSchedules_TestShorterZooHours_ExpectEndBeforeThatDay(
       monkeypatch: pytest.MonkeyPatch,
       capsys: pytest.CaptureFixture[ str ] ) -> None:
    database = tmp_path / 'animals.db'
-   _write_hours( database, [ ZOOM ], [], [ ( ZOOM, DAILY, 0 ) ] )
+   _write_hours( database, [ ZOOM ], [], [ HoursOpening( ZOOM, DAILY, 0 ) ] )
    connection = sqlite3.connect( database )
    connection.execute(
       """   INSERT INTO ZooHours (
@@ -703,7 +739,7 @@ def Test_CheckSchedules_TestScheduleAndHours_ExpectOneFix(
       monkeypatch: pytest.MonkeyPatch,
       capsys: pytest.CaptureFixture[ str ] ) -> None:
    database = tmp_path / 'animals.db'
-   _write_hours( database, [ ZOOM ], [], [ ( ZOOM, DAILY, 0 ) ] )
+   _write_hours( database, [ ZOOM ], [], [ HoursOpening( ZOOM, DAILY, 0 ) ] )
    connection = sqlite3.connect( database )
    connection.execute(
       """   UPDATE AttractionOpeningSchedule
@@ -735,7 +771,7 @@ def Test_CheckSchedules_TestChristmasZooHours_ExpectHoursResumeAfterChristmas(
       monkeypatch: pytest.MonkeyPatch,
       capsys: pytest.CaptureFixture[ str ] ) -> None:
    database = tmp_path / 'animals.db'
-   _write_hours( database, [ ZOOM ], [], [ ( ZOOM, DAILY, 0 ) ] )
+   _write_hours( database, [ ZOOM ], [], [ HoursOpening( ZOOM, DAILY, 0 ) ] )
    _prepare_christmas( database )
    _install_page(
       monkeypatch,
@@ -769,8 +805,8 @@ def Test_CheckSchedules_TestChristmasInsideStoredHours_ExpectSplitAroundChristma
    _write_hours(
       database,
       [ ZOOM ],
-      [ ( ZOOM, '2026-07-29', '2026-12-31', '10:00 AM', '4:30 PM', '10:00 AM', '4:30 PM' ) ],
-      [ ( ZOOM, DAILY, 0 ) ],
+      [ AttractionHours( ZOOM, '2026-07-29', '2026-12-31', '10:00 AM', '4:30 PM', '10:00 AM', '4:30 PM' ) ],
+      [ HoursOpening( ZOOM, DAILY, 0 ) ],
    )
    _prepare_christmas( database )
    _install_page(

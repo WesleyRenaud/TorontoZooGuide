@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, cast, NamedTuple
 
 from api_test_support.execute_many_call import ExecuteManyCall
 import pytest
@@ -10,6 +10,11 @@ import pytest
 from api.seed.json_seed_loader import JsonSeedLoader, SEED_DATA_DIR
 from api.shared.enums.position import Position
 from api.types import Types
+
+class SeedCursor( NamedTuple ):
+   stub: StubCursor
+   cursor: Types.Cursor
+
 
 class StubCursor:
    executemany_calls: list[ ExecuteManyCall ]
@@ -22,9 +27,9 @@ class StubCursor:
    def executemany( self, sql: str, rows: list[ list[ Any ] ] ) -> None:
       self.executemany_calls.append( ExecuteManyCall( sql, rows ) )
 
-def _cursor() -> tuple[ StubCursor, Types.Cursor ]:
+def _cursor() -> SeedCursor:
    stub = StubCursor()
-   return stub, cast( Types.Cursor, stub )
+   return SeedCursor( stub, cast( Types.Cursor, stub ) )
 
 def Test_SeedDataPath_TestFilename_ExpectUnderSeedDataDir() -> None:
    result = JsonSeedLoader.seed_data_path( 'animals.json' )

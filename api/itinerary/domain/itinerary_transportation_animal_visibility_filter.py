@@ -6,6 +6,8 @@ from ...models.itinerary_transportation_leg import ItineraryTransportationLeg
 from ...request_connection_provider import RequestConnectionProvider
 from ...transportation.data_access.transportation_animal_provider import TransportationAnimalProvider
 from ...transportation.data_access.transportation_animal_record import TransportationAnimalRecord
+from ...transportation.data_access.transportation_leg_key import TransportationLegKey
+from ...walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 
 class ItineraryTransportationAnimalVisibilityFilter():
@@ -19,7 +21,7 @@ class ItineraryTransportationAnimalVisibilityFilter():
          return animals
 
       present_leg_keys = {
-         ( leg.transportation, leg.from_station, leg.to_station )
+         TransportationLegKey( leg.transportation, leg.from_station, leg.to_station )
          for leg in itinerary_legs
       }
       catalog_by_spot = {
@@ -42,8 +44,8 @@ class ItineraryTransportationAnimalVisibilityFilter():
    def _is_visible(
          cls,
          animal: Animal,
-         catalog_by_spot: dict[ tuple[ str, str, str | None ], TransportationAnimalRecord ],
-         present_leg_keys: set[ tuple[ str, str, str ] ] ) -> bool:
+         catalog_by_spot: dict[ ViewingSpotNameKey, TransportationAnimalRecord ],
+         present_leg_keys: set[ TransportationLegKey ] ) -> bool:
       if not animal.added_by_transportation:
          return True
 

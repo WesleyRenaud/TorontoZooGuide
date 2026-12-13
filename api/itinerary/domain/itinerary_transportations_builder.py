@@ -9,6 +9,7 @@ from ...request_connection_provider import RequestConnectionProvider
 from ...transportation.data_access.transportation_provider import TransportationProvider
 from ...transportation.data_access.transportation_station_provider import TransportationStationProvider
 from ..transportation.transportation_route_duration_resolver import TransportationRouteDurationResolver
+from .transportation_marker_coordinates import TransportationMarkerCoordinates
 
 
 class ItineraryTransportationsBuilder():
@@ -21,7 +22,7 @@ class ItineraryTransportationsBuilder():
       transportations: list[ ItineraryTransportation ] = []
       conn = RequestConnectionProvider.get()
       attraction_coords_by_name = {
-         record.name: ( record.x_coord, record.y_coord )
+         record.name: TransportationMarkerCoordinates( record.x_coord, record.y_coord )
          for record in TransportationProvider.fetch_transportation_records(
             conn,
             target_date )

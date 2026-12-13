@@ -12,13 +12,15 @@ from api.attractions.data_access.attraction_hours_schedule_provider import Attra
 from api.attractions.data_access.attraction_hours_schedule_record import AttractionHoursScheduleRecord
 from api.attractions.scheduling.attraction_hours_clock import AttractionHoursClock
 from api.attractions.scheduling.attraction_hours_schedule_time_bounds_builder import AttractionHoursScheduleTimeBoundsBuilder
-from api.attractions.scheduling.attraction_hours_span import AttractionHoursSpan
 from api.database_connection_provider import DatabaseConnectionProvider
 from api.shared.calendar_dates import CalendarDates
+from api.shared.date_span import DateSpan
 from api.shared.date_values import DateValues
 from api.shared.peak_months import PeakMonths
 from .attraction_hours import AttractionHours
+from .attraction_hours_report import AttractionHoursReport
 from .check_report import CheckReport
+from .hour_span import HourSpan
 from .opening_window import OpeningWindow
 from tools.fix.attraction_hours_fixer import AttractionHoursFixer
 from .website_page import WebsitePage
@@ -347,14 +349,14 @@ class AttractionHoursReader():
 
 
    @classmethod
-   def hour_span( cls, match: re.Match[ str ] ) -> tuple[ str, str ] | None:
+   def hour_span( cls, match: re.Match[ str ] ) -> HourSpan | None:
       opens = cls.display_time( match, cls.OPEN )
       closes = cls.display_time( match, cls.CLOSE )
 
       if opens == None or closes == None:
          return None
 
-      return opens, closes
+      return HourSpan( opens, closes )
 
 
    @classmethod
@@ -515,8 +517,8 @@ class AttractionHoursReader():
    def fitting_spans(
          cls,
          database: Path,
-         span: AttractionHoursSpan,
-         hours: AttractionHours ) -> list[ AttractionHoursSpan ]:
+         span: DateSpan,
+         hours: AttractionHours ) -> list[ DateSpan ]:
       connection = DatabaseConnectionProvider.open( str( database ) )
 
       try:
@@ -567,13 +569,13 @@ class AttractionHoursReader():
          records: list[ AttractionHoursScheduleRecord ],
          today: date,
          months: PeakMonths,
-         schedule_end: date | None = None ) -> tuple[ list[ str ], str | None ]:
+         schedule_end: date | None = None ) -> AttractionHoursReport:
       record = cls.record( records, name, today )
       stored = None if record == None else cls.from_record( record )
       chosen = cls.complete( hours, stored )
 
       if chosen == None:
-         return [], None
+         return AttractionHoursReport( [], None )
 
       pattern = WeekdayWindow.parse( status )
       season_end = months.schedule_end(
@@ -582,7 +584,7 @@ class AttractionHoursReader():
       )
       spans = cls.fitting_spans(
          database,
-         AttractionHoursSpan(
+         DateSpan(
             start=cls.starting( record, today ),
             end=season_end,
          ),
@@ -624,7 +626,7 @@ class AttractionHoursReader():
          ) )
 
       if schedule_end != None and len( lines ) == 1 and span.end == schedule_end:
-         return [], cls.hours_text( chosen )
+         return AttractionHoursReport( [], cls.hours_text( chosen ) )
 
       if saved > 0:
          CheckReport.note_fixed( saved )
@@ -633,7 +635,7 @@ class AttractionHoursReader():
          CheckReport.text( 'checks.setAttractionHoursFrom' )
          + cls.hours_text( chosen )
       )
-      return CheckReport.shared_lines( opening, lines ), None
+      return AttractionHoursReport( CheckReport.shared_lines( opening, lines ), None )
 
 
    @classmethod

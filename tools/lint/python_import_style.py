@@ -8,7 +8,9 @@ import tomllib
 from typing import Any
 
 from api.app_string_provider import AppStringProvider
+from tools.lint.import_block_line_range import ImportBlockLineRange
 from tools.lint.import_declaration import ImportDeclaration
+from tools.lint.import_sort_key import ImportSortKey
 from tools.lint.project_root import ProjectRoot
 
 
@@ -299,12 +301,12 @@ class PythonImportStyle():
 
 
    @classmethod
-   def get_import_sort_key( cls, node: ast.Import | ast.ImportFrom ) -> tuple[ str, str ]:
+   def get_import_sort_key( cls, node: ast.Import | ast.ImportFrom ) -> ImportSortKey:
       module = cls.get_import_module( node ).lstrip( '.' )
       aliases = cls.sorted_aliases( node.names )
       first_alias = cls.format_alias( aliases[ 0 ] ) if aliases else ''
 
-      return (
+      return ImportSortKey(
          module.lower(),
          first_alias.lower() )
 
@@ -349,11 +351,11 @@ class PythonImportStyle():
    @classmethod
    def get_import_block_line_range(
          cls,
-         import_nodes: list[ ast.Import | ast.ImportFrom ] ) -> tuple[ int, int ]:
+         import_nodes: list[ ast.Import | ast.ImportFrom ] ) -> ImportBlockLineRange:
       first_line = min( node.lineno for node in import_nodes )
       last_line = max( node.end_lineno or node.lineno for node in import_nodes )
 
-      return first_line, last_line
+      return ImportBlockLineRange( first_line, last_line )
 
 
    @classmethod

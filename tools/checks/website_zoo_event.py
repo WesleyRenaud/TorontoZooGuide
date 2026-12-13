@@ -5,8 +5,8 @@ from datetime import date
 import re
 
 from api.shared.calendar_dates import CalendarDates
+from api.shared.date_span import DateSpan
 from api.shared.enums.position import Position
-from .date_span import DateSpan
 from .website_feature_paths import WebsiteFeaturePaths
 from .website_page import WebsitePage
 

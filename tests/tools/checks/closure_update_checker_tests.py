@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -10,6 +11,12 @@ from api.updates.domain.update_type import UpdateType
 from tools.checks.check_report import CheckReport
 from tools.checks.closure_update_checker import ClosureUpdateChecker
 from tools.checks.website_page import WebsitePage
+
+
+class AnimalClosureUpdate( NamedTuple ):
+   species: str
+   title: str
+   start: str
 
 
 TODAY = date( 2026, 11, 11 )
@@ -98,7 +105,7 @@ def rows( path: Path ) -> list[ sqlite3.Row ]:
    return loaded
 
 
-def animals( path: Path ) -> list[ tuple[ str, str, str ] ]:
+def animals( path: Path ) -> list[ AnimalClosureUpdate ]:
    connection = sqlite3.connect( path )
    loaded = connection.execute(
       """   SELECT SPECIES, CLOSURE_UPDATE_TITLE, CLOSURE_UPDATE_START
@@ -107,7 +114,7 @@ def animals( path: Path ) -> list[ tuple[ str, str, str ] ]:
       """
    ).fetchall()
    connection.close()
-   return loaded
+   return [ AnimalClosureUpdate( *row ) for row in loaded ]
 
 
 def Test_CheckSchedules_TestNewClosure_ExpectMonthLongUpdate(
@@ -253,6 +260,6 @@ def Test_CheckSchedules_TestDifferentWording_ExpectReplacementAndMovedAnimal(
    assert stored[ ( 'Gift shop path', '2026-06-01' ) ] == '2026-11-10'
    assert stored[ ( 'Indo-Malaya Pavilion Construction', '2026-11-11' ) ] == '2026-12-11'
    assert animals( database_path ) == [
-      ( 'Fennec fox', 'Gift shop path', '2026-06-01' ),
-      ( 'Sumatran orangutan', 'Indo-Malaya Pavilion Construction', '2026-11-11' ),
+      AnimalClosureUpdate( 'Fennec fox', 'Gift shop path', '2026-06-01' ),
+      AnimalClosureUpdate( 'Sumatran orangutan', 'Indo-Malaya Pavilion Construction', '2026-11-11' ),
    ]

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from ...models import WildEncounter
+from .wild_encounter_name_start_sort_key import WildEncounterNameStartSortKey
 
 
 class WildEncounterSortBuilder():
@@ -8,8 +9,8 @@ class WildEncounterSortBuilder():
    def name_and_start_time_sort_key(
          cls,
          wild_encounter: WildEncounter,
-      ) -> tuple[ str, str ]:
-      return (
+      ) -> WildEncounterNameStartSortKey:
+      return WildEncounterNameStartSortKey(
          ( wild_encounter.name or '' ).lower(),
          wild_encounter.start_time or '',
       )

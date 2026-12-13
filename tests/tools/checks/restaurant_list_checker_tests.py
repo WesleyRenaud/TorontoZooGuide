@@ -3,12 +3,28 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
 from tools.checks.check_report import CheckReport
 from tools.checks.restaurant_list_checker import RestaurantListChecker as restaurant_list_checker
 from tools.checks.website_page import WebsitePage
+
+
+class RestaurantMenu( NamedTuple ):
+   name: str
+   link: str | None
+
+
+class MenuCard( NamedTuple ):
+   href: str
+   title: str
+
+
+class CheckResult( NamedTuple ):
+   code: int
+   output: str
 
 
 AFRICA = 'Africa Restaurant'
@@ -67,7 +83,7 @@ CREATE TABLE RestaurantStatus (
 
 def _write_database(
       path: Path,
-      restaurants: list[ tuple[ str, str | None ] ] ) -> None:
+      restaurants: list[ RestaurantMenu ] ) -> None:
    connection = sqlite3.connect( path )
    connection.executescript( SCHEMA )
    connection.executemany(
@@ -78,7 +94,7 @@ def _write_database(
    connection.close()
 
 
-def _page( cards: list[ tuple[ str, str ] ] ) -> str:
+def _page( cards: list[ MenuCard ] ) -> str:
    parts = [ '<a href="/!/pdfs/food/other.pdf">Pizza Window</a>' ]
 
    for href, title in cards:
@@ -111,9 +127,9 @@ def _install_page( monkeypatch: pytest.MonkeyPatch, page: str ) -> None:
 def _check(
       database: Path,
       today: date,
-      capsys: pytest.CaptureFixture[ str ] ) -> tuple[ int, str ]:
+      capsys: pytest.CaptureFixture[ str ] ) -> CheckResult:
    result = restaurant_list_checker.check_lists( database, today )
-   return result, capsys.readouterr().out
+   return CheckResult( result, capsys.readouterr().out )
 
 
 def Test_CheckLists_TestWebsiteOnly_ExpectWebsiteMiss(
@@ -121,12 +137,12 @@ def Test_CheckLists_TestWebsiteOnly_ExpectWebsiteMiss(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ ( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ) ] )
+   _write_database( database, [ RestaurantMenu( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ) ] )
    _install_page(
       monkeypatch,
       _page( [
-         ( '/!/pdfs/food/africa.pdf', AFRICA ),
-         ( '/!/pdfs/food/ice.pdf', 'Discovery Grill' ),
+         MenuCard( '/!/pdfs/food/africa.pdf', AFRICA ),
+         MenuCard( '/!/pdfs/food/ice.pdf', 'Discovery Grill' ),
       ] ),
    )
 
@@ -147,11 +163,11 @@ def Test_CheckLists_TestAppOnly_ExpectAppMiss(
    _write_database(
       database,
       [
-         ( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
-         ( SAVANNA, 'https://www.torontozoo.com/!/pdfs/food/savanna.pdf' ),
+         RestaurantMenu( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
+         RestaurantMenu( SAVANNA, 'https://www.torontozoo.com/!/pdfs/food/savanna.pdf' ),
       ],
    )
-   _install_page( monkeypatch, _page( [ ( '/!/pdfs/food/africa.pdf', AFRICA ) ] ) )
+   _install_page( monkeypatch, _page( [ MenuCard( '/!/pdfs/food/africa.pdf', AFRICA ) ] ) )
 
    result, output = _check( database, TODAY, capsys )
 
@@ -169,17 +185,17 @@ def Test_CheckLists_TestNormalizedNames_ExpectMatched(
    _write_database(
       database,
       [
-         ( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
-         ( "Singh's Trini Vibes", None ),
-         ( 'Tundra Tacos (Seasonal)', None ),
+         RestaurantMenu( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
+         RestaurantMenu( "Singh's Trini Vibes", None ),
+         RestaurantMenu( 'Tundra Tacos (Seasonal)', None ),
       ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( '/!/pdfs/food/other-africa.pdf', 'Africa-Restaurant' ),
-         ( '', 'Singh’s Trini Vibes' ),
-         ( '', 'Tundra Tacos' ),
+         MenuCard( '/!/pdfs/food/other-africa.pdf', 'Africa-Restaurant' ),
+         MenuCard( '', 'Singh’s Trini Vibes' ),
+         MenuCard( '', 'Tundra Tacos' ),
       ] ),
    )
 
@@ -197,11 +213,11 @@ def Test_CheckLists_TestCardWithoutHours_ExpectMatched(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( "Wolf's Den Café", 'https://www.torontozoo.com/!/pdfs/food/wolf.pdf' ) ],
+      [ RestaurantMenu( "Wolf's Den Café", 'https://www.torontozoo.com/!/pdfs/food/wolf.pdf' ) ],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '/!/pdfs/food/Wolf%20Den%20Menu.pdf', "Wolf's Den Café" ) ] ),
+      _page( [ MenuCard( '/!/pdfs/food/Wolf%20Den%20Menu.pdf', "Wolf's Den Café" ) ] ),
    )
 
    result, output = _check( database, TODAY, capsys )
@@ -217,11 +233,11 @@ def Test_CheckLists_TestDifferentTitle_ExpectBothSides(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ ( SAVANNA, 'https://www.torontozoo.com/!/pdfs/food/Savanna%20Menu.pdf?' ) ],
+      [ RestaurantMenu( SAVANNA, 'https://www.torontozoo.com/!/pdfs/food/Savanna%20Menu.pdf?' ) ],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '/!/pdfs/food/Savanna Menu.pdf?', 'Snack Hut' ) ] ),
+      _page( [ MenuCard( '/!/pdfs/food/Savanna Menu.pdf?', 'Snack Hut' ) ] ),
    )
 
    result, output = _check( database, TODAY, capsys )
@@ -239,16 +255,16 @@ def Test_CheckLists_TestDifferentTitles_ExpectEachMiss(
    _write_database(
       database,
       [
-         ( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
-         ( THORNTREE, SHARED_LINK ),
-         ( PALGONG, SHARED_LINK ),
+         RestaurantMenu( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
+         RestaurantMenu( THORNTREE, SHARED_LINK ),
+         RestaurantMenu( PALGONG, SHARED_LINK ),
       ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( '/!/pdfs/food/africa.pdf', AFRICA ),
-         ( '/!/pdfs/food/Palgong-Menu.pdf', 'Palgong Tea' ),
+         MenuCard( '/!/pdfs/food/africa.pdf', AFRICA ),
+         MenuCard( '/!/pdfs/food/Palgong-Menu.pdf', 'Palgong Tea' ),
       ] ),
    )
 
@@ -270,13 +286,13 @@ def Test_CheckLists_TestSharedMenuNamedCard_ExpectOtherAppMiss(
    _write_database(
       database,
       [
-         ( THORNTREE, SHARED_LINK ),
-         ( PALGONG, SHARED_LINK ),
+         RestaurantMenu( THORNTREE, SHARED_LINK ),
+         RestaurantMenu( PALGONG, SHARED_LINK ),
       ],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '/!/pdfs/food/Palgong-Menu.pdf', THORNTREE ) ] ),
+      _page( [ MenuCard( '/!/pdfs/food/Palgong-Menu.pdf', THORNTREE ) ] ),
    )
 
    result, output = _check( database, TODAY, capsys )
@@ -292,8 +308,8 @@ def Test_CheckLists_TestEmptyHrefDoesNotMatchNullLink_ExpectBothSides(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ ( TACOS, None ) ] )
-   _install_page( monkeypatch, _page( [ ( '', 'Discovery Grill' ) ] ) )
+   _write_database( database, [ RestaurantMenu( TACOS, None ) ] )
+   _install_page( monkeypatch, _page( [ MenuCard( '', 'Discovery Grill' ) ] ) )
 
    result, output = _check( database, TODAY, capsys )
 
@@ -310,15 +326,15 @@ def Test_CheckLists_TestBothSides_ExpectIssueCount(
    _write_database(
       database,
       [
-         ( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
-         ( SAVANNA, None ),
+         RestaurantMenu( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
+         RestaurantMenu( SAVANNA, None ),
       ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         ( '/!/pdfs/food/africa.pdf', AFRICA ),
-         ( '', 'Discovery Grill' ),
+         MenuCard( '/!/pdfs/food/africa.pdf', AFRICA ),
+         MenuCard( '', 'Discovery Grill' ),
       ] ),
    )
 
@@ -340,13 +356,13 @@ def Test_CheckLists_TestAllowedWebsiteRestaurant_ExpectIgnored(
       monkeypatch: pytest.MonkeyPatch,
       name: str ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ ( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ) ] )
+   _write_database( database, [ RestaurantMenu( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ) ] )
    _install_page(
       monkeypatch,
       _page( [
-         ( '/!/pdfs/food/africa.pdf', AFRICA ),
-         ( '/!/pdfs/food/ice.pdf', name ),
-         ( '', 'Discovery Grill' ),
+         MenuCard( '/!/pdfs/food/africa.pdf', AFRICA ),
+         MenuCard( '/!/pdfs/food/ice.pdf', name ),
+         MenuCard( '', 'Discovery Grill' ),
       ] ),
    )
 
@@ -366,13 +382,13 @@ def Test_CheckLists_TestAllowedRestaurantMissingFromWebsite_ExpectAppMiss(
    _write_database(
       database,
       [
-         ( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
-         ( 'Cocoa Flow', 'https://www.torontozoo.com/!/pdfs/food/ice.pdf' ),
+         RestaurantMenu( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
+         RestaurantMenu( 'Cocoa Flow', 'https://www.torontozoo.com/!/pdfs/food/ice.pdf' ),
       ],
    )
    _install_page(
       monkeypatch,
-      _page( [ ( '/!/pdfs/food/africa.pdf', AFRICA ) ] ),
+      _page( [ MenuCard( '/!/pdfs/food/africa.pdf', AFRICA ) ] ),
    )
 
    result, output = _check( database, TODAY, capsys )
@@ -387,10 +403,10 @@ def Test_CheckLists_TestWebsiteImage_ExpectWebPhoto(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ ( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ) ] )
+   _write_database( database, [ RestaurantMenu( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ) ] )
    _install_page(
       monkeypatch,
-      _page( [ ( '/!/pdfs/food/africa.pdf', AFRICA ) ] )
+      _page( [ MenuCard( '/!/pdfs/food/africa.pdf', AFRICA ) ] )
       + (
          '<a class="col3" href="/!/pdfs/food/grill.pdf">'
          '<img alt="" src="/!/img/pg/food/grill.jpg" />'
@@ -415,11 +431,11 @@ def Test_CheckLists_TestAppPhoto_ExpectDetailImage(
    _write_database(
       database,
       [
-         ( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
-         ( 'Cocoa Flow', None ),
+         RestaurantMenu( AFRICA, 'https://www.torontozoo.com/!/pdfs/food/africa.pdf' ),
+         RestaurantMenu( 'Cocoa Flow', None ),
       ],
    )
-   _install_page( monkeypatch, _page( [ ( '/!/pdfs/food/africa.pdf', AFRICA ) ] ) )
+   _install_page( monkeypatch, _page( [ MenuCard( '/!/pdfs/food/africa.pdf', AFRICA ) ] ) )
 
    result, output = _check( database, TODAY, capsys )
 

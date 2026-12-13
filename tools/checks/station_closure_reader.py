@@ -4,8 +4,8 @@ from datetime import date
 import re
 
 from api.shared.calendar_dates import CalendarDates
+from api.shared.date_span import DateSpan
 from api.shared.text_values import TextValues
-from .date_span import DateSpan
 from .station_closure import StationClosure
 from .viewing_alert_sentence_builder import ViewingAlertSentenceBuilder
 from .website_closure import WebsiteClosure

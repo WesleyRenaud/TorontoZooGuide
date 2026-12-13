@@ -4,6 +4,7 @@ from datetime import date
 from datetime import timedelta
 from pathlib import Path
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
@@ -12,6 +13,30 @@ from tools.checks.animal_detail_image import AnimalDetailImage
 from tools.checks.animal_off_for_season_ramp_down_on_website_not_in_app_checker import AnimalOffForSeasonRampDownOnWebsiteNotInAppChecker as CHECKER
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
+
+
+class OffSeasonAnimal( NamedTuple ):
+   species: str
+   exhibit: str
+   scope: str | None
+
+
+class SeasonCurve( NamedTuple ):
+   scheduled_date: date
+   yesterday_value: float
+   today_value: float
+
+
+class SeasonClosure( NamedTuple ):
+   species: str
+   start: str | None
+   end: str | None
+   closed: bool
+
+
+class CheckResult( NamedTuple ):
+   code: int
+   output: str
 
 
 STORK = 'Marabou Stork'
@@ -79,9 +104,9 @@ CREATE TABLE EnclosureViewing (
 def _write_database(
       path: Path,
       species: list[ str ],
-      off_season: list[ tuple[ str, str, str | None ] ],
-      curves: list[ tuple[ date, float, float ] ],
-      closures: list[ tuple[ str, str | None, str | None, bool ] ] | None = None,
+      off_season: list[ OffSeasonAnimal ],
+      curves: list[ SeasonCurve ],
+      closures: list[ SeasonClosure ] | None = None,
       home_exhibit: str = 'Africa Savanna',
       until_month: int = 4 ) -> None:
    if closures == None:
@@ -229,9 +254,9 @@ def _install_page( monkeypatch: pytest.MonkeyPatch, page: str ) -> None:
 def _check(
       database: Path,
       today: date,
-      capsys: pytest.CaptureFixture[ str ] ) -> tuple[ int, str ]:
+      capsys: pytest.CaptureFixture[ str ] ) -> CheckResult:
    result = CHECKER.check_schedules( database, today )
-   return result, capsys.readouterr().out
+   return CheckResult( result, capsys.readouterr().out )
 
 
 def Test_CheckSchedules_TestRampDownWebsiteOnly_ExpectWebsiteMiss(
@@ -239,7 +264,7 @@ def Test_CheckSchedules_TestRampDownWebsiteOnly_ExpectWebsiteMiss(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ STORK, HAWK ], [], [ ( TODAY, 1.0, 0.5 ) ] )
+   _write_database( database, [ STORK, HAWK ], [], [ SeasonCurve( TODAY, 1.0, 0.5 ) ] )
    _install_page(
       monkeypatch,
       _page( [ 'Marabou stork' ] ).replace(
@@ -297,8 +322,8 @@ def Test_CheckSchedules_TestExhibitClosedForSeason_ExpectAnimalsCovered(
       database,
       [ HAWK ],
       [],
-      [ ( TODAY, 1.0, 0.5 ) ],
-      [ ( 'Kids Zoo', TODAY.isoformat(), None, True ) ],
+      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
+      [ SeasonClosure( 'Kids Zoo', TODAY.isoformat(), None, True ) ],
    )
    _install_page( monkeypatch, _page( [ "Harris's hawk" ], 'Kids Zoo' ) )
 
@@ -318,8 +343,8 @@ def Test_CheckSchedules_TestExhibitClosedNotForSeason_ExpectWebsiteMiss(
       database,
       [ HAWK ],
       [],
-      [ ( TODAY, 1.0, 0.5 ) ],
-      [ ( 'Kids Zoo', TODAY.isoformat(), None, False ) ],
+      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
+      [ SeasonClosure( 'Kids Zoo', TODAY.isoformat(), None, False ) ],
       home_exhibit='Kids Zoo',
    )
    _install_page( monkeypatch, _page( [ "Harris's hawk" ], 'Kids Zoo' ) )
@@ -336,7 +361,7 @@ def Test_CheckSchedules_TestWebsiteOnly_ExpectSavedUntilMonthEnd(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ 'Warthog' ], [], [ ( TODAY, 1.0, 0.5 ) ] )
+   _write_database( database, [ 'Warthog' ], [], [ SeasonCurve( TODAY, 1.0, 0.5 ) ] )
    _install_page( monkeypatch, _page( [ 'Warthog' ] ) )
 
    result, output = _check( database, TODAY, capsys )
@@ -369,8 +394,8 @@ def Test_CheckSchedules_TestRampDownMatch_ExpectNoIssues(
    _write_database(
       database,
       [ STORK ],
-      [ ( STORK, TODAY.isoformat(), None ) ],
-      [ ( TODAY, 1.0, 0.5 ) ],
+      [ OffSeasonAnimal( STORK, TODAY.isoformat(), None ) ],
+      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page( monkeypatch, _page( [ 'Marabou stork' ] ) )
 
@@ -389,7 +414,7 @@ def Test_CheckSchedules_TestDifferentAnimalsOffDisplay_ExpectWebsiteMiss(
    _write_database(
       database,
       [ STORK, TORTOISE ],
-      [ ( STORK, TODAY.isoformat(), None ) ],
+      [ OffSeasonAnimal( STORK, TODAY.isoformat(), None ) ],
       [],
    )
    _install_page( monkeypatch, _page( [ TORTOISE ] ) )
@@ -442,7 +467,7 @@ def Test_CheckSchedules_TestMarchZebraComingOnDisplay_ExpectNotCompared(
    _write_database(
       database,
       [ 'Zebra', STORK ],
-      [ ( STORK, today.isoformat(), None ) ],
+      [ OffSeasonAnimal( STORK, today.isoformat(), None ) ],
       [],
    )
 
@@ -484,8 +509,8 @@ def Test_CheckSchedules_TestOffDisplayOnSteadyDate_ExpectNotCompared(
    _write_database(
       database,
       [ STORK ],
-      [ ( STORK, STEADY.isoformat(), None ) ],
-      [ ( STEADY, 1.0, 1.0 ) ],
+      [ OffSeasonAnimal( STORK, STEADY.isoformat(), None ) ],
+      [ SeasonCurve( STEADY, 1.0, 1.0 ) ],
    )
    _install_page( monkeypatch, _page( [ 'Marabou stork' ] ) )
 

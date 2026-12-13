@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from typing import NamedTuple
 
 from api_test_support.recorded_closure import RecordedClosure
 from api_test_support.recorded_opening_schedule import RecordedOpeningSchedule
@@ -27,6 +28,12 @@ from api.attractions.search.attractions_matching_query_builder import Attraction
 from api.attractions.status.attraction_hours_schedule_status_builder import AttractionHoursScheduleStatusBuilder
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from api.models.attraction import Attraction
+
+
+class LikelihoodAndMessage( NamedTuple ):
+   likelihood: int
+   closed_message: str | None
+   closed_for_season: bool
 
 
 VISIT_DAY = 15
@@ -373,9 +380,9 @@ def Test_GetAttractionLikelihoodForVisitDate_TestPresentRecord_ExpectLikelihood(
       'fetch_closure_record',
       lambda _conn, *, attraction: None )
 
-   def get_likelihood_and_message( **kwargs: object ) -> tuple[ int, str | None, bool ]:
+   def get_likelihood_and_message( **kwargs: object ) -> LikelihoodAndMessage:
       captured.update( kwargs )
-      return 80, None, False
+      return LikelihoodAndMessage( 80, None, False )
 
    monkeypatch.setattr(
       AttractionBuilder,

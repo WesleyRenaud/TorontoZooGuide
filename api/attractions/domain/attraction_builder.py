@@ -3,16 +3,17 @@ from __future__ import annotations
 from datetime import date
 
 from ...app_string_provider import AppStringProvider
+from .attraction_day_likelihood import AttractionDayLikelihood
 from ..data_access.attraction_closure_record import AttractionClosureRecord
 from ..data_access.attraction_record import AttractionRecord
 from ..data_access.attraction_schedule_override_record import AttractionScheduleOverrideRecord
 from ..data_access.attraction_schedule_record import AttractionScheduleRecord
 from ...models import Attraction
 from ...shared.calendar_dates import CalendarDates
-from ...shared.enums import ScheduleStatus
 from ...shared.opening_schedule_status_resolver import OpeningScheduleStatusResolver
 from ...shared.opening_schedule_visit_context import OpeningScheduleVisitContext
 from ...shared.opening_schedule_visit_context_resolver import OpeningScheduleVisitContextResolver
+from ...shared.schedule_status_message import ScheduleStatusMessage
 from ..status.attraction_season_closure_builder import AttractionSeasonClosureBuilder
 from ...types import Types
 
@@ -61,7 +62,7 @@ class AttractionBuilder():
    def get_active_schedule_override_status(
          cls,
          override_records: list[ AttractionScheduleOverrideRecord ],
-         target_date: date ) -> tuple[ ScheduleStatus, str | None ]:
+         target_date: date ) -> ScheduleStatusMessage:
       return OpeningScheduleStatusResolver.get_active_schedule_override_status(
          override_records=override_records,
          target_date=target_date )
@@ -87,7 +88,7 @@ class AttractionBuilder():
          schedule_records: list[ AttractionScheduleRecord ],
          schedule_override_records: list[ AttractionScheduleOverrideRecord ],
          target_date: date,
-         closure_record: AttractionClosureRecord | None = None ) -> tuple[ int, str | None, bool ]:
+         closure_record: AttractionClosureRecord | None = None ) -> AttractionDayLikelihood:
       likelihood, closed_message = OpeningScheduleStatusResolver.resolve_amenity_likelihood_and_message(
          name=attraction_record.name,
          schedule_records=[
@@ -113,9 +114,9 @@ class AttractionBuilder():
       if closure_record != None and AttractionSeasonClosureBuilder.is_active_on_date(
             closure_record,
             target_date ):
-         return 0, closure_record.closed_message, True
+         return AttractionDayLikelihood( 0, closure_record.closed_message, True )
 
-      return likelihood, closed_message, False
+      return AttractionDayLikelihood( likelihood, closed_message, False )
 
 
    @classmethod

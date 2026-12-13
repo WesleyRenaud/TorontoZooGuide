@@ -8,10 +8,8 @@ from .data_access.paths import Paths
 from .domain.enclosure_viewing_walk_node import EnclosureViewingWalkNode
 from .domain.viewing_spot_key import ViewingSpotKey
 from .domain.viewing_spot_key_builder import ViewingSpotKeyBuilder
+from .domain.viewing_spot_name_key import ViewingSpotNameKey
 from ..shared.value_conversion import ValueConversion
-
-
-EnclosureNameViewingSpotKey = tuple[ str, str, str | None ]
 
 
 class EnclosureViewingWalkNodeLookup():
@@ -29,9 +27,9 @@ class EnclosureViewingWalkNodeLookup():
 
    @classmethod
    @lru_cache( maxsize=1 )
-   def walk_node_id_by_enclosure_name( cls ) -> dict[ EnclosureNameViewingSpotKey, str ]:
+   def walk_node_id_by_enclosure_name( cls ) -> dict[ ViewingSpotNameKey, str ]:
       walk_nodes_by_spot = cls.by_viewing_spot()
-      walk_node_ids: dict[ EnclosureNameViewingSpotKey, str ] = {}
+      walk_node_ids: dict[ ViewingSpotNameKey, str ] = {}
 
       for row in json.loads( Paths.ENCLOSURE_VIEWING_PATH.read_text( encoding='utf-8' ) ):
          walk_node = walk_nodes_by_spot.get(
@@ -41,7 +39,7 @@ class EnclosureViewingWalkNodeLookup():
             continue
 
          walk_node_ids[
-            (
+            ViewingSpotNameKey(
                str( row[ 'species' ] ),
                str( row[ 'exhibit' ] ),
                ValueConversion.as_nullable_string( row.get( 'name' ) ),

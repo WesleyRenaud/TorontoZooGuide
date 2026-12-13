@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from ..animal_schedule_item_key import AnimalScheduleItemKey
 from ...animals.search.viewing_spot_key_builder import ViewingSpotKeyBuilder
 from ..attraction_schedule_item_key import AttractionScheduleItemKey
 from ..guardians_talk_schedule_item_key import GuardiansTalkScheduleItemKey
@@ -15,6 +14,7 @@ from ..scheduling.core.guest_item_schedule_status_checker import GuestItemSchedu
 from ..scheduling.items.schedule_item_key import ScheduleItemKey
 from ...shared.enums import ItineraryEventType
 from ..transportation_schedule_item_key import TransportationScheduleItemKey
+from ...walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 from ..wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
 
 
@@ -33,7 +33,7 @@ class SavedItineraryScheduleItemRowFinder():
    def _animal_row_matches_schedule_item_key(
          cls,
          animal_row: ItineraryAnimalRecord,
-         schedule_item_key: AnimalScheduleItemKey ) -> bool:
+         schedule_item_key: ViewingSpotNameKey ) -> bool:
       return animal_row.viewing_spot_key() == ViewingSpotKeyBuilder.from_values(
          schedule_item_key.species,
          schedule_item_key.exhibit,
@@ -131,7 +131,7 @@ class SavedItineraryScheduleItemRowFinder():
          saved_itinerary: SavedItinerary,
          schedule_item_key: ScheduleItemKey.Key,
          ) -> SavedItineraryScheduleItemRow | None:
-      if isinstance( schedule_item_key, AnimalScheduleItemKey ):
+      if isinstance( schedule_item_key, ViewingSpotNameKey ):
          return next(
             (
                animal_row

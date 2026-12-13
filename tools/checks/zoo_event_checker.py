@@ -14,6 +14,7 @@ from api.shared.date_values import DateValues
 from .check_args_parser import CheckArgsParser
 from .check_exit_code import CheckExitCode
 from .check_report import CheckReport
+from .missing_zoo_events import MissingZooEvents
 from tools.fix.zoo_event_fixer import ZooEventFixer
 from .website_page import WebsitePage
 from .website_zoo_event import WebsiteZooEvent
@@ -41,7 +42,7 @@ class ZooEventChecker():
    def missing(
          cls,
          website: list[ WebsiteZooEvent ],
-         stored: list[ Event ] ) -> tuple[ list[ WebsiteZooEvent ], list[ WebsiteZooEvent ] ]:
+         stored: list[ Event ] ) -> MissingZooEvents:
       names = { event.name for event in stored }
       added = []
       unread = []
@@ -55,7 +56,7 @@ class ZooEventChecker():
          else:
             added.append( event )
 
-      return added, unread
+      return MissingZooEvents( added, unread )
 
 
    @classmethod

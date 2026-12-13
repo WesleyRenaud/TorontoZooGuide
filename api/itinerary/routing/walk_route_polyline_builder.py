@@ -3,6 +3,7 @@ from __future__ import annotations
 from ...shared.enums.position import Position
 from .walk_route_leg import WalkRouteLeg
 from .walk_route_point import WalkRoutePoint
+from .walk_route_point_slice import WalkRoutePointSlice
 
 
 class WalkRoutePolylineBuilder():
@@ -32,14 +33,14 @@ class WalkRoutePolylineBuilder():
    @classmethod
    def inclusive_point_slices_for_legs(
          cls,
-         legs: list[ WalkRouteLeg ] ) -> list[ tuple[ int, int ] ]:
+         legs: list[ WalkRouteLeg ] ) -> list[ WalkRoutePointSlice ]:
       """Return inclusive (from, to) indices into the route polyline for each leg.
 
       Continuous legs share a join node stored once in the polyline. After a
       transit ride the next walk leg starts at a different node, so its slice
       begins at the next point instead of reusing the previous end.
       """
-      slices: list[ tuple[ int, int ] ] = []
+      slices: list[ WalkRoutePointSlice ] = []
 
       for leg_index, leg in enumerate( legs ):
          if not slices:
@@ -55,7 +56,8 @@ class WalkRoutePolylineBuilder():
          to_point_sequence = (
             from_point_sequence + len( leg.node_ids ) + Position.LAST
          )
-         slices.append( ( from_point_sequence, to_point_sequence ) )
+         slices.append(
+            WalkRoutePointSlice( from_point_sequence, to_point_sequence ) )
 
       return slices
 

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from ..data_access.attraction_also_transportation_provider import AttractionAlsoTransportationProvider
+from .split_attraction_names import SplitAttractionNames
 from ...types import Types
 
 
@@ -10,7 +11,7 @@ class ItinerarySaveAttractionSplitBuilder():
          cls,
          conn: Types.Connection,
          attraction_names: list[ str ],
-   ) -> tuple[ list[ str ], list[ str ] ]:
+   ) -> SplitAttractionNames:
       also_transportation_names = (
          AttractionAlsoTransportationProvider.fetch_also_transportation_attraction_names(
             conn ) )
@@ -23,4 +24,4 @@ class ItinerarySaveAttractionSplitBuilder():
          else:
             plain_attractions.append( name )
 
-      return plain_attractions, transportations
+      return SplitAttractionNames( plain_attractions, transportations )

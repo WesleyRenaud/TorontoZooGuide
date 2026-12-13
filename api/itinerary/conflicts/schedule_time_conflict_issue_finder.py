@@ -5,6 +5,7 @@ from ...models.wild_encounter_diff import WildEncounterDiff
 from ..results.itinerary_result_reason import ItineraryResultReason
 from ..results.itinerary_save_issue_item import ItinerarySaveIssueItem
 from ...scheduled_item import ScheduledItem
+from ..scheduling.core.time_block import TimeBlock
 from ..scheduling.core.time_block_builder import TimeBlockBuilder
 from ...shared.calendar_dates import DateValues
 from ...shared.enums import ItineraryErrorType
@@ -33,15 +34,10 @@ class ScheduleTimeConflictIssueFinder():
    @classmethod
    def _schedule_time_range(
          cls,
-         scheduled_item: ScheduledItem.Item ) -> tuple[ int, int ] | None:
-      time_block = TimeBlockBuilder.from_schedule_times(
+         scheduled_item: ScheduledItem.Item ) -> TimeBlock | None:
+      return TimeBlockBuilder.from_schedule_times(
          scheduled_item.start_time,
          scheduled_item.end_time )
-
-      if time_block is None:
-         return None
-
-      return ( time_block.start_seconds, time_block.end_seconds )
 
 
    @classmethod

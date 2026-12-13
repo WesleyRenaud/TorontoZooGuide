@@ -8,6 +8,7 @@ import tomllib
 from typing import Any
 
 from api.app_string_provider import AppStringProvider
+from tools.lint.production_prefix import ProductionPrefix
 from tools.lint.project_root import ProjectRoot
 
 
@@ -60,12 +61,12 @@ class PythonUnitTestStyle():
 
 
    @classmethod
-   def production_prefix( cls, test_path: Path ) -> tuple[ str, str ] | None:
+   def production_prefix( cls, test_path: Path ) -> ProductionPrefix | None:
       display_path = cls.get_display_path( test_path )
 
       for test_prefix, production in cls.PRODUCTION_PREFIXES:
          if display_path.startswith( test_prefix ):
-            return test_prefix, production
+            return ProductionPrefix( test_prefix, production )
 
       return None
 

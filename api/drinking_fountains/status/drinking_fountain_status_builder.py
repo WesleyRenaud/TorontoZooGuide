@@ -4,6 +4,7 @@ from datetime import date
 
 from ...app_string_provider import AppStringProvider
 from ..data_access.drinking_fountain_status_record import DrinkingFountainStatusRecord
+from .drinking_fountain_availability import DrinkingFountainAvailability
 from .drinking_fountain_closed_status import DrinkingFountainClosedStatus
 from ...shared.calendar_dates import DateValues
 from ...types import Types
@@ -43,17 +44,20 @@ class DrinkingFountainStatusBuilder():
    @classmethod
    def build_status(
          cls,
-         status_record: DrinkingFountainStatusRecord ) -> tuple[ bool, str | None, float ]:
+         status_record: DrinkingFountainStatusRecord ) -> DrinkingFountainAvailability:
       closed_message = status_record.closed_message
       likelihood = 0.0 if status_record.is_closed else 1.0
 
-      return status_record.is_closed, closed_message, likelihood
+      return DrinkingFountainAvailability(
+         status_record.is_closed,
+         closed_message,
+         likelihood )
 
 
    @classmethod
    def build_seasonal_status(
          cls,
-         likelihood: float ) -> tuple[ bool, None, float ]:
+         likelihood: float ) -> DrinkingFountainAvailability:
       is_closed = likelihood <= 0
 
-      return is_closed, None, likelihood
+      return DrinkingFountainAvailability( is_closed, None, likelihood )

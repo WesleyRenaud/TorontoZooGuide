@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .assigned_loop_slots import AssignedLoopSlots
 from ..core.time_block import TimeBlock
 from ..core.time_block_builder import TimeBlockBuilder
 from ...data_access.itinerary_attraction_record import ItineraryAttractionRecord
@@ -97,7 +98,7 @@ class LoopScheduleSlotAssigner():
          cls,
          stops: list[ TimedLoopScheduleStop ],
          *,
-         start_seconds: int ) -> tuple[ list[ LoopScheduleSlot ], int ]:
+         start_seconds: int ) -> AssignedLoopSlots:
       return cls.assign_contiguous_respecting_attraction_hours(
          stops,
          start_seconds=start_seconds,
@@ -111,7 +112,7 @@ class LoopScheduleSlotAssigner():
          *,
          start_seconds: int,
          hours_by_attraction_name: dict[ str, OperatingHours ] | None,
-      ) -> tuple[ list[ LoopScheduleSlot ], int ]:
+      ) -> AssignedLoopSlots:
       slots: list[ LoopScheduleSlot ] = []
       slot_cursor_seconds = start_seconds
 
@@ -134,7 +135,7 @@ class LoopScheduleSlotAssigner():
                      slot_cursor_seconds + timed_stop.duration_seconds
                      > attraction_hours.close_seconds
                ):
-                  return [], start_seconds
+                  return AssignedLoopSlots( [], start_seconds )
 
          start_time = DateValues.schedule_time_key_from_seconds(
             slot_cursor_seconds )
@@ -142,12 +143,12 @@ class LoopScheduleSlotAssigner():
          end_time = DateValues.schedule_time_key_from_seconds( end_seconds )
 
          if start_time is None or end_time is None:
-            return [], start_seconds
+            return AssignedLoopSlots( [], start_seconds )
 
          slots.append( LoopScheduleSlot( timed_stop.stop, start_time, end_time ) )
          slot_cursor_seconds = end_seconds
 
-      return slots, slot_cursor_seconds
+      return AssignedLoopSlots( slots, slot_cursor_seconds )
 
 
    @classmethod
@@ -155,7 +156,7 @@ class LoopScheduleSlotAssigner():
          cls,
          stops: list[ TimedLoopScheduleStop ],
          *,
-         end_seconds: int ) -> tuple[ list[ LoopScheduleSlot ], int ] | None:
+         end_seconds: int ) -> AssignedLoopSlots | None:
       start_seconds = end_seconds - cls.total_occupied_seconds( stops )
 
       if start_seconds < 0:
@@ -168,7 +169,7 @@ class LoopScheduleSlotAssigner():
       if segment_end_cursor_seconds > end_seconds:
          return None
 
-      return stop_slots, segment_end_cursor_seconds
+      return AssignedLoopSlots( stop_slots, segment_end_cursor_seconds )
 
 
    @classmethod

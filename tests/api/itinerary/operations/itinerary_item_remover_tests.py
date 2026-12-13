@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_transportation_record import ItineraryTransportationRecord
@@ -23,6 +23,18 @@ from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
 from api.shared.enums import ItineraryErrorType
 from api.shared.enums import ItineraryEventType
 from api.shared.enums.transportation_name import TransportationName
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
+
+
+class TransitStations( NamedTuple ):
+   from_station: str
+   to_station: str
+
+
+class AnimalDelete( NamedTuple ):
+   species: str
+   exhibit: str
+   enclosure_name: str | None
 
 
 ZOOMOBILE_ATTRACTION_START = '11:00 AM'
@@ -134,7 +146,7 @@ def _zoomobile_saved_itinerary() -> SavedItinerary:
    )
 
 
-def _fetch_transit_legs( conn: sqlite3.Connection ) -> list[ tuple[ str, str ] ]:
+def _fetch_transit_legs( conn: sqlite3.Connection ) -> list[ TransitStations ]:
    rows = conn.execute(
       """   SELECT FROM_STATION, TO_STATION
             FROM ItineraryTransportationLeg
@@ -146,7 +158,7 @@ def _fetch_transit_legs( conn: sqlite3.Connection ) -> list[ tuple[ str, str ] ]
    ).fetchall()
 
    return [
-      ( row[ 'FROM_STATION' ], row[ 'TO_STATION' ] )
+      TransitStations( row[ 'FROM_STATION' ], row[ 'TO_STATION' ] )
       for row in rows
    ]
 
@@ -416,8 +428,8 @@ def Test_Apply_TestTransportationTransitModeKey_ExpectAttractionRolePreserved(
 def Test_Apply_TestAnimalKey_ExpectDeleteAnimalCalled(
       remover_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   calls: list[ tuple[ str, str, str | None ] ] = []
-   key = AnimalScheduleItemKey(
+   calls: list[ AnimalDelete ] = []
+   key = ViewingSpotNameKey(
       species='African Lion',
       exhibit='Africa Savanna',
       enclosure_name='Outdoor' )
@@ -425,14 +437,14 @@ def Test_Apply_TestAnimalKey_ExpectDeleteAnimalCalled(
       RemoveItineraryItemProvider,
       'delete_itinerary_animal',
       lambda cur, *, species, exhibit, enclosure_name: calls.append(
-         ( species, exhibit, enclosure_name ) ) )
+         AnimalDelete( species, exhibit, enclosure_name ) ) )
    cur = remover_conn.cursor()
 
    result = ItineraryItemRemover.apply( cur, key )
    cur.close()
 
    assert result is None
-   assert calls == [ ( key.species, key.exhibit, key.enclosure_name ) ]
+   assert calls == [ AnimalDelete( key.species, key.exhibit, key.enclosure_name ) ]
 
 
 def Test_Apply_TestGuardiansTalkKey_ExpectDeleteTalkCalled(

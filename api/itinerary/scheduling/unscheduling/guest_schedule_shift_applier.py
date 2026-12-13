@@ -14,6 +14,7 @@ from ....models.itinerary_transportation_leg import ItineraryTransportationLeg
 from ....shared.calendar_dates import DateValues
 from ....shared.enums import ItineraryEventType
 from ....shared.enums.position import Position
+from ....shared.schedule_time_range import ScheduleTimeRange
 from ....types import Types
 
 
@@ -23,7 +24,7 @@ class GuestScheduleShiftApplier():
          cls,
          start_time: Types.ScheduleTimeKey,
          end_time: Types.ScheduleTimeKey,
-         delta_seconds: int ) -> tuple[ Types.ScheduleTimeKey, Types.ScheduleTimeKey ] | None:
+         delta_seconds: int ) -> ScheduleTimeRange | None:
       block = TimeBlockBuilder.from_schedule_times( start_time, end_time )
 
       if block is None:
@@ -36,7 +37,7 @@ class GuestScheduleShiftApplier():
       if shifted_block is None:
          return None
 
-      return (
+      return ScheduleTimeRange(
          DateValues.schedule_time_key_from_seconds( shifted_block.start_seconds ),
          DateValues.schedule_time_key_from_seconds( shifted_block.end_seconds ),
       )

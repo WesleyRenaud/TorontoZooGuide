@@ -1,11 +1,21 @@
 from __future__ import annotations
 
 from datetime import date
+from typing import NamedTuple
 
 from api.animals.domain.animal_visibility_schedule import AnimalVisibilitySchedule
 from api.shared.calendar_dates import CalendarDates
 from tools.checks.viewing_hours import ViewingHours
 from tools.checks.viewing_hours_plan import ViewingHoursPlan
+
+
+class HoursLabel( NamedTuple ):
+   species: str
+   exhibit: str
+   start: date | None
+   end: date | None
+   opens: str
+   closes: str
 
 
 TODAY = date( 2026, 11, 12 )
@@ -48,9 +58,9 @@ def _stored(
    )
 
 
-def _labels( hours: list[ ViewingHours ] ) -> list[ tuple[ str, str, date | None, date | None, str, str ] ]:
+def _labels( hours: list[ ViewingHours ] ) -> list[ HoursLabel ]:
    return sorted(
-      (
+      HoursLabel(
          item.species,
          item.exhibit,
          item.start,
@@ -79,17 +89,17 @@ def Test_Build_TestNewTrimExtendAndRemove_ExpectMonthWindow() -> None:
    plan = ViewingHoursPlan.build( website, stored, TODAY )
 
    assert _labels( plan.added ) == [
-      ( OTTER, AMERICAS, TODAY, HORIZON, '10:00 AM', '1:00 PM' ),
+      HoursLabel( OTTER, AMERICAS, TODAY, HORIZON, '10:00 AM', '1:00 PM' ),
    ]
    assert _labels( plan.trimmed ) == [
-      ( HIPPO, PAVILION, date( 2026, 10, 20 ), HORIZON, '10:30 AM', '2:30 PM' ),
-      ( WOMBAT, AUSTRALASIA, TODAY, HORIZON, '9:00 AM', '11:00 AM' ),
+      HoursLabel( HIPPO, PAVILION, date( 2026, 10, 20 ), HORIZON, '10:30 AM', '2:30 PM' ),
+      HoursLabel( WOMBAT, AUSTRALASIA, TODAY, HORIZON, '9:00 AM', '11:00 AM' ),
    ]
    assert _labels( plan.extended ) == [
-      ( CAMEL, EURASIA, date( 2026, 11, 1 ), HORIZON, '10:00 AM', '2:00 PM' ),
+      HoursLabel( CAMEL, EURASIA, date( 2026, 11, 1 ), HORIZON, '10:00 AM', '2:00 PM' ),
    ]
    assert _labels( plan.removed ) == [
-      ( GIRAFFE, SAVANNA, date( 2026, 11, 1 ), date( 2026, 12, 1 ), '11:00 AM', '1:00 PM' ),
+      HoursLabel( GIRAFFE, SAVANNA, date( 2026, 11, 1 ), date( 2026, 12, 1 ), '11:00 AM', '1:00 PM' ),
    ]
    assert plan.realigned == []
 
@@ -114,7 +124,7 @@ def Test_Build_TestDifferentClock_ExpectRealigned() -> None:
    plan = ViewingHoursPlan.build( website, stored, TODAY )
 
    assert _labels( plan.realigned ) == [
-      ( HIPPO, PAVILION, date( 2026, 10, 20 ), HORIZON, '11:00 AM', '1:00 PM' ),
+      HoursLabel( HIPPO, PAVILION, date( 2026, 10, 20 ), HORIZON, '11:00 AM', '1:00 PM' ),
    ]
    assert plan.added == []
    assert plan.removed == []

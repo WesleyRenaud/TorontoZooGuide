@@ -19,5 +19,5 @@ class AttractionRouteStop:
       return ScheduleItemKind.ATTRACTION
 
 
-   def master_route_key( self ) -> AttractionMasterRouteStopKey.Key:
+   def master_route_key( self ) -> AttractionMasterRouteStopKey:
       return MasterRouteStopKeyBuilder.attraction( self.name )

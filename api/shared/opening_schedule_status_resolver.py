@@ -4,12 +4,14 @@ from collections.abc import Callable
 from datetime import date
 from typing import TypeVar
 
+from .amenity_likelihood_message import AmenityLikelihoodMessage
 from ..app_string_provider import AppStringProvider
 from .calendar_dates import CalendarDates
 from .calendar_dates import DateValues
 from .enums import ScheduleStatus
 from .opening_schedule_record import OpeningScheduleRecord
 from .schedule_override_record import ScheduleOverrideRecord
+from .schedule_status_message import ScheduleStatusMessage
 from ..types import Types
 
 
@@ -65,9 +67,9 @@ class OpeningScheduleStatusResolver():
          weekday: int,
          *,
          build_closed_message: Callable[ [ OpeningScheduleRecord ], str | None ] | None = None,
-   ) -> tuple[ ScheduleStatus, str | None ]:
+   ) -> ScheduleStatusMessage:
       if len( schedule_records ) == 0:
-         return ScheduleStatus.UNKNOWN, None
+         return ScheduleStatusMessage( ScheduleStatus.UNKNOWN, None )
 
       for schedule_record in schedule_records:
          is_active = DateValues.is_date_in_range(
@@ -84,21 +86,25 @@ class OpeningScheduleStatusResolver():
                schedule_record=schedule_record,
                weekday=weekday,
                is_holiday=is_holiday ):
-            return ScheduleStatus.OPEN, None
+            return ScheduleStatusMessage( ScheduleStatus.OPEN, None )
 
          if build_closed_message is not None:
-            return ScheduleStatus.CLOSED, build_closed_message( schedule_record )
+            return ScheduleStatusMessage(
+               ScheduleStatus.CLOSED,
+               build_closed_message( schedule_record ) )
 
-         return ScheduleStatus.CLOSED, schedule_record.schedule_message
+         return ScheduleStatusMessage(
+            ScheduleStatus.CLOSED,
+            schedule_record.schedule_message )
 
-      return ScheduleStatus.UNKNOWN, None
+      return ScheduleStatusMessage( ScheduleStatus.UNKNOWN, None )
 
 
    @classmethod
    def get_active_schedule_override_status(
          cls,
          override_records: list[ ScheduleOverrideRecord ],
-         target_date: date ) -> tuple[ ScheduleStatus, str | None ]:
+         target_date: date ) -> ScheduleStatusMessage:
       for override_record in override_records:
          is_active = DateValues.is_date_in_range(
             target_date=target_date,
@@ -109,11 +115,13 @@ class OpeningScheduleStatusResolver():
             continue
 
          if override_record.is_closed:
-            return ScheduleStatus.CLOSED, override_record.override_message
+            return ScheduleStatusMessage(
+               ScheduleStatus.CLOSED,
+               override_record.override_message )
 
-         return ScheduleStatus.OPEN, None
+         return ScheduleStatusMessage( ScheduleStatus.OPEN, None )
 
-      return ScheduleStatus.UNKNOWN, None
+      return ScheduleStatusMessage( ScheduleStatus.UNKNOWN, None )
 
 
    @classmethod
@@ -142,7 +150,7 @@ class OpeningScheduleStatusResolver():
          seasonal_multiplier: Types.SeasonalMultiplier,
          build_closed_schedule_message: Callable[ [ OpeningScheduleRecord ], str | None ] | None = None,
          likely_closed_message: Callable[ [ str ], str ] | None = None,
-   ) -> tuple[ int, str | None ]:
+   ) -> AmenityLikelihoodMessage:
       likelihood = 100
       closed_message = None
 
@@ -151,7 +159,7 @@ class OpeningScheduleStatusResolver():
          target_date=target_date )
 
       if override_status == ScheduleStatus.CLOSED:
-         return 0, override_message
+         return AmenityLikelihoodMessage( 0, override_message )
 
       schedule_status, schedule_message = cls.get_active_opening_schedule_status(
          schedule_records=schedule_records,
@@ -171,4 +179,4 @@ class OpeningScheduleStatusResolver():
             else:
                closed_message = AppStringProvider.format( 'guestStatus.locations.likelyNotOpenOnDay', name=name )
 
-      return likelihood, closed_message
+      return AmenityLikelihoodMessage( likelihood, closed_message )

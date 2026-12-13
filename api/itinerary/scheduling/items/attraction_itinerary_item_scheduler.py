@@ -7,6 +7,7 @@ from ...attraction_schedule_item_key import AttractionScheduleItemKey
 from ....attractions.scheduling.attraction_hours_schedule_adjustment import AttractionHoursScheduleAdjustment
 from ....attractions.scheduling.attraction_operating_hours_resolver import AttractionOperatingHoursResolver
 from ..core.available_schedule_slot_finder import AvailableScheduleSlotFinder
+from ..core.time_block import TimeBlock
 from ..core.time_block_builder import TimeBlockBuilder
 from ...data_access.itinerary_provider import ItineraryProvider
 from ...data_access.saved_itinerary import SavedItinerary
@@ -15,6 +16,7 @@ from ...domain.itinerary_builder import ItineraryBuilder
 from .itinerary_save_result_builder import ItinerarySaveResultBuilder
 from .listed_schedule_item_persister import ListedScheduleItemPersister
 from .parsed_schedule_time_options import ParsedScheduleTimeOptions
+from .resolved_schedule_slot import ResolvedScheduleSlot
 from ...results.itinerary_save_result import ItinerarySaveResult
 from .schedule_item_travel_time_calculator import ScheduleItemTravelTimeCalculator
 from .schedule_slot_time_resolver import ScheduleSlotTimeResolver
@@ -205,12 +207,12 @@ class AttractionItineraryItemScheduler():
          cls,
          conn: Types.Connection,
          saved_itinerary: SavedItinerary,
-         schedule_window: tuple[ int, int ],
+         schedule_window: TimeBlock,
          duration_seconds: int,
          *,
          hours_adjustment: AttractionHoursScheduleAdjustment,
          itinerary_context: dict[ str, Any ],
-   ) -> tuple[ tuple[ Types.ScheduleTimeKey, Types.ScheduleTimeKey ] | None, ItinerarySaveResult | None ]:
+   ) -> ResolvedScheduleSlot:
       if hours_adjustment == AttractionHoursScheduleAdjustment.BEFORE_OPEN:
          return ScheduleSlotTimeResolver.resolve(
             conn,
@@ -230,9 +232,11 @@ class AttractionItineraryItemScheduler():
          day_start_seconds=anchor_seconds )
 
       if slot is None:
-         return None, ItinerarySaveResultBuilder.save_result(
-            conn,
-            ItineraryErrorType.NO_AVAILABLE_SLOT,
-            **itinerary_context )
+         return ResolvedScheduleSlot(
+            None,
+            ItinerarySaveResultBuilder.save_result(
+               conn,
+               ItineraryErrorType.NO_AVAILABLE_SLOT,
+               **itinerary_context ) )
 
-      return slot, None
+      return ResolvedScheduleSlot( slot, None )

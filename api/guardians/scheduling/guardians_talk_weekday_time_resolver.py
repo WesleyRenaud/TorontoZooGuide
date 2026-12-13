@@ -2,14 +2,15 @@ from __future__ import annotations
 
 from ..data_access.guardians_talk_schedule_record import GuardiansTalkScheduleRecord
 from ...shared.calendar_dates import CalendarDates
+from ...shared.weekday_flags import WeekdayFlags
 
 
 class GuardiansTalkWeekdayTimeResolver():
    @classmethod
    def weekday_flags(
          cls,
-         schedule_record: GuardiansTalkScheduleRecord ) -> list[ bool ]:
-      return [
+         schedule_record: GuardiansTalkScheduleRecord ) -> WeekdayFlags:
+      return WeekdayFlags(
          schedule_record.monday,
          schedule_record.tuesday,
          schedule_record.wednesday,
@@ -17,7 +18,7 @@ class GuardiansTalkWeekdayTimeResolver():
          schedule_record.friday,
          schedule_record.saturday,
          schedule_record.sunday,
-      ]
+      )
 
 
    @classmethod

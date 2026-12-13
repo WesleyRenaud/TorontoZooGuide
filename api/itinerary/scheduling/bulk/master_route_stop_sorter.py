@@ -4,6 +4,7 @@ from ...data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from ...data_access.itinerary_transportation_record import ItineraryTransportationRecord
 from .loop_schedule_stop import LoopScheduleStop
 from .loop_schedule_stop_extractor import LoopScheduleStopExtractor
+from .unmapped_stop_sort_key import UnmappedStopSortKey
 from ....walk_graph.master_route_provider import MasterRouteProvider
 
 
@@ -36,11 +37,11 @@ class MasterRouteStopSorter():
    @classmethod
    def _unmapped_stop_sort_key(
          cls,
-         stop: LoopScheduleStop.Stop ) -> tuple[ str, str, str ]:
+         stop: LoopScheduleStop.Stop ) -> UnmappedStopSortKey:
       if isinstance( stop, ( ItineraryAttractionRecord, ItineraryTransportationRecord ) ):
-         return ( stop.attraction.lower(), '', '' )
+         return UnmappedStopSortKey( stop.attraction.lower(), '', '' )
 
-      return (
+      return UnmappedStopSortKey(
          stop.exhibit.lower(),
          ( stop.enclosure_name or '' ).lower(),
          stop.species.lower(),

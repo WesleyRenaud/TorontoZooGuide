@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from ....shared.calendar_dates import DateValues
 from ....shared.constants import Constants
+from ....shared.schedule_time_range import ScheduleTimeRange
 from .time_block import TimeBlock
 from .time_block_builder import TimeBlockBuilder
-from ....types import Types
 
 
 class AvailableScheduleSlotFinder():
@@ -14,7 +14,7 @@ class AvailableScheduleSlotFinder():
          blockers: list[ TimeBlock ],
          anchor_seconds: int,
          duration_seconds: int,
-         day_end_seconds: int ) -> tuple[ Types.ScheduleTimeKey, Types.ScheduleTimeKey ] | None:
+         day_end_seconds: int ) -> ScheduleTimeRange | None:
       if anchor_seconds >= day_end_seconds:
          return None
 
@@ -28,7 +28,7 @@ class AvailableScheduleSlotFinder():
          if not any(
                TimeBlockBuilder.overlap( candidate, blocker )
                for blocker in blockers ):
-            return (
+            return ScheduleTimeRange(
                DateValues.schedule_time_key_from_seconds( slot_start ),
                DateValues.schedule_time_key_from_seconds(
                   slot_start + duration_seconds ),
@@ -45,7 +45,7 @@ class AvailableScheduleSlotFinder():
          blockers: list[ TimeBlock ],
          end_before_seconds: int,
          duration_seconds: int,
-         day_start_seconds: int ) -> tuple[ Types.ScheduleTimeKey, Types.ScheduleTimeKey ] | None:
+         day_start_seconds: int ) -> ScheduleTimeRange | None:
       if end_before_seconds <= day_start_seconds:
          return None
 
@@ -60,7 +60,7 @@ class AvailableScheduleSlotFinder():
          if not any(
                TimeBlockBuilder.overlap( candidate, blocker )
                for blocker in blockers ):
-            return (
+            return ScheduleTimeRange(
                DateValues.schedule_time_key_from_seconds( slot_start ),
                DateValues.schedule_time_key_from_seconds( slot_end ),
             )
@@ -80,7 +80,7 @@ class AvailableScheduleSlotFinder():
          day_end_seconds: int,
          before_end_seconds: int,
          after_start_seconds: int,
-      ) -> tuple[ Types.ScheduleTimeKey, Types.ScheduleTimeKey ] | None:
+      ) -> ScheduleTimeRange | None:
       """Try a duration-length slot before the bound, then after it."""
       before_slot = cls.find_previous(
          blockers,

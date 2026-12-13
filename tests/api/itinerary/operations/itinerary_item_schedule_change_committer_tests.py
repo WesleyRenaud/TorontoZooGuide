@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import sqlite3
+from typing import NamedTuple
 
 import pytest
 
-from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
@@ -22,6 +22,12 @@ from api.itinerary.scheduling.unscheduling.guest_schedule_shift_applier import G
 from api.models import Animal, Attraction, Itinerary
 from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType, Position
+from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
+
+
+class ClearedLabels( NamedTuple ):
+   cleared: list[ str ]
+   expected: list[ str ]
 
 
 @dataclass
@@ -30,7 +36,7 @@ class _RestoredGuestScheduleState:
    animals: list[ object ] = field( default_factory=list )
 
 
-CHEETAH_KEY = AnimalScheduleItemKey(
+CHEETAH_KEY = ViewingSpotNameKey(
    species='Cheetah',
    exhibit='Africa Savanna',
 )
@@ -149,7 +155,7 @@ def _stub_commit_success(
       monkeypatch: pytest.MonkeyPatch,
       *,
       saved_itinerary: SavedItinerary,
-      build_calls: list[ Itinerary ] ) -> tuple[ list[ str ], list[ str ] ]:
+      build_calls: list[ Itinerary ] ) -> ClearedLabels:
    cleared_label = 'cleared'
    expected_cleared = [ cleared_label ]
    cleared: list[ str ] = []
@@ -177,7 +183,7 @@ def _stub_commit_success(
       ItinerarySaveResultBuilder,
       'success_result',
       lambda conn, **context: SUCCESS_RESULT )
-   return cleared, expected_cleared
+   return ClearedLabels( cleared, expected_cleared )
 
 
 @pytest.fixture
