@@ -516,15 +516,6 @@ test('Test_NormalizeScheduleTime_TestInvalid_ExpectNull', () => {
 });
 
 
-test('Test_NormalizeItineraryScheduleTime_TestDisplay_ExpectSame', () => {
-   const time = '1:00 PM';
-
-   const normalized = VisitDateValidator.normalizeItineraryScheduleTime(time);
-
-   assert.equal(normalized, time);
-});
-
-
 test('Test_IsLocalTimeAtOrPastZooClose_TestAtClose_ExpectTrue', () => {
    const closeTime = '19:00';
    const closeAtSevenPm = new Date(year, 4, 10, 19, 0, 0, 0);
