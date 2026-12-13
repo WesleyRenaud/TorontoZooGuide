@@ -111,16 +111,6 @@ test('Test_GetConfirmationEntry_TestSaveFailed_ExpectNull', () => {
 });
 
 
-test('Test_GetScheduleItemConfirmationEntries_TestOrder_ExpectBeforeWarningsThenAfter', () => {
-   const beforeWarnings = ItineraryConfirmationRegistry.getScheduleItemConfirmationEntriesBeforeWarnings();
-   const afterWarnings = ItineraryConfirmationRegistry.getScheduleItemConfirmationEntriesAfterWarnings();
-
-   const entries = ItineraryConfirmationRegistry.getScheduleItemConfirmationEntries();
-
-   assert.deepEqual(entries, [...beforeWarnings, ...afterWarnings]);
-});
-
-
 test('Test_GetSetItineraryConfirmationEntries_TestFlags_ExpectConfirmFlags', () => {
    const expectedFlags = Object.values(
       ItineraryConfirmationRegistry.SET_ITINERARY_CONFIRMATIONS

@@ -136,13 +136,6 @@ export class ItineraryConfirmationRegistry {
          ?? null;
    }
 
-   static getScheduleItemConfirmationEntries() {
-      return [
-         ...Object.values(ItineraryConfirmationRegistry.SCHEDULE_ITEM_CONFIRMATIONS_BEFORE_WARNINGS),
-         ...Object.values(ItineraryConfirmationRegistry.SCHEDULE_ITEM_CONFIRMATIONS_AFTER_WARNINGS),
-      ];
-   }
-
    static getScheduleItemConfirmationEntriesBeforeWarnings() {
       return Object.values(ItineraryConfirmationRegistry.SCHEDULE_ITEM_CONFIRMATIONS_BEFORE_WARNINGS);
    }
