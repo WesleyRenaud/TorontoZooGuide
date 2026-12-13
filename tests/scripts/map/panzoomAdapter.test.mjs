@@ -15,6 +15,7 @@ let _parent = null;
 let _mapInner = null;
 let _zoomCalls = [];
 let _touchActions = [];
+let _mediaListeners = [];
 let _originalPanzoom = null;
 let _originalMatchMedia = null;
 let _testWindow = null;
@@ -24,6 +25,7 @@ beforeEach(() => {
    _stackedMatches = false;
    _zoomCalls = [];
    _touchActions = [];
+   _mediaListeners = [];
    _parent = document.createElement('div');
    _mapInner = document.createElement('div');
    _parent.appendChild(_mapInner);
@@ -32,7 +34,9 @@ beforeEach(() => {
    _originalMatchMedia = window.matchMedia;
    window.matchMedia = () => ({
       matches: _stackedMatches,
-      addEventListener: () => {},
+      addEventListener: (_event, listener) => {
+         _mediaListeners.push(listener);
+      },
    });
    globalThis.Panzoom = () => ({
       zoomWithWheel: () => { _zoomCalls.push(true); },
@@ -102,6 +106,18 @@ test('Test_CreatePanzoom_TestStackedLayout_ExpectVerticalTouchScrollAllowed', ()
    PanzoomAdapter.createPanzoom(_mapInner, { contain: AppConfig.DEFAULT_MAP_CONTAIN });
 
    assert.deepEqual(_touchActions, [PanzoomAdapter.STACKED_TOUCH_ACTION]);
+});
+
+
+test('Test_CreatePanzoom_TestLayoutChange_ExpectTouchActionSynced', () => {
+   PanzoomAdapter.createPanzoom(_mapInner, { contain: AppConfig.DEFAULT_MAP_CONTAIN });
+   _stackedMatches = true;
+   _mediaListeners[0]();
+
+   assert.deepEqual(_touchActions, [
+      PanzoomAdapter.DEFAULT_TOUCH_ACTION,
+      PanzoomAdapter.STACKED_TOUCH_ACTION,
+   ]);
 });
 
 

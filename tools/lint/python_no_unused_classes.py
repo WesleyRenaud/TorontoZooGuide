@@ -3,6 +3,7 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
+from api.app_string_provider import AppStringProvider
 from tools.lint.class_definition import ClassDefinition
 from tools.lint.project_root import ProjectRoot
 from tools.lint.unused_class_reference_collector import UnusedClassReferenceCollector
@@ -44,8 +45,11 @@ class PythonNoUnusedClasses():
          UnusedClassReferenceCollector( references ).visit( tree )
 
       violations = [
-         f'{ cls.get_display_path( definition.path ) }:{ definition.line }: '
-         f'{ definition.name } is not used outside tests'
+         AppStringProvider.format(
+            'lint.messages.unusedClass',
+            path=cls.get_display_path( definition.path ),
+            line=definition.line,
+            name=definition.name )
          for definition in classes
          if definition.name not in references
       ]
@@ -56,7 +60,9 @@ class PythonNoUnusedClasses():
       for violation in violations:
          print( violation )
 
-      print( f'\nFound { len( violations ) } unused class(es). Delete them; tests should not keep production classes alive.' )
+      print( AppStringProvider.format(
+         'lint.messages.foundUnusedClasses',
+         count=len( violations ) ) )
       return 1
 
 

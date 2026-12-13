@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import { FormatString } from '../../scripts/strings/formatString.js';
+import { LintStrings } from '../../scripts/strings/lintStrings.js';
 
 export class JsClassOnlyFile {
    static ROOT = process.cwd();
@@ -282,26 +284,33 @@ export class JsClassOnlyFile {
                continue;
             }
 
-            violations.push(
-               `${relativePath}:${i + 1}: expected import or export class; found module-level code`
-            );
+            violations.push(FormatString.formatString(LintStrings.lint.messages.classOnlyModuleCode, {
+               path: relativePath,
+               line: i + 1,
+            }));
             return violations;
          }
       }
 
       if (classLineIndex < 0) {
-         violations.push(`${relativePath}: expected exactly one export class`);
+         violations.push(FormatString.formatString(LintStrings.lint.messages.classOnlyOneExportClass, {
+            path: relativePath,
+         }));
          return violations;
       }
 
       if (classOpenIndex < 0) {
-         violations.push(`${relativePath}: could not find class body`);
+         violations.push(FormatString.formatString(LintStrings.lint.messages.classOnlyNoBody, {
+            path: relativePath,
+         }));
          return violations;
       }
 
       const classCloseIndex = this.matchBrace(stripped, classOpenIndex);
       if (classCloseIndex < 0) {
-         violations.push(`${relativePath}: could not find end of class body`);
+         violations.push(FormatString.formatString(LintStrings.lint.messages.classOnlyNoEnd, {
+            path: relativePath,
+         }));
          return violations;
       }
 
@@ -309,9 +318,10 @@ export class JsClassOnlyFile {
       const afterTrimmed = afterClass.trim();
       if (afterTrimmed) {
          const afterLine = stripped.slice(0, classCloseIndex).split('\n').length + 1;
-         violations.push(
-            `${relativePath}:${afterLine}: module-level code after class is not allowed`
-         );
+         violations.push(FormatString.formatString(LintStrings.lint.messages.classOnlyAfterClass, {
+            path: relativePath,
+            line: afterLine,
+         }));
       }
 
       const beforeClass = stripped.slice(0, lines.slice(0, classLineIndex).join('\n').length);
@@ -320,23 +330,26 @@ export class JsClassOnlyFile {
       );
       if (forbiddenBefore) {
          const line = beforeClass.slice(0, forbiddenBefore.index).split('\n').length;
-         violations.push(
-            `${relativePath}:${line}: module-level binding/declaration is not allowed; use class statics`
-         );
+         violations.push(FormatString.formatString(LintStrings.lint.messages.classOnlyBinding, {
+            path: relativePath,
+            line,
+         }));
       }
 
       const exportCount = [...stripped.matchAll(/(?:^|\n)\s*export\b/g)].length;
       if (exportCount !== 1) {
-         violations.push(
-            `${relativePath}: expected exactly one export (the class), found ${exportCount}`
-         );
+         violations.push(FormatString.formatString(LintStrings.lint.messages.classOnlyExportCount, {
+            path: relativePath,
+            count: exportCount,
+         }));
       }
 
       const classExports = [...stripped.matchAll(/(?:^|\n)\s*export\s+class\b/g)];
       if (classExports.length !== 1) {
-         violations.push(
-            `${relativePath}: expected exactly one export class, found ${classExports.length}`
-         );
+         violations.push(FormatString.formatString(LintStrings.lint.messages.classOnlyExportClassCount, {
+            path: relativePath,
+            count: classExports.length,
+         }));
       }
 
       return violations;
@@ -358,7 +371,9 @@ export class JsClassOnlyFile {
       violations.forEach(violation => {
          console.error(violation);
       });
-      console.error(`\nFound ${violations.length} class-only-file violation(s).`);
+      console.error(FormatString.formatString(LintStrings.lint.messages.foundClassOnlyViolations, {
+         count: violations.length,
+      }));
       return 1;
    }
 

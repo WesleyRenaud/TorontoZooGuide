@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import { FormatString } from '../../scripts/strings/formatString.js';
+import { LintStrings } from '../../scripts/strings/lintStrings.js';
 
 export class JsFilenameStyle {
    static rootDirs = [path.resolve('scripts'), path.resolve('tools/lint')];
@@ -34,7 +36,7 @@ export class JsFilenameStyle {
       this.rootDirs.forEach(dir => this.walk(dir));
 
       if (this.violations.length > 0) {
-         console.error('JavaScript filenames must use camelCase or lower-case names without hyphens:');
+         console.error(FormatString.formatString(LintStrings.lint.messages.jsFilenameHeader));
          this.violations.forEach(file => {
             console.error(file);
          });

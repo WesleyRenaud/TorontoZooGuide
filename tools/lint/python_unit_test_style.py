@@ -7,13 +7,13 @@ import re
 import tomllib
 from typing import Any
 
+from api.app_string_provider import AppStringProvider
 from tools.lint.project_root import ProjectRoot
 
 
 class PythonUnitTestStyle():
-   FULL_TEST_NAME_RE = re.compile(
-      r'^Test_[A-Z][A-Za-z0-9]*_Test[A-Za-z0-9][A-Za-z0-9]*_Expect[A-Za-z0-9][A-Za-z0-9]*$' )
-   PARAMETRIZED_TEST_NAME_RE = re.compile( r'^Test_[A-Za-z][A-Za-z0-9_]*$' )
+   FULL_TEST_NAME_RE = re.compile( AppStringProvider.values()[ 'lint.fullTestName' ] )
+   PARAMETRIZED_TEST_NAME_RE = re.compile( AppStringProvider.values()[ 'lint.shortTestName' ] )
    PRODUCTION_PREFIXES = (
       ( 'tests/api/', 'api' ),
       ( 'tests/tools/checks/', 'tools/checks' ),
@@ -141,17 +141,19 @@ class PythonUnitTestStyle():
             continue
 
          if not test_path.name.endswith( '_tests.py' ):
-            violations.append(
-               f'{ display_path }: test files must end with _tests.py' )
+            violations.append( AppStringProvider.format(
+               'lint.messages.testsMustEndWithTestsPy',
+               path=display_path ) )
             continue
 
          production_file = cls.expected_production_file( test_path )
          production_display_path = cls.get_display_path( production_file )
 
          if not production_file.exists():
-            violations.append(
-               f'{ display_path }: expected production file '
-               f'{ production_display_path }' )
+            violations.append( AppStringProvider.format(
+               'lint.messages.expectedProductionFile',
+               path=display_path,
+               productionPath=production_display_path ) )
             continue
 
          production_to_tests.setdefault(
@@ -160,9 +162,10 @@ class PythonUnitTestStyle():
 
       for production_display_path, test_display_paths in production_to_tests.items():
          if len( test_display_paths ) > 1:
-            violations.append(
-               f'{ production_display_path }: multiple test files found: '
-               f'{ ", ".join( sorted( test_display_paths ) ) }' )
+            violations.append( AppStringProvider.format(
+               'lint.messages.multipleTestFiles',
+               path=production_display_path,
+               tests=', '.join( sorted( test_display_paths ) ) ) )
 
       return violations
 
@@ -175,7 +178,10 @@ class PythonUnitTestStyle():
       try:
          tree = ast.parse( test_path.read_text() )
       except SyntaxError as error:
-         return [ f'{ display_path }: { error }' ]
+         return [ AppStringProvider.format(
+            'lint.messages.syntaxError',
+            path=display_path,
+            error=error ) ]
 
       for node in tree.body:
          if not isinstance( node, ast.FunctionDef ) or not node.name.startswith( 'Test_' ):
@@ -189,10 +195,11 @@ class PythonUnitTestStyle():
                and cls.PARAMETRIZED_TEST_NAME_RE.match( node.name ) ):
             continue
 
-         violations.append(
-            f'{ display_path }:{ node.lineno }: { node.name } must match '
-            'Test_[Method]_Test[Scenario]_Expect[Outcome] '
-            '(parametrized tests may use Test_[Method] only)' )
+         violations.append( AppStringProvider.format(
+            'lint.messages.pythonTestName',
+            path=display_path,
+            line=node.lineno,
+            name=node.name ) )
 
       return violations
 
@@ -213,7 +220,10 @@ class PythonUnitTestStyle():
          file_text = test_path.read_text()
          tree = ast.parse( file_text )
       except SyntaxError as error:
-         return [ f'{ display_path }: { error }' ]
+         return [ AppStringProvider.format(
+            'lint.messages.syntaxError',
+            path=display_path,
+            error=error ) ]
 
       lines = file_text.splitlines()
       tests = [
@@ -235,9 +245,11 @@ class PythonUnitTestStyle():
          if blank_line_count == 2:
             continue
 
-         violations.append(
-            f'{ display_path }:{ current_start }: expected 2 blank lines between tests, '
-            f'found { blank_line_count }.' )
+         violations.append( AppStringProvider.format(
+            'lint.messages.blankLinesBetweenTests',
+            path=display_path,
+            line=current_start,
+            count=blank_line_count ) )
 
       return violations
 
@@ -250,7 +262,10 @@ class PythonUnitTestStyle():
       try:
          tree = ast.parse( test_path.read_text() )
       except SyntaxError as error:
-         return [ f'{ display_path }: { error }' ]
+         return [ AppStringProvider.format(
+            'lint.messages.syntaxError',
+            path=display_path,
+            error=error ) ]
 
       seen_test = False
 
@@ -265,9 +280,12 @@ class PythonUnitTestStyle():
          if isinstance( node, ast.FunctionDef ) and cls.is_test_setup_definition( node ):
             kind = 'fixture' if cls.has_fixture_decorator( node ) else 'helper'
 
-            violations.append(
-               f'{ display_path }:{ node.lineno }: { kind } { node.name } '
-               'must appear before all Test_ functions' )
+            violations.append( AppStringProvider.format(
+               'lint.messages.helperBeforeTests',
+               path=display_path,
+               line=node.lineno,
+               kind=kind,
+               name=node.name ) )
 
       return violations
 
@@ -279,11 +297,16 @@ class PythonUnitTestStyle():
       try:
          tree = ast.parse( test_path.read_text() )
       except SyntaxError as error:
-         return [ f'{ display_path }: { error }' ]
+         return [ AppStringProvider.format(
+            'lint.messages.syntaxError',
+            path=display_path,
+            error=error ) ]
 
       violations = [
-         f'{ display_path }:{ node.lineno }: test files must not use try blocks. '
-         'Use pytest.raises for expected errors and fixtures or context managers for teardown.'
+         AppStringProvider.format(
+            'lint.messages.noTryBlocks',
+            path=display_path,
+            line=node.lineno )
          for node in ast.walk( tree )
          if isinstance( node, ( ast.Try, ast.TryStar ) )
       ]
@@ -294,15 +317,21 @@ class PythonUnitTestStyle():
       def visit( node: ast.AST, test_name: str ) -> None:
          for child in ast.iter_child_nodes( node ):
             if isinstance( child, ast.ClassDef ):
-               violations.append(
-                  f'{ display_path }:{ child.lineno }: do not define class { child.name } '
-                  f'inside { test_name }' )
+               violations.append( AppStringProvider.format(
+                  'lint.messages.noNestedClass',
+                  path=display_path,
+                  line=child.lineno,
+                  name=child.name,
+                  testName=test_name ) )
 
                for member in child.body:
                   if isinstance( member, ( ast.FunctionDef, ast.AsyncFunctionDef ) ):
-                     violations.append(
-                        f'{ display_path }:{ member.lineno }: do not define method { member.name } '
-                        f'inside { test_name }' )
+                     violations.append( AppStringProvider.format(
+                        'lint.messages.noNestedMethod',
+                        path=display_path,
+                        line=member.lineno,
+                        name=member.name,
+                        testName=test_name ) )
 
             visit( child, test_name )
 
@@ -353,7 +382,9 @@ class PythonUnitTestStyle():
       for violation in violations:
          print( violation )
 
-      print( f'\nFound { len( violations ) } unit-test style violation(s).' )
+      print( AppStringProvider.format(
+         'lint.messages.foundUnitTestViolations',
+         count=len( violations ) ) )
       return 1
 
 

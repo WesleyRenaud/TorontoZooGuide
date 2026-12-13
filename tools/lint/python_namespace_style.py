@@ -6,6 +6,7 @@ from pathlib import Path, PurePosixPath
 import tomllib
 from typing import Any
 
+from api.app_string_provider import AppStringProvider
 from tools.lint.project_root import ProjectRoot
 
 
@@ -123,7 +124,10 @@ class PythonNamespaceStyle():
       try:
          tree = ast.parse( path.read_text() )
       except SyntaxError as error:
-         return [ f'{ display_path }: { error }' ]
+         return [ AppStringProvider.format(
+            'lint.messages.syntaxError',
+            path=display_path,
+            error=error ) ]
 
       violations: list[ str ] = []
 
@@ -131,11 +135,12 @@ class PythonNamespaceStyle():
          if cls.is_module_level_reexport( node ):
             assert isinstance( node, ast.Assign )
             assert isinstance( node.value, ast.Attribute )
-            violations.append(
-               f'{ display_path }:{ node.lineno }: '
-               f'module-level re-export { node.value.attr } = '
-               f'{ node.value.value.id }.{ node.value.attr } is not allowed; '
-               f'use { node.value.value.id }.{ node.value.attr } at call sites' )
+            violations.append( AppStringProvider.format(
+               'lint.messages.reexport',
+               path=display_path,
+               line=node.lineno,
+               name=node.value.attr,
+               owner=node.value.value.id ) )
             continue
 
          if not isinstance( node, ast.ImportFrom ):
@@ -151,10 +156,13 @@ class PythonNamespaceStyle():
             if alias.name == class_name:
                continue
 
-            violations.append(
-               f'{ display_path }:{ node.lineno }: '
-               f'import { alias.name } from namespace module { module_stem }; '
-               f'use { class_name }.{ alias.name } instead' )
+            violations.append( AppStringProvider.format(
+               'lint.messages.namespaceImport',
+               path=display_path,
+               line=node.lineno,
+               name=alias.name,
+               module=module_stem,
+               className=class_name ) )
 
       return violations
 
@@ -183,7 +191,9 @@ class PythonNamespaceStyle():
       for violation in violations:
          print( violation )
 
-      print( f'\nFound { len( violations ) } namespace-style violation(s).' )
+      print( AppStringProvider.format(
+         'lint.messages.foundNamespaceViolations',
+         count=len( violations ) ) )
       return 1
 
 

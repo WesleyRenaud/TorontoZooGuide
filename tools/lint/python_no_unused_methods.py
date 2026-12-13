@@ -4,6 +4,7 @@ import ast
 from pathlib import Path
 import re
 
+from api.app_string_provider import AppStringProvider
 from tools.lint.method_definition import MethodDefinition
 from tools.lint.method_references import MethodReferences
 from tools.lint.project_root import ProjectRoot
@@ -13,10 +14,10 @@ from tools.lint.unused_method_reference_collector import UnusedMethodReferenceCo
 class PythonNoUnusedMethods():
    ROOT = ProjectRoot.find()
    EXCLUDED_PARTS = { '.git', '.venv', '__pycache__', 'node_modules', 'tests' }
-   DUNDER_PATTERN = re.compile( r'^__\w+__$' )
+   DUNDER_PATTERN = re.compile( AppStringProvider.values()[ 'lint.dunderMethod' ] )
    DYNAMIC_DISPATCH_PATTERNS = {
-      'BaseHTTPRequestHandler': re.compile( r'^do_[A-Z]+$' ),
-      'NodeVisitor': re.compile( r'^visit_[A-Z]\w*$' ),
+      'BaseHTTPRequestHandler': re.compile( AppStringProvider.values()[ 'lint.httpHandlerMethod' ] ),
+      'NodeVisitor': re.compile( AppStringProvider.values()[ 'lint.visitorMethod' ] ),
    }
 
    @classmethod
@@ -136,8 +137,12 @@ class PythonNoUnusedMethods():
 
       families = cls.class_families( classes )
       violations = [
-         f'{ cls.get_display_path( method.path ) }:{ method.line }: '
-         f'{ method.class_name }.{ method.name } is not used outside tests'
+         AppStringProvider.format(
+            'lint.messages.unusedMethod',
+            path=cls.get_display_path( method.path ),
+            line=method.line,
+            owner=method.class_name,
+            name=method.name )
          for method in methods
          if not cls.is_method_used( method, references, families )
       ]
@@ -148,7 +153,9 @@ class PythonNoUnusedMethods():
       for violation in violations:
          print( violation )
 
-      print( f'\nFound { len( violations ) } unused method(s). Delete them; tests should not keep production methods alive.' )
+      print( AppStringProvider.format(
+         'lint.messages.foundUnusedMethods',
+         count=len( violations ) ) )
       return 1
 
 

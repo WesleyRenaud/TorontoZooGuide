@@ -2,13 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import { FormatString } from '../../scripts/strings/formatString.js';
+import { LintStrings } from '../../scripts/strings/lintStrings.js';
 
 export class JsUnitTestStyle {
    static ROOT = process.cwd();
 
-   static FULL_TEST_NAME_RE = /^Test_[A-Z][A-Za-z0-9]*_Test[A-Za-z0-9][A-Za-z0-9]*_Expect[A-Za-z0-9][A-Za-z0-9]*$/;
+   static FULL_TEST_NAME_RE = new RegExp(LintStrings.lint.fullTestName);
 
-   static SHORT_TEST_NAME_RE = /^Test_[A-Za-z][A-Za-z0-9_]*$/;
+   static SHORT_TEST_NAME_RE = new RegExp(LintStrings.lint.shortTestName);
 
    static TEST_FILE_SUFFIX = '.test.mjs';
 
@@ -90,10 +92,10 @@ export class JsUnitTestStyle {
       const describeMatch = source.match(/\btest\.describe\s*\(|(?<![\w.])describe\s*\(/);
       if (describeMatch) {
          const index = describeMatch.index ?? source.search(/\b(?:test\.)?describe\s*\(/);
-         violations.push(
-            `${relativePath}:${this.lineNumberAtIndex(source, index)}: `
-            + 'test.describe / describe suites are not allowed; use flat test() cases'
-         );
+         violations.push(FormatString.formatString(LintStrings.lint.messages.describeNotAllowed, {
+            path: relativePath,
+            line: this.lineNumberAtIndex(source, index),
+         }));
       }
 
       const lines = source.split('\n');
@@ -125,18 +127,20 @@ export class JsUnitTestStyle {
          if (!seenTest) {
             const helperFn = trimmed.match(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/);
             if (helperFn && !helperFn[1].startsWith('_')) {
-               violations.push(
-                  `${relativePath}:${lineNumber}: helper ${helperFn[1]} must be named _${helperFn[1]} `
-                  + '(private helpers use a leading underscore, like Python)'
-               );
+               violations.push(FormatString.formatString(LintStrings.lint.messages.helperNeedsUnderscore, {
+                  path: relativePath,
+                  line: lineNumber,
+                  name: helperFn[1],
+               }));
             }
 
             const helperConst = trimmed.match(/^const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|\()/);
             if (helperConst && !helperConst[1].startsWith('_')) {
-               violations.push(
-                  `${relativePath}:${lineNumber}: helper ${helperConst[1]} must be named _${helperConst[1]} `
-                  + '(private helpers use a leading underscore, like Python)'
-               );
+               violations.push(FormatString.formatString(LintStrings.lint.messages.helperNeedsUnderscore, {
+                  path: relativePath,
+                  line: lineNumber,
+                  name: helperConst[1],
+               }));
             }
 
             return;
@@ -144,18 +148,20 @@ export class JsUnitTestStyle {
 
          if (/^installDomTestHooks\s*\(/.test(trimmed)
             || /^(?:beforeEach|afterEach|before|after)\s*\(/.test(trimmed)) {
-            violations.push(
-               `${relativePath}:${lineNumber}: setup hooks must appear before all test() cases`
-            );
+            violations.push(FormatString.formatString(LintStrings.lint.messages.setupHooksBeforeTests, {
+               path: relativePath,
+               line: lineNumber,
+            }));
             return;
          }
 
          if (/^(?:async\s+)?function\s+/.test(trimmed)
             || /^const\s+[A-Za-z_$][\w$]*\s*=\s*(?:async\s*)?(?:function\b|\()/.test(trimmed)
             || /^(?:const|let)\s+[A-Za-z_$][\w$]*\s*=/.test(trimmed)) {
-            violations.push(
-               `${relativePath}:${lineNumber}: helpers/constants must appear before all test() cases`
-            );
+            violations.push(FormatString.formatString(LintStrings.lint.messages.helpersBeforeTestCases, {
+               path: relativePath,
+               line: lineNumber,
+            }));
          }
       });
 
@@ -183,14 +189,19 @@ export class JsUnitTestStyle {
       const productionPath = this.expectedProductionPath(relativePath);
 
       if (!productionPath) {
-         return [`${relativePath}: test file is not under a known test directory`];
+         return [FormatString.formatString(LintStrings.lint.messages.unknownTestDirectory, {
+            path: relativePath,
+         })];
       }
 
       if (fs.existsSync(path.join(this.ROOT, productionPath))) {
          return [];
       }
 
-      return [`${relativePath}: test file must be named after its production module; expected ${productionPath}`];
+      return [FormatString.formatString(LintStrings.lint.messages.wrongProductionModule, {
+         path: relativePath,
+         productionPath,
+      })];
    }
 
    static checkFile(fullPath) {
@@ -204,11 +215,11 @@ export class JsUnitTestStyle {
          }
 
          const line = this.lineNumberAtIndex(source, index);
-         violations.push(
-            `${relativePath}:${line}: "${title}" must match `
-            + 'Test_[Method]_Test[Scenario]_Expect[Outcome] '
-            + '(table-driven tests may use Test_[Method] only)'
-         );
+         violations.push(FormatString.formatString(LintStrings.lint.messages.jsTestName, {
+            path: relativePath,
+            line,
+            title,
+         }));
       });
 
       violations.push(...this.checkStructure(relativePath, source));
@@ -231,7 +242,9 @@ export class JsUnitTestStyle {
       violations.forEach(violation => {
          console.error(violation);
       });
-      console.error(`\nFound ${violations.length} unit-test style violation(s).`);
+      console.error(FormatString.formatString(LintStrings.lint.messages.foundUnitTestViolations, {
+         count: violations.length,
+      }));
       return 1;
    }
 

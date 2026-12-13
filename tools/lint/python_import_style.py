@@ -7,6 +7,7 @@ import sys
 import tomllib
 from typing import Any
 
+from api.app_string_provider import AppStringProvider
 from tools.lint.import_declaration import ImportDeclaration
 from tools.lint.project_root import ProjectRoot
 
@@ -113,8 +114,10 @@ class PythonImportStyle():
             continue
 
          display_path = cls.get_display_path( path )
-         violations.append(
-            f'{ display_path }:{ node.lineno }: imports must appear at the top of the file' )
+         violations.append( AppStringProvider.format(
+            'lint.messages.inlineImport',
+            path=display_path,
+            line=node.lineno ) )
 
       return violations
 
@@ -394,7 +397,9 @@ class PythonImportStyle():
                + ( '\n' if file_text.endswith( '\n' ) else '' ) )
          else:
             violations.append(
-               f'{ cls.get_display_path( path ) }: imports must be alphabetized and grouped by source' )
+               AppStringProvider.format(
+                  'lint.messages.unsortedImports',
+                  path=cls.get_display_path( path ) ) )
 
       return violations
 
@@ -415,12 +420,12 @@ class PythonImportStyle():
          return 0
 
       if not cls.SHOULD_FIX:
-         print( 'Python import style violations:' )
+         print( AppStringProvider.format( 'lint.messages.pythonImportHeader' ) )
 
          for violation in violations:
             print( violation )
 
-         print( '\nRun `python3 -m tools.lint.python_import_style --fix` to update imports.' )
+         print( AppStringProvider.format( 'lint.messages.pythonImportFix' ) )
          return 1
 
       return 0
