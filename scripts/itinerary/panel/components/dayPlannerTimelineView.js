@@ -86,22 +86,6 @@ export class DayPlannerTimelineView {
       return DayPlannerTimelineView.getRenderGroupPrimaryScheduledItem(renderGroup)?.label ?? '';
    }
 
-   static resolveRenderGroupStartTime(renderGroup = {}) {
-      return DayPlannerTimelineView.getRenderGroupPrimaryScheduledItem(renderGroup)?.item?.start_time ?? '';
-   }
-
-   static resolveRenderGroupEndTime(renderGroup = {}) {
-      if (renderGroup.items?.length === 1) {
-         return renderGroup.items[0]?.item?.end_time ?? '';
-      }
-
-      const endTimes = (renderGroup.items ?? [])
-         .map((scheduledItem) => scheduledItem.item?.end_time)
-         .filter(Boolean);
-
-      return endTimes[endTimes.length - 1] ?? '';
-   }
-
    static resolveScheduledItemLabelClick(scheduledItem = {}) {
       if (scheduledItem.scheduleItemKind !== ScheduleItemKind.ANIMAL.itemType) {
          return null;
@@ -231,8 +215,6 @@ export class DayPlannerTimelineView {
             durationMinutes: renderGroup.durationMinutes,
             displayDurationMinutes: renderGroup.displayDurationMinutes,
             slotSpanMinutes: renderGroup.slotSpanMinutes,
-            startTime: DayPlannerTimelineView.resolveRenderGroupStartTime(renderGroup),
-            endTime: DayPlannerTimelineView.resolveRenderGroupEndTime(renderGroup),
             onLabelClick: DayPlannerTimelineView.resolveRenderGroupLabelClick(renderGroup),
             item: DayPlannerTimelineView.resolveRenderGroupItem(renderGroup),
             ...DayPlannerTimelineView.resolveRenderGroupPillOptions(

@@ -288,8 +288,6 @@ test('Test_BuildScheduledPillWithMenu_TestExtended_ExpectMenuBound', () => {
    });
 
    const pill = ScheduledTimelinePillBuilder.buildScheduledPillWithMenu(label, durationMinutes, {
-      startTime: '10:00',
-      endTime: '10:40',
       menuItems: [{ label: 'Unschedule', onAction: () => {} }],
       menuAriaLabel: 'Menu',
    });
@@ -319,10 +317,7 @@ test('Test_BuildScheduledPillWithoutMenu_TestCompact_ExpectSpan', () => {
       ScheduledPillPresenter.isExtendedScheduledPill = originalExtended;
    });
 
-   const compact = ScheduledTimelinePillBuilder.buildScheduledPillWithoutMenu(label, durationMinutes, {
-      startTime: '10:00',
-      endTime: '10:15',
-   });
+   const compact = ScheduledTimelinePillBuilder.buildScheduledPillWithoutMenu(label, durationMinutes, {});
 
    assert.equal(compact.tagName, 'span');
    assert.equal(compact.className, 'itinerary-day-scheduled-pill');
@@ -348,10 +343,7 @@ test('Test_BuildScheduledPillWithoutMenu_TestExtended_ExpectHeader', () => {
       ScheduledPillPresenter.isExtendedScheduledPill = originalExtended;
    });
 
-   const extended = ScheduledTimelinePillBuilder.buildScheduledPillWithoutMenu(label, durationMinutes, {
-      startTime: '10:00',
-      endTime: '10:40',
-   });
+   const extended = ScheduledTimelinePillBuilder.buildScheduledPillWithoutMenu(label, durationMinutes, {});
 
    assert.ok(extended.classList.contains('itinerary-day-scheduled-pill--extended'));
    assert.ok(extended.querySelector('.itinerary-day-scheduled-pill-header'));

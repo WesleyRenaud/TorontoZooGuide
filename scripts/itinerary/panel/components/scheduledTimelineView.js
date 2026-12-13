@@ -6,8 +6,6 @@ export class ScheduledTimelineView {
       label,
       durationMinutes,
       {
-      startTime,
-      endTime,
       groupItems = [],
       menuItems = [],
       menuAriaLabel = '',
@@ -30,8 +28,6 @@ export class ScheduledTimelineView {
       }
       else if (menuItems.length > 0) {
          pill = ScheduledTimelinePillBuilder.buildScheduledPillWithMenu(label, durationMinutes, {
-            startTime,
-            endTime,
             menuItems,
             menuAriaLabel,
             onLabelClick,
@@ -40,8 +36,6 @@ export class ScheduledTimelineView {
       }
       else {
          pill = ScheduledTimelinePillBuilder.buildScheduledPillWithoutMenu(label, durationMinutes, {
-            startTime,
-            endTime,
             onLabelClick,
             item,
          });
