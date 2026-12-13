@@ -58,14 +58,10 @@ export class ItineraryService {
       return result;
    }
 
-   static async bulkScheduleItinerary({
-   confirmingFixedTimeItemLongWait = false,
-} = {}) {
+   static async bulkScheduleItinerary() {
       const date = await ItineraryServiceHelper.fetchSavedItineraryVisitDate();
       const { temp } = await ItinerarySearchContext.getItineraryDateSearchContext({ date });
-      const result = await ItineraryClient.bulkScheduleItineraryRequest(temp, {
-         confirmingFixedTimeItemLongWait,
-      });
+      const result = await ItineraryClient.bulkScheduleItineraryRequest(temp);
 
       if (!ItineraryErrorTypes.isItinerarySuccess(result.errorType)) {
          return {

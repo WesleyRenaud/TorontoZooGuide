@@ -1,10 +1,6 @@
 import { BulkScheduleItineraryNotEnoughTimeFragment } from './bulkScheduleItineraryNotEnoughTimeFragment.js';
 import { DayPlannerBuilder } from './components/dayPlannerBuilder.js';
-import { ItineraryPanelFragment } from './components/itineraryPanelFragment.js';
 import { DayPlannerActionPresenter } from './dayPlannerActionPresenter.js';
-import { FixedTimeItemLongWaitFragment } from './fixedTimeItemLongWaitFragment.js';
-import { ItineraryBuildWarningsFragment } from './itineraryBuildWarningsFragment.js';
-import { ItineraryErrorTypes } from '../itineraryErrorTypes.js';
 import { ItineraryEventTypes } from '../itineraryEventTypes.js';
 import { ItineraryPanelFocus } from './itineraryPanelFocus.js';
 import { ItineraryPanelScheduleHandler } from './itineraryPanelScheduleHandler.js';
@@ -27,10 +23,6 @@ export class ItineraryPanelContentHelper {
          bulkSchedule = ItineraryService.bulkScheduleItinerary,
          unscheduleAll = ItineraryService.unscheduleAllItineraryItems,
          hasNotEnoughTimeIssue = BulkScheduleItineraryNotEnoughTimeFragment.hasBulkScheduleItineraryNotEnoughTimeIssue,
-         hasMultipleBuildWarnings = ItineraryBuildWarningsFragment.hasMultipleItineraryBuildWarnings,
-         showBuildWarningsConfirmation = ItineraryBuildWarningsFragment.showItineraryBuildWarningsConfirmation,
-         requiresLongWaitConfirmation = ItineraryErrorTypes.requiresFixedTimeItemLongWaitConfirmation,
-         showLongWaitConfirmation = FixedTimeItemLongWaitFragment.showFixedTimeItemLongWaitConfirmation,
          setActionFeedback = DayPlannerActionPresenter.setPendingDayPlannerActionFeedback,
          buildEventTypes = ItineraryEventTypes.buildSchedulableEventTypes,
          buildScheduleHandlers = ItineraryPanelScheduleHandler.buildItineraryPanelScheduleHandlers,
@@ -91,56 +83,10 @@ export class ItineraryPanelContentHelper {
                   });
                };
 
-               const mountEl = ItineraryPanelFragment.getItineraryPanelMountEl() ?? document.body;
-               const confirmRebuildWithOptions = (confirmedOptions) => (
-                  async () => {
-                     ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_REBUILD_SCHEDULE);
-
-                     try {
-                        await applyRebuildResult(
-                           await bulkSchedule(confirmedOptions)
-                        );
-                     }
-                     catch (err) {
-                        console.error('Failed to rebuild schedule:', err);
-                        await queueActionFeedback({
-                           variant: 'error',
-                           message: err?.message || genericErrorMessage,
-                        });
-                     }
-                  }
-               );
-
                ItineraryPanelFocus.request(ItineraryPanelFocus.KEY_REBUILD_SCHEDULE);
 
                try {
-                  const result = await bulkSchedule();
-
-                  if (hasMultipleBuildWarnings(result.issues)) {
-                     ItineraryPanelFocus.clear();
-                     showBuildWarningsConfirmation({
-                        issues: result.issues,
-                        mountEl,
-                        onConfirm: confirmRebuildWithOptions(
-                           ItineraryBuildWarningsFragment.buildConfirmedOptionsFromBuildWarnings(result.issues)
-                        ),
-                     });
-                     return;
-                  }
-
-                  if (requiresLongWaitConfirmation(result.errorType)) {
-                     ItineraryPanelFocus.clear();
-                     showLongWaitConfirmation({
-                        issues: result.issues,
-                        mountEl,
-                        onConfirm: confirmRebuildWithOptions({
-                           confirmingFixedTimeItemLongWait: true,
-                        }),
-                     });
-                     return;
-                  }
-
-                  await applyRebuildResult(result);
+                  await applyRebuildResult(await bulkSchedule());
                }
                catch (err) {
                   console.error('Failed to rebuild schedule:', err);

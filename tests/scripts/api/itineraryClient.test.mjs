@@ -720,10 +720,7 @@ test('Test_BulkScheduleItineraryRequest_TestAnimals_ExpectNormalized', async () 
    const url = '/bulk-schedule-itinerary';
    globalThis.fetch = async (requestedUrl, options) => {
       assert.equal(requestedUrl, url);
-      assert.deepEqual(JSON.parse(options.body), {
-         temp,
-         confirmingFixedTimeItemLongWait: false,
-      });
+      assert.deepEqual(JSON.parse(options.body), { temp });
 
       return mockJsonResponse({
          status,

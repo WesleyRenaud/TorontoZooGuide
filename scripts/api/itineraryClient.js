@@ -120,14 +120,8 @@ export class ItineraryClient {
       return ItineraryApiNormalizer.normalizeItineraryResult(response, { includeItinerary: false });
    }
 
-   static async bulkScheduleItineraryRequest(
-      temp,
-      { confirmingFixedTimeItemLongWait = false } = {}
-   ) {
-      const response = await ApiClient.postJson('/bulk-schedule-itinerary', {
-         temp,
-         confirmingFixedTimeItemLongWait,
-      });
+   static async bulkScheduleItineraryRequest(temp) {
+      const response = await ApiClient.postJson('/bulk-schedule-itinerary', { temp });
       return ItineraryApiNormalizer.normalizeItineraryResponse(response);
    }
 
