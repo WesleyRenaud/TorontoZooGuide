@@ -100,9 +100,4 @@ export class DayPlannerTimelinePillPlacer {
          pointPillVerticalSpanFraction
       );
    }
-
-   /** @deprecated */
-   static computeSpanHorizontalOffsetIndex(...args) {
-      return DayPlannerTimelinePillPlacer.computeTimelineHorizontalOffsetIndex(...args);
-   }
 }
