@@ -1,161 +1,181 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 
-const ROOT = process.cwd();
-const IDENTIFIER = '[A-Za-z_$][\\w$]*';
-const METHOD_PATTERN = new RegExp(`^ {3}(static\\s+)?(?:async\\s+)?(${IDENTIFIER})\\s*\\(`, 'gm');
-const CLASS_PATTERN = new RegExp(`^(?:export\\s+)?class\\s+(${IDENTIFIER})(?:\\s+extends\\s+(${IDENTIFIER}))?`, 'm');
-const MEMBER_ACCESS_PATTERN = new RegExp(`(?<![\\w$])(${IDENTIFIER})(?=\\??\\.(${IDENTIFIER}))`, 'g');
-const VALUE_REFERENCE_PATTERN = new RegExp(`(?<![\\w$.])(${IDENTIFIER})(?![\\w$]|\\??\\.)`, 'g');
-const DECLARATION_LINE_PATTERN = /^(?:import\b.*|(?:export\s+)?class\b.*)$/gm;
-const MEMBER_NAME_PATTERN = new RegExp(`\\.\\s*(${IDENTIFIER})`, 'g');
-const STRING_LITERAL_PATTERN = new RegExp(`['"\`](${IDENTIFIER})['"\`]`, 'g');
-const NON_METHOD_NAMES = new Set(['constructor', 'if', 'for', 'while', 'switch', 'catch', 'function', 'return']);
+export class JsNoUnusedMethods {
+   static ROOT = process.cwd();
 
-function toPosix(filePath) {
-   return filePath.split(path.sep).join('/');
-}
+   static IDENTIFIER = '[A-Za-z_$][\\w$]*';
 
-function walkJsFiles(dir, files = []) {
-   const entries = fs.readdirSync(dir, { withFileTypes: true });
+   static METHOD_PATTERN = new RegExp(`^ {3}(static\\s+)?(?:async\\s+)?(${this.IDENTIFIER})\\s*\\(`, 'gm');
 
-   entries.forEach(entry => {
-      const fullPath = path.join(dir, entry.name);
+   static CLASS_PATTERN = new RegExp(`^(?:export\\s+)?class\\s+(${this.IDENTIFIER})(?:\\s+extends\\s+(${this.IDENTIFIER}))?`, 'm');
 
-      if (entry.isDirectory()) {
-         walkJsFiles(fullPath, files);
-         return;
-      }
+   static MEMBER_ACCESS_PATTERN = new RegExp(`(?<![\\w$])(${this.IDENTIFIER})(?=\\??\\.(${this.IDENTIFIER}))`, 'g');
 
-      if (entry.isFile() && entry.name.endsWith('.js')) {
-         files.push(fullPath);
-      }
-   });
+   static VALUE_REFERENCE_PATTERN = new RegExp(`(?<![\\w$.])(${this.IDENTIFIER})(?![\\w$]|\\??\\.)`, 'g');
 
-   return files;
-}
+   static DECLARATION_LINE_PATTERN = /^(?:import\b.*|(?:export\s+)?class\b.*)$/gm;
 
-function lineNumberAt(source, index) {
-   return source.slice(0, index).split('\n').length;
-}
+   static MEMBER_NAME_PATTERN = new RegExp(`\\.\\s*(${this.IDENTIFIER})`, 'g');
 
-function readModule(fullPath) {
-   const source = fs.readFileSync(fullPath, 'utf8');
-   const classMatch = source.match(CLASS_PATTERN);
-   const memberAccesses = [...source.matchAll(MEMBER_ACCESS_PATTERN)].map(match => ({
-      owner: match[1],
-      member: match[2],
-   }));
-   const methods = [...source.matchAll(METHOD_PATTERN)]
-      .filter(match => !NON_METHOD_NAMES.has(match[2]))
-      .map(match => ({
-         name: match[2],
-         isStatic: Boolean(match[1]),
-         line: lineNumberAt(source, match.index),
-      }));
+   static STRING_LITERAL_PATTERN = new RegExp(`['"\`](${this.IDENTIFIER})['"\`]`, 'g');
 
-   return {
-      relativePath: toPosix(path.relative(ROOT, fullPath)),
-      className: classMatch ? classMatch[1] : null,
-      parentName: classMatch ? classMatch[2] : null,
-      memberAccesses,
-      memberNames: [...source.matchAll(MEMBER_NAME_PATTERN)].map(match => match[1]),
-      valueReferences: [...source.replace(DECLARATION_LINE_PATTERN, '').matchAll(VALUE_REFERENCE_PATTERN)]
-         .map(match => match[1]),
-      stringLiterals: [...source.matchAll(STRING_LITERAL_PATTERN)].map(match => match[1]),
-      methods,
-   };
-}
+   static NON_METHOD_NAMES = new Set(['constructor', 'if', 'for', 'while', 'switch', 'catch', 'function', 'return']);
 
-function buildReferenceIndex(modules) {
-   const qualified = new Set();
-   const members = new Set();
-   const valueReferences = new Set();
-   const stringLiterals = new Set();
-   const selfReferencesByClass = new Map();
+   static toPosix(filePath) {
+      return filePath.split(path.sep).join('/');
+   }
 
-   modules.forEach(module => {
-      const selfReferences = new Set();
+   static walkJsFiles(dir, files = []) {
+      const entries = fs.readdirSync(dir, { withFileTypes: true });
 
-      module.memberAccesses.forEach(({ owner, member }) => {
-         qualified.add(`${owner}.${member}`);
+      entries.forEach(entry => {
+         const fullPath = path.join(dir, entry.name);
 
-         if (owner === 'this' || owner === 'super') {
-            selfReferences.add(member);
+         if (entry.isDirectory()) {
+            this.walkJsFiles(fullPath, files);
+            return;
+         }
+
+         if (entry.isFile() && entry.name.endsWith('.js')) {
+            files.push(fullPath);
          }
       });
-      module.memberNames.forEach(member => members.add(member));
-      module.valueReferences.forEach(name => valueReferences.add(name));
-      module.stringLiterals.forEach(literal => stringLiterals.add(literal));
 
-      if (module.className) {
-         selfReferencesByClass.set(module.className, selfReferences);
-      }
-   });
-
-   return { qualified, members, valueReferences, stringLiterals, selfReferencesByClass };
-}
-
-function classFamily(className, modules) {
-   const family = [className];
-
-   modules.forEach(module => {
-      if (module.parentName === className) {
-         family.push(...classFamily(module.className, modules));
-      }
-   });
-
-   return family;
-}
-
-function isStaticMethodUsed(method, module, modules, index) {
-   return classFamily(module.className, modules).some(name => (
-      index.qualified.has(`${name}.${method.name}`)
-      || index.selfReferencesByClass.get(name).has(method.name)
-   ));
-}
-
-function isMethodUsed(method, module, modules, index) {
-   if (index.stringLiterals.has(method.name)) {
-      return true;
+      return files;
    }
 
-   if (method.isStatic && !index.valueReferences.has(module.className)) {
-      return isStaticMethodUsed(method, module, modules, index);
+   static lineNumberAt(source, index) {
+      return source.slice(0, index).split('\n').length;
    }
 
-   return index.members.has(method.name);
-}
+   static readModule(fullPath) {
+      const source = fs.readFileSync(fullPath, 'utf8');
+      const classMatch = source.match(this.CLASS_PATTERN);
+      const memberAccesses = [...source.matchAll(this.MEMBER_ACCESS_PATTERN)].map(match => ({
+         owner: match[1],
+         member: match[2],
+      }));
+      const methods = [...source.matchAll(this.METHOD_PATTERN)]
+         .filter(match => !this.NON_METHOD_NAMES.has(match[2]))
+         .map(match => ({
+            name: match[2],
+            isStatic: Boolean(match[1]),
+            line: this.lineNumberAt(source, match.index),
+         }));
 
-function main() {
-   const modules = walkJsFiles(path.join(ROOT, 'scripts')).map(readModule);
-   const index = buildReferenceIndex(modules);
-   const violations = [];
+      return {
+         relativePath: this.toPosix(path.relative(this.ROOT, fullPath)),
+         className: classMatch ? classMatch[1] : null,
+         parentName: classMatch ? classMatch[2] : null,
+         memberAccesses,
+         memberNames: [...source.matchAll(this.MEMBER_NAME_PATTERN)].map(match => match[1]),
+         valueReferences: [...source.replace(this.DECLARATION_LINE_PATTERN, '').matchAll(this.VALUE_REFERENCE_PATTERN)]
+            .map(match => match[1]),
+         stringLiterals: [...source.matchAll(this.STRING_LITERAL_PATTERN)].map(match => match[1]),
+         methods,
+      };
+   }
 
-   modules
-      .filter(module => module.className)
-      .forEach(module => {
-         module.methods.forEach(method => {
-            if (!isMethodUsed(method, module, modules, index)) {
-               violations.push(
-                  `${module.relativePath}:${method.line}: ${module.className}.${method.name} is not used outside tests`
-               );
+   static buildReferenceIndex(modules) {
+      const qualified = new Set();
+      const members = new Set();
+      const valueReferences = new Set();
+      const stringLiterals = new Set();
+      const selfReferencesByClass = new Map();
+
+      modules.forEach(module => {
+         const selfReferences = new Set();
+
+         module.memberAccesses.forEach(({ owner, member }) => {
+            qualified.add(`${owner}.${member}`);
+
+            if (owner === 'this' || owner === 'super') {
+               selfReferences.add(member);
             }
          });
+         module.memberNames.forEach(member => members.add(member));
+         module.valueReferences.forEach(name => valueReferences.add(name));
+         module.stringLiterals.forEach(literal => stringLiterals.add(literal));
+
+         if (module.className) {
+            selfReferencesByClass.set(module.className, selfReferences);
+         }
       });
 
-   if (violations.length === 0) {
-      return 0;
+      return { qualified, members, valueReferences, stringLiterals, selfReferencesByClass };
    }
 
-   violations.forEach(violation => {
-      console.error(violation);
-   });
-   console.error(
-      `\nFound ${violations.length} unused method(s). Delete them; tests should reset state through public fields or setters.`
-   );
-   return 1;
-}
+   static classFamily(className, modules) {
+      const family = [className];
 
-process.exit(main());
+      modules.forEach(module => {
+         if (module.parentName === className) {
+            family.push(...this.classFamily(module.className, modules));
+         }
+      });
+
+      return family;
+   }
+
+   static isStaticMethodUsed(method, module, modules, index) {
+      return this.classFamily(module.className, modules).some(name => (
+         index.qualified.has(`${name}.${method.name}`)
+         || index.selfReferencesByClass.get(name).has(method.name)
+      ));
+   }
+
+   static isMethodUsed(method, module, modules, index) {
+      if (index.stringLiterals.has(method.name)) {
+         return true;
+      }
+
+      if (method.isStatic && !index.valueReferences.has(module.className)) {
+         return this.isStaticMethodUsed(method, module, modules, index);
+      }
+
+      return index.members.has(method.name);
+   }
+
+   static main() {
+      const modules = ['scripts', 'tools/lint'].flatMap(dir => (
+         this.walkJsFiles(path.join(this.ROOT, dir)).map(file => this.readModule(file))
+      ));
+      const index = this.buildReferenceIndex(modules);
+      const violations = [];
+
+      modules
+         .filter(module => module.className)
+         .forEach(module => {
+            module.methods.forEach(method => {
+               if (!this.isMethodUsed(method, module, modules, index)) {
+                  violations.push(
+                     `${module.relativePath}:${method.line}: ${module.className}.${method.name} is not used outside tests`
+                  );
+               }
+            });
+         });
+
+      if (violations.length === 0) {
+         return 0;
+      }
+
+      violations.forEach(violation => {
+         console.error(violation);
+      });
+      console.error(
+         `\nFound ${violations.length} unused method(s). Delete them; tests should reset state through public fields or setters.`
+      );
+      return 1;
+   }
+
+   static {
+      const entryPath = process.argv[1];
+
+      if (entryPath && pathToFileURL(entryPath).href === import.meta.url) {
+         process.exit(JsNoUnusedMethods.main());
+      }
+   }
+}

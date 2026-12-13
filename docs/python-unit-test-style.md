@@ -1,6 +1,6 @@
 # Python Unit Test Style
 
-Enforced in CI by `tools/lint/pythonUnitTestStyle.py` (`npm run lint:py`).
+Enforced in CI by `tools/lint/python_unit_test_style.py` (`npm run lint:py`).
 
 ## Test file names
 
@@ -103,7 +103,7 @@ def Test_Today_TestUtcAfterMidnight_ExpectEasternDate() -> None:
    ...
 ```
 
-Enforced by `tools/lint/pythonUnitTestStyle.py`.
+Enforced by `tools/lint/python_unit_test_style.py`.
 
 ## Helpers and tests grouped
 
@@ -131,7 +131,7 @@ def Test_Build_TestUntimedEncounter_ExpectTalkOnly() -> None:
 from dataclasses import dataclass, replace
 ```
 
-Enforced by `tools/lint/pythonImportStyle.py`.
+Enforced by `tools/lint/python_import_style.py`.
 
 ## Request connection stubs
 

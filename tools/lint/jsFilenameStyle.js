@@ -1,37 +1,53 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 
-const rootDir = path.resolve('scripts');
-const violations = [];
+export class JsFilenameStyle {
+   static rootDirs = [path.resolve('scripts'), path.resolve('tools/lint')];
 
-function walk(dir) {
-   const entries = fs.readdirSync(dir, { withFileTypes: true });
+   static violations = [];
 
-   entries.forEach(entry => {
-      const fullPath = path.join(dir, entry.name);
+   static walk(dir) {
+      const entries = fs.readdirSync(dir, { withFileTypes: true });
 
-      if (entry.isDirectory()) {
-         walk(fullPath);
-         return;
+      entries.forEach(entry => {
+         const fullPath = path.join(dir, entry.name);
+
+         if (entry.isDirectory()) {
+            this.walk(fullPath);
+            return;
+         }
+
+         if (!entry.isFile() || !entry.name.endsWith('.js')) {
+            return;
+         }
+
+         if (entry.name.includes('-')) {
+            this.violations.push(path.relative(process.cwd(), fullPath));
+         }
+      });
+   }
+
+   static main() {
+      this.violations = [];
+      this.rootDirs.forEach(dir => this.walk(dir));
+
+      if (this.violations.length > 0) {
+         console.error('JavaScript filenames must use camelCase or lower-case names without hyphens:');
+         this.violations.forEach(file => {
+            console.error(file);
+         });
+         process.exit(1);
       }
+      return 0;
+   }
 
-      if (!entry.isFile() || !entry.name.endsWith('.js')) {
-         return;
+   static {
+      const entryPath = process.argv[1];
+
+      if (entryPath && pathToFileURL(entryPath).href === import.meta.url) {
+         process.exit(JsFilenameStyle.main());
       }
-
-      if (entry.name.includes('-')) {
-         violations.push(path.relative(process.cwd(), fullPath));
-      }
-   });
-}
-
-walk(rootDir);
-
-if (violations.length > 0) {
-   console.error('JavaScript filenames must use camelCase or lower-case names without hyphens:');
-   violations.forEach(file => {
-      console.error(file);
-   });
-   process.exit(1);
+   }
 }

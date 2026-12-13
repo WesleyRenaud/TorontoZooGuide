@@ -1,232 +1,245 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 
-const ROOT = process.cwd();
+export class JsUnitTestStyle {
+   static ROOT = process.cwd();
 
-const FULL_TEST_NAME_RE = /^Test_[A-Z][A-Za-z0-9]*_Test[A-Za-z0-9][A-Za-z0-9]*_Expect[A-Za-z0-9][A-Za-z0-9]*$/;
-const SHORT_TEST_NAME_RE = /^Test_[A-Za-z][A-Za-z0-9_]*$/;
-const TEST_FILE_SUFFIX = '.test.mjs';
-const PRODUCTION_PREFIXES = [
-   ['tests/scripts/tools/', 'tools'],
-   ['tests/scripts/', 'scripts'],
-];
-const FILES_WITHOUT_PRODUCTION_MODULE = new Set([
-   'tests/scripts/pages/pageLandmarks.test.mjs',
-]);
+   static FULL_TEST_NAME_RE = /^Test_[A-Z][A-Za-z0-9]*_Test[A-Za-z0-9][A-Za-z0-9]*_Expect[A-Za-z0-9][A-Za-z0-9]*$/;
 
-function toPosix(filePath) {
-   return filePath.split(path.sep).join('/');
-}
+   static SHORT_TEST_NAME_RE = /^Test_[A-Za-z][A-Za-z0-9_]*$/;
 
-function walkTestFiles(dir, files = []) {
-   if (!fs.existsSync(dir)) {
+   static TEST_FILE_SUFFIX = '.test.mjs';
+
+   static PRODUCTION_PREFIXES = [
+      ['tests/scripts/tools/', 'tools'],
+      ['tests/scripts/', 'scripts'],
+   ];
+
+   static FILES_WITHOUT_PRODUCTION_MODULE = new Set([
+      'tests/scripts/pages/pageLandmarks.test.mjs',
+   ]);
+
+   static toPosix(filePath) {
+      return filePath.split(path.sep).join('/');
+   }
+
+   static walkTestFiles(dir, files = []) {
+      if (!fs.existsSync(dir)) {
+         return files;
+      }
+
+      const entries = fs.readdirSync(dir, { withFileTypes: true });
+
+      entries.forEach(entry => {
+         const fullPath = path.join(dir, entry.name);
+
+         if (entry.isDirectory()) {
+            this.walkTestFiles(fullPath, files);
+            return;
+         }
+
+         if (entry.isFile() && entry.name.endsWith('.test.mjs')) {
+            files.push(fullPath);
+         }
+      });
+
       return files;
    }
 
-   const entries = fs.readdirSync(dir, { withFileTypes: true });
+   static lineNumberAtIndex(source, index) {
+      let line = 1;
 
-   entries.forEach(entry => {
-      const fullPath = path.join(dir, entry.name);
-
-      if (entry.isDirectory()) {
-         walkTestFiles(fullPath, files);
-         return;
+      for (let i = 0; i < index && i < source.length; i += 1) {
+         if (source[i] === '\n') {
+            line += 1;
+         }
       }
 
-      if (entry.isFile() && entry.name.endsWith('.test.mjs')) {
-         files.push(fullPath);
-      }
-   });
-
-   return files;
-}
-
-function lineNumberAtIndex(source, index) {
-   let line = 1;
-
-   for (let i = 0; i < index && i < source.length; i += 1) {
-      if (source[i] === '\n') {
-         line += 1;
-      }
+      return line;
    }
 
-   return line;
-}
+   static extractTestTitles(source) {
+      const titles = [];
+      const pattern = /\b(?:it|test)\s*\(\s*(['"`])([\s\S]*?)\1/g;
+      let match = pattern.exec(source);
 
-function extractTestTitles(source) {
-   const titles = [];
-   const pattern = /\b(?:it|test)\s*\(\s*(['"`])([\s\S]*?)\1/g;
-   let match = pattern.exec(source);
+      while (match) {
+         titles.push({
+            title: match[2],
+            index: match.index,
+         });
+         match = pattern.exec(source);
+      }
 
-   while (match) {
-      titles.push({
-         title: match[2],
-         index: match.index,
+      return titles;
+   }
+
+   static isValidTestTitle(title) {
+      if (this.FULL_TEST_NAME_RE.test(title)) {
+         return true;
+      }
+
+      return this.SHORT_TEST_NAME_RE.test(title);
+   }
+
+   static checkStructure(relativePath, source) {
+      const violations = [];
+
+      const describeMatch = source.match(/\btest\.describe\s*\(|(?<![\w.])describe\s*\(/);
+      if (describeMatch) {
+         const index = describeMatch.index ?? source.search(/\b(?:test\.)?describe\s*\(/);
+         violations.push(
+            `${relativePath}:${this.lineNumberAtIndex(source, index)}: `
+            + 'test.describe / describe suites are not allowed; use flat test() cases'
+         );
+      }
+
+      const lines = source.split('\n');
+      let seenTest = false;
+      let depth = 0;
+
+      lines.forEach((line, index) => {
+         const lineNumber = index + 1;
+         const trimmed = line.trim();
+         const isTopLevel = depth === 0;
+
+         for (const character of line) {
+            if (character === '{') {
+               depth += 1;
+            } else if (character === '}') {
+               depth = Math.max(0, depth - 1);
+            }
+         }
+
+         if (!isTopLevel || !trimmed || trimmed.startsWith('//')) {
+            return;
+         }
+
+         if (/^(?:test|it)\s*\(/.test(trimmed)) {
+            seenTest = true;
+            return;
+         }
+
+         if (!seenTest) {
+            const helperFn = trimmed.match(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/);
+            if (helperFn && !helperFn[1].startsWith('_')) {
+               violations.push(
+                  `${relativePath}:${lineNumber}: helper ${helperFn[1]} must be named _${helperFn[1]} `
+                  + '(private helpers use a leading underscore, like Python)'
+               );
+            }
+
+            const helperConst = trimmed.match(/^const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|\()/);
+            if (helperConst && !helperConst[1].startsWith('_')) {
+               violations.push(
+                  `${relativePath}:${lineNumber}: helper ${helperConst[1]} must be named _${helperConst[1]} `
+                  + '(private helpers use a leading underscore, like Python)'
+               );
+            }
+
+            return;
+         }
+
+         if (/^installDomTestHooks\s*\(/.test(trimmed)
+            || /^(?:beforeEach|afterEach|before|after)\s*\(/.test(trimmed)) {
+            violations.push(
+               `${relativePath}:${lineNumber}: setup hooks must appear before all test() cases`
+            );
+            return;
+         }
+
+         if (/^(?:async\s+)?function\s+/.test(trimmed)
+            || /^const\s+[A-Za-z_$][\w$]*\s*=\s*(?:async\s*)?(?:function\b|\()/.test(trimmed)
+            || /^(?:const|let)\s+[A-Za-z_$][\w$]*\s*=/.test(trimmed)) {
+            violations.push(
+               `${relativePath}:${lineNumber}: helpers/constants must appear before all test() cases`
+            );
+         }
       });
-      match = pattern.exec(source);
+
+      return violations;
    }
 
-   return titles;
-}
+   static expectedProductionPath(relativePath) {
+      const prefix = this.PRODUCTION_PREFIXES.find(([testPrefix]) => relativePath.startsWith(testPrefix));
 
-function isValidTestTitle(title) {
-   if (FULL_TEST_NAME_RE.test(title)) {
-      return true;
+      if (!prefix) {
+         return null;
+      }
+
+      const [testPrefix, productionRoot] = prefix;
+      const stem = relativePath.slice(testPrefix.length, -this.TEST_FILE_SUFFIX.length);
+
+      return `${productionRoot}/${stem}.js`;
    }
 
-   return SHORT_TEST_NAME_RE.test(title);
-}
+   static checkFileName(relativePath) {
+      if (this.FILES_WITHOUT_PRODUCTION_MODULE.has(relativePath)) {
+         return [];
+      }
 
-function checkStructure(relativePath, source) {
-   const violations = [];
+      const productionPath = this.expectedProductionPath(relativePath);
 
-   const describeMatch = source.match(/\btest\.describe\s*\(|(?<![\w.])describe\s*\(/);
-   if (describeMatch) {
-      const index = describeMatch.index ?? source.search(/\b(?:test\.)?describe\s*\(/);
-      violations.push(
-         `${relativePath}:${lineNumberAtIndex(source, index)}: `
-         + 'test.describe / describe suites are not allowed; use flat test() cases'
-      );
+      if (!productionPath) {
+         return [`${relativePath}: test file is not under a known test directory`];
+      }
+
+      if (fs.existsSync(path.join(this.ROOT, productionPath))) {
+         return [];
+      }
+
+      return [`${relativePath}: test file must be named after its production module; expected ${productionPath}`];
    }
 
-   const lines = source.split('\n');
-   let seenTest = false;
-   let depth = 0;
+   static checkFile(fullPath) {
+      const relativePath = this.toPosix(path.relative(this.ROOT, fullPath));
+      const source = fs.readFileSync(fullPath, 'utf8');
+      const violations = this.checkFileName(relativePath);
 
-   lines.forEach((line, index) => {
-      const lineNumber = index + 1;
-      const trimmed = line.trim();
-      const isTopLevel = depth === 0;
-
-      for (const character of line) {
-         if (character === '{') {
-            depth += 1;
-         } else if (character === '}') {
-            depth = Math.max(0, depth - 1);
-         }
-      }
-
-      if (!isTopLevel || !trimmed || trimmed.startsWith('//')) {
-         return;
-      }
-
-      if (/^(?:test|it)\s*\(/.test(trimmed)) {
-         seenTest = true;
-         return;
-      }
-
-      if (!seenTest) {
-         const helperFn = trimmed.match(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/);
-         if (helperFn && !helperFn[1].startsWith('_')) {
-            violations.push(
-               `${relativePath}:${lineNumber}: helper ${helperFn[1]} must be named _${helperFn[1]} `
-               + '(private helpers use a leading underscore, like Python)'
-            );
+      this.extractTestTitles(source).forEach(({ title, index }) => {
+         if (this.isValidTestTitle(title)) {
+            return;
          }
 
-         const helperConst = trimmed.match(/^const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|\()/);
-         if (helperConst && !helperConst[1].startsWith('_')) {
-            violations.push(
-               `${relativePath}:${lineNumber}: helper ${helperConst[1]} must be named _${helperConst[1]} `
-               + '(private helpers use a leading underscore, like Python)'
-            );
-         }
-
-         return;
-      }
-
-      if (/^installDomTestHooks\s*\(/.test(trimmed)
-         || /^(?:beforeEach|afterEach|before|after)\s*\(/.test(trimmed)) {
+         const line = this.lineNumberAtIndex(source, index);
          violations.push(
-            `${relativePath}:${lineNumber}: setup hooks must appear before all test() cases`
+            `${relativePath}:${line}: "${title}" must match `
+            + 'Test_[Method]_Test[Scenario]_Expect[Outcome] '
+            + '(table-driven tests may use Test_[Method] only)'
          );
-         return;
+      });
+
+      violations.push(...this.checkStructure(relativePath, source));
+
+      return violations;
+   }
+
+   static main() {
+      const testsDir = path.join(this.ROOT, 'tests/scripts');
+      const violations = [];
+
+      this.walkTestFiles(testsDir).forEach(fullPath => {
+         violations.push(...this.checkFile(fullPath));
+      });
+
+      if (violations.length === 0) {
+         return 0;
       }
 
-      if (/^(?:async\s+)?function\s+/.test(trimmed)
-         || /^const\s+[A-Za-z_$][\w$]*\s*=\s*(?:async\s*)?(?:function\b|\()/.test(trimmed)
-         || /^(?:const|let)\s+[A-Za-z_$][\w$]*\s*=/.test(trimmed)) {
-         violations.push(
-            `${relativePath}:${lineNumber}: helpers/constants must appear before all test() cases`
-         );
+      violations.forEach(violation => {
+         console.error(violation);
+      });
+      console.error(`\nFound ${violations.length} unit-test style violation(s).`);
+      return 1;
+   }
+
+   static {
+      const entryPath = process.argv[1];
+
+      if (entryPath && pathToFileURL(entryPath).href === import.meta.url) {
+         process.exit(JsUnitTestStyle.main());
       }
-   });
-
-   return violations;
-}
-
-function expectedProductionPath(relativePath) {
-   const prefix = PRODUCTION_PREFIXES.find(([testPrefix]) => relativePath.startsWith(testPrefix));
-
-   if (!prefix) {
-      return null;
    }
-
-   const [testPrefix, productionRoot] = prefix;
-   const stem = relativePath.slice(testPrefix.length, -TEST_FILE_SUFFIX.length);
-
-   return `${productionRoot}/${stem}.js`;
 }
-
-function checkFileName(relativePath) {
-   if (FILES_WITHOUT_PRODUCTION_MODULE.has(relativePath)) {
-      return [];
-   }
-
-   const productionPath = expectedProductionPath(relativePath);
-
-   if (!productionPath) {
-      return [`${relativePath}: test file is not under a known test directory`];
-   }
-
-   if (fs.existsSync(path.join(ROOT, productionPath))) {
-      return [];
-   }
-
-   return [`${relativePath}: test file must be named after its production module; expected ${productionPath}`];
-}
-
-function checkFile(fullPath) {
-   const relativePath = toPosix(path.relative(ROOT, fullPath));
-   const source = fs.readFileSync(fullPath, 'utf8');
-   const violations = checkFileName(relativePath);
-
-   extractTestTitles(source).forEach(({ title, index }) => {
-      if (isValidTestTitle(title)) {
-         return;
-      }
-
-      const line = lineNumberAtIndex(source, index);
-      violations.push(
-         `${relativePath}:${line}: "${title}" must match `
-         + 'Test_[Method]_Test[Scenario]_Expect[Outcome] '
-         + '(table-driven tests may use Test_[Method] only)'
-      );
-   });
-
-   violations.push(...checkStructure(relativePath, source));
-
-   return violations;
-}
-
-function main() {
-   const testsDir = path.join(ROOT, 'tests/scripts');
-   const violations = [];
-
-   walkTestFiles(testsDir).forEach(fullPath => {
-      violations.push(...checkFile(fullPath));
-   });
-
-   if (violations.length === 0) {
-      return 0;
-   }
-
-   violations.forEach(violation => {
-      console.error(violation);
-   });
-   console.error(`\nFound ${violations.length} unit-test style violation(s).`);
-   return 1;
-}
-
-process.exit(main());
