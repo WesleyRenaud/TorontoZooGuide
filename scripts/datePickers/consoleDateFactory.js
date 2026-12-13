@@ -8,6 +8,7 @@ export class ConsoleDateFactory {
       noCalendar: true,
       dateFormat: 'h:i K',
       time_24hr: false,
+      disableMobile: true,
    };
 
    static initTimePicker(inputEl, options = {}, initFlatpickrFn = FlatpickrAdapter.initFlatpickr) {
