@@ -35,19 +35,6 @@ export class GuardiansTalkSelectorModel {
       );
    }
 
-   static formatGuardiansTalkSearchTitle(name) {
-      return ScheduledOccurrencePresenter.formatOccurrenceSearchTitle(
-         name,
-         Strings.entityLabels.guardiansTalk
-      );
-   }
-
-   static getGuardiansTalkSearchTitle(row) {
-      return GuardiansTalkSelectorModel.formatGuardiansTalkSearchTitle(
-         GuardiansTalkSelectorModel.getGuardiansTalkName(row)
-      );
-   }
-
    static getGuardiansTalkTitleSuffix(row) {
       return GuardiansTalkSelectorModel.formatGuardiansTalkTitleSuffix(
          GuardiansTalkSelectorModel.getGuardiansTalkName(row)
