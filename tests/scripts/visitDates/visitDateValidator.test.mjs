@@ -192,47 +192,6 @@ test('Test_NormalizeDate_TestInvalidIso_ExpectNull', () => {
 });
 
 
-test('Test_IsBeforeToday_TestYesterday_ExpectTrue', () => {
-   const today = VisitDateValidator.getToday();
-   const yesterday = new Date(today);
-   yesterday.setDate(today.getDate() - 1);
-
-   const isBefore = VisitDateValidator.isBeforeToday(yesterday);
-
-   assert.equal(isBefore, true);
-});
-
-
-test('Test_IsBeforeToday_TestInvalidIso_ExpectFalse', () => {
-   const invalidDate = 'bad-date';
-
-   const isBefore = VisitDateValidator.isBeforeToday(invalidDate);
-
-   assert.equal(isBefore, false);
-});
-
-
-test('Test_IsAfterMaxDate_TestDayAfterMax_ExpectTrue', () => {
-   const daysAhead = 2;
-   const afterMax = new Date(VisitDateValidator.getMaxDate(daysAhead));
-   afterMax.setDate(afterMax.getDate() + 1);
-
-   const isAfter = VisitDateValidator.isAfterMaxDate(afterMax, daysAhead);
-
-   assert.equal(isAfter, true);
-});
-
-
-test('Test_IsAfterMaxDate_TestInvalidIso_ExpectFalse', () => {
-   const daysAhead = 2;
-   const invalidDate = 'bad-date';
-
-   const isAfter = VisitDateValidator.isAfterMaxDate(invalidDate, daysAhead);
-
-   assert.equal(isAfter, false);
-});
-
-
 test('Test_IsWithinNextNDays_TestTomorrow_ExpectTrue', () => {
    const today = VisitDateValidator.getToday();
    const tomorrow = new Date(today);
@@ -247,7 +206,7 @@ test('Test_IsWithinNextNDays_TestTomorrow_ExpectTrue', () => {
 
 test('Test_IsWithinNextNDays_TestAfterMax_ExpectFalse', () => {
    const daysAhead = 2;
-   const afterMax = new Date(VisitDateValidator.getMaxDate(daysAhead));
+   const afterMax = new Date(VisitDateValidator.addLocalCalendarDays(VisitDateValidator.getToday(), daysAhead));
    afterMax.setDate(afterMax.getDate() + 1);
 
    const isWithin = VisitDateValidator.isWithinNextNDays(VisitDateValidator.toISODate(afterMax), daysAhead);
@@ -263,44 +222,6 @@ test('Test_IsWithinNextNDays_TestInvalidIso_ExpectFalse', () => {
    const isWithin = VisitDateValidator.isWithinNextNDays(invalidDate, daysAhead);
 
    assert.equal(isWithin, false);
-});
-
-
-test('Test_IsBeforeToday_TestReferenceYesterday_ExpectTrue', () => {
-   const yesterday = makeNoonDate(year, juneMonthIndex, day - 1);
-
-   const isBefore = VisitDateValidator.isBeforeToday(yesterday, referenceToday);
-
-   assert.equal(isBefore, true);
-});
-
-
-test('Test_IsBeforeToday_TestReferenceTomorrow_ExpectFalse', () => {
-   const tomorrow = makeNoonDate(year, juneMonthIndex, day + 1);
-
-   const isBefore = VisitDateValidator.isBeforeToday(tomorrow, referenceToday);
-
-   assert.equal(isBefore, false);
-});
-
-
-test('Test_IsAfterMaxDate_TestReferenceAfterMax_ExpectTrue', () => {
-   const daysAhead = 2;
-   const afterMax = makeNoonDate(year, juneMonthIndex, day + 3);
-
-   const isAfter = VisitDateValidator.isAfterMaxDate(afterMax, daysAhead, referenceToday);
-
-   assert.equal(isAfter, true);
-});
-
-
-test('Test_IsAfterMaxDate_TestReferenceTomorrow_ExpectFalse', () => {
-   const daysAhead = 2;
-   const tomorrow = makeNoonDate(year, juneMonthIndex, day + 1);
-
-   const isAfter = VisitDateValidator.isAfterMaxDate(tomorrow, daysAhead, referenceToday);
-
-   assert.equal(isAfter, false);
 });
 
 
@@ -321,15 +242,6 @@ test('Test_IsWithinNextNDays_TestReferenceAfterMax_ExpectFalse', () => {
    const isWithin = VisitDateValidator.isWithinNextNDays(afterMaxIso, daysAhead, referenceToday);
 
    assert.equal(isWithin, false);
-});
-
-
-test('Test_GetMaxDate_TestReferenceToday_ExpectTwoDaysAhead', () => {
-   const daysAhead = 2;
-
-   const maxDate = VisitDateValidator.getMaxDate(daysAhead, referenceToday);
-
-   assert.equal(VisitDateValidator.toISODate(maxDate), '2026-06-17');
 });
 
 
@@ -357,7 +269,7 @@ test('Test_ClampToAllowedVisitDate_TestYesterday_ExpectToday', () => {
 
 test('Test_ClampToAllowedVisitDate_TestAfterMax_ExpectMax', () => {
    const daysAhead = 2;
-   const maxDate = VisitDateValidator.getMaxDate(daysAhead);
+   const maxDate = VisitDateValidator.addLocalCalendarDays(VisitDateValidator.getToday(), daysAhead);
    const afterMax = new Date(maxDate);
    afterMax.setDate(maxDate.getDate() + 1);
 
@@ -468,51 +380,6 @@ test('Test_ParseZooClockTimeMinutes_TestInvalidHour_ExpectNull', () => {
    const minutes = VisitDateValidator.parseZooClockTimeMinutes(time);
 
    assert.equal(minutes, null);
-});
-
-
-test('Test_NormalizeScheduleTime_TestDisplay_ExpectSame', () => {
-   const time = '1:00 PM';
-
-   const normalized = VisitDateValidator.normalizeScheduleTime(time);
-
-   assert.equal(normalized, time);
-});
-
-
-test('Test_NormalizeScheduleTime_TestAfternoonTwentyFourHour_ExpectDisplay', () => {
-   const time = '15:30';
-
-   const normalized = VisitDateValidator.normalizeScheduleTime(time);
-
-   assert.equal(normalized, '3:30 PM');
-});
-
-
-test('Test_NormalizeScheduleTime_TestMorningTwentyFourHour_ExpectDisplay', () => {
-   const time = '10:00';
-
-   const normalized = VisitDateValidator.normalizeScheduleTime(time);
-
-   assert.equal(normalized, '10:00 AM');
-});
-
-
-test('Test_NormalizeScheduleTime_TestBlank_ExpectNull', () => {
-   const time = '';
-
-   const normalized = VisitDateValidator.normalizeScheduleTime(time);
-
-   assert.equal(normalized, null);
-});
-
-
-test('Test_NormalizeScheduleTime_TestInvalid_ExpectNull', () => {
-   const time = 'not-a-time';
-
-   const normalized = VisitDateValidator.normalizeScheduleTime(time);
-
-   assert.equal(normalized, null);
 });
 
 

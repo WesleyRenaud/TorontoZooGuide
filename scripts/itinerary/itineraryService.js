@@ -3,7 +3,6 @@ import { ItineraryErrorTypes } from './itineraryErrorTypes.js';
 import { ItineraryNormalizer } from './itineraryNormalizer.js';
 import { ItinerarySearchContext } from './itinerarySearchContext.js';
 import { ItineraryServiceHelper } from './itineraryServiceHelper.js';
-import { ItineraryShape } from './itineraryShape.js';
 import { VisitDateValidator } from '../visitDates/visitDateValidator.js';
 
 export class ItineraryService {
@@ -120,10 +119,5 @@ export class ItineraryService {
       ItineraryService.dispatchItineraryUpdated(acceptedItinerary);
 
       return acceptedItinerary;
-   }
-
-   static async hasActiveItinerary() {
-      const itin = await ItineraryService.getItinerary();
-      return Boolean(itin.isActive) && ItineraryShape.hasSavedItineraryContent(itin);
    }
 }

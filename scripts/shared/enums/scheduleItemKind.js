@@ -72,8 +72,4 @@ export class ScheduleItemKind {
          || kind === ScheduleItemKind.TRANSPORTATION
       );
    }
-
-   static scheduleItemModuleItemTypeForKind(kind) {
-      return ScheduleItemKind.ITEM_TYPE_BY_KIND[ValueNormalizer.asTrimmedString(kind).toLowerCase()] ?? null;
-   }
 }

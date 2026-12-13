@@ -94,28 +94,6 @@ test('Test_CloneItineraryDraft_TestArrayFields_ExpectIndependentCopy', () => {
 });
 
 
-test('Test_AreItineraryDraftsEqual_TestSameAnimals_ExpectTrue', () => {
-   const date = '2026-06-15';
-   const animal = { species: 'African Lion', exhibit: 'Africa Savanna', likelihood: 90 };
-   const left = { date, animals: [animal] };
-   const right = { date, animals: [{ ...animal }] };
-
-   const areEqual = ItineraryShape.areItineraryDraftsEqual(left, right);
-
-   assert.equal(areEqual, true);
-});
-
-
-test('Test_AreItineraryDraftsEqual_TestDifferentAnimals_ExpectFalse', () => {
-   const left = { animals: [{ species: 'African Lion', exhibit: 'Africa Savanna' }] };
-   const right = { animals: [{ species: 'Amur Tiger', exhibit: 'Eurasia' }] };
-
-   const areEqual = ItineraryShape.areItineraryDraftsEqual(left, right);
-
-   assert.equal(areEqual, false);
-});
-
-
 test('Test_AreItineraryDraftsSemanticallyEqual_TestMetadataDifference_ExpectEqual', () => {
    const date = '2026-06-15';
    const species = 'African Lion';

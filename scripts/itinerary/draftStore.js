@@ -66,42 +66,6 @@ export class DraftStore {
       });
    }
 
-   static normalizeDateToLocalMidnight(dateValue) {
-      if (!dateValue) return null;
-
-      const isoDateParts = typeof dateValue === 'string'
-         ? dateValue.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-         : null;
-      const date = isoDateParts
-         ? new Date(
-            Number(isoDateParts[1]),
-            Number(isoDateParts[2]) - 1,
-            Number(isoDateParts[3])
-         )
-         : new Date(dateValue);
-
-      if (Number.isNaN(date.getTime())) {
-         return null;
-      }
-
-      date.setHours(0, 0, 0, 0);
-      return date;
-   }
-
-   static isStoredItineraryStale() {
-      const storedDate = DraftStore.getStoredItineraryDate();
-
-      if (!storedDate) return false;
-
-      const normalizedStoredDate = DraftStore.normalizeDateToLocalMidnight(storedDate);
-      if (!normalizedStoredDate) return false;
-
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-
-      return normalizedStoredDate < today;
-   }
-
    static clearItineraryDraftStorage({ includeSelections = true } = {}) {
       const keys = includeSelections
          ? DraftStore.ITINERARY_STORAGE_KEYS

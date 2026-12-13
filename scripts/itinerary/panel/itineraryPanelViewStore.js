@@ -4,10 +4,6 @@ import { ItineraryPanelViewResolver } from './itineraryPanelViewResolver.js';
 export class ItineraryPanelViewStore {
    static activePanelView = ItineraryPanelViewResolver.getItineraryPanelViewFromUrl();
 
-   static getActiveItineraryPanelView() {
-      return ItineraryPanelViewStore.activePanelView;
-   }
-
    static setActiveItineraryPanelView(view) {
       ItineraryPanelViewStore.activePanelView = view;
       ItineraryPanelViewResolver.setItineraryPanelViewInUrl(view);
@@ -18,11 +14,5 @@ export class ItineraryPanelViewStore {
          activeView: ItineraryPanelViewStore.activePanelView,
          onViewChange: ItineraryPanelViewStore.setActiveItineraryPanelView,
       });
-   }
-
-   static resetActiveItineraryPanelView(
-      view = ItineraryPanelViewResolver.getItineraryPanelViewFromUrl()
-   ) {
-      ItineraryPanelViewStore.activePanelView = view;
    }
 }

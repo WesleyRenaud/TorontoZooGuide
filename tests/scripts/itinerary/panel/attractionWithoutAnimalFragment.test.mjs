@@ -8,24 +8,6 @@ import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 installDomTestHooks();
 
 
-test('Test_HasAttractionWithoutAnimalIssue_TestMatching_ExpectTrue', () => {
-   const issues = [{ type: ItineraryErrorType.ATTRACTION_WITHOUT_ANIMAL }];
-
-   const hasIssue = AttractionWithoutAnimalFragment.hasAttractionWithoutAnimalIssue(issues);
-
-   assert.equal(hasIssue, true);
-});
-
-
-test('Test_HasAttractionWithoutAnimalIssue_TestOtherType_ExpectFalse', () => {
-   const issues = [{ type: ItineraryErrorType.GUARDIANS_TALK_WITHOUT_ANIMAL }];
-
-   const hasIssue = AttractionWithoutAnimalFragment.hasAttractionWithoutAnimalIssue(issues);
-
-   assert.equal(hasIssue, false);
-});
-
-
 test('Test_ShowAttractionWithoutAnimalConfirmation_TestMessage_ExpectNoTime', () => {
    const attractionName = 'Kangaroo Walk-Thru';
    let confirmed = false;

@@ -1,4 +1,3 @@
-import { ValueNormalizer } from '../api/valueNormalizer.js';
 
 export class ItineraryEventTypes {
    static isScheduleItemEventType(selection, eventTypes = []) {
@@ -26,19 +25,6 @@ export class ItineraryEventTypes {
             ? visitBoundary.departure
             : '',
       };
-   }
-
-   static isItineraryVisitBoundaryEventType(
-      value,
-      visitBoundaryEventTypes = {}
-   ) {
-      const boundaries = ItineraryEventTypes.normalizeVisitBoundaryEventTypes(
-         visitBoundaryEventTypes
-      );
-      const normalizedValue = ValueNormalizer.asTrimmedString(value);
-
-      return normalizedValue === boundaries.arrival
-         || normalizedValue === boundaries.departure;
    }
 
    static buildSchedulableEventTypes(itineraryConfig) {

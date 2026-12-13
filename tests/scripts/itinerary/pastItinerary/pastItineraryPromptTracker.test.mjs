@@ -4,17 +4,8 @@ import test from 'node:test';
 import { PastItineraryPromptTracker } from '../../../../scripts/itinerary/pastItinerary/pastItineraryPromptTracker.js';
 
 
-test('Test_IsPastItineraryPromptOpen_TestReset_ExpectClosed', () => {
-   PastItineraryPromptTracker.resetPastItineraryPromptSessionForTests();
-
-   const isOpen = PastItineraryPromptTracker.isPastItineraryPromptOpen();
-
-   assert.equal(isOpen, false);
-});
-
-
 test('Test_SetPastItineraryPromptOpen_TestTrue_ExpectOpen', () => {
-   PastItineraryPromptTracker.resetPastItineraryPromptSessionForTests();
+   PastItineraryPromptTracker.setPastItineraryPromptOpen(false);
    const isOpen = true;
 
    PastItineraryPromptTracker.setPastItineraryPromptOpen(isOpen);
@@ -24,11 +15,10 @@ test('Test_SetPastItineraryPromptOpen_TestTrue_ExpectOpen', () => {
 });
 
 
-test('Test_ResetPastItineraryPromptSessionForTests_TestAfterOpen_ExpectClosed', () => {
-   PastItineraryPromptTracker.resetPastItineraryPromptSessionForTests();
+test('Test_SetPastItineraryPromptOpen_TestFalseAfterOpen_ExpectClosed', () => {
    PastItineraryPromptTracker.setPastItineraryPromptOpen(true);
 
-   PastItineraryPromptTracker.resetPastItineraryPromptSessionForTests();
+   PastItineraryPromptTracker.setPastItineraryPromptOpen(false);
    const isOpen = PastItineraryPromptTracker.isPastItineraryPromptOpen();
 
    assert.equal(isOpen, false);

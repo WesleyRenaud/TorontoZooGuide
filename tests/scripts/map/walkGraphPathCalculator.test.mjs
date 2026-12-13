@@ -10,13 +10,13 @@ import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks({
    after: () => {
-      WalkGraphPathCalculator.resetWalkGraphPathCache();
+      WalkGraphPathCalculator.cachedWalkGraphPath = null;
    },
 });
 
 
 test('Test_GetWalkGraphPathSegments_TestMissingPath_ExpectNull', () => {
-   WalkGraphPathCalculator.resetWalkGraphPathCache();
+   WalkGraphPathCalculator.cachedWalkGraphPath = null;
 
    const segments = WalkGraphPathCalculator.getWalkGraphPathSegments();
 
@@ -48,10 +48,10 @@ test('Test_GetWalkGraphPathSegments_TestCachesParsedSegments_ExpectReuse', () =>
    using cleanup = deferCleanup(() => {
       SvgPathParser.parseSvgPathD = originalParse;
       document.querySelector = originalQuery;
-      WalkGraphPathCalculator.resetWalkGraphPathCache();
+      WalkGraphPathCalculator.cachedWalkGraphPath = null;
    });
 
-   WalkGraphPathCalculator.resetWalkGraphPathCache();
+   WalkGraphPathCalculator.cachedWalkGraphPath = null;
    const first = WalkGraphPathCalculator.getWalkGraphPathSegments();
    const second = WalkGraphPathCalculator.getWalkGraphPathSegments();
 

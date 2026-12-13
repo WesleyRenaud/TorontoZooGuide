@@ -8,8 +8,4 @@ export class PastItineraryPromptTracker {
    static setPastItineraryPromptOpen(isOpen) {
       PastItineraryPromptTracker.pastItineraryPromptOpen = isOpen;
    }
-
-   static resetPastItineraryPromptSessionForTests() {
-      PastItineraryPromptTracker.pastItineraryPromptOpen = false;
-   }
 }

@@ -6,11 +6,6 @@ import { ItineraryItemFormatter } from './itineraryItemFormatter.js';
 import { Strings } from '../../strings.js';
 
 export class FixedTimeItemLongWaitFragment {
-   static hasFixedTimeItemLongWaitIssue(issues = []) {
-      return issues.some(FixedTimeItemLongWaitMessageBuilder.isLongWaitIssue);
-
-   }
-
    static getFixedTimeItemsFromLongWaitIssues(issues = []) {
       const issueType = FixedTimeItemLongWaitMessageBuilder.fixedTimeItemLongWaitIssueType();
 

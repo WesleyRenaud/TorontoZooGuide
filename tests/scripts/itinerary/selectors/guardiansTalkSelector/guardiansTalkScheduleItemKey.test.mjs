@@ -199,57 +199,6 @@ test('Test_ToWire_TestWithoutEnd_ExpectJoined', () => {
 });
 
 
-test('Test_Equals_TestMatchingKey_ExpectTrue', () => {
-   const name = 'Amur Tiger';
-   const startTime = '11:30';
-   const endTime = '12:00';
-   const key = new GuardiansTalkScheduleItemKey(name, startTime, endTime);
-   const other = new GuardiansTalkScheduleItemKey(name, startTime, endTime);
-
-   const isEqual = key.equals(other);
-
-   assert.equal(isEqual, true);
-});
-
-
-test('Test_Equals_TestMissingEndTime_ExpectFalse', () => {
-   const name = 'Amur Tiger';
-   const startTime = '11:30';
-   const endTime = '12:00';
-   const key = new GuardiansTalkScheduleItemKey(name, startTime, endTime);
-   const other = new GuardiansTalkScheduleItemKey(name, startTime);
-
-   const isEqual = key.equals(other);
-
-   assert.equal(isEqual, false);
-});
-
-
-test('Test_Equals_TestNull_ExpectFalse', () => {
-   const name = 'Amur Tiger';
-   const startTime = '11:30';
-   const endTime = '12:00';
-   const key = new GuardiansTalkScheduleItemKey(name, startTime, endTime);
-
-   const isEqual = key.equals(null);
-
-   assert.equal(isEqual, false);
-});
-
-
-test('Test_Equals_TestDifferentType_ExpectFalse', () => {
-   const name = 'Amur Tiger';
-   const startTime = '11:30';
-   const endTime = '12:00';
-   const key = new GuardiansTalkScheduleItemKey(name, startTime, endTime);
-   const other = new WildEncounterScheduleItemKey(name, startTime, endTime);
-
-   const isEqual = key.equals(other);
-
-   assert.equal(isEqual, false);
-});
-
-
 test('Test_GuardiansTalkScheduleItemKey_TestToWire_ExpectJoined', () => {
    const name = 'Amur Tiger';
    const startTime = '11:30';

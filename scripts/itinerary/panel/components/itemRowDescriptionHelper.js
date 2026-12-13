@@ -68,16 +68,6 @@ export class ItemRowDescriptionHelper {
       return `${ItemRowDescriptionHelper.ID_PREFIX}${scopeToken}-${typeToken}-${keyToken}`;
    }
 
-   static buildMetaElementId(scope, itemType, itemKey, index) {
-      const prefix = ItemRowDescriptionHelper.buildMetaIdPrefix(scope, itemType, itemKey);
-
-      if (!prefix) {
-         return '';
-      }
-
-      return `${prefix}-${index}`;
-   }
-
    static findNameButton(nameElement) {
       if (!nameElement) {
          return null;

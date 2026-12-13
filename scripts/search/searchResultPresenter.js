@@ -22,16 +22,6 @@ export class SearchResultPresenter {
       });
    }
 
-   static buildDetailSummary(parts, fallback) {
-      const details = parts.filter(Boolean);
-
-      if (details.length === 0) {
-         return fallback;
-      }
-
-      return `${fallback}\n${details.join(Strings.format.pipeJoin)}`;
-   }
-
    static buildLocationSummary(row, fallback) {
       return [
          row.location ? Strings.search.location(row.location) : null,

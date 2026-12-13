@@ -87,28 +87,6 @@ test('Test_ClearItineraryDraftStorage_TestOptionalSelections_ExpectCleared', () 
 });
 
 
-test('Test_IsStoredItineraryStale_TestPastDate_ExpectDetected', () => {
-   const today = new Date();
-   const yesterday = new Date(today);
-   yesterday.setDate(today.getDate() - 1);
-   DraftStore.writeStoredItineraryDraft({ date: _toLocalISODate(yesterday) });
-
-   const isStale = DraftStore.isStoredItineraryStale();
-
-   assert.equal(isStale, true);
-});
-
-
-test('Test_IsStoredItineraryStale_TestToday_ExpectFalse', () => {
-   const today = new Date();
-   DraftStore.writeStoredItineraryDraft({ date: _toLocalISODate(today) });
-
-   const isStale = DraftStore.isStoredItineraryStale();
-
-   assert.equal(isStale, false);
-});
-
-
 test('Test_SyncItineraryAnimalDraftFromItinerary_TestAnimalsOnly_ExpectNoInventedExhibits', () => {
    const animals = [
       { species: 'African Lion', exhibit: 'Africa Savanna' },
@@ -254,15 +232,6 @@ test('Test_SetStoredItineraryDate_TestEmpty_ExpectRemoved', () => {
    DraftStore.setStoredItineraryDate('');
 
    assert.equal(localStorage.getItem(StorageKeys.DATE_KEY), null);
-});
-
-
-test('Test_NormalizeDateToLocalMidnight_TestInvalid_ExpectNull', () => {
-   const dateValue = 'not-a-date';
-
-   const normalized = DraftStore.normalizeDateToLocalMidnight(dateValue);
-
-   assert.equal(normalized, null);
 });
 
 

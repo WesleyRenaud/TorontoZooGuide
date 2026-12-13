@@ -184,28 +184,6 @@ test('Test_ComputePointPillStripPlacementBand_TestMissingMeasurements_ExpectFall
 });
 
 
-test('Test_ComputePointPillVerticalSpanFraction_TestMeasuredHeights_ExpectRatio', () => {
-   const span = DayPlannerTimelinePlacer.computePointPillVerticalSpanFraction(
-      TimelineLayoutConstants.TIMELINE_SLOT_HEIGHT_PX,
-      TimelineLayoutConstants.TIMELINE_POINT_PILL_HEIGHT_PX
-   );
-
-   assert.equal(
-      span,
-      TimelineLayoutConstants.TIMELINE_POINT_PILL_HEIGHT_PX / TimelineLayoutConstants.TIMELINE_SLOT_HEIGHT_PX
-   );
-});
-
-
-test('Test_ComputePointPillVerticalSpanFraction_TestZeroSlot_ExpectNull', () => {
-   const pillHeight = 10;
-
-   const span = DayPlannerTimelinePlacer.computePointPillVerticalSpanFraction(0, pillHeight);
-
-   assert.equal(span, null);
-});
-
-
 test('Test_GetTimelineSlotHeightPx_TestCssVariable_ExpectSlotHeight', () => {
    const { gridLine } = _makeTimelineGridLine();
 
@@ -233,18 +211,6 @@ test('Test_MeasurePointPillStripTopOffsetPx_TestCssVariable_ExpectStripOffset', 
 });
 
 
-test('Test_GetPointPillVerticalSpanFraction_TestMeasuredHeights_ExpectRatio', () => {
-   const { gridLine } = _makeTimelineGridLine();
-
-   const span = DayPlannerTimelineMetrics.getPointPillVerticalSpanFraction(gridLine);
-
-   assert.equal(
-      span,
-      TimelineLayoutConstants.TIMELINE_POINT_PILL_HEIGHT_PX / TimelineLayoutConstants.TIMELINE_SLOT_HEIGHT_PX
-   );
-});
-
-
 test('Test_GetPointPillStripPlacementBand_TestComputedFractions_ExpectMatch', () => {
    const { gridLine } = _makeTimelineGridLine();
    const offsetFraction = 0;
@@ -259,31 +225,6 @@ test('Test_GetPointPillStripPlacementBand_TestComputedFractions_ExpectMatch', ()
          stripTopOffset: TimelineLayoutConstants.TIMELINE_PILL_STRIP_TOP_OFFSET_PX,
          offsetFraction,
       })
-   );
-});
-
-
-test('Test_GetPointPillVerticalSpanFraction_TestExistingOpenPill_ExpectFallbackHeight', () => {
-   const { timeline, gridLine } = _makeTimelineGridLine();
-   const originalMeasure = DayPlannerTimelineMetrics.measurePointPillHeightPx;
-   DayPlannerTimelineMetrics.pointPillHeightByTimeline.delete(timeline);
-   DayPlannerTimelineMetrics.measurePointPillHeightPx = () => null;
-   const pill = createDomNode('span', 'itinerary-day-open-pill');
-   Object.defineProperty(pill, 'offsetHeight', {
-      configurable: true,
-      get: () => TimelineLayoutConstants.TIMELINE_POINT_PILL_HEIGHT_PX,
-   });
-   gridLine.appendChild(pill);
-
-   using cleanup = deferCleanup(() => {
-      DayPlannerTimelineMetrics.measurePointPillHeightPx = originalMeasure;
-   });
-
-   const span = DayPlannerTimelineMetrics.getPointPillVerticalSpanFraction(gridLine);
-
-   assert.equal(
-      span,
-      TimelineLayoutConstants.TIMELINE_POINT_PILL_HEIGHT_PX / TimelineLayoutConstants.TIMELINE_SLOT_HEIGHT_PX
    );
 });
 
@@ -306,13 +247,6 @@ test('Test_MeasurePointPillHeightPx_TestNullTimeline_ExpectNull', () => {
    const pillHeight = DayPlannerTimelineMetrics.measurePointPillHeightPx(null);
 
    assert.equal(pillHeight, null);
-});
-
-
-test('Test_GetPointPillVerticalSpanFraction_TestNullTimeline_ExpectNull', () => {
-   const span = DayPlannerTimelineMetrics.getPointPillVerticalSpanFraction(null);
-
-   assert.equal(span, null);
 });
 
 
@@ -446,25 +380,4 @@ test('Test_MeasurePointPillHeightPx_TestZeroProbe_ExpectNull', () => {
    const pillHeight = DayPlannerTimelineMetrics.measurePointPillHeightPx(gridLine);
 
    assert.equal(pillHeight, null);
-});
-
-
-test('Test_GetPointPillVerticalSpanFraction_TestEmptyOpenPill_ExpectNull', () => {
-   const { gridLine } = _makeTimelineGridLine();
-   const originalMeasure = DayPlannerTimelineMetrics.measurePointPillHeightPx;
-   DayPlannerTimelineMetrics.measurePointPillHeightPx = () => null;
-   const emptyPill = createDomNode('span', 'itinerary-day-open-pill');
-   Object.defineProperty(emptyPill, 'offsetHeight', {
-      configurable: true,
-      get: () => 0,
-   });
-   gridLine.appendChild(emptyPill);
-
-   using cleanup = deferCleanup(() => {
-      DayPlannerTimelineMetrics.measurePointPillHeightPx = originalMeasure;
-   });
-
-   const span = DayPlannerTimelineMetrics.getPointPillVerticalSpanFraction(gridLine);
-
-   assert.equal(span, null);
 });

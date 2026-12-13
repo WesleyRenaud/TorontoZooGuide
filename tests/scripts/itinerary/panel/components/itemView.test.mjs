@@ -202,11 +202,11 @@ test('Test_MakeItemRow_TestNameButtonWithMetaLines_ExpectDescribedByMetaIds', ()
    assert.equal(ids.length, 2);
    assert.equal(
       ids[0],
-      ItemRowDescriptionHelper.buildMetaElementId(rowIdScope, rowItemType, rowItemKey, 0)
+      `${ItemRowDescriptionHelper.buildMetaIdPrefix(rowIdScope, rowItemType, rowItemKey)}-0`
    );
    assert.equal(
       ids[1],
-      ItemRowDescriptionHelper.buildMetaElementId(rowIdScope, rowItemType, rowItemKey, 1)
+      `${ItemRowDescriptionHelper.buildMetaIdPrefix(rowIdScope, rowItemType, rowItemKey)}-1`
    );
    assert.equal(metaElements[0].getAttribute('id'), ids[0]);
    assert.equal(metaElements[1].getAttribute('id'), ids[1]);

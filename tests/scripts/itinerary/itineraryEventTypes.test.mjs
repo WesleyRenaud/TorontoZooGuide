@@ -68,32 +68,6 @@ test('Test_BuildSchedulableEventTypes_TestExcludesVisitBoundaryTypesFromConfig_E
 });
 
 
-test('Test_IsItineraryVisitBoundaryEventType_TestArrival_ExpectTrue', () => {
-   const visitBoundaryEventTypes = BACKEND_ITINERARY_CONFIG.itinerary_visit_boundary_event_types;
-   const eventType = visitBoundaryEventTypes.arrival;
-
-   const isBoundary = ItineraryEventTypes.isItineraryVisitBoundaryEventType(
-      eventType,
-      visitBoundaryEventTypes
-   );
-
-   assert.equal(isBoundary, true);
-});
-
-
-test('Test_IsItineraryVisitBoundaryEventType_TestLunch_ExpectFalse', () => {
-   const visitBoundaryEventTypes = BACKEND_ITINERARY_CONFIG.itinerary_visit_boundary_event_types;
-   const eventType = 'lunch';
-
-   const isBoundary = ItineraryEventTypes.isItineraryVisitBoundaryEventType(
-      eventType,
-      visitBoundaryEventTypes
-   );
-
-   assert.equal(isBoundary, false);
-});
-
-
 test('Test_NormalizeVisitBoundaryEventTypes_TestToleratesMissingConfig_ExpectOk', () => {
    const visitBoundaryEventTypes = ItineraryEventTypes.normalizeVisitBoundaryEventTypes();
 

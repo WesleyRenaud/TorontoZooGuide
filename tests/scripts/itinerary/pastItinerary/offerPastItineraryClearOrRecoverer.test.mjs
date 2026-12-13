@@ -12,7 +12,7 @@ const tomorrow = makeNoonDate(2026, 5, 16);
 
 
 beforeEach(() => {
-   PastItineraryPromptTracker.resetPastItineraryPromptSessionForTests();
+   PastItineraryPromptTracker.setPastItineraryPromptOpen(false);
 });
 
 

@@ -318,25 +318,6 @@ test('Test_IsLikelyOffDisplayAnimal_TestAtThreshold_ExpectFalse', () => {
 });
 
 
-test('Test_GetAnimalEnclosureType_TestOutdoor_ExpectType', () => {
-   const enclosureType = 'Outdoor';
-   const row = { species: 'African Lion', exhibit: 'African Savanna', enclosure_type: enclosureType };
-
-   const type = AnimalSelectorModel.getAnimalEnclosureType(row);
-
-   assert.equal(type, enclosureType);
-});
-
-
-test('Test_GetAnimalEnclosureType_TestUnknown_ExpectEmpty', () => {
-   const row = { enclosure_type: 'Unknown' };
-
-   const type = AnimalSelectorModel.getAnimalEnclosureType(row);
-
-   assert.equal(type, '');
-});
-
-
 test('Test_BuildAnimalImageSrc_TestMissingSpecies_ExpectNull', () => {
    const exhibit = 'Africa';
    const row = { species: '', exhibit };

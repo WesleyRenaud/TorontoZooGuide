@@ -49,10 +49,6 @@ export class LikelihoodPresenter {
       };
    }
 
-   static getLikelihoodPhrase(likelihood) {
-      return LikelihoodPresenter.displayedLikelihood(likelihood)?.phrase ?? null;
-   }
-
    static formatDisplayedLikelihood(value) {
       return LikelihoodPresenter.displayedLikelihood(value)?.text ?? null;
    }

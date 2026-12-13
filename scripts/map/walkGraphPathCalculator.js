@@ -22,10 +22,6 @@ export class WalkGraphPathCalculator {
       return WalkGraphPathCalculator.cachedWalkGraphPath.segments;
    }
 
-   static resetWalkGraphPathCache() {
-      WalkGraphPathCalculator.cachedWalkGraphPath = null;
-   }
-
    static buildPathDFromWalkGraphSegments(segments, waypoints) {
       if (!segments.length || waypoints.length < 2) {
          return '';

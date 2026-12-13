@@ -89,7 +89,6 @@ function _restore(originals) {
    ControllerHelper.hideConsolePanel = originals.hide;
    ControllerHelper.loadOptionsAndShowPanel = originals.load;
    ControllerHelper.reloadOptions = originals.reload;
-   ControllerHelper.bindResetValueOnChange = originals.bind;
    ConsoleStatusPresenter.setStatus = originals.status;
    ConsoleOperationsClient.setAnimalVisibilitySchedule = originals.client;
    ApiErrorMessageResolver.resolveConsoleMutationError = originals.resolve;
@@ -109,7 +108,6 @@ function _installBaseStubs({
       hide: ControllerHelper.hideConsolePanel,
       load: ControllerHelper.loadOptionsAndShowPanel,
       reload: ControllerHelper.reloadOptions,
-      bind: ControllerHelper.bindResetValueOnChange,
       status: ConsoleStatusPresenter.setStatus,
       client: ConsoleOperationsClient.setAnimalVisibilitySchedule,
       resolve: ApiErrorMessageResolver.resolveConsoleMutationError,
@@ -131,7 +129,6 @@ function _installBaseStubs({
    ControllerHelper.reloadOptions = async (options) => {
       options.resetForm?.();
    };
-   ControllerHelper.bindResetValueOnChange = () => {};
    ConsoleStatusPresenter.setStatus = (_el, message, tone) => {
       statusCalls.push({ message, tone });
    };
@@ -307,7 +304,6 @@ test('Test_CreateAnimalVisibilityScheduleController_TestHideAndCancel_ExpectPane
 
 test('Test_CreateAnimalVisibilityScheduleController_TestShow_ExpectExhibitLoaders', async () => {
    const originalLoad = ControllerHelper.loadOptionsAndShowPanel;
-   const originalBind = ControllerHelper.bindResetValueOnChange;
    const originalAutofill = AnimalExhibitAutofillController.createAnimalExhibitAutofillController;
    const autofillArgs = [];
    let captured;
@@ -315,7 +311,6 @@ test('Test_CreateAnimalVisibilityScheduleController_TestShow_ExpectExhibitLoader
    ControllerHelper.loadOptionsAndShowPanel = async (options) => {
       captured = options;
    };
-   ControllerHelper.bindResetValueOnChange = () => {};
    AnimalExhibitAutofillController.createAnimalExhibitAutofillController = (args) => {
       autofillArgs.push(args);
       return originalAutofill(args);
@@ -323,7 +318,6 @@ test('Test_CreateAnimalVisibilityScheduleController_TestShow_ExpectExhibitLoader
 
    using cleanup = deferCleanup(() => {
       ControllerHelper.loadOptionsAndShowPanel = originalLoad;
-      ControllerHelper.bindResetValueOnChange = originalBind;
       AnimalExhibitAutofillController.createAnimalExhibitAutofillController = originalAutofill;
    });
 
@@ -346,7 +340,6 @@ test('Test_CreateAnimalVisibilityScheduleController_TestReloadOptionsThrows_Expe
    const originalStatus = ConsoleStatusPresenter.setStatus;
    const originalReload = ControllerHelper.reloadOptions;
    const originalReset = ControllerHelper.resetFormFields;
-   const originalBind = ControllerHelper.bindResetValueOnChange;
    const originalClient = ConsoleOperationsClient.setAnimalVisibilitySchedule;
 
    ConsoleStatusPresenter.setStatus = () => {};
@@ -356,7 +349,6 @@ test('Test_CreateAnimalVisibilityScheduleController_TestReloadOptionsThrows_Expe
    ControllerHelper.resetFormFields = () => {
       resets.push(true);
    };
-   ControllerHelper.bindResetValueOnChange = () => {};
    ConsoleOperationsClient.setAnimalVisibilitySchedule = async () => ({
       success: true,
       species: SPECIES,
@@ -367,7 +359,6 @@ test('Test_CreateAnimalVisibilityScheduleController_TestReloadOptionsThrows_Expe
       ConsoleStatusPresenter.setStatus = originalStatus;
       ControllerHelper.reloadOptions = originalReload;
       ControllerHelper.resetFormFields = originalReset;
-      ControllerHelper.bindResetValueOnChange = originalBind;
       ConsoleOperationsClient.setAnimalVisibilitySchedule = originalClient;
    });
 

@@ -137,10 +137,6 @@ export class ScheduleTimesCheckboxField {
       });
    }
 
-   static clearScheduleTimesCheckboxList(el) {
-      ScheduleTimesCheckboxField.resetScheduleTimesCheckboxList(el);
-   }
-
    static getSelectedScheduleTimes(el) {
       const listEl = ScheduleTimesCheckboxFieldRenderer.getScheduleTimesListEl(el);
 

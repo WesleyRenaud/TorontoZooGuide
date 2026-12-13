@@ -14,7 +14,7 @@ installDomTestHooks();
 
 afterEach(() => {
    mock.timers.reset();
-   DayPlannerActionPresenter.resetPendingDayPlannerActionFeedback();
+   DayPlannerActionPresenter.setPendingDayPlannerActionFeedback(null);
    DayPlannerActionAnnouncer.liveRegion = null;
 });
 

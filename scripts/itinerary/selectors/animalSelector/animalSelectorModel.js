@@ -4,7 +4,6 @@ import { AnimalSelectorStoredAnimalFactory } from './animalSelectorStoredAnimalF
 import { DetailImageBuilder } from '../../../assets/detailImageBuilder.js';
 import { StoredSelectionNormalizer } from '../base/storedSelectionNormalizer.js';
 import { LikelihoodPresenter } from '../../../likelihood/likelihoodPresenter.js';
-import { EnclosureType } from '../../../shared/enums/enclosureType.js';
 import { Strings } from '../../../strings.js';
 
 export class AnimalSelectorModel {
@@ -26,10 +25,6 @@ export class AnimalSelectorModel {
 
    static getAnimalEnclosureName(row) {
       return AnimalSelectorModel.getAnimalStoredEnclosureName(row);
-   }
-
-   static getAnimalEnclosureType(row) {
-      return EnclosureType.normalizeEnclosureType(row?.enclosure_type) ?? '';
    }
 
    static getAnimalTitleLine(row) {

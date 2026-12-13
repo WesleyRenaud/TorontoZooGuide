@@ -134,13 +134,6 @@ export class ItineraryShape {
       return ItineraryDraftEqualityComparer.areItineraryDraftSaveItemSelectionsEqual(leftSave, rightSave);
    }
 
-   static areItineraryDraftsEqual(left, right) {
-      return ItineraryDraftEqualityComparer.areDraftValuesEqual(
-         ItineraryShape.normalizeItineraryDraft(left),
-         ItineraryShape.normalizeItineraryDraft(right)
-      );
-   }
-
    static isItineraryEmptyDraft(draft = {}) {
       const normalizedDraft = ItineraryShape.normalizeItineraryDraft(draft);
 

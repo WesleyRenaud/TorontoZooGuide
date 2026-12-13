@@ -153,26 +153,6 @@ test('Test_ParseStripTopOffsetFromProbeTop_TestNaN_ExpectNull', () => {
 });
 
 
-test('Test_ComputePointPillVerticalSpanFraction_TestHeights_ExpectFraction', () => {
-   const slotHeight = 20;
-   const pillHeight = 5;
-
-   const fraction = DayPlannerTimelinePlacer.computePointPillVerticalSpanFraction(slotHeight, pillHeight);
-
-   assert.equal(fraction, pillHeight / slotHeight);
-});
-
-
-test('Test_ComputePointPillVerticalSpanFraction_TestZeroSlot_ExpectNull', () => {
-   const slotHeight = 0;
-   const pillHeight = 5;
-
-   const fraction = DayPlannerTimelinePlacer.computePointPillVerticalSpanFraction(slotHeight, pillHeight);
-
-   assert.equal(fraction, null);
-});
-
-
 test('Test_ComputePointPillStripPlacementBand_TestMeasured_ExpectBand', () => {
    const slotHeight = 100;
    const pillHeight = 20;

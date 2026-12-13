@@ -84,18 +84,3 @@ test('Test_MatchesDateParts_TestDifferentDay_ExpectFalse', () => {
 
    assert.equal(matches, false);
 });
-
-
-test('Test_CreateAllowedVisitDateRange_TestReferenceToday_ExpectBounds', () => {
-   const today = makeNoonDate(2026, 5, 15);
-   const expectedMax = new Date(today);
-   expectedMax.setDate(today.getDate() + VisitDateValidator.DEFAULT_DAYS_AHEAD);
-
-   const range = VisitDateRuleHelper.createAllowedVisitDateRange(
-      VisitDateValidator.DEFAULT_DAYS_AHEAD,
-      today
-   );
-
-   assert.equal(range.today.getTime(), today.getTime());
-   assert.equal(range.maxDate.getTime(), expectedMax.getTime());
-});

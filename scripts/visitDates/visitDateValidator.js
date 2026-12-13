@@ -102,10 +102,6 @@ export class VisitDateValidator {
       return startDate || VisitDateValidator.toISODate(VisitDateValidator.getToday());
    }
 
-   static getMaxDate(daysAhead = VisitDateValidator.DEFAULT_DAYS_AHEAD, referenceToday = null) {
-      return VisitDateRuleHelper.createAllowedVisitDateRange(daysAhead, referenceToday).maxDate;
-   }
-
    static normalizeDate(d) {
       if (!VisitDateRuleHelper.isValidDate(d)) {
          return null;
@@ -116,32 +112,6 @@ export class VisitDateValidator {
          d.getMonth(),
          d.getDate()
       );
-   }
-
-   static isBeforeToday(d, referenceToday = null) {
-      const candidate = VisitDateValidator.normalizeDate(d);
-
-      if (!candidate) {
-         return false;
-      }
-
-      const today = VisitDateValidator.normalizeDate(referenceToday) ?? VisitDateValidator.getToday();
-
-      return candidate < today;
-   }
-
-   static isAfterMaxDate(
-      d,
-      daysAhead = VisitDateValidator.DEFAULT_DAYS_AHEAD,
-      referenceToday = null
-   ) {
-      const candidate = VisitDateValidator.normalizeDate(d);
-
-      if (!candidate) {
-         return false;
-      }
-
-      return candidate > VisitDateValidator.getMaxDate(daysAhead, referenceToday);
    }
 
    /**
@@ -156,13 +126,6 @@ export class VisitDateValidator {
     */
    static formatZooDisplayClockTime(timeValue) {
       return ZooClockTimeHelper.formatDisplay(timeValue);
-   }
-
-   /**
-    * Normalizes a zoo clock string to canonical 12-hour display (matches backend normalize_schedule_time).
-    */
-   static normalizeScheduleTime(timeValue) {
-      return ZooClockTimeHelper.normalizeScheduleTime(timeValue);
    }
 
    /**

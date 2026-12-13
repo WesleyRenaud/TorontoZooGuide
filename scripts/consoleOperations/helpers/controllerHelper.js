@@ -102,10 +102,4 @@ export class ControllerHelper {
 
       return null;
    }
-
-   static bindResetValueOnChange(sourceEl, targetEl) {
-      sourceEl?.addEventListener('change', () => {
-         ControllerHelper.resetFieldValue(targetEl);
-      });
-   }
 }

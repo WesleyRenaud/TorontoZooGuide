@@ -22,15 +22,4 @@ export class AnimalDisplayFormatter {
 
       return `${normalizedSpecies}${TimelineLayoutConstants.DETAIL_SEPARATOR}${normalizedEnclosureName}`;
    }
-
-   static formatExhibitEnclosureTypeLine(exhibit, enclosureType) {
-      const normalizedExhibit = ValueNormalizer.asTrimmedString(exhibit);
-      const normalizedEnclosureType = ValueNormalizer.asTrimmedString(enclosureType);
-
-      if (!normalizedEnclosureType) {
-         return normalizedExhibit;
-      }
-
-      return `${normalizedExhibit}${TimelineLayoutConstants.DETAIL_SEPARATOR}${normalizedEnclosureType}`;
-   }
 }

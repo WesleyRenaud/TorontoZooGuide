@@ -46,14 +46,6 @@ export class DayPlannerTimelinePlacer {
    }
 
 
-   static computePointPillVerticalSpanFraction(slotHeight, pillHeight) {
-      if (!slotHeight || !pillHeight) {
-         return null;
-      }
-
-      return pillHeight / slotHeight;
-   }
-
 
    static computePointPillStripPlacementBand({
       slotHeight,

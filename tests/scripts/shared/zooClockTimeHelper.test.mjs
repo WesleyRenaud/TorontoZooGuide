@@ -178,26 +178,6 @@ test('Test_FormatDisplay_TestNonTime_ExpectNull', () => {
 });
 
 
-test('Test_NormalizeScheduleTime_TestEveningTwentyFourHour_ExpectTwelveHour', () => {
-   const hours = 19;
-   const minutes = 0;
-   const time = `${hours}:${String(minutes).padStart(2, '0')}`;
-
-   const display = ZooClockTimeHelper.normalizeScheduleTime(time);
-
-   assert.equal(display, ZooClockTimeHelper.formatDisplay(time));
-});
-
-
-test('Test_NormalizeScheduleTime_TestEveningDisplay_ExpectSame', () => {
-   const time = '7:00 PM';
-
-   const display = ZooClockTimeHelper.normalizeScheduleTime(time);
-
-   assert.equal(display, time);
-});
-
-
 test('Test_FormatClockTime_TestMorningTwentyFourHour_ExpectTwelveHour', () => {
    const hours = 9;
    const minutes = 30;

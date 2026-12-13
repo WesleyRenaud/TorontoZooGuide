@@ -235,7 +235,6 @@ test('Test_ScheduleTimesCheckboxField_TestMissingListEl_ExpectNoOps', () => {
          hasSelectedEntity: true,
          hasDate: true,
       });
-      ScheduleTimesCheckboxField.clearScheduleTimesCheckboxList(null);
    });
 
    const selected = ScheduleTimesCheckboxField.getSelectedScheduleTimes(null);
@@ -255,23 +254,6 @@ test('Test_UpdateScheduleTimesCheckboxList_TestEncounterWithDateNoTimes_ExpectNo
    assert.equal(
       listEl.querySelector('.console-operations-schedule-times-placeholder')?.textContent,
       Strings.help.noScheduledEncounterTimes
-   );
-});
-
-
-test('Test_ClearScheduleTimesCheckboxList_TestAfterUpdate_ExpectIdlePlaceholder', () => {
-   const listEl = _createListEl('testEncounterTimesClear');
-   ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList(listEl, {
-      times: [],
-      hasSelectedEntity: true,
-      hasDate: true,
-   });
-
-   ScheduleTimesCheckboxField.clearScheduleTimesCheckboxList(listEl);
-
-   assert.equal(
-      listEl.querySelector('.console-operations-schedule-times-placeholder')?.textContent,
-      Strings.placeholders.selectWildEncounterFirst
    );
 });
 

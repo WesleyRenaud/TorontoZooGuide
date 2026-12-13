@@ -5,13 +5,6 @@ import { ItineraryItemFormatter } from './itineraryItemFormatter.js';
 import { Strings } from '../../strings.js';
 
 export class ScheduleItemWithoutAnimalFragment {
-   static hasWithoutAnimalIssue(issues = [], config) {
-      return issues.some(
-         (issue) => issue?.type === config.issueType
-      );
-
-   }
-
    static getItemsFromWithoutAnimalIssues(issues = [], config) {
       const itemsByName = new Map();
 

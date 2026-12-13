@@ -22,7 +22,6 @@ function _restore(originals) {
    ControllerHelper.loadOptionsAndShowPanel = originals.load;
    ControllerHelper.getFieldValue = originals.get;
    ControllerHelper.resetFormFields = originals.reset;
-   ControllerHelper.bindResetValueOnChange = originals.bind;
    ControllerHelper.validateOptionalDateRange = originals.validate;
    ControllerHelper.hideConsolePanel = originals.hide;
    ConsoleStatusPresenter.setStatus = originals.status;
@@ -44,7 +43,6 @@ function _installBaseStubs({
       load: ControllerHelper.loadOptionsAndShowPanel,
       get: ControllerHelper.getFieldValue,
       reset: ControllerHelper.resetFormFields,
-      bind: ControllerHelper.bindResetValueOnChange,
       validate: ControllerHelper.validateOptionalDateRange,
       hide: ControllerHelper.hideConsolePanel,
       status: ConsoleStatusPresenter.setStatus,
@@ -61,7 +59,6 @@ function _installBaseStubs({
    };
    ControllerHelper.getFieldValue = (el) => el?.value ?? '';
    ControllerHelper.resetFormFields = () => {};
-   ControllerHelper.bindResetValueOnChange = () => {};
    ControllerHelper.validateOptionalDateRange = () => null;
    ControllerHelper.hideConsolePanel = (args) => {
       hides.push(args);

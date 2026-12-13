@@ -255,15 +255,3 @@ test('Test_ValidateOptionalDateRange_TestInvalidDates_ExpectMessage', () => {
 
    assert.equal(message, Strings.validation.dateRangeInvalid);
 });
-
-
-test('Test_BindResetValueOnChange_TestChange_ExpectTargetReset', () => {
-   const sourceEl = document.createElement('select');
-   const targetEl = document.createElement('input');
-   targetEl.value = 'keep';
-
-   ControllerHelper.bindResetValueOnChange(sourceEl, targetEl);
-   sourceEl.listeners.change();
-
-   assert.equal(targetEl.value, '');
-});

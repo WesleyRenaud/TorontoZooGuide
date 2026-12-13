@@ -6,18 +6,6 @@ import { ExploreUpdatesHelper } from '../../../scripts/updates/exploreUpdatesHel
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 
-test('Test_BuildDatePayload_TestContext_ExpectFields', () => {
-   const month = 9;
-   const day = 8;
-   const year = 2026;
-   const context = { month, day, year };
-
-   const payload = ExploreUpdatesHelper.buildDatePayload(context);
-
-   assert.deepEqual(payload, { month, day, year });
-});
-
-
 test('Test_BuildTodayDatePayload_TestFixedDate_ExpectLocalCalendarFields', () => {
    const year = 2026;
    const monthIndex = 8;

@@ -92,11 +92,11 @@ test('Test_DescribeNameWithMeta_TestMetaElements_ExpectUniqueDescribedByIds', ()
    assert.equal(ids.length, 2);
    assert.equal(
       ids[0],
-      ItemRowDescriptionHelper.buildMetaElementId(scope, itemType, itemKey, 0)
+      `${ItemRowDescriptionHelper.buildMetaIdPrefix(scope, itemType, itemKey)}-0`
    );
    assert.equal(
       ids[1],
-      ItemRowDescriptionHelper.buildMetaElementId(scope, itemType, itemKey, 1)
+      `${ItemRowDescriptionHelper.buildMetaIdPrefix(scope, itemType, itemKey)}-1`
    );
    assert.equal(firstMeta.getAttribute('id'), ids[0]);
    assert.equal(secondMeta.getAttribute('id'), ids[1]);
@@ -225,52 +225,6 @@ test('Test_BuildMetaIdPrefix_TestMissingParts_ExpectEmpty', () => {
          ItemRowDescriptionHelper.SCOPE_LIST,
          itemType,
          ''
-      ),
-      ''
-   );
-});
-
-
-test('Test_BuildMetaElementId_TestScopeAndKey_ExpectDeterministicIds', () => {
-   const itemType = ScheduleItemKind.ANIMAL.itemType;
-   const itemKey = 'Tiger||Savanna';
-   const listId = ItemRowDescriptionHelper.buildMetaElementId(
-      ItemRowDescriptionHelper.SCOPE_LIST,
-      itemType,
-      itemKey,
-      0
-   );
-   const scheduledId = ItemRowDescriptionHelper.buildMetaElementId(
-      ItemRowDescriptionHelper.SCOPE_SCHEDULED,
-      itemType,
-      itemKey,
-      0
-   );
-   const secondLineId = ItemRowDescriptionHelper.buildMetaElementId(
-      ItemRowDescriptionHelper.SCOPE_SCHEDULED,
-      itemType,
-      itemKey,
-      1
-   );
-
-   assert.equal(listId.startsWith(ItemRowDescriptionHelper.ID_PREFIX), true);
-   assert.notEqual(listId, scheduledId);
-   assert.notEqual(scheduledId, secondLineId);
-   assert.equal(
-      ItemRowDescriptionHelper.buildMetaElementId(
-         ItemRowDescriptionHelper.SCOPE_LIST,
-         itemType,
-         itemKey,
-         0
-      ),
-      listId
-   );
-   assert.equal(
-      ItemRowDescriptionHelper.buildMetaElementId(
-         ItemRowDescriptionHelper.SCOPE_LIST,
-         itemType,
-         '',
-         0
       ),
       ''
    );

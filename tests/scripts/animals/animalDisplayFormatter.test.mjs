@@ -45,56 +45,6 @@ test('Test_FormatSpeciesEnclosureLine_TestIndoorEnclosure_ExpectJoined', () => {
 });
 
 
-test('Test_FormatExhibitEnclosureTypeLine_TestIndoor_ExpectJoined', () => {
-   const exhibit = 'Americas Pavilion';
-   const enclosureType = 'Indoor';
-
-   const line = AnimalDisplayFormatter.formatExhibitEnclosureTypeLine(exhibit, enclosureType);
-
-   assert.equal(line, `${exhibit}${TimelineLayoutConstants.DETAIL_SEPARATOR}${enclosureType}`);
-});
-
-
-test('Test_FormatExhibitEnclosureTypeLine_TestOutdoor_ExpectJoined', () => {
-   const exhibit = 'Africa Savanna';
-   const enclosureType = 'Outdoor';
-
-   const line = AnimalDisplayFormatter.formatExhibitEnclosureTypeLine(exhibit, enclosureType);
-
-   assert.equal(line, `${exhibit}${TimelineLayoutConstants.DETAIL_SEPARATOR}${enclosureType}`);
-});
-
-
-test('Test_FormatExhibitEnclosureTypeLine_TestAviary_ExpectJoined', () => {
-   const exhibit = 'Africa Savanna';
-   const enclosureType = 'Aviary';
-
-   const line = AnimalDisplayFormatter.formatExhibitEnclosureTypeLine(exhibit, enclosureType);
-
-   assert.equal(line, `${exhibit}${TimelineLayoutConstants.DETAIL_SEPARATOR}${enclosureType}`);
-});
-
-
-test('Test_FormatExhibitEnclosureTypeLine_TestBlankType_ExpectExhibitOnly', () => {
-   const exhibit = 'Africa Savanna';
-   const enclosureType = '';
-
-   const line = AnimalDisplayFormatter.formatExhibitEnclosureTypeLine(exhibit, enclosureType);
-
-   assert.equal(line, exhibit);
-});
-
-
-test('Test_FormatExhibitEnclosureTypeLine_TestNullType_ExpectExhibitOnly', () => {
-   const exhibit = 'Africa Savanna';
-   const enclosureType = null;
-
-   const line = AnimalDisplayFormatter.formatExhibitEnclosureTypeLine(exhibit, enclosureType);
-
-   assert.equal(line, exhibit);
-});
-
-
 test('Test_FormatAnimalTitleSuffix_TestBlank_ExpectEmpty', () => {
    const enclosureName = '';
 
