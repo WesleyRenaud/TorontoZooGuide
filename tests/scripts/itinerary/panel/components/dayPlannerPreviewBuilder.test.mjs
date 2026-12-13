@@ -222,32 +222,6 @@ test('Test_AppendScheduleActionButtons_TestNoHandlers_ExpectEmpty', (t) => {
 });
 
 
-test('Test_BuildTimelinePointPillMarkers_TestFiniteValues_ExpectStartMinutes', () => {
-   const earlyAdmissionMinutes = ZooClockTimeHelper.parseMinutes('9:00');
-   const openMinutes = ZooClockTimeHelper.parseMinutes('9:30');
-   const closeMinutes = ZooClockTimeHelper.parseMinutes('19:00');
-   const itineraryStart = ZooClockTimeHelper.parseMinutes('10:00');
-
-   const markers = DayPlannerPreviewBuilder.buildTimelinePointPillMarkers({
-      earlyAdmissionMinutes,
-      openMinutes,
-      lastAdmissionMinutes: null,
-      closeMinutes,
-      itineraryTimeMarkers: [
-         { startMinutes: itineraryStart },
-         { startMinutes: Number.NaN },
-      ],
-   });
-
-   assert.deepEqual(markers, [
-      { startMinutes: earlyAdmissionMinutes },
-      { startMinutes: openMinutes },
-      { startMinutes: closeMinutes },
-      { startMinutes: itineraryStart },
-   ]);
-});
-
-
 test('Test_BuildTimelineSlotStarts_TestCloseAppended_ExpectSorted', () => {
    const firstSlot = ZooClockTimeHelper.parseMinutes('9:30');
    const secondSlot = ZooClockTimeHelper.parseMinutes('10:00');

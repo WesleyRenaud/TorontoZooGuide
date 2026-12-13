@@ -106,7 +106,6 @@ function _stubPreviewDeps({
       buildMarkersByAnchorSlot: DayPlannerTimelineRenderer.buildMarkersByAnchorSlot,
       buildScheduledItemRowsContext: DayPlannerScheduledItems.buildScheduledItemRowsContext,
       planScheduledPillRenderGroupsByAnchor: ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor,
-      buildTimelinePointPillMarkers: DayPlannerPreviewBuilder.buildTimelinePointPillMarkers,
       appendScheduleActionButtons: DayPlannerPreviewBuilder.appendScheduleActionButtons,
       makeUnavailableMessage: DayPlannerTimelineView.makeUnavailableMessage,
       makeTimelineRow: DayPlannerTimelineView.makeTimelineRow,
@@ -138,7 +137,6 @@ function _stubPreviewDeps({
    ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor = () => new Map([
       [_MORNING_SLOT, [{ label: 'African Lion' }]],
    ]);
-   DayPlannerPreviewBuilder.buildTimelinePointPillMarkers = () => [];
    DayPlannerPreviewBuilder.appendScheduleActionButtons = (bar) => {
       bar.appendChild(document.createElement('button'));
    };
@@ -182,7 +180,6 @@ function _stubPreviewDeps({
       DayPlannerTimelineRenderer.buildMarkersByAnchorSlot = originals.buildMarkersByAnchorSlot;
       DayPlannerScheduledItems.buildScheduledItemRowsContext = originals.buildScheduledItemRowsContext;
       ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor = originals.planScheduledPillRenderGroupsByAnchor;
-      DayPlannerPreviewBuilder.buildTimelinePointPillMarkers = originals.buildTimelinePointPillMarkers;
       DayPlannerPreviewBuilder.appendScheduleActionButtons = originals.appendScheduleActionButtons;
       DayPlannerTimelineView.makeUnavailableMessage = originals.makeUnavailableMessage;
       DayPlannerTimelineView.makeTimelineRow = originals.makeTimelineRow;

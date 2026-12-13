@@ -142,24 +142,6 @@ export class DayPlannerPreviewBuilder {
       }
    }
 
-   static buildTimelinePointPillMarkers({
-      earlyAdmissionMinutes,
-      openMinutes,
-      lastAdmissionMinutes,
-      closeMinutes,
-      itineraryTimeMarkers = [],
-   } = {}) {
-      return [
-         earlyAdmissionMinutes,
-         openMinutes,
-         lastAdmissionMinutes,
-         closeMinutes,
-         ...itineraryTimeMarkers.map((marker) => marker.startMinutes),
-      ]
-         .filter((startMinutes) => Number.isFinite(startMinutes))
-         .map((startMinutes) => ({ startMinutes }));
-   }
-
    static buildTimelineSlotStarts(halfHourSlotStarts, closeMinutes) {
       const slotStarts = [...halfHourSlotStarts];
 
