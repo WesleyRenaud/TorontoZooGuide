@@ -367,14 +367,9 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestFullWidth_ExpectFirstColumn
    const anchorMinutes = _minutes('16:30');
    const startMinutes = _minutes('16:55');
 
-   const groupsByAnchor = ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor(
-      [
-         makeScheduledItem('Red-Legged Seriema', startMinutes, 2, anchorMinutes),
-      ],
-      [
-         { startMinutes: _minutes('17:00') },
-      ]
-   );
+   const groupsByAnchor = ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor([
+      makeScheduledItem('Red-Legged Seriema', startMinutes, 2, anchorMinutes),
+   ]);
 
    assert.deepEqual(
       groupsByAnchor.get(anchorMinutes)?.map((group) => group.horizontalOffsetIndex),

@@ -76,14 +76,7 @@ export class DayPlannerView {
          closeMinutes
       );
       const scheduledPillRenderGroupsByAnchor = ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor(
-         [...scheduledRowsContext.itemsByStart.values()].flat(),
-         DayPlannerPreviewBuilder.buildTimelinePointPillMarkers({
-            earlyAdmissionMinutes,
-            openMinutes,
-            lastAdmissionMinutes,
-            closeMinutes,
-            itineraryTimeMarkers,
-         })
+         [...scheduledRowsContext.itemsByStart.values()].flat()
       );
 
       const scheduleActionOptions = {

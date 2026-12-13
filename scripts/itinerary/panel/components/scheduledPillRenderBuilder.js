@@ -3,10 +3,7 @@ import { ScheduledPillLayoutHelper } from './scheduledPillLayoutHelper.js';
 import { ScheduledPillRenderPlanBuilder } from './scheduledPillRenderPlanBuilder.js';
 
 export class ScheduledPillRenderBuilder {
-   static planScheduledPillRenderGroupsByAnchor(
-      scheduledItems = [],
-      _pointPillMarkers = []
-   ) {
+   static planScheduledPillRenderGroupsByAnchor(scheduledItems = []) {
       const groupsByAnchor = new Map();
       const minDisplayMinutes = ScheduledPillChecker.getScheduledPillMinDisplayMinutes();
       const viewingNodeLayoutUnits = ScheduledPillLayoutHelper.clusterScheduledAnimalItemsByViewingWalkNode(
