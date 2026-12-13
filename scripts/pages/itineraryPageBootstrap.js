@@ -141,7 +141,7 @@ export class ItineraryPageBootstrap {
       }
    }
 
-   static async initItineraryPageContent(mountEl, openWizard, refreshPanel) {
+   static async initItineraryPageContent(refreshPanel) {
       const mapReady = ItineraryPageBootstrap.initEmbeddedItineraryMap();
 
       try {

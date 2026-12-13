@@ -29,6 +29,6 @@ export class ItineraryBootstrap {
          mountEl,
       });
 
-      void ItineraryPageBootstrap.initItineraryPageContent(mountEl, openWizard, refreshPanel);
+      void ItineraryPageBootstrap.initItineraryPageContent(refreshPanel);
    }
 }
