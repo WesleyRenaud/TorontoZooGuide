@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { ApiErrorMessageResolver } from '../../../scripts/consoleOperations/apiErrorMessageResolver.js';
-import { ApiErrorType } from '../../../scripts/shared/enums/apiErrorType.js';
 import { FormatString } from '../../../scripts/strings/formatString.js';
 import { Strings } from '../../../scripts/strings.js';
+import apiErrorTypeValues from '../../../shared/enums/apiErrorType.json' with { type: 'json' };
 
 
 test('Test_ResolveApiErrorMessage_TestCatalogTemplate_ExpectFormattedMessage', () => {
    const name = 'Africa Savanna';
-   const apiErrorType = ApiErrorType.COULD_NOT_SET_CLOSED;
+   const apiErrorType = apiErrorTypeValues.COULD_NOT_SET_CLOSED;
    const apiErrorParams = { name };
 
    const message = ApiErrorMessageResolver.resolveApiErrorMessage(apiErrorType, apiErrorParams);
@@ -50,7 +50,7 @@ test('Test_ResolveApiErrorMessage_TestUnknownType_ExpectNull', () => {
 
 test('Test_ResolveConsoleMutationError_TestSpeciesMissing_ExpectCatalogMessage', () => {
    const species = 'Giraffe';
-   const apiErrorType = ApiErrorType.NO_ANIMAL_FOUND_WITH_SPECIES;
+   const apiErrorType = apiErrorTypeValues.NO_ANIMAL_FOUND_WITH_SPECIES;
    const apiErrorParams = { species };
    const result = {
       success: false,
@@ -68,7 +68,7 @@ test('Test_ResolveConsoleMutationError_TestSpeciesMissing_ExpectCatalogMessage',
 
 
 test('Test_ResolveConsoleMutationError_TestInvalidAttractionHours_ExpectCatalogMessage', () => {
-   const apiErrorType = ApiErrorType.INVALID_ATTRACTION_HOURS;
+   const apiErrorType = apiErrorTypeValues.INVALID_ATTRACTION_HOURS;
    const result = {
       success: false,
       apiErrorType,
@@ -81,7 +81,7 @@ test('Test_ResolveConsoleMutationError_TestInvalidAttractionHours_ExpectCatalogM
 
 
 test('Test_ResolveConsoleMutationError_TestHoursBounds_ExpectCatalogMessage', () => {
-   const apiErrorType = ApiErrorType.COULD_NOT_RESOLVE_ATTRACTION_HOURS_TIME_BOUNDS;
+   const apiErrorType = apiErrorTypeValues.COULD_NOT_RESOLVE_ATTRACTION_HOURS_TIME_BOUNDS;
    const result = {
       success: false,
       apiErrorType,

@@ -1,7 +1,7 @@
 # Shared wire enums
 
 JSON files in this folder are the **only** definition of shared wire enum values.
-API and frontend modules load them at runtime (they do not copy the values).
+API modules load them at runtime from these JSON files. A frontend module does the same when client code uses the enum.
 
 - Catalog: [`catalog.json`](catalog.json)
 - Check: `python3 tools/checkSharedEnums.py` (also run from `npm run lint:py`)
@@ -10,7 +10,7 @@ Current shared enums:
 
 | JSON | API | Frontend |
 |---|---|---|
-| `apiErrorType.json` | `ApiErrorType` | `ApiErrorType` |
+| `apiErrorType.json` | `ApiErrorType` | — |
 | `animalViewingScope.json` | `AnimalViewingScope` | `AnimalViewingScope` |
 | `enclosureType.json` | `EnclosureType` | `EnclosureType` |
 | `imageFormat.json` | `ImageFormat` | `ImageFormat` |
@@ -31,7 +31,7 @@ To add an enum:
 
 1. Add `shared/enums/<name>.json` (`MEMBER_NAME` → wire value)
 2. Register it in `catalog.json`
-3. Add a thin API loader module and a thin JS class that imports the JSON
+3. Add a thin API loader module. Add a thin JS class that imports the JSON when client code uses the enum
 4. API modules listed in `catalog.json` are automatically skipped by the
    one-class-per-file linter (they load values from JSON rather than declaring a
    classic `class` body)

@@ -4,9 +4,7 @@
          "id": "apiErrorType",
          "json": "apiErrorType.json",
          "pythonModule": "api/shared/enums/api_error_type.py",
-         "pythonClass": "ApiErrorType",
-         "javascriptModule": "scripts/shared/enums/apiErrorType.js",
-         "javascriptClass": "ApiErrorType"
+         "pythonClass": "ApiErrorType"
       },
       {
          "id": "enclosureType",
