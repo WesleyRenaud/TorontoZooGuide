@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { FlatpickrActivationBinder } from '../../../../scripts/datePickers/flatpickrActivationBinder.js';
 import { DateSelectorPickerBinder } from '../../../../scripts/itinerary/selectors/dateSelectorPickerBinder.js';
 import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { makeNoonDate } from '../../helpers/visitDateMock.mjs';
@@ -74,6 +75,42 @@ test('Test_CreateDatePickerBinding_TestCallbacks_ExpectModelWired', () => {
    assert.equal(syncedDates.length, 3);
    assert.equal(syncedMaxDate, maxDate);
    assert.ok(flatpickrCalls.includes('close'));
+});
+
+
+test('Test_CreateDatePickerBinding_TestPointerChange_ExpectBlur', () => {
+   const inputEl = createDomNode('input', 'itin-date-input');
+   let blurred = false;
+   inputEl.blur = () => {
+      blurred = true;
+   };
+   inputEl[FlatpickrActivationBinder.POINTER_OPENED_PROPERTY] = true;
+   const selectedDate = makeNoonDate(2026, 5, 16);
+
+   const binding = DateSelectorPickerBinder.createDatePickerBinding({
+      inputEl,
+      getDate: () => floor,
+      setDate: () => true,
+      syncInputValue: () => {},
+      earliestDateFloor: floor,
+      getTodayFn: () => floor,
+      getMaxDateFn: () => maxDate,
+      daysAhead: 2,
+      initFlatpickr: (_input, options) => {
+         const instance = {
+            input: _input,
+            close() {},
+            set() {},
+            setDate() {},
+         };
+         options.onChange(selectedDate, '2026-06-16', instance);
+         return instance;
+      },
+   });
+
+   binding.init();
+
+   assert.equal(blurred, true);
 });
 
 

@@ -15,6 +15,7 @@ class AppStringProvider():
       Path( './scripts/strings/guestStatusStrings.js' ),
       Path( './scripts/strings/commonStrings.js' ),
       Path( './scripts/strings/itineraryStrings.js' ),
+      Path( './scripts/strings/lintStrings.js' ),
       Path( './scripts/strings/mapStrings.js' ),
       Path( './scripts/strings/consoleStrings.js' ),
       Path( './scripts/strings/pageStrings.js' ),

@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import { FormatString } from '../../scripts/strings/formatString.js';
+import { LintStrings } from '../../scripts/strings/lintStrings.js';
 
 export class JsNoUnusedMethods {
    static ROOT = process.cwd();
@@ -151,9 +153,12 @@ export class JsNoUnusedMethods {
          .forEach(module => {
             module.methods.forEach(method => {
                if (!this.isMethodUsed(method, module, modules, index)) {
-                  violations.push(
-                     `${module.relativePath}:${method.line}: ${module.className}.${method.name} is not used outside tests`
-                  );
+                  violations.push(FormatString.formatString(LintStrings.lint.messages.unusedMethod, {
+                     path: module.relativePath,
+                     line: method.line,
+                     owner: module.className,
+                     name: method.name,
+                  }));
                }
             });
          });
@@ -165,9 +170,9 @@ export class JsNoUnusedMethods {
       violations.forEach(violation => {
          console.error(violation);
       });
-      console.error(
-         `\nFound ${violations.length} unused method(s). Delete them; tests should reset state through public fields or setters.`
-      );
+      console.error(FormatString.formatString(LintStrings.lint.messages.foundUnusedJsMethods, {
+         count: violations.length,
+      }));
       return 1;
    }
 

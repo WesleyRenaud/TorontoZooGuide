@@ -8,6 +8,7 @@ import tokenize
 import tomllib
 from typing import Any
 
+from api.app_string_provider import AppStringProvider
 from tools.lint.project_root import ProjectRoot
 
 
@@ -189,7 +190,7 @@ class PythonHouseStyle():
             path,
             node.lineno or 1,
             ( node.col_offset or 0 ) + 1,
-            'Do not use a tuple as a dict key type. Name the record.' )
+            AppStringProvider.format( 'lint.messages.tupleDictKey' ) )
 
 
    @classmethod
@@ -247,7 +248,7 @@ class PythonHouseStyle():
             path,
             node.lineno or 1,
             ( node.col_offset or 0 ) + 1,
-            'Do not use a tuple of dates. Name the record.' )
+            AppStringProvider.format( 'lint.messages.dateTuple' ) )
 
 
    @classmethod
@@ -256,23 +257,21 @@ class PythonHouseStyle():
          subscript_name = cls.annotation_type_name( node.value )
 
          if subscript_name in cls.DISALLOWED_HOMOGENEOUS_COLLECTION_NAMES:
-            return (
-               f'Do not use "{ subscript_name }" for homogeneous collections; '
-               'use list[T] instead.' )
+            return AppStringProvider.format(
+               'lint.messages.homogeneousCollection',
+               name=subscript_name )
 
          if cls.is_variadic_tuple_annotation( node ):
-            return (
-               'Do not use "tuple[T, ...]" for homogeneous collections; '
-               'use list[T] instead (fixed-arity tuples like tuple[int, int] are allowed).' )
+            return AppStringProvider.format( 'lint.messages.variadicTuple' )
 
          return None
 
       type_name = cls.annotation_type_name( node )
 
       if type_name in cls.DISALLOWED_HOMOGENEOUS_COLLECTION_NAMES:
-         return (
-            f'Do not use "{ type_name }" for homogeneous collections; '
-            'use list[T] instead.' )
+         return AppStringProvider.format(
+            'lint.messages.homogeneousCollection',
+            name=type_name )
 
       return None
 
@@ -346,9 +345,9 @@ class PythonHouseStyle():
                path,
                node.lineno,
                ( node.col_offset or 0 ) + 1,
-               (
-                  f'Do not import "{ imported_name }" for collection typing; '
-                  'use list[T] instead.' ) )
+               AppStringProvider.format(
+                  'lint.messages.doNotImportCollection',
+                  name=imported_name ) )
 
       return violations
 
@@ -396,7 +395,9 @@ class PythonHouseStyle():
                   path,
                   arg.lineno or node.lineno,
                   ( arg.col_offset or 0 ) + 1,
-                  f'Missing type annotation for argument "{ arg.arg }".' )
+                  AppStringProvider.format(
+                     'lint.messages.missingArgumentType',
+                     name=arg.arg ) )
                continue
 
             if cls.annotation_uses_disallowed_object( arg.annotation ):
@@ -405,9 +406,9 @@ class PythonHouseStyle():
                   path,
                   arg.lineno or node.lineno,
                   ( arg.col_offset or 0 ) + 1,
-                  (
-                     f'Do not use "object" as a type for "{ arg.arg }"; '
-                     'use a concrete type (dict[str, object] is allowed for JSON payloads).' ) )
+                  AppStringProvider.format(
+                     'lint.messages.objectArgumentType',
+                     name=arg.arg ) )
 
             cls.report_disallowed_homogeneous_collections( violations, path, arg.annotation )
             cls.report_date_tuples( violations, path, arg.annotation )
@@ -422,7 +423,9 @@ class PythonHouseStyle():
                   path,
                   node.args.vararg.lineno or node.lineno,
                   ( node.args.vararg.col_offset or 0 ) + 1,
-                  f'Missing type annotation for "*{ node.args.vararg.arg }".' )
+                  AppStringProvider.format(
+                     'lint.messages.missingVarargType',
+                     name=node.args.vararg.arg ) )
             else:
                cls.report_disallowed_homogeneous_collections(
                   violations,
@@ -440,7 +443,9 @@ class PythonHouseStyle():
                   path,
                   node.args.kwarg.lineno or node.lineno,
                   ( node.args.kwarg.col_offset or 0 ) + 1,
-                  f'Missing type annotation for "**{ node.args.kwarg.arg }".' )
+                  AppStringProvider.format(
+                     'lint.messages.missingKwargType',
+                     name=node.args.kwarg.arg ) )
             else:
                cls.report_disallowed_homogeneous_collections(
                   violations,
@@ -458,16 +463,16 @@ class PythonHouseStyle():
                   path,
                   node.lineno,
                   1,
-                  'Missing return type annotation for "__init__" (use "-> None").' )
+                  AppStringProvider.format( 'lint.messages.missingInitReturn' ) )
             elif cls.annotation_uses_disallowed_object( node.returns ):
                cls.add_violation(
                   violations,
                   path,
                   node.returns.lineno or node.lineno,
                   ( node.returns.col_offset or 0 ) + 1,
-                  (
-                     f'Do not use "object" as the return type for "{ node.name }"; '
-                     'use a concrete type (dict[str, object] is allowed for JSON payloads).' ) )
+                  AppStringProvider.format(
+                     'lint.messages.objectReturnType',
+                     name=node.name ) )
             cls.report_disallowed_homogeneous_collections( violations, path, node.returns )
             cls.report_date_tuples( violations, path, node.returns )
 
@@ -479,7 +484,9 @@ class PythonHouseStyle():
                path,
                node.lineno,
                1,
-               f'Missing return type annotation for "{ node.name }".' )
+               AppStringProvider.format(
+                  'lint.messages.missingReturnType',
+                  name=node.name ) )
          else:
             if cls.annotation_uses_disallowed_object( node.returns ):
                cls.add_violation(
@@ -487,9 +494,9 @@ class PythonHouseStyle():
                   path,
                   node.returns.lineno or node.lineno,
                   ( node.returns.col_offset or 0 ) + 1,
-                  (
-                     f'Do not use "object" as the return type for "{ node.name }"; '
-                     'use a concrete type (dict[str, object] is allowed for JSON payloads).' ) )
+                  AppStringProvider.format(
+                     'lint.messages.objectReturnType',
+                     name=node.name ) )
 
             cls.report_disallowed_homogeneous_collections( violations, path, node.returns )
             cls.report_date_tuples( violations, path, node.returns )
@@ -535,9 +542,10 @@ class PythonHouseStyle():
                path,
                node.lineno,
                node.col_offset + 1,
-               (
-                  f'Do not assign "{ target.value.id }.{ target.attr }" outside a method.'
-               )
+               AppStringProvider.format(
+                  'lint.messages.assignOutsideMethod',
+                  owner=target.value.id,
+                  name=target.attr )
             )
 
       return violations
@@ -683,10 +691,9 @@ class PythonHouseStyle():
                   path,
                   attribute.lineno,
                   attribute.col_offset + 1,
-                  (
-                     f'Define "{ attribute.attr }" on the class before '
-                     f'assigning "self.{ attribute.attr }".'
-                  ),
+                  AppStringProvider.format(
+                     'lint.messages.defineBeforeAssign',
+                     name=attribute.attr ),
                )
 
       return violations
@@ -733,10 +740,10 @@ class PythonHouseStyle():
                path,
                current_start_line,
                1,
-               (
-                  f'Expected { blank_lines_between_methods } blank lines between method '
-                  f'definitions, found { blank_line_count }.'
-               )
+               AppStringProvider.format(
+                  'lint.messages.methodSpacing',
+                  expected=blank_lines_between_methods,
+                  found=blank_line_count )
             )
 
       return violations
@@ -829,7 +836,9 @@ class PythonHouseStyle():
          path,
          line,
          column + 1,
-         f'Missing space after "{ text[ index ] }".'
+         AppStringProvider.format(
+            'lint.messages.missingSpaceAfter',
+            token=text[ index ] )
       )
 
 
@@ -855,7 +864,9 @@ class PythonHouseStyle():
          path,
          line,
          column + 1,
-         f'Missing space before "{ text[ index ] }".'
+         AppStringProvider.format(
+            'lint.messages.missingSpaceBefore',
+            token=text[ index ] )
       )
 
 
@@ -1017,7 +1028,9 @@ class PythonHouseStyle():
                   path,
                   token.start[ 0 ],
                   token.start[ 1 ] + 1,
-                  f'Missing space after "{ token.string }".'
+                  AppStringProvider.format(
+                     'lint.messages.missingSpaceAfter',
+                     token=token.string )
                )
 
          elif token.string in cls.CLOSERS:
@@ -1035,7 +1048,9 @@ class PythonHouseStyle():
                   path,
                   token.start[ 0 ],
                   token.start[ 1 ] + 1,
-                  f'Missing space before "{ token.string }".'
+                  AppStringProvider.format(
+                     'lint.messages.missingSpaceBefore',
+                     token=token.string )
                )
 
       return violations
@@ -1065,9 +1080,16 @@ class PythonHouseStyle():
          return 0
 
       for path, line, column, message in violations:
-         print( f'{ path }:{ line }:{ column }: { message }' )
+         print( AppStringProvider.format(
+            'lint.messages.location',
+            path=path,
+            line=line,
+            column=column,
+            message=message ) )
 
-      print( f'\nFound { len( violations ) } Python house-style violation(s).' )
+      print( AppStringProvider.format(
+         'lint.messages.foundHouseStyleViolations',
+         count=len( violations ) ) )
 
       return 1
 

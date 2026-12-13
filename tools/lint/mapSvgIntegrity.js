@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import { FormatString } from '../../scripts/strings/formatString.js';
+import { LintStrings } from '../../scripts/strings/lintStrings.js';
 
 export class MapSvgIntegrity {
    static MAP_SVG_PATH = path.resolve('images/map/zoo-map.svg');
@@ -57,41 +59,46 @@ export class MapSvgIntegrity {
       const violations = [];
 
       if (!exists(filePath)) {
-         violations.push(`file not found: ${ filePath }`);
+         violations.push(FormatString.formatString(LintStrings.lint.messages.mapNotFound, {
+            path: filePath,
+         }));
          return violations;
       }
 
       const { size } = stat(filePath);
 
       if (size === this.SUSPICIOUS_TRUNCATION_SIZE_BYTES) {
-         violations.push(
-            `file size is exactly ${ this.SUSPICIOUS_TRUNCATION_SIZE_BYTES } bytes (known truncation limit)`
-         );
+         violations.push(FormatString.formatString(LintStrings.lint.messages.mapExactSize, {
+            size: this.SUSPICIOUS_TRUNCATION_SIZE_BYTES,
+         }));
       }
 
       if (size < this.MIN_FILE_SIZE_BYTES) {
-         violations.push(
-            `file size ${ size } bytes is below minimum expected ${ this.MIN_FILE_SIZE_BYTES } bytes`
-         );
+         violations.push(FormatString.formatString(LintStrings.lint.messages.mapTooSmall, {
+            size,
+            minimum: this.MIN_FILE_SIZE_BYTES,
+         }));
       }
 
       const head = readFile(filePath, 'utf8').slice(0, 500);
 
       if (!head.includes('<svg')) {
-         violations.push('file does not contain an <svg> root element near the start');
+         violations.push(FormatString.formatString(LintStrings.lint.messages.mapNoSvgStart));
       }
 
       const tail = this.readFileTail(filePath, this.TAIL_READ_BYTES);
 
       if (!tail.trimEnd().endsWith('</svg>')) {
-         violations.push('file does not end with </svg>');
+         violations.push(FormatString.formatString(LintStrings.lint.messages.mapNoSvgEnd));
       }
 
       const content = readFile(filePath, 'utf8');
 
       for (const fragment of this.REQUIRED_FRAGMENTS) {
          if (!content.includes(fragment)) {
-            violations.push(`missing required fragment: ${ fragment }`);
+            violations.push(FormatString.formatString(LintStrings.lint.messages.mapMissingFragment, {
+               fragment,
+            }));
          }
       }
 
@@ -105,10 +112,12 @@ export class MapSvgIntegrity {
          return;
       }
 
-      console.error('Zoo map SVG integrity check failed for images/map/zoo-map.svg:');
+      console.error(FormatString.formatString(LintStrings.lint.messages.mapFailedHeader));
 
       violations.forEach(violation => {
-         console.error(`  - ${ violation }`);
+         console.error(FormatString.formatString(LintStrings.lint.messages.mapBullet, {
+            violation,
+         }));
       });
 
       process.exit(1);

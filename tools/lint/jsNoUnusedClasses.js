@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import { FormatString } from '../../scripts/strings/formatString.js';
+import { LintStrings } from '../../scripts/strings/lintStrings.js';
 
 export class JsNoUnusedClasses {
    static ROOT = process.cwd();
@@ -157,9 +159,11 @@ export class JsNoUnusedClasses {
             !referencedNames.has(definition.className)
             && !referencedFiles.has(definition.relativePath)
          ))
-         .map(definition => (
-            `${definition.relativePath}:${definition.line}: ${definition.className} is not used outside tests`
-         ));
+         .map(definition => FormatString.formatString(LintStrings.lint.messages.unusedClass, {
+            path: definition.relativePath,
+            line: definition.line,
+            name: definition.className,
+         }));
 
       if (violations.length === 0) {
          return 0;
@@ -168,9 +172,9 @@ export class JsNoUnusedClasses {
       violations.forEach(violation => {
          console.error(violation);
       });
-      console.error(
-         `\nFound ${violations.length} unused class(es). Delete them; tests should not keep production classes alive.`
-      );
+      console.error(FormatString.formatString(LintStrings.lint.messages.foundUnusedClasses, {
+         count: violations.length,
+      }));
       return 1;
    }
 
