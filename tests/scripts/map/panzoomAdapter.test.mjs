@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { afterEach, beforeEach } from 'node:test';
 
 import { AppConfig } from '../../../scripts/config/appConfig.js';
 import { PanzoomAdapter } from '../../../scripts/map/panzoomAdapter.js';
@@ -10,6 +10,44 @@ import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 installDomTestHooks();
 
 
+let _stackedMatches = false;
+let _parent = null;
+let _mapInner = null;
+let _zoomCalls = [];
+let _touchActions = [];
+let _originalPanzoom = null;
+let _originalMatchMedia = null;
+let _testWindow = null;
+
+
+beforeEach(() => {
+   _stackedMatches = false;
+   _zoomCalls = [];
+   _touchActions = [];
+   _parent = document.createElement('div');
+   _mapInner = document.createElement('div');
+   _parent.appendChild(_mapInner);
+   _originalPanzoom = globalThis.Panzoom;
+   _testWindow = window;
+   _originalMatchMedia = window.matchMedia;
+   window.matchMedia = () => ({
+      matches: _stackedMatches,
+      addEventListener: () => {},
+   });
+   globalThis.Panzoom = () => ({
+      zoomWithWheel: () => { _zoomCalls.push(true); },
+      setOptions: (options) => { _touchActions.push(options.touchAction); },
+      getScale: () => 1,
+   });
+});
+
+
+afterEach(() => {
+   globalThis.Panzoom = _originalPanzoom;
+   _testWindow.matchMedia = _originalMatchMedia;
+});
+
+
 function _installPanzoom() {
    const parent = document.createElement('div');
    const mapInner = document.createElement('div');
@@ -17,6 +55,7 @@ function _installPanzoom() {
    const originalGlobal = globalThis.Panzoom;
    globalThis.Panzoom = () => ({
       zoomWithWheel: () => {},
+      setOptions: () => {},
       getScale: () => 1,
    });
 
@@ -29,6 +68,50 @@ function _installPanzoom() {
 }
 
 
+test('Test_CreatePanzoom_TestStackedPlainWheel_ExpectNoZoom', () => {
+   _stackedMatches = true;
+
+   PanzoomAdapter.createPanzoom(_mapInner, { contain: AppConfig.DEFAULT_MAP_CONTAIN });
+   _parent.listeners.wheel({ ctrlKey: false, metaKey: false });
+
+   assert.equal(_zoomCalls.length, 0);
+});
+
+
+test('Test_CreatePanzoom_TestStackedCtrlWheel_ExpectZoom', () => {
+   _stackedMatches = true;
+
+   PanzoomAdapter.createPanzoom(_mapInner, { contain: AppConfig.DEFAULT_MAP_CONTAIN });
+   _parent.listeners.wheel({ ctrlKey: true, metaKey: false });
+
+   assert.equal(_zoomCalls.length, 1);
+});
+
+
+test('Test_CreatePanzoom_TestWidePlainWheel_ExpectZoom', () => {
+   PanzoomAdapter.createPanzoom(_mapInner, { contain: AppConfig.DEFAULT_MAP_CONTAIN });
+   _parent.listeners.wheel({ ctrlKey: false, metaKey: false });
+
+   assert.equal(_zoomCalls.length, 1);
+});
+
+
+test('Test_CreatePanzoom_TestStackedLayout_ExpectVerticalTouchScrollAllowed', () => {
+   _stackedMatches = true;
+
+   PanzoomAdapter.createPanzoom(_mapInner, { contain: AppConfig.DEFAULT_MAP_CONTAIN });
+
+   assert.deepEqual(_touchActions, [PanzoomAdapter.STACKED_TOUCH_ACTION]);
+});
+
+
+test('Test_CreatePanzoom_TestWideLayout_ExpectDefaultTouchAction', () => {
+   PanzoomAdapter.createPanzoom(_mapInner, { contain: AppConfig.DEFAULT_MAP_CONTAIN });
+
+   assert.deepEqual(_touchActions, [PanzoomAdapter.DEFAULT_TOUCH_ACTION]);
+});
+
+
 test('Test_CreatePanzoom_TestContain_ExpectWiredPanzoom', () => {
    const parent = document.createElement('div');
    const mapInner = document.createElement('div');
@@ -36,6 +119,7 @@ test('Test_CreatePanzoom_TestContain_ExpectWiredPanzoom', () => {
    const contain = AppConfig.DEFAULT_MAP_CONTAIN;
    const panzoom = {
       zoomWithWheel: () => {},
+      setOptions: () => {},
    };
    const originalGlobal = globalThis.Panzoom;
    const originalHandler = PanzoomLabelPresenter.createSvgLabelVisibilityHandler;
