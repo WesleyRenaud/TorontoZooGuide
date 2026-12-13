@@ -7,6 +7,12 @@ import pytest
 from api.guardians.data_access.guardians_talk_schedule_name_provider import GuardiansTalkScheduleNameProvider
 from api.guardians.domain.guardians_talk_option import GuardiansTalkOption
 
+DATE_2026_08_01 = '2026-08-01'
+DATE_2026_09_01 = '2026-09-01'
+DATE_2026_09_15 = '2026-09-15'
+DATE_2026_09_30 = '2026-09-30'
+DATE_2026_10_01 = '2026-10-01'
+TIME_2_00_PM = '2:00 PM'
 
 TODAY = '2026-09-16'
 LION = 'African Lion'
@@ -85,20 +91,20 @@ def Test_FetchScheduledTalkNames_TestCurrentAndFuture_ExpectDistinctSortedTalks(
       guardians_talk_schedule_name_conn,
       talk_name=LION,
       location=AFRICA,
-      start_date='2026-09-01',
-      end_date='2026-09-30' )
+      start_date=DATE_2026_09_01,
+      end_date=DATE_2026_09_30 )
    _insert_schedule(
       guardians_talk_schedule_name_conn,
       talk_name=LION,
       location=AFRICA,
-      start_date='2026-09-01',
-      end_date='2026-09-30',
-      talk_time='2:00 PM' )
+      start_date=DATE_2026_09_01,
+      end_date=DATE_2026_09_30,
+      talk_time=TIME_2_00_PM )
    _insert_schedule(
       guardians_talk_schedule_name_conn,
       talk_name=TIGER,
       location=AFRICA,
-      start_date='2026-10-01',
+      start_date=DATE_2026_10_01,
       end_date='2026-10-15' )
 
    scheduled_talk_names = GuardiansTalkScheduleNameProvider.fetch_scheduled_talk_names(
@@ -122,16 +128,16 @@ def Test_FetchScheduledTalkNames_TestSameTalkName_ExpectEnclosureNames(
       guardians_talk_schedule_name_conn,
       talk_name=talk_name,
       location=AFRICA,
-      start_date='2026-09-01',
-      end_date='2026-09-30',
+      start_date=DATE_2026_09_01,
+      end_date=DATE_2026_09_30,
       enclosure_name=outdoor )
    _insert_schedule(
       guardians_talk_schedule_name_conn,
       talk_name=talk_name,
       location=AFRICA,
-      start_date='2026-09-01',
-      end_date='2026-09-30',
-      talk_time='2:00 PM',
+      start_date=DATE_2026_09_01,
+      end_date=DATE_2026_09_30,
+      talk_time=TIME_2_00_PM,
       enclosure_name=giraffe_house )
 
    scheduled_talk_names = GuardiansTalkScheduleNameProvider.fetch_scheduled_talk_names(
@@ -152,8 +158,8 @@ def Test_FetchScheduledTalkNames_TestExpired_ExpectExcluded(
       guardians_talk_schedule_name_conn,
       talk_name=LION,
       location=AFRICA,
-      start_date='2026-08-01',
-      end_date='2026-09-15' )
+      start_date=DATE_2026_08_01,
+      end_date=DATE_2026_09_15 )
 
    scheduled_talk_names = GuardiansTalkScheduleNameProvider.fetch_scheduled_talk_names(
       guardians_talk_schedule_name_conn,
@@ -169,7 +175,7 @@ def Test_FetchScheduledTalkNames_TestEndingToday_ExpectIncluded(
       guardians_talk_schedule_name_conn,
       talk_name=LION,
       location=AFRICA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=TODAY )
 
    scheduled_talk_names = GuardiansTalkScheduleNameProvider.fetch_scheduled_talk_names(
@@ -186,8 +192,8 @@ def Test_FetchScheduledTalkNames_TestOtherLocation_ExpectExcluded(
       guardians_talk_schedule_name_conn,
       talk_name=TIGER,
       location=EURASIA,
-      start_date='2026-09-01',
-      end_date='2026-09-30' )
+      start_date=DATE_2026_09_01,
+      end_date=DATE_2026_09_30 )
 
    scheduled_talk_names = GuardiansTalkScheduleNameProvider.fetch_scheduled_talk_names(
       guardians_talk_schedule_name_conn,
@@ -212,13 +218,13 @@ def Test_FetchScheduledTalkLocations_TestCurrentAndFuture_ExpectDistinctSortedLo
       guardians_talk_schedule_name_conn,
       talk_name=LION,
       location=AFRICA,
-      start_date='2026-09-01',
-      end_date='2026-09-30' )
+      start_date=DATE_2026_09_01,
+      end_date=DATE_2026_09_30 )
    _insert_schedule(
       guardians_talk_schedule_name_conn,
       talk_name=TIGER,
       location=EURASIA,
-      start_date='2026-10-01',
+      start_date=DATE_2026_10_01,
       end_date=None )
 
    scheduled_talk_locations = GuardiansTalkScheduleNameProvider.fetch_scheduled_talk_locations(
@@ -234,8 +240,8 @@ def Test_FetchScheduledTalkLocations_TestExpired_ExpectExcluded(
       guardians_talk_schedule_name_conn,
       talk_name=LION,
       location=AFRICA,
-      start_date='2026-08-01',
-      end_date='2026-09-15' )
+      start_date=DATE_2026_08_01,
+      end_date=DATE_2026_09_15 )
 
    scheduled_talk_locations = GuardiansTalkScheduleNameProvider.fetch_scheduled_talk_locations(
       guardians_talk_schedule_name_conn,
@@ -250,7 +256,7 @@ def Test_FetchScheduledTalkLocations_TestEndingToday_ExpectIncluded(
       guardians_talk_schedule_name_conn,
       talk_name=LION,
       location=AFRICA,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=TODAY )
 
    scheduled_talk_locations = GuardiansTalkScheduleNameProvider.fetch_scheduled_talk_locations(

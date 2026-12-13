@@ -23,6 +23,26 @@ from tools.checks.paths import Paths
 from tools.fix.send_summary import SendSummary as send_summary
 import tools.fix.send_summary as send_summary_module
 
+AFRICA_SAVANNA = 'Africa Savanna'
+AMERICAS_PAVILION = 'Americas Pavilion'
+ANIMAL_LIST = 'Animal list'
+ATTRACTIONS_CLOSED_FOR_THE_SEASON = 'Attractions closed for the season'
+CLOSURE_UPDATES = '>Closure Updates<'
+COCOA_FLOW = 'Cocoa Flow'
+COULD_NOT_FETCH_THE_PAGE = 'Could not fetch the page.'
+DATE_2027_01_01 = '2027-01-01'
+GIFT_SHOPS = '>Gift Shops<'
+GIFT_SHOPS_CLOSED_FOR_THE_SEASON = 'Gift shops closed for the season'
+GUARDIANS_TALKS = 'Guardians Talks'
+KIDS_ZOO = 'Kids Zoo'
+LOGIN_FAILED = 'login failed'
+POLAR_BEAR = 'Polar Bear'
+RESTAURANTS_CLOSED_FOR_THE_SEASON = 'Restaurants closed for the season'
+SNACK_HUT = 'Snack Hut'
+SNOW_LEOPARD = 'Snow Leopard'
+SPLASH_ISLAND = 'Splash Island'
+WILD_ENCOUNTERS = '>Wild Encounters<'
+ZOO_HOURS = 'Zoo Hours'
 
 class CheckRun( NamedTuple ):
    body: str
@@ -78,7 +98,7 @@ class FakeSmtp():
 
 class FailingSmtp( FakeSmtp ):
    def login( self, username: str, password: str ) -> None:
-      raise OSError( 'login failed' )
+      raise OSError( LOGIN_FAILED )
 
 
 def _output_file( path: Path, body: str ) -> Path:
@@ -143,7 +163,7 @@ def Test_ParseReport_TestSample_ExpectSectionsAndCounts() -> None:
    report = CheckReportParser.parse_report( CLEAR_REPORT )
 
    assert report.error_count == 1
-   assert report.counts[ 0 ] == Count( label='Zoo Hours', count=1 )
+   assert report.counts[ 0 ] == Count( label=ZOO_HOURS, count=1 )
    assert report.counts[ 1 ] == Count( label='Animals', count=0 )
    assert report.counts[ 2 ] == Count( label='Closure Updates', count=0 )
    assert report.counts[ 3 ] == Count( label='Exhibits', count=0 )
@@ -156,7 +176,7 @@ def Test_ParseReport_TestSample_ExpectSectionsAndCounts() -> None:
    assert report.sections[ 0 ].note.startswith( CheckReport.text( 'checks.bookingDatesCompared' ) )
    assert report.sections[ 1 ].note.startswith( 'The seasonal curves' )
    assert report.sections[ 2 ].categories[ 0 ].count == 1
-   assert report.sections[ 2 ].categories[ 0 ].items[ 0 ].title.startswith( '2027-01-01' )
+   assert report.sections[ 2 ].categories[ 0 ].items[ 0 ].title.startswith( DATE_2027_01_01 )
    assert report.sections[ 2 ].categories[ 0 ].items[ 0 ].details == [ 'Website: daily' ]
 
 
@@ -186,21 +206,21 @@ def Test_RenderHtml_TestAnimalCatalogAndOffDisplay_ExpectOneSection() -> None:
    html = CheckEmailRenderer.render_html( body, 1 )
 
    assert html.count( '>Animals<' ) == 2
-   assert 'Animal list' not in html
+   assert ANIMAL_LIST not in html
    assert 'Animals off display' not in html
    assert CheckReport.text( 'checks.websiteOnly' ) in html
    assert 'Capybara' in html
-   assert 'Americas Pavilion' in html
-   colors = ExhibitRegionColors.place_colors( 'Americas Pavilion' )
+   assert AMERICAS_PAVILION in html
+   colors = ExhibitRegionColors.place_colors( AMERICAS_PAVILION )
    assert colors.background in html
    assert colors.foreground in html
    assert CheckReport.text( 'checks.offForSeasonWebsiteOnly' ) in html
-   assert 'Polar Bear' in html
+   assert POLAR_BEAR in html
    assert '<img ' not in html
-   assert html.index( '>Animals<' ) < html.index( '>Wild Encounters<' )
-   assert html.index( '>Wild Encounters<' ) < html.index( 'Polar Bear' )
-   assert html.index( '>Wild Encounters<' ) < html.index( 'Marabou Stork' )
-   assert html.index( '>Wild Encounters<' ) < html.index( 'Capybara' )
+   assert html.index( '>Animals<' ) < html.index( WILD_ENCOUNTERS )
+   assert html.index( WILD_ENCOUNTERS ) < html.index( POLAR_BEAR )
+   assert html.index( WILD_ENCOUNTERS ) < html.index( 'Marabou Stork' )
+   assert html.index( WILD_ENCOUNTERS ) < html.index( 'Capybara' )
 
 
 def Test_RenderHtml_TestClosureUpdate_ExpectOwnTab() -> None:
@@ -219,7 +239,7 @@ def Test_RenderHtml_TestClosureUpdate_ExpectOwnTab() -> None:
    )
    html = CheckEmailRenderer.render_html( body, 1 )
 
-   assert html.count( '>Closure Updates<' ) == 2
+   assert html.count( CLOSURE_UPDATES ) == 2
    assert html.count( '>Animals<' ) == 1
 
 
@@ -249,7 +269,7 @@ def Test_RenderHtml_TestChecksRunFirst_ExpectCardsFollowTabs() -> None:
    html = CheckEmailRenderer.render_html( body, 1 )
    animals = html.index( '>Animals<', html.index( '>Animals<' ) + 1 )
    exhibits = html.index( '>Exhibits<', html.index( '>Exhibits<' ) + 1 )
-   encounters = html.index( '>Wild Encounters<', html.index( '>Wild Encounters<' ) + 1 )
+   encounters = html.index( WILD_ENCOUNTERS, html.index( WILD_ENCOUNTERS ) + 1 )
 
    assert animals < exhibits < encounters
 
@@ -275,14 +295,14 @@ def Test_RenderHtml_TestSplitAnimalCatalog_ExpectBothSides() -> None:
    html = CheckEmailRenderer.render_html( body, 1 )
 
    assert html.count( '>Animals<' ) == 2
-   assert 'Animal list' not in html
+   assert ANIMAL_LIST not in html
    assert 'Tiger' in html
    assert 'Penguin' in html
    assert html.index( 'Tiger' ) < html.index( 'Penguin' )
 
 
 def Test_EmbedLocalImages_TestAppPhoto_ExpectShortContentId() -> None:
-   photo = AnimalDetailImage.source( 'Africa Savanna', 'Red Panda' )
+   photo = AnimalDetailImage.source( AFRICA_SAVANNA, 'Red Panda' )
    embedded = CheckEmailRenderer.embed_local_images(
       f'<img src="{ CheckEmailRenderer.image_src( photo ) }">'
    )
@@ -294,7 +314,7 @@ def Test_EmbedLocalImages_TestAppPhoto_ExpectShortContentId() -> None:
 
 
 def Test_RenderHtml_TestCorrectedOffDisplay_ExpectPhotoExhibitAndCorrection() -> None:
-   photo = AnimalDetailImage.source( 'Kids Zoo', "Harris's Hawk" )
+   photo = AnimalDetailImage.source( KIDS_ZOO, "Harris's Hawk" )
    body = textwrap.dedent(
       f"""\
       { CheckReport.heading( 'seasonalOffDisplay', date( 2026, 11, 7 ) ) }
@@ -312,17 +332,17 @@ def Test_RenderHtml_TestCorrectedOffDisplay_ExpectPhotoExhibitAndCorrection() ->
       """
    )
    html = CheckEmailRenderer.render_html( body, 1 )
-   colors = ExhibitRegionColors.place_colors( 'Kids Zoo' )
+   colors = ExhibitRegionColors.place_colors( KIDS_ZOO )
 
    assert f'<span style="color:{ colors.foreground };">Harris&#x27;s Hawk</span>' in html
-   assert 'Kids Zoo' in html
+   assert KIDS_ZOO in html
    assert colors.background in html
    assert colors.foreground in html
    image = CheckEmailRenderer.image_src( photo )
    label = f'<span style="color:{ colors.foreground };">Harris&#x27;s Hawk</span>'
    correction = CheckReport.text( 'checks.setOffDisplayForSeasonFrom' )
    assert image in html
-   assert html.index( '>Wild Encounters<' ) < html.index( image )
+   assert html.index( WILD_ENCOUNTERS ) < html.index( image )
    assert html.index( image ) < html.index( label ) < html.index( correction )
    assert '</tr>' in html[ html.index( image ):html.index( label ) ]
    assert f'border:3px solid { colors.foreground }' in html
@@ -338,7 +358,7 @@ def Test_RenderHtml_TestCorrectedOffDisplay_ExpectPhotoExhibitAndCorrection() ->
 
 
 def Test_RenderHtml_TestCorrectedAppOffDisplay_ExpectPhotoExhibitAndCorrection() -> None:
-   photo = AnimalDetailImage.source( 'Kids Zoo', 'Abyssinian Ground Hornbill' )
+   photo = AnimalDetailImage.source( KIDS_ZOO, 'Abyssinian Ground Hornbill' )
    body = textwrap.dedent(
       f"""\
       { CheckReport.heading( 'seasonalOffDisplay', date( 2027, 3, 15 ) ) }
@@ -354,7 +374,7 @@ def Test_RenderHtml_TestCorrectedAppOffDisplay_ExpectPhotoExhibitAndCorrection()
       """
    )
    html = CheckEmailRenderer.render_html( body, 1 )
-   colors = ExhibitRegionColors.place_colors( 'Kids Zoo' )
+   colors = ExhibitRegionColors.place_colors( KIDS_ZOO )
    image = CheckEmailRenderer.image_src( photo )
    label = f'<span style="color:{ colors.foreground };">Abyssinian Ground Hornbill</span>'
 
@@ -395,28 +415,28 @@ def Test_RenderHtml_TestAttractionChecks_ExpectSecondTabAndOneSection() -> None:
    html = CheckEmailRenderer.render_html( body, 1 )
    green = ColorTokens.color( ColorToken.BRAND_PRIMARY )
    danger = ColorTokens.color( ColorToken.DANGER )
-   attractions = html[ html.index( '>Attractions<' ):html.index( '>Wild Encounters<' ) ]
+   attractions = html[ html.index( '>Attractions<' ):html.index( WILD_ENCOUNTERS ) ]
 
    assert html.index( '>Animals<' ) < html.index( '>Attractions<' )
-   assert html.index( '>Attractions<' ) < html.index( '>Wild Encounters<' )
+   assert html.index( '>Attractions<' ) < html.index( WILD_ENCOUNTERS )
    assert html.count( '>Attractions<' ) == 2
-   assert 'Attractions closed for the season' not in html
+   assert ATTRACTIONS_CLOSED_FOR_THE_SEASON not in html
    assert 'Attraction list' not in html
    assert '>2<' in attractions
    assert f'color:{ danger }' in attractions
    assert f'color:{ green };">{ closed }' in html
    assert f'color:{ danger };">{ website_only }' in html
-   photo = AttractionDetailImage.source( 'Splash Island' )
+   photo = AttractionDetailImage.source( SPLASH_ISLAND )
    image = CheckEmailRenderer.image_src( photo )
    colors = ExhibitRegionColors.region_colors( 'Discovery Zone' )
 
    assert image in html
    assert f'color:{ colors.foreground };">Splash Island' in html
    assert f'border:3px solid { colors.foreground }' in html
-   assert html.index( image ) < html.index( 'Splash Island' )
+   assert html.index( image ) < html.index( SPLASH_ISLAND )
    assert CheckReport.text( 'checks.photo' ) not in html
-   assert html.index( '>Attractions<' ) < html.index( 'Splash Island' )
-   assert html.index( 'Splash Island' ) < html.index( 'Stingray Bay' )
+   assert html.index( '>Attractions<' ) < html.index( SPLASH_ISLAND )
+   assert html.index( SPLASH_ISLAND ) < html.index( 'Stingray Bay' )
 
 
 def Test_RenderHtml_TestRestaurantAndGiftShopChecks_ExpectOneSectionEach() -> None:
@@ -458,24 +478,24 @@ def Test_RenderHtml_TestRestaurantAndGiftShopChecks_ExpectOneSectionEach() -> No
    )
    html = CheckEmailRenderer.render_html( body, 1 )
    restaurant_title = html.index( '>Restaurants<', html.index( '>Restaurants<' ) + 1 )
-   gift_shop_title = html.index( '>Gift Shops<', html.index( '>Gift Shops<' ) + 1 )
+   gift_shop_title = html.index( GIFT_SHOPS, html.index( GIFT_SHOPS ) + 1 )
    restaurants = html[ restaurant_title:gift_shop_title ]
    gift_shops = html[ gift_shop_title: ]
 
    assert html.count( '>Restaurants<' ) == 2
-   assert html.count( '>Gift Shops<' ) == 2
-   assert 'Restaurants closed for the season' not in html
+   assert html.count( GIFT_SHOPS ) == 2
+   assert RESTAURANTS_CLOSED_FOR_THE_SEASON not in html
    assert 'Restaurant list' not in html
-   assert 'Gift shops closed for the season' not in html
+   assert GIFT_SHOPS_CLOSED_FOR_THE_SEASON not in html
    assert 'Gift shop list' not in html
    assert html.count( f'>{ closed }<' ) == 2
-   assert 'Cocoa Flow' in restaurants
-   assert 'Snack Hut' in restaurants
+   assert COCOA_FLOW in restaurants
+   assert SNACK_HUT in restaurants
    assert 'Grill' in restaurants
    assert 'Eurasia Wilds Outpost' in gift_shops
    assert 'Twiga Market' in gift_shops
-   assert restaurants.index( 'Cocoa Flow' ) < restaurants.index( 'Snack Hut' )
-   assert restaurants.index( 'Snack Hut' ) < restaurants.index( 'Grill' )
+   assert restaurants.index( COCOA_FLOW ) < restaurants.index( SNACK_HUT )
+   assert restaurants.index( SNACK_HUT ) < restaurants.index( 'Grill' )
 
 
 def Test_RenderHtml_TestRepeatedScheduleHeadings_ExpectOneCardEach() -> None:
@@ -511,11 +531,11 @@ def Test_RenderHtml_TestRepeatedScheduleHeadings_ExpectOneCardEach() -> None:
    )
    html = CheckEmailRenderer.render_html( body, 1 )
 
-   assert html.count( '>Wild Encounters<' ) == 2
+   assert html.count( WILD_ENCOUNTERS ) == 2
    assert html.count( '>Guardians Talks<' ) == 2
    assert html.index( 'Giraffe' ) < html.index( 'Kangaroo' )
-   assert html.index( 'Kangaroo' ) < html.index( 'Snow Leopard' )
-   assert html.index( 'Snow Leopard' ) < html.index( 'Penguin' )
+   assert html.index( 'Kangaroo' ) < html.index( SNOW_LEOPARD )
+   assert html.index( SNOW_LEOPARD ) < html.index( 'Penguin' )
 
 
 def Test_RenderHtml_TestAllAnimalErrorsFixed_ExpectGreenTotal() -> None:
@@ -537,7 +557,7 @@ def Test_RenderHtml_TestAllAnimalErrorsFixed_ExpectGreenTotal() -> None:
    html = CheckEmailRenderer.render_html( body, 0 )
    green = ColorTokens.color( ColorToken.BRAND_PRIMARY )
    danger = ColorTokens.color( ColorToken.DANGER )
-   animals = html[ html.index( '>Animals<' ):html.index( '>Closure Updates<' ) ]
+   animals = html[ html.index( '>Animals<' ):html.index( CLOSURE_UPDATES ) ]
    detected = CheckReportParser.format_detected( 2, 2 )
 
    assert detected in html
@@ -552,7 +572,7 @@ def Test_RenderHtml_TestAllAnimalErrorsFixed_ExpectGreenTotal() -> None:
 
 
 def Test_RenderHtml_TestViewingAlertFixed_ExpectGreenCountAndPhoto() -> None:
-   photo = AnimalDetailImage.source( 'Tundra Trek', 'Polar Bear' )
+   photo = AnimalDetailImage.source( 'Tundra Trek', POLAR_BEAR )
    title = CheckReport.text( 'checks.animalAlerts' )
    body = textwrap.dedent(
       f"""\
@@ -574,7 +594,7 @@ def Test_RenderHtml_TestViewingAlertFixed_ExpectGreenCountAndPhoto() -> None:
    html = CheckEmailRenderer.render_html( body, 0 )
    green = ColorTokens.color( ColorToken.BRAND_PRIMARY )
    danger = ColorTokens.color( ColorToken.DANGER )
-   animals = html[ html.index( '>Animals<' ):html.index( '>Closure Updates<' ) ]
+   animals = html[ html.index( '>Animals<' ):html.index( CLOSURE_UPDATES ) ]
 
    assert f'color:{ green };">{ title }' in html
    assert danger not in animals
@@ -605,7 +625,7 @@ def Test_RenderHtml_TestViewingAlertRemoved_ExpectGreenCount() -> None:
    html = CheckEmailRenderer.render_html( body, 0 )
    green = ColorTokens.color( ColorToken.BRAND_PRIMARY )
    danger = ColorTokens.color( ColorToken.DANGER )
-   animals = html[ html.index( '>Animals<' ):html.index( '>Closure Updates<' ) ]
+   animals = html[ html.index( '>Animals<' ):html.index( CLOSURE_UPDATES ) ]
 
    assert f'color:{ green };">{ title }' in html
    assert 'Pemba is moving to a new zoo.' in html
@@ -646,7 +666,7 @@ def Test_RenderHtml_TestOneErrorFixed_ExpectFixedHeadline() -> None:
 def Test_RenderHtml_TestFixedAndCatalogueMiss_ExpectGreenFixAndDangerMiss() -> None:
    fixed_title = CheckReport.text( 'checks.offForSeasonAppOnly' )
    missed_title = CheckReport.text( 'checks.websiteCatalogueNotInApp' )
-   photo = AnimalDetailImage.source( 'Africa Savanna', 'Tiger' )
+   photo = AnimalDetailImage.source( AFRICA_SAVANNA, 'Tiger' )
    body = textwrap.dedent(
       f"""\
       Seasonal off-display check for 2026-11-04.
@@ -675,14 +695,14 @@ def Test_RenderHtml_TestFixedAndCatalogueMiss_ExpectGreenFixAndDangerMiss() -> N
    detected = CheckReportParser.format_detected( 2, 1 )
 
    assert f'color:{ danger };">{ detected }' in html
-   animals = html[ html.index( '>Animals<' ):html.index( '>Closure Updates<' ) ]
+   animals = html[ html.index( '>Animals<' ):html.index( CLOSURE_UPDATES ) ]
    assert '>2<' in animals
    assert f'color:{ danger }' in animals
-   assert html.index( '>Wild Encounters<' ) < html.index( 'Warthog' )
+   assert html.index( WILD_ENCOUNTERS ) < html.index( 'Warthog' )
    assert f'color:{ green };">{ fixed_title }' in html
    assert f'color:{ danger };">{ missed_title }' in html
    assert CheckReport.text( 'checks.appOnly' ) not in html
-   colors = ExhibitRegionColors.place_colors( 'Africa Savanna' )
+   colors = ExhibitRegionColors.place_colors( AFRICA_SAVANNA )
    assert f'color:{ colors.foreground };">Tiger' in html
    image = CheckEmailRenderer.image_src( photo )
    assert image in html
@@ -697,7 +717,7 @@ def Test_RenderHtml_TestIssues_ExpectStyledDetails() -> None:
    assert CheckReportParser.format_detected( 1, 0 ) in html
    assert CheckReportParser.format_fixed_count( 0 ) not in html
    assert 'Wednesday, November 4, 2026' in html
-   assert 'Zoo Hours' in html
+   assert ZOO_HOURS in html
    assert '2027-01-01 to 2027-03-12' in html
    assert 'The seasonal curves are not ramping down' not in html
    assert CheckReport.text( 'checks.bookingDatesCompared' ) not in html
@@ -725,8 +745,8 @@ def Test_RenderHtml_TestClear_ExpectAllClear() -> None:
    assert CheckReportParser.format_fixed_count( 0 ) not in html
    assert CheckReport.text( 'checks.status.websiteMatches' ) in html
    assert 'height:64px' in html[ html.index( 'Animals' ) - 240:html.index( 'Animals' ) ]
-   assert 'height:64px' in html[ html.index( 'Guardians Talks' ) - 240:html.index( 'Guardians Talks' ) ]
-   assert '2027-01-01' not in html
+   assert 'height:64px' in html[ html.index( GUARDIANS_TALKS ) - 240:html.index( GUARDIANS_TALKS ) ]
+   assert DATE_2027_01_01 not in html
 
 
 def Test_RenderHtml_TestFailure_ExpectCrash() -> None:
@@ -780,8 +800,8 @@ def Test_SubjectFor_TestFixedErrors_ExpectAllErrors() -> None:
 
 
 def Test_SubjectFor_TestFailedCheck_ExpectCrash() -> None:
-   with pytest.raises( RuntimeError, match='Could not fetch the page.' ):
-      CheckReportParser.subject_for( 'Could not fetch the page.', 2 )
+   with pytest.raises( RuntimeError, match=COULD_NOT_FETCH_THE_PAGE ):
+      CheckReportParser.subject_for( COULD_NOT_FETCH_THE_PAGE, 2 )
 
 
 def Test_SendSummary_TestMessage_ExpectLoginAndSend(
@@ -823,7 +843,7 @@ def Test_SendSummary_TestMessage_ExpectLoginAndSend(
 
 def Test_SendSummary_TestAppPhoto_ExpectRelatedImage(
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   photo = AnimalDetailImage.source( 'Africa Savanna', 'Warthog' )
+   photo = AnimalDetailImage.source( AFRICA_SAVANNA, 'Warthog' )
    FakeSmtp.instances = []
    monkeypatch.setattr( send_summary_module.smtplib, 'SMTP', FakeSmtp )
 
@@ -831,7 +851,7 @@ def Test_SendSummary_TestAppPhoto_ExpectRelatedImage(
       CheckReport.heading( 'seasonalOffDisplay', date( 2026, 11, 7 ) ) + '\n\n'
       + CheckReport.category_line( 'checks.offForSeasonWebsiteOnly', 1 )
       + '\n  '
-      + AppStringProvider.format( 'format.middleDotPair', first='Warthog', second='Africa Savanna' )
+      + AppStringProvider.format( 'format.middleDotPair', first='Warthog', second=AFRICA_SAVANNA )
       + '\n    '
       + CheckReport.text( 'checks.photo' )
       + photo
@@ -899,7 +919,7 @@ def Test_Main_TestSmtpFailure_ExpectExitCode2(
 
    captured = capsys.readouterr()
    assert result == 2
-   assert 'login failed' in captured.err
+   assert LOGIN_FAILED in captured.err
 
 
 def Test_Main_TestPreview_ExpectOpenedHtml(
@@ -1023,7 +1043,7 @@ def Test_Main_TestNoArgs_ExpectCheckEmailed(
    captured = capsys.readouterr()
    assert result == 1
    assert captured.out == summary + '\n'
-   assert 'Zoo Hours' not in captured.out
+   assert ZOO_HOURS not in captured.out
    assert report not in captured.err
    assert FakeSmtp.instances[ 0 ].sent is not None
 
@@ -1093,10 +1113,10 @@ def Test_RenderHtml_TestAmenityWindowChecks_ExpectFoldedSections() -> None:
 
    assert html.count( '>Attractions<' ) == 2
    assert html.count( '>Restaurants<' ) == 2
-   assert html.count( '>Gift Shops<' ) == 2
-   assert 'Attractions closed for the season' not in html
-   assert 'Restaurants closed for the season' not in html
-   assert 'Gift shops closed for the season' not in html
+   assert html.count( GIFT_SHOPS ) == 2
+   assert ATTRACTIONS_CLOSED_FOR_THE_SEASON not in html
+   assert RESTAURANTS_CLOSED_FOR_THE_SEASON not in html
+   assert GIFT_SHOPS_CLOSED_FOR_THE_SEASON not in html
    assert html.count( f'>{ windows }<' ) == 3
 
 

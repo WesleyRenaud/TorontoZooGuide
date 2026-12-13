@@ -13,6 +13,9 @@ from api.shared.enums.position import Position
 from api.transportation.data_access.transportation_animal_provider import TransportationAnimalProvider
 from api.transportation.data_access.transportation_animal_record import TransportationAnimalRecord
 
+CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_10_AM = '10:10 AM'
 
 SYNC_SCHEMA = """
 CREATE TABLE ItineraryDate (
@@ -63,7 +66,7 @@ CREATE TABLE TransportationAnimal (
 
 GIRAFFE = TransportationAnimalRecord(
    transportation='Zoomobile',
-   from_station='Canadian Domain Zoomobile Station',
+   from_station=CANADIAN_DOMAIN_ZOOMOBILE_STATION,
    to_station='Africa Zoomobile Station',
    species='Masai Giraffe',
    exhibit='Africa Savanna',
@@ -72,7 +75,7 @@ GIRAFFE = TransportationAnimalRecord(
 ZEBRA = TransportationAnimalRecord(
    transportation='Zoomobile',
    from_station='Main Zoomobile Station',
-   to_station='Canadian Domain Zoomobile Station',
+   to_station=CANADIAN_DOMAIN_ZOOMOBILE_STATION,
    species="Grevy's Zebra",
    exhibit='Canadian Domain',
    enclosure_name='Savanna Grasslands',
@@ -299,8 +302,8 @@ def Test_Apply_TestMatchingLegs_ExpectInsertedWithoutTimes(
 def Test_Apply_TestGuestOwnedRow_ExpectSkipped(
       sync_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   start_time = '10:00 AM'
-   end_time = '10:10 AM'
+   start_time = TIME_10_00_AM
+   end_time = TIME_10_10_AM
    _insert_giraffe_leg( sync_conn )
    _insert_animal(
       sync_conn,
@@ -506,8 +509,8 @@ def Test_PromoteSavedAnimals_TestTransportationRow_ExpectDeleted(
 
 def Test_PromoteSavedAnimals_TestGuestRow_ExpectKept(
       sync_conn: sqlite3.Connection ) -> None:
-   start_time = '10:00 AM'
-   end_time = '10:10 AM'
+   start_time = TIME_10_00_AM
+   end_time = TIME_10_10_AM
    saved_animal = AnimalDiff(
       species=GIRAFFE.species,
       exhibit=GIRAFFE.exhibit,

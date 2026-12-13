@@ -7,11 +7,13 @@ from tools.checks.color_token import ColorToken
 from tools.checks.color_tokens import ColorTokens
 from tools.checks.detail_item import DetailItem
 
+DECEMBER_14_2026 = 'December 14, 2026'
+WINDOWS_WHICH_DO_NOT_ALIGN = 'Windows which do not align'
 
 def Test_CategoryIsFixed_TestExtendedViewingAlert_ExpectFixed() -> None:
    detail = (
       AppStringProvider.format( 'checks.extendedViewingAlertThrough' )
-      + 'December 14, 2026'
+      + DECEMBER_14_2026
       + AppStringProvider.format( 'checks.period' )
    )
    category = Category(
@@ -31,11 +33,11 @@ def Test_CategoryIsFixed_TestExtendedViewingAlert_ExpectFixed() -> None:
 def Test_CategoryIsFixed_TestExtendedClosureUpdate_ExpectFixed() -> None:
    detail = (
       AppStringProvider.format( 'checks.extendedUpdateThrough' )
-      + 'December 14, 2026'
+      + DECEMBER_14_2026
       + AppStringProvider.format( 'checks.period' )
    )
    category = Category(
-      'Windows which do not align',
+      WINDOWS_WHICH_DO_NOT_ALIGN,
       1,
       [
          DetailItem(
@@ -74,7 +76,7 @@ def Test_CategoryIsFixed_TestViewingHours_ExpectFixed() -> None:
       'checks.trimmedViewingHoursThrough',
    )
    category = Category(
-      'Windows which do not align',
+      WINDOWS_WHICH_DO_NOT_ALIGN,
       len( phrases ),
       [
          DetailItem( 'Otter · Americas Pavilion', [ AppStringProvider.format( phrase ) ] )

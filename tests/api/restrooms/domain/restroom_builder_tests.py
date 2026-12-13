@@ -7,6 +7,8 @@ from api.restrooms.domain.restroom_builder import RestroomBuilder
 from api.restrooms.domain.restroom_context import RestroomContext
 from api.shared.enums.position import Position
 
+DATE_2026_06_01 = '2026-06-01'
+DATE_2026_06_30 = '2026-06-30'
 
 RESTROOM_NAME = 'Entrance Restroom'
 CLOSED_MESSAGE = 'Closed for testing.'
@@ -22,8 +24,8 @@ def _restroom_record( **overrides: object ) -> RestroomRecord:
       'y_coord': 2.0,
       'is_closed': True,
       'closed_message': CLOSED_MESSAGE,
-      'closed_start': '2026-06-01',
-      'closed_end': '2026-06-30',
+      'closed_start': DATE_2026_06_01,
+      'closed_end': DATE_2026_06_30,
       'alert_message': None,
       'alert_start_date': None,
       'alert_end_date': None,
@@ -53,8 +55,8 @@ def Test_IsAlertActive_TestActiveAlert_ExpectTrue() -> None:
    flag = RestroomBuilder.is_alert_active(
       _restroom_record(
          alert_message=ALERT_MESSAGE,
-         alert_start_date='2026-06-01',
-         alert_end_date='2026-06-30' ),
+         alert_start_date=DATE_2026_06_01,
+         alert_end_date=DATE_2026_06_30 ),
       VISIT_DATE )
 
    assert flag is True

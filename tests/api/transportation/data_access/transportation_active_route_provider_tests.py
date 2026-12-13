@@ -8,6 +8,7 @@ import pytest
 from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.transportation_active_route_provider import TransportationActiveRouteProvider
 
+DATE_2026_01_01 = '2026-01-01'
 
 TRANSPORTATION_ACTIVE_ROUTE_PROVIDER_SCHEMA = """
 CREATE TABLE TransportationRoute (
@@ -136,7 +137,7 @@ def Test_FetchActiveTransportationRoute_TestExpiredOnly_ExpectNone(
             )
             VALUES ( ?, ?, ?, ? );
       """,
-      ( TransportationName.ZOOMOBILE, '2026-01-01', '2026-03-31', WINTER ),
+      ( TransportationName.ZOOMOBILE, DATE_2026_01_01, '2026-03-31', WINTER ),
    )
    transportation_active_route_provider_conn.commit()
 
@@ -160,7 +161,7 @@ def Test_FetchActiveTransportationRoute_TestOpenEndedAndNewerStart_ExpectNewestR
             VALUES ( ?, ?, ?, ? );
       """,
       [
-         ( TransportationName.ZOOMOBILE, '2026-01-01', None, WINTER ),
+         ( TransportationName.ZOOMOBILE, DATE_2026_01_01, None, WINTER ),
          ( TransportationName.ZOOMOBILE, '2026-06-01', '2026-08-31', SUMMER ),
       ],
    )

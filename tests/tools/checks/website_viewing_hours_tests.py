@@ -5,6 +5,7 @@ from typing import NamedTuple
 from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
 from tools.checks.website_viewing_hours import WebsiteViewingHours
 
+TIME_1_00_PM = '1:00 PM'
 
 class ViewingClock( NamedTuple ):
    species: str
@@ -68,7 +69,7 @@ def Test_Schedules_TestSpeciesPage_ExpectPathSpecies() -> None:
    placements = [ _placement( OTTER, AMERICAS ) ]
 
    assert _hours( page, 'animals/North American River Otter', placements ) == [
-      ViewingClock( OTTER, AMERICAS, '10:00 AM', '1:00 PM' ),
+      ViewingClock( OTTER, AMERICAS, '10:00 AM', TIME_1_00_PM ),
    ]
 
 
@@ -87,7 +88,7 @@ def Test_Schedules_TestNamedHeadingWithoutLink_ExpectThatSpecies() -> None:
    placements = [ _placement( GIRAFFE, SAVANNA ) ]
 
    assert _hours( page, 'giraffe', placements ) == [
-      ViewingClock( GIRAFFE, SAVANNA, '11:00 AM', '1:00 PM' ),
+      ViewingClock( GIRAFFE, SAVANNA, '11:00 AM', TIME_1_00_PM ),
    ]
 
 

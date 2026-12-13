@@ -12,6 +12,8 @@ from api.seed.migrations.migration_runner import MigrationRunner
 from api.seed.schema_creator import SchemaCreator
 from api.shared.enums.position import Position
 
+CREATE_TABLE_SHOULDNOTEXIST_ID_INTEGER = 'CREATE TABLE ShouldNotExist ( id INTEGER );'
+
 @pytest.fixture
 def migration_conn() -> sqlite3.Connection:
    conn = sqlite3.connect( ':memory:' )
@@ -45,7 +47,7 @@ def Test_RunOnCursor_TestAlreadyApplied_ExpectSkipped(
       ( '001_already_applied.sql', ),
    )
    migration_file = tmp_path / '001_already_applied.sql'
-   migration_file.write_text( 'CREATE TABLE ShouldNotExist ( id INTEGER );' )
+   migration_file.write_text( CREATE_TABLE_SHOULDNOTEXIST_ID_INTEGER )
    monkeypatch.setattr(
       MigrationRunner,
       'migration_files',
@@ -68,7 +70,7 @@ def Test_RunOnCursor_TestSkipBefore_ExpectRecordedWithoutExecuting(
       tmp_path: Path ) -> None:
    cursor = migration_conn.cursor()
    migration_file = tmp_path / '001_skip_me.sql'
-   migration_file.write_text( 'CREATE TABLE ShouldNotExist ( id INTEGER );' )
+   migration_file.write_text( CREATE_TABLE_SHOULDNOTEXIST_ID_INTEGER )
    monkeypatch.setattr(
       MigrationRunner,
       'migration_files',

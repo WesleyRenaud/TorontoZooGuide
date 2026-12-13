@@ -10,6 +10,7 @@ from api.itinerary.transportation.transportation_route_leg_segment import Transp
 from api.shared.duration_values import DurationValues
 from api.shared.enums.transportation_name import TransportationName
 
+DATE_2026_06_15 = '2026-06-15'
 
 MAIN = 'Main Zoomobile Station'
 CANADA = 'Canadian Domain Zoomobile Station'
@@ -25,7 +26,7 @@ SUMMER_LOOP = TransportationDayLoop(
 
 def Test_Resolve_TestVisitDateAndLoop_ExpectDurationSeconds(
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   visit_date = '2026-06-15'
+   visit_date = DATE_2026_06_15
    monkeypatch.setattr(
       ItineraryProvider,
       'fetch_itinerary_date',
@@ -59,7 +60,7 @@ def Test_Resolve_TestMissingVisitDate_ExpectNone(
 
 def Test_Resolve_TestMissingLoop_ExpectNone(
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   visit_date = '2026-06-15'
+   visit_date = DATE_2026_06_15
    monkeypatch.setattr(
       ItineraryProvider,
       'fetch_itinerary_date',

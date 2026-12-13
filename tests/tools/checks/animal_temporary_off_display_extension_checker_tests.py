@@ -12,6 +12,9 @@ from tools.checks.check_exit_code import CheckExitCode
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
+DATE_2026_11_20 = '2026-11-20'
+FEMALE_HERD = 'Female Herd'
+LAPSED = '2026-12-01'
 
 class OffDisplayWindow( NamedTuple ):
    start: str
@@ -28,8 +31,7 @@ SOON = '2026-12-08'
 TOMORROW = '2026-12-04'
 HORIZON = '2026-12-10'
 BEYOND = '2026-12-17'
-LAPSED = '2026-12-01'
-STARTED = '2026-12-01'
+STARTED = LAPSED
 SNOW_LEOPARD = 'Snow Leopard'
 BETTONG = 'Brush-tailed Bettong'
 CAIMAN = 'Dwarf Caiman'
@@ -59,7 +61,7 @@ EXTENDED_ROWS = {
    StatusKey( SNOW_LEOPARD, '' ): ( STARTED, HORIZON ),
    StatusKey( BETTONG, 'Outdoor' ): ( STARTED, HORIZON ),
    StatusKey( BETTONG, 'Indoor' ): ( STARTED, HORIZON ),
-   StatusKey( HERON, '' ): ( '2026-11-20', HORIZON ),
+   StatusKey( HERON, '' ): ( DATE_2026_11_20, HORIZON ),
 }
 SCHEMA = """
 CREATE TABLE AnimalStatus (
@@ -82,11 +84,11 @@ ROWS = (
    ( BETTONG, AUSTRALASIA, 'Indoor', STARTED, TODAY.isoformat(), 0, None, None ),
    ( CAIMAN, AMERICAS, '', STARTED, BEYOND, 0, None, None ),
    ( SEAL, CANADIAN, '', STARTED, HORIZON, 0, None, None ),
-   ( BISON, CANADIAN, 'Female Herd', STARTED, None, 0, None, None ),
+   ( BISON, CANADIAN, FEMALE_HERD, STARTED, None, 0, None, None ),
    ( STORK, AFRICA, '', STARTED, SOON, 1, None, None ),
    ( ORANGUTAN, INDO_MALAYA, 'Indoor', STARTED, SOON, 0, CLOSURE, CLOSURE_START ),
    ( TAPIR, INDO_MALAYA, '', STARTED, SOON, 0, None, None ),
-   ( HERON, INDO_MALAYA, '', '2026-11-20', LAPSED, 0, None, None ),
+   ( HERON, INDO_MALAYA, '', DATE_2026_11_20, LAPSED, 0, None, None ),
 )
 
 
@@ -197,7 +199,7 @@ def Test_CheckSchedules_TestOpenEnded_ExpectUnchanged(
 
    CHECKER.check_schedules( database, TODAY )
 
-   assert _rows( database )[ StatusKey( BISON, 'Female Herd' ) ] == OffDisplayWindow( STARTED, None )
+   assert _rows( database )[ StatusKey( BISON, FEMALE_HERD ) ] == OffDisplayWindow( STARTED, None )
 
 
 def Test_CheckSchedules_TestSeasonalAndClosureLinked_ExpectUnchanged(
@@ -235,7 +237,7 @@ def Test_CheckSchedules_TestLapsedAndStillListed_ExpectEndExtendedStartKept(
 
    CHECKER.check_schedules( database, TODAY )
 
-   assert _rows( database )[ StatusKey( HERON, '' ) ] == OffDisplayWindow( '2026-11-20', HORIZON )
+   assert _rows( database )[ StatusKey( HERON, '' ) ] == OffDisplayWindow( DATE_2026_11_20, HORIZON )
 
 
 def Test_CheckSchedules_TestEndsAtOrBeyondAWeekAndCovering_ExpectNoWebsiteRequest(

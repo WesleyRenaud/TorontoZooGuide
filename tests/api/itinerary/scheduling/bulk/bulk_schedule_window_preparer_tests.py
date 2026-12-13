@@ -19,21 +19,28 @@ from api.shared.calendar_dates import DateValues
 from api.walk_graph.domain.walk_graph import WalkGraph
 from api.walk_graph.viewing_spot_walk_node_id_resolver import ViewingSpotWalkNodeIdResolver
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_20 = '2026-06-20'
+TIME_2_00_PM = '2:00 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 EMPTY_SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-20',
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   date_value=DATE_2026_06_20,
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
 )
 
 SAVED_ITINERARY_WITH_TALK = SavedItinerary(
-   date_value='2026-06-15',
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   date_value=DATE_2026_06_15,
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
    guardians_talk_rows=[
       ItineraryGuardiansTalkRecord(
          talk_name="Grevy's Zebra",
-         start_time='2:00 PM',
+         start_time=TIME_2_00_PM,
          end_time='2:30 PM',
          is_deleted=False,
       ),
@@ -43,17 +50,17 @@ SAVED_ITINERARY_WITH_TALK = SavedItinerary(
 CAROUSEL = 'Conservation Carousel'
 ENTRANCE_NODE_ID = 'n-entrance'
 LION_NODE_ID = 'n-lion'
-OPEN_ANCHOR_SECONDS = DateValues.time_value_in_seconds( '9:30 AM' )
+OPEN_ANCHOR_SECONDS = DateValues.time_value_in_seconds( TIME_9_30_AM )
 
 LION = ItineraryAnimalRecord(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=AFRICAN_LION,
+   exhibit=AFRICA_SAVANNA,
    old_likelihood=None,
    new_likelihood=100,
 )
 PENGUIN = ItineraryAnimalRecord(
    species='African Penguin',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
    enclosure_name='Outdoor',
    old_likelihood=None,
    new_likelihood=100,
@@ -103,13 +110,13 @@ def Test_HasItemsToRebuild_TestGuardiansTalkOnly_ExpectTrue() -> None:
 
 def Test_HasItemsToRebuild_TestAnimalRow_ExpectTrue() -> None:
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
          ),
@@ -123,12 +130,12 @@ def Test_HasItemsToRebuild_TestAnimalRow_ExpectTrue() -> None:
 
 def Test_HasItemsToRebuild_TestAttractionRow_ExpectTrue() -> None:
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       attraction_rows=[
          ItineraryAttractionRecord(
-            attraction='Conservation Carousel',
+            attraction=CAROUSEL,
             old_likelihood=None,
             new_likelihood=None,
          ),
@@ -142,9 +149,9 @@ def Test_HasItemsToRebuild_TestAttractionRow_ExpectTrue() -> None:
 
 def Test_HasItemsToRebuild_TestTransportationRow_ExpectTrue() -> None:
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       transportation_rows=[
          ItineraryTransportationRecord(
             transportation='Zoomobile',
@@ -162,13 +169,13 @@ def Test_HasItemsToRebuild_TestTransportationRow_ExpectTrue() -> None:
 
 def Test_HasItemsToRebuild_TestWildEncounterRow_ExpectTrue() -> None:
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       wild_encounter_rows=[
          ItineraryWildEncounterRecord(
             wild_encounter='Grizzly Bear',
-            start_time='2:00 PM',
+            start_time=TIME_2_00_PM,
             end_time='2:45 PM',
             is_deleted=False,
          ),
@@ -185,11 +192,11 @@ def Test_PrepareWindows_TestScheduledGuestItems_ExpectClearAllBeforeRepack(
 
    prepared_window = PreparedScheduleWindow(
       saved_itinerary=SavedItinerary(
-         date_value='2026-06-20',
-         arrival_time='9:30 AM',
-         departure_time='5:00 PM',
+         date_value=DATE_2026_06_20,
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_5_00_PM,
       ),
-      window=( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) ),
+      window=( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
       visit_date=date( 2026, 6, 20 ),
    )
    cleared: list[ str ] = []
@@ -203,13 +210,13 @@ def Test_PrepareWindows_TestScheduledGuestItems_ExpectClearAllBeforeRepack(
    monkeypatch.setattr(
       'api.itinerary.scheduling.bulk.bulk_schedule_window_preparer.ItineraryProvider.fetch_saved_itinerary',
       lambda conn: SavedItinerary(
-         date_value='2026-06-20',
-         arrival_time='9:30 AM',
-         departure_time='5:00 PM',
+         date_value=DATE_2026_06_20,
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_5_00_PM,
          animal_rows=[
             ItineraryAnimalRecord(
-               species='African Lion',
-               exhibit='Africa Savanna',
+               species=AFRICAN_LION,
+               exhibit=AFRICA_SAVANNA,
                old_likelihood=None,
                new_likelihood=100 ),
          ],
@@ -247,7 +254,7 @@ def Test_PrepareWindows_TestScheduledGuestItems_ExpectClearAllBeforeRepack(
       lambda schedule_windows, loop_pins: loop_pins )
    monkeypatch.setattr(
       'api.itinerary.scheduling.bulk.bulk_schedule_window_preparer.ItineraryProvider.fetch_itinerary_date',
-      lambda conn: '2026-06-20' )
+      lambda conn: DATE_2026_06_20 )
    monkeypatch.setattr(
       'api.itinerary.scheduling.bulk.bulk_schedule_window_preparer.ZooHoursProvider.fetch_zoo_hours_record',
       lambda conn, visit_date: None )
@@ -267,7 +274,7 @@ def Test_StartState_TestUnscheduledAnimals_ExpectEntranceAnchor(
       'resolve',
       lambda species, exhibit, enclosure_name=None: (
          LION_NODE_ID
-         if species == 'African Lion' and exhibit == 'Africa Savanna'
+         if species == AFRICAN_LION and exhibit == AFRICA_SAVANNA
          else None ) )
 
    start_state = BulkScheduleWindowPreparer.start_state(
@@ -282,8 +289,8 @@ def Test_StartState_TestUnscheduledAnimals_ExpectEntranceAnchor(
 def Test_StartState_TestPreviouslyScheduledAnimal_ExpectResumeAfterLastEnd(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    scheduled_lion = ItineraryAnimalRecord(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100,
       start_time='9:00 AM',
@@ -295,7 +302,7 @@ def Test_StartState_TestPreviouslyScheduledAnimal_ExpectResumeAfterLastEnd(
       'resolve',
       lambda species, exhibit, enclosure_name=None: (
          LION_NODE_ID
-         if species == 'African Lion' and exhibit == 'Africa Savanna'
+         if species == AFRICAN_LION and exhibit == AFRICA_SAVANNA
          else None ) )
 
    start_state = BulkScheduleWindowPreparer.start_state(

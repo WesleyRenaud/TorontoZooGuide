@@ -8,6 +8,7 @@ from api.models.attraction import Attraction
 from api.search.transportation_attraction_route_duration_enricher import TransportationAttractionRouteDurationEnricher
 from api.types import Types
 
+LEARN_MORE = 'Learn more'
 
 VISIT_DATE = date( 2026, 6, 15 )
 ROUTE_DURATION_MINUTES = 75
@@ -36,7 +37,7 @@ def Test_EnrichForVisit_TestTransportationAttraction_ExpectRouteDurationMinutes(
       free_with_admission=True,
       description='Zoomobile',
       info_link='https://example.com',
-      hyperlink_text='Learn more',
+      hyperlink_text=LEARN_MORE,
       x_coord=1.0,
       y_coord=2.0,
       region='Africa',
@@ -74,7 +75,7 @@ def Test_Enrich_TestTransportationAttraction_ExpectRouteDurationMinutes(
       free_with_admission=True,
       description='Zoomobile',
       info_link='https://example.com',
-      hyperlink_text='Learn more',
+      hyperlink_text=LEARN_MORE,
       x_coord=1.0,
       y_coord=2.0,
       region='Africa',
@@ -84,7 +85,7 @@ def Test_Enrich_TestTransportationAttraction_ExpectRouteDurationMinutes(
       free_with_admission=True,
       description='Carousel',
       info_link='https://example.com',
-      hyperlink_text='Learn more',
+      hyperlink_text=LEARN_MORE,
       x_coord=1.0,
       y_coord=2.0,
       region='Americas',

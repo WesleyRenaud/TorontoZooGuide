@@ -8,6 +8,11 @@ from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
 from api.transportation.data_access.transportation_animal_provider import TransportationAnimalProvider
 from api.transportation.data_access.transportation_animal_record import TransportationAnimalRecord
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station'
+TIME_10_20_AM = '10:20 AM'
+TIME_10_30_AM = '10:30 AM'
 
 def _animal(
       *,
@@ -39,17 +44,17 @@ def _leg(
 
 GIRAFFE_LINK = TransportationAnimalRecord(
    transportation='Zoomobile',
-   from_station='Canadian Domain Zoomobile Station',
+   from_station=CANADIAN_DOMAIN_ZOOMOBILE_STATION,
    to_station='Africa Zoomobile Station',
    species='Masai Giraffe',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
    enclosure_name='Outdoor',
 )
 
 ZEBRA_LINK = TransportationAnimalRecord(
    transportation='Zoomobile',
    from_station='Main Zoomobile Station',
-   to_station='Canadian Domain Zoomobile Station',
+   to_station=CANADIAN_DOMAIN_ZOOMOBILE_STATION,
    species="Grevy's Zebra",
    exhibit='Canadian Domain',
    enclosure_name='Savanna Grasslands',
@@ -58,8 +63,8 @@ ZEBRA_LINK = TransportationAnimalRecord(
 
 def Test_Apply_TestNoTransportationAnimals_ExpectUnchanged() -> None:
    lion = _animal(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Outdoor' )
 
    animals = ItineraryTransportationAnimalVisibilityFilter.apply(
@@ -77,14 +82,14 @@ def Test_Apply_TestMatchingHop_ExpectTransportationAnimalKept(
       enclosure_name=GIRAFFE_LINK.enclosure_name,
       added_by_transportation=True )
    lion = _animal(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Outdoor' )
    matching_leg = _leg(
       from_station=GIRAFFE_LINK.from_station,
       to_station=GIRAFFE_LINK.to_station,
-      start_time='10:20 AM',
-      end_time='10:30 AM' )
+      start_time=TIME_10_20_AM,
+      end_time=TIME_10_30_AM )
    monkeypatch.setattr(
       TransportationAnimalProvider,
       'fetch_all',
@@ -105,8 +110,8 @@ def Test_Apply_TestMissingHop_ExpectTransportationAnimalHidden(
       enclosure_name=GIRAFFE_LINK.enclosure_name,
       added_by_transportation=True )
    lion = _animal(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Outdoor' )
    monkeypatch.setattr(
       TransportationAnimalProvider,
@@ -130,8 +135,8 @@ def Test_Apply_TestUnknownCatalogSpot_ExpectTransportationAnimalHidden(
    unmatched_leg = _leg(
       from_station=GIRAFFE_LINK.from_station,
       to_station=GIRAFFE_LINK.to_station,
-      start_time='10:20 AM',
-      end_time='10:30 AM' )
+      start_time=TIME_10_20_AM,
+      end_time=TIME_10_30_AM )
    monkeypatch.setattr(
       TransportationAnimalProvider,
       'fetch_all',

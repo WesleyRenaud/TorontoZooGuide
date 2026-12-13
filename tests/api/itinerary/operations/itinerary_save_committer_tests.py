@@ -28,6 +28,21 @@ from api.shared.enums import ItineraryAdjustmentType
 from api.shared.enums import ItineraryErrorType, Position
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
+AFRICAN_LION = 'African Lion'
+AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_06_15 = '2026-06-15'
+TIME_09_30 = '09:30'
+TIME_17_00 = '17:00'
+TIME_2_00_PM = '2:00 PM'
+TIME_2_30_PM = '2:30 PM'
+TIME_2_45_PM = '2:45 PM'
+TIME_3_00_PM = '3:00 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_00_AM = '9:00 AM'
+TIME_9_30_AM = '9:30 AM'
+TUNDRA_TREK = 'Tundra Trek'
+WILD_ENCOUNTER_AFRICA_MEETING_SPOT = 'Wild Encounter - Africa Meeting Spot'
 
 TURTLE_TALK = 'Nile Soft-Shelled Turtle'
 RHINO_ENCOUNTER = 'Guardians of White Rhinos'
@@ -57,7 +72,7 @@ def _save_context(
       save_input=save_input or ItinerarySaveInput(
          date=date( 2026, 6, 15 ),
          arrival_time='09:00',
-         departure_time='17:00',
+         departure_time=TIME_17_00,
       ),
       validated_itinerary=validated_itinerary,
       current_itinerary=ItineraryBuilder.empty(),
@@ -73,25 +88,25 @@ def _save_context(
 
 def _talk_and_encounter_validated() -> ValidatedItinerary:
    return ValidatedItinerary(
-      arrival_time='9:00 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_00_AM,
+      departure_time=TIME_5_00_PM,
       animals=[],
       attractions=[],
       guardians_talks=[
          GuardiansTalkDiff(
             name=TURTLE_TALK,
             is_deleted=False,
-            start_time='2:00 PM',
-            end_time='2:30 PM',
-            location='African Rainforest Pavilion' ),
+            start_time=TIME_2_00_PM,
+            end_time=TIME_2_30_PM,
+            location=AFRICAN_RAINFOREST_PAVILION ),
       ],
       wild_encounters=[
          WildEncounterDiff(
             name=RHINO_ENCOUNTER,
             is_deleted=False,
-            start_time='2:00 PM',
-            end_time='2:45 PM',
-            meeting_spot='Wild Encounter - Africa Meeting Spot',
+            start_time=TIME_2_00_PM,
+            end_time=TIME_2_45_PM,
+            meeting_spot=WILD_ENCOUNTER_AFRICA_MEETING_SPOT,
             link='https://example.com/rhino' ),
       ],
       events=[],
@@ -157,17 +172,17 @@ def Test_Commit_TestOverrideTrimsTalk_ExpectSavedWithTrimmedTalk(
       committer_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    validated = ValidatedItinerary(
-      arrival_time='9:00 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_00_AM,
+      departure_time=TIME_5_00_PM,
       animals=[],
       attractions=[],
       guardians_talks=[
          GuardiansTalkDiff(
-            name='African Lion',
+            name=AFRICAN_LION,
             is_deleted=False,
             start_time='1:30 PM',
-            end_time='2:00 PM',
-            location='Africa Savanna' ),
+            end_time=TIME_2_00_PM,
+            location=AFRICA_SAVANNA ),
       ],
       wild_encounters=[
          WildEncounterDiff(
@@ -200,24 +215,24 @@ def Test_Commit_TestUnscheduleRequirements_ExpectAnimalSchedulesCleared(
       committer_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    lion = AnimalDiff(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=100,
       new_likelihood=100,
-      start_time='2:30 PM',
-      end_time='2:45 PM' )
+      start_time=TIME_2_30_PM,
+      end_time=TIME_2_45_PM )
    validated = ValidatedItinerary(
-      arrival_time='9:00 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_00_AM,
+      departure_time=TIME_5_00_PM,
       animals=[ lion ],
       attractions=[],
       guardians_talks=[
          GuardiansTalkDiff(
             name=TURTLE_TALK,
             is_deleted=False,
-            start_time='2:00 PM',
-            end_time='2:30 PM',
-            location='African Rainforest Pavilion' ),
+            start_time=TIME_2_00_PM,
+            end_time=TIME_2_30_PM,
+            location=AFRICAN_RAINFOREST_PAVILION ),
       ],
       wild_encounters=[],
       events=[],
@@ -228,9 +243,9 @@ def Test_Commit_TestUnscheduleRequirements_ExpectAnimalSchedulesCleared(
          WildEncounterDiff(
             name=RHINO_ENCOUNTER,
             is_deleted=False,
-            start_time='2:00 PM',
-            end_time='2:45 PM',
-            meeting_spot='Wild Encounter - Africa Meeting Spot',
+            start_time=TIME_2_00_PM,
+            end_time=TIME_2_45_PM,
+            meeting_spot=WILD_ENCOUNTER_AFRICA_MEETING_SPOT,
             link='https://example.com/rhino' ),
       ],
    )
@@ -242,9 +257,9 @@ def Test_Commit_TestUnscheduleRequirements_ExpectAnimalSchedulesCleared(
          validated_itinerary=validated,
          unschedule_requirements=requirements,
          saved_itinerary=SavedItinerary(
-            date_value='2026-06-15',
-            arrival_time='9:00 AM',
-            departure_time='5:00 PM',
+            date_value=DATE_2026_06_15,
+            arrival_time=TIME_9_00_AM,
+            departure_time=TIME_5_00_PM,
          ) ),
       overriding_conflicting_guardians_talks=True )
 
@@ -260,8 +275,8 @@ def Test_Commit_TestNeedsReschedule_ExpectReschedulerCalled(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    captured: dict[ str, object ] = {}
    validated = ValidatedItinerary(
-      arrival_time='9:00 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_00_AM,
+      departure_time=TIME_5_00_PM,
       animals=[],
       attractions=[],
       guardians_talks=[],
@@ -302,9 +317,9 @@ def Test_Commit_TestNeedsReschedule_ExpectReschedulerCalled(
          committer_conn,
          validated_itinerary=validated,
          saved_itinerary=SavedItinerary(
-            date_value='2026-06-15',
-            arrival_time='9:00 AM',
-            departure_time='5:00 PM',
+            date_value=DATE_2026_06_15,
+            arrival_time=TIME_9_00_AM,
+            departure_time=TIME_5_00_PM,
          ) ),
       overriding_conflicting_guardians_talks=False )
 
@@ -328,16 +343,16 @@ def Test_Commit_TestDateChangeNeedsReschedule_ExpectEndpointSync(
       guardians_talks=[],
       wild_encounters=[],
       events=[],
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM' )
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM )
    saved_itinerary = SavedItinerary(
       date_value=old_visit_date,
       arrival_time='9:15 AM',
-      departure_time='5:00 PM',
+      departure_time=TIME_5_00_PM,
    )
    validated = ValidatedItinerary(
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animals=[],
       attractions=[],
       guardians_talks=[],
@@ -349,7 +364,7 @@ def Test_Commit_TestDateChangeNeedsReschedule_ExpectEndpointSync(
       type=ItineraryAdjustmentType.ARRIVAL_TIME_ADJUSTED,
       field='arrivalTime',
       previous_value=saved_itinerary.arrival_time,
-      value='09:30',
+      value=TIME_09_30,
       reason=ItineraryAdjustmentReason.ARRIVAL_OUTSIDE_ADMISSION_HOURS,
    )
    monkeypatch.setattr(
@@ -400,8 +415,8 @@ def Test_Commit_TestDateChangeNeedsReschedule_ExpectEndpointSync(
          adjustments=[ adjustment ],
          save_input=ItinerarySaveInput(
             date=visit_date,
-            arrival_time='09:30',
-            departure_time='17:00',
+            arrival_time=TIME_09_30,
+            departure_time=TIME_17_00,
          ) ),
       overriding_conflicting_guardians_talks=False )
 
@@ -415,16 +430,16 @@ def Test_Commit_TestDateChangeDeletedTalk_ExpectSavedAsDeleted(
       committer_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    validated = ValidatedItinerary(
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animals=[
          AnimalDiff(
             species='Caribou',
-            exhibit='Tundra Trek',
+            exhibit=TUNDRA_TREK,
             old_likelihood=100,
             new_likelihood=100,
             covered_by_talk=False,
-            start_time='3:00 PM',
+            start_time=TIME_3_00_PM,
             end_time='3:03 PM',
          ),
       ],
@@ -433,9 +448,9 @@ def Test_Commit_TestDateChangeDeletedTalk_ExpectSavedAsDeleted(
          GuardiansTalkDiff(
             name='Caribou',
             is_deleted=True,
-            start_time='3:00 PM',
+            start_time=TIME_3_00_PM,
             end_time='3:30 PM',
-            location='Tundra Trek',
+            location=TUNDRA_TREK,
          ),
       ],
       wild_encounters=[
@@ -444,7 +459,7 @@ def Test_Commit_TestDateChangeDeletedTalk_ExpectSavedAsDeleted(
             is_deleted=True,
             start_time='6:00 PM',
             end_time='6:30 PM',
-            meeting_spot='Wild Encounter - Africa Meeting Spot',
+            meeting_spot=WILD_ENCOUNTER_AFRICA_MEETING_SPOT,
             link='https://example.com/rhino',
          ),
       ],

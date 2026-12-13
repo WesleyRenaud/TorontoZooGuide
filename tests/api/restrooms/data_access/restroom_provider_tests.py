@@ -7,6 +7,12 @@ import pytest
 from api.restrooms.data_access.restroom_provider import RestroomProvider
 from api.shared.enums.position import Position
 
+DATE_2026_06_01 = '2026-06-01'
+DATE_2026_06_10 = '2026-06-10'
+DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_30 = '2026-06-30'
+LIMITED_STALLS = 'Limited stalls.'
+OUT_OF_ORDER = 'Out of order.'
 
 RESTROOM_A = 'Entrance Restroom'
 RESTROOM_B = 'Africa Restroom'
@@ -119,14 +125,14 @@ def Test_FetchRestroomRecords_TestWithStatusAndAlert_ExpectJoinedFields(
                RESTROOM, IS_CLOSED, CLOSED_MESSAGE, CLOSED_START, CLOSED_END
             ) VALUES ( ?, ?, ?, ?, ? );
       """,
-      ( RESTROOM_A, 1, 'Out of order.', '2026-06-01', '2026-06-30' ),
+      ( RESTROOM_A, 1, OUT_OF_ORDER, DATE_2026_06_01, DATE_2026_06_30 ),
    )
    restroom_provider_conn.execute(
       """   INSERT INTO RestroomAlert (
                RESTROOM, ALERT_MESSAGE, ALERT_START_DATE, ALERT_END_DATE
             ) VALUES ( ?, ?, ?, ? );
       """,
-      ( RESTROOM_A, 'Limited stalls.', '2026-06-10', '2026-06-20' ),
+      ( RESTROOM_A, LIMITED_STALLS, DATE_2026_06_10, DATE_2026_06_20 ),
    )
    restroom_provider_conn.commit()
 
@@ -135,11 +141,11 @@ def Test_FetchRestroomRecords_TestWithStatusAndAlert_ExpectJoinedFields(
 
    assert set( by_title ) == { RESTROOM_A, RESTROOM_B }
    assert by_title[ RESTROOM_A ].is_closed == 1
-   assert by_title[ RESTROOM_A ].closed_message == 'Out of order.'
-   assert by_title[ RESTROOM_A ].closed_start == '2026-06-01'
-   assert by_title[ RESTROOM_A ].closed_end == '2026-06-30'
-   assert by_title[ RESTROOM_A ].alert_message == 'Limited stalls.'
-   assert by_title[ RESTROOM_A ].alert_start_date == '2026-06-10'
-   assert by_title[ RESTROOM_A ].alert_end_date == '2026-06-20'
+   assert by_title[ RESTROOM_A ].closed_message == OUT_OF_ORDER
+   assert by_title[ RESTROOM_A ].closed_start == DATE_2026_06_01
+   assert by_title[ RESTROOM_A ].closed_end == DATE_2026_06_30
+   assert by_title[ RESTROOM_A ].alert_message == LIMITED_STALLS
+   assert by_title[ RESTROOM_A ].alert_start_date == DATE_2026_06_10
+   assert by_title[ RESTROOM_A ].alert_end_date == DATE_2026_06_20
    assert by_title[ RESTROOM_B ].is_closed is None
    assert by_title[ RESTROOM_B ].alert_message is None

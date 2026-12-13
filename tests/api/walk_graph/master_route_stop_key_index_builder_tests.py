@@ -6,18 +6,21 @@ from api.walk_graph.domain.master_route_loop import MasterRouteLoop, TWO_WAY_LOO
 from api.walk_graph.domain.viewing_spot_reference import ViewingSpotReference
 from api.walk_graph.master_route_stop_key_index_builder import MasterRouteStopKeyIndexBuilder
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+
 LION = ViewingSpotReference(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=AFRICAN_LION,
+   exhibit=AFRICA_SAVANNA,
    name=None )
 GIRAFFE = ViewingSpotReference(
    species='Masai Giraffe',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
    name=None )
 CAROUSEL = AttractionRouteStop( name='Conservation Carousel' )
 LION_DUPLICATE = ViewingSpotReference(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=AFRICAN_LION,
+   exhibit=AFRICA_SAVANNA,
    name=None )
 
 LOOP_AFRICA = MasterRouteLoop(

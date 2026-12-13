@@ -13,13 +13,16 @@ from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType, Position
 
+AFRICA_SAVANNA = 'Africa Savanna'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 LION_TALK = 'African Lion'
 ZEBRA_TALK = "Grevy's Zebra"
 
 LION_LINK = {
-   'species': 'African Lion',
-   'exhibit': 'Africa Savanna',
+   'species': LION_TALK,
+   'exhibit': AFRICA_SAVANNA,
 }
 
 LION_SPECIES_EXHIBIT = SpeciesExhibitKey.from_values(
@@ -32,8 +35,8 @@ def _validated_itinerary(
       animals: list[ AnimalDiff ] | None = None,
       guardians_talks: list[ GuardiansTalkDiff ] ) -> ValidatedItinerary:
    return ValidatedItinerary(
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animals=animals or [],
       attractions=[],
       guardians_talks=guardians_talks,
@@ -54,11 +57,11 @@ def Test_TalksWithoutMatchingAnimal_TestDeletedTalk_ExpectOnlyActiveMissingTalk(
    deleted = GuardiansTalkDiff(
       name=ZEBRA_TALK,
       is_deleted=True,
-      location='Africa Savanna' )
+      location=AFRICA_SAVANNA )
    active = GuardiansTalkDiff(
       name=LION_TALK,
       is_deleted=False,
-      location='Africa Savanna' )
+      location=AFRICA_SAVANNA )
    validated = _validated_itinerary( guardians_talks=[ deleted, active ] )
 
    missing = GuardiansTalkWithoutAnimalWarningBuilder.talks_without_matching_animal(
@@ -73,7 +76,7 @@ def Test_IsRequiredForTalk_TestDeletedTalk_ExpectFalse(
    talk = GuardiansTalkDiff(
       name=ZEBRA_TALK,
       is_deleted=True,
-      location='Africa Savanna' )
+      location=AFRICA_SAVANNA )
    confirming_guardians_talk_without_animal = False
 
    required = GuardiansTalkWithoutAnimalWarningBuilder.is_required_for_talk(
@@ -90,14 +93,14 @@ def Test_NewlyAddedWithoutMatchingAnimal_TestSavedTalk_ExpectEmpty(
    talk = GuardiansTalkDiff(
       name=LION_TALK,
       is_deleted=False,
-      location='Africa Savanna' )
+      location=AFRICA_SAVANNA )
    start_time = '10:00 AM'
    duration_minutes = 30
    validated = _validated_itinerary( guardians_talks=[ talk ] )
    saved_itinerary = SavedItinerary(
       date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       guardians_talk_rows=[
          ItineraryGuardiansTalkRecord(
             talk_name=talk.name,
@@ -119,7 +122,7 @@ def Test_IsRequired_TestConfirmingFlag_ExpectFalse(
    talk = GuardiansTalkDiff(
       name=LION_TALK,
       is_deleted=False,
-      location='Africa Savanna' )
+      location=AFRICA_SAVANNA )
    validated = _validated_itinerary( guardians_talks=[ talk ] )
    confirming_guardians_talk_without_animal = True
 
@@ -139,7 +142,7 @@ def Test_BuildIssueFromTalks_TestTalkWithoutAnimal_ExpectWithoutAnimalIssue() ->
       is_deleted=False,
       start_time=start_time,
       end_time=DateValues.add_minutes_to_time( start_time, duration_minutes ),
-      location='Africa Savanna' )
+      location=AFRICA_SAVANNA )
    talks = [ talk ]
 
    issue = GuardiansTalkWithoutAnimalWarningBuilder.build_issue_from_talks( talks )
@@ -163,7 +166,7 @@ def Test_TalksWithoutMatchingAnimal_TestLinkedAnimalMatch_ExpectEmpty(
    talk = GuardiansTalkDiff(
       name=LION_TALK,
       is_deleted=False,
-      location='Africa Savanna' )
+      location=AFRICA_SAVANNA )
    validated = _validated_itinerary(
       animals=[ animal ],
       guardians_talks=[ talk ] )
@@ -180,7 +183,7 @@ def Test_NewlyAddedWithoutMatchingAnimal_TestNoSavedItinerary_ExpectMissingTalks
    talk = GuardiansTalkDiff(
       name=LION_TALK,
       is_deleted=False,
-      location='Africa Savanna' )
+      location=AFRICA_SAVANNA )
    validated = _validated_itinerary( guardians_talks=[ talk ] )
 
    missing = GuardiansTalkWithoutAnimalWarningBuilder.newly_added_without_matching_animal(
@@ -196,7 +199,7 @@ def Test_IsRequired_TestMissingAnimalWithoutConfirmation_ExpectTrue(
    talk = GuardiansTalkDiff(
       name=LION_TALK,
       is_deleted=False,
-      location='Africa Savanna' )
+      location=AFRICA_SAVANNA )
    validated = _validated_itinerary( guardians_talks=[ talk ] )
    confirming_guardians_talk_without_animal = False
 
@@ -218,7 +221,7 @@ def Test_IsRequiredForTalk_TestMissingLinkedAnimal_ExpectTrue(
    talk = GuardiansTalkDiff(
       name=ZEBRA_TALK,
       is_deleted=False,
-      location='Africa Savanna' )
+      location=AFRICA_SAVANNA )
    confirming_guardians_talk_without_animal = False
 
    required = GuardiansTalkWithoutAnimalWarningBuilder.is_required_for_talk(

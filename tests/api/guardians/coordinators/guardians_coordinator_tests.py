@@ -34,6 +34,8 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums.api_error_type import ApiErrorType
 from api.types import Types
 
+DATE_2026_09_16 = '2026-09-16'
+TIME_3_30_PM = '3:30 PM'
 
 TALK_NAME = 'African Lion'
 TALK_LOCATION = 'Africa Savanna'
@@ -153,7 +155,7 @@ def Test_GetGuardiansTalkScheduleOptions_TestProviderNames_ExpectReturned(
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       GuardiansTalkScheduleNameProvider,
       'fetch_scheduled_talk_names',
@@ -164,7 +166,7 @@ def Test_GetGuardiansTalkScheduleOptions_TestProviderNames_ExpectReturned(
 
    assert guardians_talk_schedule_options == [ talk_option ]
    assert captured == {
-      'today': '2026-09-16',
+      'today': DATE_2026_09_16,
       'location': TALK_LOCATION,
    }
 
@@ -183,7 +185,7 @@ def Test_GetGuardiansTalkScheduleLocationOptions_TestProviderNames_ExpectReturne
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       GuardiansTalkScheduleNameProvider,
       'fetch_scheduled_talk_locations',
@@ -192,7 +194,7 @@ def Test_GetGuardiansTalkScheduleLocationOptions_TestProviderNames_ExpectReturne
    guardians_talk_schedule_location_options = GuardiansCoordinator.get_guardians_talk_schedule_location_options()
 
    assert guardians_talk_schedule_location_options == [ TALK_LOCATION ]
-   assert captured == { 'today': '2026-09-16' }
+   assert captured == { 'today': DATE_2026_09_16 }
 
 
 def Test_GetGuardiansTalkDetails_TestBuilderResult_ExpectReturned(
@@ -427,11 +429,11 @@ def Test_EndGuardiansTalkSchedule_TestSaveEnds_ExpectTrue(
       talk=TALK_NAME,
       location=TALK_LOCATION,
       schedule_end_date=END_DATE,
-      talk_times=[ TALK_TIME, '11:00 AM' ],
+      talk_times=[ TALK_TIME, ADDED_TALK_TIME ],
       enclosure_name=None )
 
    assert result is True
-   assert saved_times == [ TALK_TIME, '11:00 AM' ]
+   assert saved_times == [ TALK_TIME, ADDED_TALK_TIME ]
 
 
 def Test_EndGuardiansTalkSchedule_TestSaveFails_ExpectFalse(
@@ -789,11 +791,11 @@ def Test_GetGuardiansTalkScheduleTimes_TestUnsortedProviderTimes_ExpectSorted(
    monkeypatch.setattr(
       GuardiansTalkScheduleProvider,
       'fetch_schedule_times',
-      lambda *_args, **_kwargs: [ '3:30 PM', '10:00 AM' ] )
+      lambda *_args, **_kwargs: [ TIME_3_30_PM, TALK_TIME ] )
 
    guardians_talk_schedule_times = GuardiansCoordinator.get_guardians_talk_schedule_times(
       TALK_NAME,
       TALK_LOCATION,
       enclosure_name=None )
 
-   assert guardians_talk_schedule_times == [ '10:00 AM', '3:30 PM' ]
+   assert guardians_talk_schedule_times == [ TALK_TIME, TIME_3_30_PM ]

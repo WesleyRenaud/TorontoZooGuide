@@ -15,6 +15,11 @@ from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums import ItineraryVisitWindowOverflowEnd
 from api.shared.enums.position import Position
 
+AFRICA_MEETING_SPOT = 'Africa Meeting Spot'
+AFRICA_SAVANNA = 'Africa Savanna'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_30_AM = '10:30 AM'
+TIME_2_00_PM = '2:00 PM'
 
 ARRIVAL_TIME = '11:00 AM'
 DEPARTURE_TIME = '1:00 PM'
@@ -33,7 +38,7 @@ def _talk(
       is_deleted=is_deleted,
       start_time=start_time,
       end_time=end_time,
-      location='Africa Savanna' )
+      location=AFRICA_SAVANNA )
 
 
 def _find(
@@ -71,7 +76,7 @@ def _itinerary(
 
 
 def Test_Find_TestBlankArrival_ExpectEmpty() -> None:
-   talk = _talk( start_time='10:00 AM', end_time='10:30 AM' )
+   talk = _talk( start_time=TIME_10_00_AM, end_time=TIME_10_30_AM )
 
    issues = _find( '', DEPARTURE_TIME, talks=[ talk ] )
 
@@ -79,7 +84,7 @@ def Test_Find_TestBlankArrival_ExpectEmpty() -> None:
 
 
 def Test_Find_TestBlankDeparture_ExpectEmpty() -> None:
-   talk = _talk( start_time='10:00 AM', end_time='10:30 AM' )
+   talk = _talk( start_time=TIME_10_00_AM, end_time=TIME_10_30_AM )
 
    issues = _find( ARRIVAL_TIME, None, talks=[ talk ] )
 
@@ -95,7 +100,7 @@ def Test_Find_TestExactBounds_ExpectEmpty() -> None:
 
 
 def Test_Find_TestBeforeArrivalOnly_ExpectBeforeArrival() -> None:
-   talk = _talk( start_time='10:00 AM', end_time=ARRIVAL_TIME )
+   talk = _talk( start_time=TIME_10_00_AM, end_time=ARRIVAL_TIME )
 
    issues = _find( ARRIVAL_TIME, DEPARTURE_TIME, talks=[ talk ] )
 
@@ -117,7 +122,7 @@ def Test_Find_TestAfterDepartureOnly_ExpectAfterDeparture() -> None:
       is_deleted=False,
       start_time=DEPARTURE_TIME,
       end_time='1:30 PM',
-      meeting_spot='Africa Meeting Spot' )
+      meeting_spot=AFRICA_MEETING_SPOT )
 
    issues = _find( ARRIVAL_TIME, DEPARTURE_TIME, encounters=[ encounter ] )
 
@@ -129,7 +134,7 @@ def Test_Find_TestAfterDepartureOnly_ExpectAfterDeparture() -> None:
 
 
 def Test_Find_TestPinchBothEnds_ExpectBothOverflowEnds() -> None:
-   talk = _talk( start_time='10:00 AM', end_time='2:00 PM' )
+   talk = _talk( start_time=TIME_10_00_AM, end_time=TIME_2_00_PM )
 
    issues = _find( ARRIVAL_TIME, DEPARTURE_TIME, talks=[ talk ] )
 
@@ -155,7 +160,7 @@ def Test_Find_TestTimedAttractionAfterDeparture_ExpectOverflow() -> None:
       old_likelihood=None,
       new_likelihood=100,
       start_time='12:30 PM',
-      end_time='2:00 PM' )
+      end_time=TIME_2_00_PM )
 
    issues = _find( ARRIVAL_TIME, DEPARTURE_TIME, attractions=[ attraction ] )
 
@@ -168,8 +173,8 @@ def Test_Find_TestTimedAttractionAfterDeparture_ExpectOverflow() -> None:
 
 def Test_Find_TestDeletedTalk_ExpectEmpty() -> None:
    talk = _talk(
-      start_time='10:00 AM',
-      end_time='10:30 AM',
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_30_AM,
       is_deleted=True )
 
    issues = _find( ARRIVAL_TIME, DEPARTURE_TIME, talks=[ talk ] )
@@ -181,8 +186,8 @@ def Test_Find_TestDeletedEncounter_ExpectEmpty() -> None:
    encounter = WildEncounterDiff(
       name=ENCOUNTER_NAME,
       is_deleted=True,
-      start_time='10:00 AM',
-      end_time='10:30 AM' )
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_30_AM )
 
    issues = _find( ARRIVAL_TIME, DEPARTURE_TIME, encounters=[ encounter ] )
 
@@ -190,7 +195,7 @@ def Test_Find_TestDeletedEncounter_ExpectEmpty() -> None:
 
 
 def Test_Find_TestInvalidTimeRange_ExpectEmpty() -> None:
-   talk = _talk( start_time='2:00 PM', end_time='1:00 PM' )
+   talk = _talk( start_time=TIME_2_00_PM, end_time=DEPARTURE_TIME )
 
    issues = _find( ARRIVAL_TIME, DEPARTURE_TIME, talks=[ talk ] )
 
@@ -202,11 +207,11 @@ def Test_FindFromItinerary_TestTalkBeforeArrival_ExpectOverflowWithLocation() ->
       guardians_talks=[
          GuardiansTalk(
             name=TALK_NAME,
-            location='Africa Savanna',
+            location=AFRICA_SAVANNA,
             x_coord=0,
             y_coord=0,
-            start_time='10:00 AM',
-            end_time='10:30 AM' ),
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_30_AM ),
       ],
       wild_encounters=[],
       attractions=[
@@ -225,7 +230,7 @@ def Test_FindFromItinerary_TestTalkBeforeArrival_ExpectOverflowWithLocation() ->
 
    assert len( issues[ Position.FIRST ].items ) == 1
    assert item.name == TALK_NAME
-   assert item.location == 'Africa Savanna'
+   assert item.location == AFRICA_SAVANNA
    assert item.overflow_end == ItineraryVisitWindowOverflowEnd.ARRIVAL
 
 
@@ -235,7 +240,7 @@ def Test_FindFromItinerary_TestEncounterAfterDeparture_ExpectOverflowWithMeeting
       wild_encounters=[
          WildEncounter(
             name=ENCOUNTER_NAME,
-            meeting_spot='Africa Meeting Spot',
+            meeting_spot=AFRICA_MEETING_SPOT,
             link='',
             start_time='12:45 PM',
             end_time='1:15 PM' ),
@@ -250,5 +255,5 @@ def Test_FindFromItinerary_TestEncounterAfterDeparture_ExpectOverflowWithMeeting
    item = issues[ Position.FIRST ].items[ Position.FIRST ]
 
    assert item.name == ENCOUNTER_NAME
-   assert item.meeting_spot == 'Africa Meeting Spot'
+   assert item.meeting_spot == AFRICA_MEETING_SPOT
    assert item.overflow_end == ItineraryVisitWindowOverflowEnd.DEPARTURE

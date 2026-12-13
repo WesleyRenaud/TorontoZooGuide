@@ -16,6 +16,12 @@ from api.shared.calendar_dates import DateValues
 from api.shared.duration_values import DurationValues
 from api.shared.enums import ItineraryErrorType, Position
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_06_15 = '2026-06-15'
+TIME_10_00_AM = '10:00 AM'
+TIME_12_00_PM = '12:00 PM'
+
 DURATION_MINUTES = 8
 VISIT_ARRIVAL = '4:00 PM'
 VISIT_DEPARTURE = '4:05 PM'
@@ -30,7 +36,7 @@ DAY_HOURS_WINDOW = (
 DURATION_SECONDS = DurationValues.minutes_to_seconds( DURATION_MINUTES )
 
 SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-15',
+   date_value=DATE_2026_06_15,
    arrival_time=VISIT_ARRIVAL,
    departure_time=VISIT_DEPARTURE )
 
@@ -90,14 +96,14 @@ def Test_Resolve_TestRequestedOverlap_ExpectRequestedTimeNotAvailable(
       stub_save_result: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    blocked_itinerary = ItineraryBuilder.build(
-      date='2026-06-15',
+      date=DATE_2026_06_15,
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna',
-            start_time='10:00 AM',
-            end_time=DateValues.add_minutes_to_time( '10:00 AM', DURATION_MINUTES ) ),
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
+            start_time=TIME_10_00_AM,
+            end_time=DateValues.add_minutes_to_time( TIME_10_00_AM, DURATION_MINUTES ) ),
       ],
       attractions=[],
       transportations=[],
@@ -105,8 +111,8 @@ def Test_Resolve_TestRequestedOverlap_ExpectRequestedTimeNotAvailable(
       guardians_talks=[],
       wild_encounters=[],
       events=[],
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM' )
+      arrival_time=DAY_OPEN,
+      departure_time=DAY_CLOSE )
    monkeypatch.setattr(
       ItineraryBuilder,
       'build_current',
@@ -115,7 +121,7 @@ def Test_Resolve_TestRequestedOverlap_ExpectRequestedTimeNotAvailable(
    slot, error = ScheduleSlotTimeResolver.resolve(
       schedule_conn,
       SAVED_ITINERARY,
-      ( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) ),
+      ( DateValues.time_value_in_seconds( DAY_OPEN ), DateValues.time_value_in_seconds( DAY_CLOSE ) ),
       DURATION_SECONDS,
       start_time='10:00',
       itinerary_context={} )
@@ -190,14 +196,14 @@ def Test_ResolveAllowingVisitExtension_TestRequestedStartAfterDeparture_ExpectSl
    requested_start = '1:00 PM'
    visit_window = (
       DateValues.time_value_in_seconds( DAY_OPEN ),
-      DateValues.time_value_in_seconds( '12:00 PM' ) )
+      DateValues.time_value_in_seconds( TIME_12_00_PM ) )
 
    slot, error = ScheduleSlotTimeResolver.resolve_allowing_visit_extension(
       schedule_conn,
       SavedItinerary(
-         date_value='2026-06-15',
+         date_value=DATE_2026_06_15,
          arrival_time=DAY_OPEN,
-         departure_time='12:00 PM' ),
+         departure_time=TIME_12_00_PM ),
       visit_window,
       DURATION_SECONDS,
       start_time=requested_start,
@@ -221,12 +227,12 @@ def Test_ResolveAllowingVisitExtension_TestPackAfterFullVisitWindow_ExpectAfterV
       DateValues.time_value_in_seconds( lion_start ),
       DateValues.time_value_in_seconds( lion_end ) )
    blocked_itinerary = ItineraryBuilder.build(
-      date='2026-06-15',
+      date=DATE_2026_06_15,
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             start_time=lion_start,
             end_time=lion_end ),
       ],
@@ -246,7 +252,7 @@ def Test_ResolveAllowingVisitExtension_TestPackAfterFullVisitWindow_ExpectAfterV
    slot, error = ScheduleSlotTimeResolver.resolve_allowing_visit_extension(
       schedule_conn,
       SavedItinerary(
-         date_value='2026-06-15',
+         date_value=DATE_2026_06_15,
          arrival_time=lion_start,
          departure_time=lion_end ),
       short_visit_window,
@@ -266,14 +272,14 @@ def Test_Resolve_TestPackAfterScheduledLion_ExpectLaterSlot(
       stub_save_result: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    blocked_itinerary = ItineraryBuilder.build(
-      date='2026-06-15',
+      date=DATE_2026_06_15,
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna',
-            start_time='10:00 AM',
-            end_time=DateValues.add_minutes_to_time( '10:00 AM', DURATION_MINUTES ) ),
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
+            start_time=TIME_10_00_AM,
+            end_time=DateValues.add_minutes_to_time( TIME_10_00_AM, DURATION_MINUTES ) ),
       ],
       attractions=[],
       transportations=[],
@@ -281,21 +287,21 @@ def Test_Resolve_TestPackAfterScheduledLion_ExpectLaterSlot(
       guardians_talks=[],
       wild_encounters=[],
       events=[],
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM' )
+      arrival_time=DAY_OPEN,
+      departure_time=DAY_CLOSE )
    monkeypatch.setattr(
       ItineraryBuilder,
       'build_current',
       lambda saved_itinerary, **context: blocked_itinerary )
 
-   lion_start = '10:00 AM'
+   lion_start = TIME_10_00_AM
    lion_end = DateValues.add_minutes_to_time( lion_start, DURATION_MINUTES )
    duration_minutes = 7
 
    slot, error = ScheduleSlotTimeResolver.resolve(
       schedule_conn,
       SavedItinerary(
-         date_value='2026-06-15',
+         date_value=DATE_2026_06_15,
          arrival_time=DAY_OPEN,
          departure_time=DAY_CLOSE ),
       (

@@ -8,10 +8,12 @@ from api.models.guardians_talk_linked_animal import GuardiansTalkLinkedAnimal
 from api.shared.enums.item_type import ItemType
 from api.shared.typed_dict_mapper import TypedDictMapper
 
+AMUR_TIGER = 'Amur Tiger'
+EURASIA_WILDS = 'Eurasia Wilds'
 
 def Test_ToDict_TestMixedObjectsAndDicts_ExpectSerializedItinerary() -> None:
    animal = Animal(
-      species='Amur Tiger',
+      species=AMUR_TIGER,
       latin_name='Panthera tigris altaica',
       general_viewing_tips='Look near the shaded areas.',
       seasonal_viewing_tips='Most active on cool days.',
@@ -22,7 +24,7 @@ def Test_ToDict_TestMixedObjectsAndDicts_ExpectSerializedItinerary() -> None:
       adaptations='Thick winter coat.',
       reproduction_and_life_cycle='Cubs stay with mother.',
       animals_at_the_zoo='One male tiger.',
-      exhibit='Eurasia Wilds',
+      exhibit=EURASIA_WILDS,
       seasonal_viewing_summary='Good spring and fall viewing.',
       seasonal_viewing_information='Indoor access during extreme weather.',
       off_display_message='Temporarily resting.',
@@ -41,7 +43,7 @@ def Test_ToDict_TestMixedObjectsAndDicts_ExpectSerializedItinerary() -> None:
    }
    talk = GuardiansTalk(
       name='Tiger Talk',
-      location='Eurasia Wilds',
+      location=EURASIA_WILDS,
       x_coord=1,
       y_coord=2,
       start_time='10:00 AM',
@@ -49,8 +51,8 @@ def Test_ToDict_TestMixedObjectsAndDicts_ExpectSerializedItinerary() -> None:
       is_available=1,
       linked_animals=[
          GuardiansTalkLinkedAnimal(
-            species='Amur Tiger',
-            exhibit='Eurasia Wilds' ),
+            species=AMUR_TIGER,
+            exhibit=EURASIA_WILDS ),
       ] )
    encounter = WildEncounter(
       name='Encounter',

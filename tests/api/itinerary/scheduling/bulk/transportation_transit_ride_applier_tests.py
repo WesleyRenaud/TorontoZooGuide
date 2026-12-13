@@ -30,6 +30,22 @@ from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 from api.walk_graph.shortest_path import WalkGraphAdjacency
 from api.walk_graph.walk_graph_adjacency_builder import WalkGraphAdjacencyBuilder
 
+AMUR_TIGER = 'Amur Tiger'
+CANADIAN_DOMAIN = 'Canadian Domain'
+DATE_2026_07_11 = '2026-07-11'
+EURASIA_WILDS = 'Eurasia Wilds'
+POLAR_BEAR = 'Polar Bear'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_20_AM = '10:20 AM'
+TIME_10_40_AM = '10:40 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_11_08_AM = '11:08 AM'
+TIME_11_15_AM = '11:15 AM'
+TIME_6_00_PM = '6:00 PM'
+TIME_9_00_AM = '9:00 AM'
+TIME_9_30_AM = '9:30 AM'
+TUNDRA_TREK = 'Tundra Trek'
+WOOD_BISON = 'Wood Bison'
 
 class AnimalTimeUpdate( NamedTuple ):
    species: str
@@ -198,11 +214,11 @@ def applier_conn() -> sqlite3.Connection:
 def Test_TransitTimelineStart_TestScheduleAnchorOnly_ExpectEntranceNode() -> None:
    timeline_start, start_node_id = TransportationTransitRideApplier._transit_timeline_start(
       None,
-      schedule_anchor_seconds=DateValues.time_value_in_seconds( '9:30 AM' ),
+      schedule_anchor_seconds=DateValues.time_value_in_seconds( TIME_9_30_AM ),
       station_walk_nodes={ MAIN: 'n-main' },
       entrance_node_id='n-entrance' )
 
-   assert timeline_start == DateValues.time_value_in_seconds( '9:30 AM' )
+   assert timeline_start == DateValues.time_value_in_seconds( TIME_9_30_AM )
    assert start_node_id == 'n-entrance'
 
 
@@ -212,14 +228,14 @@ def Test_TransitTimelineStart_TestAfterAttractionTrip_ExpectAlightNodeAndAnchorS
       old_likelihood=None,
       new_likelihood=100,
       added_as_attraction=True,
-      start_time='10:00 AM',
-      end_time='11:15 AM',
+      start_time=TIME_10_00_AM,
+      end_time=TIME_11_15_AM,
       legs=[
          ItineraryTransportationLeg(
             MAIN,
             CANADA,
-            '10:00 AM',
-            '10:20 AM',
+            TIME_10_00_AM,
+            TIME_10_20_AM,
             TransportationName.ZOOMOBILE,
             True ),
       ],
@@ -227,11 +243,11 @@ def Test_TransitTimelineStart_TestAfterAttractionTrip_ExpectAlightNodeAndAnchorS
 
    timeline_start, start_node_id = TransportationTransitRideApplier._transit_timeline_start(
       companion,
-      schedule_anchor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+      schedule_anchor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
       station_walk_nodes={ MAIN: 'n-main', CANADA: 'n-canada' },
       entrance_node_id='n-entrance' )
 
-   assert timeline_start == DateValues.time_value_in_seconds( '11:15 AM' )
+   assert timeline_start == DateValues.time_value_in_seconds( TIME_11_15_AM )
    assert start_node_id == 'n-canada'
 
 
@@ -241,38 +257,38 @@ def Test_TransitTimelineStart_TestCompanionEndsBeforeAnchor_ExpectAnchorSeconds(
       old_likelihood=None,
       new_likelihood=100,
       added_as_attraction=True,
-      start_time='9:00 AM',
+      start_time=TIME_9_00_AM,
       end_time='9:15 AM',
       legs=[],
    )
 
    timeline_start, start_node_id = TransportationTransitRideApplier._transit_timeline_start(
       companion,
-      schedule_anchor_seconds=DateValues.time_value_in_seconds( '9:30 AM' ),
+      schedule_anchor_seconds=DateValues.time_value_in_seconds( TIME_9_30_AM ),
       station_walk_nodes={ MAIN: 'n-main' },
       entrance_node_id='n-entrance' )
 
-   assert timeline_start == DateValues.time_value_in_seconds( '9:30 AM' )
+   assert timeline_start == DateValues.time_value_in_seconds( TIME_9_30_AM )
    assert start_node_id == 'n-entrance'
 
 
 def Test_RideWindowWithinOperatingHours_TestBeforeOpen_ExpectShiftedToOpen() -> None:
    operating_hours = OperatingHours(
-      open_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '6:00 PM' ) )
+      open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
 
    window = TransportationTransitRideApplier._ride_window_within_operating_hours(
       DateValues.time_value_in_seconds( '9:45 AM' ),
       20 * 60,
       operating_hours )
 
-   assert window == ( DateValues.time_value_in_seconds( '10:00 AM' ), DateValues.time_value_in_seconds( '10:20 AM' ) )
+   assert window == ( DateValues.time_value_in_seconds( TIME_10_00_AM ), DateValues.time_value_in_seconds( TIME_10_20_AM ) )
 
 
 def Test_RideWindowWithinOperatingHours_TestEndsAfterClose_ExpectNone() -> None:
    operating_hours = OperatingHours(
-      open_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '6:00 PM' ) )
+      open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
 
    result = TransportationTransitRideApplier._ride_window_within_operating_hours(
       DateValues.time_value_in_seconds( '5:45 PM' ),
@@ -311,8 +327,8 @@ def Test_PlanRidesForAnchors_TestDomainVisit_ExpectOutboundAndReturnToMain() -> 
    anchors = [
       ScheduledAnimalAnchor(
          animal=ItineraryAnimalRecord(
-            species='Wood Bison',
-            exhibit='Canadian Domain',
+            species=WOOD_BISON,
+            exhibit=CANADIAN_DOMAIN,
             old_likelihood=None,
             new_likelihood=100 ),
          walk_node_id='n-domain',
@@ -346,8 +362,8 @@ def Test_PlanRidesForAnchors_TestNorthClusterAnchors_ExpectNoEurasiaToTundraRide
    anchors = [
       ScheduledAnimalAnchor(
          animal=ItineraryAnimalRecord(
-            species='Polar Bear',
-            exhibit='Tundra Trek',
+            species=POLAR_BEAR,
+            exhibit=TUNDRA_TREK,
             old_likelihood=None,
             new_likelihood=100 ),
          walk_node_id='n-tundra-animal',
@@ -362,8 +378,8 @@ def Test_PlanRidesForAnchors_TestNorthClusterAnchors_ExpectNoEurasiaToTundraRide
          duration_seconds=8 * 60 ),
       ScheduledAnimalAnchor(
          animal=ItineraryAnimalRecord(
-            species='Amur Tiger',
-            exhibit='Eurasia Wilds',
+            species=AMUR_TIGER,
+            exhibit=EURASIA_WILDS,
             old_likelihood=None,
             new_likelihood=100 ),
          walk_node_id='n-eurasia-animal',
@@ -394,16 +410,16 @@ def Test_Apply_TestEmptyInputs_ExpectEarlyReturn(
       transit_rows=[],
       scheduled_animals=[
          ItineraryAnimalRecord(
-            species='Wood Bison',
-            exhibit='Canadian Domain',
+            species=WOOD_BISON,
+            exhibit=CANADIAN_DOMAIN,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='11:00 AM',
-            end_time='11:08 AM',
+            start_time=TIME_11_00_AM,
+            end_time=TIME_11_08_AM,
          ),
       ],
-      visit_date='2026-07-11',
-      schedule_anchor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      visit_date=DATE_2026_07_11,
+      schedule_anchor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    TransportationTransitRideApplier.apply(
       applier_conn,
@@ -415,8 +431,8 @@ def Test_Apply_TestEmptyInputs_ExpectEarlyReturn(
             added_as_attraction=False ),
       ],
       scheduled_animals=[],
-      visit_date='2026-07-11',
-      schedule_anchor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      visit_date=DATE_2026_07_11,
+      schedule_anchor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    TransportationTransitRideApplier.apply(
       applier_conn,
@@ -429,46 +445,46 @@ def Test_Apply_TestEmptyInputs_ExpectEarlyReturn(
       ],
       scheduled_animals=[
          ItineraryAnimalRecord(
-            species='Wood Bison',
-            exhibit='Canadian Domain',
+            species=WOOD_BISON,
+            exhibit=CANADIAN_DOMAIN,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='11:00 AM',
-            end_time='11:08 AM',
+            start_time=TIME_11_00_AM,
+            end_time=TIME_11_08_AM,
          ),
       ],
       visit_date=None,
-      schedule_anchor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      schedule_anchor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
 
 def Test_AnimalAnchors_TestTimedAnimalsSorted_ExpectAnchorsWithDurations(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    walk_graph = _domain_walk_graph()
    early = ItineraryAnimalRecord(
-      species='Wood Bison',
-      exhibit='Canadian Domain',
+      species=WOOD_BISON,
+      exhibit=CANADIAN_DOMAIN,
       old_likelihood=None,
       new_likelihood=100,
-      start_time='11:00 AM',
-      end_time='11:08 AM' )
+      start_time=TIME_11_00_AM,
+      end_time=TIME_11_08_AM )
    late = ItineraryAnimalRecord(
-      species='Polar Bear',
-      exhibit='Tundra Trek',
+      species=POLAR_BEAR,
+      exhibit=TUNDRA_TREK,
       old_likelihood=None,
       new_likelihood=100,
       start_time='1:00 PM',
       end_time='1:20 PM' )
    untimed = ItineraryAnimalRecord(
-      species='Amur Tiger',
-      exhibit='Eurasia Wilds',
+      species=AMUR_TIGER,
+      exhibit=EURASIA_WILDS,
       old_likelihood=None,
       new_likelihood=100 )
 
    monkeypatch.setattr(
       'api.itinerary.scheduling.bulk.transportation_transit_ride_applier.BulkScheduleWalkOrderBuilder.representative_walk_node_id',
       lambda walk_graph, entrance_node_id, species, exhibit, enclosure_name: {
-         'Wood Bison': 'n-domain',
-         'Polar Bear': 'n-tundra',
+         WOOD_BISON: 'n-domain',
+         POLAR_BEAR: 'n-tundra',
       }.get( species ) )
 
    anchors = TransportationTransitRideApplier._animal_anchors(
@@ -476,7 +492,7 @@ def Test_AnimalAnchors_TestTimedAnimalsSorted_ExpectAnchorsWithDurations(
       'n-entrance',
       [ late, untimed, early ] )
 
-   assert [ anchor.animal.species for anchor in anchors ] == [ 'Wood Bison', 'Polar Bear' ]
+   assert [ anchor.animal.species for anchor in anchors ] == [ WOOD_BISON, POLAR_BEAR ]
    assert anchors[ Position.FIRST ].walk_node_id == 'n-domain'
    assert anchors[ Position.FIRST ].duration_seconds == 8 * 60
    assert anchors[ Position.SECOND ].duration_seconds == 20 * 60
@@ -485,12 +501,12 @@ def Test_AnimalAnchors_TestTimedAnimalsSorted_ExpectAnchorsWithDurations(
 def Test_AnimalAnchors_TestMissingWalkNode_ExpectSkipped(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    animal = ItineraryAnimalRecord(
-      species='Wood Bison',
-      exhibit='Canadian Domain',
+      species=WOOD_BISON,
+      exhibit=CANADIAN_DOMAIN,
       old_likelihood=None,
       new_likelihood=100,
-      start_time='11:00 AM',
-      end_time='11:08 AM' )
+      start_time=TIME_11_00_AM,
+      end_time=TIME_11_08_AM )
 
    monkeypatch.setattr(
       'api.itinerary.scheduling.bulk.transportation_transit_ride_applier.BulkScheduleWalkOrderBuilder.representative_walk_node_id',
@@ -566,12 +582,12 @@ def Test_ApplyTimeline_TestRidePastAnimalStart_ExpectShiftBumpAndPersisted(
       applier_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    animal = ItineraryAnimalRecord(
-      species='Wood Bison',
-      exhibit='Canadian Domain',
+      species=WOOD_BISON,
+      exhibit=CANADIAN_DOMAIN,
       old_likelihood=None,
       new_likelihood=100,
-      start_time='11:00 AM',
-      end_time='11:08 AM' )
+      start_time=TIME_11_00_AM,
+      end_time=TIME_11_08_AM )
    transit_row = ItineraryTransportationRecord(
       transportation=TransportationName.ZOOMOBILE,
       old_likelihood=None,
@@ -616,16 +632,16 @@ def Test_ApplyTimeline_TestRidePastAnimalStart_ExpectShiftBumpAndPersisted(
       ],
       rides_before_animals=[ ride ],
       return_ride=None,
-      timeline_start_seconds=DateValues.time_value_in_seconds( '10:40 AM' ),
+      timeline_start_seconds=DateValues.time_value_in_seconds( TIME_10_40_AM ),
       start_node_id='n-entrance',
       walk_graph=walk_graph,
       adjacency=adjacency,
       station_walk_nodes=_station_walk_nodes( walk_graph ),
       operating_hours=None )
 
-   assert animal_updates == [ AnimalTimeUpdate( 'Wood Bison', '11:10 AM', '11:18 AM' ) ]
+   assert animal_updates == [ AnimalTimeUpdate( WOOD_BISON, '11:10 AM', '11:18 AM' ) ]
    assert len( ride_segments ) == 1
-   assert ride_segments[ Position.FIRST ][ Position.FIRST ] == '10:40 AM'
+   assert ride_segments[ Position.FIRST ][ Position.FIRST ] == TIME_10_40_AM
    assert ride_segments[ Position.FIRST ][ Position.SECOND ] == list( ride.legs )
 
 
@@ -633,12 +649,12 @@ def Test_ApplyTimeline_TestNoSegments_ExpectNoPersist(
       applier_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    animal = ItineraryAnimalRecord(
-      species='Wood Bison',
-      exhibit='Canadian Domain',
+      species=WOOD_BISON,
+      exhibit=CANADIAN_DOMAIN,
       old_likelihood=None,
       new_likelihood=100,
-      start_time='11:00 AM',
-      end_time='11:08 AM' )
+      start_time=TIME_11_00_AM,
+      end_time=TIME_11_08_AM )
    persist_calls: list[ str ] = []
 
    monkeypatch.setattr(
@@ -664,7 +680,7 @@ def Test_ApplyTimeline_TestNoSegments_ExpectNoPersist(
       ],
       rides_before_animals=[ None ],
       return_ride=None,
-      timeline_start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+      timeline_start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
       start_node_id='n-entrance',
       walk_graph=_domain_walk_graph(),
       adjacency=WalkGraphAdjacencyBuilder.build( _domain_walk_graph() ),
@@ -720,9 +736,9 @@ def Test_Apply_TestNoRideSegments_ExpectBulkTransitEvaluatedFlag(
       ItineraryProvider,
       'fetch_saved_itinerary',
       lambda conn: SavedItinerary(
-         date_value='2026-07-11',
-         arrival_time='9:00 AM',
-         departure_time='6:00 PM',
+         date_value=DATE_2026_07_11,
+         arrival_time=TIME_9_00_AM,
+         departure_time=TIME_6_00_PM,
       ) )
 
    TransportationTransitRideApplier.apply(
@@ -736,16 +752,16 @@ def Test_Apply_TestNoRideSegments_ExpectBulkTransitEvaluatedFlag(
       ],
       scheduled_animals=[
          ItineraryAnimalRecord(
-            species='Wood Bison',
-            exhibit='Canadian Domain',
+            species=WOOD_BISON,
+            exhibit=CANADIAN_DOMAIN,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='11:00 AM',
-            end_time='11:08 AM',
+            start_time=TIME_11_00_AM,
+            end_time=TIME_11_08_AM,
          ),
       ],
-      visit_date='2026-07-11',
-      schedule_anchor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      visit_date=DATE_2026_07_11,
+      schedule_anchor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    row = applier_conn.execute(
       """   SELECT BULK_TRANSIT_EVALUATED
@@ -773,9 +789,9 @@ def Test_Apply_TestInvalidVisitDate_ExpectSkipped(
       ItineraryProvider,
       'fetch_saved_itinerary',
       lambda conn: SavedItinerary(
-         date_value='2026-07-11',
-         arrival_time='9:00 AM',
-         departure_time='6:00 PM',
+         date_value=DATE_2026_07_11,
+         arrival_time=TIME_9_00_AM,
+         departure_time=TIME_6_00_PM,
       ) )
 
    TransportationTransitRideApplier.apply(
@@ -789,16 +805,16 @@ def Test_Apply_TestInvalidVisitDate_ExpectSkipped(
       ],
       scheduled_animals=[
          ItineraryAnimalRecord(
-            species='Wood Bison',
-            exhibit='Canadian Domain',
+            species=WOOD_BISON,
+            exhibit=CANADIAN_DOMAIN,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='11:00 AM',
-            end_time='11:08 AM',
+            start_time=TIME_11_00_AM,
+            end_time=TIME_11_08_AM,
          ),
       ],
       visit_date='not-a-date',
-      schedule_anchor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      schedule_anchor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    row = applier_conn.execute(
       """   SELECT BULK_TRANSIT_EVALUATED
@@ -826,9 +842,9 @@ def Test_Apply_TestDayLoopMissing_ExpectSkipped(
       ItineraryProvider,
       'fetch_saved_itinerary',
       lambda conn: SavedItinerary(
-         date_value='2026-07-11',
-         arrival_time='9:00 AM',
-         departure_time='6:00 PM',
+         date_value=DATE_2026_07_11,
+         arrival_time=TIME_9_00_AM,
+         departure_time=TIME_6_00_PM,
       ) )
 
    TransportationTransitRideApplier.apply(
@@ -842,16 +858,16 @@ def Test_Apply_TestDayLoopMissing_ExpectSkipped(
       ],
       scheduled_animals=[
          ItineraryAnimalRecord(
-            species='Wood Bison',
-            exhibit='Canadian Domain',
+            species=WOOD_BISON,
+            exhibit=CANADIAN_DOMAIN,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='11:00 AM',
-            end_time='11:08 AM',
+            start_time=TIME_11_00_AM,
+            end_time=TIME_11_08_AM,
          ),
       ],
-      visit_date='2026-07-11',
-      schedule_anchor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      visit_date=DATE_2026_07_11,
+      schedule_anchor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    row = applier_conn.execute(
       """   SELECT BULK_TRANSIT_EVALUATED
@@ -883,9 +899,9 @@ def Test_Apply_TestNoStationNodes_ExpectSkipped(
       ItineraryProvider,
       'fetch_saved_itinerary',
       lambda conn: SavedItinerary(
-         date_value='2026-07-11',
-         arrival_time='9:00 AM',
-         departure_time='6:00 PM',
+         date_value=DATE_2026_07_11,
+         arrival_time=TIME_9_00_AM,
+         departure_time=TIME_6_00_PM,
       ) )
 
    TransportationTransitRideApplier.apply(
@@ -899,16 +915,16 @@ def Test_Apply_TestNoStationNodes_ExpectSkipped(
       ],
       scheduled_animals=[
          ItineraryAnimalRecord(
-            species='Wood Bison',
-            exhibit='Canadian Domain',
+            species=WOOD_BISON,
+            exhibit=CANADIAN_DOMAIN,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='11:00 AM',
-            end_time='11:08 AM',
+            start_time=TIME_11_00_AM,
+            end_time=TIME_11_08_AM,
          ),
       ],
-      visit_date='2026-07-11',
-      schedule_anchor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      visit_date=DATE_2026_07_11,
+      schedule_anchor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    row = applier_conn.execute(
       """   SELECT BULK_TRANSIT_EVALUATED
@@ -947,9 +963,9 @@ def Test_Apply_TestNoAnimalAnchors_ExpectSkipped(
       ItineraryProvider,
       'fetch_saved_itinerary',
       lambda conn: SavedItinerary(
-         date_value='2026-07-11',
-         arrival_time='9:00 AM',
-         departure_time='6:00 PM',
+         date_value=DATE_2026_07_11,
+         arrival_time=TIME_9_00_AM,
+         departure_time=TIME_6_00_PM,
       ) )
 
    TransportationTransitRideApplier.apply(
@@ -963,16 +979,16 @@ def Test_Apply_TestNoAnimalAnchors_ExpectSkipped(
       ],
       scheduled_animals=[
          ItineraryAnimalRecord(
-            species='Wood Bison',
-            exhibit='Canadian Domain',
+            species=WOOD_BISON,
+            exhibit=CANADIAN_DOMAIN,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='11:00 AM',
-            end_time='11:08 AM',
+            start_time=TIME_11_00_AM,
+            end_time=TIME_11_08_AM,
          ),
       ],
-      visit_date='2026-07-11',
-      schedule_anchor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      visit_date=DATE_2026_07_11,
+      schedule_anchor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    row = applier_conn.execute(
       """   SELECT BULK_TRANSIT_EVALUATED
@@ -1131,8 +1147,8 @@ def Test_ApplyTimeline_TestUntimedAnimal_ExpectSkipped(
       applier_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    animal = ItineraryAnimalRecord(
-      species='Wood Bison',
-      exhibit='Canadian Domain',
+      species=WOOD_BISON,
+      exhibit=CANADIAN_DOMAIN,
       old_likelihood=None,
       new_likelihood=100 )
    persist_calls: list[ str ] = []
@@ -1160,7 +1176,7 @@ def Test_ApplyTimeline_TestUntimedAnimal_ExpectSkipped(
       ],
       rides_before_animals=[ None ],
       return_ride=None,
-      timeline_start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+      timeline_start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
       start_node_id='n-entrance',
       walk_graph=_domain_walk_graph(),
       adjacency=WalkGraphAdjacencyBuilder.build( _domain_walk_graph() ),
@@ -1174,12 +1190,12 @@ def Test_ApplyTimeline_TestReturnRide_ExpectReturnSegmentPersisted(
       applier_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    animal = ItineraryAnimalRecord(
-      species='Wood Bison',
-      exhibit='Canadian Domain',
+      species=WOOD_BISON,
+      exhibit=CANADIAN_DOMAIN,
       old_likelihood=None,
       new_likelihood=100,
-      start_time='11:00 AM',
-      end_time='11:08 AM' )
+      start_time=TIME_11_00_AM,
+      end_time=TIME_11_08_AM )
    transit_row = ItineraryTransportationRecord(
       transportation=TransportationName.ZOOMOBILE,
       old_likelihood=None,
@@ -1230,7 +1246,7 @@ def Test_ApplyTimeline_TestReturnRide_ExpectReturnSegmentPersisted(
       ],
       rides_before_animals=[ outbound ],
       return_ride=return_ride,
-      timeline_start_seconds=DateValues.time_value_in_seconds( '10:40 AM' ),
+      timeline_start_seconds=DateValues.time_value_in_seconds( TIME_10_40_AM ),
       start_node_id='n-entrance',
       walk_graph=walk_graph,
       adjacency=adjacency,

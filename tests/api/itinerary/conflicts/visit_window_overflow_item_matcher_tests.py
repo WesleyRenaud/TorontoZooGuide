@@ -6,6 +6,7 @@ from api.itinerary.results.itinerary_save_issue_item import ItinerarySaveIssueIt
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums import ItineraryVisitWindowOverflowEnd
 
+TIME_10_00_AM = '10:00 AM'
 
 TALK_NAME = 'African Lion'
 ATTRACTION_NAME = 'Splash Island'
@@ -14,7 +15,7 @@ ATTRACTION_NAME = 'Splash Island'
 def _talk_item() -> ItinerarySaveIssueItem:
    return ItinerarySaveIssueItem(
       name=TALK_NAME,
-      start_time='10:00 AM',
+      start_time=TIME_10_00_AM,
       end_time='10:30 AM',
       item_type=ItinerarySaveIssueItemType.GUARDIANS_TALK,
       overflow_end=ItineraryVisitWindowOverflowEnd.ARRIVAL )
@@ -36,7 +37,7 @@ def Test_Partition_TestKeepTalkDropAttraction_ExpectSplit() -> None:
       VisitWindowOverflowKeepItem(
          name=TALK_NAME,
          item_type=ItinerarySaveIssueItemType.GUARDIANS_TALK,
-         start_time='10:00 AM' ),
+         start_time=TIME_10_00_AM ),
    ]
 
    kept, dropped = VisitWindowOverflowItemMatcher.partition(
@@ -65,7 +66,7 @@ def Test_Partition_TestKeepBoth_ExpectNoDrops() -> None:
       VisitWindowOverflowKeepItem(
          name=TALK_NAME,
          item_type=ItinerarySaveIssueItemType.GUARDIANS_TALK,
-         start_time='10:00 AM' ),
+         start_time=TIME_10_00_AM ),
       VisitWindowOverflowKeepItem(
          name=ATTRACTION_NAME,
          item_type=ItinerarySaveIssueItemType.ATTRACTION ),
@@ -86,7 +87,7 @@ def Test_IsKept_TestItemTypeMismatch_ExpectFalse() -> None:
          VisitWindowOverflowKeepItem(
             name=TALK_NAME,
             item_type=ItinerarySaveIssueItemType.ATTRACTION,
-            start_time='10:00 AM' ),
+            start_time=TIME_10_00_AM ),
       ] )
 
    assert is_kept is False

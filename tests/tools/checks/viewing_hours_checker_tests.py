@@ -21,6 +21,16 @@ from tools.checks.paths import Paths
 from tools.checks.viewing_hours_checker import ViewingHoursChecker
 from tools.checks.website_page import WebsitePage
 
+BABY_PYGMY_HIPPOPOTAMUS_MAPLE = 'baby pygmy hippopotamus Maple'
+DATE_2026_10_20 = '2026-10-20'
+DATE_2026_11_01 = '2026-11-01'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_30_AM = '10:30 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_1_00_PM = '1:00 PM'
+TIME_2_00_PM = '2:00 PM'
+TIME_2_30_PM = '2:30 PM'
+TIME_9_00_AM = '9:00 AM'
 
 class PageRead( NamedTuple ):
    status: int
@@ -199,40 +209,40 @@ def Test_CheckSchedules_TestFeaturedHours_ExpectMonthAligned(
       database,
       HIPPO,
       PAVILION,
-      '2026-10-20',
+      DATE_2026_10_20,
       None,
-      '10:30 AM',
-      '2:30 PM',
+      TIME_10_30_AM,
+      TIME_2_30_PM,
       'Baby pygmy hippopotamus Maple is viewable daily.',
    )
    _insert_schedule(
       database,
       GIRAFFE,
       SAVANNA,
-      '2026-11-01',
+      DATE_2026_11_01,
       '2026-12-01',
-      '11:00 AM',
-      '1:00 PM',
+      TIME_11_00_AM,
+      TIME_1_00_PM,
       'Giraffe hours.',
    )
    _insert_schedule(
       database,
       WOMBAT,
       AUSTRALASIA,
-      '2026-11-01',
+      DATE_2026_11_01,
       HORIZON.isoformat(),
-      '9:00 AM',
-      '11:00 AM',
+      TIME_9_00_AM,
+      TIME_11_00_AM,
       KEPT,
    )
    _insert_schedule(
       database,
       CAMEL,
       EURASIA,
-      '2026-11-01',
+      DATE_2026_11_01,
       '2026-11-20',
-      '10:00 AM',
-      '2:00 PM',
+      TIME_10_00_AM,
+      TIME_2_00_PM,
       'Camel hours.',
    )
    pages = _featured_pages()
@@ -254,9 +264,9 @@ def Test_CheckSchedules_TestFeaturedHours_ExpectMonthAligned(
    assert 'Removed the viewing hours.' in output
    assert f'Extended the viewing hours from 10:00 AM to 2:00 PM through { horizon }.' in output
    assert f'Trimmed the viewing hours from 10:30 AM to 2:30 PM through { horizon }.' in output
-   assert _guest_message( 'baby pygmy hippopotamus Maple', '10:30 AM', '2:30 PM' ) not in output
-   assert _guest_message( OTTER, '10:00 AM', '1:00 PM' ) in output
-   assert _guest_message( CAMEL, '10:00 AM', '2:00 PM' ) not in output
+   assert _guest_message( BABY_PYGMY_HIPPOPOTAMUS_MAPLE, TIME_10_30_AM, TIME_2_30_PM ) not in output
+   assert _guest_message( OTTER, TIME_10_00_AM, TIME_1_00_PM ) in output
+   assert _guest_message( CAMEL, TIME_10_00_AM, TIME_2_00_PM ) not in output
    assert GIRAFFE in output
    assert OTTER in output
    assert WOMBAT not in output
@@ -275,21 +285,21 @@ def Test_CheckSchedules_TestFeaturedHours_ExpectMonthAligned(
       }
 
    assert set( rows ) == { HIPPO, OTTER, WOMBAT, CAMEL }
-   assert rows[ HIPPO ].start_date == '2026-10-20'
+   assert rows[ HIPPO ].start_date == DATE_2026_10_20
    assert rows[ HIPPO ].end_date == HORIZON.isoformat()
-   assert rows[ HIPPO ].daily_start_time == '10:30 AM'
-   assert rows[ HIPPO ].daily_end_time == '2:30 PM'
+   assert rows[ HIPPO ].daily_start_time == TIME_10_30_AM
+   assert rows[ HIPPO ].daily_end_time == TIME_2_30_PM
    assert rows[ HIPPO ].message == _guest_message(
-      'baby pygmy hippopotamus Maple',
-      '10:30 AM',
-      '2:30 PM',
+      BABY_PYGMY_HIPPOPOTAMUS_MAPLE,
+      TIME_10_30_AM,
+      TIME_2_30_PM,
    )
    assert rows[ OTTER ].start_date == TODAY.isoformat()
    assert rows[ OTTER ].end_date == HORIZON.isoformat()
-   assert rows[ OTTER ].message == _guest_message( OTTER, '10:00 AM', '1:00 PM' )
-   assert rows[ CAMEL ].start_date == '2026-11-01'
+   assert rows[ OTTER ].message == _guest_message( OTTER, TIME_10_00_AM, TIME_1_00_PM )
+   assert rows[ CAMEL ].start_date == DATE_2026_11_01
    assert rows[ CAMEL ].end_date == HORIZON.isoformat()
-   assert rows[ CAMEL ].message == _guest_message( CAMEL, '10:00 AM', '2:00 PM' )
+   assert rows[ CAMEL ].message == _guest_message( CAMEL, TIME_10_00_AM, TIME_2_00_PM )
    assert rows[ WOMBAT ].message == KEPT
    assert rows[ WOMBAT ].end_date == HORIZON.isoformat()
 
@@ -304,10 +314,10 @@ def Test_CheckSchedules_TestMonthAlreadyMatches_ExpectMessageKept(
       database,
       WOMBAT,
       AUSTRALASIA,
-      '2026-11-01',
+      DATE_2026_11_01,
       HORIZON.isoformat(),
-      '9:00 AM',
-      '11:00 AM',
+      TIME_9_00_AM,
+      TIME_11_00_AM,
       KEPT,
    )
    pages = {

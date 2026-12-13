@@ -10,6 +10,10 @@ from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 from api.walk_graph.master_route_provider import MasterRouteProvider
 from api.walk_graph.viewing_spot_walk_node_id_resolver import ViewingSpotWalkNodeIdResolver
 
+AFRICA_SAVANNA = 'Africa Savanna'
+INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
+MARABOU_STORK = 'Marabou Stork'
+SAVANNA_OVERLOOK = 'Savanna Overlook'
 
 PAVILION = 'African Rainforest Pavilion'
 
@@ -37,36 +41,36 @@ def _stop_key( animal: ItineraryAnimalRecord ) -> AnimalMasterRouteStopKey:
 
 
 MARABOU_SAVANNA = _animal_record(
-   species='Marabou Stork',
-   exhibit='Africa Savanna',
+   species=MARABOU_STORK,
+   exhibit=AFRICA_SAVANNA,
    enclosure_name="Grevy's Zebra Enclosure",
 )
 HORNBILL_PAVILION = _animal_record(
    species='Southern Ground Hornbill',
    exhibit=PAVILION,
-   enclosure_name='Savanna Overlook',
+   enclosure_name=SAVANNA_OVERLOOK,
 )
 MARABOU_PAVILION = _animal_record(
-   species='Marabou Stork',
+   species=MARABOU_STORK,
    exhibit=PAVILION,
-   enclosure_name='Savanna Overlook',
+   enclosure_name=SAVANNA_OVERLOOK,
 )
 VULTURE_PAVILION = _animal_record(
    species='White-Headed Vulture',
    exhibit=PAVILION,
-   enclosure_name='Savanna Overlook',
+   enclosure_name=SAVANNA_OVERLOOK,
 )
 LION = _animal_record(
    species='African Lion',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
 )
 CHEETAH = _animal_record(
    species='Cheetah',
-   exhibit='Indo-Malaya Outdoor',
+   exhibit=INDO_MALAYA_OUTDOOR,
 )
 PENGUIN = _animal_record(
    species='African Penguin',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
    enclosure_name='Outdoor',
 )
 
@@ -119,7 +123,7 @@ def stub_bulk_schedule_walk_order_dependencies(
       'resolve',
       lambda species, exhibit, enclosure_name=None: (
          CHEETAH_NODE_ID
-         if species == 'Cheetah' and exhibit == 'Indo-Malaya Outdoor'
+         if species == 'Cheetah' and exhibit == INDO_MALAYA_OUTDOOR
          else None ) )
 
 
@@ -129,7 +133,7 @@ def Test_RepresentativeWalkNodeId_TestClosestViewingSpot_ExpectNearestNode(
       TEST_GRAPH,
       ENTRANCE_NODE_ID,
       'Cheetah',
-      'Indo-Malaya Outdoor' )
+      INDO_MALAYA_OUTDOOR )
 
    assert result == CHEETAH_NODE_ID
 

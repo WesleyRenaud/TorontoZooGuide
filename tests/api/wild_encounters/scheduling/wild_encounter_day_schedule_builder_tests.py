@@ -7,6 +7,10 @@ from api.shared.enums.position import Position
 from api.wild_encounters.data_access.wild_encounter_schedule_record import WildEncounterScheduleRecord
 from api.wild_encounters.scheduling.wild_encounter_day_schedule_builder import WildEncounterDayScheduleBuilder
 
+AVAILABLE_ENCOUNTER = 'Available Encounter'
+EURASIA_WILDS = 'Eurasia Wilds'
+GIRAFFE_FEEDING = 'Giraffe Feeding'
+WILD_ENCOUNTER_EURASIA_MEETING_SPOT = 'Wild Encounter - Eurasia Meeting Spot'
 
 STATION_COORD = 0.0
 MONDAY_VISIT_DATE = date( 2026, 6, 15 )
@@ -24,7 +28,7 @@ def _schedule_record(
       is_cancelled: bool = False,
       encounter_time: str = ENCOUNTER_TIME ) -> WildEncounterScheduleRecord:
    return WildEncounterScheduleRecord(
-      name='Giraffe Feeding',
+      name=GIRAFFE_FEEDING,
       meeting_spot='Africa Savanna',
       link='https://example.com',
       maximum_duration=MAXIMUM_DURATION,
@@ -47,12 +51,12 @@ def _schedule_record(
 def _kangaroo_schedule_record() -> WildEncounterScheduleRecord:
    return WildEncounterScheduleRecord(
       name='Kangaroo',
-      meeting_spot='Wild Encounter - Eurasia Meeting Spot',
+      meeting_spot=WILD_ENCOUNTER_EURASIA_MEETING_SPOT,
       link='https://example.test',
       maximum_duration=MAXIMUM_DURATION,
       x_coord=STATION_COORD,
       y_coord=STATION_COORD,
-      region='Eurasia Wilds',
+      region=EURASIA_WILDS,
       schedule_start_date='2026-06-28',
       schedule_end_date='2026-07-05',
       monday=True,
@@ -69,12 +73,12 @@ def _kangaroo_schedule_record() -> WildEncounterScheduleRecord:
 def _active_kangaroo_schedule_record() -> WildEncounterScheduleRecord:
    return WildEncounterScheduleRecord(
       name='Kangaroo',
-      meeting_spot='Wild Encounter - Eurasia Meeting Spot',
+      meeting_spot=WILD_ENCOUNTER_EURASIA_MEETING_SPOT,
       link='https://example.test',
       maximum_duration=MAXIMUM_DURATION,
       x_coord=STATION_COORD,
       y_coord=STATION_COORD,
-      region='Eurasia Wilds',
+      region=EURASIA_WILDS,
       schedule_start_date='2026-07-06',
       schedule_end_date=None,
       monday=True,
@@ -103,7 +107,7 @@ def Test_BuildForTargetDate_TestMultipleTimesOnSameDay_ExpectAvailableEncounters
    encounters = WildEncounterDayScheduleBuilder.build_for_target_date(
       [
          _schedule_record(),
-         _schedule_record( encounter_time='3:30 PM' ),
+         _schedule_record( encounter_time=KANGAROO_ENCOUNTER_TIME ),
       ],
       MONDAY_VISIT_DATE )
 
@@ -112,7 +116,7 @@ def Test_BuildForTargetDate_TestMultipleTimesOnSameDay_ExpectAvailableEncounters
       for encounter in encounters
       if encounter.is_available )
 
-   assert available_times == [ '2:00 PM', '3:30 PM' ]
+   assert available_times == [ ENCOUNTER_TIME, KANGAROO_ENCOUNTER_TIME ]
 
 
 def Test_BuildForTargetDate_TestMatchingWeekday_ExpectAvailableEncounter() -> None:
@@ -121,7 +125,7 @@ def Test_BuildForTargetDate_TestMatchingWeekday_ExpectAvailableEncounter() -> No
       MONDAY_VISIT_DATE )
 
    assert len( encounters ) == 1
-   assert encounters[ Position.FIRST ].name == 'Giraffe Feeding'
+   assert encounters[ Position.FIRST ].name == GIRAFFE_FEEDING
    assert encounters[ Position.FIRST ].is_available is True
    assert encounters[ Position.FIRST ].unavailable_message is None
    assert encounters[ Position.FIRST ].end_time == '2:45 PM'
@@ -142,7 +146,7 @@ def Test_BuildForTargetDate_TestCancelledEncounter_ExpectUnavailableEncounter() 
       MONDAY_VISIT_DATE )
 
    assert encounters[ Position.FIRST ].is_available is False
-   assert 'Giraffe Feeding' in encounters[ Position.FIRST ].unavailable_message
+   assert GIRAFFE_FEEDING in encounters[ Position.FIRST ].unavailable_message
 
 
 def Test_BuildForTargetDate_TestVisitDateOutsideScheduleRange_ExpectUnavailableEncounter() -> None:
@@ -169,10 +173,10 @@ def Test_BuildForTargetDate_TestActiveKangarooThursday_ExpectAvailableEncounter(
 
 def Test_FilterAvailable_TestMixedAvailability_ExpectAvailableOnly() -> None:
    wild_encounters = [
-      _wild_encounter( name='Available Encounter', is_available=True ),
+      _wild_encounter( name=AVAILABLE_ENCOUNTER, is_available=True ),
       _wild_encounter( name='Unavailable Encounter', is_available=False ),
    ]
 
    available_encounters = WildEncounterDayScheduleBuilder.filter_available( wild_encounters )
 
-   assert [ encounter.name for encounter in available_encounters ] == [ 'Available Encounter' ]
+   assert [ encounter.name for encounter in available_encounters ] == [ AVAILABLE_ENCOUNTER ]

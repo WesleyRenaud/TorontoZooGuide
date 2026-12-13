@@ -5,10 +5,11 @@ from api.itinerary.data_access.itinerary_event_record import ItineraryEventRecor
 from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryEventType, Position
 
+TIME_12_00_PM = '12:00 PM'
 
 def Test_MapRecord_TestRow_ExpectEventRecord() -> None:
    event_type = ItineraryEventType.LUNCH
-   start_time = '12:00 PM'
+   start_time = TIME_12_00_PM
    duration_minutes = 30
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    row = {
@@ -27,7 +28,7 @@ def Test_MapRecord_TestRow_ExpectEventRecord() -> None:
 
 def Test_MapRecords_TestRows_ExpectMappedRecords() -> None:
    event_type = ItineraryEventType.LUNCH
-   start_time = '12:00 PM'
+   start_time = TIME_12_00_PM
    duration_minutes = 30
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    row = {

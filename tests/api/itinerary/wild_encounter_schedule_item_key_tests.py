@@ -6,9 +6,16 @@ from api.itinerary.schedule_item_key_separator import ScheduleItemKeySeparator
 from api.itinerary.wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
 from api.shared.calendar_dates import DateValues
 
+AFRICAN_RAINFOREST = 'African Rainforest'
+TIME_13_00 = '13:00'
+TIME_13_45 = '13:45'
+TIME_14_00 = '14:00'
+TIME_15_30 = '15:30'
+TIME_16_15 = '16:15'
+TIME_1_00_PM = '1:00 PM'
 
 def Test_FromWire_TestMissingTime_ExpectNone() -> None:
-   wire = 'African Rainforest'
+   wire = AFRICAN_RAINFOREST
 
    key = WildEncounterScheduleItemKey.from_wire( wire )
 
@@ -16,7 +23,7 @@ def Test_FromWire_TestMissingTime_ExpectNone() -> None:
 
 
 def Test_FromWire_TestEmptyTime_ExpectNone() -> None:
-   name = 'African Rainforest'
+   name = AFRICAN_RAINFOREST
    wire = f'{ name }{ ScheduleItemKeySeparator.VALUE }'
 
    key = WildEncounterScheduleItemKey.from_wire( wire )
@@ -26,7 +33,7 @@ def Test_FromWire_TestEmptyTime_ExpectNone() -> None:
 
 def Test_FromWire_TestEmptyEndTime_ExpectNone() -> None:
    name = 'Kangaroo'
-   start_time = '1:00 PM'
+   start_time = TIME_1_00_PM
    wire = ScheduleItemKeySeparator.VALUE.join( [ name, start_time, '' ] )
 
    key = WildEncounterScheduleItemKey.from_wire( wire )
@@ -36,7 +43,7 @@ def Test_FromWire_TestEmptyEndTime_ExpectNone() -> None:
 
 def Test_FromWire_TestInvalidEndTime_ExpectNone() -> None:
    name = 'Kangaroo'
-   start_time = '1:00 PM'
+   start_time = TIME_1_00_PM
    end_time = 'bad'
    wire = ScheduleItemKeySeparator.VALUE.join( [ name, start_time, end_time ] )
 
@@ -47,7 +54,7 @@ def Test_FromWire_TestInvalidEndTime_ExpectNone() -> None:
 
 def Test_FromWire_TestStartTime_ExpectNormalizedKey() -> None:
    name = 'Masai Giraffe'
-   start_time = '14:00'
+   start_time = TIME_14_00
    wire = ScheduleItemKeySeparator.VALUE.join( [ name, start_time ] )
    normalized_start = DateValues.normalize_schedule_time( start_time )
 
@@ -62,8 +69,8 @@ def Test_FromWire_TestStartTime_ExpectNormalizedKey() -> None:
 
 def Test_FromWire_TestStartAndEndTime_ExpectNormalizedKey() -> None:
    name = 'Kangaroo'
-   start_time = '13:00'
-   end_time = '13:45'
+   start_time = TIME_13_00
+   end_time = TIME_13_45
    wire = ScheduleItemKeySeparator.VALUE.join( [ name, start_time, end_time ] )
    normalized_start = DateValues.normalize_schedule_time( start_time )
    normalized_end = DateValues.normalize_schedule_time( end_time )
@@ -80,8 +87,8 @@ def Test_FromWire_TestStartAndEndTime_ExpectNormalizedKey() -> None:
 
 def Test_FromWires_TestMixedEntries_ExpectValidKeysOnly() -> None:
    name = 'Kangaroo'
-   start_time = '13:00'
-   end_time = '13:45'
+   start_time = TIME_13_00
+   end_time = TIME_13_45
    other_name = 'Capybara'
    other_start = '11:00'
    wires = [
@@ -105,19 +112,19 @@ def Test_FromWires_TestMixedEntries_ExpectValidKeysOnly() -> None:
 
 
 def Test_Equality_TestEndTimeDifference_ExpectIgnored() -> None:
-   name = 'African Rainforest'
-   start_time = '15:30'
+   name = AFRICAN_RAINFOREST
+   start_time = TIME_15_30
    start_only = WildEncounterScheduleItemKey(
       name=name,
       start_time=start_time )
    with_end = WildEncounterScheduleItemKey(
       name=name,
       start_time=start_time,
-      end_time='16:15' )
+      end_time=TIME_16_15 )
    different_start = WildEncounterScheduleItemKey(
       name=name,
-      start_time='14:00',
-      end_time='16:15' )
+      start_time=TIME_14_00,
+      end_time=TIME_16_15 )
 
    assert start_only == with_end
    assert hash( start_only ) == hash( with_end )
@@ -126,7 +133,7 @@ def Test_Equality_TestEndTimeDifference_ExpectIgnored() -> None:
 
 
 def Test_PostInit_TestInvalidStartTime_ExpectValueError() -> None:
-   name = 'African Rainforest'
+   name = AFRICAN_RAINFOREST
    start_time = 'not-a-time'
 
    with pytest.raises( ValueError, match='Invalid wild encounter start time' ):
@@ -136,8 +143,8 @@ def Test_PostInit_TestInvalidStartTime_ExpectValueError() -> None:
 
 
 def Test_PostInit_TestInvalidEndTime_ExpectValueError() -> None:
-   name = 'African Rainforest'
-   start_time = '15:30'
+   name = AFRICAN_RAINFOREST
+   start_time = TIME_15_30
    end_time = 'not-a-time'
 
    with pytest.raises( ValueError, match='Invalid wild encounter end time' ):
@@ -149,8 +156,8 @@ def Test_PostInit_TestInvalidEndTime_ExpectValueError() -> None:
 
 def Test_FromRow_TestDictSource_ExpectScheduleItemKey() -> None:
    name = 'Kangaroo'
-   start_time = '13:00'
-   end_time = '13:45'
+   start_time = TIME_13_00
+   end_time = TIME_13_45
    row = {
       'wild_encounter': name,
       'start_time': start_time,
@@ -168,7 +175,7 @@ def Test_FromRow_TestDictSource_ExpectScheduleItemKey() -> None:
 def Test_FromRow_TestInvalidProvidedEndTime_ExpectNone() -> None:
    row = {
       'name': 'Kangaroo',
-      'start_time': '13:00',
+      'start_time': TIME_13_00,
       'end_time': 'bad',
    }
 
@@ -179,7 +186,7 @@ def Test_FromRow_TestInvalidProvidedEndTime_ExpectNone() -> None:
 
 def Test_FromRow_TestMissingName_ExpectNone() -> None:
    row = {
-      'start_time': '13:00',
+      'start_time': TIME_13_00,
    }
 
    key = WildEncounterScheduleItemKey.from_row( row )
@@ -190,7 +197,7 @@ def Test_FromRow_TestMissingName_ExpectNone() -> None:
 def Test_Equality_TestNonKey_ExpectNotImplemented() -> None:
    key = WildEncounterScheduleItemKey(
       name='Kangaroo',
-      start_time='1:00 PM' )
+      start_time=TIME_1_00_PM )
    other = 'not-a-key'
 
    result = key.__eq__( other )
@@ -200,7 +207,7 @@ def Test_Equality_TestNonKey_ExpectNotImplemented() -> None:
 
 def Test_ToWire_TestWithEndTime_ExpectEndIncluded() -> None:
    name = 'Kangaroo'
-   start_time = '1:00 PM'
+   start_time = TIME_1_00_PM
    end_time = '1:45 PM'
    key = WildEncounterScheduleItemKey(
       name=name,

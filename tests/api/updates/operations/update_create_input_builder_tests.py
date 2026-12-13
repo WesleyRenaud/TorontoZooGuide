@@ -45,8 +45,8 @@ def Test_Build_TestValidPayload_ExpectNormalizedCreateInput() -> None:
 
 
 def Test_Build_TestInvalidDateRange_ExpectNone() -> None:
-   start_date = '2026-06-30'
-   end_date = '2026-06-01'
+   start_date = END_DATE
+   end_date = START_DATE
 
    create_input = UpdateCreateInputBuilder.build(
       title=UPDATE_TITLE,

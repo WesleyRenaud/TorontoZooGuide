@@ -16,6 +16,30 @@ from tools.checks.opening_window import OpeningWindow
 from tools.checks.website_page import WebsitePage
 from tools.checks.weekday_window import WeekdayWindow
 
+CLOSED_FOR_THE_SEASON = 'Closed for the Season'
+DATE_2026_01_01 = '2026-01-01'
+DATE_2026_07_29 = '2026-07-29'
+DATE_2026_11_16 = '2026-11-16'
+DATE_2026_12_24 = '2026-12-24'
+DATE_2026_12_26 = '2026-12-26'
+DATE_2026_12_31 = '2026-12-31'
+KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
+OPEN_DAILY = 'Open Daily'
+OPEN_WEEKENDS_HOLIDAYS = 'Open Weekends & Holidays'
+SET_THE_ATTRACTION_HOURS = 'Set the attraction hours'
+SPLASH = 'Splash Island'
+STRONG_10_00AM_4_30PM_STRONG = '<strong>10:00am - 4:30pm</strong>'
+STRONG_WEATHER_PERMITTING_STRONG = '<strong>Weather Permitting</strong>'
+STRONG_WEEKDAYS_10_00AM_4_00PM_WEEKENDS_HOLIDAYS_1 = '<strong>Weekdays: 10:00am - 4:00pm Weekends/Holidays: 10:00am - 5:30pm</strong>'
+TIME_09_00 = '09:00'
+TIME_10_00_AM = '10:00 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_19_00 = '19:00'
+TIME_4_00_PM = '4:00 PM'
+TIME_4_30_PM = '4:30 PM'
+TIME_5_30_PM = '5:30 PM'
+TIME_6_00_PM = '6:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 class WindowSchedule( NamedTuple ):
    name: str
@@ -53,7 +77,6 @@ class CheckResult( NamedTuple ):
 
 
 ZOOM = 'Zoomobile'
-SPLASH = 'Splash Island'
 TODAY = date( 2026, 11, 9 )
 SCHEMA = """
 CREATE TABLE Attraction (
@@ -173,7 +196,7 @@ def _check(
 HOURS_DAY = date( 2026, 9, 1 )
 SEASON_END = '2026-10-31'
 ZOOM = 'Zoomobile'
-SPLASH = 'Splash Island'
+SPLASH = SPLASH
 GREENHOUSE = 'Greenhouse'
 DAILY = [ 1, 1, 1, 1, 1, 1, 1 ]
 WEEKEND = [ 0, 0, 0, 0, 0, 1, 1 ]
@@ -345,11 +368,11 @@ def _prepare_christmas( database: Path ) -> None:
             ) VALUES ( ?, '08:30', ?, '18:00', ? )
       """,
       [
-         ( '2026-11-16', '09:00', '19:00' ),
-         ( '2026-11-21', '09:00', '19:00' ),
+         ( DATE_2026_11_16, TIME_09_00, TIME_19_00 ),
+         ( '2026-11-21', TIME_09_00, TIME_19_00 ),
          ( '2026-12-25', '11:00', '16:00' ),
-         ( '2026-12-26', '09:00', '19:00' ),
-         ( '2026-12-28', '09:00', '19:00' ),
+         ( DATE_2026_12_26, TIME_09_00, TIME_19_00 ),
+         ( '2026-12-28', TIME_09_00, TIME_19_00 ),
       ],
    )
    connection.commit()
@@ -364,19 +387,19 @@ def Test_CheckSchedules_TestWeekendHolidayMismatch_ExpectNoEnd(
    _write_database(
       database,
       [
-         WindowSchedule( ZOOM, '2026-01-01', '2026-12-31', [ 1, 1, 1, 1, 1, 1, 1 ], 0 ),
-         WindowSchedule( SPLASH, '2026-01-01', '2026-12-31', [ 1, 0, 0, 0, 0, 0, 0 ], 0 ),
+         WindowSchedule( ZOOM, DATE_2026_01_01, DATE_2026_12_31, [ 1, 1, 1, 1, 1, 1, 1 ], 0 ),
+         WindowSchedule( SPLASH, DATE_2026_01_01, DATE_2026_12_31, [ 1, 0, 0, 0, 0, 0, 0 ], 0 ),
       ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         PageCard( 'https://www.torontozoo.com/tickets/zoomobile', ZOOM, 'Open Weekends & Holidays' ),
-         PageCard( 'https://www.torontozoo.com/tz/kidszoo', 'Kids Zoo', 'Open Daily' ),
-         PageCard( 'https://www.torontozoo.com/tz/splash', SPLASH, 'Closed for the Season' ),
+         PageCard( 'https://www.torontozoo.com/tickets/zoomobile', ZOOM, OPEN_WEEKENDS_HOLIDAYS ),
+         PageCard( 'https://www.torontozoo.com/tz/kidszoo', 'Kids Zoo', OPEN_DAILY ),
+         PageCard( 'https://www.torontozoo.com/tz/splash', SPLASH, CLOSED_FOR_THE_SEASON ),
       ] ),
    )
-   pattern = WeekdayWindow.parse( 'Open Weekends & Holidays' )
+   pattern = WeekdayWindow.parse( OPEN_WEEKENDS_HOLIDAYS )
    detail = OpeningWindow.detail( OpeningWindow( TODAY, None, pattern ) )
 
    result, output = _check( database, capsys )
@@ -405,12 +428,12 @@ def Test_CheckSchedules_TestWindowEndingTomorrow_ExpectNoEnd(
    tomorrow = TODAY + timedelta( days=1 )
    _write_database(
       database,
-      [ WindowSchedule( ZOOM, '2026-01-01', tomorrow.isoformat(), [ 1, 1, 1, 1, 1, 1, 1 ], 0 ) ],
+      [ WindowSchedule( ZOOM, DATE_2026_01_01, tomorrow.isoformat(), [ 1, 1, 1, 1, 1, 1, 1 ], 0 ) ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         PageCard( 'https://www.torontozoo.com/tickets/zoomobile', ZOOM, 'Open Daily' ),
+         PageCard( 'https://www.torontozoo.com/tickets/zoomobile', ZOOM, OPEN_DAILY ),
       ] ),
    )
 
@@ -421,7 +444,7 @@ def Test_CheckSchedules_TestWindowEndingTomorrow_ExpectNoEnd(
    assert OpeningWindow.detail( OpeningWindow(
       TODAY,
       None,
-      WeekdayWindow.parse( 'Open Daily' ),
+      WeekdayWindow.parse( OPEN_DAILY ),
    ) ) in output
    assert len( rows ) == 1
    assert rows[ 0 ][ 'SCHEDULE_START_DATE' ] == TODAY.isoformat()
@@ -435,12 +458,12 @@ def Test_CheckSchedules_TestMatchingDaysPastTwoWeeks_ExpectNoEnd(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ WindowSchedule( ZOOM, '2026-01-01', '2026-12-31', [ 1, 1, 1, 1, 1, 1, 1 ], 0 ) ],
+      [ WindowSchedule( ZOOM, DATE_2026_01_01, DATE_2026_12_31, [ 1, 1, 1, 1, 1, 1, 1 ], 0 ) ],
    )
    _install_page(
       monkeypatch,
       _page( [
-         PageCard( 'https://www.torontozoo.com/tickets/zoomobile', ZOOM, 'Open Daily' ),
+         PageCard( 'https://www.torontozoo.com/tickets/zoomobile', ZOOM, OPEN_DAILY ),
       ] ),
    )
 
@@ -451,7 +474,7 @@ def Test_CheckSchedules_TestMatchingDaysPastTwoWeeks_ExpectNoEnd(
    assert OpeningWindow.detail( OpeningWindow(
       TODAY,
       None,
-      WeekdayWindow.parse( 'Open Daily' ),
+      WeekdayWindow.parse( OPEN_DAILY ),
    ) ) in output
    assert len( rows ) == 1
    assert rows[ 0 ][ 'SCHEDULE_START_DATE' ] == TODAY.isoformat()
@@ -468,8 +491,8 @@ def Test_CheckSchedules_TestBothPairs_ExpectWrittenHours(
       monkeypatch,
       _hours_card(
          ZOOM,
-         'Open Daily',
-         '<strong>Weekdays: 10:00am - 4:00pm Weekends/Holidays: 10:00am - 5:30pm</strong>',
+         OPEN_DAILY,
+         STRONG_WEEKDAYS_10_00AM_4_00PM_WEEKENDS_HOLIDAYS_1,
       ),
    )
 
@@ -482,10 +505,10 @@ def Test_CheckSchedules_TestBothPairs_ExpectWrittenHours(
    assert len( rows ) == 1
    assert rows[ 0 ][ 'SCHEDULE_START_DATE' ] == HOURS_DAY.isoformat()
    assert rows[ 0 ][ 'SCHEDULE_END_DATE' ] == SEASON_END
-   assert rows[ 0 ][ 'WEEKDAY_START_TIME' ] == '10:00 AM'
-   assert rows[ 0 ][ 'WEEKDAY_END_TIME' ] == '4:00 PM'
-   assert rows[ 0 ][ 'WEEKEND_HOLIDAY_START_TIME' ] == '10:00 AM'
-   assert rows[ 0 ][ 'WEEKEND_HOLIDAY_END_TIME' ] == '5:30 PM'
+   assert rows[ 0 ][ 'WEEKDAY_START_TIME' ] == TIME_10_00_AM
+   assert rows[ 0 ][ 'WEEKDAY_END_TIME' ] == TIME_4_00_PM
+   assert rows[ 0 ][ 'WEEKEND_HOLIDAY_START_TIME' ] == TIME_10_00_AM
+   assert rows[ 0 ][ 'WEEKEND_HOLIDAY_END_TIME' ] == TIME_5_30_PM
 
 
 def Test_CheckSchedules_TestMatchingHours_ExpectNoWrite(
@@ -496,15 +519,15 @@ def Test_CheckSchedules_TestMatchingHours_ExpectNoWrite(
    _write_hours(
       database,
       [ ZOOM ],
-      [ AttractionHours( ZOOM, '2026-07-29', SEASON_END, '10:00 AM', '4:00 PM', '10:00 AM', '5:30 PM' ) ],
+      [ AttractionHours( ZOOM, DATE_2026_07_29, SEASON_END, TIME_10_00_AM, TIME_4_00_PM, TIME_10_00_AM, TIME_5_30_PM ) ],
       [ HoursOpening( ZOOM, DAILY, 0 ) ],
    )
    _install_page(
       monkeypatch,
       _hours_card(
          ZOOM,
-         'Open Daily',
-         '<strong>Weekdays: 10:00am - 4:00pm Weekends/Holidays: 10:00am - 5:30pm</strong>',
+         OPEN_DAILY,
+         STRONG_WEEKDAYS_10_00AM_4_00PM_WEEKENDS_HOLIDAYS_1,
       ),
    )
 
@@ -513,9 +536,9 @@ def Test_CheckSchedules_TestMatchingHours_ExpectNoWrite(
 
    assert result == 0
    assert CheckReport.fixed_count == 0
-   assert 'Set the attraction hours' not in output
+   assert SET_THE_ATTRACTION_HOURS not in output
    assert len( rows ) == 1
-   assert rows[ 0 ][ 'SCHEDULE_START_DATE' ] == '2026-07-29'
+   assert rows[ 0 ][ 'SCHEDULE_START_DATE' ] == DATE_2026_07_29
 
 
 def Test_CheckSchedules_TestEarlierEnd_ExpectExtended(
@@ -526,15 +549,15 @@ def Test_CheckSchedules_TestEarlierEnd_ExpectExtended(
    _write_hours(
       database,
       [ ZOOM ],
-      [ AttractionHours( ZOOM, '2026-07-29', '2026-09-07', '10:00 AM', '4:00 PM', '10:00 AM', '5:30 PM' ) ],
+      [ AttractionHours( ZOOM, DATE_2026_07_29, '2026-09-07', TIME_10_00_AM, TIME_4_00_PM, TIME_10_00_AM, TIME_5_30_PM ) ],
       [ HoursOpening( ZOOM, DAILY, 0 ) ],
    )
    _install_page(
       monkeypatch,
       _hours_card(
          ZOOM,
-         'Open Daily',
-         '<strong>Weekdays: 10:00am - 4:00pm Weekends/Holidays: 10:00am - 5:30pm</strong>',
+         OPEN_DAILY,
+         STRONG_WEEKDAYS_10_00AM_4_00PM_WEEKENDS_HOLIDAYS_1,
       ),
    )
 
@@ -546,8 +569,8 @@ def Test_CheckSchedules_TestEarlierEnd_ExpectExtended(
    assert 'Extended the attraction hours through ' in output
    assert current[ 'SCHEDULE_START_DATE' ] == HOURS_DAY.isoformat()
    assert current[ 'SCHEDULE_END_DATE' ] == SEASON_END
-   assert current[ 'WEEKDAY_END_TIME' ] == '4:00 PM'
-   assert current[ 'WEEKEND_HOLIDAY_END_TIME' ] == '5:30 PM'
+   assert current[ 'WEEKDAY_END_TIME' ] == TIME_4_00_PM
+   assert current[ 'WEEKEND_HOLIDAY_END_TIME' ] == TIME_5_30_PM
 
 
 def Test_CheckSchedules_TestLaterEnd_ExpectTrimmed(
@@ -558,15 +581,15 @@ def Test_CheckSchedules_TestLaterEnd_ExpectTrimmed(
    _write_hours(
       database,
       [ ZOOM ],
-      [ AttractionHours( ZOOM, '2026-07-29', '2026-12-31', '10:00 AM', '4:00 PM', '10:00 AM', '5:30 PM' ) ],
+      [ AttractionHours( ZOOM, DATE_2026_07_29, DATE_2026_12_31, TIME_10_00_AM, TIME_4_00_PM, TIME_10_00_AM, TIME_5_30_PM ) ],
       [ HoursOpening( ZOOM, DAILY, 0 ) ],
    )
    _install_page(
       monkeypatch,
       _hours_card(
          ZOOM,
-         'Open Daily',
-         '<strong>Weekdays: 10:00am - 4:00pm Weekends/Holidays: 10:00am - 5:30pm</strong>',
+         OPEN_DAILY,
+         STRONG_WEEKDAYS_10_00AM_4_00PM_WEEKENDS_HOLIDAYS_1,
       ),
    )
 
@@ -587,7 +610,7 @@ def Test_CheckSchedules_TestWeekendSpan_ExpectStoredWeekdays(
    _write_hours(
       database,
       [ SPLASH ],
-      [ AttractionHours( SPLASH, '2026-07-29', SEASON_END, '10:00 AM', '4:00 PM', '11:00 AM', '6:00 PM' ) ],
+      [ AttractionHours( SPLASH, DATE_2026_07_29, SEASON_END, TIME_10_00_AM, TIME_4_00_PM, TIME_11_00_AM, TIME_6_00_PM ) ],
       [ HoursOpening( SPLASH, WEEKEND, 0 ) ],
    )
    _install_page(
@@ -600,9 +623,9 @@ def Test_CheckSchedules_TestWeekendSpan_ExpectStoredWeekdays(
 
    assert result == 0
    assert '10:00 AM to 4:00 PM on weekdays and 11:00 AM to 5:00 PM on weekends and holidays' in output
-   assert current[ 'WEEKDAY_START_TIME' ] == '10:00 AM'
-   assert current[ 'WEEKDAY_END_TIME' ] == '4:00 PM'
-   assert current[ 'WEEKEND_HOLIDAY_START_TIME' ] == '11:00 AM'
+   assert current[ 'WEEKDAY_START_TIME' ] == TIME_10_00_AM
+   assert current[ 'WEEKDAY_END_TIME' ] == TIME_4_00_PM
+   assert current[ 'WEEKEND_HOLIDAY_START_TIME' ] == TIME_11_00_AM
    assert current[ 'WEEKEND_HOLIDAY_END_TIME' ] == '5:00 PM'
 
 
@@ -612,7 +635,7 @@ def Test_CheckSchedules_TestDuringZooHours_ExpectHeaderHours(
       capsys: pytest.CaptureFixture[ str ] ) -> None:
    database = tmp_path / 'animals.db'
    _write_hours( database, [ GREENHOUSE ], [], [ HoursOpening( GREENHOUSE, DAILY, 0 ) ] )
-   card = _hours_card( GREENHOUSE, 'Open Daily', '<strong>During Zoo Hours</strong>' )
+   card = _hours_card( GREENHOUSE, OPEN_DAILY, '<strong>During Zoo Hours</strong>' )
    _install_page(
       monkeypatch,
       'Weekdays: 9:30am - 4:30pm Weekends: 9:30am - 6:00pm' + card,
@@ -624,8 +647,8 @@ def Test_CheckSchedules_TestDuringZooHours_ExpectHeaderHours(
    assert result == 0
    assert '9:30 AM to 4:30 PM on weekdays and 9:30 AM to 6:00 PM on weekends and holidays' in output
    assert len( rows ) == 1
-   assert rows[ 0 ][ 'WEEKDAY_END_TIME' ] == '4:30 PM'
-   assert rows[ 0 ][ 'WEEKEND_HOLIDAY_END_TIME' ] == '6:00 PM'
+   assert rows[ 0 ][ 'WEEKDAY_END_TIME' ] == TIME_4_30_PM
+   assert rows[ 0 ][ 'WEEKEND_HOLIDAY_END_TIME' ] == TIME_6_00_PM
 
 
 def Test_CheckSchedules_TestNoPublishedClock_ExpectNoWrite(
@@ -635,20 +658,20 @@ def Test_CheckSchedules_TestNoPublishedClock_ExpectNoWrite(
    database = tmp_path / 'animals.db'
    _write_hours(
       database,
-      [ ZOOM, SPLASH, 'Kangaroo Walk-Thru' ],
+      [ ZOOM, SPLASH, KANGAROO_WALK_THRU ],
       [],
       [
          HoursOpening( ZOOM, DAILY, 0 ),
-         HoursOpening( 'Kangaroo Walk-Thru', WEEKEND, 1 ),
+         HoursOpening( KANGAROO_WALK_THRU, WEEKEND, 1 ),
       ],
    )
    _install_page(
       monkeypatch,
-      _hours_card( ZOOM, 'Open Daily', '<strong>Weather Permitting</strong>' )
-      + _hours_card( SPLASH, 'Closed for the Season', '<strong>10:30am - 6:00pm</strong>' )
+      _hours_card( ZOOM, OPEN_DAILY, STRONG_WEATHER_PERMITTING_STRONG )
+      + _hours_card( SPLASH, CLOSED_FOR_THE_SEASON, '<strong>10:30am - 6:00pm</strong>' )
       + _hours_card(
-         'Kangaroo Walk-Thru',
-         'Open Weekends & Holidays',
+         KANGAROO_WALK_THRU,
+         OPEN_WEEKENDS_HOLIDAYS,
          '<strong>Times May Vary</strong>',
       ),
    )
@@ -657,7 +680,7 @@ def Test_CheckSchedules_TestNoPublishedClock_ExpectNoWrite(
 
    assert result == 0
    assert CheckReport.fixed_count == 0
-   assert 'Set the attraction hours' not in output
+   assert SET_THE_ATTRACTION_HOURS not in output
    assert _hour_rows( database, ZOOM ) == []
    assert _hour_rows( database, SPLASH ) == []
 
@@ -671,12 +694,12 @@ def Test_CheckSchedules_TestTourDescription_ExpectWeekendHours(
    _write_hours(
       database,
       [ carousel ],
-      [ AttractionHours( carousel, '2026-07-29', SEASON_END, '9:30 AM', '6:00 PM', '9:30 AM', '7:00 PM' ) ],
+      [ AttractionHours( carousel, DATE_2026_07_29, SEASON_END, TIME_9_30_AM, TIME_6_00_PM, TIME_9_30_AM, '7:00 PM' ) ],
       [ HoursOpening( carousel, WEEKEND, 1 ) ],
    )
    _install_page(
       monkeypatch,
-      _hours_card( carousel, 'Open Weekends & Holidays', '<strong>Weather Permitting</strong>' ),
+      _hours_card( carousel, OPEN_WEEKENDS_HOLIDAYS, STRONG_WEATHER_PERMITTING_STRONG ),
    )
 
    def tour_description( cls: type, href: str ) -> str:
@@ -694,10 +717,10 @@ def Test_CheckSchedules_TestTourDescription_ExpectWeekendHours(
    assert result == 0
    assert CheckReport.fixed_count == 1
    assert '9:30 AM to 6:00 PM on weekdays and 10:00 AM to 4:30 PM on weekends and holidays' in output
-   assert current[ 'WEEKDAY_START_TIME' ] == '9:30 AM'
-   assert current[ 'WEEKDAY_END_TIME' ] == '6:00 PM'
-   assert current[ 'WEEKEND_HOLIDAY_START_TIME' ] == '10:00 AM'
-   assert current[ 'WEEKEND_HOLIDAY_END_TIME' ] == '4:30 PM'
+   assert current[ 'WEEKDAY_START_TIME' ] == TIME_9_30_AM
+   assert current[ 'WEEKDAY_END_TIME' ] == TIME_6_00_PM
+   assert current[ 'WEEKEND_HOLIDAY_START_TIME' ] == TIME_10_00_AM
+   assert current[ 'WEEKEND_HOLIDAY_END_TIME' ] == TIME_4_30_PM
 
 
 def Test_CheckSchedules_TestShorterZooHours_ExpectEndBeforeThatDay(
@@ -721,7 +744,7 @@ def Test_CheckSchedules_TestShorterZooHours_ExpectEndBeforeThatDay(
    connection.close()
    _install_page(
       monkeypatch,
-      _hours_card( ZOOM, 'Open Daily', '<strong>10:00am - 4:30pm</strong>' ),
+      _hours_card( ZOOM, OPEN_DAILY, STRONG_10_00AM_4_30PM_STRONG ),
    )
 
    result, output = _check_hours( database, capsys )
@@ -731,7 +754,7 @@ def Test_CheckSchedules_TestShorterZooHours_ExpectEndBeforeThatDay(
    assert CheckReport.fixed_count == 1
    assert 'through October 9' in output
    assert current[ 'SCHEDULE_END_DATE' ] == '2026-10-09'
-   assert current[ 'WEEKDAY_END_TIME' ] == '4:30 PM'
+   assert current[ 'WEEKDAY_END_TIME' ] == TIME_4_30_PM
 
 
 def Test_CheckSchedules_TestScheduleAndHours_ExpectOneFix(
@@ -750,7 +773,7 @@ def Test_CheckSchedules_TestScheduleAndHours_ExpectOneFix(
    connection.close()
    _install_page(
       monkeypatch,
-      _hours_card( ZOOM, 'Open Daily', '<strong>10:00am - 4:30pm</strong>' ),
+      _hours_card( ZOOM, OPEN_DAILY, STRONG_10_00AM_4_30PM_STRONG ),
    )
 
    result, output = _check_hours( database, capsys )
@@ -763,7 +786,7 @@ def Test_CheckSchedules_TestScheduleAndHours_ExpectOneFix(
    assert 'Extended the schedule through October 31, 2026.' in output
    assert CheckReport.text( 'format.bulletItem' ) in day_line
    assert 'from 10:00 AM to 4:30 PM' in day_line
-   assert 'Set the attraction hours' not in output
+   assert SET_THE_ATTRACTION_HOURS not in output
 
 
 def Test_CheckSchedules_TestChristmasZooHours_ExpectHoursResumeAfterChristmas(
@@ -775,7 +798,7 @@ def Test_CheckSchedules_TestChristmasZooHours_ExpectHoursResumeAfterChristmas(
    _prepare_christmas( database )
    _install_page(
       monkeypatch,
-      _hours_card( ZOOM, 'Open Daily', '<strong>10:00am - 4:30pm</strong>' ),
+      _hours_card( ZOOM, OPEN_DAILY, STRONG_10_00AM_4_30PM_STRONG ),
    )
    CheckReport.reset_fixed_count()
    result = CHECKER.check_schedules( database, date( 2026, 11, 16 ) )
@@ -785,10 +808,10 @@ def Test_CheckSchedules_TestChristmasZooHours_ExpectHoursResumeAfterChristmas(
    assert result == 0
    assert CheckReport.fixed_count == 2
    assert len( rows ) == 2
-   assert rows[ 0 ][ 'SCHEDULE_START_DATE' ] == '2026-11-16'
-   assert rows[ 0 ][ 'SCHEDULE_END_DATE' ] == '2026-12-24'
-   assert rows[ 1 ][ 'SCHEDULE_START_DATE' ] == '2026-12-26'
-   assert rows[ 1 ][ 'SCHEDULE_END_DATE' ] == '2026-12-31'
+   assert rows[ 0 ][ 'SCHEDULE_START_DATE' ] == DATE_2026_11_16
+   assert rows[ 0 ][ 'SCHEDULE_END_DATE' ] == DATE_2026_12_24
+   assert rows[ 1 ][ 'SCHEDULE_START_DATE' ] == DATE_2026_12_26
+   assert rows[ 1 ][ 'SCHEDULE_END_DATE' ] == DATE_2026_12_31
    assert output.count( ZOOM ) == 1
    assert output.count( 'Set the attraction hours from' ) == 1
    bullet = CheckReport.text( 'format.bulletItem' )
@@ -805,13 +828,13 @@ def Test_CheckSchedules_TestChristmasInsideStoredHours_ExpectSplitAroundChristma
    _write_hours(
       database,
       [ ZOOM ],
-      [ AttractionHours( ZOOM, '2026-07-29', '2026-12-31', '10:00 AM', '4:30 PM', '10:00 AM', '4:30 PM' ) ],
+      [ AttractionHours( ZOOM, DATE_2026_07_29, DATE_2026_12_31, TIME_10_00_AM, TIME_4_30_PM, TIME_10_00_AM, TIME_4_30_PM ) ],
       [ HoursOpening( ZOOM, DAILY, 0 ) ],
    )
    _prepare_christmas( database )
    _install_page(
       monkeypatch,
-      _hours_card( ZOOM, 'Open Daily', '<strong>10:00am - 4:30pm</strong>' ),
+      _hours_card( ZOOM, OPEN_DAILY, STRONG_10_00AM_4_30PM_STRONG ),
    )
    CheckReport.reset_fixed_count()
    result = CHECKER.check_schedules( database, date( 2026, 11, 16 ) )
@@ -821,9 +844,9 @@ def Test_CheckSchedules_TestChristmasInsideStoredHours_ExpectSplitAroundChristma
    assert result == 0
    assert CheckReport.fixed_count == 2
    assert len( rows ) == 2
-   assert rows[ 0 ][ 'SCHEDULE_START_DATE' ] == '2026-11-16'
-   assert rows[ 0 ][ 'SCHEDULE_END_DATE' ] == '2026-12-24'
-   assert rows[ 1 ][ 'SCHEDULE_START_DATE' ] == '2026-12-26'
-   assert rows[ 1 ][ 'SCHEDULE_END_DATE' ] == '2026-12-31'
+   assert rows[ 0 ][ 'SCHEDULE_START_DATE' ] == DATE_2026_11_16
+   assert rows[ 0 ][ 'SCHEDULE_END_DATE' ] == DATE_2026_12_24
+   assert rows[ 1 ][ 'SCHEDULE_START_DATE' ] == DATE_2026_12_26
+   assert rows[ 1 ][ 'SCHEDULE_END_DATE' ] == DATE_2026_12_31
    assert 'through December 24' in output
    assert 'from December 26' in output

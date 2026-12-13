@@ -19,6 +19,7 @@ from api.giftshops.status.gift_shop_season_closure_builder import GiftShopSeason
 from api.models.gift_shop import GiftShop
 from api.shared.calendar_dates import DateValues
 
+DATE_2026_11_02 = '2026-11-02'
 
 VISIT_DAY = 15
 VISIT_MONTH = 'June'
@@ -440,11 +441,11 @@ def Test_TrimGiftShopOpeningScheduleOverlaps_TestMutations_ExpectDelegated(
 def Test_GetClosedForSeasonGiftShopNames_TestProvider_ExpectNames(
       stub_request_connection: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   monkeypatch.setattr( DateValues, 'today_date_key', lambda: '2026-11-02' )
+   monkeypatch.setattr( DateValues, 'today_date_key', lambda: DATE_2026_11_02 )
    monkeypatch.setattr(
       GiftShopStatusProvider,
       'fetch_closed_for_season_names',
-      lambda _conn, *, today: [ GIFT_SHOP_NAME ] if today == '2026-11-02' else [] )
+      lambda _conn, *, today: [ GIFT_SHOP_NAME ] if today == DATE_2026_11_02 else [] )
 
    names = GiftShopCoordinator.get_closed_for_season_gift_shop_names()
 
@@ -506,7 +507,7 @@ def Test_GetClosureRecords_TestProvider_ExpectRecords(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    closure_record = GiftShopClosureRecord(
       gift_shop=GIFT_SHOP_NAME,
-      closed_start='2026-11-02',
+      closed_start=DATE_2026_11_02,
       closed_end=None,
       closed_message=None,
       is_closed_for_season=True )
@@ -526,7 +527,7 @@ def Test_GetSeasonalGiftShops_TestClosures_ExpectBuiltGiftShops(
    gift_shops = [ GIFT_SHOP_NAME ]
    closure_records = [ GiftShopClosureRecord(
       gift_shop=GIFT_SHOP_NAME,
-      closed_start='2026-11-02',
+      closed_start=DATE_2026_11_02,
       closed_end=None,
       closed_message=None,
       is_closed_for_season=True,

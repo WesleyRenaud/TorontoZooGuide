@@ -5,29 +5,32 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
+TIME_09_30 = '09:30'
+TIME_18_00 = '18:00'
+TIME_19_00 = '19:00'
 
 ZOO_HOURS = ZooHoursRecord(
    operating_date='2026-06-15',
    early_admission_time=None,
-   open_time='09:30',
-   last_admission_time='18:00',
-   close_time='19:00',
+   open_time=TIME_09_30,
+   last_admission_time=TIME_18_00,
+   close_time=TIME_19_00,
 )
 
 EARLY_ADMISSION_ZOO_HOURS = ZooHoursRecord(
    operating_date='2026-06-20',
    early_admission_time='09:00',
-   open_time='09:30',
-   last_admission_time='18:00',
-   close_time='19:00',
+   open_time=TIME_09_30,
+   last_admission_time=TIME_18_00,
+   close_time=TIME_19_00,
 )
 
 JUNE_22_ZOO_HOURS = ZooHoursRecord(
    operating_date='2026-06-22',
    early_admission_time=None,
-   open_time='09:30',
+   open_time=TIME_09_30,
    last_admission_time='17:00',
-   close_time='18:00',
+   close_time=TIME_18_00,
 )
 
 

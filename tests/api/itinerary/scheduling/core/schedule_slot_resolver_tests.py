@@ -5,6 +5,7 @@ from api.itinerary.scheduling.core.time_block import TimeBlock
 from api.shared.calendar_dates import DateValues
 from api.shared.duration_values import DurationValues
 
+TIME_10_00 = '10:00'
 
 ANCHOR_TIME = '9:30 AM'
 DAY_END_TIME = '5:00 PM'
@@ -27,7 +28,7 @@ def Test_Resolve_TestUnsetStartTime_ExpectAnchorSlot() -> None:
 
 
 def Test_Resolve_TestRequestedStartTime_ExpectRequestedSlot() -> None:
-   requested_start = '10:00'
+   requested_start = TIME_10_00
    blockers = [
       TimeBlock(
          start_seconds=ANCHOR_SECONDS,
@@ -47,7 +48,7 @@ def Test_Resolve_TestRequestedStartTime_ExpectRequestedSlot() -> None:
 
 
 def Test_Resolve_TestOverlappingRequestedSlot_ExpectNone() -> None:
-   requested_start = '10:00'
+   requested_start = TIME_10_00
    blockers = [
       TimeBlock(
          start_seconds=DateValues.time_value_in_seconds( requested_start ),

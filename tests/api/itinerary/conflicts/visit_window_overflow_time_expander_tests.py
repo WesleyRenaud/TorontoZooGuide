@@ -9,6 +9,12 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums import ItineraryVisitWindowOverflowEnd
 
+AFRICAN_LION = 'African Lion'
+SPLASH_ISLAND = 'Splash Island'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_30_AM = '10:30 AM'
+TIME_12_30_PM = '12:30 PM'
+TIME_2_00_PM = '2:00 PM'
 
 ARRIVAL_TIME = '11:00 AM'
 DEPARTURE_TIME = '1:00 PM'
@@ -68,9 +74,9 @@ def Test_Expand_TestDropAll_ExpectUnchangedTimes(
 def Test_Expand_TestKeepArrivalOnly_ExpectArrivalMoved(
       stub_overflow_travel: None ) -> None:
    kept_item = _issue_item(
-      name='Splash Island',
-      start_time='10:00 AM',
-      end_time='10:30 AM',
+      name=SPLASH_ISLAND,
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_30_AM,
       overflow_end=ItineraryVisitWindowOverflowEnd.ARRIVAL )
 
    arrival_time, departure_time = VisitWindowOverflowTimeExpander.expand(
@@ -87,9 +93,9 @@ def Test_Expand_TestKeepArrivalOnly_ExpectArrivalMoved(
 def Test_Expand_TestKeepDepartureOnly_ExpectDepartureMoved(
       stub_overflow_travel: None ) -> None:
    kept_item = _issue_item(
-      name='Splash Island',
-      start_time='12:30 PM',
-      end_time='2:00 PM',
+      name=SPLASH_ISLAND,
+      start_time=TIME_12_30_PM,
+      end_time=TIME_2_00_PM,
       overflow_end=ItineraryVisitWindowOverflowEnd.DEPARTURE )
 
    arrival_time, departure_time = VisitWindowOverflowTimeExpander.expand(
@@ -106,9 +112,9 @@ def Test_Expand_TestKeepDepartureOnly_ExpectDepartureMoved(
 def Test_Expand_TestKeepBothEnds_ExpectBothMoved(
       stub_overflow_travel: None ) -> None:
    kept_item = _issue_item(
-      name='African Lion',
-      start_time='10:00 AM',
-      end_time='2:00 PM',
+      name=AFRICAN_LION,
+      start_time=TIME_10_00_AM,
+      end_time=TIME_2_00_PM,
       overflow_end=ItineraryVisitWindowOverflowEnd.BOTH,
       item_type=ItinerarySaveIssueItemType.GUARDIANS_TALK )
 
@@ -129,7 +135,7 @@ def Test_Expand_TestKeepOneOfTwoPinching_ExpectOnlyThatEndMoved(
       stub_overflow_travel: None ) -> None:
    arrival_item = _issue_item(
       name='Morning Ride',
-      start_time='10:00 AM',
+      start_time=TIME_10_00_AM,
       end_time='10:20 AM',
       overflow_end=ItineraryVisitWindowOverflowEnd.ARRIVAL )
 
@@ -148,8 +154,8 @@ def Test_Expand_TestKeepEncounter_ExpectDepartureMoved(
       stub_overflow_travel: None ) -> None:
    kept_item = _issue_item(
       name='African Rainforest',
-      start_time='12:30 PM',
-      end_time='2:00 PM',
+      start_time=TIME_12_30_PM,
+      end_time=TIME_2_00_PM,
       overflow_end=ItineraryVisitWindowOverflowEnd.DEPARTURE,
       item_type=ItinerarySaveIssueItemType.WILD_ENCOUNTER )
 
@@ -168,9 +174,9 @@ def Test_Expand_TestUnknownItemType_ExpectWalkNodeNone(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    walked_nodes: list[ str | None ] = []
    kept_item = _issue_item(
-      name='African Lion',
-      start_time='10:00 AM',
-      end_time='10:30 AM',
+      name=AFRICAN_LION,
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_30_AM,
       overflow_end=ItineraryVisitWindowOverflowEnd.ARRIVAL,
       item_type=ItinerarySaveIssueItemType.ANIMAL )
    monkeypatch.setattr(

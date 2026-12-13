@@ -7,6 +7,8 @@ import pytest
 from api.animals.data_access.enclosure_off_display_month_provider import EnclosureOffDisplayMonthProvider
 from api.animals.domain.enclosure_off_display_month import EnclosureOffDisplayMonth
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
 
 ENCLOSURE_SCHEMA = """
 CREATE TABLE Enclosure (
@@ -39,8 +41,8 @@ def Test_FetchOffDisplayMonths_TestRows_ExpectSpeciesExhibitAndMonth(
             VALUES ( ?, ?, ? );
       """,
       [
-         ( 'Warthog', 'Africa Savanna', 4 ),
-         ( 'African Lion', 'Africa Savanna', None ),
+         ( 'Warthog', AFRICA_SAVANNA, 4 ),
+         ( AFRICAN_LION, AFRICA_SAVANNA, None ),
       ],
    )
    enclosure_conn.commit()
@@ -49,12 +51,12 @@ def Test_FetchOffDisplayMonths_TestRows_ExpectSpeciesExhibitAndMonth(
 
    assert months == [
       EnclosureOffDisplayMonth(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          until_month=None ),
       EnclosureOffDisplayMonth(
          species='Warthog',
-         exhibit='Africa Savanna',
+         exhibit=AFRICA_SAVANNA,
          until_month=4 ),
    ]
 
@@ -69,14 +71,14 @@ def Test_FetchUntilMonth_TestApril_ExpectMonth(
             )
             VALUES ( ?, ?, ? );
       """,
-      ( 'Warthog', 'Africa Savanna', 4 ),
+      ( 'Warthog', AFRICA_SAVANNA, 4 ),
    )
    enclosure_conn.commit()
 
    month = EnclosureOffDisplayMonthProvider.fetch_until_month(
       enclosure_conn,
       species='Warthog',
-      exhibit='Africa Savanna' )
+      exhibit=AFRICA_SAVANNA )
 
    assert month == 4
 
@@ -91,14 +93,14 @@ def Test_FetchUntilMonth_TestNullMonth_ExpectNone(
             )
             VALUES ( ?, ?, ? );
       """,
-      ( 'African Lion', 'Africa Savanna', None ),
+      ( AFRICAN_LION, AFRICA_SAVANNA, None ),
    )
    enclosure_conn.commit()
 
    month = EnclosureOffDisplayMonthProvider.fetch_until_month(
       enclosure_conn,
-      species='African Lion',
-      exhibit='Africa Savanna' )
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA )
 
    assert month == None
 
@@ -109,4 +111,4 @@ def Test_FetchUntilMonth_TestMissingEnclosure_ExpectRaises(
       EnclosureOffDisplayMonthProvider.fetch_until_month(
          enclosure_conn,
          species='Warthog',
-         exhibit='Africa Savanna' )
+         exhibit=AFRICA_SAVANNA )

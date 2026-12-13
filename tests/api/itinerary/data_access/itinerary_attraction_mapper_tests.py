@@ -5,12 +5,14 @@ from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttra
 from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
+CONSERVATION_CAROUSEL = 'Conservation Carousel'
+TIME_11_00_AM = '11:00 AM'
 
 def Test_MapRecord_TestRow_ExpectAttractionRecord() -> None:
-   attraction = 'Conservation Carousel'
+   attraction = CONSERVATION_CAROUSEL
    old_likelihood = None
    new_likelihood = 100
-   start_time = '11:00 AM'
+   start_time = TIME_11_00_AM
    duration_minutes = 20
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    row = {
@@ -32,10 +34,10 @@ def Test_MapRecord_TestRow_ExpectAttractionRecord() -> None:
 
 
 def Test_MapRecords_TestRows_ExpectMappedRecords() -> None:
-   attraction = 'Conservation Carousel'
+   attraction = CONSERVATION_CAROUSEL
    old_likelihood = None
    new_likelihood = 100
-   start_time = '11:00 AM'
+   start_time = TIME_11_00_AM
    duration_minutes = 20
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    row = {

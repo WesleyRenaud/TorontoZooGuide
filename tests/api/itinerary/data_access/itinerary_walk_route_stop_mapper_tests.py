@@ -7,15 +7,18 @@ from api.shared.date_values import DateValues
 from api.shared.enums import ScheduleItemKind
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+TIME_10_00_AM = '10:00 AM'
 
 def Test_MapRecord_TestRow_ExpectStopRecord() -> None:
    stop_sequence = 1
    schedule_item_kind = ScheduleItemKind.ANIMAL
-   species = 'African Lion'
-   exhibit = 'Africa Savanna'
+   species = AFRICAN_LION
+   exhibit = AFRICA_SAVANNA
    item_key = ViewingSpotNameKey.wire( species=species, exhibit=exhibit )
    walk_node_id = 'n-lion'
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    duration_minutes = 8
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    row = {
@@ -39,9 +42,9 @@ def Test_MapRecord_TestRow_ExpectStopRecord() -> None:
 
 
 def Test_MapToWalkRouteStop_TestRecord_ExpectWalkRouteStop() -> None:
-   species = 'African Lion'
-   exhibit = 'Africa Savanna'
-   start_time = '10:00 AM'
+   species = AFRICAN_LION
+   exhibit = AFRICA_SAVANNA
+   start_time = TIME_10_00_AM
    duration_minutes = 8
    record = ItineraryWalkRouteStopRecord(
       stop_sequence=1,

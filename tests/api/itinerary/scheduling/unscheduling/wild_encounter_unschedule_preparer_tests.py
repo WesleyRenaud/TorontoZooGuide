@@ -8,6 +8,11 @@ from api.itinerary.scheduling.unscheduling.wild_encounter_unschedule_preparer im
 from api.models.wild_encounter_diff import WildEncounterDiff
 from api.shared.calendar_dates import DateValues
 
+DATE_2026_06_15 = '2026-06-15'
+TIME_2_00_PM = '2:00 PM'
+TIME_2_45_PM = '2:45 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 RAINFOREST = 'African Rainforest'
 KANGAROO = 'Kangaroo'
@@ -15,9 +20,9 @@ KANGAROO = 'Kangaroo'
 
 def _empty_saved() -> SavedItinerary:
    return SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
    )
 
 
@@ -25,8 +30,8 @@ def Test_TimeBlocks_TestTimedEncounter_ExpectTimeBlock() -> None:
    encounter = WildEncounterDiff(
       name=RAINFOREST,
       is_deleted=False,
-      start_time='2:00 PM',
-      end_time='2:45 PM' )
+      start_time=TIME_2_00_PM,
+      end_time=TIME_2_45_PM )
 
    result = WildEncounterUnschedulePreparer.time_blocks( [ encounter ] )
 
@@ -41,8 +46,8 @@ def Test_NewlyAddedActive_TestNewTimedEncounter_ExpectEncounter() -> None:
    encounter = WildEncounterDiff(
       name=RAINFOREST,
       is_deleted=False,
-      start_time='2:00 PM',
-      end_time='2:45 PM' )
+      start_time=TIME_2_00_PM,
+      end_time=TIME_2_45_PM )
 
    result = WildEncounterUnschedulePreparer.newly_added_active(
       _empty_saved(),
@@ -55,12 +60,12 @@ def Test_NewlyAddedActive_TestAlreadySavedEncounter_ExpectEmpty() -> None:
    encounter = WildEncounterDiff(
       name=RAINFOREST,
       is_deleted=False,
-      start_time='2:00 PM',
-      end_time='2:45 PM' )
+      start_time=TIME_2_00_PM,
+      end_time=TIME_2_45_PM )
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       wild_encounter_rows=[
          ItineraryWildEncounterRecord(
             wild_encounter=encounter.name,
@@ -107,24 +112,24 @@ def Test_NewlyAddedActive_TestUntimedEncounter_ExpectEmpty() -> None:
 
 def Test_SavedItineraryHasOverlap_TestOverlappingAnimal_ExpectTrue() -> None:
    saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
             species='African Lion',
             exhibit='Africa Savanna',
             old_likelihood=None,
             new_likelihood=100,
-            start_time='2:00 PM',
+            start_time=TIME_2_00_PM,
             end_time='2:08 PM' ),
       ],
    )
    encounter = WildEncounterDiff(
       name=RAINFOREST,
       is_deleted=False,
-      start_time='2:00 PM',
-      end_time='2:45 PM' )
+      start_time=TIME_2_00_PM,
+      end_time=TIME_2_45_PM )
 
    result = WildEncounterUnschedulePreparer.saved_itinerary_has_overlap(
       saved,

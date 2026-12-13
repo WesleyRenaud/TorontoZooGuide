@@ -3,6 +3,9 @@ from __future__ import annotations
 from api.guardians.domain.guardians_talk_identity import GuardiansTalkIdentity
 from api.itinerary.schedule_item_key_separator import ScheduleItemKeySeparator
 
+AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
+GIRAFFE_HOUSE = 'Giraffe House'
+MASAI_GIRAFFE = 'Masai Giraffe'
 
 def Test_EnclosureName_TestNamedEnclosure_ExpectStrippedName() -> None:
    enclosure_name = ' Giraffe House '
@@ -13,8 +16,8 @@ def Test_EnclosureName_TestNamedEnclosure_ExpectStrippedName() -> None:
 
 
 def Test_ItemKey_TestNamedEnclosure_ExpectNameAndEnclosureJoined() -> None:
-   name = 'Masai Giraffe'
-   enclosure_name = 'Giraffe House'
+   name = MASAI_GIRAFFE
+   enclosure_name = GIRAFFE_HOUSE
 
    item_key = GuardiansTalkIdentity.item_key( name, enclosure_name )
 
@@ -22,8 +25,8 @@ def Test_ItemKey_TestNamedEnclosure_ExpectNameAndEnclosureJoined() -> None:
 
 
 def Test_ParseItemKey_TestNamedEnclosure_ExpectNameAndEnclosure() -> None:
-   name = 'Masai Giraffe'
-   enclosure_name = 'Giraffe House'
+   name = MASAI_GIRAFFE
+   enclosure_name = GIRAFFE_HOUSE
    item_key = GuardiansTalkIdentity.item_key( name, enclosure_name )
 
    parsed_name, parsed_enclosure_name = GuardiansTalkIdentity.parse_item_key( item_key )
@@ -33,9 +36,9 @@ def Test_ParseItemKey_TestNamedEnclosure_ExpectNameAndEnclosure() -> None:
 
 
 def Test_Matches_TestSameTalk_ExpectTrue() -> None:
-   talk_name = 'Masai Giraffe'
-   location = 'African Rainforest Pavilion'
-   enclosure_name = 'Giraffe House'
+   talk_name = MASAI_GIRAFFE
+   location = AFRICAN_RAINFOREST_PAVILION
+   enclosure_name = GIRAFFE_HOUSE
 
    matches = GuardiansTalkIdentity.matches(
       talk_name,
@@ -51,11 +54,11 @@ def Test_Matches_TestSameTalk_ExpectTrue() -> None:
 
 def Test_Matches_TestDifferentEnclosure_ExpectFalse() -> None:
    matches = GuardiansTalkIdentity.matches(
-      'Masai Giraffe',
-      'African Rainforest Pavilion',
-      'Giraffe House',
-      other_talk_name='Masai Giraffe',
-      other_location='African Rainforest Pavilion',
+      MASAI_GIRAFFE,
+      AFRICAN_RAINFOREST_PAVILION,
+      GIRAFFE_HOUSE,
+      other_talk_name=MASAI_GIRAFFE,
+      other_location=AFRICAN_RAINFOREST_PAVILION,
       other_enclosure_name='Outdoor',
    )
 

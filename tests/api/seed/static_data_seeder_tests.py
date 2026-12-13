@@ -10,6 +10,15 @@ from api.seed.schema_creator import SchemaCreator
 from api.seed.static_data_seeder import StaticDataSeeder
 from api.shared.enums.position import Position
 
+AFRICA_SAVANNA = 'Africa Savanna'
+AFRICA_ZOOMOBILE_STATION = 'Africa Zoomobile Station'
+CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station'
+EURASIA_DRIVE_THRU = 'Eurasia Drive Thru'
+EURASIA_WILDS = 'Eurasia Wilds'
+EURASIA_ZOOMOBILE_STATION = 'Eurasia Zoomobile Station'
+INDO_MALAYA_ZOOMOBILE_STATION = 'Indo-Malaya Zoomobile Station'
+MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station'
+TUNDRA_ZOOMOBILE_STATION = 'Tundra Zoomobile Station'
 
 class RouteLeg( NamedTuple ):
    route: str
@@ -35,12 +44,12 @@ def marker_ids(
 
 
 EXPECTED_ZOOMOBILE_STATIONS = {
-   'Main Zoomobile Station',
-   'Indo-Malaya Zoomobile Station',
-   'Canadian Domain Zoomobile Station',
-   'Africa Zoomobile Station',
-   'Tundra Zoomobile Station',
-   'Eurasia Zoomobile Station',
+   MAIN_ZOOMOBILE_STATION,
+   INDO_MALAYA_ZOOMOBILE_STATION,
+   CANADIAN_DOMAIN_ZOOMOBILE_STATION,
+   AFRICA_ZOOMOBILE_STATION,
+   TUNDRA_ZOOMOBILE_STATION,
+   EURASIA_ZOOMOBILE_STATION,
 }
 
 EXPECTED_ZOOMOBILE_ROUTES = {
@@ -49,40 +58,40 @@ EXPECTED_ZOOMOBILE_ROUTES = {
 }
 
 EXPECTED_SUMMER_ROUTE_STATIONS = {
-   'Main Zoomobile Station',
-   'Canadian Domain Zoomobile Station',
-   'Africa Zoomobile Station',
-   'Tundra Zoomobile Station',
-   'Eurasia Zoomobile Station',
+   MAIN_ZOOMOBILE_STATION,
+   CANADIAN_DOMAIN_ZOOMOBILE_STATION,
+   AFRICA_ZOOMOBILE_STATION,
+   TUNDRA_ZOOMOBILE_STATION,
+   EURASIA_ZOOMOBILE_STATION,
 }
 
 EXPECTED_WINTER_ROUTE_STATIONS = {
-   'Main Zoomobile Station',
-   'Indo-Malaya Zoomobile Station',
-   'Tundra Zoomobile Station',
-   'Eurasia Zoomobile Station',
+   MAIN_ZOOMOBILE_STATION,
+   INDO_MALAYA_ZOOMOBILE_STATION,
+   TUNDRA_ZOOMOBILE_STATION,
+   EURASIA_ZOOMOBILE_STATION,
 }
 
 EXPECTED_ZOOMOBILE_LEGS = {
-   ( 'Main Zoomobile Station', 'Canadian Domain Zoomobile Station', 20 ),
-   ( 'Canadian Domain Zoomobile Station', 'Africa Zoomobile Station', 10 ),
-   ( 'Africa Zoomobile Station', 'Tundra Zoomobile Station', 15 ),
-   ( 'Tundra Zoomobile Station', 'Eurasia Zoomobile Station', 15 ),
-   ( 'Eurasia Zoomobile Station', 'Main Zoomobile Station', 15 ),
-   ( 'Main Zoomobile Station', 'Indo-Malaya Zoomobile Station', 10 ),
-   ( 'Indo-Malaya Zoomobile Station', 'Tundra Zoomobile Station', 20 ),
+   ( MAIN_ZOOMOBILE_STATION, CANADIAN_DOMAIN_ZOOMOBILE_STATION, 20 ),
+   ( CANADIAN_DOMAIN_ZOOMOBILE_STATION, AFRICA_ZOOMOBILE_STATION, 10 ),
+   ( AFRICA_ZOOMOBILE_STATION, TUNDRA_ZOOMOBILE_STATION, 15 ),
+   ( TUNDRA_ZOOMOBILE_STATION, EURASIA_ZOOMOBILE_STATION, 15 ),
+   ( EURASIA_ZOOMOBILE_STATION, MAIN_ZOOMOBILE_STATION, 15 ),
+   ( MAIN_ZOOMOBILE_STATION, INDO_MALAYA_ZOOMOBILE_STATION, 10 ),
+   ( INDO_MALAYA_ZOOMOBILE_STATION, TUNDRA_ZOOMOBILE_STATION, 20 ),
 }
 
 EXPECTED_ZOOMOBILE_ROUTE_LEGS = {
-   RouteLeg( 'summer', 'Main Zoomobile Station', 'Canadian Domain Zoomobile Station' ),
-   RouteLeg( 'summer', 'Canadian Domain Zoomobile Station', 'Africa Zoomobile Station' ),
-   RouteLeg( 'summer', 'Africa Zoomobile Station', 'Tundra Zoomobile Station' ),
-   RouteLeg( 'summer', 'Tundra Zoomobile Station', 'Eurasia Zoomobile Station' ),
-   RouteLeg( 'summer', 'Eurasia Zoomobile Station', 'Main Zoomobile Station' ),
-   RouteLeg( 'winter', 'Main Zoomobile Station', 'Indo-Malaya Zoomobile Station' ),
-   RouteLeg( 'winter', 'Indo-Malaya Zoomobile Station', 'Tundra Zoomobile Station' ),
-   RouteLeg( 'winter', 'Tundra Zoomobile Station', 'Eurasia Zoomobile Station' ),
-   RouteLeg( 'winter', 'Eurasia Zoomobile Station', 'Main Zoomobile Station' ),
+   RouteLeg( 'summer', MAIN_ZOOMOBILE_STATION, CANADIAN_DOMAIN_ZOOMOBILE_STATION ),
+   RouteLeg( 'summer', CANADIAN_DOMAIN_ZOOMOBILE_STATION, AFRICA_ZOOMOBILE_STATION ),
+   RouteLeg( 'summer', AFRICA_ZOOMOBILE_STATION, TUNDRA_ZOOMOBILE_STATION ),
+   RouteLeg( 'summer', TUNDRA_ZOOMOBILE_STATION, EURASIA_ZOOMOBILE_STATION ),
+   RouteLeg( 'summer', EURASIA_ZOOMOBILE_STATION, MAIN_ZOOMOBILE_STATION ),
+   RouteLeg( 'winter', MAIN_ZOOMOBILE_STATION, INDO_MALAYA_ZOOMOBILE_STATION ),
+   RouteLeg( 'winter', INDO_MALAYA_ZOOMOBILE_STATION, TUNDRA_ZOOMOBILE_STATION ),
+   RouteLeg( 'winter', TUNDRA_ZOOMOBILE_STATION, EURASIA_ZOOMOBILE_STATION ),
+   RouteLeg( 'winter', EURASIA_ZOOMOBILE_STATION, MAIN_ZOOMOBILE_STATION ),
 }
 
 EXPECTED_ZOOMOBILE_TRANSPORTATION_ANIMALS = {
@@ -90,106 +99,106 @@ EXPECTED_ZOOMOBILE_TRANSPORTATION_ANIMALS = {
       'Greater One-Horned Rhinoceros',
       'Indo-Malaya Outdoor',
       'Outdoor',
-      'Main Zoomobile Station',
-      'Canadian Domain Zoomobile Station',
+      MAIN_ZOOMOBILE_STATION,
+      CANADIAN_DOMAIN_ZOOMOBILE_STATION,
    ),
    (
       'Sumatran Orangutan',
       'Indo-Malaya Pavilion',
       'Outdoor',
-      'Main Zoomobile Station',
-      'Canadian Domain Zoomobile Station',
+      MAIN_ZOOMOBILE_STATION,
+      CANADIAN_DOMAIN_ZOOMOBILE_STATION,
    ),
    (
       'Masai Giraffe',
-      'Africa Savanna',
+      AFRICA_SAVANNA,
       'Outdoor',
-      'Main Zoomobile Station',
-      'Canadian Domain Zoomobile Station',
+      MAIN_ZOOMOBILE_STATION,
+      CANADIAN_DOMAIN_ZOOMOBILE_STATION,
    ),
    (
       'Cheetah',
-      'Africa Savanna',
+      AFRICA_SAVANNA,
       None,
-      'Main Zoomobile Station',
-      'Canadian Domain Zoomobile Station',
+      MAIN_ZOOMOBILE_STATION,
+      CANADIAN_DOMAIN_ZOOMOBILE_STATION,
    ),
    (
       'Ostrich',
-      'Africa Savanna',
+      AFRICA_SAVANNA,
       None,
-      'Canadian Domain Zoomobile Station',
-      'Africa Zoomobile Station',
+      CANADIAN_DOMAIN_ZOOMOBILE_STATION,
+      AFRICA_ZOOMOBILE_STATION,
    ),
    (
       "Grevy's Zebra",
       'Canadian Domain',
       'Savanna Grasslands',
-      'Canadian Domain Zoomobile Station',
-      'Africa Zoomobile Station',
+      CANADIAN_DOMAIN_ZOOMOBILE_STATION,
+      AFRICA_ZOOMOBILE_STATION,
    ),
    (
       'Watusi Cattle',
-      'Africa Savanna',
+      AFRICA_SAVANNA,
       None,
-      'Africa Zoomobile Station',
-      'Tundra Zoomobile Station',
+      AFRICA_ZOOMOBILE_STATION,
+      TUNDRA_ZOOMOBILE_STATION,
    ),
    (
       'American Flamingo',
       'Americas Outdoor Mayan Temple Ruins',
       None,
-      'Africa Zoomobile Station',
-      'Tundra Zoomobile Station',
+      AFRICA_ZOOMOBILE_STATION,
+      TUNDRA_ZOOMOBILE_STATION,
    ),
    (
       'Caribou',
       'Tundra Trek',
       None,
-      'Africa Zoomobile Station',
-      'Tundra Zoomobile Station',
+      AFRICA_ZOOMOBILE_STATION,
+      TUNDRA_ZOOMOBILE_STATION,
    ),
    (
       'Asian Wild Horse',
-      'Eurasia Wilds',
-      'Eurasia Drive Thru',
-      'Tundra Zoomobile Station',
-      'Eurasia Zoomobile Station',
+      EURASIA_WILDS,
+      EURASIA_DRIVE_THRU,
+      TUNDRA_ZOOMOBILE_STATION,
+      EURASIA_ZOOMOBILE_STATION,
    ),
    (
       'Domestic Yak',
-      'Eurasia Wilds',
-      'Eurasia Drive Thru',
-      'Tundra Zoomobile Station',
-      'Eurasia Zoomobile Station',
+      EURASIA_WILDS,
+      EURASIA_DRIVE_THRU,
+      TUNDRA_ZOOMOBILE_STATION,
+      EURASIA_ZOOMOBILE_STATION,
    ),
    (
       'Highland Cattle',
-      'Eurasia Wilds',
+      EURASIA_WILDS,
       None,
-      'Tundra Zoomobile Station',
-      'Eurasia Zoomobile Station',
+      TUNDRA_ZOOMOBILE_STATION,
+      EURASIA_ZOOMOBILE_STATION,
    ),
 }
 
 EXPECTED_ROUTE_LEG_MARKERS = {
-   RouteLeg( 'summer', 'Main Zoomobile Station', 'Canadian Domain Zoomobile Station' ):
+   RouteLeg( 'summer', MAIN_ZOOMOBILE_STATION, CANADIAN_DOMAIN_ZOOMOBILE_STATION ):
       marker_ids( 'zm-s', 5, 85, 297 ),
-   RouteLeg( 'summer', 'Canadian Domain Zoomobile Station', 'Africa Zoomobile Station' ):
+   RouteLeg( 'summer', CANADIAN_DOMAIN_ZOOMOBILE_STATION, AFRICA_ZOOMOBILE_STATION ):
       marker_ids( 'zm-s', 86, 127, 297 ),
-   RouteLeg( 'summer', 'Africa Zoomobile Station', 'Tundra Zoomobile Station' ):
+   RouteLeg( 'summer', AFRICA_ZOOMOBILE_STATION, TUNDRA_ZOOMOBILE_STATION ):
       marker_ids( 'zm-s', 128, 184, 297 ),
-   RouteLeg( 'summer', 'Tundra Zoomobile Station', 'Eurasia Zoomobile Station' ):
+   RouteLeg( 'summer', TUNDRA_ZOOMOBILE_STATION, EURASIA_ZOOMOBILE_STATION ):
       marker_ids( 'zm-s', 185, 251, 297 ),
-   RouteLeg( 'summer', 'Eurasia Zoomobile Station', 'Main Zoomobile Station' ):
+   RouteLeg( 'summer', EURASIA_ZOOMOBILE_STATION, MAIN_ZOOMOBILE_STATION ):
       marker_ids( 'zm-s', 252, 4, 297 ),
-   RouteLeg( 'winter', 'Main Zoomobile Station', 'Indo-Malaya Zoomobile Station' ):
+   RouteLeg( 'winter', MAIN_ZOOMOBILE_STATION, INDO_MALAYA_ZOOMOBILE_STATION ):
       marker_ids( 'zm-w', 6, 31, 241 ),
-   RouteLeg( 'winter', 'Indo-Malaya Zoomobile Station', 'Tundra Zoomobile Station' ):
+   RouteLeg( 'winter', INDO_MALAYA_ZOOMOBILE_STATION, TUNDRA_ZOOMOBILE_STATION ):
       marker_ids( 'zm-w', 32, 112, 241 ),
-   RouteLeg( 'winter', 'Tundra Zoomobile Station', 'Eurasia Zoomobile Station' ):
+   RouteLeg( 'winter', TUNDRA_ZOOMOBILE_STATION, EURASIA_ZOOMOBILE_STATION ):
       marker_ids( 'zm-w', 113, 209, 241 ),
-   RouteLeg( 'winter', 'Eurasia Zoomobile Station', 'Main Zoomobile Station' ):
+   RouteLeg( 'winter', EURASIA_ZOOMOBILE_STATION, MAIN_ZOOMOBILE_STATION ):
       marker_ids( 'zm-w', 210, 5, 241 ),
 }
 
@@ -299,7 +308,7 @@ def Test_Seed_TestZoomobileTransportationGraph_ExpectSchemaAndSeedIntegrity() ->
          """
       ).fetchall()
    }
-   assert main_stations == { 'Main Zoomobile Station' }
+   assert main_stations == { MAIN_ZOOMOBILE_STATION }
 
    routes = {
       row[ 'ROUTE' ]

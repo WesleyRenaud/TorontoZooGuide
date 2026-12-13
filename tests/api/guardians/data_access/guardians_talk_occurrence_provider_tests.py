@@ -8,6 +8,8 @@ from api.guardians.data_access.guardians_talk_occurrence_provider import Guardia
 from api.guardians.occurrences.guardians_talk_occurrence_input import GuardiansTalkOccurrenceInput
 from api.shared.enums.position import Position
 
+DATE_2026_06_10 = '2026-06-10'
+DATE_2026_06_20 = '2026-06-20'
 
 TALK_NAME = 'African Lion'
 LOCATION = 'Africa Savanna'
@@ -335,15 +337,15 @@ def Test_FetchOccurrenceRecords_TestDateRange_ExpectOrderedMatchingRows(
       occurrence_provider_conn: sqlite3.Connection ) -> None:
    _insert_occurrence(
       occurrence_provider_conn,
-      occurrence_date='2026-06-10',
+      occurrence_date=DATE_2026_06_10,
       talk_time=SECOND_TALK_TIME )
    _insert_occurrence(
       occurrence_provider_conn,
-      occurrence_date='2026-06-10',
+      occurrence_date=DATE_2026_06_10,
       talk_time=TALK_TIME )
    _insert_occurrence(
       occurrence_provider_conn,
-      occurrence_date='2026-06-20',
+      occurrence_date=DATE_2026_06_20,
       talk_time=TALK_TIME )
    _insert_occurrence(
       occurrence_provider_conn,
@@ -355,17 +357,17 @@ def Test_FetchOccurrenceRecords_TestDateRange_ExpectOrderedMatchingRows(
       occurrence_provider_conn,
       TALK_NAME,
       LOCATION,
-      start_date='2026-06-10',
-      end_date='2026-06-20',
+      start_date=DATE_2026_06_10,
+      end_date=DATE_2026_06_20,
       enclosure_name=None )
 
    assert [
       ( record.occurrence_date, record.talk_time )
       for record in records
    ] == [
-      ( '2026-06-10', TALK_TIME ),
-      ( '2026-06-10', SECOND_TALK_TIME ),
-      ( '2026-06-20', TALK_TIME ),
+      ( DATE_2026_06_10, TALK_TIME ),
+      ( DATE_2026_06_10, SECOND_TALK_TIME ),
+      ( DATE_2026_06_20, TALK_TIME ),
    ]
 
 

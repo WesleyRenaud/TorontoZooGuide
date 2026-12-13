@@ -20,6 +20,7 @@ from api.restaurants.search.restaurants_matching_query_builder import Restaurant
 from api.restaurants.status.restaurant_season_closure_builder import RestaurantSeasonClosureBuilder
 from api.shared.calendar_dates import DateValues
 
+DATE_2026_11_02 = '2026-11-02'
 
 VISIT_DAY = 15
 VISIT_MONTH = 'June'
@@ -457,7 +458,7 @@ def Test_GetClosureRecords_TestProvider_ExpectRecords(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    closure_record = RestaurantClosureRecord(
       restaurant=RESTAURANT_NAME,
-      closed_start='2026-11-02',
+      closed_start=DATE_2026_11_02,
       closed_end=None,
       closed_message=None,
       is_closed_for_season=True )
@@ -477,7 +478,7 @@ def Test_GetSeasonalRestaurants_TestClosures_ExpectBuiltRestaurants(
    restaurants = [ RestaurantMenuLink( name=RESTAURANT_NAME, menu_link='https://example.test/menu' ) ]
    closure_records = [ RestaurantClosureRecord(
       restaurant=RESTAURANT_NAME,
-      closed_start='2026-11-02',
+      closed_start=DATE_2026_11_02,
       closed_end=None,
       closed_message=None,
       is_closed_for_season=True,
@@ -511,11 +512,11 @@ def Test_GetSeasonalRestaurants_TestClosures_ExpectBuiltRestaurants(
 def Test_GetClosedForSeasonRestaurantNames_TestProvider_ExpectNames(
       stub_request_connection: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   monkeypatch.setattr( DateValues, 'today_date_key', lambda: '2026-11-02' )
+   monkeypatch.setattr( DateValues, 'today_date_key', lambda: DATE_2026_11_02 )
    monkeypatch.setattr(
       RestaurantStatusProvider,
       'fetch_closed_for_season_names',
-      lambda _conn, *, today: [ RESTAURANT_NAME ] if today == '2026-11-02' else [] )
+      lambda _conn, *, today: [ RESTAURANT_NAME ] if today == DATE_2026_11_02 else [] )
 
    names = RestaurantCoordinator.get_closed_for_season_restaurant_names()
 

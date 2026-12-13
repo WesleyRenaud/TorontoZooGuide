@@ -7,14 +7,28 @@ from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.models.wild_encounter_diff import WildEncounterDiff
 from api.shared.enums import ItineraryErrorType, Position
 
+AFRICAN_LION = 'African Lion'
+AFRICAN_RAINFOREST = 'African Rainforest'
+AFRICA_SAVANNA = 'Africa Savanna'
+GREVY_S_ZEBRA = "Grevy's Zebra"
+TIME_12_00_PM = '12:00 PM'
+TIME_12_30_PM = '12:30 PM'
+TIME_1_00_PM = '1:00 PM'
+TIME_1_30_PM = '1:30 PM'
+TIME_1_45_PM = '1:45 PM'
+TIME_2_00_PM = '2:00 PM'
+TIME_2_30_PM = '2:30 PM'
+TIME_2_45_PM = '2:45 PM'
+WILD_ENCOUNTER_AFRICA_MEETING_SPOT = 'Wild Encounter - Africa Meeting Spot'
+WILD_ENCOUNTER_EURASIA_MEETING_SPOT = 'Wild Encounter - Eurasia Meeting Spot'
 
 def Test_ScheduleTimeRange_TestInvalidEndBeforeStart_ExpectNone() -> None:
    talk = GuardiansTalkDiff(
-      name='African Lion',
+      name=AFRICAN_LION,
       is_deleted=False,
-      start_time='2:00 PM',
-      end_time='1:00 PM',
-      location='Africa Savanna' )
+      start_time=TIME_2_00_PM,
+      end_time=TIME_1_00_PM,
+      location=AFRICA_SAVANNA )
 
    schedule_range = ScheduleTimeConflictIssueFinder._schedule_time_range( talk )
 
@@ -23,16 +37,16 @@ def Test_ScheduleTimeRange_TestInvalidEndBeforeStart_ExpectNone() -> None:
 
 def Test_Find_TestOverlappingTalkAndEncounter_ExpectConflictIssue() -> None:
    talk = GuardiansTalkDiff(
-      name="Grevy's Zebra",
+      name=GREVY_S_ZEBRA,
       is_deleted=False,
-      start_time='12:00 PM',
-      end_time='12:30 PM',
-      location='Africa Savanna' )
+      start_time=TIME_12_00_PM,
+      end_time=TIME_12_30_PM,
+      location=AFRICA_SAVANNA )
    encounter = WildEncounterDiff(
-      name='African Rainforest',
+      name=AFRICAN_RAINFOREST,
       is_deleted=False,
       start_time='12:15 PM',
-      end_time='1:00 PM' )
+      end_time=TIME_1_00_PM )
 
    issues = ScheduleTimeConflictIssueFinder.find( [ talk ], [ encounter ] )
 
@@ -45,15 +59,15 @@ def Test_Find_TestOverlappingTalkAndEncounter_ExpectConflictIssue() -> None:
 
 def Test_Find_TestNonOverlapping_ExpectEmpty() -> None:
    talk = GuardiansTalkDiff(
-      name="Grevy's Zebra",
+      name=GREVY_S_ZEBRA,
       is_deleted=False,
       start_time='10:00 AM',
       end_time='10:30 AM' )
    encounter = WildEncounterDiff(
-      name='African Rainforest',
+      name=AFRICAN_RAINFOREST,
       is_deleted=False,
-      start_time='2:00 PM',
-      end_time='2:45 PM' )
+      start_time=TIME_2_00_PM,
+      end_time=TIME_2_45_PM )
 
    issues = ScheduleTimeConflictIssueFinder.find( [ talk ], [ encounter ] )
 
@@ -62,14 +76,14 @@ def Test_Find_TestNonOverlapping_ExpectEmpty() -> None:
 
 def Test_Find_TestDeletedTalk_ExpectIgnored() -> None:
    talk = GuardiansTalkDiff(
-      name="Grevy's Zebra",
+      name=GREVY_S_ZEBRA,
       is_deleted=True,
-      start_time='12:00 PM',
-      end_time='12:30 PM' )
+      start_time=TIME_12_00_PM,
+      end_time=TIME_12_30_PM )
    encounter = WildEncounterDiff(
-      name='African Rainforest',
+      name=AFRICAN_RAINFOREST,
       is_deleted=False,
-      start_time='12:00 PM',
+      start_time=TIME_12_00_PM,
       end_time='12:45 PM' )
 
    issues = ScheduleTimeConflictIssueFinder.find( [ talk ], [ encounter ] )
@@ -79,23 +93,23 @@ def Test_Find_TestDeletedTalk_ExpectIgnored() -> None:
 
 def Test_Find_TestGroupedMutualOverlap_ExpectSingleConflictGroup() -> None:
    talk = GuardiansTalkDiff(
-      name='African Lion',
+      name=AFRICAN_LION,
       is_deleted=False,
-      start_time='1:00 PM',
-      end_time='1:30 PM',
-      location='Africa Savanna' )
+      start_time=TIME_1_00_PM,
+      end_time=TIME_1_30_PM,
+      location=AFRICA_SAVANNA )
    rainforest = WildEncounterDiff(
-      name='African Rainforest',
+      name=AFRICAN_RAINFOREST,
       is_deleted=False,
-      start_time='1:00 PM',
-      end_time='1:45 PM',
-      meeting_spot='Wild Encounter - Africa Meeting Spot' )
+      start_time=TIME_1_00_PM,
+      end_time=TIME_1_45_PM,
+      meeting_spot=WILD_ENCOUNTER_AFRICA_MEETING_SPOT )
    kangaroo = WildEncounterDiff(
       name='Kangaroo',
       is_deleted=False,
-      start_time='1:00 PM',
-      end_time='1:45 PM',
-      meeting_spot='Wild Encounter - Eurasia Meeting Spot' )
+      start_time=TIME_1_00_PM,
+      end_time=TIME_1_45_PM,
+      meeting_spot=WILD_ENCOUNTER_EURASIA_MEETING_SPOT )
 
    issues = ScheduleTimeConflictIssueFinder.find(
       [ talk ],
@@ -114,17 +128,17 @@ def Test_Find_TestGroupedMutualOverlap_ExpectSingleConflictGroup() -> None:
 
 def Test_Find_TestOverlappingEncountersOnly_ExpectConflictIssue() -> None:
    rainforest = WildEncounterDiff(
-      name='African Rainforest',
+      name=AFRICAN_RAINFOREST,
       is_deleted=False,
-      start_time='2:00 PM',
-      end_time='2:45 PM',
-      meeting_spot='Wild Encounter - Africa Meeting Spot' )
+      start_time=TIME_2_00_PM,
+      end_time=TIME_2_45_PM,
+      meeting_spot=WILD_ENCOUNTER_AFRICA_MEETING_SPOT )
    kangaroo = WildEncounterDiff(
       name='Kangaroo',
       is_deleted=False,
-      start_time='2:30 PM',
+      start_time=TIME_2_30_PM,
       end_time='3:15 PM',
-      meeting_spot='Wild Encounter - Eurasia Meeting Spot' )
+      meeting_spot=WILD_ENCOUNTER_EURASIA_MEETING_SPOT )
 
    issues = ScheduleTimeConflictIssueFinder.find( [], [ rainforest, kangaroo ] )
 
@@ -139,16 +153,16 @@ def Test_Find_TestOverlappingEncountersOnly_ExpectConflictIssue() -> None:
 
 def Test_Find_TestPartialTalkEncounterOverlap_ExpectConflictIssue() -> None:
    talk = GuardiansTalkDiff(
-      name='African Lion',
+      name=AFRICAN_LION,
       is_deleted=False,
-      start_time='1:30 PM',
-      end_time='2:00 PM',
-      location='Africa Savanna' )
+      start_time=TIME_1_30_PM,
+      end_time=TIME_2_00_PM,
+      location=AFRICA_SAVANNA )
    encounter = WildEncounterDiff(
       name='Grizzly Bear',
       is_deleted=False,
-      start_time='1:00 PM',
-      end_time='1:45 PM',
+      start_time=TIME_1_00_PM,
+      end_time=TIME_1_45_PM,
       meeting_spot='Wild Encounter - Americas Meeting Spot' )
 
    issues = ScheduleTimeConflictIssueFinder.find( [ talk ], [ encounter ] )
@@ -167,15 +181,15 @@ def Test_Find_TestTurtleTalkRhinoEncounterAt1400_ExpectConflictIssue() -> None:
    talk = GuardiansTalkDiff(
       name='Nile Soft-Shelled Turtle',
       is_deleted=False,
-      start_time='2:00 PM',
-      end_time='2:30 PM',
+      start_time=TIME_2_00_PM,
+      end_time=TIME_2_30_PM,
       location='African Rainforest Pavilion' )
    encounter = WildEncounterDiff(
       name='Guardians of White Rhinos',
       is_deleted=False,
-      start_time='2:00 PM',
-      end_time='2:45 PM',
-      meeting_spot='Wild Encounter - Africa Meeting Spot',
+      start_time=TIME_2_00_PM,
+      end_time=TIME_2_45_PM,
+      meeting_spot=WILD_ENCOUNTER_AFRICA_MEETING_SPOT,
       link='https://example.com/rhino' )
 
    issues = ScheduleTimeConflictIssueFinder.find( [ talk ], [ encounter ] )
@@ -192,17 +206,17 @@ def Test_Find_TestTurtleTalkRhinoEncounterAt1400_ExpectConflictIssue() -> None:
 
 def Test_Find_TestLionTalkRainforestEncounter_ExpectIssueDict() -> None:
    talk = GuardiansTalkDiff(
-      name='African Lion',
+      name=AFRICAN_LION,
       is_deleted=False,
-      start_time='2:00 PM',
-      end_time='2:30 PM',
-      location='Africa Savanna' )
+      start_time=TIME_2_00_PM,
+      end_time=TIME_2_30_PM,
+      location=AFRICA_SAVANNA )
    encounter = WildEncounterDiff(
-      name='African Rainforest',
+      name=AFRICAN_RAINFOREST,
       is_deleted=False,
-      start_time='2:00 PM',
-      end_time='2:45 PM',
-      meeting_spot='Wild Encounter - Africa Meeting Spot',
+      start_time=TIME_2_00_PM,
+      end_time=TIME_2_45_PM,
+      meeting_spot=WILD_ENCOUNTER_AFRICA_MEETING_SPOT,
       link='https://www.torontozoo.com/tickets/weafricarainforest' )
    expected_issue = ItineraryResultReason(
       code=ItineraryErrorType.WILD_ENCOUNTER_TIME_CONFLICT,

@@ -5,9 +5,10 @@ from api.shared.enums.position import Position
 from api.shared.schedule_row_input import ScheduleRowInput
 from api.shared.value_conversion import ValueConversion
 
+TIME_14_00 = '14:00'
 
 WIRE_ROW = {
-   'time': '14:00',
+   'time': TIME_14_00,
    'monday': True,
    'tuesday': False,
    'wednesday': True,
@@ -34,7 +35,7 @@ def Test_FromWire_TestValidRow_ExpectNormalizesTimeAndDayFlags() -> None:
 
 def Test_ParseRows_TestInvalidAndDuplicateRows_ExpectKeepsFirstValidTimeOnly() -> None:
    first_time = '2:00 PM'
-   duplicate_time = '14:00'
+   duplicate_time = TIME_14_00
    rows = ScheduleRowInput.parse_rows( [
       {
          'time': first_time,
@@ -72,7 +73,7 @@ def Test_ParseRows_TestInvalidAndDuplicateRows_ExpectKeepsFirstValidTimeOnly() -
 def Test_ParseRows_TestEquivalentTimeFormats_ExpectDistinctCanonicalTimesOnly() -> None:
    first_time = '3:30 PM'
    equivalent_time = '15:30'
-   later_distinct_time = '14:00'
+   later_distinct_time = TIME_14_00
    rows = ScheduleRowInput.parse_rows( [
       {
          'time': first_time,

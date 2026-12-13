@@ -7,6 +7,7 @@ import pytest
 from api.seed.schema_applier import SchemaApplier
 from api.seed.seed_runner import SeedRunner
 
+DATABASE_SCHEMA_APPLIED_SUCCESSFULLY = 'Database schema applied successfully.'
 
 DB_PATH = 'test-animals.db'
 
@@ -24,7 +25,7 @@ def Test_Main_TestAppliesSchema_ExpectDelegatesToSeedRunner(
    SchemaApplier.main( DB_PATH )
 
    assert calls == [ DB_PATH ]
-   assert 'Database schema applied successfully.' in capsys.readouterr().out
+   assert DATABASE_SCHEMA_APPLIED_SUCCESSFULLY in capsys.readouterr().out
 
 
 def Test_ModuleMain_TestAppliesSchema_ExpectDelegatesToSeedRunner(
@@ -40,4 +41,4 @@ def Test_ModuleMain_TestAppliesSchema_ExpectDelegatesToSeedRunner(
    runpy.run_module( 'api.seed.schema_applier', run_name='__main__' )
 
    assert calls == [ 'animals.db' ]
-   assert 'Database schema applied successfully.' in capsys.readouterr().out
+   assert DATABASE_SCHEMA_APPLIED_SUCCESSFULLY in capsys.readouterr().out

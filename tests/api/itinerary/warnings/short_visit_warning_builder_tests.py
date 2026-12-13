@@ -9,6 +9,7 @@ from api.shared.calendar_dates import DateValues
 from api.shared.constants import Constants
 from api.shared.enums import ItineraryErrorType
 
+TIME_09_30 = '09:30'
 
 @pytest.fixture
 def stub_no_suppressed_status( monkeypatch: pytest.MonkeyPatch ) -> None:
@@ -29,7 +30,7 @@ def stub_short_visit_suppressed( monkeypatch: pytest.MonkeyPatch ) -> None:
 
 def Test_IsRequired_TestConfirming_ExpectFalse(
       stub_no_suppressed_status: None ) -> None:
-   arrival_time = '09:30'
+   arrival_time = TIME_09_30
    departure_time = DateValues.add_minutes_to_time(
       arrival_time,
       Constants.MIN_ITINERARY_VISIT_DURATION_MINUTES - 1 )
@@ -46,7 +47,7 @@ def Test_IsRequired_TestConfirming_ExpectFalse(
 
 def Test_IsRequired_TestShortVisit_ExpectTrue(
       stub_no_suppressed_status: None ) -> None:
-   arrival_time = '09:30'
+   arrival_time = TIME_09_30
    departure_time = DateValues.add_minutes_to_time(
       arrival_time,
       Constants.MIN_ITINERARY_VISIT_DURATION_MINUTES - 1 )
@@ -63,7 +64,7 @@ def Test_IsRequired_TestShortVisit_ExpectTrue(
 
 def Test_IsRequired_TestLongEnoughVisit_ExpectFalse(
       stub_no_suppressed_status: None ) -> None:
-   arrival_time = '09:30'
+   arrival_time = TIME_09_30
    departure_time = DateValues.add_minutes_to_time(
       arrival_time,
       Constants.MIN_ITINERARY_VISIT_DURATION_MINUTES )
@@ -80,7 +81,7 @@ def Test_IsRequired_TestLongEnoughVisit_ExpectFalse(
 
 def Test_IsRequired_TestSuppressed_ExpectFalseAndTracked(
       stub_short_visit_suppressed: None ) -> None:
-   arrival_time = '09:30'
+   arrival_time = TIME_09_30
    departure_time = DateValues.add_minutes_to_time(
       arrival_time,
       Constants.MIN_ITINERARY_VISIT_DURATION_MINUTES - 1 )

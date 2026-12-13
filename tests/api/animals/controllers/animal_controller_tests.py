@@ -18,6 +18,8 @@ from api.shared.enums.api_error_type import ApiErrorType
 from api.shared.enums.position import Position
 from api.types import Types
 
+FEMALE_HERD = 'Female Herd'
+MALE_HERD = 'Male Herd'
 
 ANIMAL_NAME = 'African Lion'
 ANIMAL_EXHIBIT = 'Africa Savanna'
@@ -29,13 +31,13 @@ VISIT_TEMP = 22
 OFF_DISPLAY_START_DATE = '2026-06-01'
 OFF_DISPLAY_END_DATE = '2026-06-30'
 OFF_DISPLAY_MESSAGE = 'Unavailable.'
-VISIBILITY_SCHEDULE_START_DATE = '2026-06-01'
-VISIBILITY_SCHEDULE_END_DATE = '2026-06-30'
+VISIBILITY_SCHEDULE_START_DATE = OFF_DISPLAY_START_DATE
+VISIBILITY_SCHEDULE_END_DATE = OFF_DISPLAY_END_DATE
 VISIBILITY_SCHEDULE_DAILY_START_TIME = '09:00'
 VISIBILITY_SCHEDULE_DAILY_END_TIME = '10:00'
 VISIBILITY_SCHEDULE_MESSAGE = 'Morning only.'
-VIEWING_ALERT_START_DATE = '2026-06-01'
-VIEWING_ALERT_END_DATE = '2026-06-30'
+VIEWING_ALERT_START_DATE = OFF_DISPLAY_START_DATE
+VIEWING_ALERT_END_DATE = OFF_DISPLAY_END_DATE
 VIEWING_ALERT_MESSAGE = 'Hard to spot.'
 
 
@@ -560,7 +562,7 @@ def Test_SetAnimalOffDisplay_TestHttpRequest_ExpectMapsPayloadAndSuccessResponse
       {
          'species': ANIMAL_NAME,
          'exhibit': ANIMAL_EXHIBIT,
-         'viewingScopes': [ 'Male Herd' ],
+         'viewingScopes': [ MALE_HERD ],
          'startDate': OFF_DISPLAY_START_DATE,
          'endDate': OFF_DISPLAY_END_DATE,
          'message': OFF_DISPLAY_MESSAGE,
@@ -580,7 +582,7 @@ def Test_SetAnimalOffDisplay_TestHttpRequest_ExpectMapsPayloadAndSuccessResponse
             'species': ANIMAL_NAME,
             'exhibit': ANIMAL_EXHIBIT,
             'viewing_scopes': [
-               AnimalViewingScope.from_enclosure_name( 'Male Herd' ),
+               AnimalViewingScope.from_enclosure_name( MALE_HERD ),
             ],
             'start_date': OFF_DISPLAY_START_DATE,
             'end_date': OFF_DISPLAY_END_DATE,
@@ -596,8 +598,8 @@ def Test_SetAnimalOffDisplay_TestHttpRequest_ExpectMapsPayloadAndSuccessResponse
    assert result[ 'exhibit' ] == ANIMAL_EXHIBIT
    assert result[ 'viewingScopes' ] == [
       {
-         'enclosureName': 'Male Herd',
-         'label': 'Male Herd',
+         'enclosureName': MALE_HERD,
+         'label': MALE_HERD,
       },
    ]
    assert result[ 'startDate' ] == OFF_DISPLAY_START_DATE
@@ -613,7 +615,7 @@ def Test_SetAnimalOnDisplay_TestHttpRequest_ExpectMapsPayloadAndSuccessResponse(
       {
          'species': ANIMAL_NAME,
          'exhibit': ANIMAL_EXHIBIT,
-         'viewingScopes': [ 'Female Herd' ],
+         'viewingScopes': [ FEMALE_HERD ],
       }
    )
 
@@ -629,7 +631,7 @@ def Test_SetAnimalOnDisplay_TestHttpRequest_ExpectMapsPayloadAndSuccessResponse(
             'species': ANIMAL_NAME,
             'exhibit': ANIMAL_EXHIBIT,
             'viewing_scopes': [
-               AnimalViewingScope.from_enclosure_name( 'Female Herd' ),
+               AnimalViewingScope.from_enclosure_name( FEMALE_HERD ),
             ],
          }
       )
@@ -639,8 +641,8 @@ def Test_SetAnimalOnDisplay_TestHttpRequest_ExpectMapsPayloadAndSuccessResponse(
    assert result[ 'exhibit' ] == ANIMAL_EXHIBIT
    assert result[ 'viewingScopes' ] == [
       {
-         'enclosureName': 'Female Herd',
-         'label': 'Female Herd',
+         'enclosureName': FEMALE_HERD,
+         'label': FEMALE_HERD,
       },
    ]
    assert result.get( 'error' ) is None
@@ -799,7 +801,7 @@ def Test_RemoveAnimalViewingAlert_TestHttpRequest_ExpectMapsPayloadAndSuccessRes
          {
             'species': ANIMAL_NAME,
             'exhibit': ANIMAL_EXHIBIT,
-            'viewingScopes': [ 'Female Herd' ],
+            'viewingScopes': [ FEMALE_HERD ],
          },
          ApiErrorType.NO_OFF_DISPLAY_ENTRY_FOUND.value,
       ),

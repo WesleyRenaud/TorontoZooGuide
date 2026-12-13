@@ -7,42 +7,45 @@ from api.walk_graph.domain.attraction_route_stop import AttractionRouteStop
 from api.walk_graph.domain.master_route_stop_mapper import MasterRouteStopMapper
 from api.walk_graph.domain.viewing_spot_reference import ViewingSpotReference
 
+AUSTRALASIA_OUTDOOR = 'Australasia Outdoor'
+KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
+WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo'
 
 def Test_MapRecord_TestAnimalAndAttraction_ExpectKindPrefixedKeys() -> None:
    animal = MasterRouteStopMapper.map_record( {
       'kind': 'animal',
-      'key': [ 'Western Grey Kangaroo', 'Australasia Outdoor', None ],
+      'key': [ WESTERN_GREY_KANGAROO, AUSTRALASIA_OUTDOOR, None ],
    } )
    attraction = MasterRouteStopMapper.map_record( {
       'kind': 'attraction',
-      'key': [ 'Kangaroo Walk-Thru' ],
+      'key': [ KANGAROO_WALK_THRU ],
    } )
 
    assert isinstance( animal, ViewingSpotReference )
    assert animal.kind == ScheduleItemKind.ANIMAL
-   assert animal.species == 'Western Grey Kangaroo'
-   assert animal.exhibit == 'Australasia Outdoor'
+   assert animal.species == WESTERN_GREY_KANGAROO
+   assert animal.exhibit == AUSTRALASIA_OUTDOOR
    assert animal.name is None
    assert animal.master_route_key() == (
       ScheduleItemKind.ANIMAL,
-      'Western Grey Kangaroo',
-      'Australasia Outdoor',
+      WESTERN_GREY_KANGAROO,
+      AUSTRALASIA_OUTDOOR,
       None,
    )
 
    assert isinstance( attraction, AttractionRouteStop )
    assert attraction.kind == ScheduleItemKind.ATTRACTION
-   assert attraction.name == 'Kangaroo Walk-Thru'
+   assert attraction.name == KANGAROO_WALK_THRU
    assert attraction.master_route_key() == (
       ScheduleItemKind.ATTRACTION,
-      'Kangaroo Walk-Thru',
+      KANGAROO_WALK_THRU,
    )
 
 
 def Test_MapRecord_TestMissingKind_ExpectValueError() -> None:
    with pytest.raises( ValueError, match='kind' ):
       MasterRouteStopMapper.map_record( {
-         'key': [ 'Western Grey Kangaroo', 'Australasia Outdoor', None ],
+         'key': [ WESTERN_GREY_KANGAROO, AUSTRALASIA_OUTDOOR, None ],
       } )
 
 
@@ -50,8 +53,8 @@ def Test_MapRecord_TestMissingKey_ExpectValueError() -> None:
    with pytest.raises( ValueError, match='key' ):
       MasterRouteStopMapper.map_record( {
          'kind': 'animal',
-         'species': 'Western Grey Kangaroo',
-         'exhibit': 'Australasia Outdoor',
+         'species': WESTERN_GREY_KANGAROO,
+         'exhibit': AUSTRALASIA_OUTDOOR,
          'name': None,
       } )
 
@@ -60,7 +63,7 @@ def Test_MapRecord_TestWrongKeyLength_ExpectValueError() -> None:
    with pytest.raises( ValueError, match='length' ):
       MasterRouteStopMapper.map_record( {
          'kind': 'animal',
-         'key': [ 'Western Grey Kangaroo', 'Australasia Outdoor' ],
+         'key': [ WESTERN_GREY_KANGAROO, AUSTRALASIA_OUTDOOR ],
       } )
 
    with pytest.raises( ValueError, match='length' ):

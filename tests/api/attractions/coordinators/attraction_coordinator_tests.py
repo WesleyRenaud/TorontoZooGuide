@@ -29,6 +29,10 @@ from api.attractions.status.attraction_hours_schedule_status_builder import Attr
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from api.models.attraction import Attraction
 
+ATTRACTION_NAME = 'Conservation Carousel'
+DATE_2026_11_02 = '2026-11-02'
+THE_CONSERVATION_CAROUSEL_IS_CLOSED_FOR_THE_SEASON = 'The Conservation Carousel is closed for the season.'
+TIME_9_00_AM = '9:00 AM'
 
 class LikelihoodAndMessage( NamedTuple ):
    likelihood: int
@@ -40,8 +44,7 @@ VISIT_DAY = 15
 VISIT_MONTH = 'June'
 VISIT_YEAR = 2026
 VISIT_DATE = date( 2026, 6, 15 )
-ATTRACTION_NAME = 'Conservation Carousel'
-CAROUSEL = 'Conservation Carousel'
+CAROUSEL = ATTRACTION_NAME
 GREENHOUSE = 'Greenhouse'
 QUERY = 'carousel'
 START_DATE = '2026-06-01'
@@ -67,11 +70,11 @@ HOURS_SCHEDULE = AttractionHoursSchedule(
 
 TIME_BOUNDS = AttractionHoursScheduleTimeBounds(
    weekday=AttractionHoursTimeBounds(
-      open_time='9:00 AM',
+      open_time=TIME_9_00_AM,
       close_time='6:00 PM',
       operating_date=START_DATE ),
    weekend_holiday=AttractionHoursTimeBounds(
-      open_time='9:00 AM',
+      open_time=TIME_9_00_AM,
       close_time='7:00 PM',
       operating_date=START_DATE ) )
 
@@ -454,7 +457,7 @@ def Test_GetAttractionLikelihoodForVisitDate_TestActiveSeasonClosure_ExpectZero(
          attraction=attraction,
          closed_start=START_DATE,
          closed_end=None,
-         closed_message='The Conservation Carousel is closed for the season.',
+         closed_message=THE_CONSERVATION_CAROUSEL_IS_CLOSED_FOR_THE_SEASON,
          is_closed_for_season=True ) )
 
    attraction_likelihood_for_visit_date = AttractionCoordinator.get_attraction_likelihood_for_visit_date(
@@ -486,7 +489,7 @@ def Test_SetAttractionAsClosedForSeason_TestProvider_ExpectSavedStatus(
 
    assert result is True
    assert captured[ 'attraction' ] == ATTRACTION_NAME
-   assert captured[ 'message' ] == 'The Conservation Carousel is closed for the season.'
+   assert captured[ 'message' ] == THE_CONSERVATION_CAROUSEL_IS_CLOSED_FOR_THE_SEASON
    assert captured[ 'end_date' ] is None
 
 
@@ -515,7 +518,7 @@ def Test_GetClosureRecords_TestProvider_ExpectRecords(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    closure_record = AttractionClosureRecord(
       attraction=ATTRACTION_NAME,
-      closed_start='2026-11-02',
+      closed_start=DATE_2026_11_02,
       closed_end=None,
       closed_message=None,
       is_closed_for_season=True )
@@ -535,7 +538,7 @@ def Test_GetSeasonalAttractions_TestClosures_ExpectBuiltAttractions(
    attractions = [ AttractionInfoLink( name=ATTRACTION_NAME, info_link='https://www.torontozoo.com/tz/splash' ) ]
    closure_records = [ AttractionClosureRecord(
       attraction=ATTRACTION_NAME,
-      closed_start='2026-11-02',
+      closed_start=DATE_2026_11_02,
       closed_end=None,
       closed_message=None,
       is_closed_for_season=True,

@@ -6,6 +6,7 @@ from api.exhibits.data_access.exhibit_season_mapper import ExhibitSeasonMapper
 from api.exhibits.domain.exhibit_season import ExhibitSeason
 from api.types import Types
 
+AFRICA_SAVANNA = 'Africa Savanna'
 
 MAYAN = 'Americas Outdoor Mayan Temple Ruins'
 
@@ -25,6 +26,6 @@ def Test_MapRecord_TestMonths_ExpectNamedSeason() -> None:
 
 
 def Test_MapRecord_TestNoMonths_ExpectEmptySeason() -> None:
-   season = ExhibitSeasonMapper.map_record( _row( 'Africa Savanna', None, None ) )
+   season = ExhibitSeasonMapper.map_record( _row( AFRICA_SAVANNA, None, None ) )
 
-   assert season == ExhibitSeason( None, None, 'Africa Savanna' )
+   assert season == ExhibitSeason( None, None, AFRICA_SAVANNA )

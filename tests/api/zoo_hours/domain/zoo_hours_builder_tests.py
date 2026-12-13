@@ -3,71 +3,82 @@ from __future__ import annotations
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 from api.zoo_hours.domain.zoo_hours_builder import ZooHoursBuilder
 
+DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_22 = '2026-06-22'
+DATE_2026_12_25 = '2026-12-25'
+TIME_09_00 = '09:00'
+TIME_09_30 = '09:30'
+TIME_11_00 = '11:00'
+TIME_15_00 = '15:00'
+TIME_16_00 = '16:00'
+TIME_17_00 = '17:00'
+TIME_18_00 = '18:00'
+TIME_19_00 = '19:00'
 
 JUNE_20_RECORD = ZooHoursRecord(
-   operating_date='2026-06-20',
-   early_admission_time='09:00',
-   open_time='09:30',
-   last_admission_time='18:00',
-   close_time='19:00' )
+   operating_date=DATE_2026_06_20,
+   early_admission_time=TIME_09_00,
+   open_time=TIME_09_30,
+   last_admission_time=TIME_18_00,
+   close_time=TIME_19_00 )
 
 JUNE_22_RECORD = ZooHoursRecord(
-   operating_date='2026-06-22',
+   operating_date=DATE_2026_06_22,
    early_admission_time=None,
-   open_time='09:30',
-   last_admission_time='17:00',
-   close_time='18:00' )
+   open_time=TIME_09_30,
+   last_admission_time=TIME_17_00,
+   close_time=TIME_18_00 )
 
 DECEMBER_25_RECORD = ZooHoursRecord(
-   operating_date='2026-12-25',
+   operating_date=DATE_2026_12_25,
    early_admission_time=None,
-   open_time='11:00',
-   last_admission_time='15:00',
-   close_time='16:00' )
+   open_time=TIME_11_00,
+   last_admission_time=TIME_15_00,
+   close_time=TIME_16_00 )
 
 
 def Test_Build_TestZooHoursRecord_ExpectMapsOperatingHours() -> None:
    record = ZooHoursRecord(
-      operating_date='2026-06-20',
-      early_admission_time='09:00',
-      open_time='09:30',
-      last_admission_time='18:00',
-      close_time='19:00' )
+      operating_date=DATE_2026_06_20,
+      early_admission_time=TIME_09_00,
+      open_time=TIME_09_30,
+      last_admission_time=TIME_18_00,
+      close_time=TIME_19_00 )
 
    hours = ZooHoursBuilder.build( record )
 
-   assert hours.date == '2026-06-20'
-   assert hours.early_admission_time == '09:00'
-   assert hours.open_time == '09:30'
-   assert hours.last_admission_time == '18:00'
-   assert hours.close_time == '19:00'
+   assert hours.date == DATE_2026_06_20
+   assert hours.early_admission_time == TIME_09_00
+   assert hours.open_time == TIME_09_30
+   assert hours.last_admission_time == TIME_18_00
+   assert hours.close_time == TIME_19_00
 
 
 def Test_Build_TestSeededOperatingDates_ExpectToDict() -> None:
    result = ZooHoursBuilder.build( JUNE_20_RECORD ).to_dict()
 
    assert result == {
-      'date': '2026-06-20',
-      'earlyAdmissionTime': '09:00',
-      'openTime': '09:30',
-      'lastAdmissionTime': '18:00',
-      'closeTime': '19:00',
+      'date': DATE_2026_06_20,
+      'earlyAdmissionTime': TIME_09_00,
+      'openTime': TIME_09_30,
+      'lastAdmissionTime': TIME_18_00,
+      'closeTime': TIME_19_00,
    }
    result = ZooHoursBuilder.build( JUNE_22_RECORD ).to_dict()
 
    assert result == {
-      'date': '2026-06-22',
+      'date': DATE_2026_06_22,
       'earlyAdmissionTime': None,
-      'openTime': '09:30',
-      'lastAdmissionTime': '17:00',
-      'closeTime': '18:00',
+      'openTime': TIME_09_30,
+      'lastAdmissionTime': TIME_17_00,
+      'closeTime': TIME_18_00,
    }
    result = ZooHoursBuilder.build( DECEMBER_25_RECORD ).to_dict()
 
    assert result == {
-      'date': '2026-12-25',
+      'date': DATE_2026_12_25,
       'earlyAdmissionTime': None,
-      'openTime': '11:00',
-      'lastAdmissionTime': '15:00',
-      'closeTime': '16:00',
+      'openTime': TIME_11_00,
+      'lastAdmissionTime': TIME_15_00,
+      'closeTime': TIME_16_00,
    }

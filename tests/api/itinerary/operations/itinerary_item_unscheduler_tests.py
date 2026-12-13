@@ -21,6 +21,19 @@ from api.shared.enums import ItineraryEventType
 from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
+DATE_2026_06_15 = '2026-06-15'
+LION_TALK = 'African Lion'
+STATION_A = 'Station A'
+STATION_B = 'Station B'
+STATION_C = 'Station C'
+TIME_10_00_AM = '10:00 AM'
+TIME_11_45_AM = '11:45 AM'
+TIME_1_00_PM = '1:00 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
+ZOOMOBILE_ATTRACTION_END = '11:30 AM'
+ZOOMOBILE_ATTRACTION_START = '11:00 AM'
+ZOOMOBILE_TRANSIT_END = '12:00 PM'
 
 class TransitLeg( NamedTuple ):
    from_station: str
@@ -114,16 +127,12 @@ CREATE TABLE TransportationAnimal (
 """
 
 CAROUSEL = 'Conservation Carousel'
-ZOOMOBILE_ATTRACTION_START = '11:00 AM'
-ZOOMOBILE_ATTRACTION_END = '11:30 AM'
-ZOOMOBILE_TRANSIT_START = '11:30 AM'
-ZOOMOBILE_TRANSIT_END = '12:00 PM'
+ZOOMOBILE_TRANSIT_START = ZOOMOBILE_ATTRACTION_END
 ZOOMOBILE_TRANSIT_ROUTE = 'zoomobile-route'
 LION_KEY = ViewingSpotNameKey(
-   species='African Lion',
+   species=LION_TALK,
    exhibit='Africa Savanna',
 )
-LION_TALK = 'African Lion'
 RHINO_ENCOUNTER = 'White Rhinoceros'
 
 
@@ -172,7 +181,7 @@ def _insert_zoomobile_transportation_rows( conn: sqlite3.Connection ) -> None:
             )
             VALUES ( ?, 0, ?, ?, ?, ? );
       """,
-      ( TransportationName.ZOOMOBILE, 'Station A', 'Station B', '11:30 AM', '11:45 AM' ) )
+      ( TransportationName.ZOOMOBILE, STATION_A, STATION_B, ZOOMOBILE_ATTRACTION_END, TIME_11_45_AM ) )
    conn.execute(
       """   INSERT INTO ItineraryTransportationLeg (
                TRANSPORTATION,
@@ -184,15 +193,15 @@ def _insert_zoomobile_transportation_rows( conn: sqlite3.Connection ) -> None:
             )
             VALUES ( ?, 0, ?, ?, ?, ? );
       """,
-      ( TransportationName.ZOOMOBILE, 'Station B', 'Station C', '11:45 AM', '12:00 PM' ) )
+      ( TransportationName.ZOOMOBILE, STATION_B, STATION_C, TIME_11_45_AM, ZOOMOBILE_TRANSIT_END ) )
    conn.commit()
 
 
 def _zoomobile_saved_itinerary() -> SavedItinerary:
    return SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       transportation_rows=(
          ItineraryTransportationRecord(
             transportation=TransportationName.ZOOMOBILE,
@@ -215,18 +224,18 @@ def _zoomobile_saved_itinerary() -> SavedItinerary:
                ItineraryTransportationLeg(
                   transportation=TransportationName.ZOOMOBILE,
                   added_as_attraction=False,
-                  from_station='Station A',
-                  to_station='Station B',
-                  start_time='11:30 AM',
-                  end_time='11:45 AM',
+                  from_station=STATION_A,
+                  to_station=STATION_B,
+                  start_time=ZOOMOBILE_ATTRACTION_END,
+                  end_time=TIME_11_45_AM,
                ),
                ItineraryTransportationLeg(
                   transportation=TransportationName.ZOOMOBILE,
                   added_as_attraction=False,
-                  from_station='Station B',
-                  to_station='Station C',
-                  start_time='11:45 AM',
-                  end_time='12:00 PM',
+                  from_station=STATION_B,
+                  to_station=STATION_C,
+                  start_time=TIME_11_45_AM,
+                  end_time=ZOOMOBILE_TRANSIT_END,
                ),
             ],
          ),
@@ -292,7 +301,7 @@ def unscheduler_conn() -> sqlite3.Connection:
             )
             VALUES ( ?, ?, NULL, ?, ? );
       """,
-      ( LION_KEY.species, LION_KEY.exhibit, '10:00 AM', '10:08 AM' ) )
+      ( LION_KEY.species, LION_KEY.exhibit, TIME_10_00_AM, '10:08 AM' ) )
    conn.execute(
       """   INSERT INTO ItineraryAttraction (
                ATTRACTION,
@@ -301,7 +310,7 @@ def unscheduler_conn() -> sqlite3.Connection:
             )
             VALUES ( ?, ?, ? );
       """,
-      ( CAROUSEL, '11:00 AM', '11:20 AM' ) )
+      ( CAROUSEL, ZOOMOBILE_ATTRACTION_START, '11:20 AM' ) )
    conn.execute(
       """   INSERT INTO ItineraryEvent (
                EVENT_TYPE,
@@ -310,7 +319,7 @@ def unscheduler_conn() -> sqlite3.Connection:
             )
             VALUES ( ?, ?, ? );
       """,
-      ( ItineraryEventType.LUNCH.value, '12:00 PM', '12:40 PM' ) )
+      ( ItineraryEventType.LUNCH.value, ZOOMOBILE_TRANSIT_END, '12:40 PM' ) )
    conn.commit()
 
    yield conn
@@ -326,7 +335,7 @@ def guardians_talk_unscheduler_conn() -> sqlite3.Connection:
    conn.execute(
       """INSERT INTO ItineraryGuardiansTalk ( TALK_NAME, LOCATION, ENCLOSURE_NAME, START_TIME, END_TIME )
          VALUES ( ?, '', NULL, ?, ? );""",
-      ( LION_TALK, '10:00 AM', '10:30 AM' ) )
+      ( LION_TALK, TIME_10_00_AM, '10:30 AM' ) )
    conn.commit()
    yield conn
    conn.close()
@@ -340,7 +349,7 @@ def wild_encounter_unscheduler_conn() -> sqlite3.Connection:
    conn.execute(
       """INSERT INTO ItineraryWildEncounter ( WILD_ENCOUNTER, START_TIME, END_TIME )
          VALUES ( ?, ?, ? );""",
-      ( RHINO_ENCOUNTER, '1:00 PM', '1:45 PM' ) )
+      ( RHINO_ENCOUNTER, TIME_1_00_PM, '1:45 PM' ) )
    conn.commit()
    yield conn
    conn.close()
@@ -387,9 +396,9 @@ def Test_Apply_TestAttractionKey_ExpectClearedSchedule(
    monkeypatch.setattr(
       'api.itinerary.operations.itinerary_item_unscheduler.ItineraryProvider.fetch_saved_itinerary',
       lambda conn: SavedItinerary(
-         date_value='2026-06-15',
-         arrival_time='9:30 AM',
-         departure_time='5:00 PM',
+         date_value=DATE_2026_06_15,
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_5_00_PM,
       ) )
    monkeypatch.setattr(
       'api.itinerary.operations.itinerary_item_unscheduler.SavedItineraryScheduleItemRowFinder.find_saved_itinerary_schedule_item_row',
@@ -493,7 +502,7 @@ def Test_Apply_TestTransportationAttractionModeKey_ExpectAttractionModeClearedTr
 
 def Test_Apply_TestGuardiansTalkKey_ExpectDeletedRow(
       guardians_talk_unscheduler_conn: sqlite3.Connection ) -> None:
-   key = GuardiansTalkScheduleItemKey( name=LION_TALK, start_time='10:00 AM' )
+   key = GuardiansTalkScheduleItemKey( name=LION_TALK, start_time=TIME_10_00_AM )
    cur = guardians_talk_unscheduler_conn.cursor()
 
    result = ItineraryItemUnscheduler.apply( cur, key )
@@ -509,7 +518,7 @@ def Test_Apply_TestGuardiansTalkKey_ExpectDeletedRow(
 
 def Test_Apply_TestWildEncounterKey_ExpectDeletedRow(
       wild_encounter_unscheduler_conn: sqlite3.Connection ) -> None:
-   key = WildEncounterScheduleItemKey( name=RHINO_ENCOUNTER, start_time='1:00 PM' )
+   key = WildEncounterScheduleItemKey( name=RHINO_ENCOUNTER, start_time=TIME_1_00_PM )
    cur = wild_encounter_unscheduler_conn.cursor()
 
    result = ItineraryItemUnscheduler.apply( cur, key )

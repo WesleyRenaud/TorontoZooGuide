@@ -12,6 +12,17 @@ from tools.checks.check_report import CheckReport
 from tools.checks.seasonal_attraction_closure_checker import SeasonalAttractionClosureChecker as CHECKER
 from tools.checks.website_page import WebsitePage
 
+CLOSED_FOR_THE_SEASON = 'Closed For The Season'
+CLOSED_FOR_THE_SEASON_2 = 'Closed for the Season'
+DATE_2026_11_08 = '2026-11-08'
+DATE_2027_04_30 = '2027-04-30'
+DATE_2027_05_08 = '2027-05-08'
+DATE_2027_05_20 = '2027-05-20'
+DISCOVERY_ZONE = 'Discovery Zone'
+FACE_PAINTING_BODY_ART_AND_HENNA = 'Face Painting, Body Art, and Henna!'
+MAY_8_2027 = 'May 8, 2027'
+OPEN_DAILY = 'Open Daily'
+SPLASH_ISLAND = 'Splash island'
 
 class AttractionLink( NamedTuple ):
    name: str
@@ -131,7 +142,7 @@ def _write_database(
                   VALUE
                ) VALUES ( ?, ?, ?, ?, ? )
          """,
-         ( SPLASH, 'Discovery Zone', yesterday.month, yesterday.day, yesterday_value ),
+         ( SPLASH, DISCOVERY_ZONE, yesterday.month, yesterday.day, yesterday_value ),
       )
       connection.execute(
          """   INSERT INTO AnimalDaySeasonalViewabilityMultiplier (
@@ -142,7 +153,7 @@ def _write_database(
                   VALUE
                ) VALUES ( ?, ?, ?, ?, ? )
          """,
-         ( SPLASH, 'Discovery Zone', scheduled_date.month, scheduled_date.day, today_value ),
+         ( SPLASH, DISCOVERY_ZONE, scheduled_date.month, scheduled_date.day, today_value ),
       )
 
    connection.commit()
@@ -214,8 +225,8 @@ def Test_CheckSchedules_TestRampDownWebsiteOnly_ExpectClosedForSeason(
    _install_page(
       monkeypatch,
       _page( [
-         PageCard( '/tz/splash', 'Splash island', 'Closed For The Season' ),
-         PageCard( '/tz/kangaroo', KANGAROO, 'Open Daily' ),
+         PageCard( '/tz/splash', SPLASH_ISLAND, CLOSED_FOR_THE_SEASON ),
+         PageCard( '/tz/kangaroo', KANGAROO, OPEN_DAILY ),
       ] ),
    )
 
@@ -225,7 +236,7 @@ def Test_CheckSchedules_TestRampDownWebsiteOnly_ExpectClosedForSeason(
    assert f'  { SPLASH }' in output
    assert 'images/details/attractions/splash-island.png' in output
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) in output
-   assert _season_row( database, SPLASH ) == SeasonClosure( 1, TODAY.isoformat(), '2027-04-30', 1 )
+   assert _season_row( database, SPLASH ) == SeasonClosure( 1, TODAY.isoformat(), DATE_2027_04_30, 1 )
    assert KANGAROO not in output
    assert CheckReport.category_line( 'checks.closedForSeasonWebsiteOnly', 1 ) in output
    assert CheckReport.category_line( 'checks.closedForSeasonAppOnly', 0 ) in output
@@ -245,7 +256,7 @@ def Test_CheckSchedules_TestMayWebsiteClosed_ExpectClosedForOneWeek(
    )
    _install_page(
       monkeypatch,
-      _page( [ PageCard( '/tz/splash', 'Splash island', 'Closed For The Season' ) ] ),
+      _page( [ PageCard( '/tz/splash', SPLASH_ISLAND, CLOSED_FOR_THE_SEASON ) ] ),
    )
 
    result, output = _check( database, may, capsys )
@@ -253,9 +264,9 @@ def Test_CheckSchedules_TestMayWebsiteClosed_ExpectClosedForOneWeek(
    assert result == 0
    assert f'  { SPLASH }' in output
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) in output
-   assert 'May 8, 2027' in output
+   assert MAY_8_2027 in output
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) not in output
-   assert _season_row( database, SPLASH ) == SeasonClosure( 1, may.isoformat(), '2027-05-08', 1 )
+   assert _season_row( database, SPLASH ) == SeasonClosure( 1, may.isoformat(), DATE_2027_05_08, 1 )
    assert CheckReport.category_line( 'checks.closedForSeasonReturningSoon', 1 ) in output
 
 
@@ -265,7 +276,7 @@ def Test_CheckSchedules_TestApril30SeasonEnd_ExpectExtendedOneWeek(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
    april = date( 2027, 4, 30 )
-   start = '2026-11-08'
+   start = DATE_2026_11_08
    _write_database(
       database,
       [ AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ],
@@ -274,15 +285,15 @@ def Test_CheckSchedules_TestApril30SeasonEnd_ExpectExtendedOneWeek(
    )
    _install_page(
       monkeypatch,
-      _page( [ PageCard( '/tz/splash', 'Splash island', 'Closed For The Season' ) ] ),
+      _page( [ PageCard( '/tz/splash', SPLASH_ISLAND, CLOSED_FOR_THE_SEASON ) ] ),
    )
 
    result, output = _check( database, april, capsys )
 
    assert result == 0
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) in output
-   assert 'May 8, 2027' in output
-   assert _season_row( database, SPLASH ) == SeasonClosure( 1, start, '2027-05-08', 1 )
+   assert MAY_8_2027 in output
+   assert _season_row( database, SPLASH ) == SeasonClosure( 1, start, DATE_2027_05_08, 1 )
    assert CheckReport.category_line( 'checks.closedForSeasonReturningSoon', 1 ) in output
 
 
@@ -292,23 +303,23 @@ def Test_CheckSchedules_TestMayAfterMissedApril30_ExpectSameWeek(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
    may = date( 2027, 5, 1 )
-   start = '2026-11-08'
+   start = DATE_2026_11_08
    _write_database(
       database,
       [ AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ],
-      [ SeasonWindow( SPLASH, start, '2027-04-30' ) ],
+      [ SeasonWindow( SPLASH, start, DATE_2027_04_30 ) ],
       [ SeasonCurve( may, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
-      _page( [ PageCard( '/tz/splash', 'Splash island', 'Closed For The Season' ) ] ),
+      _page( [ PageCard( '/tz/splash', SPLASH_ISLAND, CLOSED_FOR_THE_SEASON ) ] ),
    )
 
    result, output = _check( database, may, capsys )
 
    assert result == 0
-   assert 'May 8, 2027' in output
-   assert _season_row( database, SPLASH ) == SeasonClosure( 1, start, '2027-05-08', 1 )
+   assert MAY_8_2027 in output
+   assert _season_row( database, SPLASH ) == SeasonClosure( 1, start, DATE_2027_05_08, 1 )
 
 
 def Test_CheckSchedules_TestClosedWithinAWeek_ExpectExtendedOneWeek(
@@ -318,7 +329,7 @@ def Test_CheckSchedules_TestClosedWithinAWeek_ExpectExtendedOneWeek(
    database = tmp_path / 'animals.db'
    april = date( 2027, 4, 30 )
    end = date( 2027, 5, 4 )
-   start = '2026-11-08'
+   start = DATE_2026_11_08
    _write_database(
       database,
       [ AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ],
@@ -327,7 +338,7 @@ def Test_CheckSchedules_TestClosedWithinAWeek_ExpectExtendedOneWeek(
    )
    _install_page(
       monkeypatch,
-      _page( [ PageCard( '/tz/splash', 'Splash island', 'Closed For The Season' ) ] ),
+      _page( [ PageCard( '/tz/splash', SPLASH_ISLAND, CLOSED_FOR_THE_SEASON ) ] ),
    )
 
    result, output = _check( database, april, capsys )
@@ -345,23 +356,23 @@ def Test_CheckSchedules_TestClosedPastTomorrow_ExpectUnchanged(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
    april = date( 2027, 4, 30 )
-   start = '2026-11-08'
+   start = DATE_2026_11_08
    _write_database(
       database,
       [ AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ],
-      [ SeasonWindow( SPLASH, start, '2027-05-20' ) ],
+      [ SeasonWindow( SPLASH, start, DATE_2027_05_20 ) ],
       [ SeasonCurve( april, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
-      _page( [ PageCard( '/tz/splash', 'Splash island', 'Closed For The Season' ) ] ),
+      _page( [ PageCard( '/tz/splash', SPLASH_ISLAND, CLOSED_FOR_THE_SEASON ) ] ),
    )
 
    result, output = _check( database, april, capsys )
 
    assert result == 0
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) not in output
-   assert _season_row( database, SPLASH ) == SeasonClosure( 1, start, '2027-05-20', 1 )
+   assert _season_row( database, SPLASH ) == SeasonClosure( 1, start, DATE_2027_05_20, 1 )
    assert CheckReport.category_line( 'checks.closedForSeasonReturningSoon', 0 ) in output
 
 
@@ -378,7 +389,7 @@ def Test_CheckSchedules_TestAllowedWebsiteOnlyAttraction_ExpectNoIssues(
    )
    _install_page(
       monkeypatch,
-      _page( [ PageCard( '/tz/kidszoo', 'Kids&nbsp;Zoo', 'Closed for the Season' ) ] ),
+      _page( [ PageCard( '/tz/kidszoo', 'Kids&nbsp;Zoo', CLOSED_FOR_THE_SEASON_2 ) ] ),
    )
 
    result, output = _check( database, TODAY, capsys )
@@ -401,7 +412,7 @@ def Test_CheckSchedules_TestUnmatchedWebsiteTitle_ExpectWebsiteMiss(
    )
    _install_page(
       monkeypatch,
-      _page( [ PageCard( '/tz/carousel', 'Carousel', 'Closed for the Season' ) ] ),
+      _page( [ PageCard( '/tz/carousel', 'Carousel', CLOSED_FOR_THE_SEASON_2 ) ] ),
    )
 
    result, output = _check( database, TODAY, capsys )
@@ -433,8 +444,8 @@ def Test_CheckSchedules_TestSharedLink_ExpectBothLocationsCovered(
       _page( [
          PageCard(
             '/tz/facepainting',
-            'Face Painting, Body Art, and Henna!',
-            'Closed for the Season',
+            FACE_PAINTING_BODY_ART_AND_HENNA,
+            CLOSED_FOR_THE_SEASON_2,
          ),
       ] ),
    )
@@ -465,8 +476,8 @@ def Test_CheckSchedules_TestSharedLinkOneLocation_ExpectClosedForSeason(
       _page( [
          PageCard(
             '/tz/facepainting',
-            'Face Painting, Body Art, and Henna!',
-            'Closed for the Season',
+            FACE_PAINTING_BODY_ART_AND_HENNA,
+            CLOSED_FOR_THE_SEASON_2,
          ),
       ] ),
    )
@@ -503,8 +514,8 @@ def Test_CheckSchedules_TestRampDownAppOnly_ExpectOpenedAndClosed(
    _install_page(
       monkeypatch,
       _page( [
-         PageCard( '/tz/splash', SPLASH, 'Closed For The Season' ),
-         PageCard( '/tz/kangaroo', KANGAROO, 'Open Daily' ),
+         PageCard( '/tz/splash', SPLASH, CLOSED_FOR_THE_SEASON ),
+         PageCard( '/tz/kangaroo', KANGAROO, OPEN_DAILY ),
       ] ),
    )
 
@@ -515,7 +526,7 @@ def Test_CheckSchedules_TestRampDownAppOnly_ExpectOpenedAndClosed(
    assert f'  { KANGAROO }' in output
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) in output
    assert CheckReport.text( 'checks.setOpenForSeason' ) in output
-   assert _season_row( database, SPLASH ) == SeasonClosure( 1, TODAY.isoformat(), '2027-04-30', 1 )
+   assert _season_row( database, SPLASH ) == SeasonClosure( 1, TODAY.isoformat(), DATE_2027_04_30, 1 )
    assert _season_row( database, KANGAROO ) == None
    assert CLIMB not in output
    assert CheckReport.category_line( 'checks.closedForSeasonAppOnly', 1 ) in output
@@ -589,7 +600,7 @@ def Test_CheckSchedules_TestRampDownMatch_ExpectNoIssues(
    )
    _install_page(
       monkeypatch,
-      _page( [ PageCard( '/tz/splash', 'Splash island', 'Closed For The Season' ) ] ),
+      _page( [ PageCard( '/tz/splash', SPLASH_ISLAND, CLOSED_FOR_THE_SEASON ) ] ),
    )
 
    result, output = _check( database, TODAY, capsys )
@@ -615,7 +626,7 @@ def Test_CheckSchedules_TestDifferentAttractionsClosed_ExpectBothCorrected(
    )
    _install_page(
       monkeypatch,
-      _page( [ PageCard( '/tz/kangaroo', KANGAROO, 'Closed for the Season' ) ] ),
+      _page( [ PageCard( '/tz/kangaroo', KANGAROO, CLOSED_FOR_THE_SEASON_2 ) ] ),
    )
 
    result, output = _check( database, TODAY, capsys )
@@ -625,7 +636,7 @@ def Test_CheckSchedules_TestDifferentAttractionsClosed_ExpectBothCorrected(
    assert f'  { KANGAROO }' in output
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) in output
    assert CheckReport.text( 'checks.setOpenForSeason' ) in output
-   assert _season_row( database, KANGAROO ) == SeasonClosure( 1, TODAY.isoformat(), '2027-04-30', 1 )
+   assert _season_row( database, KANGAROO ) == SeasonClosure( 1, TODAY.isoformat(), DATE_2027_04_30, 1 )
    assert _season_row( database, SPLASH ) == None
    assert CheckReport.category_line( 'checks.closedForSeasonWebsiteOnly', 1 ) in output
    assert CheckReport.category_line( 'checks.closedForSeasonAppOnly', 1 ) in output
@@ -644,7 +655,7 @@ def Test_CheckSchedules_TestNoUntilMonth_ExpectCrash(
    )
    _install_page(
       monkeypatch,
-      _page( [ PageCard( '/tz/carousel', carousel, 'Closed for the Season' ) ] ),
+      _page( [ PageCard( '/tz/carousel', carousel, CLOSED_FOR_THE_SEASON_2 ) ] ),
    )
 
    with pytest.raises( TypeError ):

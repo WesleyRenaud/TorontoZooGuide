@@ -4,9 +4,10 @@ import pytest
 
 from api.walk_graph.domain.attraction_route_stop_mapper import AttractionRouteStopMapper
 
+KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
 
 def Test_MapRecord_TestValidAttraction_ExpectRouteStop() -> None:
-   name = 'Kangaroo Walk-Thru'
+   name = KANGAROO_WALK_THRU
    record = {
       'kind': 'attraction',
       'key': [ name ],
@@ -20,7 +21,7 @@ def Test_MapRecord_TestValidAttraction_ExpectRouteStop() -> None:
 def Test_MapRecord_TestWrongKind_ExpectValueError() -> None:
    record = {
       'kind': 'animal',
-      'key': [ 'Kangaroo Walk-Thru' ],
+      'key': [ KANGAROO_WALK_THRU ],
    }
 
    with pytest.raises( ValueError, match='attraction master-route stop kind' ):
@@ -39,7 +40,7 @@ def Test_MapRecord_TestMissingKey_ExpectValueError() -> None:
 def Test_MapRecord_TestNonListKey_ExpectValueError() -> None:
    record = {
       'kind': 'attraction',
-      'key': 'Kangaroo Walk-Thru',
+      'key': KANGAROO_WALK_THRU,
    }
 
    with pytest.raises( ValueError, match='list' ):

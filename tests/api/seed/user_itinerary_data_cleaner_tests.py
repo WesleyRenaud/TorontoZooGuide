@@ -10,6 +10,7 @@ from api.database_connection_provider import DatabaseConnectionProvider
 from api.seed.user_itinerary_data_cleaner import UserItineraryDataCleaner
 from api.shared.enums.position import Position
 
+USER_ITINERARY_DATA_CLEARED_SUCCESSFULLY = 'User itinerary data cleared successfully.'
 
 ITINERARY_CLEANER_SCHEMA = """
 CREATE TABLE ItineraryDate (
@@ -193,7 +194,7 @@ def Test_Main_TestDatabasePath_ExpectClearsAndPrintsSuccess(
    DatabaseConnectionProvider.close( conn )
 
    assert count == 0
-   assert 'User itinerary data cleared successfully.' in capsys.readouterr().out
+   assert USER_ITINERARY_DATA_CLEARED_SUCCESSFULLY in capsys.readouterr().out
 
 
 def Test_ModuleMain_TestDatabasePath_ExpectClearsAndPrintsSuccess(
@@ -230,4 +231,4 @@ def Test_ModuleMain_TestDatabasePath_ExpectClearsAndPrintsSuccess(
    DatabaseConnectionProvider.close( conn )
 
    assert count == 0
-   assert 'User itinerary data cleared successfully.' in capsys.readouterr().out
+   assert USER_ITINERARY_DATA_CLEARED_SUCCESSFULLY in capsys.readouterr().out

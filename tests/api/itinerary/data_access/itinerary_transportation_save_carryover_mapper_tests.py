@@ -8,11 +8,13 @@ from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
+DATE_2026_06_15 = '2026-06-15'
+TIME_11_00_AM = '11:00 AM'
 
 def Test_MapFromSavedTransportationRows_TestMatchingMode_ExpectScheduleAndLegs() -> None:
    transportation = TransportationName.ZOOMOBILE
    added_as_attraction = True
-   start_time = '11:00 AM'
+   start_time = TIME_11_00_AM
    duration_minutes = 20
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    leg_duration_minutes = 10
@@ -39,7 +41,7 @@ def Test_MapFromSavedTransportationRows_TestMatchingMode_ExpectScheduleAndLegs()
    transportation_input = ItineraryTransportationInput(
       name=transportation,
       added_as_attraction=added_as_attraction )
-   old_visit_date = '2026-06-15'
+   old_visit_date = DATE_2026_06_15
 
    carryover = ItineraryTransportationSaveCarryoverMapper.map_from_saved_transportation_rows(
       saved_rows,
@@ -55,7 +57,7 @@ def Test_MapFromSavedTransportationRows_TestMatchingMode_ExpectScheduleAndLegs()
 
 def Test_MapFromSavedTransportationRows_TestModeMismatch_ExpectEmptyCarryover() -> None:
    transportation = TransportationName.ZOOMOBILE
-   start_time = '11:00 AM'
+   start_time = TIME_11_00_AM
    duration_minutes = 20
    saved_rows = [
       ItineraryTransportationRecord(
@@ -69,7 +71,7 @@ def Test_MapFromSavedTransportationRows_TestModeMismatch_ExpectEmptyCarryover() 
    transportation_input = ItineraryTransportationInput(
       name=transportation,
       added_as_attraction=False )
-   old_visit_date = '2026-06-15'
+   old_visit_date = DATE_2026_06_15
 
    carryover = ItineraryTransportationSaveCarryoverMapper.map_from_saved_transportation_rows(
       saved_rows,

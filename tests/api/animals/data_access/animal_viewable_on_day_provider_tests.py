@@ -7,6 +7,21 @@ import pytest
 from api.animals.data_access.animal_viewable_on_day_provider import AnimalViewableOnDayProvider
 from api.shared.enums.position import Position
 
+CLOSED_FOR_MAINTENANCE = 'Closed for maintenance.'
+CONSTRUCTION_NEARBY = 'Construction nearby.'
+DATE_2026_06_01 = '2026-06-01'
+DATE_2026_06_05 = '2026-06-05'
+DATE_2026_06_10 = '2026-06-10'
+DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_30 = '2026-06-30'
+DATE_2026_10_19 = '2026-10-19'
+FOREST_YARD = 'Forest Yard'
+MORNING_ONLY = 'Morning only.'
+OFF_DISPLAY = 'Off display.'
+OUTDOOR_CLOSED = 'Outdoor closed.'
+OUTDOOR_YARD = 'Outdoor Yard'
+TIME_09_00 = '09:00'
+TIME_11_00 = '11:00'
 
 SPECIES = 'Amur Tiger'
 OTHER_SPECIES = 'Snow Leopard'
@@ -128,7 +143,7 @@ def _seed_base_animal(
       *,
       species: str = SPECIES,
       exhibit: str = EXHIBIT,
-      enclosure_name: str = 'Outdoor Yard',
+      enclosure_name: str = OUTDOOR_YARD,
       enclosure_type: str = 'Outdoor' ) -> None:
    conn.execute(
       """   INSERT OR IGNORE INTO Animal (
@@ -203,7 +218,7 @@ def _insert_exhibit_closed_for_season( conn: sqlite3.Connection ) -> None:
                EXHIBIT, IS_CLOSED, CLOSED_MESSAGE, CLOSED_START, CLOSED_END, CLOSED_FOR_SEASON
             ) VALUES ( ?, ?, ?, ?, ?, ? );
       """,
-      ( EXHIBIT, 1, 'Closed for the season.', '2026-10-19', None, 1 ),
+      ( EXHIBIT, 1, 'Closed for the season.', DATE_2026_10_19, None, 1 ),
    )
 
 
@@ -231,7 +246,7 @@ def Test_FetchAnimalsViewableOnDayRecords_TestDefaults_ExpectDefaultMultipliers(
    record = records[ Position.FIRST ]
    assert record.species == SPECIES
    assert record.exhibit == EXHIBIT
-   assert record.enclosure_name == 'Outdoor Yard'
+   assert record.enclosure_name == OUTDOOR_YARD
    assert record.enclosure_type == 'Outdoor'
    assert record.latin_name == f'{ SPECIES } latin'
    assert record.min_temperature == -10
@@ -256,7 +271,7 @@ def Test_FetchAnimalsViewableOnDayRecords_TestJoinedStatusScheduleAlertAndMultip
                OFF_DISPLAY_FOR_SEASON
             ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ? );
       """,
-      ( SPECIES, EXHIBIT, 'Outdoor Yard', 1, 'Off display.', '2026-06-01', '2026-06-30', 1 ),
+      ( SPECIES, EXHIBIT, OUTDOOR_YARD, 1, OFF_DISPLAY, DATE_2026_06_01, DATE_2026_06_30, 1 ),
    )
    animal_viewable_on_day_conn.execute(
       """   INSERT INTO AnimalVisibilitySchedule (
@@ -264,21 +279,21 @@ def Test_FetchAnimalsViewableOnDayRecords_TestJoinedStatusScheduleAlertAndMultip
                DAILY_START_TIME, DAILY_END_TIME, VIEWING_MESSAGE
             ) VALUES ( ?, ?, ?, ?, ?, ?, ? );
       """,
-      ( SPECIES, EXHIBIT, '2026-06-01', '2026-06-30', '09:00', '11:00', 'Morning only.' ),
+      ( SPECIES, EXHIBIT, DATE_2026_06_01, DATE_2026_06_30, TIME_09_00, TIME_11_00, MORNING_ONLY ),
    )
    animal_viewable_on_day_conn.execute(
       """   INSERT INTO AnimalViewingAlert (
                SPECIES, EXHIBIT, ALERT_MESSAGE, ALERT_START_DATE, ALERT_END_DATE
             ) VALUES ( ?, ?, ?, ?, ? );
       """,
-      ( SPECIES, EXHIBIT, 'Construction nearby.', '2026-06-10', '2026-06-20' ),
+      ( SPECIES, EXHIBIT, CONSTRUCTION_NEARBY, DATE_2026_06_10, DATE_2026_06_20 ),
    )
    animal_viewable_on_day_conn.execute(
       """   INSERT INTO ExhibitStatus (
                EXHIBIT, IS_CLOSED, CLOSED_MESSAGE, CLOSED_START, CLOSED_END, CLOSED_FOR_SEASON
             ) VALUES ( ?, ?, ?, ?, ?, ? );
       """,
-      ( EXHIBIT, 1, 'Closed for maintenance.', '2026-06-01', '2026-06-05', 0 ),
+      ( EXHIBIT, 1, CLOSED_FOR_MAINTENANCE, DATE_2026_06_01, DATE_2026_06_05, 0 ),
    )
    animal_viewable_on_day_conn.execute(
       """   INSERT INTO AnimalDaySeasonalViewabilityMultiplier (
@@ -304,23 +319,23 @@ def Test_FetchAnimalsViewableOnDayRecords_TestJoinedStatusScheduleAlertAndMultip
    assert len( records ) == 1
    record = records[ Position.FIRST ]
    assert record.is_off_display == 1
-   assert record.viewing_scope == 'Outdoor Yard'
-   assert record.off_display_message == 'Off display.'
-   assert record.off_display_start == '2026-06-01'
-   assert record.off_display_end == '2026-06-30'
+   assert record.viewing_scope == OUTDOOR_YARD
+   assert record.off_display_message == OFF_DISPLAY
+   assert record.off_display_start == DATE_2026_06_01
+   assert record.off_display_end == DATE_2026_06_30
    assert record.is_off_display_for_season == 1
-   assert record.schedule_start_date == '2026-06-01'
-   assert record.schedule_end_date == '2026-06-30'
-   assert record.daily_start_time == '09:00'
-   assert record.daily_end_time == '11:00'
-   assert record.viewing_message == 'Morning only.'
-   assert record.alert_message == 'Construction nearby.'
-   assert record.alert_start_date == '2026-06-10'
-   assert record.alert_end_date == '2026-06-20'
+   assert record.schedule_start_date == DATE_2026_06_01
+   assert record.schedule_end_date == DATE_2026_06_30
+   assert record.daily_start_time == TIME_09_00
+   assert record.daily_end_time == TIME_11_00
+   assert record.viewing_message == MORNING_ONLY
+   assert record.alert_message == CONSTRUCTION_NEARBY
+   assert record.alert_start_date == DATE_2026_06_10
+   assert record.alert_end_date == DATE_2026_06_20
    assert record.is_closed == 1
-   assert record.closed_message == 'Closed for maintenance.'
-   assert record.closed_start == '2026-06-01'
-   assert record.closed_end == '2026-06-05'
+   assert record.closed_message == CLOSED_FOR_MAINTENANCE
+   assert record.closed_start == DATE_2026_06_01
+   assert record.closed_end == DATE_2026_06_05
    assert record.animal_day_seasonal_multiplier == 0.4
    assert record.exhibit_day_seasonal_availability_multiplier == 0.7
 
@@ -349,7 +364,7 @@ def Test_FetchAnimalsViewableOnDayRecords_TestOffDisplayInSeasonClosedExhibit_Ex
                OFF_DISPLAY_FOR_SEASON
             ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ? );
       """,
-      ( SPECIES, EXHIBIT, 'Outdoor Yard', 1, 'Vet care.', '2026-10-19', None, 0 ),
+      ( SPECIES, EXHIBIT, OUTDOOR_YARD, 1, 'Vet care.', DATE_2026_10_19, None, 0 ),
    )
    _insert_exhibit_closed_for_season( animal_viewable_on_day_conn )
    animal_viewable_on_day_conn.commit()
@@ -369,7 +384,7 @@ def Test_FetchAnimalsViewableOnDayRecords_TestExhibitFilter_ExpectOnlyMatchingEx
       animal_viewable_on_day_conn,
       species=OTHER_SPECIES,
       exhibit=OTHER_EXHIBIT,
-      enclosure_name='Forest Yard' )
+      enclosure_name=FOREST_YARD )
    animal_viewable_on_day_conn.commit()
 
    records = AnimalViewableOnDayProvider.fetch_animals_viewable_on_day_records(
@@ -398,7 +413,7 @@ def Test_FetchAnimalsViewableOnDayRecords_TestWhitespaceOnlyExhibits_ExpectUnfil
       animal_viewable_on_day_conn,
       species=OTHER_SPECIES,
       exhibit=OTHER_EXHIBIT,
-      enclosure_name='Forest Yard' )
+      enclosure_name=FOREST_YARD )
    animal_viewable_on_day_conn.commit()
 
    records = AnimalViewableOnDayProvider.fetch_animals_viewable_on_day_records(
@@ -414,7 +429,7 @@ def Test_FetchAnimalsViewableOnDayRecords_TestScopeMatchingEnclosureName_ExpectJ
       animal_viewable_on_day_conn: sqlite3.Connection ) -> None:
    _seed_base_animal(
       animal_viewable_on_day_conn,
-      enclosure_name='Outdoor Yard',
+      enclosure_name=OUTDOOR_YARD,
       enclosure_type='Outdoor' )
    animal_viewable_on_day_conn.execute(
       """   INSERT INTO AnimalStatus (
@@ -422,7 +437,7 @@ def Test_FetchAnimalsViewableOnDayRecords_TestScopeMatchingEnclosureName_ExpectJ
                OFF_DISPLAY_MESSAGE, OFF_DISPLAY_START, OFF_DISPLAY_END
             ) VALUES ( ?, ?, ?, ?, ?, ?, ? );
       """,
-      ( SPECIES, EXHIBIT, 'Outdoor Yard', 1, 'Outdoor closed.', '2026-06-01', '2026-06-30' ),
+      ( SPECIES, EXHIBIT, OUTDOOR_YARD, 1, OUTDOOR_CLOSED, DATE_2026_06_01, DATE_2026_06_30 ),
    )
    animal_viewable_on_day_conn.commit()
 
@@ -433,8 +448,8 @@ def Test_FetchAnimalsViewableOnDayRecords_TestScopeMatchingEnclosureName_ExpectJ
 
    assert len( records ) == 1
    assert records[ Position.FIRST ].is_off_display == 1
-   assert records[ Position.FIRST ].off_display_message == 'Outdoor closed.'
-   assert records[ Position.FIRST ].viewing_scope == 'Outdoor Yard'
+   assert records[ Position.FIRST ].off_display_message == OUTDOOR_CLOSED
+   assert records[ Position.FIRST ].viewing_scope == OUTDOOR_YARD
 
 
 def Test_FetchAnimalsViewableOnDayRecords_TestUnnamedEnclosure_ExpectEmptyScopeKeyMatches(
@@ -449,7 +464,7 @@ def Test_FetchAnimalsViewableOnDayRecords_TestUnnamedEnclosure_ExpectEmptyScopeK
                OFF_DISPLAY_MESSAGE, OFF_DISPLAY_START, OFF_DISPLAY_END
             ) VALUES ( ?, ?, ?, ?, ?, ?, ? );
       """,
-      ( SPECIES, EXHIBIT, '', 1, 'Main paddock closed.', '2026-06-01', '2026-06-30' ),
+      ( SPECIES, EXHIBIT, '', 1, 'Main paddock closed.', DATE_2026_06_01, DATE_2026_06_30 ),
    )
    animal_viewable_on_day_conn.commit()
 

@@ -18,6 +18,22 @@ from api.walk_graph.domain.master_route_loop import ONE_WAY_LOOP_TRAVERSAL
 from api.walk_graph.domain.viewing_spot_reference import ViewingSpotReference
 from api.walk_graph.master_route_provider import MasterRouteProvider
 
+AFRICAN_PENGUIN = 'African Penguin'
+AFRICA_SAVANNA = 'Africa Savanna'
+AMERICAN_ALLIGATOR = 'American Alligator'
+AMERICAS_PAVILION = 'Americas Pavilion'
+AMUR_TIGER = 'Amur Tiger'
+AUSTRALASIA_OUTDOOR = 'Australasia Outdoor'
+EURASIA_WILDS = 'Eurasia Wilds'
+KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
+NORTH_AMERICAN_RIVER_OTTER = 'North American River Otter'
+SPOTTED_HYENA = 'Spotted Hyena'
+TIME_1_00_PM = '1:00 PM'
+TIME_1_30_PM = '1:30 PM'
+TIME_2_00_PM = '2:00 PM'
+TIME_2_30_PM = '2:30 PM'
+WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo'
+
 AFRICA_LOOP_ID = 'africa_savanna_canadian_domain'
 AUSTRALASIA_LOOP_ID = 'australasia'
 AMERICAS_LOOP_ID = 'americas_pavilion'
@@ -28,18 +44,18 @@ KANGAROO_PIN_BOUNDARY = 43
 OTTER_PIN_BOUNDARY = 11
 
 VIEWING_SPOT_INDEX_BY_ANIMAL = {
-   ( 'African Penguin', 'Africa Savanna', 'Outdoor' ): 3,
-   ( 'Spotted Hyena', 'Africa Savanna', None ): 5,
-   ( 'Cheetah', 'Africa Savanna', None ): 20,
-   ( 'Western Grey Kangaroo', 'Australasia Outdoor', None ): 43,
-   ( 'Amur Tiger', 'Eurasia Wilds', None ): 45,
-   ( 'North American River Otter', 'Americas Pavilion', 'Outdoor' ): 3,
-   ( 'North American River Otter', 'Americas Pavilion', 'Indoor' ): 11,
-   ( 'American Alligator', 'Americas Pavilion', None ): 12,
+   ( AFRICAN_PENGUIN, AFRICA_SAVANNA, 'Outdoor' ): 3,
+   ( SPOTTED_HYENA, AFRICA_SAVANNA, None ): 5,
+   ( 'Cheetah', AFRICA_SAVANNA, None ): 20,
+   ( WESTERN_GREY_KANGAROO, AUSTRALASIA_OUTDOOR, None ): 43,
+   ( AMUR_TIGER, EURASIA_WILDS, None ): 45,
+   ( NORTH_AMERICAN_RIVER_OTTER, AMERICAS_PAVILION, 'Outdoor' ): 3,
+   ( NORTH_AMERICAN_RIVER_OTTER, AMERICAS_PAVILION, 'Indoor' ): 11,
+   ( AMERICAN_ALLIGATOR, AMERICAS_PAVILION, None ): 12,
 }
 
 VIEWING_SPOT_INDEX_BY_ATTRACTION = {
-   'Kangaroo Walk-Thru': 44,
+   KANGAROO_WALK_THRU: 44,
 }
 
 
@@ -70,11 +86,11 @@ def _hyena_loop_pin() -> LoopSchedulePin:
       viewing_spot_index=HYENA_PIN_BOUNDARY,
       stop=ItineraryStop(
          schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-         item_key='Spotted Hyena',
+         item_key=SPOTTED_HYENA,
          walk_node_ids=( 'v-0000', ),
          is_fixed_time=True,
-         start_time='1:00 PM',
-         end_time='1:30 PM' ),
+         start_time=TIME_1_00_PM,
+         end_time=TIME_1_30_PM ),
       start_seconds=46800,
       end_seconds=48600,
    )
@@ -89,7 +105,7 @@ def _grizzly_encounter_loop_pin() -> LoopSchedulePin:
          item_key='Grizzly Bear',
          walk_node_ids=( 'v-0000', ),
          is_fixed_time=True,
-         start_time='1:00 PM',
+         start_time=TIME_1_00_PM,
          end_time='1:45 PM' ),
       start_seconds=46800,
       end_seconds=49500,
@@ -102,13 +118,13 @@ def _otter_loop_pin() -> LoopSchedulePin:
       viewing_spot_index=OTTER_PIN_BOUNDARY,
       stop=ItineraryStop(
          schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-         item_key='North American River Otter',
+         item_key=NORTH_AMERICAN_RIVER_OTTER,
          walk_node_ids=( 'v-0000', ),
          is_fixed_time=True,
-         start_time='2:00 PM',
-         end_time='2:30 PM' ),
-      start_seconds=DateValues.time_value_in_seconds( '2:00 PM' ),
-      end_seconds=DateValues.time_value_in_seconds( '2:30 PM' ),
+         start_time=TIME_2_00_PM,
+         end_time=TIME_2_30_PM ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_2_00_PM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_2_30_PM ),
    )
 
 
@@ -161,13 +177,13 @@ def Test_SplitStops_TestSavannaAnimals_ExpectPenguinBeforePin(
       stub_viewing_spot_indexes: None ) -> None:
    loop_pin = _hyena_loop_pin()
    penguin = _animal_record(
-      species='African Penguin',
-      exhibit='Africa Savanna',
+      species=AFRICAN_PENGUIN,
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Outdoor',
    )
    cheetah = _animal_record(
       species='Cheetah',
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
    )
 
    segments = LoopPinSegmentSplitter.split_stops(
@@ -176,7 +192,7 @@ def Test_SplitStops_TestSavannaAnimals_ExpectPenguinBeforePin(
       loop_pins=[ loop_pin ],
    )
 
-   assert [ animal.species for animal in segments[ Position.FIRST ] ] == [ 'African Penguin' ]
+   assert [ animal.species for animal in segments[ Position.FIRST ] ] == [ AFRICAN_PENGUIN ]
    assert [ animal.species for animal in segments[ Position.SECOND ] ] == [ 'Cheetah' ]
 
 
@@ -184,13 +200,13 @@ def Test_ScheduleSteps_TestSavannaAnimals_ExpectSegmentsAndGap(
       stub_viewing_spot_indexes: None ) -> None:
    loop_pin = _hyena_loop_pin()
    penguin = _animal_record(
-      species='African Penguin',
-      exhibit='Africa Savanna',
+      species=AFRICAN_PENGUIN,
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Outdoor',
    )
    cheetah = _animal_record(
       species='Cheetah',
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
    )
    window_end_seconds = 61200
 
@@ -203,7 +219,7 @@ def Test_ScheduleSteps_TestSavannaAnimals_ExpectSegmentsAndGap(
 
    assert len( steps ) == 3
    assert isinstance( steps[ Position.FIRST ], LoopPinStopSegment )
-   assert [ animal.species for animal in steps[ Position.FIRST ].stops ] == [ 'African Penguin' ]
+   assert [ animal.species for animal in steps[ Position.FIRST ].stops ] == [ AFRICAN_PENGUIN ]
    assert steps[ Position.FIRST ].end_before_seconds == loop_pin.start_seconds
    assert steps[ Position.FIRST ].anchor_at_end is True
    assert isinstance( steps[ Position.SECOND ], LoopPinGapStep )
@@ -219,24 +235,24 @@ def Test_ScheduleSteps_TestSavannaAnimals_ExpectSegmentsAndGap(
 def Test_SplitStops_TestWovenAttraction_ExpectPostPinAttractionAndAnimal(
       stub_viewing_spot_indexes: None ) -> None:
    kangaroo = _animal_record(
-      species='Western Grey Kangaroo',
-      exhibit='Australasia Outdoor',
+      species=WESTERN_GREY_KANGAROO,
+      exhibit=AUSTRALASIA_OUTDOOR,
    )
-   walk_thru = _attraction_record( 'Kangaroo Walk-Thru' )
+   walk_thru = _attraction_record( KANGAROO_WALK_THRU )
    tiger = _animal_record(
-      species='Amur Tiger',
-      exhibit='Eurasia Wilds',
+      species=AMUR_TIGER,
+      exhibit=EURASIA_WILDS,
    )
    loop_pin = LoopSchedulePin(
       loop_id=AUSTRALASIA_LOOP_ID,
       viewing_spot_index=KANGAROO_PIN_BOUNDARY,
       stop=ItineraryStop(
          schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-         item_key='Western Grey Kangaroo',
+         item_key=WESTERN_GREY_KANGAROO,
          walk_node_ids=( 'v-0000', ),
          is_fixed_time=True,
-         start_time='1:00 PM',
-         end_time='1:30 PM' ),
+         start_time=TIME_1_00_PM,
+         end_time=TIME_1_30_PM ),
       start_seconds=46800,
       end_seconds=48600,
    )
@@ -252,25 +268,25 @@ def Test_SplitStops_TestWovenAttraction_ExpectPostPinAttractionAndAnimal(
       if isinstance( stop, ItineraryAttractionRecord )
       else stop.species
       for stop in segments[ Position.FIRST ]
-   ] == [ 'Western Grey Kangaroo' ]
+   ] == [ WESTERN_GREY_KANGAROO ]
    assert [
       stop.attraction
       if isinstance( stop, ItineraryAttractionRecord )
       else stop.species
       for stop in segments[ Position.SECOND ]
-   ] == [ 'Kangaroo Walk-Thru', 'Amur Tiger' ]
+   ] == [ KANGAROO_WALK_THRU, AMUR_TIGER ]
 
 
 def Test_SplitStops_TestGrizzlyEncounterPin_ExpectHyenaBeforeAndCheetahAfter(
       stub_viewing_spot_indexes: None ) -> None:
    loop_pin = _grizzly_encounter_loop_pin()
    hyena = _animal_record(
-      species='Spotted Hyena',
-      exhibit='Africa Savanna',
+      species=SPOTTED_HYENA,
+      exhibit=AFRICA_SAVANNA,
    )
    cheetah = _animal_record(
       species='Cheetah',
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
    )
 
    segments = LoopPinSegmentSplitter.split_stops(
@@ -279,7 +295,7 @@ def Test_SplitStops_TestGrizzlyEncounterPin_ExpectHyenaBeforeAndCheetahAfter(
       loop_pins=[ loop_pin ],
    )
 
-   assert [ animal.species for animal in segments[ Position.FIRST ] ] == [ 'Spotted Hyena' ]
+   assert [ animal.species for animal in segments[ Position.FIRST ] ] == [ SPOTTED_HYENA ]
    assert [ animal.species for animal in segments[ Position.SECOND ] ] == [ 'Cheetah' ]
 
 
@@ -287,12 +303,12 @@ def Test_ScheduleSteps_TestGrizzlyEncounterPin_ExpectSegmentsAndGap(
       stub_viewing_spot_indexes: None ) -> None:
    loop_pin = _grizzly_encounter_loop_pin()
    hyena = _animal_record(
-      species='Spotted Hyena',
-      exhibit='Africa Savanna',
+      species=SPOTTED_HYENA,
+      exhibit=AFRICA_SAVANNA,
    )
    cheetah = _animal_record(
       species='Cheetah',
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
    )
    window_end_seconds = 61200
 
@@ -305,7 +321,7 @@ def Test_ScheduleSteps_TestGrizzlyEncounterPin_ExpectSegmentsAndGap(
 
    assert len( steps ) == 3
    assert isinstance( steps[ Position.FIRST ], LoopPinStopSegment )
-   assert [ animal.species for animal in steps[ Position.FIRST ].stops ] == [ 'Spotted Hyena' ]
+   assert [ animal.species for animal in steps[ Position.FIRST ].stops ] == [ SPOTTED_HYENA ]
    assert steps[ Position.FIRST ].end_before_seconds == loop_pin.start_seconds
    assert isinstance( steps[ Position.SECOND ], LoopPinGapStep )
    assert steps[ Position.SECOND ].loop_pin is loop_pin
@@ -319,13 +335,13 @@ def Test_SplitStops_TestOtterTalkPin_ExpectBeforeAndAfterSegments(
       stub_viewing_spot_indexes: None ) -> None:
    loop_pin = _otter_loop_pin()
    outdoor_otter = _animal_record(
-      species='North American River Otter',
-      exhibit='Americas Pavilion',
+      species=NORTH_AMERICAN_RIVER_OTTER,
+      exhibit=AMERICAS_PAVILION,
       enclosure_name='Outdoor',
    )
    alligator = _animal_record(
-      species='American Alligator',
-      exhibit='Americas Pavilion',
+      species=AMERICAN_ALLIGATOR,
+      exhibit=AMERICAS_PAVILION,
    )
 
    segments = LoopPinSegmentSplitter.split_stops(
@@ -334,21 +350,21 @@ def Test_SplitStops_TestOtterTalkPin_ExpectBeforeAndAfterSegments(
       loop_pins=[ loop_pin ],
    )
 
-   assert [ animal.species for animal in segments[ Position.FIRST ] ] == [ 'North American River Otter' ]
-   assert [ animal.species for animal in segments[ Position.SECOND ] ] == [ 'American Alligator' ]
+   assert [ animal.species for animal in segments[ Position.FIRST ] ] == [ NORTH_AMERICAN_RIVER_OTTER ]
+   assert [ animal.species for animal in segments[ Position.SECOND ] ] == [ AMERICAN_ALLIGATOR ]
 
 
 def Test_ScheduleSteps_TestOtterTalkPin_ExpectSegmentsAndGap(
       stub_viewing_spot_indexes: None ) -> None:
    loop_pin = _otter_loop_pin()
    outdoor_otter = _animal_record(
-      species='North American River Otter',
-      exhibit='Americas Pavilion',
+      species=NORTH_AMERICAN_RIVER_OTTER,
+      exhibit=AMERICAS_PAVILION,
       enclosure_name='Outdoor',
    )
    alligator = _animal_record(
-      species='American Alligator',
-      exhibit='Americas Pavilion',
+      species=AMERICAN_ALLIGATOR,
+      exhibit=AMERICAS_PAVILION,
    )
    window_end_seconds = DateValues.time_value_in_seconds( '5:00 PM' )
 
@@ -361,12 +377,12 @@ def Test_ScheduleSteps_TestOtterTalkPin_ExpectSegmentsAndGap(
 
    assert len( steps ) == 3
    assert isinstance( steps[ Position.FIRST ], LoopPinStopSegment )
-   assert [ animal.species for animal in steps[ Position.FIRST ].stops ] == [ 'North American River Otter' ]
+   assert [ animal.species for animal in steps[ Position.FIRST ].stops ] == [ NORTH_AMERICAN_RIVER_OTTER ]
    assert steps[ Position.FIRST ].end_before_seconds == loop_pin.start_seconds
    assert isinstance( steps[ Position.SECOND ], LoopPinGapStep )
    assert steps[ Position.SECOND ].loop_pin is loop_pin
    assert isinstance( steps[ Position.THIRD ], LoopPinStopSegment )
-   assert [ animal.species for animal in steps[ Position.THIRD ].stops ] == [ 'American Alligator' ]
+   assert [ animal.species for animal in steps[ Position.THIRD ].stops ] == [ AMERICAN_ALLIGATOR ]
    assert steps[ Position.FIRST ].end_before_seconds <= loop_pin.start_seconds
    assert loop_pin.end_seconds < window_end_seconds
 
@@ -391,8 +407,8 @@ def Test_AnimalsBeforeFirstPin_TestStopsBeforePin_ExpectFirstSegment(
       stub_viewing_spot_indexes: None ) -> None:
    loop_pin = _hyena_loop_pin()
    penguin = _animal_record(
-      species='African Penguin',
-      exhibit='Africa Savanna',
+      species=AFRICAN_PENGUIN,
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Outdoor',
    )
 
@@ -407,8 +423,8 @@ def Test_AnimalsBeforeFirstPin_TestStopsBeforePin_ExpectFirstSegment(
 
 def Test_ViewingSpotIndexForStop_TestRealMasterRoute_ExpectResolvedIndex() -> None:
    penguin = _animal_record(
-      species='African Penguin',
-      exhibit='Africa Savanna',
+      species=AFRICAN_PENGUIN,
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Outdoor',
    )
 
@@ -422,8 +438,8 @@ def Test_ViewingSpotIndexForStop_TestRealMasterRoute_ExpectResolvedIndex() -> No
 
 def Test_ViewingSpotIndexForStop_TestStopNotOnLoop_ExpectNone() -> None:
    kangaroo = _animal_record(
-      species='Western Grey Kangaroo',
-      exhibit='Australasia Outdoor',
+      species=WESTERN_GREY_KANGAROO,
+      exhibit=AUSTRALASIA_OUTDOOR,
    )
 
    result = LoopPinSegmentSplitter.viewing_spot_index_for_stop(
@@ -436,8 +452,8 @@ def Test_ViewingSpotIndexForStop_TestStopNotOnLoop_ExpectNone() -> None:
 
 def Test_ViewingSpotIndexForStop_TestUnknownLoopId_ExpectNone() -> None:
    penguin = _animal_record(
-      species='African Penguin',
-      exhibit='Africa Savanna',
+      species=AFRICAN_PENGUIN,
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Outdoor',
    )
 
@@ -452,8 +468,8 @@ def Test_ViewingSpotIndexForStop_TestUnknownLoopId_ExpectNone() -> None:
 def Test_ViewingSpotIndexForStop_TestDuplicateMatchingIndexes_ExpectMinimum(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    penguin = _animal_record(
-      species='African Penguin',
-      exhibit='Africa Savanna',
+      species=AFRICAN_PENGUIN,
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Outdoor',
    )
    duplicate_loop = MasterRouteLoop(
@@ -462,12 +478,12 @@ def Test_ViewingSpotIndexForStop_TestDuplicateMatchingIndexes_ExpectMinimum(
       traversal=ONE_WAY_LOOP_TRAVERSAL,
       viewing_spots=[
          ViewingSpotReference(
-            species='African Penguin',
-            exhibit='Africa Savanna',
+            species=AFRICAN_PENGUIN,
+            exhibit=AFRICA_SAVANNA,
             name='Outdoor' ),
          ViewingSpotReference(
-            species='African Penguin',
-            exhibit='Africa Savanna',
+            species=AFRICAN_PENGUIN,
+            exhibit=AFRICA_SAVANNA,
             name='Outdoor' ),
       ],
    )

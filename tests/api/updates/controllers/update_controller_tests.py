@@ -17,6 +17,9 @@ from api.types import Types
 from api.updates.controllers.update_controller import UpdateController
 from api.updates.coordinators.update_coordinator import UpdateCoordinator
 
+DATE_2026_06_15 = '2026-06-15'
+DATE_2026_07_15 = '2026-07-15'
+UPDATED_CALF_DETAILS = 'Updated calf details.'
 
 UPDATE_TITLE = 'New baby giraffe'
 UPDATE_DESCRIPTION = 'Come meet the new calf.'
@@ -166,7 +169,7 @@ def Test_EndUpdate_TestHttpRequest_ExpectMapsPayloadAndSuccessResponse(
       {
          'title': UPDATE_TITLE,
          'startDate': START_DATE,
-         'endDate': '2026-06-15',
+         'endDate': DATE_2026_06_15,
       }
    )
 
@@ -180,7 +183,7 @@ def Test_EndUpdate_TestHttpRequest_ExpectMapsPayloadAndSuccessResponse(
          {
             'title': UPDATE_TITLE,
             'start_date': START_DATE,
-            'end_date': '2026-06-15',
+            'end_date': DATE_2026_06_15,
          }
       )
    ]
@@ -206,9 +209,9 @@ def Test_EditUpdate_TestHttpRequest_ExpectMapsPayloadAndSuccessResponse(
       {
          'title': UPDATE_TITLE,
          'startDate': START_DATE,
-         'description': 'Updated calf details.',
+         'description': UPDATED_CALF_DETAILS,
          'type': 'Closure',
-         'endDate': '2026-07-15',
+         'endDate': DATE_2026_07_15,
       }
    )
 
@@ -222,9 +225,9 @@ def Test_EditUpdate_TestHttpRequest_ExpectMapsPayloadAndSuccessResponse(
          {
             'title': UPDATE_TITLE,
             'start_date': START_DATE,
-            'description': 'Updated calf details.',
+            'description': UPDATED_CALF_DETAILS,
             'update_type': 'Closure',
-            'end_date': '2026-07-15',
+            'end_date': DATE_2026_07_15,
          }
       )
    ]

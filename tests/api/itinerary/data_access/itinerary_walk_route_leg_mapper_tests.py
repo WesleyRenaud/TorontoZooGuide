@@ -9,10 +9,12 @@ from api.shared.enums import ScheduleItemKind
 from api.shared.enums.position import Position
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
 
 def Test_MapRecord_TestRow_ExpectLegRecord() -> None:
-   species = 'African Lion'
-   exhibit = 'Africa Savanna'
+   species = AFRICAN_LION
+   exhibit = AFRICA_SAVANNA
    from_item_key = 'entrance'
    to_item_key = ViewingSpotNameKey.wire( species=species, exhibit=exhibit )
    from_schedule_item_kind = ScheduleItemKind.ENTRANCE
@@ -48,8 +50,8 @@ def Test_MapRecord_TestRow_ExpectLegRecord() -> None:
 
 
 def Test_MapToWalkRouteLeg_TestRecordAndPoints_ExpectWalkRouteLeg() -> None:
-   species = 'African Lion'
-   exhibit = 'Africa Savanna'
+   species = AFRICAN_LION
+   exhibit = AFRICA_SAVANNA
    from_item_key = 'entrance'
    to_item_key = ViewingSpotNameKey.wire( species=species, exhibit=exhibit )
    from_point_sequence = Position.FIRST

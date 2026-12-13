@@ -6,6 +6,13 @@ from api.restrooms.data_access.restroom_record import RestroomRecord
 from tools.checks.restroom_notice import RestroomNotice
 from tools.checks.restroom_notice_plan import RestroomNoticePlan
 
+DATE_2026_06_01 = '2026-06-01'
+DATE_2026_11_01 = '2026-11-01'
+DATE_2026_12_01 = '2026-12-01'
+EURASIA_RESTROOM = 'Eurasia Restroom'
+NEW_WORDING = 'New wording.'
+OLD_WORDING = 'Old wording.'
+THE_EURASIA_WASHROOMS_ARE_CLOSED = 'The Eurasia washrooms are closed.'
 
 TODAY = date( 2026, 11, 14 )
 
@@ -35,13 +42,13 @@ def record(
 
 def Test_Build_TestNewNotice_ExpectMonthLongClosure() -> None:
    plan = RestroomNoticePlan.build(
-      [ RestroomNotice( 'Eurasia Restroom', 'The Eurasia washrooms are closed.', True ) ],
+      [ RestroomNotice( EURASIA_RESTROOM, THE_EURASIA_WASHROOMS_ARE_CLOSED, True ) ],
       [],
       TODAY,
    )
 
    assert [ ( change.restroom, change.start, change.end ) for change in plan.added ] == [
-      ( 'Eurasia Restroom', TODAY, date( 2026, 12, 14 ) ),
+      ( EURASIA_RESTROOM, TODAY, date( 2026, 12, 14 ) ),
    ]
    assert plan.ended == []
    assert plan.extended == []
@@ -50,21 +57,21 @@ def Test_Build_TestNewNotice_ExpectMonthLongClosure() -> None:
 def Test_Build_TestMissingNotice_ExpectEndedToday() -> None:
    plan = RestroomNoticePlan.build(
       [],
-      [ record( 'Eurasia Restroom', 1, 'The Eurasia washrooms are closed.', '2026-11-01', '2026-12-01' ) ],
+      [ record( EURASIA_RESTROOM, 1, THE_EURASIA_WASHROOMS_ARE_CLOSED, DATE_2026_11_01, DATE_2026_12_01 ) ],
       TODAY,
    )
 
    assert [ ( change.restroom, change.start, change.end, change.closure ) for change in plan.ended ] == [
-      ( 'Eurasia Restroom', date( 2026, 11, 1 ), TODAY, True ),
+      ( EURASIA_RESTROOM, date( 2026, 11, 1 ), TODAY, True ),
    ]
    assert plan.added == []
 
 
 def Test_Build_TestSameWording_ExpectExtendedToTheMonth() -> None:
-   message = 'The Eurasia washrooms are closed.'
+   message = THE_EURASIA_WASHROOMS_ARE_CLOSED
    plan = RestroomNoticePlan.build(
-      [ RestroomNotice( 'Eurasia Restroom', message, True ) ],
-      [ record( 'Eurasia Restroom', 1, message, '2026-11-01', '2026-11-20' ) ],
+      [ RestroomNotice( EURASIA_RESTROOM, message, True ) ],
+      [ record( EURASIA_RESTROOM, 1, message, DATE_2026_11_01, '2026-11-20' ) ],
       TODAY,
    )
 
@@ -76,10 +83,10 @@ def Test_Build_TestSameWording_ExpectExtendedToTheMonth() -> None:
 
 
 def Test_Build_TestLongerEnd_ExpectLeftAlone() -> None:
-   message = 'The Eurasia washrooms are closed.'
+   message = THE_EURASIA_WASHROOMS_ARE_CLOSED
    plan = RestroomNoticePlan.build(
-      [ RestroomNotice( 'Eurasia Restroom', message, True ) ],
-      [ record( 'Eurasia Restroom', 1, message, '2026-05-01', '2027-06-01' ) ],
+      [ RestroomNotice( EURASIA_RESTROOM, message, True ) ],
+      [ record( EURASIA_RESTROOM, 1, message, '2026-05-01', '2027-06-01' ) ],
       TODAY,
    )
 
@@ -88,13 +95,13 @@ def Test_Build_TestLongerEnd_ExpectLeftAlone() -> None:
 
 def Test_Build_TestDifferentWording_ExpectReplacement() -> None:
    plan = RestroomNoticePlan.build(
-      [ RestroomNotice( 'Eurasia Restroom', 'New wording.', True ) ],
-      [ record( 'Eurasia Restroom', 1, 'Old wording.', '2026-11-01', '2026-12-01' ) ],
+      [ RestroomNotice( EURASIA_RESTROOM, NEW_WORDING, True ) ],
+      [ record( EURASIA_RESTROOM, 1, OLD_WORDING, DATE_2026_11_01, DATE_2026_12_01 ) ],
       TODAY,
    )
 
-   assert [ change.message for change in plan.added ] == [ 'New wording.' ]
-   assert [ change.message for change in plan.ended ] == [ 'Old wording.' ]
+   assert [ change.message for change in plan.added ] == [ NEW_WORDING ]
+   assert [ change.message for change in plan.ended ] == [ OLD_WORDING ]
    assert plan.extended == []
 
 
@@ -106,8 +113,8 @@ def Test_Build_TestOpenRowAndPastAlert_ExpectIgnored() -> None:
          record(
             'Zootique Restroom',
             alert='The washroom will open late.',
-            alert_start='2026-06-01',
-            alert_end='2026-06-01',
+            alert_start=DATE_2026_06_01,
+            alert_end=DATE_2026_06_01,
          ),
       ],
       TODAY,

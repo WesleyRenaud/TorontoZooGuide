@@ -14,6 +14,7 @@ from tools.checks.opening_window import OpeningWindow
 from tools.checks.website_page import WebsitePage
 from tools.checks.weekday_window import WeekdayWindow
 
+OPEN_WEEKENDS = 'Open Weekends'
 
 SAVANNA = 'Savanna Shop'
 ZOOTIQUE = 'Zootique'
@@ -104,7 +105,7 @@ def _write_database( path: Path ) -> None:
 
 def _page() -> str:
    shops = [
-      ( SAVANNA, 'Open Weekends' ),
+      ( SAVANNA, OPEN_WEEKENDS ),
       ( ZOOTIQUE, 'Open Daily' ),
       ( OUTPOST, 'Closed for the Season' ),
    ]
@@ -151,7 +152,7 @@ def Test_CheckSchedules_TestWeekendsWithoutSchedule_ExpectTwoWeekWindow(
    assert OpeningWindow.detail( OpeningWindow(
       TODAY,
       CalendarDates.two_weeks_later( TODAY ),
-      WeekdayWindow.parse( 'Open Weekends' ),
+      WeekdayWindow.parse( OPEN_WEEKENDS ),
    ) ) in output
    assert savanna[ 'SCHEDULE_START_DATE' ] == TODAY.isoformat()
    assert savanna[ 'SCHEDULE_END_DATE' ] == CalendarDates.two_weeks_later( TODAY ).isoformat()

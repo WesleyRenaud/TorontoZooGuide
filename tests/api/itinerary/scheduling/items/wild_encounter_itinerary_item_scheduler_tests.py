@@ -17,37 +17,46 @@ from api.models.wild_encounter_diff import WildEncounterDiff
 from api.shared.enums import ItineraryErrorType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
+AFRICAN_RAINFOREST = 'African Rainforest'
+BACTRIAN_CAMELS = 'Bactrian Camels'
+DATE_2026_06_20 = '2026-06-20'
+TIME_12_00_PM = '12:00 PM'
+TIME_15_30 = '15:30'
+TIME_3_30_PM = '3:30 PM'
+TIME_4_15_PM = '4:15 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-20',
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   date_value=DATE_2026_06_20,
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
    animal_rows=[],
 )
 
 ENCOUNTER_KEY = WildEncounterScheduleItemKey(
-   name='African Rainforest',
-   start_time='15:30',
+   name=AFRICAN_RAINFOREST,
+   start_time=TIME_15_30,
 )
 
 BACTRIAN_CAMELS_KEY = WildEncounterScheduleItemKey(
-   name='Bactrian Camels',
-   start_time='15:30',
+   name=BACTRIAN_CAMELS,
+   start_time=TIME_15_30,
 )
 
 BACTRIAN_CAMELS_DIFF = WildEncounterDiff(
-   name='Bactrian Camels',
+   name=BACTRIAN_CAMELS,
    is_deleted=False,
-   start_time='3:30 PM',
+   start_time=TIME_3_30_PM,
    end_time='4:00 PM',
    meeting_spot='Wild Encounter - Eurasia Meeting Spot',
 )
 
 ENCOUNTER_DIFF = WildEncounterDiff(
-   name='African Rainforest',
+   name=AFRICAN_RAINFOREST,
    is_deleted=False,
-   start_time='3:30 PM',
-   end_time='4:15 PM',
+   start_time=TIME_3_30_PM,
+   end_time=TIME_4_15_PM,
    meeting_spot='Americas Pavilion',
 )
 
@@ -129,14 +138,14 @@ def Test_Schedule_TestAlreadyScheduledEncounter_ExpectItemAlreadyScheduled(
    monkeypatch.setattr(
       'api.itinerary.scheduling.items.wild_encounter_itinerary_item_scheduler.ItineraryProvider.fetch_saved_itinerary',
       lambda conn: SavedItinerary(
-         date_value='2026-06-20',
-         arrival_time='9:30 AM',
-         departure_time='5:00 PM',
+         date_value=DATE_2026_06_20,
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_5_00_PM,
          wild_encounter_rows=[
             ItineraryWildEncounterRecord(
-               wild_encounter='African Rainforest',
-               start_time='3:30 PM',
-               end_time='4:15 PM',
+               wild_encounter=AFRICAN_RAINFOREST,
+               start_time=TIME_3_30_PM,
+               end_time=TIME_4_15_PM,
                is_deleted=False,
             ),
          ],
@@ -162,8 +171,8 @@ def Test_Schedule_TestEncounterAfterDeparture_ExpectCoverForActivity(
       'api.itinerary.scheduling.items.wild_encounter_itinerary_item_scheduler.ItineraryProvider.fetch_saved_itinerary',
       lambda conn: SavedItinerary(
          date_value='2026-06-15',
-         arrival_time='9:30 AM',
-         departure_time='12:00 PM',
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_12_00_PM,
       ) )
    monkeypatch.setattr(
       WildEncounterItineraryItemScheduler,
@@ -216,9 +225,9 @@ def Test_Schedule_TestEncounterAfterDeparture_ExpectCoverForActivity(
 
    assert result.status == ItineraryErrorType.SUCCESS
    assert captured[ 'cover' ] == {
-      'start_time': '3:30 PM',
-      'end_time': '4:15 PM',
-      'current_departure_time': '12:00 PM',
+      'start_time': TIME_3_30_PM,
+      'end_time': TIME_4_15_PM,
+      'current_departure_time': TIME_12_00_PM,
    }
 
 
@@ -259,9 +268,9 @@ def Test_Schedule_TestNoOverlap_ExpectNoBulkReschedule(
    monkeypatch.setattr(
       'api.itinerary.scheduling.items.wild_encounter_itinerary_item_scheduler.ItineraryProvider.fetch_saved_itinerary',
       lambda conn: SavedItinerary(
-         date_value='2026-06-20',
-         arrival_time='9:30 AM',
-         departure_time='12:00 PM',
+         date_value=DATE_2026_06_20,
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_12_00_PM,
       ) )
    monkeypatch.setattr(
       WildEncounterItineraryItemScheduler,

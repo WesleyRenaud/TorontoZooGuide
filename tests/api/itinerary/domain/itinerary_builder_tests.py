@@ -24,10 +24,13 @@ from api.transportation.data_access.transportation_animal_provider import Transp
 from api.transportation.data_access.transportation_animal_record import TransportationAnimalRecord
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+TIME_10_30_AM = '10:30 AM'
 
 LION = Animal(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=AFRICAN_LION,
+   exhibit=AFRICA_SAVANNA,
    likelihood=100,
    old_likelihood=None )
 CAROUSEL = Attraction(
@@ -36,12 +39,12 @@ CAROUSEL = Attraction(
    likelihood=100,
    old_likelihood=None )
 LION_TALK = GuardiansTalk(
-   name='African Lion',
-   location='Africa Savanna',
+   name=AFRICAN_LION,
+   location=AFRICA_SAVANNA,
    x_coord=0.0,
    y_coord=0.0,
    start_time='10:00 AM',
-   end_time='10:30 AM' )
+   end_time=TIME_10_30_AM )
 RAINFOREST = WildEncounter(
    name='African Rainforest',
    meeting_spot='Rainforest Gate',
@@ -91,7 +94,7 @@ GIRAFFE_LINK = TransportationAnimalRecord(
    from_station='Canadian Domain Zoomobile Station',
    to_station='Africa Zoomobile Station',
    species='Masai Giraffe',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
    enclosure_name='Outdoor' )
 
 
@@ -198,7 +201,7 @@ def Test_BuildCurrent_TestTransportationAnimal_ExpectCatalogApplied(
       from_station=GIRAFFE_LINK.from_station,
       to_station=GIRAFFE_LINK.to_station,
       start_time='10:20 AM',
-      end_time='10:30 AM',
+      end_time=TIME_10_30_AM,
       transportation=GIRAFFE_LINK.transportation,
       added_as_attraction=False )
    saved = SavedItinerary(

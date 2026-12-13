@@ -9,6 +9,8 @@ from api.attractions.data_access.attraction_record import AttractionRecord
 from api.attractions.scheduling.attraction_operating_hours_resolver import AttractionOperatingHoursResolver
 from api.shared.operating_hours import OperatingHours
 
+CONSERVATION_CAROUSEL = 'Conservation Carousel'
+LEARN_MORE = 'Learn more'
 
 WEEKDAY_VISIT_DATE = date( 2026, 6, 15 )
 WEEKEND_VISIT_DATE = date( 2026, 6, 20 )
@@ -22,11 +24,11 @@ ZOO_CLOSE_SECONDS = 18 * 3600
 
 def _attraction_record() -> AttractionRecord:
    return AttractionRecord(
-      name='Conservation Carousel',
+      name=CONSERVATION_CAROUSEL,
       free_with_admission=True,
       description='Carousel',
       info_link='https://example.com',
-      hyperlink_text='Learn more',
+      hyperlink_text=LEARN_MORE,
       x_coord=1.0,
       y_coord=2.0,
       region='Americas',
@@ -74,11 +76,11 @@ def Test_OperatingHoursSeconds_TestWeekendVisit_ExpectWeekendConfiguredHours() -
 
 def Test_OperatingHoursSeconds_TestMissingAttractionTimes_ExpectZooFallback() -> None:
    attraction_record = AttractionRecord(
-      name='Conservation Carousel',
+      name=CONSERVATION_CAROUSEL,
       free_with_admission=True,
       description='Carousel',
       info_link='https://example.com',
-      hyperlink_text='Learn more',
+      hyperlink_text=LEARN_MORE,
       x_coord=1.0,
       y_coord=2.0,
       region='Americas' )
@@ -107,7 +109,7 @@ def Test_FetchConfiguredOperatingHoursSeconds_TestMissingRecord_ExpectNone(
 
    configured_operating_hours_seconds = AttractionOperatingHoursResolver.fetch_configured_operating_hours_seconds(
       None,
-      'Conservation Carousel',
+      CONSERVATION_CAROUSEL,
       visit_date=WEEKDAY_VISIT_DATE,
       zoo_operating_hours=zoo_hours )
 
@@ -117,11 +119,11 @@ def Test_FetchConfiguredOperatingHoursSeconds_TestMissingRecord_ExpectNone(
 def Test_FetchConfiguredOperatingHoursSeconds_TestNoConfiguredHours_ExpectNone(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    attraction_record = AttractionRecord(
-      name='Conservation Carousel',
+      name=CONSERVATION_CAROUSEL,
       free_with_admission=True,
       description='Carousel',
       info_link='https://example.com',
-      hyperlink_text='Learn more',
+      hyperlink_text=LEARN_MORE,
       x_coord=1.0,
       y_coord=2.0,
       region='Americas' )
@@ -135,7 +137,7 @@ def Test_FetchConfiguredOperatingHoursSeconds_TestNoConfiguredHours_ExpectNone(
 
    configured_operating_hours_seconds = AttractionOperatingHoursResolver.fetch_configured_operating_hours_seconds(
       None,
-      'Conservation Carousel',
+      CONSERVATION_CAROUSEL,
       visit_date=WEEKDAY_VISIT_DATE,
       zoo_operating_hours=zoo_hours )
 
@@ -154,7 +156,7 @@ def Test_FetchConfiguredOperatingHoursSeconds_TestConfiguredHours_ExpectSeconds(
 
    hours = AttractionOperatingHoursResolver.fetch_configured_operating_hours_seconds(
       None,
-      'Conservation Carousel',
+      CONSERVATION_CAROUSEL,
       visit_date=WEEKDAY_VISIT_DATE,
       zoo_operating_hours=zoo_hours )
 

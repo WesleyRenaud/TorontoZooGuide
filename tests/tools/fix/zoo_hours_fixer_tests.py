@@ -8,6 +8,10 @@ from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 from tools.checks.check_report import CheckReport
 from tools.fix.zoo_hours_fixer import ZooHoursFixer
 
+DATE_2026_11_03 = '2026-11-03'
+TIME_09_30 = '09:30'
+TIME_15_30 = '15:30'
+TIME_16_30 = '16:30'
 
 SCHEMA = """
 CREATE TABLE ZooHours (
@@ -19,23 +23,23 @@ CREATE TABLE ZooHours (
 );
 """
 WINTER = ZooHours(
-   date='2026-11-03',
+   date=DATE_2026_11_03,
    early_admission_time=None,
-   open_time='09:30',
-   last_admission_time='15:30',
-   close_time='16:30',
+   open_time=TIME_09_30,
+   last_admission_time=TIME_15_30,
+   close_time=TIME_16_30,
 )
 EARLY = ZooHours(
-   date='2026-11-03',
+   date=DATE_2026_11_03,
    early_admission_time='09:00',
-   open_time='09:30',
-   last_admission_time='15:30',
-   close_time='16:30',
+   open_time=TIME_09_30,
+   last_admission_time=TIME_15_30,
+   close_time=TIME_16_30,
 )
 EXTRA = ZooHours(
    date='2026-11-04',
    early_admission_time=None,
-   open_time='09:30',
+   open_time=TIME_09_30,
    last_admission_time='17:00',
    close_time='18:00',
 )

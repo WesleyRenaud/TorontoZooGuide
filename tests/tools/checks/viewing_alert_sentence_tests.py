@@ -2,6 +2,12 @@ from __future__ import annotations
 
 from tools.checks.viewing_alert_sentence_builder import ViewingAlertSentenceBuilder
 
+INDO_MALAYA_PAVILION = 'Indo-Malaya Pavilion'
+INDO_MALAYA_PAVILION_CONSTRUCTION = 'Indo-Malaya Pavilion Construction'
+POLAR_BEAR = 'Polar Bear'
+SUMATRAN_ORANGUTAN = 'Sumatran Orangutan'
+THE_POLAR_BEAR_UNDERWATER_VIEWING_AREA_IS_CLOSED = 'The polar bear underwater viewing area is closed.'
+TUNDRA_TREK = 'Tundra Trek'
 
 def Test_Sentences_TestThreeSentences_ExpectFirstTwo() -> None:
    assert ViewingAlertSentenceBuilder.sentences( 'One. Two. Three.' ) == 'One. Two.'
@@ -9,8 +15,8 @@ def Test_Sentences_TestThreeSentences_ExpectFirstTwo() -> None:
 
 def Test_Write_TestHeadlineClosure_ExpectSentenceAtExhibit() -> None:
    text = ViewingAlertSentenceBuilder.write(
-      'Polar Bear',
-      'Tundra Trek',
+      POLAR_BEAR,
+      TUNDRA_TREK,
       False,
       '',
       'The Polar Bear Underwater Viewing Area Is Closed for Maintenance.',
@@ -27,11 +33,11 @@ def Test_Write_TestHeadlineClosure_ExpectSentenceAtExhibit() -> None:
 
 def Test_Write_TestOnDisplay_ExpectClosureAndWhere() -> None:
    text = ViewingAlertSentenceBuilder.write(
-      'Polar Bear',
-      'Tundra Trek',
+      POLAR_BEAR,
+      TUNDRA_TREK,
       False,
       '',
-      'The polar bear underwater viewing area is closed.',
+      THE_POLAR_BEAR_UNDERWATER_VIEWING_AREA_IS_CLOSED,
       'The pool is still open.',
       [],
       [],
@@ -45,11 +51,11 @@ def Test_Write_TestOnDisplay_ExpectClosureAndWhere() -> None:
 
 def Test_Write_TestIndoorOffDisplay_ExpectViewableOutside() -> None:
    text = ViewingAlertSentenceBuilder.write(
-      'Sumatran Orangutan',
-      'Indo-Malaya Pavilion',
+      SUMATRAN_ORANGUTAN,
+      INDO_MALAYA_PAVILION,
       True,
       'Indoor',
-      'Indo-Malaya Pavilion Construction',
+      INDO_MALAYA_PAVILION_CONSTRUCTION,
       'The Sumatran orangutan indoor habitat and a portion of the '
       'Indo-Malaya Pavilion are closed due to construction. '
       'Both entrances remain open. '
@@ -85,11 +91,11 @@ def Test_Write_TestFormerHabitat_ExpectCurrentExhibit() -> None:
 
 def Test_Write_TestWholeAnimalOffDisplay_ExpectOffDisplay() -> None:
    text = ViewingAlertSentenceBuilder.write(
-      'Polar Bear',
-      'Tundra Trek',
+      POLAR_BEAR,
+      TUNDRA_TREK,
       True,
       '',
-      'The polar bear underwater viewing area is closed.',
+      THE_POLAR_BEAR_UNDERWATER_VIEWING_AREA_IS_CLOSED,
       '',
       [],
       [],
@@ -103,8 +109,8 @@ def Test_Write_TestWholeAnimalOffDisplay_ExpectOffDisplay() -> None:
 
 def Test_Write_TestTwoOfThreeEnclosures_ExpectBothListed() -> None:
    text = ViewingAlertSentenceBuilder.write(
-      'Polar Bear',
-      'Tundra Trek',
+      POLAR_BEAR,
+      TUNDRA_TREK,
       True,
       'Indoor',
       'Habitat work',
@@ -121,11 +127,11 @@ def Test_Write_TestTwoOfThreeEnclosures_ExpectBothListed() -> None:
 
 def Test_Write_TestEveryEnclosure_ExpectWholeAnimal() -> None:
    text = ViewingAlertSentenceBuilder.write(
-      'Sumatran Orangutan',
-      'Indo-Malaya Pavilion',
+      SUMATRAN_ORANGUTAN,
+      INDO_MALAYA_PAVILION,
       True,
       'Indoor',
-      'Indo-Malaya Pavilion Construction',
+      INDO_MALAYA_PAVILION_CONSTRUCTION,
       'The Sumatran orangutan indoor habitat at Indo-Malaya Pavilion is closed due to construction.',
       [ 'Indoor', 'Outdoor' ],
       [ 'Indoor', 'Outdoor' ],

@@ -30,6 +30,30 @@ from api.walk_graph.data_access.walk_graph_provider import WalkGraphProvider
 from api.walk_graph.domain.walk_graph import WalkGraph
 from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+CONSERVATION_CAROUSEL = 'Conservation Carousel'
+FACE_PAINTING = 'Face Painting'
+LATER_TALK = 'Later Talk'
+MASAI_GIRAFFE = 'Masai Giraffe'
+MORNING_TALK = 'Morning Talk'
+RED_KANGAROO = 'Red Kangaroo'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_20_AM = '10:20 AM'
+TIME_10_30_AM = '10:30 AM'
+TIME_10_40_AM = '10:40 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_11_20_AM = '11:20 AM'
+TIME_11_30_AM = '11:30 AM'
+TIME_12_00_PM = '12:00 PM'
+TIME_12_30_PM = '12:30 PM'
+TIME_4_00_PM = '4:00 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_6_00_PM = '6:00 PM'
+TIME_9_00_AM = '9:00 AM'
+TIME_9_15_AM = '9:15 AM'
+TIME_9_30_AM = '9:30 AM'
+ZEBRA_TALK = 'Zebra Talk'
 
 class PackAbort( NamedTuple ):
    cursor_seconds: int
@@ -53,21 +77,21 @@ AFRICA_SAVANNA_LOOP_ID = 'africa_savanna'
 ZEBRA_TALK_LOOP_ID = 'africa_savanna_zebra_talk'
 AMERICAS_TALK_LOOP_ID = 'americas_otter_talk'
 SPLASH_ISLAND = 'Splash Island'
-TALK_START_SECONDS = DateValues.time_value_in_seconds( '11:00 AM' )
+TALK_START_SECONDS = DateValues.time_value_in_seconds( TIME_11_00_AM )
 GIRAFFE_DWELL_SECONDS = 8 * 60
 GIRAFFE_APPROACH_SECONDS = 6 * 60
 AMERICAS_APPROACH_SECONDS = 10 * 60
 KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
 AUSTRALASIA_LOOP_ID = 'australasia'
 ZOOMOBILE_LOOP_ID = 'zoomobile'
-KANGAROO_OPEN_SECONDS = DateValues.time_value_in_seconds( '11:00 AM' )
+KANGAROO_OPEN_SECONDS = DateValues.time_value_in_seconds( TIME_11_00_AM )
 KANGAROO_CLOSE_SECONDS = DateValues.time_value_in_seconds( '3:00 PM' )
-ZOOMOBILE_OPEN_SECONDS = DateValues.time_value_in_seconds( '10:00 AM' )
-ZOOMOBILE_CLOSE_SECONDS = DateValues.time_value_in_seconds( '6:00 PM' )
-CAMEL_TALK_START_SECONDS = DateValues.time_value_in_seconds( '12:30 PM' )
+ZOOMOBILE_OPEN_SECONDS = DateValues.time_value_in_seconds( TIME_10_00_AM )
+ZOOMOBILE_CLOSE_SECONDS = DateValues.time_value_in_seconds( TIME_6_00_PM )
+CAMEL_TALK_START_SECONDS = DateValues.time_value_in_seconds( TIME_12_30_PM )
 KANGAROO_DWELL_SECONDS = 60 * 60
 ZOOMOBILE_DWELL_SECONDS = 75 * 60
-ARRIVAL_SECONDS = DateValues.time_value_in_seconds( '11:00 AM' )
+ARRIVAL_SECONDS = DateValues.time_value_in_seconds( TIME_11_00_AM )
 
 
 def _node( node_id: str, x_px: float, y_px: float ) -> WalkGraphNode:
@@ -143,8 +167,8 @@ def _giraffe_prepared_unit() -> PreparedLoopScheduleUnit:
          loop_id=AFRICA_SAVANNA_LOOP_ID,
          stops=[
             ItineraryAnimalRecord(
-               species='Masai Giraffe',
-               exhibit='Africa Savanna',
+               species=MASAI_GIRAFFE,
+               exhibit=AFRICA_SAVANNA,
                enclosure_name='Outdoor',
                old_likelihood=None,
                new_likelihood=100 ),
@@ -201,18 +225,18 @@ def Test_WaitFillerPackEndSeconds_TestInactiveSoftPins_ExpectReservedPackEnd() -
    active = AttractionHoursSoftPin(
       loop_id='face-painting',
       viewing_spot_index=0,
-      attraction_name='Face Painting',
-      open_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '4:00 PM' ) )
+      attraction_name=FACE_PAINTING,
+      open_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_4_00_PM ) )
    zoomobile = AttractionHoursSoftPin(
       loop_id='zoomobile',
       viewing_spot_index=0,
       attraction_name='Zoomobile',
-      open_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '6:00 PM' ) )
+      open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       attraction_hours_soft_pins=[ active, zoomobile ] )
    remaining_units = [
       PreparedLoopScheduleUnit(
@@ -228,30 +252,30 @@ def Test_WaitFillerPackEndSeconds_TestInactiveSoftPins_ExpectReservedPackEnd() -
       remaining_units=remaining_units,
       active_soft_pin_loop_ids={ 'face-painting' },
       hard_pinned_loop_ids=set(),
-      active_open_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
+      active_open_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
       hard_pin_deadline_seconds=None,
-      cursor_seconds=DateValues.time_value_in_seconds( '9:15 AM' ) )
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_15_AM ) )
 
-   assert planned_active_start == DateValues.time_value_in_seconds( '11:00 AM' )
-   assert wait_pack_end == DateValues.time_value_in_seconds( '11:00 AM' ) - 30 * 60
+   assert planned_active_start == DateValues.time_value_in_seconds( TIME_11_00_AM )
+   assert wait_pack_end == DateValues.time_value_in_seconds( TIME_11_00_AM ) - 30 * 60
 
 
 def Test_WaitFillerPackEndSeconds_TestHardPinDeadline_ExpectCascadedPackEnd() -> None:
    active = AttractionHoursSoftPin(
       loop_id='face-painting',
       viewing_spot_index=0,
-      attraction_name='Face Painting',
-      open_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '4:00 PM' ) )
+      attraction_name=FACE_PAINTING,
+      open_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_4_00_PM ) )
    carousel = AttractionHoursSoftPin(
       loop_id='carousel',
       viewing_spot_index=0,
-      attraction_name='Conservation Carousel',
-      open_seconds=DateValues.time_value_in_seconds( '9:30 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '6:00 PM' ) )
+      attraction_name=CONSERVATION_CAROUSEL,
+      open_seconds=DateValues.time_value_in_seconds( TIME_9_30_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       attraction_hours_soft_pins=[ active, carousel ] )
    remaining_units = [
       PreparedLoopScheduleUnit(
@@ -267,11 +291,11 @@ def Test_WaitFillerPackEndSeconds_TestHardPinDeadline_ExpectCascadedPackEnd() ->
       remaining_units=remaining_units,
       active_soft_pin_loop_ids={ 'face-painting' },
       hard_pinned_loop_ids=set(),
-      active_open_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
-      hard_pin_deadline_seconds=DateValues.time_value_in_seconds( '12:00 PM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '9:15 AM' ) )
+      active_open_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
+      hard_pin_deadline_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_15_AM ) )
 
-   assert planned_active_start == DateValues.time_value_in_seconds( '12:00 PM' ) - 20 * 60
+   assert planned_active_start == DateValues.time_value_in_seconds( TIME_12_00_PM ) - 20 * 60
    assert wait_pack_end == planned_active_start - 15 * 60
 
 
@@ -280,17 +304,17 @@ def Test_WaitFillerPackEndSeconds_TestSplashOpenDeadline_ExpectZoomobilePackedBe
       loop_id='splash',
       viewing_spot_index=0,
       attraction_name=SPLASH_ISLAND,
-      open_seconds=DateValues.time_value_in_seconds( '12:00 PM' ),
-      close_seconds=DateValues.time_value_in_seconds( '4:00 PM' ) )
+      open_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_4_00_PM ) )
    zoomobile = AttractionHoursSoftPin(
       loop_id='zoomobile',
       viewing_spot_index=0,
       attraction_name='Zoomobile',
-      open_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '6:00 PM' ) )
+      open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       attraction_hours_soft_pins=[ splash, zoomobile ] )
    remaining_units = [
       PreparedLoopScheduleUnit(
@@ -306,18 +330,18 @@ def Test_WaitFillerPackEndSeconds_TestSplashOpenDeadline_ExpectZoomobilePackedBe
       remaining_units=remaining_units,
       active_soft_pin_loop_ids={ 'splash' },
       hard_pinned_loop_ids=set(),
-      active_open_seconds=DateValues.time_value_in_seconds( '12:00 PM' ),
+      active_open_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ),
       hard_pin_deadline_seconds=None,
-      cursor_seconds=DateValues.time_value_in_seconds( '10:00 AM' ) )
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ) )
 
-   assert planned_active_start == DateValues.time_value_in_seconds( '12:00 PM' )
-   assert wait_pack_end == DateValues.time_value_in_seconds( '12:00 PM' ) - 75 * 60
+   assert planned_active_start == DateValues.time_value_in_seconds( TIME_12_00_PM )
+   assert wait_pack_end == DateValues.time_value_in_seconds( TIME_12_00_PM ) - 75 * 60
 
 
 def Test_DrainCascadedInactiveSoftPinLoopUnits_TestNoActiveOpen_ExpectNoop() -> None:
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       attraction_hours_soft_pins=[] )
 
    result = MasterRouteLoopScheduler._drain_cascaded_inactive_soft_pin_loop_units(
@@ -328,36 +352,36 @@ def Test_DrainCascadedInactiveSoftPinLoopUnits_TestNoActiveOpen_ExpectNoop() -> 
       hard_pinned_loop_ids=set(),
       pinned_earliest_start_cache={},
       blockers=[],
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
       current_node_id='entrance',
       walk_graph=object(),
-      cascade_end_seconds=DateValues.time_value_in_seconds( '11:00 AM' ) )
+      cascade_end_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ) )
 
-   assert result == ( DateValues.time_value_in_seconds( '9:00 AM' ), 'entrance' )
+   assert result == ( DateValues.time_value_in_seconds( TIME_9_00_AM ), 'entrance' )
 
 
 def Test_DrainCascadedInactiveSoftPinLoopUnits_TestUnreadyUnit_ExpectNoop() -> None:
    active = AttractionHoursSoftPin(
       loop_id='face-painting',
       viewing_spot_index=0,
-      attraction_name='Face Painting',
-      open_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '4:00 PM' ) )
+      attraction_name=FACE_PAINTING,
+      open_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_4_00_PM ) )
    carousel = AttractionHoursSoftPin(
       loop_id='carousel',
       viewing_spot_index=0,
-      attraction_name='Conservation Carousel',
-      open_seconds=DateValues.time_value_in_seconds( '9:30 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '6:00 PM' ) )
+      attraction_name=CONSERVATION_CAROUSEL,
+      open_seconds=DateValues.time_value_in_seconds( TIME_9_30_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
    zoomobile = AttractionHoursSoftPin(
       loop_id='zoomobile',
       viewing_spot_index=0,
       attraction_name='Zoomobile',
-      open_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '6:00 PM' ) )
+      open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       attraction_hours_soft_pins=[ active, carousel, zoomobile ] )
    unready = PreparedLoopScheduleUnit(
       unit=_loop_unit( 'carousel' ),
@@ -369,14 +393,14 @@ def Test_DrainCascadedInactiveSoftPinLoopUnits_TestUnreadyUnit_ExpectNoop() -> N
       schedule_window,
       active_soft_pin_loop_ids={ 'face-painting' },
       hard_pinned_loop_ids=set(),
-      pinned_earliest_start_cache={ id( unready ): DateValues.time_value_in_seconds( '10:00 AM' ) },
+      pinned_earliest_start_cache={ id( unready ): DateValues.time_value_in_seconds( TIME_10_00_AM ) },
       blockers=[],
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
       current_node_id='entrance',
       walk_graph=object(),
-      cascade_end_seconds=DateValues.time_value_in_seconds( '11:00 AM' ) )
+      cascade_end_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ) )
 
-   assert result == ( DateValues.time_value_in_seconds( '9:00 AM' ), 'entrance' )
+   assert result == ( DateValues.time_value_in_seconds( TIME_9_00_AM ), 'entrance' )
 
 
 def Test_EarliestPinnedLoopWaitSeconds_TestMixedPinnedUnits_ExpectEarliestAfterCursor() -> None:
@@ -391,7 +415,7 @@ def Test_EarliestPinnedLoopWaitSeconds_TestMixedPinnedUnits_ExpectEarliestAfterC
       remaining_units,
       { ZEBRA_TALK_LOOP_ID },
       pinned_earliest_start_cache=pinned_cache,
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    assert wait_seconds == TALK_START_SECONDS
 
@@ -416,8 +440,8 @@ def Test_NonPinnedPackingWindow_TestPinnedTalkBeforeWindowEnd_ExpectCappedEnd() 
    giraffe = _giraffe_prepared_unit()
    zebra_talk = _zebra_talk_prepared_unit()
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) )
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ) )
    pinned_cache = {
       id( zebra_talk ): TALK_START_SECONDS,
    }
@@ -427,7 +451,7 @@ def Test_NonPinnedPackingWindow_TestPinnedTalkBeforeWindowEnd_ExpectCappedEnd() 
       remaining_units=[ giraffe, zebra_talk ],
       pinned_loop_ids={ ZEBRA_TALK_LOOP_ID },
       pinned_earliest_start_cache=pinned_cache,
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    assert capped_window.end_seconds == TALK_START_SECONDS
    assert capped_window.start_seconds == schedule_window.start_seconds
@@ -454,15 +478,15 @@ def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestFreeLoopBeforeTalk_ExpectRig
          sqlite3.connect( ':memory:' ),
          remaining_units=remaining_units,
          schedule_window=ItineraryScheduleWindow(
-            start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-            end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+            end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
          pinned_loop_ids={ ZEBRA_TALK_LOOP_ID },
          pinned_earliest_start_cache=pinned_cache,
          hours_by_attraction_name={},
          blockers=[],
          walk_graph=TEST_GRAPH,
          window_state=LoopScheduleWindowState(
-            cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+            cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
             current_node_id=ENTRANCE_NODE_ID,
             departure_side_cluster_id=None ),
          remaining_animals=[] ) )
@@ -505,15 +529,15 @@ def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestApproachToPinnedLoop_ExpectT
          sqlite3.connect( ':memory:' ),
          remaining_units=remaining_units,
          schedule_window=ItineraryScheduleWindow(
-            start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-            end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+            end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
          pinned_loop_ids={ AMERICAS_TALK_LOOP_ID },
          pinned_earliest_start_cache=pinned_cache,
          hours_by_attraction_name={},
          blockers=[],
          walk_graph=TEST_GRAPH,
          window_state=LoopScheduleWindowState(
-            cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+            cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
             current_node_id=ENTRANCE_NODE_ID,
             departure_side_cluster_id=None ),
          remaining_animals=[] ) )
@@ -532,7 +556,7 @@ def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestMissingUntilUnit_ExpectUncha
    americas_talk = _americas_talk_prepared_unit()
    remaining_units = [ giraffe, americas_talk ]
    window_state = LoopScheduleWindowState(
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
       current_node_id=ENTRANCE_NODE_ID,
       departure_side_cluster_id=None )
 
@@ -546,8 +570,8 @@ def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestMissingUntilUnit_ExpectUncha
          sqlite3.connect( ':memory:' ),
          remaining_units=remaining_units,
          schedule_window=ItineraryScheduleWindow(
-            start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-            end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+            end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
          pinned_loop_ids={ AMERICAS_TALK_LOOP_ID },
          pinned_earliest_start_cache={
             id( americas_talk ): TALK_START_SECONDS + 3600,
@@ -559,7 +583,7 @@ def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestMissingUntilUnit_ExpectUncha
          remaining_animals=[] ) )
 
    assert not should_abort
-   assert next_cursor_seconds == DateValues.time_value_in_seconds( '9:00 AM' )
+   assert next_cursor_seconds == DateValues.time_value_in_seconds( TIME_9_00_AM )
    assert remaining_units == [ giraffe, americas_talk ]
 
 
@@ -567,7 +591,7 @@ def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestNoPinnedDeadline_ExpectUncha
    giraffe = _giraffe_prepared_unit()
    remaining_units = [ giraffe ]
    window_state = LoopScheduleWindowState(
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
       current_node_id=ENTRANCE_NODE_ID,
       departure_side_cluster_id=None )
 
@@ -576,8 +600,8 @@ def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestNoPinnedDeadline_ExpectUncha
          sqlite3.connect( ':memory:' ),
          remaining_units=remaining_units,
          schedule_window=ItineraryScheduleWindow(
-            start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-            end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+            end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
          pinned_loop_ids=set(),
          pinned_earliest_start_cache={},
          hours_by_attraction_name={},
@@ -587,7 +611,7 @@ def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestNoPinnedDeadline_ExpectUncha
          remaining_animals=[] ) )
 
    assert not should_abort
-   assert next_cursor_seconds == DateValues.time_value_in_seconds( '9:00 AM' )
+   assert next_cursor_seconds == DateValues.time_value_in_seconds( TIME_9_00_AM )
    assert remaining_units == [ giraffe ]
 
 
@@ -604,7 +628,7 @@ def Test_ActiveSoftPinLoopIds_TestKangarooAndZoomobile_ExpectKangarooActivated()
 def Test_InactiveSoftPinLoopIdsBeforeActive_TestZoomobileBeforeKangarooOpen_ExpectZoomobileInactive() -> None:
    schedule_window = ItineraryScheduleWindow(
       start_seconds=ARRIVAL_SECONDS,
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       attraction_hours_soft_pins=[
          _kangaroo_soft_pin(),
          _zoomobile_soft_pin(),
@@ -630,7 +654,7 @@ def Test_InactiveSoftPinLoopIdsBeforeActive_TestZoomobileBeforeKangarooOpen_Expe
 def Test_WaitFillerPackEndSeconds_TestKangarooWalkThruAndCamelTalk_ExpectZoomobileReservedBeforeKangarooPlaces() -> None:
    schedule_window = ItineraryScheduleWindow(
       start_seconds=ARRIVAL_SECONDS,
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       attraction_hours_soft_pins=[
          _kangaroo_soft_pin(),
          _zoomobile_soft_pin(),
@@ -659,16 +683,16 @@ def Test_WaitFillerPackEndSeconds_TestKangarooWalkThruAndCamelTalk_ExpectZoomobi
       planned_active_start - ZOOMOBILE_DWELL_SECONDS )
 
 LION_ANIMAL = ItineraryAnimalRecord(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=AFRICAN_LION,
+   exhibit=AFRICA_SAVANNA,
    old_likelihood=None,
    new_likelihood=100,
 )
-SCHEDULE_START_SECONDS = DateValues.time_value_in_seconds( '9:00 AM' )
-SCHEDULE_END_SECONDS = DateValues.time_value_in_seconds( '5:00 PM' )
+SCHEDULE_START_SECONDS = DateValues.time_value_in_seconds( TIME_9_00_AM )
+SCHEDULE_END_SECONDS = DateValues.time_value_in_seconds( TIME_5_00_PM )
 HARD_PIN_LOOP_ID = 'africa_savanna_talk'
-HARD_PIN_READY_SECONDS = DateValues.time_value_in_seconds( '11:00 AM' )
-HARD_PIN_DRAIN_CURSOR_SECONDS = DateValues.time_value_in_seconds( '11:30 AM' )
+HARD_PIN_READY_SECONDS = DateValues.time_value_in_seconds( TIME_11_00_AM )
+HARD_PIN_DRAIN_CURSOR_SECONDS = DateValues.time_value_in_seconds( TIME_11_30_AM )
 
 
 def Test_Schedule_TestPrepareUnitsReturnsNone_ExpectAnimalsReturned(
@@ -743,7 +767,7 @@ def Test_Schedule_TestHardPinReadyDrain_ExpectCursorAdvanced(
       stop=ItineraryStop(
          walk_node_ids=[ GIRAFFE_NODE_ID ],
          schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-         item_key='Zebra Talk' ),
+         item_key=ZEBRA_TALK ),
       start_seconds=HARD_PIN_READY_SECONDS,
       end_seconds=HARD_PIN_READY_SECONDS + 30 * 60 )
 
@@ -798,8 +822,8 @@ def Test_Schedule_TestPersistAbort_ExpectShouldAbortPropagated(
       monkeypatch: pytest.MonkeyPatch ) -> None:
 
    free_animal = ItineraryAnimalRecord(
-      species='Masai Giraffe',
-      exhibit='Africa Savanna',
+      species=MASAI_GIRAFFE,
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Outdoor',
       old_likelihood=None,
       new_likelihood=100 )
@@ -815,7 +839,7 @@ def Test_Schedule_TestPersistAbort_ExpectShouldAbortPropagated(
       stop=ItineraryStop(
          walk_node_ids=[ GIRAFFE_NODE_ID ],
          schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-         item_key='Zebra Talk' ),
+         item_key=ZEBRA_TALK ),
       start_seconds=HARD_PIN_READY_SECONDS,
       end_seconds=HARD_PIN_READY_SECONDS + 30 * 60 )
 
@@ -867,9 +891,9 @@ def Test_Schedule_TestDeferFreePackingAfterAnchor_ExpectEarlyTrueSkipsAbort(
    anchor_stop = ItineraryStop(
       walk_node_ids=[ GIRAFFE_NODE_ID ],
       schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-      item_key='Morning Talk',
-      start_time='10:00 AM',
-      end_time='10:30 AM' )
+      item_key=MORNING_TALK,
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_30_AM )
    defer_calls: list[ bool ] = []
 
    def _defer( *_args: object, **_kwargs: object ) -> bool:
@@ -915,11 +939,11 @@ def Test_Schedule_TestDeferFreePackingAfterAnchor_ExpectEarlyTrueSkipsAbort(
 
 def Test_PackingWindowWithActiveSoftPinTailReserve_TestSoftOnlyUnit_ExpectReservedEnd() -> None:
    packing_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) )
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ) )
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       attraction_hours_soft_pins=[ _kangaroo_soft_pin() ] )
    kangaroo_unit = PreparedLoopScheduleUnit(
       unit=_loop_unit( AUSTRALASIA_LOOP_ID ),
@@ -932,18 +956,18 @@ def Test_PackingWindowWithActiveSoftPinTailReserve_TestSoftOnlyUnit_ExpectReserv
       active_soft_pin_loop_ids={ AUSTRALASIA_LOOP_ID },
       hard_pinned_loop_ids=set(),
       pinned_earliest_start_cache={},
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    assert reserved.end_seconds == KANGAROO_CLOSE_SECONDS - KANGAROO_DWELL_SECONDS
 
 
 def Test_PackingWindowWithActiveSoftPinTailReserve_TestNoSoftUnits_ExpectUnchanged() -> None:
    packing_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) )
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ) )
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       attraction_hours_soft_pins=[ _kangaroo_soft_pin() ] )
 
    reserved = MasterRouteLoopScheduler._packing_window_with_active_soft_pin_tail_reserve(
@@ -953,18 +977,18 @@ def Test_PackingWindowWithActiveSoftPinTailReserve_TestNoSoftUnits_ExpectUnchang
       active_soft_pin_loop_ids={ AUSTRALASIA_LOOP_ID },
       hard_pinned_loop_ids=set(),
       pinned_earliest_start_cache={},
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    assert reserved is packing_window
 
 
 def Test_PackingWindowWithActiveSoftPinTailReserve_TestHardPinOnly_ExpectUnchanged() -> None:
    packing_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) )
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ) )
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       attraction_hours_soft_pins=[ _kangaroo_soft_pin() ] )
 
    reserved = MasterRouteLoopScheduler._packing_window_with_active_soft_pin_tail_reserve(
@@ -978,15 +1002,15 @@ def Test_PackingWindowWithActiveSoftPinTailReserve_TestHardPinOnly_ExpectUnchang
       active_soft_pin_loop_ids={ AUSTRALASIA_LOOP_ID },
       hard_pinned_loop_ids={ AUSTRALASIA_LOOP_ID },
       pinned_earliest_start_cache={},
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    assert reserved is packing_window
 
 
 def Test_InactiveSoftPinLoopIdsOpeningBeforeActive_TestZoomobileBeforeKangaroo_ExpectZoomobile() -> None:
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       attraction_hours_soft_pins=[ _kangaroo_soft_pin(), _zoomobile_soft_pin() ] )
    remaining_units = [
       PreparedLoopScheduleUnit(
@@ -1001,7 +1025,7 @@ def Test_InactiveSoftPinLoopIdsOpeningBeforeActive_TestZoomobileBeforeKangaroo_E
       schedule_window,
       remaining_units,
       active_soft_pin_loop_ids={ AUSTRALASIA_LOOP_ID },
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    assert inactive == { ZOOMOBILE_LOOP_ID }
 
@@ -1022,19 +1046,19 @@ def Test_BuildConstrainedEarliestStartCache_TestHardAndSoft_ExpectMaxStarts(
    monkeypatch.setattr(
       LoopUnitPinScheduler,
       'earliest_start_seconds',
-      lambda *_args, **_kwargs: DateValues.time_value_in_seconds( '11:00 AM' ) )
+      lambda *_args, **_kwargs: DateValues.time_value_in_seconds( TIME_11_00_AM ) )
    monkeypatch.setattr(
       LoopUnitAttractionHoursScheduler,
       'earliest_start_seconds',
-      lambda *_args, **_kwargs: DateValues.time_value_in_seconds( '10:00 AM' ) )
+      lambda *_args, **_kwargs: DateValues.time_value_in_seconds( TIME_10_00_AM ) )
 
    cache = MasterRouteLoopScheduler._build_constrained_earliest_start_cache(
       sqlite3.connect( ':memory:' ),
       [ hard_unit, soft_unit, none_unit ],
       [
          ItineraryScheduleWindow(
-            start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-            end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+            end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
             loop_pins=[
                LoopSchedulePin(
                   loop_id=HARD_PIN_LOOP_ID,
@@ -1043,14 +1067,14 @@ def Test_BuildConstrainedEarliestStartCache_TestHardAndSoft_ExpectMaxStarts(
                      walk_node_ids=[ GIRAFFE_NODE_ID ],
                      schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
                      item_key='Talk' ),
-                  start_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
-                  end_seconds=DateValues.time_value_in_seconds( '11:30 AM' ) ),
+                  start_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
+                  end_seconds=DateValues.time_value_in_seconds( TIME_11_30_AM ) ),
             ],
             attraction_hours_soft_pins=[ _kangaroo_soft_pin() ] ),
       ] )
 
-   assert cache[ id( hard_unit ) ] == DateValues.time_value_in_seconds( '11:00 AM' )
-   assert cache[ id( soft_unit ) ] == DateValues.time_value_in_seconds( '10:00 AM' )
+   assert cache[ id( hard_unit ) ] == DateValues.time_value_in_seconds( TIME_11_00_AM )
+   assert cache[ id( soft_unit ) ] == DateValues.time_value_in_seconds( TIME_10_00_AM )
    assert id( none_unit ) not in cache
 
 
@@ -1123,8 +1147,8 @@ def Test_ShouldPackOpenSoftPinsWithFreeLoops_TestOpenSoftPin_ExpectTrue() -> Non
       held_constrained_loop_ids={ AUSTRALASIA_LOOP_ID },
       wait_filler_pending=False,
       hard_pin_deadline_seconds=None,
-      active_open_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '11:00 AM' ) )
+      active_open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ) )
 
    assert result
 
@@ -1136,8 +1160,8 @@ def Test_ShouldPackOpenSoftPinsWithFreeLoops_TestWaitFillerPending_ExpectFalse()
       held_constrained_loop_ids=set(),
       wait_filler_pending=True,
       hard_pin_deadline_seconds=None,
-      active_open_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '11:00 AM' ) )
+      active_open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ) )
 
    assert not result
 
@@ -1150,14 +1174,14 @@ def Test_DrainReadySoftPinLoopUnits_TestReadySoftPin_ExpectRemovedAndCursorAdvan
       occupied_seconds=KANGAROO_DWELL_SECONDS )
    remaining = [ soft_unit ]
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       attraction_hours_soft_pins=[ _kangaroo_soft_pin() ] )
 
    monkeypatch.setattr(
       LoopUnitAttractionHoursScheduler,
       'schedule',
-      lambda *_args, **_kwargs: ( [], DateValues.time_value_in_seconds( '12:00 PM' ) ) )
+      lambda *_args, **_kwargs: ( [], DateValues.time_value_in_seconds( TIME_12_00_PM ) ) )
    monkeypatch.setattr(
       LoopWindowPacker,
       'remove_matching',
@@ -1169,15 +1193,15 @@ def Test_DrainReadySoftPinLoopUnits_TestReadySoftPin_ExpectRemovedAndCursorAdvan
       schedule_window,
       soft_only_loop_ids={ AUSTRALASIA_LOOP_ID },
       hard_pinned_loop_ids=set(),
-      pinned_earliest_start_cache={ id( soft_unit ): DateValues.time_value_in_seconds( '11:00 AM' ) },
+      pinned_earliest_start_cache={ id( soft_unit ): DateValues.time_value_in_seconds( TIME_11_00_AM ) },
       blockers=[],
-      cursor_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
       current_node_id=ENTRANCE_NODE_ID,
       walk_graph=TEST_GRAPH,
       late_place=False )
 
    assert remaining == []
-   assert cursor == DateValues.time_value_in_seconds( '12:00 PM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_12_00_PM )
    assert node_id == ENTRANCE_NODE_ID
 
 
@@ -1185,13 +1209,13 @@ def Test_DrainReadySoftPinLoopUnits_TestPartialProgress_ExpectReplacementKept(
       monkeypatch: pytest.MonkeyPatch ) -> None:
 
    lion = ItineraryAnimalRecord(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    cheetah = ItineraryAnimalRecord(
       species='Cheetah',
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    soft_unit = PreparedLoopScheduleUnit(
@@ -1199,8 +1223,8 @@ def Test_DrainReadySoftPinLoopUnits_TestPartialProgress_ExpectReplacementKept(
       occupied_seconds=40 * 60 )
    remaining = [ soft_unit ]
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       attraction_hours_soft_pins=[ _kangaroo_soft_pin() ] )
    replacement = PreparedLoopScheduleUnit(
       unit=_unit_with_stops( AUSTRALASIA_LOOP_ID, [ cheetah ] ),
@@ -1209,7 +1233,7 @@ def Test_DrainReadySoftPinLoopUnits_TestPartialProgress_ExpectReplacementKept(
    monkeypatch.setattr(
       LoopUnitAttractionHoursScheduler,
       'schedule',
-      lambda *_args, **_kwargs: ( [ cheetah ], DateValues.time_value_in_seconds( '11:20 AM' ) ) )
+      lambda *_args, **_kwargs: ( [ cheetah ], DateValues.time_value_in_seconds( TIME_11_20_AM ) ) )
    monkeypatch.setattr(
       MasterRouteLoopScheduler,
       '_keep_partial_soft_pin_loop_progress',
@@ -1222,34 +1246,34 @@ def Test_DrainReadySoftPinLoopUnits_TestPartialProgress_ExpectReplacementKept(
       schedule_window,
       soft_only_loop_ids={ AUSTRALASIA_LOOP_ID },
       hard_pinned_loop_ids=set(),
-      pinned_earliest_start_cache={ id( soft_unit ): DateValues.time_value_in_seconds( '11:00 AM' ) },
+      pinned_earliest_start_cache={ id( soft_unit ): DateValues.time_value_in_seconds( TIME_11_00_AM ) },
       blockers=[],
-      cursor_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
       current_node_id=ENTRANCE_NODE_ID,
       walk_graph=TEST_GRAPH )
 
    assert remaining == [ replacement ]
-   assert cursor == DateValues.time_value_in_seconds( '11:20 AM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_11_20_AM )
 
 
 def Test_KeepPartialPinnedLoopProgress_TestPartialAnimals_ExpectReplacement(
       monkeypatch: pytest.MonkeyPatch ) -> None:
 
    lion = ItineraryAnimalRecord(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    cheetah = ItineraryAnimalRecord(
       species='Cheetah',
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    prepared = PreparedLoopScheduleUnit(
       unit=_unit_with_stops( HARD_PIN_LOOP_ID, [ lion, cheetah ] ),
       occupied_seconds=40 * 60 )
    remaining = [ prepared ]
-   cache: dict[ int, int | None ] = { id( prepared ): DateValues.time_value_in_seconds( '11:00 AM' ) }
+   cache: dict[ int, int | None ] = { id( prepared ): DateValues.time_value_in_seconds( TIME_11_00_AM ) }
    replacement = PreparedLoopScheduleUnit(
       unit=_unit_with_stops( HARD_PIN_LOOP_ID, [ cheetah ] ),
       occupied_seconds=20 * 60 )
@@ -1261,7 +1285,7 @@ def Test_KeepPartialPinnedLoopProgress_TestPartialAnimals_ExpectReplacement(
    monkeypatch.setattr(
       LoopUnitPinScheduler,
       'earliest_start_seconds',
-      lambda *_args, **_kwargs: DateValues.time_value_in_seconds( '12:00 PM' ) )
+      lambda *_args, **_kwargs: DateValues.time_value_in_seconds( TIME_12_00_PM ) )
 
    kept = MasterRouteLoopScheduler._keep_partial_pinned_loop_progress(
       sqlite3.connect( ':memory:' ),
@@ -1273,7 +1297,7 @@ def Test_KeepPartialPinnedLoopProgress_TestPartialAnimals_ExpectReplacement(
 
    assert kept is True
    assert remaining == [ replacement ]
-   assert cache[ id( replacement ) ] == DateValues.time_value_in_seconds( '12:00 PM' )
+   assert cache[ id( replacement ) ] == DateValues.time_value_in_seconds( TIME_12_00_PM )
 
 
 def Test_KeepPartialPinnedLoopProgress_TestNoProgress_ExpectFalse() -> None:
@@ -1308,7 +1332,7 @@ def Test_SchedulePreparedLoopUnit_TestPrepareFails_ExpectAnimalsReturned(
       sqlite3.connect( ':memory:' ),
       prepared,
       blockers=[],
-      start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       walk_graph=TEST_GRAPH )
 
    assert result == [ LION_ANIMAL ]
@@ -1338,8 +1362,8 @@ def Test_SchedulePreparedLoopUnit_TestSaveFails_ExpectPersistError(
       LoopScheduleSlotAssigner,
       'assign_contiguous_respecting_attraction_hours',
       lambda *_args, **_kwargs: (
-         [ LoopScheduleSlot( LION_ANIMAL, '10:00 AM', '10:20 AM' ) ],
-         DateValues.time_value_in_seconds( '10:20 AM' ),
+         [ LoopScheduleSlot( LION_ANIMAL, TIME_10_00_AM, TIME_10_20_AM ) ],
+         DateValues.time_value_in_seconds( TIME_10_20_AM ),
       ) )
    monkeypatch.setattr(
       LoopScheduleSlotAssigner,
@@ -1351,8 +1375,8 @@ def Test_SchedulePreparedLoopUnit_TestSaveFails_ExpectPersistError(
          sqlite3.connect( ':memory:' ),
          prepared,
          blockers=[],
-         start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-         end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+         start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+         end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
          walk_graph=TEST_GRAPH )
 
 
@@ -1409,8 +1433,8 @@ def Test_Schedule_TestSoftPinWaitFillerDrain_ExpectSoftPinScheduled(
 def Test_DrainCascadedInactiveSoftPinLoopUnits_TestReadyInactive_ExpectPlaced(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       attraction_hours_soft_pins=[ _kangaroo_soft_pin(), _zoomobile_soft_pin() ] )
    zoomobile = PreparedLoopScheduleUnit(
       unit=_loop_unit( ZOOMOBILE_LOOP_ID ),
@@ -1432,7 +1456,7 @@ def Test_DrainCascadedInactiveSoftPinLoopUnits_TestReadyInactive_ExpectPlaced(
    monkeypatch.setattr(
       MasterRouteLoopScheduler,
       '_drain_ready_soft_pin_loop_units',
-      lambda *_args, **_kwargs: ( DateValues.time_value_in_seconds( '11:00 AM' ), 'n-exit' ) )
+      lambda *_args, **_kwargs: ( DateValues.time_value_in_seconds( TIME_11_00_AM ), 'n-exit' ) )
    monkeypatch.setattr(
       MasterRouteLoopScheduler,
       '_units_matching_loop_ids',
@@ -1446,12 +1470,12 @@ def Test_DrainCascadedInactiveSoftPinLoopUnits_TestReadyInactive_ExpectPlaced(
       hard_pinned_loop_ids=set(),
       pinned_earliest_start_cache={ id( zoomobile ): ZOOMOBILE_OPEN_SECONDS },
       blockers=[],
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
       current_node_id=ENTRANCE_NODE_ID,
       walk_graph=TEST_GRAPH,
       cascade_end_seconds=KANGAROO_OPEN_SECONDS )
 
-   assert cursor == DateValues.time_value_in_seconds( '11:00 AM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_11_00_AM )
    assert node_id == 'n-exit'
 
 
@@ -1464,16 +1488,16 @@ def Test_ShouldDeferFreePackingUntilAfterAnchor_TestFitsInLaterGap_ExpectTrue(
    anchor_stop = ItineraryStop(
       walk_node_ids=[ GIRAFFE_NODE_ID ],
       schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-      item_key='Morning Talk',
-      start_time='10:00 AM',
-      end_time='10:30 AM' )
+      item_key=MORNING_TALK,
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_30_AM )
    morning = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       anchor_stop=anchor_stop )
    later = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '10:30 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_10_30_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       opens_after_fixed_time_stop=True,
       loop_pins=[
          LoopSchedulePin(
@@ -1482,9 +1506,9 @@ def Test_ShouldDeferFreePackingUntilAfterAnchor_TestFitsInLaterGap_ExpectTrue(
             stop=ItineraryStop(
                walk_node_ids=[ GIRAFFE_NODE_ID ],
                schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-               item_key='Later Talk' ),
-            start_seconds=DateValues.time_value_in_seconds( '12:00 PM' ),
-            end_seconds=DateValues.time_value_in_seconds( '12:30 PM' ) ),
+               item_key=LATER_TALK ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ),
+            end_seconds=DateValues.time_value_in_seconds( TIME_12_30_PM ) ),
       ] )
    pinned = PreparedLoopScheduleUnit(
       unit=_loop_unit( HARD_PIN_LOOP_ID ),
@@ -1493,15 +1517,15 @@ def Test_ShouldDeferFreePackingUntilAfterAnchor_TestFitsInLaterGap_ExpectTrue(
    monkeypatch.setattr(
       MasterRouteLoopScheduler,
       '_earliest_pinned_loop_wait_seconds',
-      lambda *_args, **_kwargs: DateValues.time_value_in_seconds( '12:00 PM' ) )
+      lambda *_args, **_kwargs: DateValues.time_value_in_seconds( TIME_12_00_PM ) )
 
    result = MasterRouteLoopScheduler._should_defer_free_packing_until_after_anchor(
       morning,
       later_schedule_windows=[ later ],
       remaining_units=[ free_unit, pinned ],
       held_pinned_loop_ids={ HARD_PIN_LOOP_ID },
-      pinned_earliest_start_cache={ id( pinned ): DateValues.time_value_in_seconds( '12:00 PM' ) },
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      pinned_earliest_start_cache={ id( pinned ): DateValues.time_value_in_seconds( TIME_12_00_PM ) },
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    assert result
 
@@ -1514,9 +1538,9 @@ def Test_EarliestHardPinDeadlineSeconds_TestCachedDeadline_ExpectMin() -> None:
    result = MasterRouteLoopScheduler._earliest_hard_pin_deadline_seconds(
       [ prepared ],
       { HARD_PIN_LOOP_ID },
-      pinned_earliest_start_cache={ id( prepared ): DateValues.time_value_in_seconds( '11:00 AM' ) } )
+      pinned_earliest_start_cache={ id( prepared ): DateValues.time_value_in_seconds( TIME_11_00_AM ) } )
 
-   assert result == DateValues.time_value_in_seconds( '11:00 AM' )
+   assert result == DateValues.time_value_in_seconds( TIME_11_00_AM )
 
 
 def Test_UnitsMatchingLoopIds_TestEmptyIds_ExpectEmpty() -> None:
@@ -1535,20 +1559,20 @@ def Test_KeepPartialSoftPinLoopProgress_TestPartialStops_ExpectReplacement(
       monkeypatch: pytest.MonkeyPatch ) -> None:
 
    lion = ItineraryAnimalRecord(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    cheetah = ItineraryAnimalRecord(
       species='Cheetah',
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    prepared = PreparedLoopScheduleUnit(
       unit=_unit_with_stops( AUSTRALASIA_LOOP_ID, [ lion, cheetah ] ),
       occupied_seconds=40 * 60 )
    remaining = [ prepared ]
-   cache: dict[ int, int | None ] = { id( prepared ): DateValues.time_value_in_seconds( '11:00 AM' ) }
+   cache: dict[ int, int | None ] = { id( prepared ): DateValues.time_value_in_seconds( TIME_11_00_AM ) }
    replacement = PreparedLoopScheduleUnit(
       unit=_unit_with_stops( AUSTRALASIA_LOOP_ID, [ cheetah ] ),
       occupied_seconds=20 * 60 )
@@ -1560,7 +1584,7 @@ def Test_KeepPartialSoftPinLoopProgress_TestPartialStops_ExpectReplacement(
    monkeypatch.setattr(
       LoopUnitAttractionHoursScheduler,
       'earliest_start_seconds',
-      lambda *_args, **_kwargs: DateValues.time_value_in_seconds( '12:00 PM' ) )
+      lambda *_args, **_kwargs: DateValues.time_value_in_seconds( TIME_12_00_PM ) )
 
    kept = MasterRouteLoopScheduler._keep_partial_soft_pin_loop_progress(
       sqlite3.connect( ':memory:' ),
@@ -1572,7 +1596,7 @@ def Test_KeepPartialSoftPinLoopProgress_TestPartialStops_ExpectReplacement(
 
    assert kept is True
    assert remaining == [ replacement ]
-   assert cache[ id( replacement ) ] == DateValues.time_value_in_seconds( '12:00 PM' )
+   assert cache[ id( replacement ) ] == DateValues.time_value_in_seconds( TIME_12_00_PM )
 
 
 def Test_PreparedLoopUnitFromStops_TestPrepareFails_ExpectNone(
@@ -1624,8 +1648,8 @@ def Test_ScheduleStartSecondsForPackedUnits_TestRightAlign_ExpectWindowEndMinusO
       monkeypatch: pytest.MonkeyPatch ) -> None:
 
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '12:00 PM' ) )
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ) )
    packed = [
       PreparedLoopScheduleUnit(
          unit=_loop_unit( AFRICA_SAVANNA_LOOP_ID ),
@@ -1640,18 +1664,18 @@ def Test_ScheduleStartSecondsForPackedUnits_TestRightAlign_ExpectWindowEndMinusO
    start = MasterRouteLoopScheduler._schedule_start_seconds_for_packed_units(
       schedule_window,
       packed_units=packed,
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
       walk_graph=TEST_GRAPH,
       current_node_id=ENTRANCE_NODE_ID,
       right_align_to_window_end=True )
 
-   assert start == DateValues.time_value_in_seconds( '12:00 PM' ) - 30 * 60
+   assert start == DateValues.time_value_in_seconds( TIME_12_00_PM ) - 30 * 60
 
 
 def Test_ScheduleStartSecondsForPackedUnits_TestLeftAlign_ExpectWindowStart() -> None:
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '12:00 PM' ) )
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ) )
    packed = [
       PreparedLoopScheduleUnit(
          unit=_loop_unit( AFRICA_SAVANNA_LOOP_ID ),
@@ -1661,25 +1685,25 @@ def Test_ScheduleStartSecondsForPackedUnits_TestLeftAlign_ExpectWindowStart() ->
    start = MasterRouteLoopScheduler._schedule_start_seconds_for_packed_units(
       schedule_window,
       packed_units=packed,
-      cursor_seconds=DateValues.time_value_in_seconds( '9:15 AM' ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_15_AM ),
       walk_graph=TEST_GRAPH,
       current_node_id=ENTRANCE_NODE_ID,
       right_align_to_window_end=False )
 
-   assert start == DateValues.time_value_in_seconds( '9:15 AM' )
+   assert start == DateValues.time_value_in_seconds( TIME_9_15_AM )
 
 
 def Test_Schedule_TestWaitFillerFreePackThenCascadeSoftPins_ExpectFreeScheduledAndCascaded(
       monkeypatch: pytest.MonkeyPatch ) -> None:
 
    free_animal = ItineraryAnimalRecord(
-      species='Masai Giraffe',
-      exhibit='Africa Savanna',
+      species=MASAI_GIRAFFE,
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Outdoor',
       old_likelihood=None,
       new_likelihood=100 )
    kangaroo_animal = ItineraryAnimalRecord(
-      species='Red Kangaroo',
+      species=RED_KANGAROO,
       exhibit='Australasia',
       old_likelihood=None,
       new_likelihood=100 )
@@ -1697,7 +1721,7 @@ def Test_Schedule_TestWaitFillerFreePackThenCascadeSoftPins_ExpectFreeScheduledA
    zoomobile = PreparedLoopScheduleUnit(
       unit=_unit_with_stops( ZOOMOBILE_LOOP_ID, [ zoomobile_animal ] ),
       occupied_seconds=ZOOMOBILE_DWELL_SECONDS )
-   cursor_seconds = DateValues.time_value_in_seconds( '9:15 AM' )
+   cursor_seconds = DateValues.time_value_in_seconds( TIME_9_15_AM )
    cascade_calls: list[ int ] = []
    soft_drain_calls: list[ dict[ str, object ] ] = []
    pack_calls = { 'n': 0 }
@@ -1798,13 +1822,13 @@ def Test_Schedule_TestWaitFillerFreePackWithHardPin_ExpectLatePlaceSoftPin(
       monkeypatch: pytest.MonkeyPatch ) -> None:
 
    free_animal = ItineraryAnimalRecord(
-      species='Masai Giraffe',
-      exhibit='Africa Savanna',
+      species=MASAI_GIRAFFE,
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Outdoor',
       old_likelihood=None,
       new_likelihood=100 )
    kangaroo_animal = ItineraryAnimalRecord(
-      species='Red Kangaroo',
+      species=RED_KANGAROO,
       exhibit='Australasia',
       old_likelihood=None,
       new_likelihood=100 )
@@ -1900,7 +1924,7 @@ def Test_Schedule_TestWaitFillerFreePackWithHardPin_ExpectLatePlaceSoftPin(
             loop_pins=[ hard_pin ],
             attraction_hours_soft_pins=[ _kangaroo_soft_pin() ] ),
       ],
-      schedule_cursor_seconds=DateValues.time_value_in_seconds( '9:15 AM' ),
+      schedule_cursor_seconds=DateValues.time_value_in_seconds( TIME_9_15_AM ),
       walk_graph=TEST_GRAPH,
       start_node_id=ENTRANCE_NODE_ID )
 
@@ -1947,11 +1971,11 @@ def Test_Schedule_TestSnapsStartWalkNodeAndSkipsEmptyWindow_ExpectPackSeesSnappe
       blockers=[],
       schedule_windows=[
          ItineraryScheduleWindow(
-            start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-            end_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+            end_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
             start_walk_node_id=GIRAFFE_NODE_ID ),
          ItineraryScheduleWindow(
-            start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
             end_seconds=SCHEDULE_END_SECONDS ),
       ],
       schedule_cursor_seconds=SCHEDULE_START_SECONDS,
@@ -2005,7 +2029,7 @@ def Test_Schedule_TestPinnedWaitAdvancesCursor_ExpectSoftOpenWait(
             end_seconds=SCHEDULE_END_SECONDS,
             attraction_hours_soft_pins=[ _kangaroo_soft_pin() ] ),
       ],
-      schedule_cursor_seconds=DateValues.time_value_in_seconds( '9:15 AM' ),
+      schedule_cursor_seconds=DateValues.time_value_in_seconds( TIME_9_15_AM ),
       walk_graph=TEST_GRAPH,
       start_node_id=ENTRANCE_NODE_ID )
 
@@ -2249,14 +2273,14 @@ def Test_ProcessScheduleWindow_TestOpensAfterFixed_ExpectSuccessorHolds(
 def Test_ShouldDeferFreePackingUntilAfterAnchor_TestOpensAfterFixed_ExpectFalse() -> None:
    result = MasterRouteLoopScheduler._should_defer_free_packing_until_after_anchor(
       ItineraryScheduleWindow(
-         start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-         end_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+         start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+         end_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
          opens_after_fixed_time_stop=True ),
       later_schedule_windows=[],
       remaining_units=[],
       held_pinned_loop_ids=set(),
       pinned_earliest_start_cache={},
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    assert not result
 
@@ -2264,13 +2288,13 @@ def Test_ShouldDeferFreePackingUntilAfterAnchor_TestOpensAfterFixed_ExpectFalse(
 def Test_ShouldDeferFreePackingUntilAfterAnchor_TestNoAnchor_ExpectFalse() -> None:
    result = MasterRouteLoopScheduler._should_defer_free_packing_until_after_anchor(
       ItineraryScheduleWindow(
-         start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-         end_seconds=DateValues.time_value_in_seconds( '10:00 AM' ) ),
+         start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+         end_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ) ),
       later_schedule_windows=[],
       remaining_units=[],
       held_pinned_loop_ids=set(),
       pinned_earliest_start_cache={},
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    assert not result
 
@@ -2280,14 +2304,14 @@ def Test_ShouldDeferFreePackingUntilAfterAnchor_TestBadEndTime_ExpectFalse() -> 
    anchor_stop = ItineraryStop(
       walk_node_ids=[ GIRAFFE_NODE_ID ],
       schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-      item_key='Morning Talk',
-      start_time='10:00 AM',
+      item_key=MORNING_TALK,
+      start_time=TIME_10_00_AM,
       end_time=None )
 
    result = MasterRouteLoopScheduler._should_defer_free_packing_until_after_anchor(
       ItineraryScheduleWindow(
-         start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-         end_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+         start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+         end_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
          anchor_stop=anchor_stop ),
       later_schedule_windows=[],
       remaining_units=[
@@ -2297,7 +2321,7 @@ def Test_ShouldDeferFreePackingUntilAfterAnchor_TestBadEndTime_ExpectFalse() -> 
       ],
       held_pinned_loop_ids=set(),
       pinned_earliest_start_cache={},
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    assert not result
 
@@ -2307,14 +2331,14 @@ def Test_ShouldDeferFreePackingUntilAfterAnchor_TestNoFreeUnits_ExpectFalse() ->
    anchor_stop = ItineraryStop(
       walk_node_ids=[ GIRAFFE_NODE_ID ],
       schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-      item_key='Morning Talk',
-      start_time='10:00 AM',
-      end_time='10:30 AM' )
+      item_key=MORNING_TALK,
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_30_AM )
 
    result = MasterRouteLoopScheduler._should_defer_free_packing_until_after_anchor(
       ItineraryScheduleWindow(
-         start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-         end_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+         start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+         end_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
          anchor_stop=anchor_stop ),
       later_schedule_windows=[],
       remaining_units=[
@@ -2324,7 +2348,7 @@ def Test_ShouldDeferFreePackingUntilAfterAnchor_TestNoFreeUnits_ExpectFalse() ->
       ],
       held_pinned_loop_ids={ HARD_PIN_LOOP_ID },
       pinned_earliest_start_cache={},
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    assert not result
 
@@ -2338,17 +2362,17 @@ def Test_ShouldDeferFreePackingUntilAfterAnchor_TestGapMismatch_ExpectFalse(
    anchor_stop = ItineraryStop(
       walk_node_ids=[ GIRAFFE_NODE_ID ],
       schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-      item_key='Morning Talk',
-      start_time='10:00 AM',
-      end_time='10:30 AM' )
+      item_key=MORNING_TALK,
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_30_AM )
    morning = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       anchor_stop=anchor_stop )
    # start does not match anchor end -> continue / eventually False
    later_wrong_start = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       opens_after_fixed_time_stop=True,
       loop_pins=[
          LoopSchedulePin(
@@ -2357,13 +2381,13 @@ def Test_ShouldDeferFreePackingUntilAfterAnchor_TestGapMismatch_ExpectFalse(
             stop=ItineraryStop(
                walk_node_ids=[ GIRAFFE_NODE_ID ],
                schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-               item_key='Later Talk' ),
-            start_seconds=DateValues.time_value_in_seconds( '12:00 PM' ),
-            end_seconds=DateValues.time_value_in_seconds( '12:30 PM' ) ),
+               item_key=LATER_TALK ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ),
+            end_seconds=DateValues.time_value_in_seconds( TIME_12_30_PM ) ),
       ] )
    later_not_after_fixed = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '10:30 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_10_30_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       opens_after_fixed_time_stop=False,
       loop_pins=[
          LoopSchedulePin(
@@ -2372,18 +2396,18 @@ def Test_ShouldDeferFreePackingUntilAfterAnchor_TestGapMismatch_ExpectFalse(
             stop=ItineraryStop(
                walk_node_ids=[ GIRAFFE_NODE_ID ],
                schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-               item_key='Later Talk' ),
-            start_seconds=DateValues.time_value_in_seconds( '12:00 PM' ),
-            end_seconds=DateValues.time_value_in_seconds( '12:30 PM' ) ),
+               item_key=LATER_TALK ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ),
+            end_seconds=DateValues.time_value_in_seconds( TIME_12_30_PM ) ),
       ] )
    later_no_pins = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '10:30 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_10_30_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       opens_after_fixed_time_stop=True,
       loop_pins=[] )
    later_no_reserve = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '10:30 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_10_30_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       opens_after_fixed_time_stop=True,
       loop_pins=[
          LoopSchedulePin(
@@ -2392,9 +2416,9 @@ def Test_ShouldDeferFreePackingUntilAfterAnchor_TestGapMismatch_ExpectFalse(
             stop=ItineraryStop(
                walk_node_ids=[ GIRAFFE_NODE_ID ],
                schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-               item_key='Later Talk' ),
-            start_seconds=DateValues.time_value_in_seconds( '12:00 PM' ),
-            end_seconds=DateValues.time_value_in_seconds( '12:30 PM' ) ),
+               item_key=LATER_TALK ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ),
+            end_seconds=DateValues.time_value_in_seconds( TIME_12_30_PM ) ),
       ] )
 
    monkeypatch.setattr(
@@ -2413,18 +2437,18 @@ def Test_ShouldDeferFreePackingUntilAfterAnchor_TestGapMismatch_ExpectFalse(
       remaining_units=[ free_unit ],
       held_pinned_loop_ids=set(),
       pinned_earliest_start_cache={},
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    assert not result
 
 
 def Test_PackingWindowWithActiveSoftPinTailReserve_TestHardPinClamp_ExpectMinDeadline() -> None:
    packing_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) )
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ) )
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       attraction_hours_soft_pins=[ _kangaroo_soft_pin() ] )
    kangaroo_unit = PreparedLoopScheduleUnit(
       unit=_loop_unit( AUSTRALASIA_LOOP_ID ),
@@ -2432,7 +2456,7 @@ def Test_PackingWindowWithActiveSoftPinTailReserve_TestHardPinClamp_ExpectMinDea
    hard_unit = PreparedLoopScheduleUnit(
       unit=_loop_unit( HARD_PIN_LOOP_ID ),
       occupied_seconds=30 * 60 )
-   hard_start = DateValues.time_value_in_seconds( '12:00 PM' )
+   hard_start = DateValues.time_value_in_seconds( TIME_12_00_PM )
 
    reserved = MasterRouteLoopScheduler._packing_window_with_active_soft_pin_tail_reserve(
       packing_window,
@@ -2441,18 +2465,18 @@ def Test_PackingWindowWithActiveSoftPinTailReserve_TestHardPinClamp_ExpectMinDea
       active_soft_pin_loop_ids={ AUSTRALASIA_LOOP_ID },
       hard_pinned_loop_ids={ HARD_PIN_LOOP_ID },
       pinned_earliest_start_cache={ id( hard_unit ): hard_start },
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    assert reserved.end_seconds == hard_start - KANGAROO_DWELL_SECONDS
 
 
 def Test_PackingWindowWithActiveSoftPinTailReserve_TestTooTight_ExpectUnchanged() -> None:
    packing_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) )
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ) )
    schedule_window = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       attraction_hours_soft_pins=[ _kangaroo_soft_pin() ] )
    kangaroo_unit = PreparedLoopScheduleUnit(
       unit=_loop_unit( AUSTRALASIA_LOOP_ID ),
@@ -2494,8 +2518,8 @@ def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestOpensAfterFixed_ExpectSucces
          sqlite3.connect( ':memory:' ),
          remaining_units=[ giraffe, zebra_talk ],
          schedule_window=ItineraryScheduleWindow(
-            start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-            end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+            end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
             opens_after_fixed_time_stop=True ),
          pinned_loop_ids={ ZEBRA_TALK_LOOP_ID },
          pinned_earliest_start_cache={ id( zebra_talk ): TALK_START_SECONDS },
@@ -2503,7 +2527,7 @@ def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestOpensAfterFixed_ExpectSucces
          blockers=[],
          walk_graph=TEST_GRAPH,
          window_state=LoopScheduleWindowState(
-            cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+            cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
             current_node_id=ENTRANCE_NODE_ID,
             departure_side_cluster_id=None ),
          remaining_animals=[] ) )
@@ -2519,7 +2543,7 @@ def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestEmptyNonPinned_ExpectUnchang
       unit=_unit_with_stops( HARD_PIN_LOOP_ID, [ LION_ANIMAL ] ),
       occupied_seconds=20 * 60 )
    window_state = LoopScheduleWindowState(
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
       current_node_id=ENTRANCE_NODE_ID,
       departure_side_cluster_id=None )
 
@@ -2528,10 +2552,10 @@ def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestEmptyNonPinned_ExpectUnchang
          sqlite3.connect( ':memory:' ),
          remaining_units=[ pinned ],
          schedule_window=ItineraryScheduleWindow(
-            start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-            end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+            end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
          pinned_loop_ids={ HARD_PIN_LOOP_ID },
-         pinned_earliest_start_cache={ id( pinned ): DateValues.time_value_in_seconds( '11:00 AM' ) },
+         pinned_earliest_start_cache={ id( pinned ): DateValues.time_value_in_seconds( TIME_11_00_AM ) },
          hours_by_attraction_name={},
          blockers=[],
          walk_graph=TEST_GRAPH,
@@ -2539,7 +2563,7 @@ def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestEmptyNonPinned_ExpectUnchang
          remaining_animals=[] ) )
 
    assert not should_abort
-   assert next_cursor == DateValues.time_value_in_seconds( '9:00 AM' )
+   assert next_cursor == DateValues.time_value_in_seconds( TIME_9_00_AM )
 
 
 def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestPackFail_ExpectUnchangedCursor(
@@ -2558,21 +2582,21 @@ def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestPackFail_ExpectUnchangedCurs
          sqlite3.connect( ':memory:' ),
          remaining_units=[ giraffe, zebra_talk ],
          schedule_window=ItineraryScheduleWindow(
-            start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-            end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+            end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
          pinned_loop_ids={ ZEBRA_TALK_LOOP_ID },
          pinned_earliest_start_cache={ id( zebra_talk ): TALK_START_SECONDS },
          hours_by_attraction_name={},
          blockers=[],
          walk_graph=TEST_GRAPH,
          window_state=LoopScheduleWindowState(
-            cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+            cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
             current_node_id=ENTRANCE_NODE_ID,
             departure_side_cluster_id=None ),
          remaining_animals=[] ) )
 
    assert not should_abort
-   assert next_cursor == DateValues.time_value_in_seconds( '9:00 AM' )
+   assert next_cursor == DateValues.time_value_in_seconds( TIME_9_00_AM )
 
 
 def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestPersistError_ExpectAbort(
@@ -2593,21 +2617,21 @@ def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestPersistError_ExpectAbort(
          sqlite3.connect( ':memory:' ),
          remaining_units=[ giraffe, zebra_talk ],
          schedule_window=ItineraryScheduleWindow(
-            start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-            end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+            end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
          pinned_loop_ids={ ZEBRA_TALK_LOOP_ID },
          pinned_earliest_start_cache={ id( zebra_talk ): TALK_START_SECONDS },
          hours_by_attraction_name={},
          blockers=[],
          walk_graph=TEST_GRAPH,
          window_state=LoopScheduleWindowState(
-            cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+            cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
             current_node_id=ENTRANCE_NODE_ID,
             departure_side_cluster_id=None ),
          remaining_animals=remaining_animals ) )
 
    assert should_abort is True
-   assert next_cursor == DateValues.time_value_in_seconds( '9:00 AM' )
+   assert next_cursor == DateValues.time_value_in_seconds( TIME_9_00_AM )
    assert giraffe.unit.stops[ Position.FIRST ] in remaining_animals
 
 
@@ -2628,21 +2652,21 @@ def Test_PackNonPinnedLoopsBeforePinnedDeadline_TestUnscheduledAnimals_ExpectSto
          sqlite3.connect( ':memory:' ),
          remaining_units=remaining_units,
          schedule_window=ItineraryScheduleWindow(
-            start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-            end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+            end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
          pinned_loop_ids={ ZEBRA_TALK_LOOP_ID },
          pinned_earliest_start_cache={ id( zebra_talk ): TALK_START_SECONDS },
          hours_by_attraction_name={},
          blockers=[],
          walk_graph=TEST_GRAPH,
          window_state=LoopScheduleWindowState(
-            cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+            cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
             current_node_id=ENTRANCE_NODE_ID,
             departure_side_cluster_id=None ),
          remaining_animals=remaining_animals ) )
 
    assert not should_abort
-   assert next_cursor == DateValues.time_value_in_seconds( '9:00 AM' )
+   assert next_cursor == DateValues.time_value_in_seconds( TIME_9_00_AM )
    assert remaining_animals == list( giraffe.unit.stops )
    assert giraffe in remaining_units
 
@@ -2657,8 +2681,8 @@ def Test_BuildConstrainedEarliestStartCache_TestNoPins_ExpectEmpty() -> None:
       ],
       [
          ItineraryScheduleWindow(
-            start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-            end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) ),
+            start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+            end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
       ] )
 
    assert result == {}
@@ -2668,13 +2692,13 @@ def Test_DrainReadyPinnedLoopUnits_TestPartialProgress_ExpectCursorAdvanced(
       monkeypatch: pytest.MonkeyPatch ) -> None:
 
    lion = ItineraryAnimalRecord(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    cheetah = ItineraryAnimalRecord(
       species='Cheetah',
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    prepared = PreparedLoopScheduleUnit(
@@ -2731,7 +2755,7 @@ def Test_DrainReadySoftPinLoopUnits_TestSoftOnlyNone_ExpectUsesWindowSoftPins(
    monkeypatch.setattr(
       LoopUnitAttractionHoursScheduler,
       'schedule',
-      lambda *_args, **_kwargs: ( [], DateValues.time_value_in_seconds( '12:00 PM' ) ) )
+      lambda *_args, **_kwargs: ( [], DateValues.time_value_in_seconds( TIME_12_00_PM ) ) )
    monkeypatch.setattr(
       LoopWindowPacker,
       'remove_matching',
@@ -2741,19 +2765,19 @@ def Test_DrainReadySoftPinLoopUnits_TestSoftOnlyNone_ExpectUsesWindowSoftPins(
       sqlite3.connect( ':memory:' ),
       remaining,
       ItineraryScheduleWindow(
-         start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-         end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+         start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+         end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
          attraction_hours_soft_pins=[ _kangaroo_soft_pin() ] ),
       soft_only_loop_ids=None,
       hard_pinned_loop_ids=set(),
-      pinned_earliest_start_cache={ id( soft_unit ): DateValues.time_value_in_seconds( '11:00 AM' ) },
+      pinned_earliest_start_cache={ id( soft_unit ): DateValues.time_value_in_seconds( TIME_11_00_AM ) },
       blockers=[],
-      cursor_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
       current_node_id=ENTRANCE_NODE_ID,
       walk_graph=TEST_GRAPH )
 
    assert remaining == []
-   assert cursor == DateValues.time_value_in_seconds( '12:00 PM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_12_00_PM )
    assert node_id == ENTRANCE_NODE_ID
 
 
@@ -2784,7 +2808,7 @@ def Test_DrainReadySoftPinLoopUnits_TestTransportationApproach_ExpectExitNodeUpd
    monkeypatch.setattr(
       LoopUnitAttractionHoursScheduler,
       'schedule',
-      lambda *_args, **_kwargs: ( [], DateValues.time_value_in_seconds( '12:00 PM' ) ) )
+      lambda *_args, **_kwargs: ( [], DateValues.time_value_in_seconds( TIME_12_00_PM ) ) )
    monkeypatch.setattr(
       LoopWindowPacker,
       'remove_matching',
@@ -2794,8 +2818,8 @@ def Test_DrainReadySoftPinLoopUnits_TestTransportationApproach_ExpectExitNodeUpd
       sqlite3.connect( ':memory:' ),
       remaining,
       ItineraryScheduleWindow(
-         start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-         end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+         start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+         end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
          attraction_hours_soft_pins=[ _zoomobile_soft_pin() ] ),
       soft_only_loop_ids={ ZOOMOBILE_LOOP_ID },
       hard_pinned_loop_ids=set(),
@@ -2806,7 +2830,7 @@ def Test_DrainReadySoftPinLoopUnits_TestTransportationApproach_ExpectExitNodeUpd
       walk_graph=TEST_GRAPH )
 
    assert remaining == []
-   assert cursor == DateValues.time_value_in_seconds( '12:00 PM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_12_00_PM )
    assert node_id == GIRAFFE_NODE_ID
 
 
@@ -2852,7 +2876,7 @@ def Test_DrainReadySoftPinLoopUnits_TestPartialWithApproach_ExpectExitNodeUpdate
    monkeypatch.setattr(
       LoopUnitAttractionHoursScheduler,
       'schedule',
-      lambda *_args, **_kwargs: ( [ leftover ], DateValues.time_value_in_seconds( '11:00 AM' ) ) )
+      lambda *_args, **_kwargs: ( [ leftover ], DateValues.time_value_in_seconds( TIME_11_00_AM ) ) )
    monkeypatch.setattr(
       MasterRouteLoopScheduler,
       '_keep_partial_soft_pin_loop_progress',
@@ -2863,8 +2887,8 @@ def Test_DrainReadySoftPinLoopUnits_TestPartialWithApproach_ExpectExitNodeUpdate
       sqlite3.connect( ':memory:' ),
       remaining,
       ItineraryScheduleWindow(
-         start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-         end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+         start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+         end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
          attraction_hours_soft_pins=[ _zoomobile_soft_pin() ] ),
       soft_only_loop_ids={ ZOOMOBILE_LOOP_ID },
       hard_pinned_loop_ids=set(),
@@ -2874,7 +2898,7 @@ def Test_DrainReadySoftPinLoopUnits_TestPartialWithApproach_ExpectExitNodeUpdate
       current_node_id=ENTRANCE_NODE_ID,
       walk_graph=TEST_GRAPH )
 
-   assert cursor == DateValues.time_value_in_seconds( '11:00 AM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_11_00_AM )
    assert node_id == GIRAFFE_NODE_ID
    assert remaining == [ replacement ]
 
@@ -2882,13 +2906,13 @@ def Test_DrainReadySoftPinLoopUnits_TestPartialWithApproach_ExpectExitNodeUpdate
 def Test_KeepPartialPinnedLoopProgress_TestReplacementNone_ExpectFalse(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    lion = ItineraryAnimalRecord(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    cheetah = ItineraryAnimalRecord(
       species='Cheetah',
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    prepared = PreparedLoopScheduleUnit(
@@ -2914,13 +2938,13 @@ def Test_KeepPartialPinnedLoopProgress_TestReplacementNone_ExpectFalse(
 def Test_KeepPartialPinnedLoopProgress_TestUnitMissing_ExpectFalse(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    lion = ItineraryAnimalRecord(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    cheetah = ItineraryAnimalRecord(
       species='Cheetah',
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    prepared = PreparedLoopScheduleUnit(
@@ -2968,13 +2992,13 @@ def Test_KeepPartialSoftPinLoopProgress_TestNoProgress_ExpectFalse() -> None:
 def Test_KeepPartialSoftPinLoopProgress_TestReplacementNone_ExpectFalse(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    lion = ItineraryAnimalRecord(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    cheetah = ItineraryAnimalRecord(
       species='Cheetah',
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    prepared = PreparedLoopScheduleUnit(
@@ -3000,13 +3024,13 @@ def Test_KeepPartialSoftPinLoopProgress_TestReplacementNone_ExpectFalse(
 def Test_KeepPartialSoftPinLoopProgress_TestUnitMissing_ExpectFalse(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    lion = ItineraryAnimalRecord(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    cheetah = ItineraryAnimalRecord(
       species='Cheetah',
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    prepared = PreparedLoopScheduleUnit(
@@ -3038,8 +3062,8 @@ def Test_KeepPartialSoftPinLoopProgress_TestUnitMissing_ExpectFalse(
 def Test_SoftPinLoopIdsInWindow_TestSoftPins_ExpectLoopIds() -> None:
    result = MasterRouteLoopScheduler._soft_pin_loop_ids_in_window(
       ItineraryScheduleWindow(
-         start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-         end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+         start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+         end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
          attraction_hours_soft_pins=[
             _kangaroo_soft_pin(),
             _zoomobile_soft_pin(),
@@ -3057,7 +3081,7 @@ def Test_EarliestPinnedLoopWaitSeconds_TestNoneCacheEntry_ExpectSkipped() -> Non
       [ prepared ],
       { HARD_PIN_LOOP_ID },
       pinned_earliest_start_cache={ id( prepared ): None },
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    assert result is None
 
@@ -3099,7 +3123,7 @@ def Test_SchedulePreparedLoopUnit_TestExceedsEndByDuration_ExpectAnimalsReturned
       sqlite3.connect( ':memory:' ),
       prepared,
       blockers=[],
-      start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       end_seconds=DateValues.time_value_in_seconds( '10:10 AM' ),
       walk_graph=TEST_GRAPH )
 
@@ -3129,14 +3153,14 @@ def Test_SchedulePreparedLoopUnit_TestEmptySlots_ExpectAnimalsReturned(
    monkeypatch.setattr(
       LoopScheduleSlotAssigner,
       'assign_contiguous_respecting_attraction_hours',
-      lambda *_args, **_kwargs: ( [], DateValues.time_value_in_seconds( '10:00 AM' ) ) )
+      lambda *_args, **_kwargs: ( [], DateValues.time_value_in_seconds( TIME_10_00_AM ) ) )
 
    result = MasterRouteLoopScheduler._schedule_prepared_loop_unit(
       sqlite3.connect( ':memory:' ),
       prepared,
       blockers=[],
-      start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       walk_graph=TEST_GRAPH )
 
    assert result == [ LION_ANIMAL ]
@@ -3166,16 +3190,16 @@ def Test_SchedulePreparedLoopUnit_TestSlotEndPastWindow_ExpectAnimalsReturned(
       LoopScheduleSlotAssigner,
       'assign_contiguous_respecting_attraction_hours',
       lambda *_args, **_kwargs: (
-         [ LoopScheduleSlot( LION_ANIMAL, '10:00 AM', '10:40 AM' ) ],
-         DateValues.time_value_in_seconds( '10:40 AM' ),
+         [ LoopScheduleSlot( LION_ANIMAL, TIME_10_00_AM, TIME_10_40_AM ) ],
+         DateValues.time_value_in_seconds( TIME_10_40_AM ),
       ) )
 
    result = MasterRouteLoopScheduler._schedule_prepared_loop_unit(
       sqlite3.connect( ':memory:' ),
       prepared,
       blockers=[],
-      start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '10:30 AM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_10_30_AM ),
       walk_graph=TEST_GRAPH )
 
    assert result == [ LION_ANIMAL ]
@@ -3205,8 +3229,8 @@ def Test_SchedulePreparedLoopUnit_TestSaveSucceeds_ExpectEmpty(
       LoopScheduleSlotAssigner,
       'assign_contiguous_respecting_attraction_hours',
       lambda *_args, **_kwargs: (
-         [ LoopScheduleSlot( LION_ANIMAL, '10:00 AM', '10:20 AM' ) ],
-         DateValues.time_value_in_seconds( '10:20 AM' ),
+         [ LoopScheduleSlot( LION_ANIMAL, TIME_10_00_AM, TIME_10_20_AM ) ],
+         DateValues.time_value_in_seconds( TIME_10_20_AM ),
       ) )
    monkeypatch.setattr(
       LoopScheduleSlotAssigner,
@@ -3217,8 +3241,8 @@ def Test_SchedulePreparedLoopUnit_TestSaveSucceeds_ExpectEmpty(
       sqlite3.connect( ':memory:' ),
       prepared,
       blockers=[],
-      start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       walk_graph=TEST_GRAPH )
 
    assert result == []
@@ -3380,8 +3404,8 @@ def Test_Schedule_TestFreePackThenDrainHardPin_ExpectMidPackDrain(
       monkeypatch: pytest.MonkeyPatch ) -> None:
 
    free_animal = ItineraryAnimalRecord(
-      species='Masai Giraffe',
-      exhibit='Africa Savanna',
+      species=MASAI_GIRAFFE,
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Outdoor',
       old_likelihood=None,
       new_likelihood=100 )
@@ -3397,7 +3421,7 @@ def Test_Schedule_TestFreePackThenDrainHardPin_ExpectMidPackDrain(
       stop=ItineraryStop(
          walk_node_ids=[ GIRAFFE_NODE_ID ],
          schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-         item_key='Zebra Talk' ),
+         item_key=ZEBRA_TALK ),
       start_seconds=HARD_PIN_READY_SECONDS,
       end_seconds=HARD_PIN_READY_SECONDS + 30 * 60 )
    mid_pack_drains = { 'n': 0 }

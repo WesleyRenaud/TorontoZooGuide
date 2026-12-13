@@ -25,6 +25,19 @@ from api.shared.enums import ItineraryEventType
 from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+CONSERVATION_CAROUSEL = 'Conservation Carousel'
+DATE_2026_06_15 = '2026-06-15'
+STATION_A = 'Station A'
+STATION_B = 'Station B'
+STATION_C = 'Station C'
+TIME_11_45_AM = '11:45 AM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
+ZOOMOBILE_ATTRACTION_END = '11:30 AM'
+ZOOMOBILE_ATTRACTION_START = '11:00 AM'
+ZOOMOBILE_TRANSIT_END = '12:00 PM'
 
 class TransitStations( NamedTuple ):
    from_station: str
@@ -37,10 +50,7 @@ class AnimalDelete( NamedTuple ):
    enclosure_name: str | None
 
 
-ZOOMOBILE_ATTRACTION_START = '11:00 AM'
-ZOOMOBILE_ATTRACTION_END = '11:30 AM'
-ZOOMOBILE_TRANSIT_START = '11:30 AM'
-ZOOMOBILE_TRANSIT_END = '12:00 PM'
+ZOOMOBILE_TRANSIT_START = ZOOMOBILE_ATTRACTION_END
 ZOOMOBILE_TRANSIT_ROUTE = 'zoomobile-route'
 SUCCESS_RESULT = ItinerarySaveResult(
    status=ItineraryErrorType.SUCCESS,
@@ -102,9 +112,9 @@ CREATE TABLE TransportationAnimal (
 
 def _zoomobile_saved_itinerary() -> SavedItinerary:
    return SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       transportation_rows=(
          ItineraryTransportationRecord(
             transportation=TransportationName.ZOOMOBILE,
@@ -127,18 +137,18 @@ def _zoomobile_saved_itinerary() -> SavedItinerary:
                ItineraryTransportationLeg(
                   transportation=TransportationName.ZOOMOBILE,
                   added_as_attraction=False,
-                  from_station='Station A',
-                  to_station='Station B',
-                  start_time='11:30 AM',
-                  end_time='11:45 AM',
+                  from_station=STATION_A,
+                  to_station=STATION_B,
+                  start_time=ZOOMOBILE_ATTRACTION_END,
+                  end_time=TIME_11_45_AM,
                ),
                ItineraryTransportationLeg(
                   transportation=TransportationName.ZOOMOBILE,
                   added_as_attraction=False,
-                  from_station='Station B',
-                  to_station='Station C',
-                  start_time='11:45 AM',
-                  end_time='12:00 PM',
+                  from_station=STATION_B,
+                  to_station=STATION_C,
+                  start_time=TIME_11_45_AM,
+                  end_time=ZOOMOBILE_TRANSIT_END,
                ),
             ],
          ),
@@ -219,7 +229,7 @@ def zoomobile_remover_conn() -> sqlite3.Connection:
             )
             VALUES ( ?, 0, ?, ?, ?, ? );
       """,
-      ( TransportationName.ZOOMOBILE, 'Station A', 'Station B', '11:30 AM', '11:45 AM' ) )
+      ( TransportationName.ZOOMOBILE, STATION_A, STATION_B, ZOOMOBILE_ATTRACTION_END, TIME_11_45_AM ) )
    conn.execute(
       """   INSERT INTO ItineraryTransportationLeg (
                TRANSPORTATION,
@@ -231,7 +241,7 @@ def zoomobile_remover_conn() -> sqlite3.Connection:
             )
             VALUES ( ?, 0, ?, ?, ?, ? );
       """,
-      ( TransportationName.ZOOMOBILE, 'Station B', 'Station C', '11:45 AM', '12:00 PM' ) )
+      ( TransportationName.ZOOMOBILE, STATION_B, STATION_C, TIME_11_45_AM, ZOOMOBILE_TRANSIT_END ) )
    conn.commit()
 
    yield conn
@@ -308,8 +318,8 @@ def Test_RemoveTransitTransportationAndReschedule_TestStopsPresent_ExpectBulkRun
    captured: dict[ str, object ] = {}
    stops_to_schedule = [
       ItineraryAnimalRecord(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          start_time='10:00 AM',
          end_time='10:08 AM',
       ),
@@ -320,9 +330,9 @@ def Test_RemoveTransitTransportationAndReschedule_TestStopsPresent_ExpectBulkRun
    monkeypatch.setattr(
       'api.itinerary.operations.itinerary_item_remover.ItineraryProvider.fetch_saved_itinerary',
       lambda conn: SavedItinerary(
-         date_value='2026-06-15',
-         arrival_time='9:30 AM',
-         departure_time='5:00 PM',
+         date_value=DATE_2026_06_15,
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_5_00_PM,
       ) )
    monkeypatch.setattr(
       'api.itinerary.operations.itinerary_item_remover.ItineraryBuilder.build_current',
@@ -430,8 +440,8 @@ def Test_Apply_TestAnimalKey_ExpectDeleteAnimalCalled(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    calls: list[ AnimalDelete ] = []
    key = ViewingSpotNameKey(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Outdoor' )
    monkeypatch.setattr(
       RemoveItineraryItemProvider,
@@ -453,8 +463,8 @@ def Test_Apply_TestGuardiansTalkKey_ExpectDeleteTalkCalled(
    calls: list[ str ] = []
    key = GuardiansTalkScheduleItemKey(
       name='Zebra Talk',
-      start_time='11:00 AM',
-      end_time='11:30 AM' )
+      start_time=ZOOMOBILE_ATTRACTION_START,
+      end_time=ZOOMOBILE_ATTRACTION_END )
    monkeypatch.setattr(
       RemoveItineraryItemProvider,
       'delete_itinerary_guardians_talk',
@@ -511,13 +521,13 @@ def Test_Apply_TestPlainAttractionKey_ExpectDeleteAttractionCalled(
       remover_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    calls: list[ str ] = []
-   key = AttractionScheduleItemKey( name='Conservation Carousel' )
+   key = AttractionScheduleItemKey( name=CONSERVATION_CAROUSEL )
    monkeypatch.setattr(
       'api.itinerary.operations.itinerary_item_remover.ItineraryProvider.fetch_saved_itinerary',
       lambda conn: SavedItinerary(
-         date_value='2026-06-15',
-         arrival_time='9:30 AM',
-         departure_time='5:00 PM' ) )
+         date_value=DATE_2026_06_15,
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_5_00_PM ) )
    monkeypatch.setattr(
       RemoveItineraryItemProvider,
       'delete_itinerary_attraction',
@@ -555,7 +565,7 @@ def Test_Remove_TestNonTransitKey_ExpectCommitterPath(
       remover_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    calls: list[ AttractionScheduleItemKey ] = []
-   key = AttractionScheduleItemKey( name='Conservation Carousel' )
+   key = AttractionScheduleItemKey( name=CONSERVATION_CAROUSEL )
    monkeypatch.setattr(
       ItineraryItemScheduleChangeCommitter,
       'commit',

@@ -8,6 +8,10 @@ from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.transportation_route_schedule_provider import TransportationRouteScheduleProvider
 from api.transportation.scheduling.transportation_current_route_schedule import TransportationCurrentRouteSchedule
 
+DATE_2026_05_01 = '2026-05-01'
+DATE_2026_09_30 = '2026-09-30'
+DATE_2026_12_31 = '2026-12-31'
+
 TRANSPORTATION_ROUTE_SCHEDULE_PROVIDER_SCHEMA = """
 CREATE TABLE Transportation (
    NAME                 TEXT NOT NULL PRIMARY KEY,
@@ -63,8 +67,8 @@ def Test_SaveCurrentTransportationRouteSchedule_TestInsert_ExpectPersisted(
       transportation_route_schedule_provider_conn: sqlite3.Connection ) -> None:
    schedule = TransportationCurrentRouteSchedule(
       route='summer',
-      start_date='2026-05-01',
-      end_date='2026-09-30' )
+      start_date=DATE_2026_05_01,
+      end_date=DATE_2026_09_30 )
 
    saved = TransportationRouteScheduleProvider.save_current_transportation_route_schedule(
       transportation_route_schedule_provider_conn,
@@ -82,8 +86,8 @@ def Test_SaveCurrentTransportationRouteSchedule_TestInsert_ExpectPersisted(
    assert saved is True
    assert row is not None
    assert row[ 'ROUTE' ] == 'summer'
-   assert row[ 'SCHEDULE_START_DATE' ] == '2026-05-01'
-   assert row[ 'SCHEDULE_END_DATE' ] == '2026-09-30'
+   assert row[ 'SCHEDULE_START_DATE' ] == DATE_2026_05_01
+   assert row[ 'SCHEDULE_END_DATE' ] == DATE_2026_09_30
 
 
 def Test_SaveCurrentTransportationRouteSchedule_TestReplace_ExpectUpdatedRoute(
@@ -104,15 +108,15 @@ def Test_SaveCurrentTransportationRouteSchedule_TestReplace_ExpectUpdatedRoute(
       TransportationName.ZOOMOBILE,
       TransportationCurrentRouteSchedule(
          route='summer',
-         start_date='2026-05-01',
+         start_date=DATE_2026_05_01,
          end_date=None ) )
    saved = TransportationRouteScheduleProvider.save_current_transportation_route_schedule(
       transportation_route_schedule_provider_conn,
       TransportationName.ZOOMOBILE,
       TransportationCurrentRouteSchedule(
          route='winter',
-         start_date='2026-05-01',
-         end_date='2026-12-31' ) )
+         start_date=DATE_2026_05_01,
+         end_date=DATE_2026_12_31 ) )
 
    row = transportation_route_schedule_provider_conn.execute(
       """   SELECT ROUTE, SCHEDULE_END_DATE
@@ -120,10 +124,10 @@ def Test_SaveCurrentTransportationRouteSchedule_TestReplace_ExpectUpdatedRoute(
             WHERE TRANSPORTATION = ?
               AND SCHEDULE_START_DATE = ?;
       """,
-      ( TransportationName.ZOOMOBILE, '2026-05-01' ),
+      ( TransportationName.ZOOMOBILE, DATE_2026_05_01 ),
    ).fetchone()
 
    assert saved is True
    assert row is not None
    assert row[ 'ROUTE' ] == 'winter'
-   assert row[ 'SCHEDULE_END_DATE' ] == '2026-12-31'
+   assert row[ 'SCHEDULE_END_DATE' ] == DATE_2026_12_31

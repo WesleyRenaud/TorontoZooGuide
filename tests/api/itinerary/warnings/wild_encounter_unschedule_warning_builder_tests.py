@@ -8,17 +8,20 @@ from api.models.wild_encounter_diff import WildEncounterDiff
 from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType
 
+TIME_2_00_PM = '2:00 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 RAINFOREST_ENCOUNTER = 'African Rainforest'
 
 
 def _saved() -> SavedItinerary:
-   start_time = '2:00 PM'
+   start_time = TIME_2_00_PM
    duration_minutes = 8
    return SavedItinerary(
       date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
             species='African Lion',
@@ -33,8 +36,8 @@ def _saved() -> SavedItinerary:
 
 def _validated( encounter: WildEncounterDiff ) -> ValidatedItinerary:
    return ValidatedItinerary(
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animals=[],
       attractions=[],
       guardians_talks=[],
@@ -44,7 +47,7 @@ def _validated( encounter: WildEncounterDiff ) -> ValidatedItinerary:
 
 
 def Test_NewEncountersOverlappingSavedSchedule_TestOverlap_ExpectEncounter() -> None:
-   start_time = '2:00 PM'
+   start_time = TIME_2_00_PM
    duration_minutes = 45
    encounter = WildEncounterDiff(
       name=RAINFOREST_ENCOUNTER,
@@ -80,7 +83,7 @@ def Test_NewEncountersOverlappingSavedSchedule_TestNoOverlap_ExpectEmpty() -> No
 
 
 def Test_BuildIssue_TestEncounters_ExpectUnscheduleIssue() -> None:
-   start_time = '2:00 PM'
+   start_time = TIME_2_00_PM
    duration_minutes = 45
    encounter = WildEncounterDiff(
       name=RAINFOREST_ENCOUNTER,

@@ -7,6 +7,8 @@ import pytest
 from api.guardians.data_access.guardians_talk_animal_provider import GuardiansTalkAnimalProvider
 from api.shared.enums.position import Position
 
+AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
+AFRICA_SAVANNA = 'Africa Savanna'
 
 PROVIDER_SCHEMA = """
 CREATE TABLE GuardiansTalkAnimal (
@@ -41,23 +43,23 @@ def guardians_talk_animal_provider_conn() -> sqlite3.Connection:
       [
          (
             PENGUIN_TALK,
-            'Africa Savanna',
-            'African Penguin',
-            'Africa Savanna',
+            AFRICA_SAVANNA,
+            PENGUIN_TALK,
+            AFRICA_SAVANNA,
             'Outdoor',
          ),
          (
             GORILLA_TALK,
-            'African Rainforest Pavilion',
-            'Western Lowland Gorilla',
-            'African Rainforest Pavilion',
+            AFRICAN_RAINFOREST_PAVILION,
+            GORILLA_TALK,
+            AFRICAN_RAINFOREST_PAVILION,
             'Indoor',
          ),
          (
             LION_TALK,
-            'Africa Savanna',
-            'African Lion',
-            'Africa Savanna',
+            AFRICA_SAVANNA,
+            LION_TALK,
+            AFRICA_SAVANNA,
             None,
          ),
       ],
@@ -87,7 +89,7 @@ def Test_FetchAnimalLinks_TestPenguinTalk_ExpectOutdoorEnclosure(
       PENGUIN_TALK )
 
    assert len( links ) == 1
-   assert links[ Position.FIRST ].species == 'African Penguin'
+   assert links[ Position.FIRST ].species == PENGUIN_TALK
    assert links[ Position.FIRST ].enclosure_name == 'Outdoor'
 
 
@@ -98,7 +100,7 @@ def Test_FetchAnimalLinks_TestGorillaTalk_ExpectIndoorEnclosure(
       GORILLA_TALK )
 
    assert len( links ) == 1
-   assert links[ Position.FIRST ].species == 'Western Lowland Gorilla'
+   assert links[ Position.FIRST ].species == GORILLA_TALK
    assert links[ Position.FIRST ].enclosure_name == 'Indoor'
 
 
@@ -109,5 +111,5 @@ def Test_FetchAnimalLinks_TestLionTalk_ExpectNullEnclosure(
       LION_TALK )
 
    assert len( links ) == 1
-   assert links[ Position.FIRST ].species == 'African Lion'
+   assert links[ Position.FIRST ].species == LION_TALK
    assert links[ Position.FIRST ].enclosure_name is None

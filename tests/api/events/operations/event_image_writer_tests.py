@@ -10,6 +10,7 @@ import pytest
 from api.events.operations.event_image_writer import EventImageWriter
 from tools.checks.website_page import WebsitePage
 
+GLOW_IN_THE_WILD = 'Glow In The Wild'
 
 def image_bytes( kind: str ) -> bytes:
    source = BytesIO()
@@ -23,7 +24,7 @@ def Test_Save_TestPlainImage_ExpectWritesPngForTheEventName(
    monkeypatch.setattr( EventImageWriter, 'FOLDER', tmp_path )
    payload = base64.b64encode( image_bytes( 'WEBP' ) ).decode()
 
-   EventImageWriter.save( 'Glow In The Wild', f'data:image/webp;base64,{ payload }' )
+   EventImageWriter.save( GLOW_IN_THE_WILD, f'data:image/webp;base64,{ payload }' )
 
    saved = ( tmp_path / 'glow-in-the-wild.png' ).read_bytes()
    assert saved.startswith( b'\x89PNG' )
@@ -48,7 +49,7 @@ def Test_Save_TestWebsiteImage_ExpectWritesPng(
    monkeypatch.setattr( WebsitePage, 'fetch_bytes', lambda url: image_bytes( 'JPEG' ) )
 
    EventImageWriter.save(
-      'Glow In The Wild',
+      GLOW_IN_THE_WILD,
       'https://www.torontozoo.com/!/img/event/26/glowthumb1080n.webp',
    )
 

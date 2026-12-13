@@ -8,6 +8,8 @@ from api.shared.enums.position import Position
 from api.shared.opening_schedule_conflict_saver import OpeningScheduleConflictSaver
 from api.types import Types
 
+DATE_2026_06_01 = '2026-06-01'
+DATE_2026_06_30 = '2026-06-30'
 
 class TrimmedConflict( NamedTuple ):
    conflict: object
@@ -29,7 +31,7 @@ class StubConnection():
 
 
 def Test_SaveReplacingOverlaps_TestConflicts_ExpectDeleteInsertAndCommit() -> None:
-   schedule = SampleSchedule( start_date='2026-06-01', end_date='2026-06-30' )
+   schedule = SampleSchedule( start_date=DATE_2026_06_01, end_date=DATE_2026_06_30 )
    conn = StubConnection()
    conflicts = [ object(), object() ]
    deleted: list[ object ] = []
@@ -49,7 +51,7 @@ def Test_SaveReplacingOverlaps_TestConflicts_ExpectDeleteInsertAndCommit() -> No
 
 
 def Test_SaveTrimmingOverlaps_TestConflicts_ExpectTrimInsertAndCommit() -> None:
-   schedule = SampleSchedule( start_date='2026-06-01', end_date='2026-06-30' )
+   schedule = SampleSchedule( start_date=DATE_2026_06_01, end_date=DATE_2026_06_30 )
    conn = StubConnection()
    conflicts = [ object() ]
    trimmed: list[ TrimmedConflict ] = []

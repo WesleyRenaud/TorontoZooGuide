@@ -10,11 +10,12 @@ from api.walk_graph.domain.enclosure_viewing_walk_node import EnclosureViewingWa
 from api.walk_graph.enclosure_viewing_walk_node_lookup import EnclosureViewingWalkNodeLookup
 from api.walk_graph.viewing_walk_node_id_resolver import ViewingWalkNodeIdResolver
 
+ALDABRA_TORTOISE = 'Aldabra Tortoise'
 
 AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
 
 TORTOISE_OUTDOOR: EnclosureViewingWalkNode = {
-   'species': 'Aldabra Tortoise',
+   'species': ALDABRA_TORTOISE,
    'exhibit': AFRICAN_RAINFOREST_PAVILION,
    'enclosure_type': 'Outdoor',
    'x': 47.091,
@@ -27,7 +28,7 @@ WALK_NODE_ROWS = [ TORTOISE_OUTDOOR ]
 
 ENCLOSURE_VIEWING_ROWS = [
    {
-      'species': 'Aldabra Tortoise',
+      'species': ALDABRA_TORTOISE,
       'exhibit': AFRICAN_RAINFOREST_PAVILION,
       'name': 'Outdoor',
       'enclosure_type': 'Outdoor',
@@ -61,7 +62,7 @@ def stub_enclosure_viewing_walk_nodes( monkeypatch: pytest.MonkeyPatch ) -> None
 def Test_Resolve_TestOutdoorAldabraTortoise_ExpectViewingWalkNode(
       stub_enclosure_viewing_walk_nodes: None ) -> None:
    result = ViewingWalkNodeIdResolver.resolve(
-      'Aldabra Tortoise',
+      ALDABRA_TORTOISE,
       AFRICAN_RAINFOREST_PAVILION,
       47.091,
       66.261,

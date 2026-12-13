@@ -11,6 +11,12 @@ import pytest
 from api.events.coordinators.event_coordinator import EventCoordinator
 from api.events.operations.event_image_writer import EventImageWriter
 
+ACTIVE_OPEN_ENDED_EVENT = 'Active open-ended event'
+ACTIVE_RANGED_EVENT = 'Active ranged event'
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_07_01 = '2026-07-01'
+FUTURE_EVENT = 'Future event'
+SECOND_DESCRIPTION = 'Second description.'
 
 EVENT_NAME = 'Conservation Carousel Ride Night'
 EVENT_LOCATION = 'Front Courtyard'
@@ -100,8 +106,8 @@ def Test_CreateEvent_TestDuplicateNameAndStartDate_ExpectRejectsSecondInsert(
 
    result = EventCoordinator.create_event(
       name=EVENT_NAME,
-      location='Africa Savanna',
-      description='Second description.',
+      location=AFRICA_SAVANNA,
+      description=SECOND_DESCRIPTION,
       link='https://www.torontozoo.com/events/two',
       start_date=EVENT_START_DATE,
       end_date=None,
@@ -111,10 +117,10 @@ def Test_CreateEvent_TestDuplicateNameAndStartDate_ExpectRejectsSecondInsert(
 
    result = EventCoordinator.create_event(
       name=EVENT_NAME,
-      location='Africa Savanna',
-      description='Second description.',
+      location=AFRICA_SAVANNA,
+      description=SECOND_DESCRIPTION,
       link='https://www.torontozoo.com/events/two',
-      start_date='2026-07-01',
+      start_date=DATE_2026_07_01,
       end_date=None,
       image=EVENT_IMAGE )
 
@@ -127,8 +133,8 @@ def Test_GetEventsForVisitDate_TestMixedEventDates_ExpectUpcomingAndExcludesExpi
    patch_database_today( monkeypatch, date( 2026, 6, 15 ) )
 
    result = EventCoordinator.create_event(
-      name='Active open-ended event',
-      location='Front Courtyard',
+      name=ACTIVE_OPEN_ENDED_EVENT,
+      location=EVENT_LOCATION,
       description='Still happening.',
       link='https://www.torontozoo.com/events/active',
       start_date='2026-06-01',
@@ -138,22 +144,22 @@ def Test_GetEventsForVisitDate_TestMixedEventDates_ExpectUpcomingAndExcludesExpi
    assert result is True
 
    result = EventCoordinator.create_event(
-      name='Active ranged event',
-      location='Africa Savanna',
+      name=ACTIVE_RANGED_EVENT,
+      location=AFRICA_SAVANNA,
       description='Ends later.',
       link='https://www.torontozoo.com/events/ranged',
       start_date='2026-06-10',
-      end_date='2026-06-30',
+      end_date=EVENT_END_DATE,
       image=EVENT_IMAGE )
 
    assert result is True
 
    result = EventCoordinator.create_event(
-      name='Future event',
+      name=FUTURE_EVENT,
       location='Indo-Malaya',
       description='Starts later.',
       link='https://www.torontozoo.com/events/future',
-      start_date='2026-07-01',
+      start_date=DATE_2026_07_01,
       end_date='2026-07-15',
       image=EVENT_IMAGE )
 
@@ -176,7 +182,7 @@ def Test_GetEventsForVisitDate_TestMixedEventDates_ExpectUpcomingAndExcludesExpi
       year=2026 )
 
    assert [ event.name for event in events ] == [
-      'Active open-ended event',
-      'Active ranged event',
-      'Future event',
+      ACTIVE_OPEN_ENDED_EVENT,
+      ACTIVE_RANGED_EVENT,
+      FUTURE_EVENT,
    ]

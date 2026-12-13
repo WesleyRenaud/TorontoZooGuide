@@ -3,6 +3,8 @@ from __future__ import annotations
 from api.animals.search.animals_matching_query_builder import AnimalsMatchingQueryBuilder
 from api.models.animal import Animal
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
 
 def _animal(
       *,
@@ -16,9 +18,9 @@ def _animal(
 
 
 def Test_Build_TestEmptyQuery_ExpectSortedAllAnimals() -> None:
-   zebra = _animal( species='Zebra', exhibit='Africa Savanna' )
-   african_lion = _animal( species='African Lion', exhibit='Africa Savanna' )
-   masai_giraffe = _animal( species='Masai Giraffe', exhibit='Africa Savanna' )
+   zebra = _animal( species='Zebra', exhibit=AFRICA_SAVANNA )
+   african_lion = _animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA )
+   masai_giraffe = _animal( species='Masai Giraffe', exhibit=AFRICA_SAVANNA )
    animals = [ zebra, african_lion, masai_giraffe ]
    query = ''
 
@@ -32,8 +34,8 @@ def Test_Build_TestEmptyQuery_ExpectSortedAllAnimals() -> None:
 
 
 def Test_Build_TestSpeciesQuery_ExpectMatchingAnimalOnly() -> None:
-   zebra = _animal( species='Zebra', exhibit='Africa Savanna' )
-   african_lion = _animal( species='African Lion', exhibit='Africa Savanna' )
+   zebra = _animal( species='Zebra', exhibit=AFRICA_SAVANNA )
+   african_lion = _animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA )
    animals = [ zebra, african_lion ]
    query = 'zebra'
 
@@ -47,10 +49,10 @@ def Test_SortBySpeciesAndExhibit_TestMixedExhibits_ExpectSpeciesThenExhibitOrder
       species='Zebra',
       exhibit='Tundra Trek',
       enclosure_name='Outdoor' )
-   savanna_zebra = _animal( species='Zebra', exhibit='Africa Savanna' )
+   savanna_zebra = _animal( species='Zebra', exhibit=AFRICA_SAVANNA )
    african_lion = _animal(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Indoor' )
    animals = [ tundra_zebra, savanna_zebra, african_lion ]
 

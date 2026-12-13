@@ -12,6 +12,7 @@ from api_test_support.fake_handler import SentHeader
 from api.shared.enums.position import Position
 from api.static.static_file_sender import StaticFileSender
 
+DOCTYPE_HTML_HTML_HTML = '<!DOCTYPE html><html></html>'
 
 def Test_Send_TestCssFile_ExpectGuessesContentType() -> None:
    handler = FakeHandler()
@@ -65,7 +66,7 @@ def Test_Send_TestAnimalsPageWithModifiedSince_ExpectFullBody() -> None:
 
 def Test_Send_TestPlainHtml_ExpectSendsBody( tmp_path: Path ) -> None:
    page = tmp_path / 'plain.html'
-   page.write_text( '<!DOCTYPE html><html></html>', encoding='utf-8' )
+   page.write_text( DOCTYPE_HTML_HTML_HTML, encoding='utf-8' )
    handler = FakeHandler()
 
    StaticFileSender.send( handler, str( page ), 'text/html' )
@@ -76,7 +77,7 @@ def Test_Send_TestPlainHtml_ExpectSendsBody( tmp_path: Path ) -> None:
 
 def Test_Send_TestPlainHtmlUnmodified_ExpectNotModified( tmp_path: Path ) -> None:
    page = tmp_path / 'plain.html'
-   page.write_text( '<!DOCTYPE html><html></html>', encoding='utf-8' )
+   page.write_text( DOCTYPE_HTML_HTML_HTML, encoding='utf-8' )
    handler = FakeHandler( headers={
       'If-Modified-Since': formatdate( time.time() + 60, usegmt=True ),
    } )

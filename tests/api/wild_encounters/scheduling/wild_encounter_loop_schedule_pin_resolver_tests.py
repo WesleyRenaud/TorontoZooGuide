@@ -12,6 +12,18 @@ from api.walk_graph.master_route_provider import MasterRouteProvider
 from api.wild_encounters.data_access.wild_encounter_meeting_spot_loop_pin_record import WildEncounterMeetingSpotLoopPinRecord
 from api.wild_encounters.scheduling.wild_encounter_loop_schedule_pin_resolver import WildEncounterLoopSchedulePinResolver
 
+AFRICA_SAVANNA = 'Africa Savanna'
+CANADIAN_DOMAIN = 'Canadian Domain'
+GREVY_S_ZEBRA = "Grevy's Zebra"
+GUARDIANS_OF_WHITE_RHINOS = 'Guardians of White Rhinos'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_45_AM = '10:45 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_11_30_AM = '11:30 AM'
+TIME_1_00_PM = '1:00 PM'
+TIME_1_45_PM = '1:45 PM'
+TIME_3_30_PM = '3:30 PM'
+TIME_4_00_PM = '4:00 PM'
 
 CANADIAN_DOMAIN_MEETING_SPOT = 'Wild Encounter - Canadian Domain Meeting Spot'
 MAYAN_TEMPLE_MEETING_SPOT = 'Wild Encounter - Mayan Temple Meeting Spot'
@@ -38,21 +50,21 @@ def _viewing_spot(
 
 CANADIAN_DOMAIN_SAVANNA_MASTER_ROUTE_LOOP = MasterRouteLoop(
    loop_id=CANADIAN_DOMAIN_SAVANNA_LOOP_ID,
-   name='Africa Savanna',
+   name=AFRICA_SAVANNA,
    traversal=ONE_WAY_LOOP_TRAVERSAL,
    viewing_spots=[
       *[
          _viewing_spot(
             species=f'Placeholder { index }',
-            exhibit='Africa Savanna' )
+            exhibit=AFRICA_SAVANNA )
          for index in range( CANADIAN_DOMAIN_PIN_INDEX )
       ],
       _viewing_spot(
-         species="Grevy's Zebra",
-         exhibit='Canadian Domain' ),
+         species=GREVY_S_ZEBRA,
+         exhibit=CANADIAN_DOMAIN ),
       _viewing_spot(
          species='Raccoon',
-         exhibit='Canadian Domain' ),
+         exhibit=CANADIAN_DOMAIN ),
    ],
 )
 
@@ -118,21 +130,21 @@ def stub_wild_encounter_loop_schedule_pin_resolver(
 def Test_Resolve_TestUnpinnedMeetingSpot_ExpectNone(
       stub_wild_encounter_loop_schedule_pin_resolver: None ) -> None:
    wild_encounter = WildEncounter(
-      name='Guardians of White Rhinos',
+      name=GUARDIANS_OF_WHITE_RHINOS,
       meeting_spot=PENGUIN_MEETING_SPOT,
       link='https://example.com',
       x_coord=0.0,
       y_coord=0.0,
-      start_time='10:00 AM',
-      end_time='10:45 AM' )
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_45_AM )
 
    result = WildEncounterLoopSchedulePinResolver.resolve(
       wild_encounter,
       _wild_encounter_stop(
-         item_key='Guardians of White Rhinos',
+         item_key=GUARDIANS_OF_WHITE_RHINOS,
          meeting_spot=PENGUIN_MEETING_SPOT,
-         start_time='10:00 AM',
-         end_time='10:45 AM' ),
+         start_time=TIME_10_00_AM,
+         end_time=TIME_10_45_AM ),
       meeting_spot_loop_pins_by_name=MEETING_SPOT_LOOP_PINS )
 
    assert result is None
@@ -146,16 +158,16 @@ def Test_Resolve_TestBactrianCamelsEurasiaMeetingSpot_ExpectNone(
       link='https://example.com',
       x_coord=0.0,
       y_coord=0.0,
-      start_time='3:30 PM',
-      end_time='4:00 PM' )
+      start_time=TIME_3_30_PM,
+      end_time=TIME_4_00_PM )
 
    result = WildEncounterLoopSchedulePinResolver.resolve(
       wild_encounter,
       _wild_encounter_stop(
          item_key=BACTRIAN_CAMELS_ENCOUNTER,
          meeting_spot=EURASIA_MEETING_SPOT,
-         start_time='3:30 PM',
-         end_time='4:00 PM' ),
+         start_time=TIME_3_30_PM,
+         end_time=TIME_4_00_PM ),
       meeting_spot_loop_pins_by_name=MEETING_SPOT_LOOP_PINS )
 
    assert result is None
@@ -169,8 +181,8 @@ def Test_Resolve_TestCanadianDomainMeetingSpot_ExpectSavannaLoopPin(
       link='https://example.com',
       x_coord=0.0,
       y_coord=0.0,
-      start_time='1:00 PM',
-      end_time='1:45 PM' )
+      start_time=TIME_1_00_PM,
+      end_time=TIME_1_45_PM )
    master_route_loop = LOOPS_BY_ID[ CANADIAN_DOMAIN_SAVANNA_LOOP_ID ]
 
    loop_pin = WildEncounterLoopSchedulePinResolver.resolve(
@@ -178,8 +190,8 @@ def Test_Resolve_TestCanadianDomainMeetingSpot_ExpectSavannaLoopPin(
       _wild_encounter_stop(
          item_key=GRIZZLY_BEAR_ENCOUNTER,
          meeting_spot=CANADIAN_DOMAIN_MEETING_SPOT,
-         start_time='1:00 PM',
-         end_time='1:45 PM' ),
+         start_time=TIME_1_00_PM,
+         end_time=TIME_1_45_PM ),
       meeting_spot_loop_pins_by_name=MEETING_SPOT_LOOP_PINS )
 
    assert loop_pin is not None
@@ -187,7 +199,7 @@ def Test_Resolve_TestCanadianDomainMeetingSpot_ExpectSavannaLoopPin(
    assert loop_pin.viewing_spot_index == CANADIAN_DOMAIN_PIN_INDEX
    assert (
          master_route_loop.viewing_spots[ CANADIAN_DOMAIN_PIN_INDEX ].species
-         == "Grevy's Zebra" )
+         == GREVY_S_ZEBRA )
    assert master_route_loop.viewing_spots[ CANADIAN_DOMAIN_PIN_INDEX + 1 ].species == (
       'Raccoon' )
 
@@ -201,16 +213,16 @@ def Test_Resolve_TestMayanTempleMeetingSpot_ExpectTundraLoopPin(
          link='https://example.com',
          x_coord=0.0,
          y_coord=0.0,
-         start_time='11:00 AM',
-         end_time='11:30 AM' )
+         start_time=TIME_11_00_AM,
+         end_time=TIME_11_30_AM )
 
       loop_pin = WildEncounterLoopSchedulePinResolver.resolve(
          wild_encounter,
          _wild_encounter_stop(
             item_key=encounter_name,
             meeting_spot=MAYAN_TEMPLE_MEETING_SPOT,
-            start_time='11:00 AM',
-            end_time='11:30 AM' ),
+            start_time=TIME_11_00_AM,
+            end_time=TIME_11_30_AM ),
          meeting_spot_loop_pins_by_name=MEETING_SPOT_LOOP_PINS )
 
       assert loop_pin is not None
@@ -231,16 +243,16 @@ def Test_Resolve_TestMissingMasterRouteLoop_ExpectNone(
       link='https://example.com',
       x_coord=0.0,
       y_coord=0.0,
-      start_time='1:00 PM',
-      end_time='1:45 PM' )
+      start_time=TIME_1_00_PM,
+      end_time=TIME_1_45_PM )
 
    result = WildEncounterLoopSchedulePinResolver.resolve(
       wild_encounter,
       _wild_encounter_stop(
          item_key=GRIZZLY_BEAR_ENCOUNTER,
          meeting_spot=CANADIAN_DOMAIN_MEETING_SPOT,
-         start_time='1:00 PM',
-         end_time='1:45 PM' ),
+         start_time=TIME_1_00_PM,
+         end_time=TIME_1_45_PM ),
       meeting_spot_loop_pins_by_name=MEETING_SPOT_LOOP_PINS )
 
    assert result is None
@@ -253,8 +265,8 @@ def Test_Resolve_TestInvalidStopTimes_ExpectNone() -> None:
       link='https://example.com',
       x_coord=0.0,
       y_coord=0.0,
-      start_time='1:00 PM',
-      end_time='1:45 PM' )
+      start_time=TIME_1_00_PM,
+      end_time=TIME_1_45_PM )
 
    result = WildEncounterLoopSchedulePinResolver.resolve(
       wild_encounter,
@@ -262,7 +274,7 @@ def Test_Resolve_TestInvalidStopTimes_ExpectNone() -> None:
          item_key=GRIZZLY_BEAR_ENCOUNTER,
          meeting_spot=CANADIAN_DOMAIN_MEETING_SPOT,
          start_time=None,
-         end_time='1:45 PM' ),
+         end_time=TIME_1_45_PM ),
       meeting_spot_loop_pins_by_name=MEETING_SPOT_LOOP_PINS )
 
    assert result is None

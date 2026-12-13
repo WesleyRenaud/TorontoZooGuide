@@ -4,6 +4,7 @@ from typing import NamedTuple
 
 from tools.checks.restroom_notice_reader import RestroomNoticeReader
 
+ZOOTIQUE_RESTROOM = 'Zootique Restroom'
 
 class RestroomNotice( NamedTuple ):
    restroom: str
@@ -59,7 +60,7 @@ def Test_Read_TestWeekdayWashroom_ExpectAlert() -> None:
       ),
    ] )
 
-   assert found == [ RestroomNotice( 'Zootique Restroom', False ) ]
+   assert found == [ RestroomNotice( ZOOTIQUE_RESTROOM, False ) ]
 
 
 def Test_Read_TestOpenLate_ExpectAlert() -> None:
@@ -71,7 +72,7 @@ def Test_Read_TestOpenLate_ExpectAlert() -> None:
       ),
    ] )
 
-   assert found == [ RestroomNotice( 'Zootique Restroom', False ) ]
+   assert found == [ RestroomNotice( ZOOTIQUE_RESTROOM, False ) ]
 
 
 def Test_Read_TestFrontEntrance_ExpectClosure() -> None:

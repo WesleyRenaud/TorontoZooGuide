@@ -6,11 +6,12 @@ from pathlib import Path
 from api.walk_graph.data_access.enclosure_viewing_walk_node_provider import EnclosureViewingWalkNodeProvider
 from api.walk_graph.domain.enclosure_viewing_walk_node import EnclosureViewingWalkNode
 
+AFRICA_SAVANNA = 'Africa Savanna'
 
 PROVIDER_RECORDS: list[ EnclosureViewingWalkNode ] = [
    {
       'species': 'Antelope',
-      'exhibit': 'Africa Savanna',
+      'exhibit': AFRICA_SAVANNA,
       'enclosure_type': 'Outdoor',
       'x': 30.0,
       'y': 40.0,
@@ -19,7 +20,7 @@ PROVIDER_RECORDS: list[ EnclosureViewingWalkNode ] = [
    },
    {
       'species': 'Zebra',
-      'exhibit': 'Africa Savanna',
+      'exhibit': AFRICA_SAVANNA,
       'enclosure_type': 'Outdoor',
       'x': 31.0,
       'y': 41.0,

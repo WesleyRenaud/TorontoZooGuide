@@ -6,6 +6,7 @@ from api.models.itinerary_transportation_station import ItineraryTransportationS
 from api.shared.enums.itinerary_transportation_station_role import ItineraryTransportationStationRole
 from api.shared.value_conversion import ValueConversion
 
+TIME_11_30_AM = '11:30 AM'
 
 def Test_ToDict_TestZoomobile_ExpectSerializedFields() -> None:
    transportation = ItineraryTransportation(
@@ -14,14 +15,14 @@ def Test_ToDict_TestZoomobile_ExpectSerializedFields() -> None:
       old_likelihood=1,
       likelihood=3,
       start_time='11:00 AM',
-      end_time='11:30 AM',
+      end_time=TIME_11_30_AM,
       legs=[
          ItineraryTransportationLeg(
             transportation='Zoomobile',
             added_as_attraction=False,
             from_station='Main',
             to_station='Canada',
-            start_time='11:30 AM',
+            start_time=TIME_11_30_AM,
             end_time='11:45 AM' ),
       ],
       stations=[

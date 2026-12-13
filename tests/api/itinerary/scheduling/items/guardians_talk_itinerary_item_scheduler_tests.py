@@ -17,37 +17,46 @@ from api.itinerary.scheduling.items.itinerary_save_result_builder import Itinera
 from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.shared.enums import ItineraryErrorType
 
+AMERICAS_PAVILION = 'Americas Pavilion'
+DATE_2026_06_20 = '2026-06-20'
+NORTH_AMERICAN_RIVER_OTTER = 'North American River Otter'
+TIME_14_00 = '14:00'
+TIME_2_00_PM = '2:00 PM'
+TIME_2_15_PM = '2:15 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
+TURTLE_TALK = 'Turtle Talk'
 
 SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-20',
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   date_value=DATE_2026_06_20,
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
 )
 
 TALK_KEY = GuardiansTalkScheduleItemKey(
-   name='Turtle Talk',
-   start_time='14:00',
+   name=TURTLE_TALK,
+   start_time=TIME_14_00,
 )
 
 TALK_DIFF = GuardiansTalkDiff(
-   name='Turtle Talk',
+   name=TURTLE_TALK,
    is_deleted=False,
-   start_time='2:00 PM',
-   end_time='2:15 PM',
-   location='Americas Pavilion',
+   start_time=TIME_2_00_PM,
+   end_time=TIME_2_15_PM,
+   location=AMERICAS_PAVILION,
 )
 
 OTTER_TALK_KEY = GuardiansTalkScheduleItemKey(
-   name='North American River Otter',
-   start_time='14:00',
+   name=NORTH_AMERICAN_RIVER_OTTER,
+   start_time=TIME_14_00,
 )
 
 OTTER_TALK_DIFF = GuardiansTalkDiff(
-   name='North American River Otter',
+   name=NORTH_AMERICAN_RIVER_OTTER,
    is_deleted=False,
-   start_time='2:00 PM',
+   start_time=TIME_2_00_PM,
    end_time='2:30 PM',
-   location='Americas Pavilion',
+   location=AMERICAS_PAVILION,
 )
 
 ITINERARY_CONTEXT = {
@@ -107,14 +116,14 @@ def Test_Schedule_TestAlreadyScheduledTalk_ExpectItemAlreadyScheduled(
    monkeypatch.setattr(
       'api.itinerary.scheduling.items.guardians_talk_itinerary_item_scheduler.ItineraryProvider.fetch_saved_itinerary',
       lambda conn: SavedItinerary(
-         date_value='2026-06-20',
-         arrival_time='9:30 AM',
-         departure_time='5:00 PM',
+         date_value=DATE_2026_06_20,
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_5_00_PM,
          guardians_talk_rows=[
             ItineraryGuardiansTalkRecord(
-               talk_name='Turtle Talk',
-               start_time='2:00 PM',
-               end_time='2:15 PM',
+               talk_name=TURTLE_TALK,
+               start_time=TIME_2_00_PM,
+               end_time=TIME_2_15_PM,
                is_deleted=False,
             ),
          ],
@@ -142,7 +151,7 @@ def Test_Schedule_TestTalkNotOnDaySchedule_ExpectTypedError(
       GuardiansTalkItineraryItemScheduler,
       '_guardians_talk_diff_for_saved_itinerary_day',
       lambda *args, **kwargs: GuardiansTalkDiff(
-         name='Turtle Talk',
+         name=TURTLE_TALK,
          is_deleted=True ) )
 
    result = GuardiansTalkItineraryItemScheduler.schedule(
@@ -194,9 +203,9 @@ def Test_Schedule_TestOverlapWithConfirmation_ExpectBulkReschedule(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    reschedule_called = False
    saved_itinerary = SavedItinerary(
-      date_value='2026-06-20',
+      date_value=DATE_2026_06_20,
       arrival_time='9:00 AM',
-      departure_time='5:00 PM',
+      departure_time=TIME_5_00_PM,
    )
 
    monkeypatch.setattr(
@@ -310,18 +319,18 @@ def Test_Schedule_TestValidTalk_ExpectCoverForActivity(
 
    assert result.status == ItineraryErrorType.SUCCESS
    assert captured[ 'cover' ] == {
-      'start_time': '2:00 PM',
-      'end_time': '2:15 PM',
+      'start_time': TIME_2_00_PM,
+      'end_time': TIME_2_15_PM,
    }
 
 
 def Test_GuardiansTalkDiffForSavedItineraryDay_TestCoordinatorLookup_ExpectDiff(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    talk_payload = {
-      'name': 'Turtle Talk',
-      'start_time': '2:00 PM',
-      'end_time': '2:15 PM',
-      'location': 'Americas Pavilion',
+      'name': TURTLE_TALK,
+      'start_time': TIME_2_00_PM,
+      'end_time': TIME_2_15_PM,
+      'location': AMERICAS_PAVILION,
       'is_deleted': False,
    }
    captured: dict[ str, object ] = {}
@@ -348,9 +357,9 @@ def Test_GuardiansTalkDiffForSavedItineraryDay_TestCoordinatorLookup_ExpectDiff(
       TALK_KEY,
       GuardiansCoordinator )
 
-   assert result.name == 'Turtle Talk'
-   assert result.start_time == '2:00 PM'
-   assert captured[ 'talk_name' ] == 'Turtle Talk'
+   assert result.name == TURTLE_TALK
+   assert result.start_time == TIME_2_00_PM
+   assert captured[ 'talk_name' ] == TURTLE_TALK
    assert captured[ 'month' ] == 6
    assert captured[ 'day' ] == 20
    assert captured[ 'year' ] == 2026

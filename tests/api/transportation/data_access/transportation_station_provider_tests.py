@@ -7,6 +7,8 @@ import pytest
 from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.transportation_station_provider import TransportationStationProvider
 
+AFRICA_STOP = 'Africa stop'
+MAIN_BOARDING_AREA = 'Main boarding area'
 
 TRANSPORTATION_STATION_PROVIDER_SCHEMA = """
 CREATE TABLE TransportationStation (
@@ -73,7 +75,7 @@ def _seed_zoomobile_stations( conn: sqlite3.Connection ) -> None:
       conn,
       transportation=TransportationName.ZOOMOBILE,
       name=MAIN,
-      description='Main boarding area',
+      description=MAIN_BOARDING_AREA,
       x_coord=1.0,
       y_coord=2.0,
       is_main_station=1 )
@@ -81,7 +83,7 @@ def _seed_zoomobile_stations( conn: sqlite3.Connection ) -> None:
       conn,
       transportation=TransportationName.ZOOMOBILE,
       name=AFRICA,
-      description='Africa stop',
+      description=AFRICA_STOP,
       x_coord=3.0,
       y_coord=4.0 )
    _insert_station(
@@ -125,10 +127,10 @@ def Test_FetchTransportationStationRecords_TestPopulated_ExpectMappedFields(
 
    by_name = { record.name: record for record in records }
    assert set( by_name ) == { MAIN, AFRICA }
-   assert by_name[ MAIN ].description == 'Main boarding area'
+   assert by_name[ MAIN ].description == MAIN_BOARDING_AREA
    assert by_name[ MAIN ].x_coord == 1.0
    assert by_name[ MAIN ].y_coord == 2.0
-   assert by_name[ AFRICA ].description == 'Africa stop'
+   assert by_name[ AFRICA ].description == AFRICA_STOP
    assert by_name[ AFRICA ].x_coord == 3.0
    assert by_name[ AFRICA ].y_coord == 4.0
 
@@ -139,7 +141,7 @@ def Test_FetchMainTransportationStationRecord_TestMissing_ExpectNone(
       transportation_station_provider_conn,
       transportation=TransportationName.ZOOMOBILE,
       name=AFRICA,
-      description='Africa stop',
+      description=AFRICA_STOP,
       x_coord=3.0,
       y_coord=4.0 )
    transportation_station_provider_conn.commit()
@@ -161,7 +163,7 @@ def Test_FetchMainTransportationStationRecord_TestPresent_ExpectMainStation(
 
    assert record is not None
    assert record.name == MAIN
-   assert record.description == 'Main boarding area'
+   assert record.description == MAIN_BOARDING_AREA
    assert record.x_coord == 1.0
    assert record.y_coord == 2.0
 
@@ -189,6 +191,6 @@ def Test_FetchTransportationStationRecord_TestPresent_ExpectMappedFields(
 
    assert record is not None
    assert record.name == AFRICA
-   assert record.description == 'Africa stop'
+   assert record.description == AFRICA_STOP
    assert record.x_coord == 3.0
    assert record.y_coord == 4.0

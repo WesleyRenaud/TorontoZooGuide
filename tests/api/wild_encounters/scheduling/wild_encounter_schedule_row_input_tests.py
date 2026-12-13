@@ -2,9 +2,12 @@ from __future__ import annotations
 
 from api.wild_encounters.scheduling.wild_encounter_schedule_row_input import WildEncounterScheduleRowInput
 
+TIME_14_00 = '14:00'
+TIME_2_00_PM = '2:00 PM'
+TIME_3_30_PM = '3:30 PM'
 
 WIRE_ROW = {
-   'time': '14:00',
+   'time': TIME_14_00,
    'monday': True,
    'tuesday': False,
    'wednesday': True,
@@ -19,7 +22,7 @@ def Test_FromWire_TestValidRow_ExpectMapsEncounterTimeField() -> None:
    row = WildEncounterScheduleRowInput.from_wire( WIRE_ROW )
 
    assert row == WildEncounterScheduleRowInput(
-      encounter_time='2:00 PM',
+      encounter_time=TIME_2_00_PM,
       monday=True,
       tuesday=False,
       wednesday=True,
@@ -33,7 +36,7 @@ def Test_FromWire_TestValidRow_ExpectMapsEncounterTimeField() -> None:
 def Test_ParseRows_TestEquivalentTimeFormats_ExpectDistinctEncounterTimes() -> None:
    rows = WildEncounterScheduleRowInput.parse_rows( [
       {
-         'time': '3:30 PM',
+         'time': TIME_3_30_PM,
          'monday': True,
          'tuesday': False,
          'wednesday': False,
@@ -53,7 +56,7 @@ def Test_ParseRows_TestEquivalentTimeFormats_ExpectDistinctEncounterTimes() -> N
          'sunday': False,
       },
       {
-         'time': '14:00',
+         'time': TIME_14_00,
          'monday': True,
          'tuesday': False,
          'wednesday': False,
@@ -64,7 +67,7 @@ def Test_ParseRows_TestEquivalentTimeFormats_ExpectDistinctEncounterTimes() -> N
       },
    ] )
 
-   assert [ row.encounter_time for row in rows ] == [ '3:30 PM', '2:00 PM' ]
+   assert [ row.encounter_time for row in rows ] == [ TIME_3_30_PM, TIME_2_00_PM ]
 
 
 def Test_FromWire_TestInvalidRow_ExpectNone() -> None:

@@ -6,6 +6,8 @@ from api.itinerary.routing.itinerary_stop_walk_route_sorter import ItineraryStop
 from api.shared.enums import ScheduleItemKind
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
 
 ENTRANCE_STOP = ItineraryStop(
    schedule_item_kind=ScheduleItemKind.ENTRANCE,
@@ -16,16 +18,16 @@ ENTRANCE_STOP = ItineraryStop(
 UNSCHEDULED_LION_STOP = ItineraryStop(
    schedule_item_kind=ScheduleItemKind.ANIMAL,
    item_key=ViewingSpotNameKey.wire(
-      species='African Lion',
-      exhibit='Africa Savanna' ),
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA ),
    walk_node_ids=[ 'n-2' ],
 )
 
 SCHEDULED_LION_STOP = ItineraryStop(
    schedule_item_kind=ScheduleItemKind.ANIMAL,
    item_key=ViewingSpotNameKey.wire(
-      species='African Lion',
-      exhibit='Africa Savanna' ),
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA ),
    walk_node_ids=[ 'n-2' ],
    is_fixed_time=True,
    start_time='2:00 PM',

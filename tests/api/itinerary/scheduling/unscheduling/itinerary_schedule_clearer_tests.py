@@ -8,6 +8,8 @@ import pytest
 from api.itinerary.scheduling.unscheduling.itinerary_schedule_clearer import ItineraryScheduleClearer
 from api.shared.enums import ItineraryEventType
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
 
 class ScheduledAnimalTimes( NamedTuple ):
    start_time: str | None
@@ -132,7 +134,7 @@ def schedule_clearer_conn() -> sqlite3.Connection:
             )
             VALUES ( ?, ?, NULL, ?, ?, 1 );
       """,
-      ( 'African Lion', 'Africa Savanna', '10:00 AM', '10:08 AM' ) )
+      ( AFRICAN_LION, AFRICA_SAVANNA, '10:00 AM', '10:08 AM' ) )
    conn.execute(
       """   INSERT INTO ItineraryAttraction (
                ATTRACTION,
@@ -174,7 +176,7 @@ def _scheduled_animal_times( conn: sqlite3.Connection ) -> ScheduledAnimalTimes:
             WHERE SPECIES = ?
               AND EXHIBIT = ?;
       """,
-      ( 'African Lion', 'Africa Savanna' ),
+      ( AFRICAN_LION, AFRICA_SAVANNA ),
    ).fetchone()
 
    assert row is not None

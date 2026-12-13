@@ -12,6 +12,7 @@ from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
+TIME_10_00_AM = '10:00 AM'
 
 MAIN = 'Main Zoomobile Station'
 CANADA = 'Canadian Domain Zoomobile Station'
@@ -99,7 +100,7 @@ def Test_ApplyItineraryTransportationSchedule_TestSummerLoop_ExpectTimedLegsAndR
       monkeypatch: pytest.MonkeyPatch ) -> None:
    transportation = TransportationName.ZOOMOBILE
    added_as_attraction = True
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    route = SUMMER_ROUTE
    first_sequence_markers = [ 'm-a', 'm-b' ]
    second_sequence_markers = [ 'm-c' ]
@@ -171,7 +172,7 @@ def Test_ApplyItineraryTransportationSchedule_TestDiscontinuousLegs_ExpectSplitM
       monkeypatch: pytest.MonkeyPatch ) -> None:
    transportation = TransportationName.ZOOMOBILE
    added_as_attraction = True
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    first_sequence_markers = [ 'm-a', 'm-b' ]
    second_sequence_markers = [ 'm-d', 'm-e' ]
    route_marker_sequences = [ first_sequence_markers, second_sequence_markers ]
@@ -244,7 +245,7 @@ def Test_ApplyItineraryTransportationRideSegments_TestEmptyLegs_ExpectFalse(
       schedule_transportation_conn: sqlite3.Connection ) -> None:
    transportation = TransportationName.ZOOMOBILE
    added_as_attraction = True
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    segments = [ ( start_time, [] ) ]
    cur = schedule_transportation_conn.cursor()
 

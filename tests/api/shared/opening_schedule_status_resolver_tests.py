@@ -6,6 +6,9 @@ from datetime import date
 from api.shared.enums.schedule_status import ScheduleStatus
 from api.shared.opening_schedule_status_resolver import OpeningScheduleStatusResolver
 
+AFRICA_RESTAURANT = 'Africa Restaurant'
+DATE_2026_01_01 = '2026-01-01'
+DATE_2026_06_01 = '2026-06-01'
 
 @dataclass
 class SampleOpeningScheduleRecord():
@@ -41,7 +44,7 @@ def _weekday_schedule(
       holidays_only: bool = False,
       schedule_message: str | None = CLOSED_MESSAGE ) -> SampleOpeningScheduleRecord:
    return SampleOpeningScheduleRecord(
-      schedule_start_date='2026-01-01',
+      schedule_start_date=DATE_2026_01_01,
       schedule_end_date=None,
       monday=monday,
       tuesday=False,
@@ -55,10 +58,10 @@ def _weekday_schedule(
 
 
 def Test_GroupRecordsByName_TestDuplicateNames_ExpectGroupedLists() -> None:
-   name = 'Africa Restaurant'
+   name = AFRICA_RESTAURANT
    records = [
       SampleOpeningScheduleRecord(
-         schedule_start_date='2026-01-01',
+         schedule_start_date=DATE_2026_01_01,
          schedule_end_date=None,
          monday=True,
          tuesday=False,
@@ -156,7 +159,7 @@ def Test_GetActiveOpeningScheduleStatus_TestClosedWeekday_ExpectClosedMessage() 
 def Test_GetActiveScheduleOverrideStatus_TestClosedOverride_ExpectClosed() -> None:
    override_message = 'Temporarily closed.'
    override = SampleScheduleOverrideRecord(
-      override_start_date='2026-06-01',
+      override_start_date=DATE_2026_06_01,
       override_end_date=None,
       is_closed=True,
       override_message=override_message )
@@ -188,11 +191,11 @@ def Test_CalculateSeasonalLikelihood_TestNone_ExpectFullLikelihood() -> None:
 def Test_ResolveAmenityLikelihoodAndMessage_TestClosedOverride_ExpectZeroLikelihood() -> None:
    override_message = 'Closed today.'
    override = SampleScheduleOverrideRecord(
-      override_start_date='2026-06-01',
+      override_start_date=DATE_2026_06_01,
       override_end_date=None,
       is_closed=True,
       override_message=override_message )
-   restaurant_name = 'Africa Restaurant'
+   restaurant_name = AFRICA_RESTAURANT
 
    likelihood, message = OpeningScheduleStatusResolver.resolve_amenity_likelihood_and_message(
       name=restaurant_name,
@@ -207,7 +210,7 @@ def Test_ResolveAmenityLikelihoodAndMessage_TestClosedOverride_ExpectZeroLikelih
 
 
 def Test_ResolveAmenityLikelihoodAndMessage_TestUnknownScheduleWithZeroSeasonal_ExpectLikelyClosedMessage() -> None:
-   restaurant_name = 'Africa Restaurant'
+   restaurant_name = AFRICA_RESTAURANT
 
    likelihood, message = OpeningScheduleStatusResolver.resolve_amenity_likelihood_and_message(
       name=restaurant_name,
@@ -237,7 +240,7 @@ def Test_GetActiveOpeningScheduleStatus_TestClosedWithBuilder_ExpectCustomMessag
 
 def Test_GetActiveScheduleOverrideStatus_TestOpenOverride_ExpectOpen() -> None:
    override = SampleScheduleOverrideRecord(
-      override_start_date='2026-06-01',
+      override_start_date=DATE_2026_06_01,
       override_end_date=None,
       is_closed=False,
       override_message=None )

@@ -24,6 +24,19 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.shared.operating_hours import OperatingHours
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_06_20 = '2026-06-20'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_08_AM = '10:08 AM'
+TIME_12_00_PM = '12:00 PM'
+TIME_12_08_PM = '12:08 PM'
+TIME_12_30_PM = '12:30 PM'
+TIME_1_00_PM = '1:00 PM'
+TIME_4_00_PM = '4:00 PM'
+TIME_4_15_PM = '4:15 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 class CommittedTime( NamedTuple ):
    start_time: str
@@ -32,13 +45,13 @@ class CommittedTime( NamedTuple ):
 
 SPLASH_ISLAND = 'Splash Island'
 VISIT_DATE = date( 2026, 6, 20 )
-WEEKEND_HOURS = OperatingHours.from_schedule_times( '12:00 PM', '5:00 PM' )
+WEEKEND_HOURS = OperatingHours.from_schedule_times( TIME_12_00_PM, TIME_5_00_PM )
 assert WEEKEND_HOURS is not None
 
 SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-20',
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   date_value=DATE_2026_06_20,
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
    attraction_rows=[
       ItineraryAttractionRecord(
          attraction=SPLASH_ISLAND,
@@ -78,7 +91,7 @@ def stub_save_result( monkeypatch: pytest.MonkeyPatch ) -> None:
 
 def Test_AttractionHoursAdjustmentForRequestedTime_TestBeforeOpen_ExpectBeforeOpen() -> None:
    result = AttractionItineraryItemScheduler._attraction_hours_adjustment_for_requested_time(
-      '10:00 AM',
+      TIME_10_00_AM,
       duration_seconds=60 * 60,
       attraction_hours=WEEKEND_HOURS )
 
@@ -105,7 +118,7 @@ def Test_AttractionHoursAdjustmentForRequestedTime_TestOverrunClose_ExpectAfterC
 
 def Test_AttractionHoursAdjustmentForRequestedTime_TestWithinHours_ExpectNone() -> None:
    result = AttractionItineraryItemScheduler._attraction_hours_adjustment_for_requested_time(
-      '1:00 PM',
+      TIME_1_00_PM,
       duration_seconds=60 * 60,
       attraction_hours=WEEKEND_HOURS )
 
@@ -133,7 +146,7 @@ def Test_ResolveAdjustedAttractionSlot_TestAfterClose_ExpectSlotEndingAtClose(
       itinerary_context=ITINERARY_CONTEXT )
 
    assert error is None
-   assert slot == ( '4:00 PM', '5:00 PM' )
+   assert slot == ( TIME_4_00_PM, TIME_5_00_PM )
 
 
 def Test_Schedule_TestBeforeOpenWithoutConfirmation_ExpectOutsideHours(
@@ -165,7 +178,7 @@ def Test_Schedule_TestBeforeOpenWithoutConfirmation_ExpectOutsideHours(
    result = AttractionItineraryItemScheduler.schedule(
       scheduler_conn,
       SCHEDULE_ITEM_KEY,
-      ParsedScheduleTimeOptions( start_time='10:00 AM', duration_minutes=None ),
+      ParsedScheduleTimeOptions( start_time=TIME_10_00_AM, duration_minutes=None ),
       itinerary_context=ITINERARY_CONTEXT,
       confirming_schedule_item_not_on_itinerary=False,
       confirming_attraction_outside_operating_hours=False )
@@ -181,7 +194,7 @@ def Test_Schedule_TestCollapsedAttractionWindow_ExpectNoAvailableSlot(
       saved_itinerary=SAVED_ITINERARY,
       window=( DateValues.time_value_in_seconds( '4:20 PM' ), DateValues.time_value_in_seconds( '4:25 PM' ) ),
       visit_date=VISIT_DATE,
-      zoo_operating_hours=OperatingHours.from_schedule_times( '4:00 PM', '4:15 PM' ) )
+      zoo_operating_hours=OperatingHours.from_schedule_times( TIME_4_00_PM, TIME_4_15_PM ) )
 
    assert prepared_window.zoo_operating_hours is not None
 
@@ -194,7 +207,7 @@ def Test_Schedule_TestCollapsedAttractionWindow_ExpectNoAvailableSlot(
    monkeypatch.setattr(
       'api.itinerary.scheduling.items.attraction_itinerary_item_scheduler.AttractionOperatingHoursResolver.fetch_configured_operating_hours_seconds',
       lambda conn, attraction_name, *, visit_date, zoo_operating_hours: (
-         OperatingHours.from_schedule_times( '4:00 PM', '4:15 PM' )
+         OperatingHours.from_schedule_times( TIME_4_00_PM, TIME_4_15_PM )
       ) )
 
    result = AttractionItineraryItemScheduler.schedule(
@@ -212,7 +225,7 @@ def Test_Schedule_TestDefaultTimeAtAttractionOpen_ExpectOpenStart(
       scheduler_conn: sqlite3.Connection,
       stub_save_result: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   zoo_hours = OperatingHours.from_schedule_times( '9:30 AM', '5:00 PM' )
+   zoo_hours = OperatingHours.from_schedule_times( TIME_9_30_AM, TIME_5_00_PM )
    assert zoo_hours is not None
    prepared_window = PreparedScheduleWindow(
       saved_itinerary=SAVED_ITINERARY,
@@ -274,25 +287,25 @@ def Test_Schedule_TestDefaultTimeAtAttractionOpen_ExpectOpenStart(
       confirming_attraction_outside_operating_hours=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ CommittedTime( '12:00 PM', '1:00 PM' ) ]
+   assert committed_times == [ CommittedTime( TIME_12_00_PM, TIME_1_00_PM ) ]
 
 
 def Test_Schedule_TestDefaultTimeAfterPriorAnimal_ExpectAttractionOpenStart(
       scheduler_conn: sqlite3.Connection,
       stub_save_result: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   zoo_hours = OperatingHours.from_schedule_times( '9:30 AM', '5:00 PM' )
+   zoo_hours = OperatingHours.from_schedule_times( TIME_9_30_AM, TIME_5_00_PM )
    assert zoo_hours is not None
    saved_itinerary = SavedItinerary(
-      date_value='2026-06-20',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_20,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
-            start_time='10:00 AM',
-            end_time='10:08 AM',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_08_AM,
          ),
       ],
       attraction_rows=SAVED_ITINERARY.attraction_rows,
@@ -321,19 +334,19 @@ def Test_Schedule_TestDefaultTimeAfterPriorAnimal_ExpectAttractionOpenStart(
       lambda conn, attraction_name: 60 * 60 )
    monkeypatch.setattr(
       'api.itinerary.scheduling.items.attraction_itinerary_item_scheduler.ScheduleItemTravelTimeCalculator.earliest_schedule_start_seconds_with_travel',
-      lambda *args, **kwargs: DateValues.time_value_in_seconds( '10:08 AM' ) )
+      lambda *args, **kwargs: DateValues.time_value_in_seconds( TIME_10_08_AM ) )
    monkeypatch.setattr(
       ItineraryBuilder,
       'build_current',
       lambda saved_itinerary, **context: ItineraryBuilder.build(
-         date='2026-06-20',
+         date=DATE_2026_06_20,
          selected_exhibits=[],
          animals=[
             Animal(
-               species='African Lion',
-               exhibit='Africa Savanna',
-               start_time='10:00 AM',
-               end_time='10:08 AM' ),
+               species=AFRICAN_LION,
+               exhibit=AFRICA_SAVANNA,
+               start_time=TIME_10_00_AM,
+               end_time=TIME_10_08_AM ),
          ],
          attractions=[],
          transportations=[],
@@ -341,8 +354,8 @@ def Test_Schedule_TestDefaultTimeAfterPriorAnimal_ExpectAttractionOpenStart(
          guardians_talks=[],
          wild_encounters=[],
          events=[],
-         arrival_time='9:30 AM',
-         departure_time='5:00 PM' ) )
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_5_00_PM ) )
    monkeypatch.setattr(
       'api.itinerary.scheduling.items.schedule_slot_time_resolver.ScheduleWindowPreparer.prepare_zoo_hours',
       lambda conn, saved_itinerary, **context: prepared_window )
@@ -374,25 +387,25 @@ def Test_Schedule_TestDefaultTimeAfterPriorAnimal_ExpectAttractionOpenStart(
       confirming_attraction_outside_operating_hours=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ CommittedTime( '12:00 PM', '1:00 PM' ) ]
+   assert committed_times == [ CommittedTime( TIME_12_00_PM, TIME_1_00_PM ) ]
 
 
 def Test_Schedule_TestShortVisitWindow_ExpectSlotAfterPriorAnimal(
       scheduler_conn: sqlite3.Connection,
       stub_save_result: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   short_visit_window = ( DateValues.time_value_in_seconds( '12:00 PM' ), DateValues.time_value_in_seconds( '12:30 PM' ) )
-   day_hours_window = ( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) )
+   short_visit_window = ( DateValues.time_value_in_seconds( TIME_12_00_PM ), DateValues.time_value_in_seconds( TIME_12_30_PM ) )
+   day_hours_window = ( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( TIME_5_00_PM ) )
    saved_itinerary = SavedItinerary(
-      date_value='2026-06-20',
-      arrival_time='12:00 PM',
-      departure_time='12:30 PM',
+      date_value=DATE_2026_06_20,
+      arrival_time=TIME_12_00_PM,
+      departure_time=TIME_12_30_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
-            start_time='12:00 PM',
-            end_time='12:08 PM',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
+            start_time=TIME_12_00_PM,
+            end_time=TIME_12_08_PM,
          ),
       ],
       attraction_rows=SAVED_ITINERARY.attraction_rows,
@@ -401,7 +414,7 @@ def Test_Schedule_TestShortVisitWindow_ExpectSlotAfterPriorAnimal(
       saved_itinerary=saved_itinerary,
       window=short_visit_window,
       visit_date=VISIT_DATE,
-      zoo_operating_hours=OperatingHours.from_schedule_times( '9:30 AM', '5:00 PM' ) )
+      zoo_operating_hours=OperatingHours.from_schedule_times( TIME_9_30_AM, TIME_5_00_PM ) )
    committed_times: list[ CommittedTime ] = []
 
    monkeypatch.setattr(
@@ -421,19 +434,19 @@ def Test_Schedule_TestShortVisitWindow_ExpectSlotAfterPriorAnimal(
       lambda conn, attraction_name: 60 * 60 )
    monkeypatch.setattr(
       'api.itinerary.scheduling.items.attraction_itinerary_item_scheduler.ScheduleItemTravelTimeCalculator.earliest_schedule_start_seconds_with_travel',
-      lambda *args, **kwargs: DateValues.time_value_in_seconds( '12:00 PM' ) )
+      lambda *args, **kwargs: DateValues.time_value_in_seconds( TIME_12_00_PM ) )
    monkeypatch.setattr(
       ItineraryBuilder,
       'build_current',
       lambda saved_itinerary, **context: ItineraryBuilder.build(
-         date='2026-06-20',
+         date=DATE_2026_06_20,
          selected_exhibits=[],
          animals=[
             Animal(
-               species='African Lion',
-               exhibit='Africa Savanna',
-               start_time='12:00 PM',
-               end_time='12:08 PM' ),
+               species=AFRICAN_LION,
+               exhibit=AFRICA_SAVANNA,
+               start_time=TIME_12_00_PM,
+               end_time=TIME_12_08_PM ),
          ],
          attractions=[],
          transportations=[],
@@ -441,8 +454,8 @@ def Test_Schedule_TestShortVisitWindow_ExpectSlotAfterPriorAnimal(
          guardians_talks=[],
          wild_encounters=[],
          events=[],
-         arrival_time='12:00 PM',
-         departure_time='12:30 PM' ) )
+         arrival_time=TIME_12_00_PM,
+         departure_time=TIME_12_30_PM ) )
    monkeypatch.setattr(
       'api.itinerary.scheduling.items.schedule_slot_time_resolver.ScheduleWindowPreparer.prepare_zoo_hours',
       lambda conn, saved_itinerary, **context: type(
@@ -478,7 +491,7 @@ def Test_Schedule_TestShortVisitWindow_ExpectSlotAfterPriorAnimal(
       confirming_attraction_outside_operating_hours=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ CommittedTime( '12:30 PM', '1:30 PM' ) ]
+   assert committed_times == [ CommittedTime( TIME_12_30_PM, '1:30 PM' ) ]
 
 
 def Test_Schedule_TestPrepareWindowFailed_ExpectPropagatedResult(
@@ -512,9 +525,9 @@ def Test_Schedule_TestMembershipError_ExpectPropagated(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    prepared_window = PreparedScheduleWindow(
       saved_itinerary=SAVED_ITINERARY,
-      window=( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) ),
+      window=( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
       visit_date=VISIT_DATE,
-      zoo_operating_hours=OperatingHours.from_schedule_times( '9:30 AM', '5:00 PM' ) )
+      zoo_operating_hours=OperatingHours.from_schedule_times( TIME_9_30_AM, TIME_5_00_PM ) )
    membership_error = ItinerarySaveResult(
       status=ItineraryErrorType.ITEM_NOT_ON_ITINERARY,
       reasons=[],
@@ -549,24 +562,24 @@ def Test_Schedule_TestAlreadyScheduled_ExpectItemAlreadyScheduled(
       stub_save_result: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    saved_itinerary = SavedItinerary(
-      date_value='2026-06-20',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_20,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       attraction_rows=[
          ItineraryAttractionRecord(
             attraction=SPLASH_ISLAND,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='12:00 PM',
-            end_time='1:00 PM',
+            start_time=TIME_12_00_PM,
+            end_time=TIME_1_00_PM,
          ),
       ],
    )
    prepared_window = PreparedScheduleWindow(
       saved_itinerary=saved_itinerary,
-      window=( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) ),
+      window=( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
       visit_date=VISIT_DATE,
-      zoo_operating_hours=OperatingHours.from_schedule_times( '9:30 AM', '5:00 PM' ) )
+      zoo_operating_hours=OperatingHours.from_schedule_times( TIME_9_30_AM, TIME_5_00_PM ) )
 
    monkeypatch.setattr(
       'api.itinerary.scheduling.items.attraction_itinerary_item_scheduler.ItineraryProvider.fetch_saved_itinerary',
@@ -598,9 +611,9 @@ def Test_Schedule_TestMissingDuration_ExpectSaveFailed(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    prepared_window = PreparedScheduleWindow(
       saved_itinerary=SAVED_ITINERARY,
-      window=( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) ),
+      window=( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
       visit_date=VISIT_DATE,
-      zoo_operating_hours=OperatingHours.from_schedule_times( '9:30 AM', '5:00 PM' ) )
+      zoo_operating_hours=OperatingHours.from_schedule_times( TIME_9_30_AM, TIME_5_00_PM ) )
 
    monkeypatch.setattr(
       'api.itinerary.scheduling.items.attraction_itinerary_item_scheduler.ItineraryProvider.fetch_saved_itinerary',
@@ -649,7 +662,7 @@ def Test_AttractionHoursAdjustmentForRequestedTime_TestMissingStart_ExpectNone()
 
 def Test_AttractionHoursAdjustmentForRequestedTime_TestMissingHours_ExpectNone() -> None:
    result = AttractionItineraryItemScheduler._attraction_hours_adjustment_for_requested_time(
-      '1:00 PM',
+      TIME_1_00_PM,
       duration_seconds=60 * 60,
       attraction_hours=None )
 
@@ -662,17 +675,17 @@ def Test_ResolveAdjustedAttractionSlot_TestBeforeOpen_ExpectResolverSlot(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    monkeypatch.setattr(
       'api.itinerary.scheduling.items.attraction_itinerary_item_scheduler.ScheduleSlotTimeResolver.resolve',
-      lambda *args, **kwargs: ( ( '12:00 PM', '1:00 PM' ), None ) )
+      lambda *args, **kwargs: ( ( TIME_12_00_PM, TIME_1_00_PM ), None ) )
 
    slot, error = AttractionItineraryItemScheduler._resolve_adjusted_attraction_slot(
       scheduler_conn,
       SAVED_ITINERARY,
-      ( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) ),
+      ( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
       60 * 60,
       hours_adjustment=AttractionHoursScheduleAdjustment.BEFORE_OPEN,
       itinerary_context=ITINERARY_CONTEXT )
 
-   assert slot == ( '12:00 PM', '1:00 PM' )
+   assert slot == ( TIME_12_00_PM, TIME_1_00_PM )
    assert error is None
 
 
@@ -692,7 +705,7 @@ def Test_ResolveAdjustedAttractionSlot_TestAfterCloseNoSlot_ExpectNoAvailableSlo
    slot, error = AttractionItineraryItemScheduler._resolve_adjusted_attraction_slot(
       scheduler_conn,
       SAVED_ITINERARY,
-      ( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) ),
+      ( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
       60 * 60,
       hours_adjustment=AttractionHoursScheduleAdjustment.AFTER_CLOSE,
       itinerary_context=ITINERARY_CONTEXT )
@@ -708,9 +721,9 @@ def Test_Schedule_TestConfirmedOutsideHoursSlotError_ExpectSuppressedSlotError(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    prepared_window = PreparedScheduleWindow(
       saved_itinerary=SAVED_ITINERARY,
-      window=( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) ),
+      window=( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
       visit_date=VISIT_DATE,
-      zoo_operating_hours=OperatingHours.from_schedule_times( '9:30 AM', '5:00 PM' ) )
+      zoo_operating_hours=OperatingHours.from_schedule_times( TIME_9_30_AM, TIME_5_00_PM ) )
    slot_error = ItinerarySaveResult(
       status=ItineraryErrorType.NO_AVAILABLE_SLOT,
       reasons=[],
@@ -739,7 +752,7 @@ def Test_Schedule_TestConfirmedOutsideHoursSlotError_ExpectSuppressedSlotError(
    result = AttractionItineraryItemScheduler.schedule(
       scheduler_conn,
       SCHEDULE_ITEM_KEY,
-      ParsedScheduleTimeOptions( start_time='10:00 AM', duration_minutes=None ),
+      ParsedScheduleTimeOptions( start_time=TIME_10_00_AM, duration_minutes=None ),
       itinerary_context=ITINERARY_CONTEXT,
       confirming_schedule_item_not_on_itinerary=False,
       confirming_attraction_outside_operating_hours=True )

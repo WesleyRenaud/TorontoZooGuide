@@ -24,6 +24,26 @@ from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.data_access.walk_graph_provider import WalkGraphProvider
 from api.walk_graph.domain.walk_graph import WalkGraph
 
+AMUR_TIGER = 'Amur Tiger'
+AUSTRALASIA_PAVILION = 'Australasia Pavilion'
+CONSERVATION_CAROUSEL = 'Conservation Carousel'
+EURASIA_WILDS = 'Eurasia Wilds'
+SOUTHERN_HAIRY_NOSED_WOMBAT = 'Southern Hairy-Nosed Wombat'
+TIME_10_00_AM = '10:00 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_11_30_AM = '11:30 AM'
+TIME_12_00_PM = '12:00 PM'
+TIME_12_30_PM = '12:30 PM'
+TIME_1_00_PM = '1:00 PM'
+TIME_1_08_PM = '1:08 PM'
+TIME_3_00_PM = '3:00 PM'
+TIME_4_00_PM = '4:00 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_5_30_PM = '5:30 PM'
+TIME_6_00_PM = '6:00 PM'
+TIME_6_30_PM = '6:30 PM'
+TIME_9_00_AM = '9:00 AM'
+TIME_9_30_AM = '9:30 AM'
 
 class ViewingSpotKey( NamedTuple ):
    species: str
@@ -33,14 +53,14 @@ class ViewingSpotKey( NamedTuple ):
 
 SPLASH_ISLAND = 'Splash Island'
 KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
-SPLASH_OPEN_SECONDS = DateValues.time_value_in_seconds( '12:00 PM' )
-SPLASH_CLOSE_SECONDS = DateValues.time_value_in_seconds( '5:00 PM' )
+SPLASH_OPEN_SECONDS = DateValues.time_value_in_seconds( TIME_12_00_PM )
+SPLASH_CLOSE_SECONDS = DateValues.time_value_in_seconds( TIME_5_00_PM )
 ZOO_CLOSE_SECONDS = DateValues.time_value_in_seconds( '7:00 PM' )
-TINY_TOUR_END_SECONDS = DateValues.time_value_in_seconds( '11:30 AM' )
+TINY_TOUR_END_SECONDS = DateValues.time_value_in_seconds( TIME_11_30_AM )
 HYENA_TALK_START_SECONDS = DateValues.time_value_in_seconds( '2:00 PM' )
-KANGAROO_CLOSE_TIGHT_SECONDS = DateValues.time_value_in_seconds( '12:30 PM' )
-CAMEL_TALK_START_SECONDS = DateValues.time_value_in_seconds( '12:30 PM' )
-CAMEL_TALK_END_SECONDS = DateValues.time_value_in_seconds( '1:00 PM' )
+KANGAROO_CLOSE_TIGHT_SECONDS = DateValues.time_value_in_seconds( TIME_12_30_PM )
+CAMEL_TALK_START_SECONDS = DateValues.time_value_in_seconds( TIME_12_30_PM )
+CAMEL_TALK_END_SECONDS = DateValues.time_value_in_seconds( TIME_1_00_PM )
 CAMEL_ENCOUNTER_START_SECONDS = DateValues.time_value_in_seconds( '3:30 PM' )
 GREENHOUSE = 'Greenhouse'
 
@@ -147,19 +167,19 @@ def Test_Schedule_TestEarlyExitCases_ExpectUnchangedCursor() -> None:
       loop_id='zoomobile',
       viewing_spot_index=0,
       attraction_name=TransportationName.ZOOMOBILE,
-      open_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '6:00 PM' ) )
+      open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
 
    stops, cursor = LoopUnitAttractionHoursScheduler.schedule(
       object(),
       prepared,
       [ soft_pin ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
    assert stops == [ attraction ]
-   assert cursor == DateValues.time_value_in_seconds( '9:00 AM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_9_00_AM )
 
    prepared_with_loop = PreparedLoopScheduleUnit(
       unit=_loop_unit( 'other-loop', [ attraction ] ),
@@ -169,22 +189,22 @@ def Test_Schedule_TestEarlyExitCases_ExpectUnchangedCursor() -> None:
       prepared_with_loop,
       [ soft_pin ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
    assert stops == [ attraction ]
-   assert cursor == DateValues.time_value_in_seconds( '9:00 AM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_9_00_AM )
 
    stops, cursor = LoopUnitAttractionHoursScheduler.schedule(
       object(),
       prepared_with_loop,
       [],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
    assert stops == [ attraction ]
-   assert cursor == DateValues.time_value_in_seconds( '9:00 AM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_9_00_AM )
 
 
 def Test_EarliestStartSeconds_TestLoopAndPinCases_ExpectOpenOrNone() -> None:
@@ -196,8 +216,8 @@ def Test_EarliestStartSeconds_TestLoopAndPinCases_ExpectOpenOrNone() -> None:
       loop_id='zoomobile',
       viewing_spot_index=0,
       attraction_name=TransportationName.ZOOMOBILE,
-      open_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '6:00 PM' ) )
+      open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
 
    result = LoopUnitAttractionHoursScheduler.earliest_start_seconds(
       object(),
@@ -224,7 +244,7 @@ def Test_EarliestStartSeconds_TestLoopAndPinCases_ExpectOpenOrNone() -> None:
          occupied_seconds=30 * 60 ),
       [ soft_pin ] )
 
-   assert result == DateValues.time_value_in_seconds( '10:00 AM' )
+   assert result == DateValues.time_value_in_seconds( TIME_10_00_AM )
 
 
 def Test_AttractionStopHelpers_TestSoftPinMatching_ExpectExpectedStop() -> None:
@@ -236,14 +256,14 @@ def Test_AttractionStopHelpers_TestSoftPinMatching_ExpectExpectedStop() -> None:
       loop_id='zoomobile',
       viewing_spot_index=0,
       attraction_name=TransportationName.ZOOMOBILE,
-      open_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '6:00 PM' ) )
+      open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
    other = AttractionHoursSoftPin(
       loop_id='carousel',
       viewing_spot_index=0,
-      attraction_name='Conservation Carousel',
-      open_seconds=DateValues.time_value_in_seconds( '9:30 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '6:00 PM' ) )
+      attraction_name=CONSERVATION_CAROUSEL,
+      open_seconds=DateValues.time_value_in_seconds( TIME_9_30_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
 
    result = LoopUnitAttractionHoursScheduler._attraction_stop_for_soft_pin(
       [ attraction ],
@@ -282,14 +302,14 @@ def Test_Schedule_TestSplashBeforeOpen_ExpectHeldUntilOpen(
       prepared,
       [ _splash_soft_pin() ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '9:30 AM' ),
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '9:30 AM' ),
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_9_30_AM ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_30_AM ),
       slot_sink=slot_sink )
 
    assert unscheduled == []
-   assert cursor == DateValues.time_value_in_seconds( '1:00 PM' )
-   assert slot_sink.slots == [ ( splash, '12:00 PM', '1:00 PM' ) ]
+   assert cursor == DateValues.time_value_in_seconds( TIME_1_00_PM )
+   assert slot_sink.slots == [ ( splash, TIME_12_00_PM, TIME_1_00_PM ) ]
 
 
 def Test_Schedule_TestSplashHoursTooShort_ExpectUnscheduled(
@@ -310,13 +330,13 @@ def Test_Schedule_TestSplashHoursTooShort_ExpectUnscheduled(
             close_seconds=SPLASH_OPEN_SECONDS + 5 * 60 ),
       ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
       slot_sink=slot_sink )
 
    assert unscheduled == [ splash ]
-   assert cursor == DateValues.time_value_in_seconds( '9:00 AM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_9_00_AM )
    assert slot_sink.slots == []
 
 
@@ -324,7 +344,7 @@ def Test_Schedule_TestAttractionPastWindowEnd_ExpectUnscheduled(
       scheduler_conn: sqlite3.Connection,
       stub_attraction_hours_scheduling: None ) -> None:
    carousel = ItineraryAttractionRecord(
-      attraction='Conservation Carousel',
+      attraction=CONSERVATION_CAROUSEL,
       old_likelihood=None,
       new_likelihood=100 )
    DURATION_SECONDS_BY_STOP[ id( carousel ) ] = 60 * 60
@@ -334,9 +354,9 @@ def Test_Schedule_TestAttractionPastWindowEnd_ExpectUnscheduled(
    soft_pin = AttractionHoursSoftPin(
       loop_id='carousel',
       viewing_spot_index=0,
-      attraction_name='Conservation Carousel',
-      open_seconds=DateValues.time_value_in_seconds( '9:30 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '6:00 PM' ) )
+      attraction_name=CONSERVATION_CAROUSEL,
+      open_seconds=DateValues.time_value_in_seconds( TIME_9_30_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
    slot_sink = LoopScheduleSlotSink( persist=False )
 
    unscheduled, cursor = LoopUnitAttractionHoursScheduler.schedule(
@@ -344,13 +364,13 @@ def Test_Schedule_TestAttractionPastWindowEnd_ExpectUnscheduled(
       prepared,
       [ soft_pin ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '3:00 PM' ),
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_3_00_PM ),
       window_end_seconds=ZOO_CLOSE_SECONDS,
-      cursor_seconds=DateValues.time_value_in_seconds( '6:30 PM' ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_6_30_PM ),
       slot_sink=slot_sink )
 
    assert unscheduled == [ carousel ]
-   assert cursor == DateValues.time_value_in_seconds( '6:30 PM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_6_30_PM )
    assert slot_sink.slots == []
 
 
@@ -358,8 +378,8 @@ def Test_Schedule_TestBeforeAnimalsPackedContiguously_ExpectEndingAtAttractionOp
       scheduler_conn: sqlite3.Connection,
       stub_attraction_hours_scheduling: None ) -> None:
    wombat = ItineraryAnimalRecord(
-      species='Southern Hairy-Nosed Wombat',
-      exhibit='Australasia Pavilion',
+      species=SOUTHERN_HAIRY_NOSED_WOMBAT,
+      exhibit=AUSTRALASIA_PAVILION,
       enclosure_name='Outdoor',
       old_likelihood=None,
       new_likelihood=100 )
@@ -370,8 +390,8 @@ def Test_Schedule_TestBeforeAnimalsPackedContiguously_ExpectEndingAtAttractionOp
    DURATION_SECONDS_BY_STOP[ id( wombat ) ] = 30 * 60
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
    VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
-      'Southern Hairy-Nosed Wombat',
-      'Australasia Pavilion',
+      SOUTHERN_HAIRY_NOSED_WOMBAT,
+      AUSTRALASIA_PAVILION,
       'Outdoor',
    ) ] = 0
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
@@ -383,7 +403,7 @@ def Test_Schedule_TestBeforeAnimalsPackedContiguously_ExpectEndingAtAttractionOp
       viewing_spot_index=1,
       attraction_name=KANGAROO_WALK_THRU,
       open_seconds=SPLASH_OPEN_SECONDS,
-      close_seconds=DateValues.time_value_in_seconds( '4:00 PM' ) )
+      close_seconds=DateValues.time_value_in_seconds( TIME_4_00_PM ) )
    slot_sink = LoopScheduleSlotSink( persist=False )
 
    unscheduled, cursor = LoopUnitAttractionHoursScheduler.schedule(
@@ -391,16 +411,16 @@ def Test_Schedule_TestBeforeAnimalsPackedContiguously_ExpectEndingAtAttractionOp
       prepared,
       [ soft_pin ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       slot_sink=slot_sink )
 
    assert unscheduled == []
-   assert cursor == DateValues.time_value_in_seconds( '1:00 PM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_1_00_PM )
    assert slot_sink.slots == [
-      ( wombat, '11:30 AM', '12:00 PM' ),
-      ( walk_thru, '12:00 PM', '1:00 PM' ),
+      ( wombat, TIME_11_30_AM, TIME_12_00_PM ),
+      ( walk_thru, TIME_12_00_PM, TIME_1_00_PM ),
    ]
 
 
@@ -420,8 +440,8 @@ def Test_Schedule_TestLatePlaceZoomobile_ExpectRightAlignedBeforeDeadline(
       loop_id='zoomobile',
       viewing_spot_index=0,
       attraction_name=TransportationName.ZOOMOBILE,
-      open_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '6:00 PM' ) )
+      open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
    slot_sink = LoopScheduleSlotSink( persist=False )
 
    unscheduled, cursor = LoopUnitAttractionHoursScheduler.schedule(
@@ -429,23 +449,23 @@ def Test_Schedule_TestLatePlaceZoomobile_ExpectRightAlignedBeforeDeadline(
       prepared,
       [ soft_pin ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       window_end_seconds=SPLASH_OPEN_SECONDS,
-      cursor_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       late_place=True,
       slot_sink=slot_sink )
 
    assert unscheduled == []
    assert cursor == SPLASH_OPEN_SECONDS
-   assert slot_sink.slots == [ ( zoomobile, '10:45 AM', '12:00 PM' ) ]
+   assert slot_sink.slots == [ ( zoomobile, '10:45 AM', TIME_12_00_PM ) ]
 
 
 def Test_Schedule_TestWeaveAnimalsAroundWalkThru_ExpectBeforeAfterOrdering(
       scheduler_conn: sqlite3.Connection,
       stub_attraction_hours_scheduling: None ) -> None:
    wombat = ItineraryAnimalRecord(
-      species='Southern Hairy-Nosed Wombat',
-      exhibit='Australasia Pavilion',
+      species=SOUTHERN_HAIRY_NOSED_WOMBAT,
+      exhibit=AUSTRALASIA_PAVILION,
       enclosure_name='Outdoor',
       old_likelihood=None,
       new_likelihood=100 )
@@ -454,20 +474,20 @@ def Test_Schedule_TestWeaveAnimalsAroundWalkThru_ExpectBeforeAfterOrdering(
       old_likelihood=None,
       new_likelihood=100 )
    tiger = ItineraryAnimalRecord(
-      species='Amur Tiger',
-      exhibit='Eurasia Wilds',
+      species=AMUR_TIGER,
+      exhibit=EURASIA_WILDS,
       old_likelihood=None,
       new_likelihood=100 )
    DURATION_SECONDS_BY_STOP[ id( wombat ) ] = 30 * 60
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
    DURATION_SECONDS_BY_STOP[ id( tiger ) ] = 8 * 60
    VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
-      'Southern Hairy-Nosed Wombat',
-      'Australasia Pavilion',
+      SOUTHERN_HAIRY_NOSED_WOMBAT,
+      AUSTRALASIA_PAVILION,
       'Outdoor',
    ) ] = 0
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( AMUR_TIGER, EURASIA_WILDS, None ) ] = 2
    prepared = PreparedLoopScheduleUnit(
       unit=_loop_unit(
          'australasia',
@@ -478,7 +498,7 @@ def Test_Schedule_TestWeaveAnimalsAroundWalkThru_ExpectBeforeAfterOrdering(
       viewing_spot_index=1,
       attraction_name=KANGAROO_WALK_THRU,
       open_seconds=SPLASH_OPEN_SECONDS,
-      close_seconds=DateValues.time_value_in_seconds( '4:00 PM' ) )
+      close_seconds=DateValues.time_value_in_seconds( TIME_4_00_PM ) )
    slot_sink = LoopScheduleSlotSink( persist=False )
 
    unscheduled, cursor = LoopUnitAttractionHoursScheduler.schedule(
@@ -486,17 +506,17 @@ def Test_Schedule_TestWeaveAnimalsAroundWalkThru_ExpectBeforeAfterOrdering(
       prepared,
       [ soft_pin ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       slot_sink=slot_sink )
 
    assert unscheduled == []
-   assert cursor == DateValues.time_value_in_seconds( '1:08 PM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_1_08_PM )
    assert slot_sink.slots == [
-      ( wombat, '11:30 AM', '12:00 PM' ),
-      ( walk_thru, '12:00 PM', '1:00 PM' ),
-      ( tiger, '1:00 PM', '1:08 PM' ),
+      ( wombat, TIME_11_30_AM, TIME_12_00_PM ),
+      ( walk_thru, TIME_12_00_PM, TIME_1_00_PM ),
+      ( tiger, TIME_1_00_PM, TIME_1_08_PM ),
    ]
 
 
@@ -516,8 +536,8 @@ def Test_Schedule_TestZoomobileAfterTinyTourBeforeHyenaTalk_ExpectSlotInMiddleWi
       loop_id='zoomobile',
       viewing_spot_index=0,
       attraction_name=TransportationName.ZOOMOBILE,
-      open_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '6:00 PM' ) )
+      open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
    slot_sink = LoopScheduleSlotSink( persist=False )
 
    unscheduled, cursor = LoopUnitAttractionHoursScheduler.schedule(
@@ -556,7 +576,7 @@ def Test_Schedule_TestTightKangarooWalkThruHours_ExpectEndingBeforeClose(
       loop_id='australasia',
       viewing_spot_index=1,
       attraction_name=KANGAROO_WALK_THRU,
-      open_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
+      open_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
       close_seconds=KANGAROO_CLOSE_TIGHT_SECONDS )
    slot_sink = LoopScheduleSlotSink( persist=False )
 
@@ -565,9 +585,9 @@ def Test_Schedule_TestTightKangarooWalkThruHours_ExpectEndingBeforeClose(
       prepared,
       [ soft_pin ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
       slot_sink=slot_sink )
 
    assert unscheduled == []
@@ -593,8 +613,8 @@ def Test_Schedule_TestKangarooBeforeCamelTalk_ExpectEndingBeforeTalkStart(
       loop_id='australasia',
       viewing_spot_index=1,
       attraction_name=KANGAROO_WALK_THRU,
-      open_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '3:00 PM' ) )
+      open_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_3_00_PM ) )
    slot_sink = LoopScheduleSlotSink( persist=False )
 
    unscheduled, cursor = LoopUnitAttractionHoursScheduler.schedule(
@@ -602,9 +622,9 @@ def Test_Schedule_TestKangarooBeforeCamelTalk_ExpectEndingBeforeTalkStart(
       prepared,
       [ soft_pin ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
       window_end_seconds=CAMEL_TALK_START_SECONDS,
-      cursor_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
       slot_sink=slot_sink )
 
    assert unscheduled == []
@@ -630,8 +650,8 @@ def Test_Schedule_TestLatePlaceZoomobileAfterCamelTalk_ExpectSlotBeforeEncounter
       loop_id='zoomobile',
       viewing_spot_index=0,
       attraction_name=TransportationName.ZOOMOBILE,
-      open_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '6:00 PM' ) )
+      open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
    slot_sink = LoopScheduleSlotSink( persist=False )
 
    unscheduled, cursor = LoopUnitAttractionHoursScheduler.schedule(
@@ -677,8 +697,8 @@ def Test_Schedule_TestGreenhouseNearKangarooWalkThru_ExpectAdjacentToWalkThru(
       loop_id='australasia',
       viewing_spot_index=1,
       attraction_name=KANGAROO_WALK_THRU,
-      open_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
-      close_seconds=DateValues.time_value_in_seconds( '3:00 PM' ) )
+      open_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
+      close_seconds=DateValues.time_value_in_seconds( TIME_3_00_PM ) )
    slot_sink = LoopScheduleSlotSink( persist=False )
 
    unscheduled, cursor = LoopUnitAttractionHoursScheduler.schedule(
@@ -686,9 +706,9 @@ def Test_Schedule_TestGreenhouseNearKangarooWalkThru_ExpectAdjacentToWalkThru(
       prepared,
       [ soft_pin ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
       window_end_seconds=CAMEL_TALK_START_SECONDS,
-      cursor_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_11_00_AM ),
       slot_sink=slot_sink )
 
    assert unscheduled == []
@@ -701,7 +721,7 @@ def Test_Schedule_TestGreenhouseNearKangarooWalkThru_ExpectAdjacentToWalkThru(
    assert walk_thru_end is not None
    assert greenhouse_start is not None
    assert greenhouse_end is not None
-   assert walk_thru_start >= DateValues.time_value_in_seconds( '11:00 AM' )
+   assert walk_thru_start >= DateValues.time_value_in_seconds( TIME_11_00_AM )
    assert greenhouse_end <= CAMEL_TALK_START_SECONDS
    assert (
       abs( greenhouse_start - walk_thru_end ) <= 45 * 60
@@ -726,21 +746,21 @@ def Test_Schedule_TestPersistErrorFromMissingDuration_ExpectStopsAndUnchangedCur
       prepared,
       [ _splash_soft_pin() ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
       slot_sink=LoopScheduleSlotSink( persist=False ) )
 
    assert unscheduled == [ splash ]
-   assert cursor == DateValues.time_value_in_seconds( '9:00 AM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_9_00_AM )
 
 
 def Test_EarliestStartSeconds_TestBeforeStopsPrepared_ExpectOpenMinusOccupied(
       scheduler_conn: sqlite3.Connection,
       stub_attraction_hours_scheduling: None ) -> None:
    wombat = ItineraryAnimalRecord(
-      species='Southern Hairy-Nosed Wombat',
-      exhibit='Australasia Pavilion',
+      species=SOUTHERN_HAIRY_NOSED_WOMBAT,
+      exhibit=AUSTRALASIA_PAVILION,
       enclosure_name='Outdoor',
       old_likelihood=None,
       new_likelihood=100 )
@@ -751,8 +771,8 @@ def Test_EarliestStartSeconds_TestBeforeStopsPrepared_ExpectOpenMinusOccupied(
    DURATION_SECONDS_BY_STOP[ id( wombat ) ] = 30 * 60
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
    VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
-      'Southern Hairy-Nosed Wombat',
-      'Australasia Pavilion',
+      SOUTHERN_HAIRY_NOSED_WOMBAT,
+      AUSTRALASIA_PAVILION,
       'Outdoor',
    ) ] = 0
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
@@ -761,7 +781,7 @@ def Test_EarliestStartSeconds_TestBeforeStopsPrepared_ExpectOpenMinusOccupied(
       viewing_spot_index=1,
       attraction_name=KANGAROO_WALK_THRU,
       open_seconds=SPLASH_OPEN_SECONDS,
-      close_seconds=DateValues.time_value_in_seconds( '4:00 PM' ) )
+      close_seconds=DateValues.time_value_in_seconds( TIME_4_00_PM ) )
 
    earliest = LoopUnitAttractionHoursScheduler.earliest_start_seconds(
       scheduler_conn,
@@ -778,8 +798,8 @@ def Test_EarliestStartSeconds_TestBeforeStopsPrepareFails_ExpectNone(
       stub_attraction_hours_scheduling: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    wombat = ItineraryAnimalRecord(
-      species='Southern Hairy-Nosed Wombat',
-      exhibit='Australasia Pavilion',
+      species=SOUTHERN_HAIRY_NOSED_WOMBAT,
+      exhibit=AUSTRALASIA_PAVILION,
       enclosure_name='Outdoor',
       old_likelihood=None,
       new_likelihood=100 )
@@ -788,8 +808,8 @@ def Test_EarliestStartSeconds_TestBeforeStopsPrepareFails_ExpectNone(
       old_likelihood=None,
       new_likelihood=100 )
    VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
-      'Southern Hairy-Nosed Wombat',
-      'Australasia Pavilion',
+      SOUTHERN_HAIRY_NOSED_WOMBAT,
+      AUSTRALASIA_PAVILION,
       'Outdoor',
    ) ] = 0
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
@@ -798,7 +818,7 @@ def Test_EarliestStartSeconds_TestBeforeStopsPrepareFails_ExpectNone(
       viewing_spot_index=1,
       attraction_name=KANGAROO_WALK_THRU,
       open_seconds=SPLASH_OPEN_SECONDS,
-      close_seconds=DateValues.time_value_in_seconds( '4:00 PM' ) )
+      close_seconds=DateValues.time_value_in_seconds( TIME_4_00_PM ) )
    monkeypatch.setattr(
       LoopScheduleSlotAssigner,
       'prepare_stops',
@@ -833,13 +853,13 @@ def Test_Schedule_TestMissingAttractionStop_ExpectUnscheduled(
       prepared,
       [ _splash_soft_pin() ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
       slot_sink=slot_sink )
 
    assert unscheduled == [ animal ]
-   assert cursor == DateValues.time_value_in_seconds( '9:00 AM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_9_00_AM )
    assert slot_sink.slots == []
 
 
@@ -848,8 +868,8 @@ def Test_Schedule_TestBeforeStopsSaveFails_ExpectUnscheduled(
       stub_attraction_hours_scheduling: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    wombat = ItineraryAnimalRecord(
-      species='Southern Hairy-Nosed Wombat',
-      exhibit='Australasia Pavilion',
+      species=SOUTHERN_HAIRY_NOSED_WOMBAT,
+      exhibit=AUSTRALASIA_PAVILION,
       enclosure_name='Outdoor',
       old_likelihood=None,
       new_likelihood=100 )
@@ -860,8 +880,8 @@ def Test_Schedule_TestBeforeStopsSaveFails_ExpectUnscheduled(
    DURATION_SECONDS_BY_STOP[ id( wombat ) ] = 30 * 60
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
    VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
-      'Southern Hairy-Nosed Wombat',
-      'Australasia Pavilion',
+      SOUTHERN_HAIRY_NOSED_WOMBAT,
+      AUSTRALASIA_PAVILION,
       'Outdoor',
    ) ] = 0
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
@@ -873,7 +893,7 @@ def Test_Schedule_TestBeforeStopsSaveFails_ExpectUnscheduled(
       viewing_spot_index=1,
       attraction_name=KANGAROO_WALK_THRU,
       open_seconds=SPLASH_OPEN_SECONDS,
-      close_seconds=DateValues.time_value_in_seconds( '4:00 PM' ) )
+      close_seconds=DateValues.time_value_in_seconds( TIME_4_00_PM ) )
    monkeypatch.setattr(
       LoopScheduleSlotAssigner,
       'save',
@@ -884,13 +904,13 @@ def Test_Schedule_TestBeforeStopsSaveFails_ExpectUnscheduled(
       prepared,
       [ soft_pin ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       slot_sink=LoopScheduleSlotSink( persist=False ) )
 
    assert unscheduled == [ wombat, walk_thru ]
-   assert cursor == DateValues.time_value_in_seconds( '10:00 AM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_10_00_AM )
 
 
 def Test_Schedule_TestAfterStopsWontFit_ExpectAttractionScheduledAfterUnscheduled(
@@ -901,14 +921,14 @@ def Test_Schedule_TestAfterStopsWontFit_ExpectAttractionScheduledAfterUnschedule
       old_likelihood=None,
       new_likelihood=100 )
    tiger = ItineraryAnimalRecord(
-      species='Amur Tiger',
-      exhibit='Eurasia Wilds',
+      species=AMUR_TIGER,
+      exhibit=EURASIA_WILDS,
       old_likelihood=None,
       new_likelihood=100 )
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
    DURATION_SECONDS_BY_STOP[ id( tiger ) ] = 60 * 60
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( AMUR_TIGER, EURASIA_WILDS, None ) ] = 2
    prepared = PreparedLoopScheduleUnit(
       unit=_loop_unit( 'australasia', [ walk_thru, tiger ] ),
       occupied_seconds=120 * 60 )
@@ -917,7 +937,7 @@ def Test_Schedule_TestAfterStopsWontFit_ExpectAttractionScheduledAfterUnschedule
       viewing_spot_index=1,
       attraction_name=KANGAROO_WALK_THRU,
       open_seconds=SPLASH_OPEN_SECONDS,
-      close_seconds=DateValues.time_value_in_seconds( '4:00 PM' ) )
+      close_seconds=DateValues.time_value_in_seconds( TIME_4_00_PM ) )
    slot_sink = LoopScheduleSlotSink( persist=False )
 
    unscheduled, cursor = LoopUnitAttractionHoursScheduler.schedule(
@@ -932,7 +952,7 @@ def Test_Schedule_TestAfterStopsWontFit_ExpectAttractionScheduledAfterUnschedule
 
    assert unscheduled == [ tiger ]
    assert cursor == SPLASH_OPEN_SECONDS + 60 * 60
-   assert slot_sink.slots == [ ( walk_thru, '12:00 PM', '1:00 PM' ) ]
+   assert slot_sink.slots == [ ( walk_thru, TIME_12_00_PM, TIME_1_00_PM ) ]
 
 
 def Test_Schedule_TestAfterStopsSaveFails_ExpectAttractionKeptAfterUnscheduled(
@@ -944,14 +964,14 @@ def Test_Schedule_TestAfterStopsSaveFails_ExpectAttractionKeptAfterUnscheduled(
       old_likelihood=None,
       new_likelihood=100 )
    tiger = ItineraryAnimalRecord(
-      species='Amur Tiger',
-      exhibit='Eurasia Wilds',
+      species=AMUR_TIGER,
+      exhibit=EURASIA_WILDS,
       old_likelihood=None,
       new_likelihood=100 )
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
    DURATION_SECONDS_BY_STOP[ id( tiger ) ] = 8 * 60
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( AMUR_TIGER, EURASIA_WILDS, None ) ] = 2
    prepared = PreparedLoopScheduleUnit(
       unit=_loop_unit( 'australasia', [ walk_thru, tiger ] ),
       occupied_seconds=68 * 60 )
@@ -960,7 +980,7 @@ def Test_Schedule_TestAfterStopsSaveFails_ExpectAttractionKeptAfterUnscheduled(
       viewing_spot_index=1,
       attraction_name=KANGAROO_WALK_THRU,
       open_seconds=SPLASH_OPEN_SECONDS,
-      close_seconds=DateValues.time_value_in_seconds( '4:00 PM' ) )
+      close_seconds=DateValues.time_value_in_seconds( TIME_4_00_PM ) )
    save_results = [ True, False ]
 
    def save(
@@ -979,7 +999,7 @@ def Test_Schedule_TestAfterStopsSaveFails_ExpectAttractionKeptAfterUnscheduled(
       [ soft_pin ],
       blockers=[],
       window_start_seconds=SPLASH_OPEN_SECONDS,
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       cursor_seconds=SPLASH_OPEN_SECONDS,
       slot_sink=LoopScheduleSlotSink( persist=False ) )
 
@@ -1000,9 +1020,9 @@ def Test_ScheduleStopsAroundAttractionHours_TestNoneLoopId_ExpectPersistError(
          prepared,
          [ _splash_soft_pin() ],
          blockers=[],
-         window_start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-         window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
-         cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) )
+         window_start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+         window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
+         cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) )
 
    assert raised.value.stops == [ splash ]
 
@@ -1012,8 +1032,8 @@ def Test_Schedule_TestBeforeStopsPrepareFails_ExpectUnscheduled(
       stub_attraction_hours_scheduling: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    wombat = ItineraryAnimalRecord(
-      species='Southern Hairy-Nosed Wombat',
-      exhibit='Australasia Pavilion',
+      species=SOUTHERN_HAIRY_NOSED_WOMBAT,
+      exhibit=AUSTRALASIA_PAVILION,
       enclosure_name='Outdoor',
       old_likelihood=None,
       new_likelihood=100 )
@@ -1022,8 +1042,8 @@ def Test_Schedule_TestBeforeStopsPrepareFails_ExpectUnscheduled(
       old_likelihood=None,
       new_likelihood=100 )
    VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
-      'Southern Hairy-Nosed Wombat',
-      'Australasia Pavilion',
+      SOUTHERN_HAIRY_NOSED_WOMBAT,
+      AUSTRALASIA_PAVILION,
       'Outdoor',
    ) ] = 0
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
@@ -1035,7 +1055,7 @@ def Test_Schedule_TestBeforeStopsPrepareFails_ExpectUnscheduled(
       viewing_spot_index=1,
       attraction_name=KANGAROO_WALK_THRU,
       open_seconds=SPLASH_OPEN_SECONDS,
-      close_seconds=DateValues.time_value_in_seconds( '4:00 PM' ) )
+      close_seconds=DateValues.time_value_in_seconds( TIME_4_00_PM ) )
    monkeypatch.setattr(
       LoopScheduleSlotAssigner,
       'prepare_stops',
@@ -1046,13 +1066,13 @@ def Test_Schedule_TestBeforeStopsPrepareFails_ExpectUnscheduled(
       prepared,
       [ soft_pin ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       slot_sink=LoopScheduleSlotSink( persist=False ) )
 
    assert unscheduled == [ wombat, walk_thru ]
-   assert cursor == DateValues.time_value_in_seconds( '10:00 AM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_10_00_AM )
 
 
 def Test_Schedule_TestBeforeStopsAssignNone_ExpectUnscheduled(
@@ -1060,8 +1080,8 @@ def Test_Schedule_TestBeforeStopsAssignNone_ExpectUnscheduled(
       stub_attraction_hours_scheduling: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    wombat = ItineraryAnimalRecord(
-      species='Southern Hairy-Nosed Wombat',
-      exhibit='Australasia Pavilion',
+      species=SOUTHERN_HAIRY_NOSED_WOMBAT,
+      exhibit=AUSTRALASIA_PAVILION,
       enclosure_name='Outdoor',
       old_likelihood=None,
       new_likelihood=100 )
@@ -1072,8 +1092,8 @@ def Test_Schedule_TestBeforeStopsAssignNone_ExpectUnscheduled(
    DURATION_SECONDS_BY_STOP[ id( wombat ) ] = 30 * 60
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
    VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
-      'Southern Hairy-Nosed Wombat',
-      'Australasia Pavilion',
+      SOUTHERN_HAIRY_NOSED_WOMBAT,
+      AUSTRALASIA_PAVILION,
       'Outdoor',
    ) ] = 0
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
@@ -1085,7 +1105,7 @@ def Test_Schedule_TestBeforeStopsAssignNone_ExpectUnscheduled(
       viewing_spot_index=1,
       attraction_name=KANGAROO_WALK_THRU,
       open_seconds=SPLASH_OPEN_SECONDS,
-      close_seconds=DateValues.time_value_in_seconds( '4:00 PM' ) )
+      close_seconds=DateValues.time_value_in_seconds( TIME_4_00_PM ) )
    monkeypatch.setattr(
       LoopScheduleSlotAssigner,
       'assign_contiguous_ending_by',
@@ -1096,13 +1116,13 @@ def Test_Schedule_TestBeforeStopsAssignNone_ExpectUnscheduled(
       prepared,
       [ soft_pin ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       slot_sink=LoopScheduleSlotSink( persist=False ) )
 
    assert unscheduled == [ wombat, walk_thru ]
-   assert cursor == DateValues.time_value_in_seconds( '10:00 AM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_10_00_AM )
 
 
 def Test_Schedule_TestAttractionScheduleTimeInvalid_ExpectUnscheduled(
@@ -1124,13 +1144,13 @@ def Test_Schedule_TestAttractionScheduleTimeInvalid_ExpectUnscheduled(
       prepared,
       [ _splash_soft_pin() ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
       slot_sink=LoopScheduleSlotSink( persist=False ) )
 
    assert unscheduled == [ splash ]
-   assert cursor == DateValues.time_value_in_seconds( '9:00 AM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_9_00_AM )
 
 
 def Test_Schedule_TestAttractionSaveFails_ExpectUnscheduled(
@@ -1152,13 +1172,13 @@ def Test_Schedule_TestAttractionSaveFails_ExpectUnscheduled(
       prepared,
       [ _splash_soft_pin() ],
       blockers=[],
-      window_start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
-      cursor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
+      window_start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
+      cursor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
       slot_sink=LoopScheduleSlotSink( persist=False ) )
 
    assert unscheduled == [ splash ]
-   assert cursor == DateValues.time_value_in_seconds( '9:00 AM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_9_00_AM )
 
 
 def Test_Schedule_TestAfterStopsPrepareFails_ExpectAttractionUnscheduled(
@@ -1170,14 +1190,14 @@ def Test_Schedule_TestAfterStopsPrepareFails_ExpectAttractionUnscheduled(
       old_likelihood=None,
       new_likelihood=100 )
    tiger = ItineraryAnimalRecord(
-      species='Amur Tiger',
-      exhibit='Eurasia Wilds',
+      species=AMUR_TIGER,
+      exhibit=EURASIA_WILDS,
       old_likelihood=None,
       new_likelihood=100 )
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
    DURATION_SECONDS_BY_STOP[ id( tiger ) ] = 8 * 60
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( AMUR_TIGER, EURASIA_WILDS, None ) ] = 2
    prepared = PreparedLoopScheduleUnit(
       unit=_loop_unit( 'australasia', [ walk_thru, tiger ] ),
       occupied_seconds=68 * 60 )
@@ -1186,7 +1206,7 @@ def Test_Schedule_TestAfterStopsPrepareFails_ExpectAttractionUnscheduled(
       viewing_spot_index=1,
       attraction_name=KANGAROO_WALK_THRU,
       open_seconds=SPLASH_OPEN_SECONDS,
-      close_seconds=DateValues.time_value_in_seconds( '4:00 PM' ) )
+      close_seconds=DateValues.time_value_in_seconds( TIME_4_00_PM ) )
 
    def prepare_stops(
          conn: sqlite3.Connection,
@@ -1194,7 +1214,7 @@ def Test_Schedule_TestAfterStopsPrepareFails_ExpectAttractionUnscheduled(
          stops: list[ LoopScheduleStop.Stop ],
       ) -> list[ TimedLoopScheduleStop ] | None:
       if any(
-            isinstance( stop, ItineraryAnimalRecord ) and stop.species == 'Amur Tiger'
+            isinstance( stop, ItineraryAnimalRecord ) and stop.species == AMUR_TIGER
             for stop in stops ):
          return None
       return [
@@ -1213,7 +1233,7 @@ def Test_Schedule_TestAfterStopsPrepareFails_ExpectAttractionUnscheduled(
       [ soft_pin ],
       blockers=[],
       window_start_seconds=SPLASH_OPEN_SECONDS,
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       cursor_seconds=SPLASH_OPEN_SECONDS,
       slot_sink=LoopScheduleSlotSink( persist=False ) )
 
@@ -1230,14 +1250,14 @@ def Test_Schedule_TestAfterStopsAssignEmpty_ExpectAttractionUnscheduled(
       old_likelihood=None,
       new_likelihood=100 )
    tiger = ItineraryAnimalRecord(
-      species='Amur Tiger',
-      exhibit='Eurasia Wilds',
+      species=AMUR_TIGER,
+      exhibit=EURASIA_WILDS,
       old_likelihood=None,
       new_likelihood=100 )
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
    DURATION_SECONDS_BY_STOP[ id( tiger ) ] = 8 * 60
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( AMUR_TIGER, EURASIA_WILDS, None ) ] = 2
    prepared = PreparedLoopScheduleUnit(
       unit=_loop_unit( 'australasia', [ walk_thru, tiger ] ),
       occupied_seconds=68 * 60 )
@@ -1246,7 +1266,7 @@ def Test_Schedule_TestAfterStopsAssignEmpty_ExpectAttractionUnscheduled(
       viewing_spot_index=1,
       attraction_name=KANGAROO_WALK_THRU,
       open_seconds=SPLASH_OPEN_SECONDS,
-      close_seconds=DateValues.time_value_in_seconds( '4:00 PM' ) )
+      close_seconds=DateValues.time_value_in_seconds( TIME_4_00_PM ) )
    monkeypatch.setattr(
       LoopScheduleSlotAssigner,
       'assign_contiguous_respecting_attraction_hours',
@@ -1258,7 +1278,7 @@ def Test_Schedule_TestAfterStopsAssignEmpty_ExpectAttractionUnscheduled(
       [ soft_pin ],
       blockers=[],
       window_start_seconds=SPLASH_OPEN_SECONDS,
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       cursor_seconds=SPLASH_OPEN_SECONDS,
       slot_sink=LoopScheduleSlotSink( persist=False ) )
 
@@ -1275,14 +1295,14 @@ def Test_Schedule_TestCursorPastWindowEnd_ExpectUnscheduled(
       old_likelihood=None,
       new_likelihood=100 )
    tiger = ItineraryAnimalRecord(
-      species='Amur Tiger',
-      exhibit='Eurasia Wilds',
+      species=AMUR_TIGER,
+      exhibit=EURASIA_WILDS,
       old_likelihood=None,
       new_likelihood=100 )
    DURATION_SECONDS_BY_STOP[ id( walk_thru ) ] = 60 * 60
    DURATION_SECONDS_BY_STOP[ id( tiger ) ] = 8 * 60
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
-   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( 'Amur Tiger', 'Eurasia Wilds', None ) ] = 2
+   VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( AMUR_TIGER, EURASIA_WILDS, None ) ] = 2
    prepared = PreparedLoopScheduleUnit(
       unit=_loop_unit( 'australasia', [ walk_thru, tiger ] ),
       occupied_seconds=68 * 60 )
@@ -1291,15 +1311,15 @@ def Test_Schedule_TestCursorPastWindowEnd_ExpectUnscheduled(
       viewing_spot_index=1,
       attraction_name=KANGAROO_WALK_THRU,
       open_seconds=SPLASH_OPEN_SECONDS,
-      close_seconds=DateValues.time_value_in_seconds( '4:00 PM' ) )
+      close_seconds=DateValues.time_value_in_seconds( TIME_4_00_PM ) )
    monkeypatch.setattr(
       LoopScheduleSlotAssigner,
       'assign_contiguous_respecting_attraction_hours',
       lambda prepared_stops, *, start_seconds, hours_by_attraction_name: (
          [
-            ( tiger, '1:00 PM', '1:08 PM' ),
+            ( tiger, TIME_1_00_PM, TIME_1_08_PM ),
          ],
-         DateValues.time_value_in_seconds( '5:30 PM' ),
+         DateValues.time_value_in_seconds( TIME_5_30_PM ),
       ) )
 
    unscheduled, cursor = LoopUnitAttractionHoursScheduler.schedule(
@@ -1308,12 +1328,12 @@ def Test_Schedule_TestCursorPastWindowEnd_ExpectUnscheduled(
       [ soft_pin ],
       blockers=[],
       window_start_seconds=SPLASH_OPEN_SECONDS,
-      window_end_seconds=DateValues.time_value_in_seconds( '5:00 PM' ),
+      window_end_seconds=DateValues.time_value_in_seconds( TIME_5_00_PM ),
       cursor_seconds=SPLASH_OPEN_SECONDS,
       slot_sink=LoopScheduleSlotSink( persist=False ) )
 
    assert unscheduled == []
-   assert cursor == DateValues.time_value_in_seconds( '5:30 PM' )
+   assert cursor == DateValues.time_value_in_seconds( TIME_5_30_PM )
 
 
 def Test_DurationSecondsOrRaise_TestMissingDuration_ExpectPersistError(

@@ -7,10 +7,11 @@ from api.shared.enums import ScheduleItemKind
 from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.domain.master_route_stop_key_builder import MasterRouteStopKeyBuilder
 
+TIME_10_00_AM = '10:00 AM'
 
 def Test_NameKey_TestRecord_ExpectNormalizedName() -> None:
    transportation = TransportationName.ZOOMOBILE
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    duration_minutes = 75
    record = ItineraryTransportationRecord(
       transportation=transportation,
@@ -28,7 +29,7 @@ def Test_NameKey_TestRecord_ExpectNormalizedName() -> None:
 
 def Test_MasterRouteStopKey_TestRecord_ExpectAttractionStopKey() -> None:
    transportation = TransportationName.ZOOMOBILE
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    duration_minutes = 75
    record = ItineraryTransportationRecord(
       transportation=transportation,
@@ -46,7 +47,7 @@ def Test_MasterRouteStopKey_TestRecord_ExpectAttractionStopKey() -> None:
 
 def Test_ScheduleItemKind_TestRecord_ExpectTransportation() -> None:
    transportation = TransportationName.ZOOMOBILE
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    duration_minutes = 75
    record = ItineraryTransportationRecord(
       transportation=transportation,
@@ -64,7 +65,7 @@ def Test_ScheduleItemKind_TestRecord_ExpectTransportation() -> None:
 
 def Test_Attraction_TestRecord_ExpectTransportationName() -> None:
    transportation = TransportationName.ZOOMOBILE
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    duration_minutes = 75
    record = ItineraryTransportationRecord(
       transportation=transportation,

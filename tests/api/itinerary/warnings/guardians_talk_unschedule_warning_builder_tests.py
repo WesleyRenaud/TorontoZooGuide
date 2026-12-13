@@ -8,22 +8,26 @@ from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType
 
+AFRICA_SAVANNA = 'Africa Savanna'
+TIME_10_00_AM = '10:00 AM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 ZEBRA_TALK = "Grevy's Zebra"
 
 
 def _saved(
       *,
-      animal_start: str | None = '10:00 AM',
+      animal_start: str | None = TIME_10_00_AM,
       animal_end: str | None = '10:08 AM' ) -> SavedItinerary:
    return SavedItinerary(
       date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
             species='African Lion',
-            exhibit='Africa Savanna',
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
             start_time=animal_start,
@@ -34,8 +38,8 @@ def _saved(
 
 def _validated( talk: GuardiansTalkDiff ) -> ValidatedItinerary:
    return ValidatedItinerary(
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animals=[],
       attractions=[],
       guardians_talks=[ talk ],
@@ -45,14 +49,14 @@ def _validated( talk: GuardiansTalkDiff ) -> ValidatedItinerary:
 
 
 def Test_NewTalksOverlappingSavedSchedule_TestOverlap_ExpectTalk() -> None:
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    duration_minutes = 30
    talk = GuardiansTalkDiff(
       name=ZEBRA_TALK,
       is_deleted=False,
       start_time=start_time,
       end_time=DateValues.add_minutes_to_time( start_time, duration_minutes ),
-      location='Africa Savanna' )
+      location=AFRICA_SAVANNA )
    saved = _saved()
    validated = _validated( talk )
 
@@ -64,14 +68,14 @@ def Test_NewTalksOverlappingSavedSchedule_TestOverlap_ExpectTalk() -> None:
 
 
 def Test_BuildIssue_TestTalks_ExpectUnscheduleIssue() -> None:
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    duration_minutes = 30
    talk = GuardiansTalkDiff(
       name=ZEBRA_TALK,
       is_deleted=False,
       start_time=start_time,
       end_time=DateValues.add_minutes_to_time( start_time, duration_minutes ),
-      location='Africa Savanna' )
+      location=AFRICA_SAVANNA )
    talks = [ talk ]
 
    issue = GuardiansTalkUnscheduleWarningBuilder.build_issue( talks )

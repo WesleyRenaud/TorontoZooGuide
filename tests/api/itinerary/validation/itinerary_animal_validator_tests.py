@@ -13,6 +13,7 @@ from api.shared.calendar_dates import DateValues
 from api.shared.constants import Constants
 from api.shared.enums.position import Position
 
+TIME_10_00_AM = '10:00 AM'
 
 VISIT_DATE = date( 2026, 6, 15 )
 COLD_VISIT_DATE = date( 2026, 1, 15 )
@@ -378,7 +379,7 @@ def Test_ValidateOnDateChange_TestColdWeatherOutdoorAldabra_ExpectIndoorSwap(
       species=ALDABRA_OUTDOOR.species,
       exhibit=ALDABRA_OUTDOOR.exhibit,
       enclosure_name=ALDABRA_OUTDOOR.enclosure_name )
-   saved_start = '10:00 AM'
+   saved_start = TIME_10_00_AM
    saved_aldabra = ItineraryAnimalRecord(
       species=ALDABRA_OUTDOOR.species,
       exhibit=ALDABRA_OUTDOOR.exhibit,
@@ -421,7 +422,7 @@ def Test_ValidateOnDateChange_TestDuplicatePreferredHabitat_ExpectSingleSwap(
       species=ALDABRA_OUTDOOR.species,
       exhibit=ALDABRA_OUTDOOR.exhibit,
       enclosure_name=ALDABRA_OUTDOOR.enclosure_name )
-   first_start = '10:00 AM'
+   first_start = TIME_10_00_AM
    second_start = '11:00 AM'
    saved_rows = [
       ItineraryAnimalRecord(

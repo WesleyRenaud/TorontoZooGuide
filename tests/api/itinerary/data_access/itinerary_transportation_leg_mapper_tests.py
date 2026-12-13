@@ -6,11 +6,14 @@ from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 from api.shared.value_conversion import ValueConversion
 
+AFRICA_ZOOMOBILE_STATION = 'Africa Zoomobile Station'
+MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station'
+TIME_11_00_AM = '11:00 AM'
 
 def Test_MapRecord_TestRow_ExpectLegWithBoolean() -> None:
-   from_station = 'Main Zoomobile Station'
-   to_station = 'Africa Zoomobile Station'
-   start_time = '11:00 AM'
+   from_station = MAIN_ZOOMOBILE_STATION
+   to_station = AFRICA_ZOOMOBILE_STATION
+   start_time = TIME_11_00_AM
    duration_minutes = 20
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    transportation = TransportationName.ZOOMOBILE
@@ -35,9 +38,9 @@ def Test_MapRecord_TestRow_ExpectLegWithBoolean() -> None:
 
 
 def Test_MapRecords_TestRows_ExpectLegs() -> None:
-   from_station = 'Main Zoomobile Station'
-   to_station = 'Africa Zoomobile Station'
-   start_time = '11:00 AM'
+   from_station = MAIN_ZOOMOBILE_STATION
+   to_station = AFRICA_ZOOMOBILE_STATION
+   start_time = TIME_11_00_AM
    duration_minutes = 20
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    transportation = TransportationName.ZOOMOBILE

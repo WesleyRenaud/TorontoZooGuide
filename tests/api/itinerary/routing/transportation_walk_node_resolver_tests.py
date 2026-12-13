@@ -13,6 +13,7 @@ from api.request_connection_provider import RequestConnectionProvider
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
+TIME_10_20_AM = '10:20 AM'
 
 MAIN_STATION = 'Main Zoomobile Station'
 CANADA_STATION = 'Canadian Domain Zoomobile Station'
@@ -27,13 +28,13 @@ TRANSPORTATION_LEGS = [
       MAIN_STATION,
       CANADA_STATION,
       '10:00 AM',
-      '10:20 AM',
+      TIME_10_20_AM,
       TransportationName.ZOOMOBILE,
       False ),
    ItineraryTransportationLeg(
       CANADA_STATION,
       EURASIA_STATION,
-      '10:20 AM',
+      TIME_10_20_AM,
       '10:30 AM',
       TransportationName.ZOOMOBILE,
       False ),

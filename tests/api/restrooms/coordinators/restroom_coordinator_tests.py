@@ -20,6 +20,8 @@ from api.restrooms.status.restroom_status_builder import RestroomStatusBuilder
 from api.shared.calendar_dates import DateValues
 from api.types import Types
 
+DATE_2026_09_16 = '2026-09-16'
+
 VISIT_DAY = 15
 VISIT_MONTH = 'June'
 VISIT_YEAR = 2026
@@ -71,7 +73,7 @@ def Test_GetClosedRestroomOptions_TestProviderNames_ExpectReturned(
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       ClosedRestroomNameProvider,
       'fetch_closed_restroom_names',
@@ -80,7 +82,7 @@ def Test_GetClosedRestroomOptions_TestProviderNames_ExpectReturned(
    closed_restroom_options = RestroomCoordinator.get_closed_restroom_options()
 
    assert closed_restroom_options == [ RESTROOM_TITLE ]
-   assert captured == { 'today': '2026-09-16' }
+   assert captured == { 'today': DATE_2026_09_16 }
 
 
 def Test_GetRestroomAlertOptions_TestProviderNames_ExpectReturned(
@@ -97,7 +99,7 @@ def Test_GetRestroomAlertOptions_TestProviderNames_ExpectReturned(
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       RestroomAlertNameProvider,
       'fetch_restroom_alert_names',
@@ -106,7 +108,7 @@ def Test_GetRestroomAlertOptions_TestProviderNames_ExpectReturned(
    restroom_alert_options = RestroomCoordinator.get_restroom_alert_options()
 
    assert restroom_alert_options == [ RESTROOM_TITLE ]
-   assert captured == { 'today': '2026-09-16' }
+   assert captured == { 'today': DATE_2026_09_16 }
 
 
 def Test_GetRestrooms_TestProvidersAndBuilder_ExpectRestrooms(

@@ -20,6 +20,8 @@ from api.shared.enums.opening_schedule_overlap_error_type import OpeningSchedule
 from api.shared.enums.position import Position
 from api.types import Types
 
+TIME_09_30 = '09:30'
+TIME_9_30_AM = '9:30 AM'
 
 ATTRACTION_NAME = 'Conservation Carousel'
 OTHER_ATTRACTION_NAME = 'Zoomobile'
@@ -29,8 +31,8 @@ VISIT_YEAR = 2026
 CLOSURE_START_DATE = '2026-06-01'
 CLOSURE_END_DATE = '2026-06-30'
 CLOSURE_MESSAGE = 'Closed.'
-SCHEDULE_START_DATE = '2026-06-01'
-SCHEDULE_END_DATE = '2026-06-30'
+SCHEDULE_START_DATE = CLOSURE_START_DATE
+SCHEDULE_END_DATE = CLOSURE_END_DATE
 SCHEDULE_MESSAGE = 'Schedule.'
 WEEKDAY_START_TIME = '10:00 AM'
 WEEKDAY_END_TIME = '4:00 PM'
@@ -53,11 +55,11 @@ def _sample_attraction() -> Attraction:
 def _hours_time_bounds() -> AttractionHoursScheduleTimeBounds:
    return AttractionHoursScheduleTimeBounds(
       weekday=AttractionHoursTimeBounds(
-         open_time='09:30',
+         open_time=TIME_09_30,
          close_time='18:00',
          operating_date=WEEKDAY_OPERATING_DATE ),
       weekend_holiday=AttractionHoursTimeBounds(
-         open_time='09:30',
+         open_time=TIME_09_30,
          close_time='19:00',
          operating_date=WEEKEND_OPERATING_DATE ) )
 
@@ -507,12 +509,12 @@ def Test_GetAttractionHoursScheduleTimeBounds_TestHttpRequest_ExpectNormalizedBo
    assert handler.statuses == [ 200 ]
    assert result[ 'success' ] is True
    assert result[ 'weekday' ] == {
-      'openTime': '9:30 AM',
+      'openTime': TIME_9_30_AM,
       'closeTime': '6:00 PM',
       'operatingDate': WEEKDAY_OPERATING_DATE,
    }
    assert result[ 'weekendHoliday' ] == {
-      'openTime': '9:30 AM',
+      'openTime': TIME_9_30_AM,
       'closeTime': '7:00 PM',
       'operatingDate': WEEKEND_OPERATING_DATE,
    }

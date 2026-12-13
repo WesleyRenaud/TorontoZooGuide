@@ -6,13 +6,16 @@ from api.shared.calendar_dates import DateValues
 from api.shared.duration_values import DurationValues
 from api.shared.enums.position import Position
 
+TIME_5_00_PM = '5:00 PM'
+TIME_7_00_PM = '7:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 def Test_FindBeforeOrAfterBounds_TestOpenBeforeWindow_ExpectBeforeSlot() -> None:
    blocker_start = '10:00 AM'
    blocker_duration_minutes = 30
    duration_minutes = 8
-   day_start = '9:30 AM'
-   day_end = '7:00 PM'
+   day_start = TIME_9_30_AM
+   day_end = TIME_7_00_PM
    blockers = [
       TimeBlock(
          start_seconds=DateValues.time_value_in_seconds( blocker_start ),
@@ -34,8 +37,8 @@ def Test_FindBeforeOrAfterBounds_TestOpenBeforeWindow_ExpectBeforeSlot() -> None
 
 
 def Test_FindBeforeOrAfterBounds_TestBeforeBlocked_ExpectAfterSlot() -> None:
-   day_start = '9:30 AM'
-   day_end = '7:00 PM'
+   day_start = TIME_9_30_AM
+   day_end = TIME_7_00_PM
    blocker_duration_minutes = 5
    duration_minutes = 8
    blockers = [
@@ -62,8 +65,8 @@ def Test_FindBeforeOrAfterBounds_TestBeforeBlocked_ExpectAfterSlot() -> None:
 
 def Test_FindBeforeOrAfterBounds_TestNoBlockers_ExpectVisitBoundSlot() -> None:
    duration_minutes = 8
-   day_start = '9:30 AM'
-   day_end = '7:00 PM'
+   day_start = TIME_9_30_AM
+   day_end = TIME_7_00_PM
    visit_end = '4:00 PM'
    visit_gap_minutes = 5
 
@@ -81,8 +84,8 @@ def Test_FindBeforeOrAfterBounds_TestNoBlockers_ExpectVisitBoundSlot() -> None:
 
 
 def Test_FindNext_TestOverlappingBlockers_ExpectSlotAfterBlocker() -> None:
-   day_start = '9:30 AM'
-   day_end = '5:00 PM'
+   day_start = TIME_9_30_AM
+   day_end = TIME_5_00_PM
    blocker_duration_minutes = 8
    duration_minutes = 8
    blockers = [
@@ -107,7 +110,7 @@ def Test_FindNext_TestOverlappingBlockers_ExpectSlotAfterBlocker() -> None:
 
 
 def Test_FindNext_TestWindowTooShort_ExpectNone() -> None:
-   day_start = '9:30 AM'
+   day_start = TIME_9_30_AM
    duration_minutes = 8
    window_minutes = 5
 
@@ -122,7 +125,7 @@ def Test_FindNext_TestWindowTooShort_ExpectNone() -> None:
 
 
 def Test_FindNext_TestAnchorAtDayEnd_ExpectNone() -> None:
-   day_end = '5:00 PM'
+   day_end = TIME_5_00_PM
    duration_minutes = 8
 
    slot = AvailableScheduleSlotFinder.find_next(
@@ -135,7 +138,7 @@ def Test_FindNext_TestAnchorAtDayEnd_ExpectNone() -> None:
 
 
 def Test_FindPrevious_TestFullyBlockedWindow_ExpectNone() -> None:
-   day_start = '9:30 AM'
+   day_start = TIME_9_30_AM
    blocked_until = '12:00 PM'
    duration_minutes = 8
    blockers = [

@@ -7,6 +7,12 @@ import pytest
 from api.animals.data_access.animal_viewing_scope_provider import AnimalViewingScopeProvider
 from api.animals.domain.animal_viewing_scope import AnimalViewingScope
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+CANADIAN_DOMAIN = 'Canadian Domain'
+FEMALE_HERD = 'Female Herd'
+MALE_HERD = 'Male Herd'
+WOOD_BISON = 'Wood Bison'
 
 ENCLOSURE_VIEWING_SCHEMA = """
 CREATE TABLE EnclosureViewing (
@@ -33,8 +39,8 @@ def Test_FetchAnimalViewingScopes_TestNoRows_ExpectEmptyList(
       viewing_scope_conn: sqlite3.Connection ) -> None:
    animal_viewing_scopes = AnimalViewingScopeProvider.fetch_animal_viewing_scopes(
       viewing_scope_conn,
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
    )
 
    assert animal_viewing_scopes == []
@@ -52,27 +58,27 @@ def Test_FetchAnimalViewingScopes_TestNamedAndUnnamed_ExpectSortedNames(
             VALUES ( ?, ?, ?, ? );
       """,
       [
-         ( 'Wood Bison', 'Canadian Domain', 'Female Herd', 'Outdoor' ),
-         ( 'Wood Bison', 'Canadian Domain', 'Male Herd', 'Outdoor' ),
-         ( 'African Lion', 'Africa Savanna', None, 'Outdoor' ),
+         ( WOOD_BISON, CANADIAN_DOMAIN, FEMALE_HERD, 'Outdoor' ),
+         ( WOOD_BISON, CANADIAN_DOMAIN, MALE_HERD, 'Outdoor' ),
+         ( AFRICAN_LION, AFRICA_SAVANNA, None, 'Outdoor' ),
       ],
    )
    viewing_scope_conn.commit()
 
    animal_viewing_scopes = AnimalViewingScopeProvider.fetch_animal_viewing_scopes(
       viewing_scope_conn,
-      species='Wood Bison',
-      exhibit='Canadian Domain',
+      species=WOOD_BISON,
+      exhibit=CANADIAN_DOMAIN,
    )
 
    assert animal_viewing_scopes == [
-      AnimalViewingScope.from_enclosure_name( 'Female Herd' ),
-      AnimalViewingScope.from_enclosure_name( 'Male Herd' ),
+      AnimalViewingScope.from_enclosure_name( FEMALE_HERD ),
+      AnimalViewingScope.from_enclosure_name( MALE_HERD ),
    ]
    animal_viewing_scopes = AnimalViewingScopeProvider.fetch_animal_viewing_scopes(
       viewing_scope_conn,
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
    )
 
    assert animal_viewing_scopes == [

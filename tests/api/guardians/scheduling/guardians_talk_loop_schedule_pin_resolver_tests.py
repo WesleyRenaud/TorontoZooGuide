@@ -13,23 +13,37 @@ from api.walk_graph.domain.master_route_loop import ONE_WAY_LOOP_TRAVERSAL
 from api.walk_graph.domain.viewing_spot_reference import ViewingSpotReference
 from api.walk_graph.master_route_provider import MasterRouteProvider
 
+AFRICAN_LION = 'African Lion'
+AFRICAN_PENGUIN = 'African Penguin'
+AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
+AFRICA_SAVANNA = 'Africa Savanna'
+AMERICAS_PAVILION = 'Americas Pavilion'
+NORTH_AMERICAN_RIVER_OTTER = 'North American River Otter'
+NOT_ON_MASTER_ROUTE = 'Not On Master Route'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_30_AM = '10:30 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_11_30_AM = '11:30 AM'
+TIME_2_00_PM = '2:00 PM'
+TIME_2_30_PM = '2:30 PM'
+WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla'
 
 AFRICA_LOOP = MasterRouteLoop(
    loop_id='africa_savanna_canadian_domain',
-   name='Africa Savanna',
+   name=AFRICA_SAVANNA,
    traversal=ONE_WAY_LOOP_TRAVERSAL,
    viewing_spots=[
       ViewingSpotReference(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          name=None ),
       ViewingSpotReference(
-         species='African Penguin',
-         exhibit='Africa Savanna',
+         species=AFRICAN_PENGUIN,
+         exhibit=AFRICA_SAVANNA,
          name='Outdoor' ),
       ViewingSpotReference(
-         species='African Penguin',
-         exhibit='Africa Savanna',
+         species=AFRICAN_PENGUIN,
+         exhibit=AFRICA_SAVANNA,
          name='Indoor' ),
    ],
 )
@@ -40,42 +54,42 @@ RAINFOREST_LOOP = MasterRouteLoop(
    traversal=ONE_WAY_LOOP_TRAVERSAL,
    viewing_spots=[
       ViewingSpotReference(
-         species='Western Lowland Gorilla',
-         exhibit='African Rainforest Pavilion',
+         species=WESTERN_LOWLAND_GORILLA,
+         exhibit=AFRICAN_RAINFOREST_PAVILION,
          name='Indoor' ),
    ],
 )
 
 AMERICAS_LOOP = MasterRouteLoop(
    loop_id='americas_pavilion',
-   name='Americas Pavilion',
+   name=AMERICAS_PAVILION,
    traversal=ONE_WAY_LOOP_TRAVERSAL,
    viewing_spots=[
       *[
          ViewingSpotReference(
             species=f'Placeholder { index }',
-            exhibit='Americas Pavilion',
+            exhibit=AMERICAS_PAVILION,
             name=None )
          for index in range( 3 )
       ],
       ViewingSpotReference(
-         species='North American River Otter',
-         exhibit='Americas Pavilion',
+         species=NORTH_AMERICAN_RIVER_OTTER,
+         exhibit=AMERICAS_PAVILION,
          name='Outdoor' ),
       *[
          ViewingSpotReference(
             species=f'Placeholder { index }',
-            exhibit='Americas Pavilion',
+            exhibit=AMERICAS_PAVILION,
             name=None )
          for index in range( 3, 10 )
       ],
       ViewingSpotReference(
-         species='North American River Otter',
-         exhibit='Americas Pavilion',
+         species=NORTH_AMERICAN_RIVER_OTTER,
+         exhibit=AMERICAS_PAVILION,
          name='Indoor' ),
       ViewingSpotReference(
          species='American Alligator',
-         exhibit='Americas Pavilion',
+         exhibit=AMERICAS_PAVILION,
          name=None ),
    ],
 )
@@ -87,38 +101,38 @@ LOOPS_BY_ID = {
 }
 
 ANIMAL_LINKS_BY_TALK = {
-   'African Penguin': [
+   AFRICAN_PENGUIN: [
       GuardiansTalkAnimalRecord(
-         talk_name='African Penguin',
-         location='Africa Savanna',
-         species='African Penguin',
-         exhibit='Africa Savanna',
+         talk_name=AFRICAN_PENGUIN,
+         location=AFRICA_SAVANNA,
+         species=AFRICAN_PENGUIN,
+         exhibit=AFRICA_SAVANNA,
          enclosure_name='Outdoor',
       ),
    ],
-   'Western Lowland Gorilla': [
+   WESTERN_LOWLAND_GORILLA: [
       GuardiansTalkAnimalRecord(
-         talk_name='Western Lowland Gorilla',
-         location='African Rainforest Pavilion',
-         species='Western Lowland Gorilla',
-         exhibit='African Rainforest Pavilion',
+         talk_name=WESTERN_LOWLAND_GORILLA,
+         location=AFRICAN_RAINFOREST_PAVILION,
+         species=WESTERN_LOWLAND_GORILLA,
+         exhibit=AFRICAN_RAINFOREST_PAVILION,
          enclosure_name='Indoor',
       ),
    ],
-   'African Lion': [
+   AFRICAN_LION: [
       GuardiansTalkAnimalRecord(
-         talk_name='African Lion',
-         location='Africa Savanna',
-         species='African Lion',
-         exhibit='Africa Savanna',
+         talk_name=AFRICAN_LION,
+         location=AFRICA_SAVANNA,
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
       ),
    ],
-   'North American River Otter': [
+   NORTH_AMERICAN_RIVER_OTTER: [
       GuardiansTalkAnimalRecord(
-         talk_name='North American River Otter',
-         location='Americas Pavilion',
-         species='North American River Otter',
-         exhibit='Americas Pavilion',
+         talk_name=NORTH_AMERICAN_RIVER_OTTER,
+         location=AMERICAS_PAVILION,
+         species=NORTH_AMERICAN_RIVER_OTTER,
+         exhibit=AMERICAS_PAVILION,
          enclosure_name='Indoor',
       ),
    ],
@@ -131,8 +145,8 @@ def _itinerary_stop( *, item_key: str ) -> ItineraryStop:
       item_key=item_key,
       walk_node_ids=( 'v-0436', ),
       is_fixed_time=True,
-      start_time='10:00 AM',
-      end_time='10:30 AM' )
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_30_AM )
 
 
 @pytest.fixture
@@ -151,17 +165,17 @@ def stub_guardians_talk_loop_schedule_pin_resolver(
 def Test_Resolve_TestUnmappedTalk_ExpectNone(
       stub_guardians_talk_loop_schedule_pin_resolver: None ) -> None:
    guardians_talk = GuardiansTalk(
-      name='Not On Master Route',
+      name=NOT_ON_MASTER_ROUTE,
       location='Nowhere',
       x_coord=0.0,
       y_coord=0.0,
-      start_time='10:00 AM',
-      end_time='10:30 AM' )
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_30_AM )
 
    result = GuardiansTalkLoopSchedulePinResolver.resolve(
       None,
       guardians_talk,
-      _itinerary_stop( item_key='Not On Master Route' ) )
+      _itinerary_stop( item_key=NOT_ON_MASTER_ROUTE ) )
 
    assert result is None
 
@@ -169,17 +183,17 @@ def Test_Resolve_TestUnmappedTalk_ExpectNone(
 def Test_Resolve_TestAfricanLionTalk_ExpectSavannaLoopPin(
       stub_guardians_talk_loop_schedule_pin_resolver: None ) -> None:
    guardians_talk = GuardiansTalk(
-      name='African Lion',
-      location='Africa Savanna',
+      name=AFRICAN_LION,
+      location=AFRICA_SAVANNA,
       x_coord=51.138,
       y_coord=41.279,
-      start_time='10:00 AM',
-      end_time='10:30 AM' )
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_30_AM )
 
    loop_pin = GuardiansTalkLoopSchedulePinResolver.resolve(
       None,
       guardians_talk,
-      _itinerary_stop( item_key='African Lion' ) )
+      _itinerary_stop( item_key=AFRICAN_LION ) )
 
    assert loop_pin is not None
    assert loop_pin.loop_id == 'africa_savanna_canadian_domain'
@@ -191,14 +205,14 @@ def Test_Resolve_TestPenguinTalk_ExpectOutdoorEnclosurePin(
    loop_pin = GuardiansTalkLoopSchedulePinResolver.resolve(
       None,
       GuardiansTalk(
-         name='African Penguin',
-         location='Africa Savanna',
+         name=AFRICAN_PENGUIN,
+         location=AFRICA_SAVANNA,
          x_coord=0.0,
          y_coord=0.0,
-         start_time='11:00 AM',
-         end_time='11:30 AM',
+         start_time=TIME_11_00_AM,
+         end_time=TIME_11_30_AM,
       ),
-      _itinerary_stop( item_key='African Penguin' ) )
+      _itinerary_stop( item_key=AFRICAN_PENGUIN ) )
 
    assert loop_pin is not None
    assert loop_pin.loop_id == 'africa_savanna_canadian_domain'
@@ -210,14 +224,14 @@ def Test_Resolve_TestGorillaTalk_ExpectIndoorEnclosurePin(
    loop_pin = GuardiansTalkLoopSchedulePinResolver.resolve(
       None,
       GuardiansTalk(
-         name='Western Lowland Gorilla',
-         location='African Rainforest Pavilion',
+         name=WESTERN_LOWLAND_GORILLA,
+         location=AFRICAN_RAINFOREST_PAVILION,
          x_coord=0.0,
          y_coord=0.0,
-         start_time='11:00 AM',
-         end_time='11:30 AM',
+         start_time=TIME_11_00_AM,
+         end_time=TIME_11_30_AM,
       ),
-      _itinerary_stop( item_key='Western Lowland Gorilla' ) )
+      _itinerary_stop( item_key=WESTERN_LOWLAND_GORILLA ) )
 
    assert loop_pin is not None
    assert loop_pin.loop_id == 'african_rainforest_giraffe'
@@ -229,14 +243,14 @@ def Test_Resolve_TestLionTalk_ExpectNullEnclosurePin(
    loop_pin = GuardiansTalkLoopSchedulePinResolver.resolve(
       None,
       GuardiansTalk(
-         name='African Lion',
-         location='Africa Savanna',
+         name=AFRICAN_LION,
+         location=AFRICA_SAVANNA,
          x_coord=0.0,
          y_coord=0.0,
-         start_time='11:00 AM',
-         end_time='11:30 AM',
+         start_time=TIME_11_00_AM,
+         end_time=TIME_11_30_AM,
       ),
-      _itinerary_stop( item_key='African Lion' ) )
+      _itinerary_stop( item_key=AFRICAN_LION ) )
 
    assert loop_pin is not None
    assert loop_pin.viewing_spot_index == 0
@@ -247,20 +261,20 @@ def Test_Resolve_TestRiverOtterTalk_ExpectAmericasPavilionIndoorPin(
    loop_pin = GuardiansTalkLoopSchedulePinResolver.resolve(
       None,
       GuardiansTalk(
-         name='North American River Otter',
-         location='Americas Pavilion',
+         name=NORTH_AMERICAN_RIVER_OTTER,
+         location=AMERICAS_PAVILION,
          x_coord=0.0,
          y_coord=0.0,
-         start_time='2:00 PM',
-         end_time='2:30 PM',
+         start_time=TIME_2_00_PM,
+         end_time=TIME_2_30_PM,
       ),
       ItineraryStop(
          schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-         item_key='North American River Otter',
+         item_key=NORTH_AMERICAN_RIVER_OTTER,
          walk_node_ids=( 'v-0100', ),
          is_fixed_time=True,
-         start_time='2:00 PM',
-         end_time='2:30 PM' ) )
+         start_time=TIME_2_00_PM,
+         end_time=TIME_2_30_PM ) )
 
    assert loop_pin is not None
    assert loop_pin.loop_id == 'americas_pavilion'
@@ -269,22 +283,22 @@ def Test_Resolve_TestRiverOtterTalk_ExpectAmericasPavilionIndoorPin(
 
 def Test_Resolve_TestInvalidStopTimes_ExpectNone() -> None:
    guardians_talk = GuardiansTalk(
-      name='African Lion',
-      location='Africa Savanna',
+      name=AFRICAN_LION,
+      location=AFRICA_SAVANNA,
       x_coord=0.0,
       y_coord=0.0,
-      start_time='10:00 AM',
-      end_time='10:30 AM' )
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_30_AM )
 
    result = GuardiansTalkLoopSchedulePinResolver.resolve(
       None,
       guardians_talk,
       ItineraryStop(
          schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-         item_key='African Lion',
+         item_key=AFRICAN_LION,
          walk_node_ids=( 'v-0000', ),
          is_fixed_time=True,
          start_time=None,
-         end_time='10:30 AM' ) )
+         end_time=TIME_10_30_AM ) )
 
    assert result is None

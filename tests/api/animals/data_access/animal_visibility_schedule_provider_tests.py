@@ -6,6 +6,12 @@ import pytest
 
 from api.animals.data_access.animal_visibility_schedule_provider import AnimalVisibilityScheduleProvider
 
+DATE_2026_11_02 = '2026-11-02'
+DATE_2026_12_02 = '2026-12-02'
+LION_HOURS = 'Lion hours.'
+TIGER_HOURS = 'Tiger hours.'
+TIME_11_00_AM = '11:00 AM'
+TIME_9_00_AM = '9:00 AM'
 
 LION = 'African Lion'
 TIGER = 'Amur Tiger'
@@ -84,11 +90,11 @@ def Test_FetchAnimalVisibilitySchedules_TestOpenAndDated_ExpectBothRows(
       visibility_schedule_conn,
       TIGER,
       EURASIA,
-      '2026-11-02',
-      '2026-12-02',
+      DATE_2026_11_02,
+      DATE_2026_12_02,
       '10:00 AM',
       '2:00 PM',
-      'Tiger hours.',
+      TIGER_HOURS,
    )
    _insert_schedule(
       visibility_schedule_conn,
@@ -96,9 +102,9 @@ def Test_FetchAnimalVisibilitySchedules_TestOpenAndDated_ExpectBothRows(
       SAVANNA,
       None,
       None,
-      '9:00 AM',
-      '11:00 AM',
-      'Lion hours.',
+      TIME_9_00_AM,
+      TIME_11_00_AM,
+      LION_HOURS,
    )
 
    schedules = AnimalVisibilityScheduleProvider.fetch_animal_visibility_schedules(
@@ -110,9 +116,9 @@ def Test_FetchAnimalVisibilitySchedules_TestOpenAndDated_ExpectBothRows(
    ]
    assert schedules[ 0 ].start_date == None
    assert schedules[ 0 ].end_date == None
-   assert schedules[ 0 ].daily_start_time == '9:00 AM'
-   assert schedules[ 0 ].daily_end_time == '11:00 AM'
-   assert schedules[ 0 ].message == 'Lion hours.'
-   assert schedules[ 1 ].start_date == '2026-11-02'
-   assert schedules[ 1 ].end_date == '2026-12-02'
-   assert schedules[ 1 ].message == 'Tiger hours.'
+   assert schedules[ 0 ].daily_start_time == TIME_9_00_AM
+   assert schedules[ 0 ].daily_end_time == TIME_11_00_AM
+   assert schedules[ 0 ].message == LION_HOURS
+   assert schedules[ 1 ].start_date == DATE_2026_11_02
+   assert schedules[ 1 ].end_date == DATE_2026_12_02
+   assert schedules[ 1 ].message == TIGER_HOURS

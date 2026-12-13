@@ -95,8 +95,8 @@ SPLASH_NAME = 'Splash Island'
 
 OUTSIDE_LION_START = '08:30 AM'
 OUTSIDE_LION_END = '08:45 AM'
-IN_WINDOW_ENCOUNTER_START = '08:45 AM'
-IN_WINDOW_ENCOUNTER_END = '09:30 AM'
+IN_WINDOW_ENCOUNTER_START = OUTSIDE_LION_END
+IN_WINDOW_ENCOUNTER_END = ARRIVAL_TIME
 
 DEPARTURE_LION_START = '3:45 PM'
 DEPARTURE_LION_END = '3:53 PM'
@@ -104,7 +104,7 @@ AFTER_DEPARTURE_CHEETAH_START = '4:30 PM'
 AFTER_DEPARTURE_CHEETAH_END = '4:38 PM'
 DEPARTURE_CAROUSEL_START = '4:00 PM'
 DEPARTURE_CAROUSEL_END = '4:08 PM'
-AFTER_DEPARTURE_LUNCH_START = '4:30 PM'
+AFTER_DEPARTURE_LUNCH_START = AFTER_DEPARTURE_CHEETAH_START
 AFTER_DEPARTURE_LUNCH_END = '5:00 PM'
 EARLY_DEPARTURE_TIME = '04:15 PM'
 
@@ -119,12 +119,12 @@ LATER_CHEETAH_END = '10:38 AM'
 LATER_CAROUSEL_START = '11:00 AM'
 LATER_CAROUSEL_END = '11:15 AM'
 LATER_ENCOUNTER_START = '9:45 AM'
-LATER_ENCOUNTER_END = '10:30 AM'
+LATER_ENCOUNTER_END = LATER_CHEETAH_START
 
 OUTSIDE_SPLASH_START = '8:00 AM'
 OUTSIDE_SPLASH_END = '8:30 AM'
 OUTSIDE_ZOOMOBILE_START = '7:30 AM'
-OUTSIDE_ZOOMOBILE_END = '8:00 AM'
+OUTSIDE_ZOOMOBILE_END = OUTSIDE_SPLASH_START
 EVENT_ARRIVAL_START = '7:00 AM'
 EVENT_ARRIVAL_END = '7:15 AM'
 EVENT_DEPARTURE_START = '6:00 PM'
@@ -132,7 +132,7 @@ EVENT_DEPARTURE_END = '6:15 PM'
 IN_WINDOW_LUNCH_START = '12:00 PM'
 IN_WINDOW_LUNCH_END = '12:30 PM'
 
-IN_WINDOW_ZOOMOBILE_START = '11:00 AM'
+IN_WINDOW_ZOOMOBILE_START = LATER_CAROUSEL_START
 IN_WINDOW_ZOOMOBILE_END = '11:30 AM'
 
 
@@ -426,10 +426,10 @@ def in_window_transport_conn() -> sqlite3.Connection:
 
 
 def Test_ScheduleTimeOccursOutside_TestBeforeArrival_ExpectTrue() -> None:
-   start_time = '9:00 AM'
-   end_time = '9:30 AM'
-   arrival_time = '10:00 AM'
-   departure_time = '5:00 PM'
+   start_time = BEFORE_ARRIVAL_LUNCH_START
+   end_time = BEFORE_ARRIVAL_LUNCH_END
+   arrival_time = LATER_LION_START
+   departure_time = AFTER_DEPARTURE_LUNCH_END
 
    occurs_outside = ItineraryVisitWindowBuilder.schedule_time_occurs_outside(
       start_time,
@@ -441,10 +441,10 @@ def Test_ScheduleTimeOccursOutside_TestBeforeArrival_ExpectTrue() -> None:
 
 
 def Test_ScheduleTimeOccursOutside_TestAfterDeparture_ExpectTrue() -> None:
-   start_time = '4:30 PM'
+   start_time = AFTER_DEPARTURE_CHEETAH_START
    end_time = '5:30 PM'
-   arrival_time = '10:00 AM'
-   departure_time = '5:00 PM'
+   arrival_time = LATER_LION_START
+   departure_time = AFTER_DEPARTURE_LUNCH_END
 
    occurs_outside = ItineraryVisitWindowBuilder.schedule_time_occurs_outside(
       start_time,
@@ -456,10 +456,10 @@ def Test_ScheduleTimeOccursOutside_TestAfterDeparture_ExpectTrue() -> None:
 
 
 def Test_ScheduleTimeOccursOutside_TestInsideWindow_ExpectFalse() -> None:
-   start_time = '11:00 AM'
-   end_time = '11:30 AM'
-   arrival_time = '10:00 AM'
-   departure_time = '5:00 PM'
+   start_time = LATER_CAROUSEL_START
+   end_time = IN_WINDOW_ZOOMOBILE_END
+   arrival_time = LATER_LION_START
+   departure_time = AFTER_DEPARTURE_LUNCH_END
 
    occurs_outside = ItineraryVisitWindowBuilder.schedule_time_occurs_outside(
       start_time,
@@ -471,10 +471,10 @@ def Test_ScheduleTimeOccursOutside_TestInsideWindow_ExpectFalse() -> None:
 
 
 def Test_ClearedScheduleTimes_TestOutsideWindow_ExpectCleared() -> None:
-   start_time = '9:00 AM'
-   end_time = '9:30 AM'
-   arrival_time = '10:00 AM'
-   departure_time = '5:00 PM'
+   start_time = BEFORE_ARRIVAL_LUNCH_START
+   end_time = BEFORE_ARRIVAL_LUNCH_END
+   arrival_time = LATER_LION_START
+   departure_time = AFTER_DEPARTURE_LUNCH_END
 
    cleared = ItineraryVisitWindowBuilder.cleared_schedule_times(
       start_time,
@@ -486,10 +486,10 @@ def Test_ClearedScheduleTimes_TestOutsideWindow_ExpectCleared() -> None:
 
 
 def Test_ClearedScheduleTimes_TestInsideWindow_ExpectUnchanged() -> None:
-   start_time = '11:00 AM'
-   end_time = '11:30 AM'
-   arrival_time = '10:00 AM'
-   departure_time = '5:00 PM'
+   start_time = LATER_CAROUSEL_START
+   end_time = IN_WINDOW_ZOOMOBILE_END
+   arrival_time = LATER_LION_START
+   departure_time = AFTER_DEPARTURE_LUNCH_END
 
    cleared = ItineraryVisitWindowBuilder.cleared_schedule_times(
       start_time,

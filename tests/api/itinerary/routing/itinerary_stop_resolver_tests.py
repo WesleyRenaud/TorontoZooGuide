@@ -20,6 +20,12 @@ from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 from api.walk_graph.map_location_walk_node_lookup import MapLocationWalkNodeLookup
 from api.walk_graph.viewing_walk_node_id_resolver import ViewingWalkNodeIdResolver
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+AMERICAS_PAVILION = 'Americas Pavilion'
+TIME_11_00_AM = '11:00 AM'
+TIME_11_30_AM = '11:30 AM'
+TIME_11_45_AM = '11:45 AM'
 
 VISIT_DATE = '2026-06-20'
 ARRIVAL_TIME = '9:30 AM'
@@ -58,8 +64,8 @@ TEST_GRAPH: WalkGraph = {
 }
 
 SCHEDULED_LION = Animal(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=AFRICAN_LION,
+   exhibit=AFRICA_SAVANNA,
    enclosure_name='Outdoor',
    enclosure_type='Outdoor',
    x_coord=50.0,
@@ -74,8 +80,8 @@ SCHEDULED_ENCOUNTER = WildEncounter(
    link='https://example.com/rhinos',
    x_coord=40.0,
    y_coord=55.0,
-   start_time='11:00 AM',
-   end_time='11:45 AM',
+   start_time=TIME_11_00_AM,
+   end_time=TIME_11_45_AM,
 )
 
 ENCOUNTER_MAP_LOCATION = MapLocationWalkNode(
@@ -92,24 +98,24 @@ COVERED_KANGAROO = Animal(
    species='Western Grey Kangaroo',
    exhibit='Australasia Outdoor',
    covered_by_talk=True,
-   start_time='11:00 AM',
-   end_time='11:30 AM',
+   start_time=TIME_11_00_AM,
+   end_time=TIME_11_30_AM,
 )
 
 COVERED_LION = Animal(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=AFRICAN_LION,
+   exhibit=AFRICA_SAVANNA,
    covered_by_talk=True,
-   start_time='11:00 AM',
-   end_time='11:30 AM',
+   start_time=TIME_11_00_AM,
+   end_time=TIME_11_30_AM,
 )
 
 SCHEDULED_WALK_THRU = Attraction(
    name=KANGAROO_WALK_THRU,
    free_with_admission=0,
    likelihood=100,
-   start_time='11:00 AM',
-   end_time='11:30 AM',
+   start_time=TIME_11_00_AM,
+   end_time=TIME_11_30_AM,
 )
 
 WALK_THRU_MAP_LOCATION = MapLocationWalkNode(
@@ -125,7 +131,7 @@ WALK_THRU_MAP_LOCATION = MapLocationWalkNode(
 TALK_WALK_NODE_ID = 'n-talk'
 SCHEDULED_TALK = GuardiansTalk(
    name='Turtle Talk',
-   location='Americas Pavilion',
+   location=AMERICAS_PAVILION,
    x_coord=35.0,
    y_coord=45.0,
    start_time='2:00 PM',
@@ -133,7 +139,7 @@ SCHEDULED_TALK = GuardiansTalk(
 )
 DELETED_TALK = GuardiansTalk(
    name='Deleted Talk',
-   location='Americas Pavilion',
+   location=AMERICAS_PAVILION,
    x_coord=35.0,
    y_coord=45.0,
    is_deleted=True,
@@ -145,8 +151,8 @@ DELETED_ENCOUNTER = WildEncounter(
    meeting_spot=MEETING_SPOT,
    link='',
    is_deleted=True,
-   start_time='11:00 AM',
-   end_time='11:45 AM',
+   start_time=TIME_11_00_AM,
+   end_time=TIME_11_45_AM,
 )
 TALK_MAP_LOCATION = MapLocationWalkNode(
    kind=MapLocationKind.GUARDIANS_TALK,

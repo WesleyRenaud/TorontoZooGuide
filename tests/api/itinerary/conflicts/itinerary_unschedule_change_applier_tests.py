@@ -10,6 +10,9 @@ from api.models.itinerary_event import ItineraryEvent
 from api.models.wild_encounter_diff import WildEncounterDiff
 from api.shared.enums import ItineraryEventType, Position
 
+TIME_12_00_PM = '12:00 PM'
+TIME_12_30_PM = '12:30 PM'
+TIME_2_45_PM = '2:45 PM'
 
 def _validated_with_scheduled_guest_items() -> ValidatedItinerary:
    return ValidatedItinerary(
@@ -22,7 +25,7 @@ def _validated_with_scheduled_guest_items() -> ValidatedItinerary:
             old_likelihood=100,
             new_likelihood=100,
             start_time='2:30 PM',
-            end_time='2:45 PM' ),
+            end_time=TIME_2_45_PM ),
       ],
       attractions=[
          AttractionDiff(
@@ -37,8 +40,8 @@ def _validated_with_scheduled_guest_items() -> ValidatedItinerary:
       events=[
          ItineraryEvent(
             event_type=ItineraryEventType.LUNCH,
-            start_time='12:00 PM',
-            end_time='12:30 PM' ),
+            start_time=TIME_12_00_PM,
+            end_time=TIME_12_30_PM ),
       ],
    )
 
@@ -68,7 +71,7 @@ def Test_Apply_TestEncounterOverlap_ExpectGuestSchedulesCleared() -> None:
             name='Guardians of White Rhinos',
             is_deleted=False,
             start_time='2:00 PM',
-            end_time='2:45 PM',
+            end_time=TIME_2_45_PM,
             meeting_spot='Wild Encounter - Africa Meeting Spot',
             link='https://example.com/rhino' ),
       ],
@@ -90,8 +93,8 @@ def Test_Apply_TestTalkOverlap_ExpectGuestSchedulesCleared() -> None:
          GuardiansTalkDiff(
             name='Nile Soft-Shelled Turtle',
             is_deleted=False,
-            start_time='12:00 PM',
-            end_time='12:30 PM',
+            start_time=TIME_12_00_PM,
+            end_time=TIME_12_30_PM,
             location='African Rainforest Pavilion' ),
       ],
       encounters=[],

@@ -23,6 +23,21 @@ from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 from api.walk_graph.shortest_path_calculator import ShortestPathCalculator
 from api.walk_graph.walk_graph_adjacency_builder import WalkGraphAdjacencyBuilder
 
+AFRICA_SAVANNA = 'Africa Savanna'
+AUSTRALASIA_PAVILION = 'Australasia Pavilion'
+EURASIA_WILDS = 'Eurasia Wilds'
+GIRAFFE_ENCOUNTER_START = '11:00 AM'
+HIGHLAND_CATTLE = 'Highland Cattle'
+INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
+TIME_12_00_PM = '12:00 PM'
+TIME_2_00_PM = '2:00 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_6_00_PM = '6:00 PM'
+TIME_9_00_AM = '9:00 AM'
+TIME_9_05_AM = '9:05 AM'
+TIME_9_30_AM = '9:30 AM'
+WEST_CAUCASIAN_TUR = 'West Caucasian Tur'
+
 ENTRANCE_NODE_ID = 'n-1'
 CHEETAH_NODE_ID = 'n-cheetah'
 INDO_LOOP_ID = 'indo_malaya'
@@ -37,21 +52,20 @@ SOUTH_CLUSTER_ID = 'south'
 NORTH_CLUSTER_ID = 'north'
 TUNDRA_LOOP_ID = 'tundra_trek'
 KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
-KANGAROO_OPEN_SECONDS = DateValues.time_value_in_seconds( '11:00 AM' )
-KANGAROO_CLOSE_GENEROUS_SECONDS = DateValues.time_value_in_seconds( '6:00 PM' )
+KANGAROO_OPEN_SECONDS = DateValues.time_value_in_seconds( GIRAFFE_ENCOUNTER_START )
+KANGAROO_CLOSE_GENEROUS_SECONDS = DateValues.time_value_in_seconds( TIME_6_00_PM )
 KANGAROO_CLOSE_TIGHT_SECONDS = DateValues.time_value_in_seconds( '12:30 PM' )
-SIDE_CLUSTER_WINDOW_START_SECONDS = DateValues.time_value_in_seconds( '11:00 AM' )
-SIDE_CLUSTER_WINDOW_END_SECONDS = DateValues.time_value_in_seconds( '6:00 PM' )
+SIDE_CLUSTER_WINDOW_START_SECONDS = DateValues.time_value_in_seconds( GIRAFFE_ENCOUNTER_START )
+SIDE_CLUSTER_WINDOW_END_SECONDS = DateValues.time_value_in_seconds( TIME_6_00_PM )
 INDO_CLUSTER_DWELL_SECONDS = 20 * 60
 AFRICA_CLUSTER_DWELL_SECONDS = 30 * 60
 TUNDRA_CLUSTER_DWELL_SECONDS = 25 * 60
 KANGAROO_CLUSTER_DWELL_SECONDS = 60 * 60
-GIRAFFE_ENCOUNTER_START = '11:00 AM'
 GIRAFFE_ENCOUNTER_END = '11:45 AM'
 RHINO_ENCOUNTER_START = '9:52 AM'
 RHINO_ENCOUNTER_END = '10:37 AM'
 TINY_TOUR_END_SECONDS = DateValues.time_value_in_seconds( '11:30 AM' )
-HYENA_TALK_START_SECONDS = DateValues.time_value_in_seconds( '2:00 PM' )
+HYENA_TALK_START_SECONDS = DateValues.time_value_in_seconds( TIME_2_00_PM )
 ZOOMOBILE_NODE_ID = 'n-zoomobile'
 ZOOMOBILE_LOOP_ID = 'zoomobile'
 ZOOMOBILE_DWELL_SECONDS = 60 * 60
@@ -65,9 +79,9 @@ CHEETAH_APPROACH_SECONDS = 360
 AUSTRALASIA_DWELL_SECONDS = 120
 INDO_DWELL_SECONDS = 300
 EURASIA_DWELL_SECONDS = 600
-ZEBRA_TALK_START_SECONDS = DateValues.time_value_in_seconds( '11:00 AM' )
+ZEBRA_TALK_START_SECONDS = DateValues.time_value_in_seconds( GIRAFFE_ENCOUNTER_START )
 BACTRIAN_CAMELS_START_SECONDS = DateValues.time_value_in_seconds( '3:30 PM' )
-RHINO_ENCOUNTER_START_SECONDS = DateValues.time_value_in_seconds( '9:52 AM' )
+RHINO_ENCOUNTER_START_SECONDS = DateValues.time_value_in_seconds( RHINO_ENCOUNTER_START )
 
 
 def _node( node_id: str, x_px: float, y_px: float ) -> WalkGraphNode:
@@ -133,7 +147,7 @@ ORIENTATION_GRAPH: WalkGraph = {
 def _indo_prepared_unit() -> PreparedLoopScheduleUnit:
    cheetah = ItineraryAnimalRecord(
       species='Cheetah',
-      exhibit='Indo-Malaya Outdoor',
+      exhibit=INDO_MALAYA_OUTDOOR,
       enclosure_name=None,
       old_likelihood=None,
       new_likelihood=100 )
@@ -310,19 +324,19 @@ def _africa_savanna_prepared_unit() -> PreparedLoopScheduleUnit:
       stops=[
          ItineraryAnimalRecord(
             species='African Lion',
-            exhibit='Africa Savanna',
+            exhibit=AFRICA_SAVANNA,
             enclosure_name=None,
             old_likelihood=None,
             new_likelihood=100 ),
          ItineraryAnimalRecord(
             species='African Penguin',
-            exhibit='Africa Savanna',
+            exhibit=AFRICA_SAVANNA,
             enclosure_name='Outdoor',
             old_likelihood=None,
             new_likelihood=100 ),
          ItineraryAnimalRecord(
             species='Cheetah',
-            exhibit='Africa Savanna',
+            exhibit=AFRICA_SAVANNA,
             enclosure_name=None,
             old_likelihood=None,
             new_likelihood=100 ),
@@ -410,7 +424,7 @@ def _south_australasia_prepared_unit() -> PreparedLoopScheduleUnit:
       stops=[
          ItineraryAnimalRecord(
             species='Demoiselle Crane',
-            exhibit='Australasia Pavilion',
+            exhibit=AUSTRALASIA_PAVILION,
             enclosure_name='Indoor',
             old_likelihood=None,
             new_likelihood=100 ),
@@ -428,7 +442,7 @@ def _south_indo_prepared_unit() -> PreparedLoopScheduleUnit:
       stops=[
          ItineraryAnimalRecord(
             species='Cheetah',
-            exhibit='Indo-Malaya Outdoor',
+            exhibit=INDO_MALAYA_OUTDOOR,
             enclosure_name=None,
             old_likelihood=None,
             new_likelihood=100 ),
@@ -458,7 +472,7 @@ def _australasia_prepared_unit() -> PreparedLoopScheduleUnit:
       stops=[
          ItineraryAnimalRecord(
             species='Kookaburra',
-            exhibit='Australasia Pavilion',
+            exhibit=AUSTRALASIA_PAVILION,
             enclosure_name='Indoor',
             old_likelihood=None,
             new_likelihood=100 ),
@@ -470,8 +484,8 @@ def _australasia_prepared_unit() -> PreparedLoopScheduleUnit:
 
 
 def Test_Pack_TestWindowTooSmallForApproach_ExpectEmpty() -> None:
-   window_start_seconds = _seconds( '9:00 AM' )
-   window_end_seconds = _seconds( '9:05 AM' )
+   window_start_seconds = _seconds( TIME_9_00_AM )
+   window_end_seconds = _seconds( TIME_9_05_AM )
 
    packed_units = LoopWindowPacker.pack(
       TEST_GRAPH,
@@ -488,7 +502,7 @@ def Test_Pack_TestWindowTooSmallForApproach_ExpectEmpty() -> None:
 
 
 def Test_Pack_TestWindowCoversApproachAndDwell_ExpectPackedUnit() -> None:
-   window_start_seconds = _seconds( '9:00 AM' )
+   window_start_seconds = _seconds( TIME_9_00_AM )
    window_end_seconds = _seconds( '9:11 AM' )
 
    packed_units = LoopWindowPacker.pack(
@@ -504,8 +518,8 @@ def Test_Pack_TestWindowCoversApproachAndDwell_ExpectPackedUnit() -> None:
 
 
 def Test_Pack_TestFromEntryNode_ExpectDwellOnlyFit() -> None:
-   window_start_seconds = _seconds( '9:00 AM' )
-   window_end_seconds = _seconds( '9:05 AM' )
+   window_start_seconds = _seconds( TIME_9_00_AM )
+   window_end_seconds = _seconds( TIME_9_05_AM )
    indo_unit = _indo_prepared_unit()
 
    packed_units = LoopWindowPacker.pack(
@@ -521,15 +535,15 @@ def Test_Pack_TestFromEntryNode_ExpectDwellOnlyFit() -> None:
 
 
 def Test_Pack_TestOpenWindow_ExpectGreedyShorterLoopFirst() -> None:
-   window_start_seconds = _seconds( '9:00 AM' )
-   window_end_seconds = _seconds( '12:00 PM' )
+   window_start_seconds = _seconds( TIME_9_00_AM )
+   window_end_seconds = _seconds( TIME_12_00_PM )
    australasia_unit = _australasia_prepared_unit()
    indo_unit = _prepared_loop_unit(
       loop_id=INDO_LOOP_ID,
       stops=[
          ItineraryAnimalRecord(
             species='Cheetah',
-            exhibit='Indo-Malaya Outdoor',
+            exhibit=INDO_MALAYA_OUTDOOR,
             enclosure_name=None,
             old_likelihood=None,
             new_likelihood=100 ),
@@ -555,17 +569,17 @@ def Test_Pack_TestOpenWindow_ExpectGreedyShorterLoopFirst() -> None:
 
 
 def Test_Pack_TestTwoWayLoop_ExpectShorterApproachOrientation() -> None:
-   window_start_seconds = _seconds( '2:00 PM' )
-   window_end_seconds = _seconds( '5:00 PM' )
+   window_start_seconds = _seconds( TIME_2_00_PM )
+   window_end_seconds = _seconds( TIME_5_00_PM )
    highland = ItineraryAnimalRecord(
-      species='Highland Cattle',
-      exhibit='Eurasia Wilds',
+      species=HIGHLAND_CATTLE,
+      exhibit=EURASIA_WILDS,
       enclosure_name=None,
       old_likelihood=None,
       new_likelihood=100 )
    tur = ItineraryAnimalRecord(
-      species='West Caucasian Tur',
-      exhibit='Eurasia Wilds',
+      species=WEST_CAUCASIAN_TUR,
+      exhibit=EURASIA_WILDS,
       enclosure_name=None,
       old_likelihood=None,
       new_likelihood=100 )
@@ -593,8 +607,8 @@ def Test_Pack_TestTwoWayLoop_ExpectShorterApproachOrientation() -> None:
    assert packed_unit.entry_walk_node_id == TUR_NODE_ID
    assert packed_unit.exit_walk_node_id == HIGHLAND_NODE_ID
    assert [ animal.species for animal in packed_unit.stops ] == [
-      'West Caucasian Tur',
-      'Highland Cattle',
+      WEST_CAUCASIAN_TUR,
+      HIGHLAND_CATTLE,
    ]
 
    forward_approach = ShortestPathCalculator.distance(
@@ -617,7 +631,7 @@ def Test_PackAllBeforeDeadline_TestSavannaLoopBeforeRhinoEncounter_ExpectPacked(
    packed_units = LoopWindowPacker.pack_all_before_deadline(
       SAVANNA_PACK_GRAPH,
       prepared_units=[ savanna_unit ],
-      window_start_seconds=_seconds( '9:00 AM' ),
+      window_start_seconds=_seconds( TIME_9_00_AM ),
       deadline_seconds=RHINO_ENCOUNTER_START_SECONDS,
       current_node_id=ENTRANCE_NODE_ID,
       until_unit=_deadline_until_unit() )
@@ -627,7 +641,7 @@ def Test_PackAllBeforeDeadline_TestSavannaLoopBeforeRhinoEncounter_ExpectPacked(
 
 
 def Test_Pack_TestRhinoEncounterWindow_ExpectSavannaLoopPackedBeforeAnchor() -> None:
-   window_start_seconds = _seconds( '9:00 AM' )
+   window_start_seconds = _seconds( TIME_9_00_AM )
 
    packed_units = LoopWindowPacker.pack(
       SAVANNA_PACK_GRAPH,
@@ -658,7 +672,7 @@ def Test_Pack_TestTinyTourToHyenaWindow_ExpectZoomobilePacked() -> None:
 
 
 def Test_PackAllBeforeDeadline_TestUnitsFitBeforePinnedTalk_ExpectAllPacked() -> None:
-   window_start_seconds = _seconds( '9:00 AM' )
+   window_start_seconds = _seconds( TIME_9_00_AM )
    indo_unit = _indo_prepared_unit()
 
    packed_units = LoopWindowPacker.pack_all_before_deadline(
@@ -689,7 +703,7 @@ def Test_PackAllBeforeDeadline_TestUnitsTooLarge_ExpectNone() -> None:
 
 
 def Test_PackAllBeforeDeadline_TestUnpinnedAfternoonEncounter_ExpectPackedToEncounterStart() -> None:
-   window_start_seconds = _seconds( '9:30 AM' )
+   window_start_seconds = _seconds( TIME_9_30_AM )
    indo_unit = _indo_prepared_unit()
 
    packed_units = LoopWindowPacker.pack_all_before_deadline(
@@ -705,11 +719,11 @@ def Test_PackAllBeforeDeadline_TestUnpinnedAfternoonEncounter_ExpectPackedToEnco
 
 
 def Test_Pack_TestAnchoredEncounterWindow_ExpectSouthPrefixThenIndoTerminal() -> None:
-   window_start_seconds = _seconds( '9:00 AM' )
+   window_start_seconds = _seconds( TIME_9_00_AM )
    packed_units = LoopWindowPacker.pack(
       SMART_PACK_GRAPH,
       _anchored_pre_encounter_window(
-         start_time='9:00 AM',
+         start_time=TIME_9_00_AM,
          end_time=GIRAFFE_ENCOUNTER_START ),
       prepared_units=[
          _south_australasia_prepared_unit(),
@@ -725,7 +739,7 @@ def Test_Pack_TestAnchoredEncounterWindow_ExpectSouthPrefixThenIndoTerminal() ->
 
 
 def Test_PackLoopsWithTerminalUnit_TestShortWindow_ExpectOnlyTerminalSouthLoop() -> None:
-   window_start_seconds = _seconds( '9:30 AM' )
+   window_start_seconds = _seconds( TIME_9_30_AM )
    window_end_seconds = window_start_seconds + 15 * 60
    indo = _south_indo_prepared_unit()
 
@@ -741,7 +755,7 @@ def Test_PackLoopsWithTerminalUnit_TestShortWindow_ExpectOnlyTerminalSouthLoop()
 
 
 def Test_PackLoopsWithTerminalUnit_TestTightWindowWithPrefixCandidate_ExpectEmpty() -> None:
-   window_start_seconds = _seconds( '9:30 AM' )
+   window_start_seconds = _seconds( TIME_9_30_AM )
    window_end_seconds = window_start_seconds + 15 * 60
 
    packed_units = LoopWindowPacker._pack_loops_with_terminal_unit(
@@ -759,7 +773,7 @@ def Test_PackLoopsWithTerminalUnit_TestTightWindowWithPrefixCandidate_ExpectEmpt
 
 
 def Test_PackLoopsWithTerminalUnit_TestPrefixAndTerminalFit_ExpectContiguousSouthOrder() -> None:
-   window_start_seconds = _seconds( '9:30 AM' )
+   window_start_seconds = _seconds( TIME_9_30_AM )
    window_end_seconds = _seconds( '10:42 AM' )
    australasia = _south_australasia_prepared_unit()
    indo = _south_indo_prepared_unit()
@@ -855,7 +869,7 @@ def Test_PrepareUnits_TestStopsPrepared_ExpectOccupiedSeconds(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    cheetah = ItineraryAnimalRecord(
       species='Cheetah',
-      exhibit='Indo-Malaya Outdoor',
+      exhibit=INDO_MALAYA_OUTDOOR,
       enclosure_name=None,
       old_likelihood=None,
       new_likelihood=100 )
@@ -903,7 +917,7 @@ def Test_PrepareUnits_TestPrepareStopsFails_ExpectNone(
       stops=[
          ItineraryAnimalRecord(
             species='Cheetah',
-            exhibit='Indo-Malaya Outdoor',
+            exhibit=INDO_MALAYA_OUTDOOR,
             enclosure_name=None,
             old_likelihood=None,
             new_likelihood=100 ),
@@ -931,10 +945,10 @@ def Test_Pack_TestEmptyPreparedUnits_ExpectEmptyList() -> None:
    packed_units = LoopWindowPacker.pack(
       TEST_GRAPH,
       ItineraryScheduleWindow(
-         start_seconds=_seconds( '9:00 AM' ),
-         end_seconds=_seconds( '12:00 PM' ) ),
+         start_seconds=_seconds( TIME_9_00_AM ),
+         end_seconds=_seconds( TIME_12_00_PM ) ),
       prepared_units=[],
-      cursor_seconds=_seconds( '9:00 AM' ),
+      cursor_seconds=_seconds( TIME_9_00_AM ),
       current_node_id=ENTRANCE_NODE_ID )
 
    assert packed_units == []
@@ -944,10 +958,10 @@ def Test_Pack_TestCursorPastWindowEnd_ExpectEmptyList() -> None:
    packed_units = LoopWindowPacker.pack(
       TEST_GRAPH,
       ItineraryScheduleWindow(
-         start_seconds=_seconds( '9:00 AM' ),
+         start_seconds=_seconds( TIME_9_00_AM ),
          end_seconds=_seconds( '10:00 AM' ) ),
       prepared_units=[ _indo_prepared_unit() ],
-      cursor_seconds=_seconds( '11:00 AM' ),
+      cursor_seconds=_seconds( GIRAFFE_ENCOUNTER_START ),
       current_node_id=ENTRANCE_NODE_ID )
 
    assert packed_units == []
@@ -957,8 +971,8 @@ def Test_PackAllBeforeDeadline_TestEmptyOrClosedWindow_ExpectNone() -> None:
    result = LoopWindowPacker.pack_all_before_deadline(
       TEST_GRAPH,
       prepared_units=[],
-      window_start_seconds=_seconds( '9:00 AM' ),
-      deadline_seconds=_seconds( '12:00 PM' ),
+      window_start_seconds=_seconds( TIME_9_00_AM ),
+      deadline_seconds=_seconds( TIME_12_00_PM ),
       current_node_id=ENTRANCE_NODE_ID,
       until_unit=_deadline_until_unit() )
 
@@ -967,8 +981,8 @@ def Test_PackAllBeforeDeadline_TestEmptyOrClosedWindow_ExpectNone() -> None:
    result = LoopWindowPacker.pack_all_before_deadline(
       TEST_GRAPH,
       prepared_units=[ _indo_prepared_unit() ],
-      window_start_seconds=_seconds( '12:00 PM' ),
-      deadline_seconds=_seconds( '12:00 PM' ),
+      window_start_seconds=_seconds( TIME_12_00_PM ),
+      deadline_seconds=_seconds( TIME_12_00_PM ),
       current_node_id=ENTRANCE_NODE_ID,
       until_unit=_deadline_until_unit() )
 
@@ -991,8 +1005,8 @@ def Test_PackAllBeforeDeadline_TestPartialOpenWindowPack_ExpectNone(
    result = LoopWindowPacker.pack_all_before_deadline(
       TEST_GRAPH,
       prepared_units=prepared_units,
-      window_start_seconds=_seconds( '9:00 AM' ),
-      deadline_seconds=_seconds( '5:00 PM' ),
+      window_start_seconds=_seconds( TIME_9_00_AM ),
+      deadline_seconds=_seconds( TIME_5_00_PM ),
       current_node_id=ENTRANCE_NODE_ID,
       until_unit=_deadline_until_unit() )
 
@@ -1100,7 +1114,7 @@ def Test_RemoveMatching_TestNoneLoopIds_ExpectIdentityMatchOnly() -> None:
 
 
 def Test_PackLoopsWithTerminalUnit_TestTerminalOccupiesEntireWindow_ExpectEmpty() -> None:
-   window_start_seconds = _seconds( '9:00 AM' )
+   window_start_seconds = _seconds( TIME_9_00_AM )
    window_end_seconds = window_start_seconds + 5 * 60
    indo = _prepared_loop_unit(
       loop_id=INDO_LOOP_ID,
@@ -1144,7 +1158,7 @@ def Test_GreedyPrefixUnitsBeforeTerminal_TestExactFill_ExpectRemainingUnitsUnpac
       duration_seconds=60 * 60,
       side_cluster_id=SOUTH_CLUSTER_ID )
    terminal = _south_indo_prepared_unit()
-   window_start_seconds = _seconds( '9:30 AM' )
+   window_start_seconds = _seconds( TIME_9_30_AM )
    terminal_start_seconds = window_start_seconds + 20 * 60
 
    monkeypatch.setattr(
@@ -1167,7 +1181,7 @@ def Test_GreedyPrefixUnitsBeforeTerminal_TestExactFill_ExpectRemainingUnitsUnpac
 
 
 def Test_GreedyPrefixUnitsBeforeTerminal_TestNoUnitFits_ExpectEmpty() -> None:
-   window_start_seconds = _seconds( '9:30 AM' )
+   window_start_seconds = _seconds( TIME_9_30_AM )
    terminal_start_seconds = window_start_seconds + 10 * 60
    oversized = _prepared_loop_unit(
       loop_id=INDO_LOOP_ID,
@@ -1189,7 +1203,7 @@ def Test_GreedyPrefixUnitsBeforeTerminal_TestNoUnitFits_ExpectEmpty() -> None:
 
 def Test_PackLoopsForOpenWindow_TestExactWindowFill_ExpectPartialPack(
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   window_start_seconds = _seconds( '9:00 AM' )
+   window_start_seconds = _seconds( TIME_9_00_AM )
    window_end_seconds = window_start_seconds + 20 * 60
    first = _prepared_loop_unit(
       loop_id=AUSTRALASIA_LOOP_ID,
@@ -1272,7 +1286,7 @@ def Test_SoftPinsFitBeforeClose_TestClusterMissingFromOrder_ExpectTrue() -> None
 
 def Test_PackLoopsForAnchoredWindow_TestAllTerminalAttemptsFail_ExpectOpenWindowFallback(
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   window_start_seconds = _seconds( '9:00 AM' )
+   window_start_seconds = _seconds( TIME_9_00_AM )
    open_window_result = [ _south_australasia_prepared_unit() ]
 
    monkeypatch.setattr(
@@ -1287,7 +1301,7 @@ def Test_PackLoopsForAnchoredWindow_TestAllTerminalAttemptsFail_ExpectOpenWindow
    packed_units = LoopWindowPacker._pack_loops_for_anchored_window(
       SMART_PACK_GRAPH,
       _anchored_pre_encounter_window(
-         start_time='9:00 AM',
+         start_time=TIME_9_00_AM,
          end_time=GIRAFFE_ENCOUNTER_START ),
       prepared_units=[
          _south_australasia_prepared_unit(),
@@ -1301,7 +1315,7 @@ def Test_PackLoopsForAnchoredWindow_TestAllTerminalAttemptsFail_ExpectOpenWindow
 
 def Test_PackLoopsForAnchoredWindow_TestOneTerminalOrientationEmpty_ExpectBestSequence(
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   window_start_seconds = _seconds( '9:30 AM' )
+   window_start_seconds = _seconds( TIME_9_30_AM )
    australasia = _south_australasia_prepared_unit()
    indo = _south_indo_prepared_unit()
    call_count = { 'value': 0 }
@@ -1329,7 +1343,7 @@ def Test_PackLoopsForAnchoredWindow_TestOneTerminalOrientationEmpty_ExpectBestSe
    packed_units = LoopWindowPacker._pack_loops_for_anchored_window(
       SMART_PACK_GRAPH,
       _anchored_pre_encounter_window(
-         start_time='9:30 AM',
+         start_time=TIME_9_30_AM,
          end_time=GIRAFFE_ENCOUNTER_START ),
       prepared_units=[ australasia, indo ],
       window_start_seconds=window_start_seconds,
@@ -1343,14 +1357,14 @@ def Test_PackLoopsForAnchoredWindow_TestOneTerminalOrientationEmpty_ExpectBestSe
 
 def Test_PreparedUnitWithBestApproachOrientation_TestForwardAlreadyShorter_ExpectUnchanged() -> None:
    highland = ItineraryAnimalRecord(
-      species='Highland Cattle',
-      exhibit='Eurasia Wilds',
+      species=HIGHLAND_CATTLE,
+      exhibit=EURASIA_WILDS,
       enclosure_name=None,
       old_likelihood=None,
       new_likelihood=100 )
    tur = ItineraryAnimalRecord(
-      species='West Caucasian Tur',
-      exhibit='Eurasia Wilds',
+      species=WEST_CAUCASIAN_TUR,
+      exhibit=EURASIA_WILDS,
       enclosure_name=None,
       old_likelihood=None,
       new_likelihood=100 )

@@ -12,6 +12,25 @@ from tools.checks.check_report import CheckReport
 from tools.checks.closure_update_checker import ClosureUpdateChecker
 from tools.checks.website_page import WebsitePage
 
+DATE_2026_05_01 = '2026-05-01'
+DATE_2026_05_02 = '2026-05-02'
+DATE_2026_05_03 = '2026-05-03'
+DATE_2026_05_13 = '2026-05-13'
+DATE_2026_06_01 = '2026-06-01'
+DATE_2026_11_10 = '2026-11-10'
+DATE_2026_11_11 = '2026-11-11'
+DATE_2026_11_20 = '2026-11-20'
+DATE_2026_12_11 = '2026-12-11'
+DATE_2027_06_01 = '2027-06-01'
+FENNEC_FOX = 'Fennec fox'
+GIFT_SHOP_PATH = 'Gift shop path'
+INDOOR_ORANGUTAN_HABITAT_CLOSURE = 'Indoor Orangutan Habitat Closure'
+INDO_MALAYA_PAVILION_CONSTRUCTION = 'Indo-Malaya Pavilion Construction'
+NEW_BABY_CAMEL = 'New Baby Camel!'
+PATHWAY_IS_CLOSED = 'Pathway is closed.'
+PAVILION_IS_CLOSED = 'Pavilion is closed.'
+SUMATRAN_ORANGUTAN = 'Sumatran orangutan'
+TRAIL_IS_CLOSED = 'Trail is closed.'
 
 class AnimalClosureUpdate( NamedTuple ):
    species: str
@@ -86,7 +105,7 @@ def insert_animal(
                OFF_DISPLAY_END, CLOSURE_UPDATE_TITLE, CLOSURE_UPDATE_START
             ) VALUES (?, ?, 1, 0, ?, ?, ?)
       """,
-      ( species, 'Indo-Malaya Pavilion', '2026-11-20', title, start ),
+      ( species, 'Indo-Malaya Pavilion', DATE_2026_11_20, title, start ),
    )
    connection.commit()
    connection.close()
@@ -125,10 +144,10 @@ def Test_CheckSchedules_TestNewClosure_ExpectMonthLongUpdate(
    database( database_path )
    insert_update(
       database_path,
-      'New Baby Camel!',
+      NEW_BABY_CAMEL,
       'A calf was born.',
       UpdateType.ANIMAL_BIRTH.value,
-      '2026-05-03',
+      DATE_2026_05_03,
       None,
    )
    monkeypatch.setattr(
@@ -149,10 +168,10 @@ def Test_CheckSchedules_TestNewClosure_ExpectMonthLongUpdate(
       row[ 'TITLE' ]: ( row[ 'UPDATE_TYPE' ], row[ 'START_DATE' ], row[ 'END_DATE' ] )
       for row in rows( database_path )
    }
-   assert stored[ 'New Baby Camel!' ] == ( 'Animal Birth', '2026-05-03', None )
+   assert stored[ NEW_BABY_CAMEL ] == ( 'Animal Birth', DATE_2026_05_03, None )
    assert stored[
       'The polar bear underwater viewing area is closed for maintenance.'
-   ] == ( 'Closure', '2026-11-11', '2026-12-11' )
+   ] == ( 'Closure', DATE_2026_11_11, DATE_2026_12_11 )
 
 
 def Test_CheckSchedules_TestMatchingEnds_ExpectMonthWithoutCuttingLonger(
@@ -162,26 +181,26 @@ def Test_CheckSchedules_TestMatchingEnds_ExpectMonthWithoutCuttingLonger(
    database( database_path )
    insert_update(
       database_path,
-      'Pathway is closed.',
+      PATHWAY_IS_CLOSED,
       '',
       UpdateType.CLOSURE.value,
-      '2026-05-03',
-      '2026-11-20',
+      DATE_2026_05_03,
+      DATE_2026_11_20,
    )
    insert_update(
       database_path,
-      'Pavilion is closed.',
+      PAVILION_IS_CLOSED,
       '',
       UpdateType.CLOSURE.value,
-      '2026-05-01',
-      '2027-06-01',
+      DATE_2026_05_01,
+      DATE_2027_06_01,
    )
    insert_update(
       database_path,
-      'Trail is closed.',
+      TRAIL_IS_CLOSED,
       '',
       UpdateType.CLOSURE.value,
-      '2026-05-02',
+      DATE_2026_05_02,
       None,
    )
    monkeypatch.setattr(
@@ -201,9 +220,9 @@ def Test_CheckSchedules_TestMatchingEnds_ExpectMonthWithoutCuttingLonger(
       row[ 'TITLE' ]: ( row[ 'START_DATE' ], row[ 'END_DATE' ] )
       for row in rows( database_path )
    }
-   assert stored[ 'Pathway is closed.' ] == ( '2026-05-03', '2026-12-11' )
-   assert stored[ 'Pavilion is closed.' ] == ( '2026-05-01', '2027-06-01' )
-   assert stored[ 'Trail is closed.' ] == ( '2026-05-02', None )
+   assert stored[ PATHWAY_IS_CLOSED ] == ( DATE_2026_05_03, DATE_2026_12_11 )
+   assert stored[ PAVILION_IS_CLOSED ] == ( DATE_2026_05_01, DATE_2027_06_01 )
+   assert stored[ TRAIL_IS_CLOSED ] == ( DATE_2026_05_02, None )
 
 
 def Test_CheckSchedules_TestDifferentWording_ExpectReplacementAndMovedAnimal(
@@ -213,31 +232,31 @@ def Test_CheckSchedules_TestDifferentWording_ExpectReplacementAndMovedAnimal(
    database( database_path )
    insert_update(
       database_path,
-      'Indoor Orangutan Habitat Closure',
+      INDOOR_ORANGUTAN_HABITAT_CLOSURE,
       'Old wording.',
       UpdateType.CLOSURE.value,
-      '2026-05-13',
-      '2026-11-20',
+      DATE_2026_05_13,
+      DATE_2026_11_20,
    )
    insert_update(
       database_path,
-      'Gift shop path',
+      GIFT_SHOP_PATH,
       'The shop path is closed.',
       UpdateType.CLOSURE.value,
-      '2026-06-01',
+      DATE_2026_06_01,
       '2026-12-01',
    )
    insert_animal(
       database_path,
-      'Sumatran orangutan',
-      'Indoor Orangutan Habitat Closure',
-      '2026-05-13',
+      SUMATRAN_ORANGUTAN,
+      INDOOR_ORANGUTAN_HABITAT_CLOSURE,
+      DATE_2026_05_13,
    )
    insert_animal(
       database_path,
-      'Fennec fox',
-      'Gift shop path',
-      '2026-06-01',
+      FENNEC_FOX,
+      GIFT_SHOP_PATH,
+      DATE_2026_06_01,
    )
    monkeypatch.setattr(
       WebsitePage,
@@ -256,10 +275,10 @@ def Test_CheckSchedules_TestDifferentWording_ExpectReplacementAndMovedAnimal(
       ( row[ 'TITLE' ], row[ 'START_DATE' ] ): row[ 'END_DATE' ]
       for row in rows( database_path )
    }
-   assert stored[ ( 'Indoor Orangutan Habitat Closure', '2026-05-13' ) ] == '2026-11-10'
-   assert stored[ ( 'Gift shop path', '2026-06-01' ) ] == '2026-11-10'
-   assert stored[ ( 'Indo-Malaya Pavilion Construction', '2026-11-11' ) ] == '2026-12-11'
+   assert stored[ ( INDOOR_ORANGUTAN_HABITAT_CLOSURE, DATE_2026_05_13 ) ] == DATE_2026_11_10
+   assert stored[ ( GIFT_SHOP_PATH, DATE_2026_06_01 ) ] == DATE_2026_11_10
+   assert stored[ ( INDO_MALAYA_PAVILION_CONSTRUCTION, DATE_2026_11_11 ) ] == DATE_2026_12_11
    assert animals( database_path ) == [
-      AnimalClosureUpdate( 'Fennec fox', 'Gift shop path', '2026-06-01' ),
-      AnimalClosureUpdate( 'Sumatran orangutan', 'Indo-Malaya Pavilion Construction', '2026-11-11' ),
+      AnimalClosureUpdate( FENNEC_FOX, GIFT_SHOP_PATH, DATE_2026_06_01 ),
+      AnimalClosureUpdate( SUMATRAN_ORANGUTAN, INDO_MALAYA_PAVILION_CONSTRUCTION, DATE_2026_11_11 ),
    ]

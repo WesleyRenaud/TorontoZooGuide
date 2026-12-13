@@ -22,6 +22,8 @@ from api.walk_graph.representative_walk_node_resolver import RepresentativeWalkN
 from api.walk_graph.shortest_path_calculator import ShortestPathCalculator
 from api.walk_graph.viewing_walk_node_id_resolver import ViewingWalkNodeIdResolver
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
 
 VISIT_DATE = '2026-06-20'
 ARRIVAL_TIME = '9:30 AM'
@@ -77,8 +79,8 @@ TEST_GRAPH: WalkGraph = {
 }
 
 UNSCHEDULED_LION = Animal(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=AFRICAN_LION,
+   exhibit=AFRICA_SAVANNA,
    enclosure_name='Outdoor',
    enclosure_type='Outdoor',
    x_coord=10.0,
@@ -86,14 +88,14 @@ UNSCHEDULED_LION = Animal(
 )
 
 SCHEDULED_LION = Animal(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=AFRICAN_LION,
+   exhibit=AFRICA_SAVANNA,
    enclosure_name='Outdoor',
    enclosure_type='Outdoor',
    x_coord=10.0,
    y_coord=0.0,
-   start_time='10:00 AM',
-   end_time='10:30 AM',
+   start_time=ONBOARD_TIME,
+   end_time=ANIMAL_START_TIME,
 )
 
 

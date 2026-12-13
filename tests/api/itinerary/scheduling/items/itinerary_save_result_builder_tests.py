@@ -16,6 +16,7 @@ from api.shared.enums import ItineraryAdjustmentType
 from api.shared.enums import ItineraryErrorType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
+TIME_9_00_AM = '9:00 AM'
 
 CURRENT_ITINERARY = ItineraryBuilder.build(
    date='2026-06-15',
@@ -27,7 +28,7 @@ CURRENT_ITINERARY = ItineraryBuilder.build(
    guardians_talks=[],
    wild_encounters=[],
    events=[],
-   arrival_time='9:00 AM',
+   arrival_time=TIME_9_00_AM,
    departure_time='5:00 PM',
 )
 
@@ -42,7 +43,7 @@ ITINERARY_CONTEXT = {
 ADJUSTMENT = ItineraryAdjustment(
    type=ItineraryAdjustmentType.ARRIVAL_TIME_ADJUSTED,
    field='arrivalTime',
-   previous_value='9:00 AM',
+   previous_value=TIME_9_00_AM,
    value='9:30 AM',
    reason=ItineraryAdjustmentReason.ARRIVAL_OUTSIDE_ADMISSION_HOURS,
 )

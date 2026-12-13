@@ -7,6 +7,9 @@ from api.models.wild_encounter_diff import WildEncounterDiff
 from api.shared.enums import ItineraryEventType
 from api.shared.enums.position import Position
 
+TIME_10_00_AM = '10:00 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_5_00_PM = '5:00 PM'
 
 def Test_FilterGuardiansTalks_TestOutsideArrival_ExpectDropped() -> None:
    outside_talk = GuardiansTalkDiff(
@@ -17,11 +20,11 @@ def Test_FilterGuardiansTalks_TestOutsideArrival_ExpectDropped() -> None:
    inside_talk = GuardiansTalkDiff(
       name='African Lion',
       is_deleted=False,
-      start_time='11:00 AM',
+      start_time=TIME_11_00_AM,
       end_time='11:30 AM' )
    talks = [ outside_talk, inside_talk ]
-   arrival_time = '10:00 AM'
-   departure_time = '5:00 PM'
+   arrival_time = TIME_10_00_AM
+   departure_time = TIME_5_00_PM
 
    kept = ItineraryVisitWindowContentBuilder.filter_guardians_talks(
       talks,
@@ -35,7 +38,7 @@ def Test_FilterWildEncounters_TestOutsideDeparture_ExpectDropped() -> None:
    inside_encounter = WildEncounterDiff(
       name='African Rainforest',
       is_deleted=False,
-      start_time='11:00 AM',
+      start_time=TIME_11_00_AM,
       end_time='11:45 AM' )
    outside_encounter = WildEncounterDiff(
       name='Kangaroo',
@@ -43,8 +46,8 @@ def Test_FilterWildEncounters_TestOutsideDeparture_ExpectDropped() -> None:
       start_time='4:30 PM',
       end_time='5:15 PM' )
    encounters = [ inside_encounter, outside_encounter ]
-   arrival_time = '10:00 AM'
-   departure_time = '5:00 PM'
+   arrival_time = TIME_10_00_AM
+   departure_time = TIME_5_00_PM
 
    kept = ItineraryVisitWindowContentBuilder.filter_wild_encounters(
       encounters,
@@ -55,8 +58,8 @@ def Test_FilterWildEncounters_TestOutsideDeparture_ExpectDropped() -> None:
 
 
 def Test_EventsFromSavedRows_TestSavedRows_ExpectSkipsArrivalDepartureAndOutsideWindow() -> None:
-   arrival_time = '10:00 AM'
-   departure_time = '5:00 PM'
+   arrival_time = TIME_10_00_AM
+   departure_time = TIME_5_00_PM
    lunch = ItineraryEventRecord(
       event_type=ItineraryEventType.LUNCH,
       start_time='12:00 PM',

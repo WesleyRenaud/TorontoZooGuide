@@ -15,6 +15,10 @@ from tools.checks.animal_catalogue import AnimalCatalogue
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
+AFRICA_SAVANNA = 'Africa Savanna'
+CANADIAN_DOMAIN = 'Canadian Domain'
+GREVY_S_ZEBRA = "Grevy's Zebra"
+OTHER_EXHIBIT = 'Other Exhibit'
 
 class CheckResult( NamedTuple ):
    code: int
@@ -44,13 +48,13 @@ def _write_database( path: Path, species: list[ str ] ) -> None:
    )
    connection.executemany(
       'INSERT INTO Enclosure ( SPECIES, EXHIBIT ) VALUES ( ?, ? )',
-      [ ( name, 'Africa Savanna' ) for name in species ],
+      [ ( name, AFRICA_SAVANNA ) for name in species ],
    )
    connection.commit()
    connection.close()
 
 
-def _page( names: list[ str ], exhibit: str = 'Africa Savanna' ) -> str:
+def _page( names: list[ str ], exhibit: str = AFRICA_SAVANNA ) -> str:
    parts = [ f'<h1>{ exhibit }</h1><a href="/animals/africa">Africa</a>' ]
 
    for name in names:
@@ -70,7 +74,7 @@ def _install_pages(
    def fetch_text( url: str ) -> str:
       path = url.rstrip( '/' ).rsplit( '/', 1 )[ -1 ]
       page = _page( shared_names )
-      exhibit = 'Australasia Pavilion' if path == 'australasia' else 'Africa Savanna'
+      exhibit = 'Australasia Pavilion' if path == 'australasia' else AFRICA_SAVANNA
       return page + _page( extra_names.get( path, [] ), exhibit )
 
    monkeypatch.setattr( WebsitePage, 'fetch_text', fetch_text )
@@ -105,20 +109,20 @@ def Test_CheckLists_TestZebraInCanada_ExpectAllowed(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ LION, "Grevy's Zebra" ] )
+   _write_database( database, [ LION, GREVY_S_ZEBRA ] )
    connection = sqlite3.connect( database )
    connection.execute(
       'INSERT INTO Enclosure ( SPECIES, EXHIBIT ) VALUES ( ?, ? )',
-      ( "Grevy's Zebra", 'Canadian Domain' ),
+      ( GREVY_S_ZEBRA, CANADIAN_DOMAIN ),
    )
    connection.commit()
    connection.close()
-   _install_pages( monkeypatch, { 'africa': [ "Grevy's Zebra" ] } )
+   _install_pages( monkeypatch, { 'africa': [ GREVY_S_ZEBRA ] } )
 
    result, output = _check( database, TODAY, capsys )
 
    assert result == 0
-   assert '  ' + AppStringProvider.format( 'format.middleDotPair', first="Grevy's Zebra", second='Canadian Domain' ) not in output
+   assert '  ' + AppStringProvider.format( 'format.middleDotPair', first=GREVY_S_ZEBRA, second=CANADIAN_DOMAIN ) not in output
    assert CheckReport.category_line( 'checks.appCatalogueNotOnWebsite', 0 ) in output
 
 
@@ -137,7 +141,7 @@ def Test_CheckLists_TestAllowedPairAndOtherExhibit_ExpectOnlyOtherExhibitFlagged
       'load_species',
       lambda database: [
          AnimalSpeciesExhibit( species=species, exhibit=exhibit ),
-         AnimalSpeciesExhibit( species=species, exhibit='Other Exhibit' ),
+         AnimalSpeciesExhibit( species=species, exhibit=OTHER_EXHIBIT ),
       ],
    )
    monkeypatch.setattr( AnimalCatalogue, 'fetch_website_animals', lambda: [] )
@@ -145,5 +149,5 @@ def Test_CheckLists_TestAllowedPairAndOtherExhibit_ExpectOnlyOtherExhibitFlagged
    result, output = _check( tmp_path / 'animals.db', TODAY, capsys )
 
    assert result == 1
-   assert '  ' + AppStringProvider.format( 'format.middleDotPair', first=species, second='Other Exhibit' ) in output
+   assert '  ' + AppStringProvider.format( 'format.middleDotPair', first=species, second=OTHER_EXHIBIT ) in output
    assert '  ' + AppStringProvider.format( 'format.middleDotPair', first=species, second=exhibit ) not in output

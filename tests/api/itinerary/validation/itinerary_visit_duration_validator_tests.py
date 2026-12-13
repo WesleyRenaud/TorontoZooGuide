@@ -4,9 +4,12 @@ from api.itinerary.validation.itinerary_visit_duration_validator import Itinerar
 from api.shared.calendar_dates import DateValues
 from api.shared.constants import Constants
 
+TIME_09_30 = '09:30'
+TIME_17_00 = '17:00'
+TIME_18_00 = '18:00'
 
 def Test_IsShorterThanMinimum_TestBelowMinimum_ExpectTrue() -> None:
-   arrival = '09:30'
+   arrival = TIME_09_30
    departure_minutes = (
       DateValues.time_value_in_minutes( arrival )
       + Constants.MIN_ITINERARY_VISIT_DURATION_MINUTES
@@ -21,7 +24,7 @@ def Test_IsShorterThanMinimum_TestBelowMinimum_ExpectTrue() -> None:
 
 
 def Test_IsShorterThanMinimum_TestAboveMinimum_ExpectFalse() -> None:
-   arrival = '09:30'
+   arrival = TIME_09_30
    departure_minutes = (
       DateValues.time_value_in_minutes( arrival )
       + Constants.MIN_ITINERARY_VISIT_DURATION_MINUTES
@@ -36,7 +39,7 @@ def Test_IsShorterThanMinimum_TestAboveMinimum_ExpectFalse() -> None:
 
 
 def Test_IsShorterThanMinimum_TestExactMinimum_ExpectNotShorter() -> None:
-   arrival = '09:30'
+   arrival = TIME_09_30
    departure_minutes = (
       DateValues.time_value_in_minutes( arrival )
       + Constants.MIN_ITINERARY_VISIT_DURATION_MINUTES )
@@ -51,7 +54,7 @@ def Test_IsShorterThanMinimum_TestExactMinimum_ExpectNotShorter() -> None:
 
 def Test_IsShorterThanMinimum_TestLateAfternoonHalfHour_ExpectTrue() -> None:
    arrival = '16:30'
-   departure = '17:00'
+   departure = TIME_17_00
 
    shorter = ItineraryVisitDurationValidator.is_shorter_than_minimum(
       arrival,
@@ -62,7 +65,7 @@ def Test_IsShorterThanMinimum_TestLateAfternoonHalfHour_ExpectTrue() -> None:
 
 def Test_IsShorterThanMinimum_TestLateAfternoonFortyFiveMinutes_ExpectTrue() -> None:
    arrival = '17:15'
-   departure = '18:00'
+   departure = TIME_18_00
 
    shorter = ItineraryVisitDurationValidator.is_shorter_than_minimum(
       arrival,
@@ -72,7 +75,7 @@ def Test_IsShorterThanMinimum_TestLateAfternoonFortyFiveMinutes_ExpectTrue() -> 
 
 
 def Test_IsShorterThanMinimum_TestMorningTwoHours_ExpectFalse() -> None:
-   arrival = '09:30'
+   arrival = TIME_09_30
    departure = '11:30'
 
    shorter = ItineraryVisitDurationValidator.is_shorter_than_minimum(
@@ -83,8 +86,8 @@ def Test_IsShorterThanMinimum_TestMorningTwoHours_ExpectFalse() -> None:
 
 
 def Test_IsShorterThanMinimum_TestLateAfternoonOneHour_ExpectTrue() -> None:
-   arrival = '17:00'
-   departure = '18:00'
+   arrival = TIME_17_00
+   departure = TIME_18_00
 
    shorter = ItineraryVisitDurationValidator.is_shorter_than_minimum(
       arrival,
@@ -106,7 +109,7 @@ def Test_IsShorterThanMinimum_TestBothTimesMissing_ExpectFalse() -> None:
 
 def Test_IsShorterThanMinimum_TestArrivalMissing_ExpectFalse() -> None:
    arrival = None
-   departure = '17:00'
+   departure = TIME_17_00
 
    shorter = ItineraryVisitDurationValidator.is_shorter_than_minimum(
       arrival,
@@ -116,7 +119,7 @@ def Test_IsShorterThanMinimum_TestArrivalMissing_ExpectFalse() -> None:
 
 
 def Test_IsShorterThanMinimum_TestDepartureMissing_ExpectFalse() -> None:
-   arrival = '09:30'
+   arrival = TIME_09_30
    departure = None
 
    shorter = ItineraryVisitDurationValidator.is_shorter_than_minimum(

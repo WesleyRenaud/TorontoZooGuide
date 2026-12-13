@@ -4,6 +4,9 @@ from api.models.update import Update
 from api.updates.domain.update_type import UpdateType
 from api.updates.domain.updates_display_builder import UpdatesDisplayBuilder
 
+DATE_2026_01_01 = '2026-01-01'
+DATE_2026_07_01 = '2026-07-01'
+DATE_2026_07_15 = '2026-07-15'
 
 def Test_DisplayOrder_TestUpdateTypes_ExpectConfiguredOrder() -> None:
    update_types = list( UpdateType )
@@ -18,50 +21,50 @@ def Test_SortForDisplay_TestMixedUpdates_ExpectGroupsByTypeThenEndDate() -> None
       title='Open-ended departure',
       description='',
       update_type=UpdateType.DEPARTURE.value,
-      start_date='2026-01-01',
+      start_date=DATE_2026_01_01,
       end_date=None )
    later_birth = Update(
       title='Later birth',
       description='',
       update_type=UpdateType.ANIMAL_BIRTH.value,
-      start_date='2026-01-01',
+      start_date=DATE_2026_01_01,
       end_date='2026-08-01' )
    sooner_birth = Update(
       title='Sooner birth',
       description='',
       update_type=UpdateType.ANIMAL_BIRTH.value,
-      start_date='2026-01-01',
-      end_date='2026-07-01' )
+      start_date=DATE_2026_01_01,
+      end_date=DATE_2026_07_01 )
    closure_a = Update(
       title='Closure A',
       description='',
       update_type=UpdateType.CLOSURE.value,
-      start_date='2026-01-01',
+      start_date=DATE_2026_01_01,
       end_date='2026-09-01' )
    closure_b = Update(
       title='Closure B',
       description='',
       update_type=UpdateType.CLOSURE.value,
-      start_date='2026-01-01',
+      start_date=DATE_2026_01_01,
       end_date='2026-06-01' )
    passing = Update(
       title='Passing',
       description='',
       update_type=UpdateType.ANIMAL_PASSING.value,
-      start_date='2026-01-01',
-      end_date='2026-07-15' )
+      start_date=DATE_2026_01_01,
+      end_date=DATE_2026_07_15 )
    arrival = Update(
       title='Arrival',
       description='',
       update_type=UpdateType.NEW_ARRIVAL.value,
-      start_date='2026-01-01',
-      end_date='2026-07-15' )
+      start_date=DATE_2026_01_01,
+      end_date=DATE_2026_07_15 )
    ending_departure = Update(
       title='Ending departure',
       description='',
       update_type=UpdateType.DEPARTURE.value,
-      start_date='2026-01-01',
-      end_date='2026-07-01' )
+      start_date=DATE_2026_01_01,
+      end_date=DATE_2026_07_01 )
    updates = [
       open_ended_departure,
       later_birth,

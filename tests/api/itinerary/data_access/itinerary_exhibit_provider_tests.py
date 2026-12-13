@@ -7,6 +7,7 @@ import pytest
 from api.itinerary.data_access.itinerary_exhibit_provider import ItineraryExhibitProvider
 from api.itinerary.data_access.itinerary_save_input_mapper import ItinerarySaveInputMapper
 
+AFRICA_SAVANNA = 'Africa Savanna'
 
 EXHIBIT_PROVIDER_SCHEMA = """
 CREATE TABLE ItineraryExhibit (
@@ -29,7 +30,7 @@ def exhibit_provider_conn() -> sqlite3.Connection:
 
 def Test_SaveItineraryExhibits_TestSelectedExhibits_ExpectPersistedRows(
       exhibit_provider_conn: sqlite3.Connection ) -> None:
-   exhibit = 'Africa Savanna'
+   exhibit = AFRICA_SAVANNA
    selected_exhibits = [ exhibit ]
    cur = exhibit_provider_conn.cursor()
 
@@ -51,7 +52,7 @@ def Test_FetchItineraryExhibits_TestSavedExhibits_ExpectOrderedNames(
       exhibit_provider_conn: sqlite3.Connection ) -> None:
    selected_exhibits = [
       'Americas Outdoor Mayan Temple Ruins',
-      'Africa Savanna',
+      AFRICA_SAVANNA,
    ]
    cur = exhibit_provider_conn.cursor()
    ItineraryExhibitProvider.save_itinerary_exhibits(
@@ -68,7 +69,7 @@ def Test_FetchItineraryExhibits_TestSavedExhibits_ExpectOrderedNames(
 
 def Test_SaveItineraryExhibits_TestDuplicateExhibit_ExpectIgnored(
       exhibit_provider_conn: sqlite3.Connection ) -> None:
-   exhibit = 'Africa Savanna'
+   exhibit = AFRICA_SAVANNA
    selected_exhibits = [ exhibit, exhibit ]
    cur = exhibit_provider_conn.cursor()
 

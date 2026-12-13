@@ -7,6 +7,8 @@ import pytest
 from api.attractions.data_access.attraction_status_provider import AttractionStatusProvider
 from api.shared.enums.position import Position
 
+CLOSED_UNTIL_SPRING = 'Closed until spring.'
+DATE_2026_10_01 = '2026-10-01'
 
 ATTRACTION = 'Conservation Carousel'
 OTHER_ATTRACTION = 'Zoomobile'
@@ -79,15 +81,15 @@ def Test_SaveClosedForSeason_TestExistingRow_ExpectReplacesWindow(
    AttractionStatusProvider.save_closed_for_season(
       attraction_status_conn,
       attraction=ATTRACTION,
-      start_date='2026-10-01',
+      start_date=DATE_2026_10_01,
       end_date=None,
-      message='Closed until spring.' )
+      message=CLOSED_UNTIL_SPRING )
 
    row = _fetch_status_row( attraction_status_conn )
 
-   assert row[ 'CLOSED_START' ] == '2026-10-01'
+   assert row[ 'CLOSED_START' ] == DATE_2026_10_01
    assert row[ 'CLOSED_END' ] is None
-   assert row[ 'CLOSED_MESSAGE' ] == 'Closed until spring.'
+   assert row[ 'CLOSED_MESSAGE' ] == CLOSED_UNTIL_SPRING
    assert row[ 'CLOSED_FOR_SEASON' ] == 1
 
 
@@ -129,7 +131,7 @@ def Test_FetchClosedForSeasonNames_TestExpiredAndCurrent_ExpectCurrentOnly(
       attraction_status_conn,
       attraction=OTHER_ATTRACTION,
       start_date=START_DATE,
-      end_date='2026-10-01',
+      end_date=DATE_2026_10_01,
       message=CLOSED_MESSAGE )
 
    names = AttractionStatusProvider.fetch_closed_for_season_names(

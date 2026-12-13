@@ -9,6 +9,11 @@ from api.restaurants.domain.restaurant_menu_link import RestaurantMenuLink
 from api.shared.enums.position import Position
 from api.shared.peak_months import PeakMonths
 
+DATE_2026_06_01 = '2026-06-01'
+DATE_2026_07_04 = '2026-07-04'
+NEAR_ENTRANCE = 'Near Entrance'
+SPECIAL_HOURS = 'Special hours'
+WEEKENDS_AND_HOLIDAYS = 'Weekends and holidays'
 
 RESTAURANT_PROVIDER_SCHEMA = """
 CREATE TABLE Restaurant (
@@ -146,7 +151,7 @@ def Test_FetchRestaurantRecords_TestNoMonths_ExpectOpenMonths(
    _insert_restaurant(
       restaurant_provider_conn,
       name=PEACOCK_CAFE,
-      sub_location='Near Entrance',
+      sub_location=NEAR_ENTRANCE,
       menu_link='https://example.test/menu' )
    restaurant_provider_conn.commit()
 
@@ -156,7 +161,7 @@ def Test_FetchRestaurantRecords_TestNoMonths_ExpectOpenMonths(
    record = records[ Position.FIRST ]
    assert record.name == PEACOCK_CAFE
    assert record.location == 'Africa'
-   assert record.sub_location == 'Near Entrance'
+   assert record.sub_location == NEAR_ENTRANCE
    assert record.description == f'{ PEACOCK_CAFE } description'
    assert record.menu_link == 'https://example.test/menu'
    assert record.x_coord == 1.0
@@ -207,7 +212,7 @@ def Test_FetchRestaurantScheduleRecords_TestPopulated_ExpectMappedFields(
             )
             VALUES ( ?, ?, NULL, 0, 0, 0, 0, 0, 1, 1, 1, ? );
       """,
-      ( PEACOCK_CAFE, '2026-06-01', 'Weekends and holidays' ),
+      ( PEACOCK_CAFE, DATE_2026_06_01, WEEKENDS_AND_HOLIDAYS ),
    )
    restaurant_provider_conn.commit()
 
@@ -217,13 +222,13 @@ def Test_FetchRestaurantScheduleRecords_TestPopulated_ExpectMappedFields(
    assert len( records ) == 1
    record = records[ Position.FIRST ]
    assert record.restaurant == PEACOCK_CAFE
-   assert record.schedule_start_date == '2026-06-01'
+   assert record.schedule_start_date == DATE_2026_06_01
    assert record.schedule_end_date is None
    assert record.saturday == 1
    assert record.sunday == 1
    assert record.monday == 0
    assert record.holidays_only == 1
-   assert record.schedule_message == 'Weekends and holidays'
+   assert record.schedule_message == WEEKENDS_AND_HOLIDAYS
 
 
 def Test_FetchRestaurantScheduleOverrideRecords_TestEmpty_ExpectEmptyList(
@@ -246,7 +251,7 @@ def Test_FetchRestaurantScheduleOverrideRecords_TestPopulated_ExpectMappedFields
             )
             VALUES ( ?, ?, ?, 0, ? );
       """,
-      ( PEACOCK_CAFE, '2026-07-04', '2026-07-04', 'Special hours' ),
+      ( PEACOCK_CAFE, DATE_2026_07_04, DATE_2026_07_04, SPECIAL_HOURS ),
    )
    restaurant_provider_conn.commit()
 
@@ -256,7 +261,7 @@ def Test_FetchRestaurantScheduleOverrideRecords_TestPopulated_ExpectMappedFields
    assert len( records ) == 1
    record = records[ Position.FIRST ]
    assert record.restaurant == PEACOCK_CAFE
-   assert record.override_start_date == '2026-07-04'
-   assert record.override_end_date == '2026-07-04'
+   assert record.override_start_date == DATE_2026_07_04
+   assert record.override_end_date == DATE_2026_07_04
    assert record.is_closed == 0
-   assert record.override_message == 'Special hours'
+   assert record.override_message == SPECIAL_HOURS

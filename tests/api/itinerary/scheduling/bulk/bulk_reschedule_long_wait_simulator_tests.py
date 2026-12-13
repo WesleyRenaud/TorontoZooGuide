@@ -21,6 +21,18 @@ from api.shared.enums import ItineraryErrorType
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
+AFRICAN_LION = 'African Lion'
+AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_06_14 = '2026-06-14'
+DATE_2026_06_15 = '2026-06-15'
+SLENDER_TAILED_MEERKAT = 'Slender-Tailed Meerkat'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_08_AM = '10:08 AM'
+TIME_1_00_PM = '1:00 PM'
+TIME_1_30_PM = '1:30 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 VISIT_DATE = date( 2026, 6, 15 )
 
@@ -33,26 +45,26 @@ ITINERARY_CONTEXT = {
 }
 
 ISOLATED_TALK = GuardiansTalk(
-   name='Slender-Tailed Meerkat',
-   location='African Rainforest Pavilion',
+   name=SLENDER_TAILED_MEERKAT,
+   location=AFRICAN_RAINFOREST_PAVILION,
    x_coord=0.0,
    y_coord=0.0,
-   start_time='1:00 PM',
-   end_time='1:30 PM',
+   start_time=TIME_1_00_PM,
+   end_time=TIME_1_30_PM,
 )
 
 SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-15',
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   date_value=DATE_2026_06_15,
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
    animal_rows=[
       ItineraryAnimalRecord(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          old_likelihood=None,
          new_likelihood=100,
-         start_time='10:00 AM',
-         end_time='10:08 AM',
+         start_time=TIME_10_00_AM,
+         end_time=TIME_10_08_AM,
       ),
    ],
 )
@@ -91,9 +103,9 @@ def Test_IsIsolatedAfterAdding_TestIsolatedWithNoAnimalsToPack_ExpectTrue(
       long_wait_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    empty_saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_15,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
    )
 
    monkeypatch.setattr(
@@ -134,12 +146,12 @@ def Test_IsIsolatedAfterAdding_TestProposedItineraryMissing_ExpectTrue(
       'api.itinerary.scheduling.bulk.bulk_reschedule_long_wait_simulator.BulkScheduleStopSelector.animals',
       lambda saved_itinerary, *, only_previously_scheduled: [
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='10:00 AM',
-            end_time='10:08 AM',
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_08_AM,
          ),
       ] )
 
@@ -155,16 +167,16 @@ def Test_IsIsolatedAfterAdding_TestProposedItineraryMissing_ExpectTrue(
 def Test_NewlyAddedReason_TestNoIsolatedNewItems_ExpectNone(
       long_wait_conn: sqlite3.Connection ) -> None:
    validated = ValidatedItinerary(
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animals=[
          AnimalDiff(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='10:00 AM',
-            end_time='10:08 AM' ),
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_08_AM ),
       ],
       attractions=[],
       guardians_talks=[],
@@ -178,9 +190,9 @@ def Test_NewlyAddedReason_TestNoIsolatedNewItems_ExpectNone(
       visit_date=VISIT_DATE,
       itinerary_context=ITINERARY_CONTEXT,
       saved_itinerary=SavedItinerary(
-         date_value='2026-06-14',
-         arrival_time='9:30 AM',
-         departure_time='5:00 PM',
+         date_value=DATE_2026_06_14,
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_5_00_PM,
       ) )
 
    assert result is None
@@ -190,17 +202,17 @@ def Test_NewlyAddedReason_TestIsolatedNewTalk_ExpectLongWaitReason(
       long_wait_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    validated = ValidatedItinerary(
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animals=[],
       attractions=[],
       guardians_talks=[
          GuardiansTalkDiff(
-            name='Slender-Tailed Meerkat',
+            name=SLENDER_TAILED_MEERKAT,
             is_deleted=False,
-            start_time='1:00 PM',
-            end_time='1:30 PM',
-            location='African Rainforest Pavilion' ),
+            start_time=TIME_1_00_PM,
+            end_time=TIME_1_30_PM,
+            location=AFRICAN_RAINFOREST_PAVILION ),
       ],
       wild_encounters=[],
       events=[],
@@ -208,10 +220,10 @@ def Test_NewlyAddedReason_TestIsolatedNewTalk_ExpectLongWaitReason(
    packed_itinerary = ItineraryBuilder.empty()
    packed_itinerary.animals = [
       Animal(
-         species='African Lion',
-         exhibit='Africa Savanna',
-         start_time='10:00 AM',
-         end_time='10:08 AM' ),
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
+         start_time=TIME_10_00_AM,
+         end_time=TIME_10_08_AM ),
    ]
 
    monkeypatch.setattr(
@@ -233,11 +245,11 @@ def Test_NewlyAddedReason_TestIsolatedNewTalk_ExpectLongWaitReason(
       visit_date=VISIT_DATE,
       itinerary_context=ITINERARY_CONTEXT,
       saved_itinerary=SavedItinerary(
-         date_value='2026-06-14',
-         arrival_time='9:30 AM',
-         departure_time='5:00 PM',
+         date_value=DATE_2026_06_14,
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_5_00_PM,
       ) )
 
    assert reason is not None
    assert reason.code == ItineraryErrorType.FIXED_TIME_ITEM_LONG_WAIT
-   assert [ item.name for item in reason.items ] == [ 'Slender-Tailed Meerkat' ]
+   assert [ item.name for item in reason.items ] == [ SLENDER_TAILED_MEERKAT ]

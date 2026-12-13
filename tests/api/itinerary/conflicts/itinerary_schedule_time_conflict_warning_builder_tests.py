@@ -10,18 +10,26 @@ from api.models.wild_encounter_diff import WildEncounterDiff
 from api.shared.enums import ItineraryErrorType
 from api.shared.enums.position import Position
 
+AFRICAN_RAINFOREST = 'African Rainforest'
+GREVY_S_ZEBRA = "Grevy's Zebra"
+TIME_12_00_PM = '12:00 PM'
+TIME_12_15_PM = '12:15 PM'
+TIME_12_30_PM = '12:30 PM'
+TIME_1_00_PM = '1:00 PM'
+TIME_2_00_PM = '2:00 PM'
+TIME_2_45_PM = '2:45 PM'
 
 def Test_Build_TestOverlappingWithoutOverride_ExpectConflictResult() -> None:
    talk = GuardiansTalkDiff(
-      name="Grevy's Zebra",
+      name=GREVY_S_ZEBRA,
       is_deleted=False,
-      start_time='12:00 PM',
-      end_time='12:30 PM' )
+      start_time=TIME_12_00_PM,
+      end_time=TIME_12_30_PM )
    encounter = WildEncounterDiff(
-      name='African Rainforest',
+      name=AFRICAN_RAINFOREST,
       is_deleted=False,
-      start_time='12:15 PM',
-      end_time='1:00 PM' )
+      start_time=TIME_12_15_PM,
+      end_time=TIME_1_00_PM )
    itinerary = ItineraryBuilder.empty()
    conflict_issues = ScheduleTimeConflictIssueFinder.find( [ talk ], [ encounter ] )
 
@@ -41,14 +49,14 @@ def Test_Build_TestOverlappingWithoutOverride_ExpectFullIssueDict() -> None:
    talk = GuardiansTalkDiff(
       name='African Lion',
       is_deleted=False,
-      start_time='2:00 PM',
+      start_time=TIME_2_00_PM,
       end_time='2:30 PM',
       location='Africa Savanna' )
    encounter = WildEncounterDiff(
-      name='African Rainforest',
+      name=AFRICAN_RAINFOREST,
       is_deleted=False,
-      start_time='2:00 PM',
-      end_time='2:45 PM',
+      start_time=TIME_2_00_PM,
+      end_time=TIME_2_45_PM,
       meeting_spot='Wild Encounter - Africa Meeting Spot',
       link='https://www.torontozoo.com/tickets/weafricarainforest' )
    expected_issue = ItineraryResultReason(
@@ -74,15 +82,15 @@ def Test_Build_TestOverlappingWithoutOverride_ExpectFullIssueDict() -> None:
 
 def Test_Build_TestOverlappingWithOverride_ExpectNone() -> None:
    talk = GuardiansTalkDiff(
-      name="Grevy's Zebra",
+      name=GREVY_S_ZEBRA,
       is_deleted=False,
-      start_time='12:00 PM',
-      end_time='12:30 PM' )
+      start_time=TIME_12_00_PM,
+      end_time=TIME_12_30_PM )
    encounter = WildEncounterDiff(
-      name='African Rainforest',
+      name=AFRICAN_RAINFOREST,
       is_deleted=False,
-      start_time='12:15 PM',
-      end_time='1:00 PM' )
+      start_time=TIME_12_15_PM,
+      end_time=TIME_1_00_PM )
 
    result = ItineraryScheduleTimeConflictWarningBuilder.build(
       [ talk ],
@@ -95,15 +103,15 @@ def Test_Build_TestOverlappingWithOverride_ExpectNone() -> None:
 
 def Test_Build_TestNoConflict_ExpectNone() -> None:
    talk = GuardiansTalkDiff(
-      name="Grevy's Zebra",
+      name=GREVY_S_ZEBRA,
       is_deleted=False,
       start_time='10:00 AM',
       end_time='10:30 AM' )
    encounter = WildEncounterDiff(
-      name='African Rainforest',
+      name=AFRICAN_RAINFOREST,
       is_deleted=False,
-      start_time='2:00 PM',
-      end_time='2:45 PM' )
+      start_time=TIME_2_00_PM,
+      end_time=TIME_2_45_PM )
 
    result = ItineraryScheduleTimeConflictWarningBuilder.build(
       [ talk ],

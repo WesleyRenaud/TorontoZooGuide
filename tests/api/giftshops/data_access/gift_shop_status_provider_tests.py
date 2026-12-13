@@ -7,6 +7,8 @@ import pytest
 from api.giftshops.data_access.gift_shop_status_provider import GiftShopStatusProvider
 from api.shared.enums.position import Position
 
+CLOSED_UNTIL_SPRING = 'Closed until spring.'
+DATE_2026_10_01 = '2026-10-01'
 
 GIFT_SHOP = 'Zootique'
 OTHER_GIFT_SHOP = 'Courtyard Kiosk'
@@ -79,15 +81,15 @@ def Test_SaveClosedForSeason_TestExistingRow_ExpectReplacesWindow(
    GiftShopStatusProvider.save_closed_for_season(
       gift_shop_status_conn,
       gift_shop=GIFT_SHOP,
-      start_date='2026-10-01',
+      start_date=DATE_2026_10_01,
       end_date=None,
-      message='Closed until spring.' )
+      message=CLOSED_UNTIL_SPRING )
 
    row = _fetch_status_row( gift_shop_status_conn )
 
-   assert row[ 'CLOSED_START' ] == '2026-10-01'
+   assert row[ 'CLOSED_START' ] == DATE_2026_10_01
    assert row[ 'CLOSED_END' ] == None
-   assert row[ 'CLOSED_MESSAGE' ] == 'Closed until spring.'
+   assert row[ 'CLOSED_MESSAGE' ] == CLOSED_UNTIL_SPRING
    assert row[ 'CLOSED_FOR_SEASON' ] == 1
 
 
@@ -129,7 +131,7 @@ def Test_FetchClosedForSeasonNames_TestExpiredAndCurrent_ExpectCurrentOnly(
       gift_shop_status_conn,
       gift_shop=OTHER_GIFT_SHOP,
       start_date=START_DATE,
-      end_date='2026-10-01',
+      end_date=DATE_2026_10_01,
       message=CLOSED_MESSAGE )
 
    names = GiftShopStatusProvider.fetch_closed_for_season_names(

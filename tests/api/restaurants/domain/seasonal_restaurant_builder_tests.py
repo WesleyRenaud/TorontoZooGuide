@@ -7,6 +7,9 @@ from api.restaurants.domain.restaurant_menu_link import RestaurantMenuLink
 from api.restaurants.domain.seasonal_restaurant import SeasonalRestaurant
 from api.restaurants.domain.seasonal_restaurant_builder import SeasonalRestaurantBuilder
 
+MISSING_START = 'Missing Start'
+SAVANNA_SNACK_BAR = 'Savanna Snack Bar'
+TUNDRA_TACOS = 'Tundra Tacos'
 
 AFRICA = 'Africa Restaurant'
 MENU_LINK = 'https://www.torontozoo.com/!/pdfs/food/africa.pdf'
@@ -16,7 +19,7 @@ def Test_Build_TestClosures_ExpectRestaurantNameStatusAndDates() -> None:
    restaurants = SeasonalRestaurantBuilder.build(
       restaurants=[
          RestaurantMenuLink( name=AFRICA, menu_link=MENU_LINK ),
-         RestaurantMenuLink( name='Savanna Snack Bar', menu_link='' ),
+         RestaurantMenuLink( name=SAVANNA_SNACK_BAR, menu_link='' ),
       ],
       closure_records=[
          RestaurantClosureRecord(
@@ -27,14 +30,14 @@ def Test_Build_TestClosures_ExpectRestaurantNameStatusAndDates() -> None:
             is_closed_for_season=True,
          ),
          RestaurantClosureRecord(
-            restaurant='Missing Start',
+            restaurant=MISSING_START,
             closed_start=None,
             closed_end=None,
             closed_message=None,
             is_closed_for_season=True,
          ),
          RestaurantClosureRecord(
-            restaurant='Tundra Tacos',
+            restaurant=TUNDRA_TACOS,
             closed_start='2026-10-01',
             closed_end=None,
             closed_message=None,
@@ -53,7 +56,7 @@ def Test_Build_TestClosures_ExpectRestaurantNameStatusAndDates() -> None:
          closed_for_season=True,
       ),
       SeasonalRestaurant(
-         name='Savanna Snack Bar',
+         name=SAVANNA_SNACK_BAR,
          menu_link='',
          is_closed=False,
          start=None,
@@ -61,7 +64,7 @@ def Test_Build_TestClosures_ExpectRestaurantNameStatusAndDates() -> None:
          closed_for_season=False,
       ),
       SeasonalRestaurant(
-         name='Missing Start',
+         name=MISSING_START,
          menu_link='',
          is_closed=True,
          start=None,
@@ -69,7 +72,7 @@ def Test_Build_TestClosures_ExpectRestaurantNameStatusAndDates() -> None:
          closed_for_season=True,
       ),
       SeasonalRestaurant(
-         name='Tundra Tacos',
+         name=TUNDRA_TACOS,
          menu_link='',
          is_closed=True,
          start=date( 2026, 10, 1 ),

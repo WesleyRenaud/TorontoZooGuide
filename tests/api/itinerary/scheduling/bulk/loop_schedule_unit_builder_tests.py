@@ -19,6 +19,29 @@ from api.walk_graph.map_location_walk_node_lookup import MapLocationWalkNodeLook
 from api.walk_graph.master_route_provider import MasterRouteProvider
 from api.walk_graph.viewing_spot_walk_node_id_resolver import ViewingSpotWalkNodeIdResolver
 
+AFRICAN_LION_2 = 'African Lion'
+AFRICAN_PENGUIN = 'African Penguin'
+AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
+AFRICA_SAVANNA = 'Africa Savanna'
+AMUR_TIGER = 'Amur Tiger'
+AUSTRALASIA_OUTDOOR = 'Australasia Outdoor'
+AUSTRALASIA_PAVILION = 'Australasia Pavilion'
+EURASIA_WILDS = 'Eurasia Wilds'
+GREATER_KUDU = 'Greater Kudu'
+GREVY_S_ZEBRA = "Grevy's Zebra"
+HIGHLAND_CATTLE_2 = 'Highland Cattle'
+INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
+KANGAROO_WALK_THRU_2 = 'Kangaroo Walk-Thru'
+KESHO_PARK_OFFSHOOT = 'Kesho Park Offshoot'
+MARABOU_STORK = 'Marabou Stork'
+MASAI_GIRAFFE_2 = 'Masai Giraffe'
+SAVANNA_OVERLOOK = 'Savanna Overlook'
+SOUTHERN_GROUND_HORNBILL = 'Southern Ground Hornbill'
+UNKNOWN_ANIMAL_2 = 'Unknown Animal'
+WESTERN_GREY_KANGAROO_2 = 'Western Grey Kangaroo'
+WEST_CAUCASIAN_TUR_2 = 'West Caucasian Tur'
+WHITE_HEADED_VULTURE = 'White-Headed Vulture'
+WHITE_RHINO_VIEWING = 'White Rhino Viewing'
 
 def _animal_record(
       *,
@@ -40,132 +63,132 @@ def _stop_key( animal: ItineraryAnimalRecord ) -> AnimalMasterRouteStopKey:
 
 KOOKABURRA = _animal_record(
    species='Kookaburra',
-   exhibit='Australasia Pavilion',
+   exhibit=AUSTRALASIA_PAVILION,
    enclosure_name='Indoor',
 )
 INDO_CHEETAH = _animal_record(
    species='Cheetah',
-   exhibit='Indo-Malaya Outdoor',
+   exhibit=INDO_MALAYA_OUTDOOR,
 )
 AUSTRALASIA_TIGER = _animal_record(
-   species='Amur Tiger',
-   exhibit='Eurasia Wilds',
+   species=AMUR_TIGER,
+   exhibit=EURASIA_WILDS,
 )
 WESTERN_GREY_KANGAROO = _animal_record(
-   species='Western Grey Kangaroo',
-   exhibit='Australasia Outdoor',
+   species=WESTERN_GREY_KANGAROO_2,
+   exhibit=AUSTRALASIA_OUTDOOR,
 )
 KANGAROO_WALK_THRU = ItineraryAttractionRecord(
-   attraction='Kangaroo Walk-Thru',
+   attraction=KANGAROO_WALK_THRU_2,
    old_likelihood=None,
    new_likelihood=100,
 )
-KANGAROO_WALK_THRU_STOP_KEY = MasterRouteStopKeyBuilder.attraction( 'Kangaroo Walk-Thru' )
+KANGAROO_WALK_THRU_STOP_KEY = MasterRouteStopKeyBuilder.attraction( KANGAROO_WALK_THRU_2 )
 HIGHLAND_CATTLE = _animal_record(
-   species='Highland Cattle',
-   exhibit='Eurasia Wilds',
+   species=HIGHLAND_CATTLE_2,
+   exhibit=EURASIA_WILDS,
 )
 WEST_CAUCASIAN_TUR = _animal_record(
-   species='West Caucasian Tur',
-   exhibit='Eurasia Wilds',
+   species=WEST_CAUCASIAN_TUR_2,
+   exhibit=EURASIA_WILDS,
 )
 AFRICAN_LION = _animal_record(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=AFRICAN_LION_2,
+   exhibit=AFRICA_SAVANNA,
 )
 AFRICA_PENGUIN = _animal_record(
-   species='African Penguin',
-   exhibit='Africa Savanna',
+   species=AFRICAN_PENGUIN,
+   exhibit=AFRICA_SAVANNA,
    enclosure_name='Outdoor',
 )
 AFRICA_CHEETAH = _animal_record(
    species='Cheetah',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
 )
 WARTHOG = _animal_record(
    species='Warthog',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
 )
 MASAI_GIRAFFE = _animal_record(
-   species='Masai Giraffe',
-   exhibit='Africa Savanna',
+   species=MASAI_GIRAFFE_2,
+   exhibit=AFRICA_SAVANNA,
    enclosure_name='Outdoor',
 )
 OSTRICH = _animal_record(
    species='Ostrich',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
 )
 OSTRICH_WHITE_RHINO_VIEWING = _animal_record(
    species='Ostrich',
-   exhibit='Africa Savanna',
-   enclosure_name='White Rhino Viewing',
+   exhibit=AFRICA_SAVANNA,
+   enclosure_name=WHITE_RHINO_VIEWING,
 )
 OSTRICH_KESHO_PARK_OFFSHOOT = _animal_record(
    species='Ostrich',
-   exhibit='Africa Savanna',
-   enclosure_name='Kesho Park Offshoot',
+   exhibit=AFRICA_SAVANNA,
+   enclosure_name=KESHO_PARK_OFFSHOOT,
 )
 ZEBRA = _animal_record(
-   species="Grevy's Zebra",
-   exhibit='Africa Savanna',
+   species=GREVY_S_ZEBRA,
+   exhibit=AFRICA_SAVANNA,
 )
 ZEBRA_SAVANNA_GRASSLANDS = _animal_record(
-   species="Grevy's Zebra",
-   exhibit='Africa Savanna',
+   species=GREVY_S_ZEBRA,
+   exhibit=AFRICA_SAVANNA,
    enclosure_name='Savanna Grasslands',
 )
 MARABOU_WHITE_RHINO_VIEWING = _animal_record(
-   species='Marabou Stork',
-   exhibit='Africa Savanna',
-   enclosure_name='White Rhino Viewing',
+   species=MARABOU_STORK,
+   exhibit=AFRICA_SAVANNA,
+   enclosure_name=WHITE_RHINO_VIEWING,
 )
 MARABOU_PAVILION_SAVANNA_OVERLOOK = _animal_record(
-   species='Marabou Stork',
-   exhibit='African Rainforest Pavilion',
-   enclosure_name='Savanna Overlook',
+   species=MARABOU_STORK,
+   exhibit=AFRICAN_RAINFOREST_PAVILION,
+   enclosure_name=SAVANNA_OVERLOOK,
 )
 GREATER_KUDU_PAVILION_SAVANNA_OVERLOOK = _animal_record(
-   species='Greater Kudu',
-   exhibit='African Rainforest Pavilion',
-   enclosure_name='Savanna Overlook',
+   species=GREATER_KUDU,
+   exhibit=AFRICAN_RAINFOREST_PAVILION,
+   enclosure_name=SAVANNA_OVERLOOK,
 )
 SOUTHERN_GROUND_HORNBILL_PAVILION_SAVANNA_OVERLOOK = _animal_record(
-   species='Southern Ground Hornbill',
-   exhibit='African Rainforest Pavilion',
-   enclosure_name='Savanna Overlook',
+   species=SOUTHERN_GROUND_HORNBILL,
+   exhibit=AFRICAN_RAINFOREST_PAVILION,
+   enclosure_name=SAVANNA_OVERLOOK,
 )
 WHITE_HEADED_VULTURE_PAVILION_SAVANNA_OVERLOOK = _animal_record(
-   species='White-Headed Vulture',
-   exhibit='African Rainforest Pavilion',
-   enclosure_name='Savanna Overlook',
+   species=WHITE_HEADED_VULTURE,
+   exhibit=AFRICAN_RAINFOREST_PAVILION,
+   enclosure_name=SAVANNA_OVERLOOK,
 )
 UNKNOWN_ANIMAL = _animal_record(
-   species='Unknown Animal',
+   species=UNKNOWN_ANIMAL_2,
    exhibit='Nowhere',
 )
 
 WALK_NODE_IDS = {
-   ( 'Kookaburra', 'Australasia Pavilion', 'Indoor' ): 'n-kookaburra',
-   ( 'Cheetah', 'Indo-Malaya Outdoor', None ): 'n-indo-cheetah',
-   ( 'Amur Tiger', 'Eurasia Wilds', None ): 'n-tiger',
-   ( 'Western Grey Kangaroo', 'Australasia Outdoor', None ): 'n-kangaroo',
-   ( 'Highland Cattle', 'Eurasia Wilds', None ): 'n-highland',
-   ( 'West Caucasian Tur', 'Eurasia Wilds', None ): 'n-tur',
-   ( 'African Lion', 'Africa Savanna', None ): 'n-lion',
-   ( 'African Penguin', 'Africa Savanna', 'Outdoor' ): 'n-penguin',
-   ( 'Cheetah', 'Africa Savanna', None ): 'n-africa-cheetah',
-   ( 'Warthog', 'Africa Savanna', None ): 'n-warthog',
-   ( 'Masai Giraffe', 'Africa Savanna', 'Outdoor' ): 'n-giraffe',
-   ( 'Ostrich', 'Africa Savanna', None ): 'n-ostrich',
-   ( 'Ostrich', 'Africa Savanna', 'White Rhino Viewing' ): 'n-ostrich-white-rhino',
-   ( 'Ostrich', 'Africa Savanna', 'Kesho Park Offshoot' ): 'n-ostrich-kesho',
-   ( "Grevy's Zebra", 'Africa Savanna', None ): 'n-zebra',
-   ( 'Marabou Stork', 'Africa Savanna', 'White Rhino Viewing' ): 'n-marabou-white-rhino',
-   ( 'Marabou Stork', 'African Rainforest Pavilion', 'Savanna Overlook' ): 'n-marabou-overlook',
-   ( 'Greater Kudu', 'African Rainforest Pavilion', 'Savanna Overlook' ): 'n-kudu-overlook',
-   ( 'Southern Ground Hornbill', 'African Rainforest Pavilion', 'Savanna Overlook' ): 'n-hornbill-overlook',
-   ( 'White-Headed Vulture', 'African Rainforest Pavilion', 'Savanna Overlook' ): 'n-vulture-overlook',
-   ( 'Unknown Animal', 'Nowhere', None ): 'n-unknown',
+   ( 'Kookaburra', AUSTRALASIA_PAVILION, 'Indoor' ): 'n-kookaburra',
+   ( 'Cheetah', INDO_MALAYA_OUTDOOR, None ): 'n-indo-cheetah',
+   ( AMUR_TIGER, EURASIA_WILDS, None ): 'n-tiger',
+   ( WESTERN_GREY_KANGAROO_2, AUSTRALASIA_OUTDOOR, None ): 'n-kangaroo',
+   ( HIGHLAND_CATTLE_2, EURASIA_WILDS, None ): 'n-highland',
+   ( WEST_CAUCASIAN_TUR_2, EURASIA_WILDS, None ): 'n-tur',
+   ( AFRICAN_LION_2, AFRICA_SAVANNA, None ): 'n-lion',
+   ( AFRICAN_PENGUIN, AFRICA_SAVANNA, 'Outdoor' ): 'n-penguin',
+   ( 'Cheetah', AFRICA_SAVANNA, None ): 'n-africa-cheetah',
+   ( 'Warthog', AFRICA_SAVANNA, None ): 'n-warthog',
+   ( MASAI_GIRAFFE_2, AFRICA_SAVANNA, 'Outdoor' ): 'n-giraffe',
+   ( 'Ostrich', AFRICA_SAVANNA, None ): 'n-ostrich',
+   ( 'Ostrich', AFRICA_SAVANNA, WHITE_RHINO_VIEWING ): 'n-ostrich-white-rhino',
+   ( 'Ostrich', AFRICA_SAVANNA, KESHO_PARK_OFFSHOOT ): 'n-ostrich-kesho',
+   ( GREVY_S_ZEBRA, AFRICA_SAVANNA, None ): 'n-zebra',
+   ( MARABOU_STORK, AFRICA_SAVANNA, WHITE_RHINO_VIEWING ): 'n-marabou-white-rhino',
+   ( MARABOU_STORK, AFRICAN_RAINFOREST_PAVILION, SAVANNA_OVERLOOK ): 'n-marabou-overlook',
+   ( GREATER_KUDU, AFRICAN_RAINFOREST_PAVILION, SAVANNA_OVERLOOK ): 'n-kudu-overlook',
+   ( SOUTHERN_GROUND_HORNBILL, AFRICAN_RAINFOREST_PAVILION, SAVANNA_OVERLOOK ): 'n-hornbill-overlook',
+   ( WHITE_HEADED_VULTURE, AFRICAN_RAINFOREST_PAVILION, SAVANNA_OVERLOOK ): 'n-vulture-overlook',
+   ( UNKNOWN_ANIMAL_2, 'Nowhere', None ): 'n-unknown',
 }
 
 LOOPS_BY_ID = {
@@ -176,16 +199,16 @@ LOOPS_BY_ID = {
       viewing_spots=[
          ViewingSpotReference(
             species='Kookaburra',
-            exhibit='Australasia Pavilion',
+            exhibit=AUSTRALASIA_PAVILION,
             name='Indoor' ),
          ViewingSpotReference(
-            species='Western Grey Kangaroo',
-            exhibit='Australasia Outdoor',
+            species=WESTERN_GREY_KANGAROO_2,
+            exhibit=AUSTRALASIA_OUTDOOR,
             name=None ),
-         AttractionRouteStop( name='Kangaroo Walk-Thru' ),
+         AttractionRouteStop( name=KANGAROO_WALK_THRU_2 ),
          ViewingSpotReference(
-            species='Amur Tiger',
-            exhibit='Eurasia Wilds',
+            species=AMUR_TIGER,
+            exhibit=EURASIA_WILDS,
             name=None ),
       ] ),
    'indo_malaya': MasterRouteLoop(
@@ -195,63 +218,63 @@ LOOPS_BY_ID = {
       viewing_spots=[
          ViewingSpotReference(
             species='Cheetah',
-            exhibit='Indo-Malaya Outdoor',
+            exhibit=INDO_MALAYA_OUTDOOR,
             name=None ),
       ] ),
    'eurasia_wilds': MasterRouteLoop(
       loop_id='eurasia_wilds',
-      name='Eurasia Wilds',
+      name=EURASIA_WILDS,
       traversal=TWO_WAY_LOOP_TRAVERSAL,
       viewing_spots=[
          ViewingSpotReference(
-            species='Highland Cattle',
-            exhibit='Eurasia Wilds',
+            species=HIGHLAND_CATTLE_2,
+            exhibit=EURASIA_WILDS,
             name=None ),
          ViewingSpotReference(
-            species='West Caucasian Tur',
-            exhibit='Eurasia Wilds',
+            species=WEST_CAUCASIAN_TUR_2,
+            exhibit=EURASIA_WILDS,
             name=None ),
       ] ),
    'africa_savanna_canadian_domain': MasterRouteLoop(
       loop_id='africa_savanna_canadian_domain',
-      name='Africa Savanna',
+      name=AFRICA_SAVANNA,
       traversal=ONE_WAY_LOOP_TRAVERSAL,
       viewing_spots=[
          ViewingSpotReference(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION_2,
+            exhibit=AFRICA_SAVANNA,
             name=None ),
          ViewingSpotReference(
-            species='African Penguin',
-            exhibit='Africa Savanna',
+            species=AFRICAN_PENGUIN,
+            exhibit=AFRICA_SAVANNA,
             name='Outdoor' ),
          ViewingSpotReference(
             species='Ostrich',
-            exhibit='Africa Savanna',
+            exhibit=AFRICA_SAVANNA,
             name=None ),
          ViewingSpotReference(
-            species="Grevy's Zebra",
-            exhibit='Africa Savanna',
+            species=GREVY_S_ZEBRA,
+            exhibit=AFRICA_SAVANNA,
             name=None ),
          ViewingSpotReference(
             species='Cheetah',
-            exhibit='Africa Savanna',
+            exhibit=AFRICA_SAVANNA,
             name=None ),
          ViewingSpotReference(
             species='Ostrich',
-            exhibit='Africa Savanna',
-            name='White Rhino Viewing' ),
+            exhibit=AFRICA_SAVANNA,
+            name=WHITE_RHINO_VIEWING ),
          ViewingSpotReference(
             species='Ostrich',
-            exhibit='Africa Savanna',
-            name='Kesho Park Offshoot' ),
+            exhibit=AFRICA_SAVANNA,
+            name=KESHO_PARK_OFFSHOOT ),
          ViewingSpotReference(
-            species='Marabou Stork',
-            exhibit='Africa Savanna',
-            name='White Rhino Viewing' ),
+            species=MARABOU_STORK,
+            exhibit=AFRICA_SAVANNA,
+            name=WHITE_RHINO_VIEWING ),
          ViewingSpotReference(
             species='Warthog',
-            exhibit='Africa Savanna',
+            exhibit=AFRICA_SAVANNA,
             name=None ),
       ] ),
    'african_rainforest_giraffe': MasterRouteLoop(
@@ -260,35 +283,35 @@ LOOPS_BY_ID = {
       traversal=TWO_WAY_LOOP_TRAVERSAL,
       viewing_spots=[
          ViewingSpotReference(
-            species='Masai Giraffe',
-            exhibit='Africa Savanna',
+            species=MASAI_GIRAFFE_2,
+            exhibit=AFRICA_SAVANNA,
             name='Outdoor' ),
       ] ),
    'african_rainforest': MasterRouteLoop(
       loop_id='african_rainforest',
-      name='African Rainforest Pavilion',
+      name=AFRICAN_RAINFOREST_PAVILION,
       traversal=ONE_WAY_LOOP_TRAVERSAL,
       viewing_spots=[
          ViewingSpotReference(
-            species='Greater Kudu',
-            exhibit='African Rainforest Pavilion',
-            name='Savanna Overlook' ),
+            species=GREATER_KUDU,
+            exhibit=AFRICAN_RAINFOREST_PAVILION,
+            name=SAVANNA_OVERLOOK ),
          ViewingSpotReference(
-            species='Marabou Stork',
-            exhibit='African Rainforest Pavilion',
-            name='Savanna Overlook' ),
+            species=MARABOU_STORK,
+            exhibit=AFRICAN_RAINFOREST_PAVILION,
+            name=SAVANNA_OVERLOOK ),
          ViewingSpotReference(
-            species='Southern Ground Hornbill',
-            exhibit='African Rainforest Pavilion',
-            name='Savanna Overlook' ),
+            species=SOUTHERN_GROUND_HORNBILL,
+            exhibit=AFRICAN_RAINFOREST_PAVILION,
+            name=SAVANNA_OVERLOOK ),
          ViewingSpotReference(
-            species='White-Headed Vulture',
-            exhibit='African Rainforest Pavilion',
-            name='Savanna Overlook' ),
+            species=WHITE_HEADED_VULTURE,
+            exhibit=AFRICAN_RAINFOREST_PAVILION,
+            name=SAVANNA_OVERLOOK ),
          ViewingSpotReference(
             species='Ostrich',
-            exhibit='African Rainforest Pavilion',
-            name='Savanna Overlook' ),
+            exhibit=AFRICAN_RAINFOREST_PAVILION,
+            name=SAVANNA_OVERLOOK ),
       ] ),
 }
 
@@ -476,8 +499,8 @@ def Test_Reversed_TestTwoWayLoop_ExpectSwappedEndpointsAndStops(
    assert reversed_unit.entry_walk_node_id == 'n-tur'
    assert reversed_unit.exit_walk_node_id == 'n-highland'
    assert [ animal.species for animal in reversed_unit.stops ] == [
-      'West Caucasian Tur',
-      'Highland Cattle',
+      WEST_CAUCASIAN_TUR_2,
+      HIGHLAND_CATTLE_2,
    ]
 
 
@@ -493,8 +516,8 @@ def Test_Orientations_TestTwoWayLoop_ExpectForwardAndReversed(
    assert orientations[ Position.SECOND ].entry_walk_node_id == 'n-tur'
    assert orientations[ Position.SECOND ].exit_walk_node_id == 'n-highland'
    assert [ animal.species for animal in orientations[ Position.SECOND ].stops ] == [
-      'West Caucasian Tur',
-      'Highland Cattle',
+      WEST_CAUCASIAN_TUR_2,
+      HIGHLAND_CATTLE_2,
    ]
 
 
@@ -511,7 +534,7 @@ def Test_Build_TestLoopViewingSpotOrder_ExpectSortedStops(
    assert len( loop_units ) == 1
    assert loop_units[ Position.FIRST ].loop_id == 'africa_savanna_canadian_domain'
    assert [ animal.species for animal in loop_units[ Position.FIRST ].stops ] == [
-      'African Penguin',
+      AFRICAN_PENGUIN,
       'Cheetah',
    ]
 
@@ -530,8 +553,8 @@ def Test_Build_TestLionPenguinCheetah_ExpectSingleSavannaLoopUnit(
    assert len( loop_units ) == 1
    assert loop_units[ Position.FIRST ].loop_id == 'africa_savanna_canadian_domain'
    assert [ animal.species for animal in loop_units[ Position.FIRST ].stops ] == [
-      'African Lion',
-      'African Penguin',
+      AFRICAN_LION_2,
+      AFRICAN_PENGUIN,
       'Cheetah',
    ]
 
@@ -545,7 +568,7 @@ def Test_Build_TestWarthogBeforeGiraffe_ExpectSeparateSavannaAndGiraffeUnits(
    assert loop_units[ Position.FIRST ].loop_id == 'africa_savanna_canadian_domain'
    assert [ animal.species for animal in loop_units[ Position.FIRST ].stops ] == [ 'Warthog' ]
    assert loop_units[ Position.SECOND ].loop_id == 'african_rainforest_giraffe'
-   assert [ animal.species for animal in loop_units[ Position.SECOND ].stops ] == [ 'Masai Giraffe' ]
+   assert [ animal.species for animal in loop_units[ Position.SECOND ].stops ] == [ MASAI_GIRAFFE_2 ]
 
 
 def Test_Build_TestUnmappedAnimal_ExpectNoLoopMetadata(
@@ -579,9 +602,9 @@ def Test_Build_TestWovenAttractionBetweenAnimals_ExpectMasterRouteOrder(
    ]
 
    assert ordered_names == [
-      'Western Grey Kangaroo',
-      'Kangaroo Walk-Thru',
-      'Amur Tiger',
+      WESTERN_GREY_KANGAROO_2,
+      KANGAROO_WALK_THRU_2,
+      AMUR_TIGER,
    ]
 
 
@@ -604,7 +627,7 @@ def Test_Build_TestPavilionSavannaOverlookStops_ExpectExcludedFromSavannaLoop(
       ( animal.species, animal.enclosure_name )
       for animal in loop_units[ Position.FIRST ].stops
    ] == [
-      ( 'Marabou Stork', 'White Rhino Viewing' ),
+      ( MARABOU_STORK, WHITE_RHINO_VIEWING ),
    ]
 
 
@@ -616,7 +639,7 @@ def Test_Build_TestZebraSavannaGrasslands_ExpectExcludedFromSavannaLoop(
    assert len( loop_units ) == 1
    assert loop_units[ Position.FIRST ].loop_id == 'africa_savanna_canadian_domain'
    assert [ ( animal.species, animal.enclosure_name ) for animal in loop_units[ Position.FIRST ].stops ] == [
-      ( "Grevy's Zebra", None ),
+      ( GREVY_S_ZEBRA, None ),
    ]
 
 
@@ -635,8 +658,8 @@ def Test_Build_TestOstrichEnclosures_ExpectMasterRouteOrder(
    assert loop_units[ Position.FIRST ].loop_id == 'africa_savanna_canadian_domain'
    assert [ animal.enclosure_name for animal in loop_units[ Position.FIRST ].stops ] == [
       None,
-      'White Rhino Viewing',
-      'Kesho Park Offshoot',
+      WHITE_RHINO_VIEWING,
+      KESHO_PARK_OFFSHOOT,
    ]
 
 

@@ -12,6 +12,15 @@ from tools.checks.restroom_notice_checker import RestroomNoticeChecker
 from tools.checks.restroom_notice_reader import RestroomNoticeReader
 from tools.checks.website_page import WebsitePage
 
+AFRICAN_RAINFOREST_RESTROOM = 'African Rainforest Restroom'
+DATE_2026_06_01 = '2026-06-01'
+DATE_2026_11_01 = '2026-11-01'
+DATE_2026_11_14 = '2026-11-14'
+DATE_2026_12_01 = '2026-12-01'
+DATE_2026_12_14 = '2026-12-14'
+ENTRANCE_RESTROOM = 'Entrance Restroom'
+EURASIA_RESTROOM = 'Eurasia Restroom'
+ZOOTIQUE_RESTROOM = 'Zootique Restroom'
 
 class RestroomStatus( NamedTuple ):
    is_closed: int
@@ -65,10 +74,10 @@ def database( path: Path ) -> None:
    connection.executemany(
       'INSERT INTO Restroom ( TITLE, X_COORD, Y_COORD ) VALUES ( ?, 0, 0 )',
       [
-         ( 'African Rainforest Restroom', ),
-         ( 'Eurasia Restroom', ),
-         ( 'Entrance Restroom', ),
-         ( 'Zootique Restroom', ),
+         ( AFRICAN_RAINFOREST_RESTROOM, ),
+         ( EURASIA_RESTROOM, ),
+         ( ENTRANCE_RESTROOM, ),
+         ( ZOOTIQUE_RESTROOM, ),
       ],
    )
    connection.commit()
@@ -166,14 +175,14 @@ def Test_CheckSchedules_TestWebsiteNotices_ExpectClosureAndAlert(
    result = RestroomNoticeChecker.check_schedules( database_path, TODAY )
 
    assert result == 0
-   assert status_rows( database_path )[ 'African Rainforest Restroom' ][ 0 ] == 1
-   assert status_rows( database_path )[ 'African Rainforest Restroom' ][ 2 : ] == (
-      '2026-11-14',
-      '2026-12-14',
+   assert status_rows( database_path )[ AFRICAN_RAINFOREST_RESTROOM ][ 0 ] == 1
+   assert status_rows( database_path )[ AFRICAN_RAINFOREST_RESTROOM ][ 2 : ] == (
+      DATE_2026_11_14,
+      DATE_2026_12_14,
    )
-   assert alert_rows( database_path )[ 'Zootique Restroom' ][ 1 : ] == (
-      '2026-11-14',
-      '2026-12-14',
+   assert alert_rows( database_path )[ ZOOTIQUE_RESTROOM ][ 1 : ] == (
+      DATE_2026_11_14,
+      DATE_2026_12_14,
    )
 
 
@@ -182,25 +191,25 @@ def Test_CheckSchedules_TestStaleRows_ExpectCleared( tmp_path: Path, monkeypatch
    database( database_path )
    insert_status(
       database_path,
-      'Eurasia Restroom',
+      EURASIA_RESTROOM,
       1,
       'The Eurasia washrooms are closed.',
-      '2026-11-01',
-      '2026-12-01',
+      DATE_2026_11_01,
+      DATE_2026_12_01,
    )
    insert_alert(
       database_path,
-      'Entrance Restroom',
+      ENTRANCE_RESTROOM,
       'The women\'s washroom located at the front entrance will open late.',
-      '2026-11-01',
-      '2026-12-01',
+      DATE_2026_11_01,
+      DATE_2026_12_01,
    )
    insert_alert(
       database_path,
-      'Zootique Restroom',
+      ZOOTIQUE_RESTROOM,
       'The washroom will open late.',
-      '2026-06-01',
-      '2026-06-01',
+      DATE_2026_06_01,
+      DATE_2026_06_01,
    )
    monkeypatch.setattr(
       WebsitePage,
@@ -213,11 +222,11 @@ def Test_CheckSchedules_TestStaleRows_ExpectCleared( tmp_path: Path, monkeypatch
 
    RestroomNoticeChecker.check_schedules( database_path, TODAY )
 
-   assert status_rows( database_path )[ 'Eurasia Restroom' ][ 0 ] == 0
-   assert 'Entrance Restroom' not in alert_rows( database_path )
-   assert alert_rows( database_path )[ 'Zootique Restroom' ][ 1 : ] == (
-      '2026-06-01',
-      '2026-06-01',
+   assert status_rows( database_path )[ EURASIA_RESTROOM ][ 0 ] == 0
+   assert ENTRANCE_RESTROOM not in alert_rows( database_path )
+   assert alert_rows( database_path )[ ZOOTIQUE_RESTROOM ][ 1 : ] == (
+      DATE_2026_06_01,
+      DATE_2026_06_01,
    )
 
 
@@ -233,15 +242,15 @@ def Test_CheckSchedules_TestSameSentence_ExpectEndMovedForward(
       ),
    ] )
    message = RestroomNoticeReader.read( html )[ 0 ].message
-   insert_status( database_path, 'Eurasia Restroom', 1, message, '2026-11-01', '2026-11-20' )
+   insert_status( database_path, EURASIA_RESTROOM, 1, message, DATE_2026_11_01, '2026-11-20' )
    monkeypatch.setattr( WebsitePage, 'fetch_text', lambda url: html )
    CheckReport.reset_fixed_count()
 
    RestroomNoticeChecker.check_schedules( database_path, TODAY )
 
-   assert status_rows( database_path )[ 'Eurasia Restroom' ] == RestroomStatus(
+   assert status_rows( database_path )[ EURASIA_RESTROOM ] == RestroomStatus(
       1,
       message,
-      '2026-11-01',
-      '2026-12-14',
+      DATE_2026_11_01,
+      DATE_2026_12_14,
    )

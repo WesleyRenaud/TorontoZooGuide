@@ -7,6 +7,7 @@ import pytest
 from api.animals.data_access.animal_off_display_viewing_scope_provider import AnimalOffDisplayViewingScopeProvider
 from api.animals.domain.animal_viewing_scope import AnimalViewingScope
 
+DATE_2026_09_01 = '2026-09-01'
 
 TODAY = '2026-09-16'
 ORANGUTAN = 'Sumatran Orangutan'
@@ -93,14 +94,14 @@ def Test_FetchOffDisplayViewingScopes_TestCurrentClosedEnclosures_ExpectThoseSco
       species=ORANGUTAN,
       exhibit=PAVILION,
       viewing_scope='Outdoor',
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
    _insert_status(
       off_display_scope_conn,
       species=ORANGUTAN,
       exhibit=PAVILION,
       viewing_scope='Indoor',
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date='2026-09-30' )
    _insert_status(
       off_display_scope_conn,
@@ -108,7 +109,7 @@ def Test_FetchOffDisplayViewingScopes_TestCurrentClosedEnclosures_ExpectThoseSco
       exhibit=PAVILION,
       viewing_scope='Yard',
       is_off_display=0,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
    _insert_status(
       off_display_scope_conn,
@@ -122,7 +123,7 @@ def Test_FetchOffDisplayViewingScopes_TestCurrentClosedEnclosures_ExpectThoseSco
       species='African Lion',
       exhibit='Africa Savanna',
       viewing_scope='',
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
 
    off_display_viewing_scopes = AnimalOffDisplayViewingScopeProvider.fetch_off_display_viewing_scopes(
@@ -145,7 +146,7 @@ def Test_FetchOffDisplayViewingScopes_TestEndingToday_ExpectIncluded(
       species=ORANGUTAN,
       exhibit=PAVILION,
       viewing_scope='',
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=TODAY )
 
    off_display_viewing_scopes = AnimalOffDisplayViewingScopeProvider.fetch_off_display_viewing_scopes(
@@ -168,14 +169,14 @@ def Test_FetchOffDisplayViewingScopes_TestForSeasonOnly_ExpectSeasonScopesOnly(
       exhibit=PAVILION,
       viewing_scope='Outdoor',
       is_off_display_for_season=1,
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
    _insert_status(
       off_display_scope_conn,
       species=ORANGUTAN,
       exhibit=PAVILION,
       viewing_scope='Indoor',
-      start_date='2026-09-01',
+      start_date=DATE_2026_09_01,
       end_date=None )
 
    off_display_viewing_scopes = AnimalOffDisplayViewingScopeProvider.fetch_off_display_viewing_scopes(

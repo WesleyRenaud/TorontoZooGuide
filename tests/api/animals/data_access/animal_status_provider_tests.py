@@ -8,14 +8,20 @@ from api.animals.data_access.animal_off_display_record import AnimalOffDisplayRe
 from api.animals.data_access.animal_status_provider import AnimalStatusProvider
 from api.animals.domain.animal_viewing_scope import AnimalViewingScope
 
+DATE_2026_07_01 = '2026-07-01'
+DATE_2026_07_15 = '2026-07-15'
+FEMALE_HERD_2 = 'Female Herd'
+MALE_HERD_2 = 'Male Herd'
+MALE_PADDOCK_CLOSED = 'Male paddock closed.'
+SAVANNA_RENO = 'Savanna reno'
 
 SPECIES = 'Wood Bison'
 EXHIBIT = 'Canadian Domain'
 START_DATE = '2026-06-01'
 END_DATE = '2026-06-30'
 MESSAGE = 'Temporarily off display.'
-MALE_HERD = AnimalViewingScope.from_enclosure_name( 'Male Herd' )
-FEMALE_HERD = AnimalViewingScope.from_enclosure_name( 'Female Herd' )
+MALE_HERD = AnimalViewingScope.from_enclosure_name( MALE_HERD_2 )
+FEMALE_HERD = AnimalViewingScope.from_enclosure_name( FEMALE_HERD_2 )
 
 ANIMAL_STATUS_SCHEMA = """
 CREATE TABLE AnimalStatus (
@@ -83,8 +89,8 @@ def Test_SaveAnimalOffDisplayStatus_TestSelectedEnclosures_ExpectPersistsRows(
    assert result is True
 
    assert _status_rows( animal_status_conn ) == [
-      ( 'Female Herd', 1, START_DATE, END_DATE, MESSAGE, 0 ),
-      ( 'Male Herd', 1, START_DATE, END_DATE, MESSAGE, 0 ),
+      ( FEMALE_HERD_2, 1, START_DATE, END_DATE, MESSAGE, 0 ),
+      ( MALE_HERD_2, 1, START_DATE, END_DATE, MESSAGE, 0 ),
    ]
 
 
@@ -107,9 +113,9 @@ def Test_SaveAnimalOffDisplayStatus_TestOneEnclosure_ExpectLeavesOtherStatus(
       species=SPECIES,
       exhibit=EXHIBIT,
       viewing_scopes=[ MALE_HERD ],
-      start_date='2026-07-01',
-      end_date='2026-07-15',
-      message='Male paddock closed.',
+      start_date=DATE_2026_07_01,
+      end_date=DATE_2026_07_15,
+      message=MALE_PADDOCK_CLOSED,
       is_off_display_for_season=False,
       closure_update_title=None,
       closure_update_start=None )
@@ -117,8 +123,8 @@ def Test_SaveAnimalOffDisplayStatus_TestOneEnclosure_ExpectLeavesOtherStatus(
    assert result is True
 
    assert _status_rows( animal_status_conn ) == [
-      ( 'Female Herd', 1, START_DATE, END_DATE, MESSAGE, 0 ),
-      ( 'Male Herd', 1, '2026-07-01', '2026-07-15', 'Male paddock closed.', 0 ),
+      ( FEMALE_HERD_2, 1, START_DATE, END_DATE, MESSAGE, 0 ),
+      ( MALE_HERD_2, 1, DATE_2026_07_01, DATE_2026_07_15, MALE_PADDOCK_CLOSED, 0 ),
    ]
 
 
@@ -145,7 +151,7 @@ def Test_SaveAnimalOnDisplayStatus_TestSelectedEnclosures_ExpectClearsThoseStatu
    assert result is True
 
    assert _status_rows( animal_status_conn ) == [
-      ( 'Female Herd', 1, START_DATE, END_DATE, MESSAGE, 0 ),
+      ( FEMALE_HERD_2, 1, START_DATE, END_DATE, MESSAGE, 0 ),
    ]
 
 
@@ -177,7 +183,7 @@ def Test_SaveAnimalOffDisplayStatus_TestOffDisplayForSeason_ExpectPersistsSeason
    assert result is True
 
    assert _status_rows( animal_status_conn ) == [
-      ( 'Male Herd', 1, START_DATE, END_DATE, MESSAGE, 1 ),
+      ( MALE_HERD_2, 1, START_DATE, END_DATE, MESSAGE, 1 ),
    ]
 
 
@@ -192,7 +198,7 @@ def Test_SaveAnimalOffDisplayStatus_TestClosureUpdate_ExpectPersistsLink(
       end_date=END_DATE,
       message=MESSAGE,
       is_off_display_for_season=False,
-      closure_update_title='Savanna reno',
+      closure_update_title=SAVANNA_RENO,
       closure_update_start=START_DATE )
 
    assert result is True
@@ -205,7 +211,7 @@ def Test_SaveAnimalOffDisplayStatus_TestClosureUpdate_ExpectPersistsLink(
       """,
       ( SPECIES, EXHIBIT ) ).fetchone()
 
-   assert tuple( row ) == ( 'Savanna reno', START_DATE )
+   assert tuple( row ) == ( SAVANNA_RENO, START_DATE )
 
 
 def Test_FetchOffDisplayRecords_TestEmptyTable_ExpectNoRecords(

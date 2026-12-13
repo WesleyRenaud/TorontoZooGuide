@@ -9,6 +9,10 @@ from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.transportation_provider import TransportationProvider
 
+TIME_10_00_AM = '10:00 AM'
+TIME_6_00_PM = '6:00 PM'
+ZOOMOBILE_RIDE = 'Zoomobile ride'
+
 TRANSPORTATION_PROVIDER_SCHEMA = """
 CREATE TABLE Attraction (
    NAME                                  TEXT NOT NULL PRIMARY KEY,
@@ -70,7 +74,7 @@ def _insert_zoomobile( conn: sqlite3.Connection ) -> None:
       """,
       (
          TransportationName.ZOOMOBILE,
-         'Zoomobile ride',
+         ZOOMOBILE_RIDE,
          'https://example.com',
          'Learn more',
          1.0,
@@ -104,10 +108,10 @@ def _insert_zoomobile( conn: sqlite3.Connection ) -> None:
          TransportationName.ZOOMOBILE,
          '2026-01-01',
          '2026-12-31',
-         '10:00 AM',
+         TIME_10_00_AM,
          '5:00 PM',
-         '10:00 AM',
-         '6:00 PM',
+         TIME_10_00_AM,
+         TIME_6_00_PM,
       ),
    )
 
@@ -134,6 +138,6 @@ def Test_FetchTransportationRecords_TestPopulated_ExpectMappedFields(
    assert record.name == TransportationName.ZOOMOBILE
    assert record.is_also_attraction is True
    assert record.free_with_admission is True
-   assert record.description == 'Zoomobile ride'
-   assert record.weekday_start_time == '10:00 AM'
-   assert record.weekend_holiday_end_time == '6:00 PM'
+   assert record.description == ZOOMOBILE_RIDE
+   assert record.weekday_start_time == TIME_10_00_AM
+   assert record.weekend_holiday_end_time == TIME_6_00_PM

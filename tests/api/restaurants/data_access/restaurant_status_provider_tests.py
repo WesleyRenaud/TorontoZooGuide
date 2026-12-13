@@ -7,6 +7,8 @@ import pytest
 from api.restaurants.data_access.restaurant_status_provider import RestaurantStatusProvider
 from api.shared.enums.position import Position
 
+CLOSED_UNTIL_SPRING = 'Closed until spring.'
+DATE_2026_10_01 = '2026-10-01'
 
 RESTAURANT = 'Africa Restaurant'
 OTHER_RESTAURANT = 'Beavertails'
@@ -79,15 +81,15 @@ def Test_SaveClosedForSeason_TestExistingRow_ExpectReplacesWindow(
    RestaurantStatusProvider.save_closed_for_season(
       restaurant_status_conn,
       restaurant=RESTAURANT,
-      start_date='2026-10-01',
+      start_date=DATE_2026_10_01,
       end_date=None,
-      message='Closed until spring.' )
+      message=CLOSED_UNTIL_SPRING )
 
    row = _fetch_status_row( restaurant_status_conn )
 
-   assert row[ 'CLOSED_START' ] == '2026-10-01'
+   assert row[ 'CLOSED_START' ] == DATE_2026_10_01
    assert row[ 'CLOSED_END' ] == None
-   assert row[ 'CLOSED_MESSAGE' ] == 'Closed until spring.'
+   assert row[ 'CLOSED_MESSAGE' ] == CLOSED_UNTIL_SPRING
    assert row[ 'CLOSED_FOR_SEASON' ] == 1
 
 
@@ -129,7 +131,7 @@ def Test_FetchClosedForSeasonNames_TestExpiredAndCurrent_ExpectCurrentOnly(
       restaurant_status_conn,
       restaurant=OTHER_RESTAURANT,
       start_date=START_DATE,
-      end_date='2026-10-01',
+      end_date=DATE_2026_10_01,
       message=CLOSED_MESSAGE )
 
    names = RestaurantStatusProvider.fetch_closed_for_season_names(

@@ -9,13 +9,18 @@ from api.walk_graph.data_access.enclosure_viewing_walk_node_provider import Encl
 from api.walk_graph.domain.enclosure_viewing_walk_node import EnclosureViewingWalkNode
 from api.walk_graph.enclosure_viewing_walk_node_lookup import EnclosureViewingWalkNodeLookup
 
+GREATER_KUDU = 'Greater Kudu'
+GREVY_S_ZEBRA = "Grevy's Zebra"
+MISSING_WALK_NODE = 'Missing Walk Node'
+SAVANNA_OVERLOOK = 'Savanna Overlook'
+WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla'
 
 AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
 AFRICA_SAVANNA = 'Africa Savanna'
 CANADIAN_DOMAIN = 'Canadian Domain'
 
 GORILLA_INDOOR: EnclosureViewingWalkNode = {
-   'species': 'Western Lowland Gorilla',
+   'species': WESTERN_LOWLAND_GORILLA,
    'exhibit': AFRICAN_RAINFOREST_PAVILION,
    'enclosure_type': 'Indoor',
    'x': 10.0,
@@ -25,7 +30,7 @@ GORILLA_INDOOR: EnclosureViewingWalkNode = {
 }
 
 GORILLA_OUTDOOR: EnclosureViewingWalkNode = {
-   'species': 'Western Lowland Gorilla',
+   'species': WESTERN_LOWLAND_GORILLA,
    'exhibit': AFRICAN_RAINFOREST_PAVILION,
    'enclosure_type': 'Outdoor',
    'x': 11.0,
@@ -35,7 +40,7 @@ GORILLA_OUTDOOR: EnclosureViewingWalkNode = {
 }
 
 KUDU_SAVANNA_OUTDOOR_A: EnclosureViewingWalkNode = {
-   'species': 'Greater Kudu',
+   'species': GREATER_KUDU,
    'exhibit': AFRICA_SAVANNA,
    'enclosure_type': 'Outdoor',
    'x': 30.0,
@@ -45,7 +50,7 @@ KUDU_SAVANNA_OUTDOOR_A: EnclosureViewingWalkNode = {
 }
 
 KUDU_SAVANNA_OUTDOOR_B: EnclosureViewingWalkNode = {
-   'species': 'Greater Kudu',
+   'species': GREATER_KUDU,
    'exhibit': AFRICA_SAVANNA,
    'enclosure_type': 'Outdoor',
    'x': 31.0,
@@ -55,7 +60,7 @@ KUDU_SAVANNA_OUTDOOR_B: EnclosureViewingWalkNode = {
 }
 
 KUDU_PAVILION_OUTDOOR: EnclosureViewingWalkNode = {
-   'species': 'Greater Kudu',
+   'species': GREATER_KUDU,
    'exhibit': AFRICAN_RAINFOREST_PAVILION,
    'enclosure_type': 'Outdoor',
    'x': 12.0,
@@ -65,7 +70,7 @@ KUDU_PAVILION_OUTDOOR: EnclosureViewingWalkNode = {
 }
 
 ZEBRA_SAVANNA: EnclosureViewingWalkNode = {
-   'species': "Grevy's Zebra",
+   'species': GREVY_S_ZEBRA,
    'exhibit': AFRICA_SAVANNA,
    'enclosure_type': 'Outdoor',
    'x': 50.0,
@@ -75,7 +80,7 @@ ZEBRA_SAVANNA: EnclosureViewingWalkNode = {
 }
 
 ZEBRA_DOMAIN: EnclosureViewingWalkNode = {
-   'species': "Grevy's Zebra",
+   'species': GREVY_S_ZEBRA,
    'exhibit': CANADIAN_DOMAIN,
    'enclosure_type': 'Outdoor',
    'x': 51.0,
@@ -130,7 +135,7 @@ ENCLOSURE_VIEWING_ROWS = [
       'enclosure_type': 'Outdoor',
       'x_coord': 13.0,
       'y_coord': 23.0,
-      'name': 'Savanna Overlook',
+      'name': SAVANNA_OVERLOOK,
    },
 ]
 
@@ -159,7 +164,7 @@ def stub_enclosure_viewing_walk_nodes( monkeypatch: pytest.MonkeyPatch ) -> None
 def Test_ForViewingSpot_TestCoordinates_ExpectMatchingRow(
       stub_enclosure_viewing_walk_nodes: None ) -> None:
    viewing_spot = EnclosureViewingWalkNodeLookup.for_viewing_spot(
-      'Western Lowland Gorilla',
+      WESTERN_LOWLAND_GORILLA,
       AFRICAN_RAINFOREST_PAVILION,
       10.0,
       20.0 )
@@ -175,7 +180,7 @@ def Test_WalkNodeIdByEnclosureName_TestOstrichSpots_ExpectResolvedWalkNodes(
       ( 'Ostrich', AFRICA_SAVANNA, None )
    ] == 'v-4001'
    assert walk_node_ids[
-      ( 'Ostrich', AFRICAN_RAINFOREST_PAVILION, 'Savanna Overlook' )
+      ( 'Ostrich', AFRICAN_RAINFOREST_PAVILION, SAVANNA_OVERLOOK )
    ] == 'v-4002'
 
 
@@ -187,7 +192,7 @@ def Test_WalkNodeIdByEnclosureName_TestMissingWalkNodeMatch_ExpectSkipped(
    stub_path.read_text.return_value = json.dumps( [
       *ENCLOSURE_VIEWING_ROWS,
       {
-         'species': 'Missing Walk Node',
+         'species': MISSING_WALK_NODE,
          'exhibit': 'Nowhere',
          'name': None,
          'enclosure_type': 'Outdoor',
@@ -201,5 +206,5 @@ def Test_WalkNodeIdByEnclosureName_TestMissingWalkNodeMatch_ExpectSkipped(
 
    walk_node_ids = EnclosureViewingWalkNodeLookup.walk_node_id_by_enclosure_name()
 
-   assert ( 'Missing Walk Node', 'Nowhere', None ) not in walk_node_ids
+   assert ( MISSING_WALK_NODE, 'Nowhere', None ) not in walk_node_ids
    _clear_lookup_cache()

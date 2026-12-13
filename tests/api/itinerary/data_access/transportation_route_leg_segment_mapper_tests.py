@@ -4,10 +4,12 @@ from api.itinerary.data_access.transportation_route_leg_segment_mapper import Tr
 from api.itinerary.transportation.transportation_route_leg_segment import TransportationRouteLegSegment
 from api.shared.enums.position import Position
 
+AFRICA_ZOOMOBILE_STATION = 'Africa Zoomobile Station'
+MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station'
 
 def Test_MapRecord_TestRow_ExpectSegment() -> None:
-   from_station = 'Main Zoomobile Station'
-   to_station = 'Africa Zoomobile Station'
+   from_station = MAIN_ZOOMOBILE_STATION
+   to_station = AFRICA_ZOOMOBILE_STATION
    duration_minutes = '20'
    row = {
       'FROM_STATION': from_station,
@@ -24,8 +26,8 @@ def Test_MapRecord_TestRow_ExpectSegment() -> None:
 
 
 def Test_MapRecords_TestRows_ExpectSegments() -> None:
-   first_from_station = 'Main Zoomobile Station'
-   first_to_station = 'Africa Zoomobile Station'
+   first_from_station = MAIN_ZOOMOBILE_STATION
+   first_to_station = AFRICA_ZOOMOBILE_STATION
    first_duration_minutes = 20
    second_from_station = first_to_station
    second_to_station = 'Eurasia Zoomobile Station'

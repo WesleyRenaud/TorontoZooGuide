@@ -19,16 +19,22 @@ from api.shared.enums import ItineraryErrorType
 from api.shared.enums import ItineraryEventType
 from api.shared.operating_hours import OperatingHours
 
+DATE_2026_06_20 = '2026-06-20'
+TIME_12_00_PM = '12:00 PM'
+TIME_3_30_PM = '3:30 PM'
+TIME_4_10_PM = '4:10 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 VISIT_DATE = date( 2026, 6, 20 )
-VISIT_WINDOW = ( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) )
-ZOO_HOURS = OperatingHours.from_schedule_times( '9:30 AM', '5:00 PM' )
+VISIT_WINDOW = ( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( TIME_5_00_PM ) )
+ZOO_HOURS = OperatingHours.from_schedule_times( TIME_9_30_AM, TIME_5_00_PM )
 assert ZOO_HOURS is not None
 
 SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-20',
-   arrival_time='9:30 AM',
-   departure_time='12:00 PM',
+   date_value=DATE_2026_06_20,
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_12_00_PM,
 )
 
 ITINERARY_CONTEXT: dict[ str, object ] = {}
@@ -131,13 +137,13 @@ def Test_Schedule_TestAlreadyScheduledEvent_ExpectItemAlreadyScheduled(
    _stub_event_schedule_flow(
       monkeypatch,
       saved_itinerary=SavedItinerary(
-         date_value='2026-06-20',
-         arrival_time='9:30 AM',
-         departure_time='5:00 PM',
+         date_value=DATE_2026_06_20,
+         arrival_time=TIME_9_30_AM,
+         departure_time=TIME_5_00_PM,
          event_rows=[
             ItineraryEventRecord(
                event_type=ItineraryEventType.LUNCH,
-               start_time='12:00 PM',
+               start_time=TIME_12_00_PM,
                end_time='12:40 PM',
             ),
          ],
@@ -165,13 +171,13 @@ def Test_Schedule_TestLunchAfterDeparture_ExpectCoverForActivity(
       itinerary_context=ITINERARY_CONTEXT )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert captured[ 'event' ].start_time == '3:30 PM'
-   assert captured[ 'event' ].end_time == '4:10 PM'
+   assert captured[ 'event' ].start_time == TIME_3_30_PM
+   assert captured[ 'event' ].end_time == TIME_4_10_PM
    assert captured[ 'cover' ] == {
-      'start_time': '3:30 PM',
-      'end_time': '4:10 PM',
-      'current_arrival_time': '9:30 AM',
-      'current_departure_time': '12:00 PM',
+      'start_time': TIME_3_30_PM,
+      'end_time': TIME_4_10_PM,
+      'current_arrival_time': TIME_9_30_AM,
+      'current_departure_time': TIME_12_00_PM,
    }
 
 
@@ -193,7 +199,7 @@ def Test_Schedule_TestPrepareFailure_ExpectSaveResult(
    result = ItineraryEventScheduler.schedule(
       scheduler_conn,
       event_type=ItineraryEventType.LUNCH,
-      time_options=ParsedScheduleTimeOptions( start_time='12:00 PM', duration_minutes=30 ),
+      time_options=ParsedScheduleTimeOptions( start_time=TIME_12_00_PM, duration_minutes=30 ),
       itinerary_context=ITINERARY_CONTEXT )
 
    assert result is failure
@@ -211,7 +217,7 @@ def Test_Schedule_TestMissingDuration_ExpectSaveFailed(
    result = ItineraryEventScheduler.schedule(
       scheduler_conn,
       event_type=ItineraryEventType.LUNCH,
-      time_options=ParsedScheduleTimeOptions( start_time='12:00 PM', duration_minutes=None ),
+      time_options=ParsedScheduleTimeOptions( start_time=TIME_12_00_PM, duration_minutes=None ),
       itinerary_context=ITINERARY_CONTEXT )
 
    assert result.status == ItineraryErrorType.SAVE_FAILED
@@ -233,7 +239,7 @@ def Test_Schedule_TestSlotError_ExpectErrorResult(
    result = ItineraryEventScheduler.schedule(
       scheduler_conn,
       event_type=ItineraryEventType.LUNCH,
-      time_options=ParsedScheduleTimeOptions( start_time='12:00 PM', duration_minutes=30 ),
+      time_options=ParsedScheduleTimeOptions( start_time=TIME_12_00_PM, duration_minutes=30 ),
       itinerary_context=ITINERARY_CONTEXT )
 
    assert result is slot_error

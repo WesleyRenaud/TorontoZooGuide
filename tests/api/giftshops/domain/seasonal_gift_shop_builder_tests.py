@@ -6,13 +6,15 @@ from api.giftshops.data_access.gift_shop_closure_record import GiftShopClosureRe
 from api.giftshops.domain.seasonal_gift_shop import SeasonalGiftShop
 from api.giftshops.domain.seasonal_gift_shop_builder import SeasonalGiftShopBuilder
 
+GORILLA_SHOP = 'Gorilla Shop'
+KANGAROO_SHOP = 'Kangaroo Shop'
 
 ZOOTIQUE = 'Zootique'
 
 
 def Test_Build_TestClosures_ExpectGiftShopNameStatusAndDates() -> None:
    gift_shops = SeasonalGiftShopBuilder.build(
-      gift_shops=[ ZOOTIQUE, 'Kangaroo Shop' ],
+      gift_shops=[ ZOOTIQUE, KANGAROO_SHOP ],
       closure_records=[
          GiftShopClosureRecord(
             gift_shop=ZOOTIQUE,
@@ -29,7 +31,7 @@ def Test_Build_TestClosures_ExpectGiftShopNameStatusAndDates() -> None:
             is_closed_for_season=True,
          ),
          GiftShopClosureRecord(
-            gift_shop='Gorilla Shop',
+            gift_shop=GORILLA_SHOP,
             closed_start='2026-10-01',
             closed_end=None,
             closed_message=None,
@@ -47,14 +49,14 @@ def Test_Build_TestClosures_ExpectGiftShopNameStatusAndDates() -> None:
          closed_for_season=True,
       ),
       SeasonalGiftShop(
-         name='Kangaroo Shop',
+         name=KANGAROO_SHOP,
          is_closed=False,
          start=None,
          end=None,
          closed_for_season=False,
       ),
       SeasonalGiftShop(
-         name='Gorilla Shop',
+         name=GORILLA_SHOP,
          is_closed=True,
          start=date( 2026, 10, 1 ),
          end=None,

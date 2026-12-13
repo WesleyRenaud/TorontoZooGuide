@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from api.shared.text_values import TextValues
 
+POLAR_BEAR = 'polar bear'
 
 def Test_NormalizeForMatching_TestMixedCaseAndWhitespace_ExpectLowercaseTrimmed() -> None:
    name = 'African Lion'
@@ -21,12 +22,12 @@ def Test_NormalizeForMatching_TestNone_ExpectEmptyString() -> None:
 
 
 def Test_Spaced_TestKey_ExpectSpacesAroundKey() -> None:
-   assert TextValues.spaced( 'polar bear' ) == ' polar bear '
+   assert TextValues.spaced( POLAR_BEAR ) == ' polar bear '
 
 
 def Test_Plural_TestKey_ExpectTrailingS() -> None:
-   assert TextValues.plural( 'polar bear' ) == 'polar bears'
+   assert TextValues.plural( POLAR_BEAR ) == 'polar bears'
 
 
 def Test_Beside_TestTwoStrings_ExpectSpaceBetween() -> None:
-   assert TextValues.beside( 'polar bear', 'pool' ) == 'polar bear pool'
+   assert TextValues.beside( POLAR_BEAR, 'pool' ) == 'polar bear pool'

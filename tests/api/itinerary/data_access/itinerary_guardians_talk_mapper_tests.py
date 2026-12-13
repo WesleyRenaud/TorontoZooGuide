@@ -6,10 +6,12 @@ from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.value_conversion import ValueConversion
 
+AFRICAN_LION = 'African Lion'
+TIME_2_00_PM = '2:00 PM'
 
 def Test_MapRecord_TestRow_ExpectGuardiansTalkRecord() -> None:
-   talk_name = 'African Lion'
-   start_time = '2:00 PM'
+   talk_name = AFRICAN_LION
+   start_time = TIME_2_00_PM
    duration_minutes = 30
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    is_deleted = 0
@@ -32,8 +34,8 @@ def Test_MapRecord_TestRow_ExpectGuardiansTalkRecord() -> None:
 
 
 def Test_MapRecords_TestRows_ExpectMappedRecords() -> None:
-   talk_name = 'African Lion'
-   start_time = '2:00 PM'
+   talk_name = AFRICAN_LION
+   start_time = TIME_2_00_PM
    duration_minutes = 30
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    is_deleted = 0

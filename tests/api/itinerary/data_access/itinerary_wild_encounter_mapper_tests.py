@@ -6,10 +6,11 @@ from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.value_conversion import ValueConversion
 
+TIME_1_00_PM = '1:00 PM'
 
 def Test_MapRecord_TestRow_ExpectWildEncounterRecord() -> None:
    wild_encounter = 'Kangaroo'
-   start_time = '1:00 PM'
+   start_time = TIME_1_00_PM
    duration_minutes = 45
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    is_deleted = 0
@@ -31,7 +32,7 @@ def Test_MapRecord_TestRow_ExpectWildEncounterRecord() -> None:
 
 def Test_MapRecords_TestRows_ExpectMappedRecords() -> None:
    wild_encounter = 'Kangaroo'
-   start_time = '1:00 PM'
+   start_time = TIME_1_00_PM
    duration_minutes = 45
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    is_deleted = 0

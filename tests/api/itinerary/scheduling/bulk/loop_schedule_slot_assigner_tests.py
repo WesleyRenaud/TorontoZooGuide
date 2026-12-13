@@ -16,6 +16,15 @@ from api.shared.enums.position import Position
 from api.shared.operating_hours import OperatingHours
 from api.types import Types
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
+SPLASH_ISLAND = 'Splash Island'
+TIME_10_00_AM = '10:00 AM'
+TIME_12_00_PM = '12:00 PM'
+TIME_1_00_PM = '1:00 PM'
+TIME_9_30_AM = '9:30 AM'
+TIME_9_35_AM = '9:35 AM'
 
 class _RecordingSink:
    saved_calls: list[ object ] = []
@@ -72,22 +81,22 @@ def Test_AssignContiguous_TestInterStopTravel_ExpectGapsBetweenSlots() -> None:
    stops = [
       _timed_stop(
          species='Cheetah',
-         exhibit='Indo-Malaya Outdoor',
+         exhibit=INDO_MALAYA_OUTDOOR,
          duration_seconds=300,
          travel_before_seconds=0 ),
       _timed_stop(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          duration_seconds=480,
          travel_before_seconds=540 ),
    ]
-   start_seconds = _seconds( '9:30 AM' )
+   start_seconds = _seconds( TIME_9_30_AM )
    slots, end_seconds = LoopScheduleSlotAssigner.assign_contiguous(
       stops,
       start_seconds=start_seconds )
 
-   assert [ slot[ Position.SECOND ] for slot in slots ] == [ '9:30 AM', '9:44 AM' ]
-   assert [ slot[ Position.THIRD ] for slot in slots ] == [ '9:35 AM', '9:52 AM' ]
+   assert [ slot[ Position.SECOND ] for slot in slots ] == [ TIME_9_30_AM, '9:44 AM' ]
+   assert [ slot[ Position.THIRD ] for slot in slots ] == [ TIME_9_35_AM, '9:52 AM' ]
    assert end_seconds == start_seconds + 300 + 540 + 480
 
 
@@ -95,39 +104,39 @@ def Test_AssignContiguous_TestNoTravel_ExpectFlushSlots() -> None:
    stops = [
       _timed_stop(
          species='Cheetah',
-         exhibit='Indo-Malaya Outdoor',
+         exhibit=INDO_MALAYA_OUTDOOR,
          duration_seconds=300,
          travel_before_seconds=0 ),
       _timed_stop(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          duration_seconds=480,
          travel_before_seconds=0 ),
    ]
-   start_seconds = _seconds( '9:30 AM' )
+   start_seconds = _seconds( TIME_9_30_AM )
    slots, end_seconds = LoopScheduleSlotAssigner.assign_contiguous(
       stops,
       start_seconds=start_seconds )
 
-   assert [ slot[ Position.SECOND ] for slot in slots ] == [ '9:30 AM', '9:35 AM' ]
+   assert [ slot[ Position.SECOND ] for slot in slots ] == [ TIME_9_30_AM, TIME_9_35_AM ]
    assert end_seconds == start_seconds + 300 + 480
 
 
 def Test_AssignContiguous_TestZeroTravel_ExpectFlushBehavior() -> None:
    stops = [
       _timed_stop(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          duration_seconds=480,
          travel_before_seconds=0 ),
       _timed_stop(
          species='African Penguin',
-         exhibit='Africa Savanna',
+         exhibit=AFRICA_SAVANNA,
          enclosure_name='Outdoor',
          duration_seconds=420,
          travel_before_seconds=0 ),
    ]
-   start_seconds = _seconds( '10:00 AM' )
+   start_seconds = _seconds( TIME_10_00_AM )
    slots, end_seconds = LoopScheduleSlotAssigner.assign_contiguous(
       stops,
       start_seconds=start_seconds )
@@ -140,12 +149,12 @@ def Test_AssignContiguousEndingBy_TestDeadline_ExpectBackwardPackedSlots() -> No
    stops = [
       _timed_stop(
          species='Cheetah',
-         exhibit='Indo-Malaya Outdoor',
+         exhibit=INDO_MALAYA_OUTDOOR,
          duration_seconds=300,
          travel_before_seconds=0 ),
       _timed_stop(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          duration_seconds=480,
          travel_before_seconds=540 ),
    ]
@@ -163,7 +172,7 @@ def Test_AssignContiguousEndingBy_TestDeadline_ExpectBackwardPackedSlots() -> No
 
 def Test_AssignContiguousRespectingAttractionHours_TestBeforeOpen_ExpectHeldUntilOpen() -> None:
    splash = ItineraryAttractionRecord(
-      attraction='Splash Island',
+      attraction=SPLASH_ISLAND,
       old_likelihood=None,
       new_likelihood=100 )
    stops = [
@@ -173,21 +182,21 @@ def Test_AssignContiguousRespectingAttractionHours_TestBeforeOpen_ExpectHeldUnti
          travel_before_seconds=0 ),
    ]
    hours = OperatingHours(
-      open_seconds=DateValues.time_value_in_seconds( '12:00 PM' ),
+      open_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ),
       close_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) )
 
    slots, end_seconds = LoopScheduleSlotAssigner.assign_contiguous_respecting_attraction_hours(
       stops,
-      start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
-      hours_by_attraction_name={ 'Splash Island': hours } )
+      start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
+      hours_by_attraction_name={ SPLASH_ISLAND: hours } )
 
-   assert slots == [ ( splash, '12:00 PM', '1:00 PM' ) ]
-   assert end_seconds == DateValues.time_value_in_seconds( '1:00 PM' )
+   assert slots == [ ( splash, TIME_12_00_PM, TIME_1_00_PM ) ]
+   assert end_seconds == DateValues.time_value_in_seconds( TIME_1_00_PM )
 
 
 def Test_AssignContiguousRespectingAttractionHours_TestCannotFit_ExpectEmpty() -> None:
    splash = ItineraryAttractionRecord(
-      attraction='Splash Island',
+      attraction=SPLASH_ISLAND,
       old_likelihood=None,
       new_likelihood=100 )
    stops = [
@@ -197,28 +206,28 @@ def Test_AssignContiguousRespectingAttractionHours_TestCannotFit_ExpectEmpty() -
          travel_before_seconds=0 ),
    ]
    hours = OperatingHours(
-      open_seconds=DateValues.time_value_in_seconds( '12:00 PM' ),
+      open_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ),
       close_seconds=DateValues.time_value_in_seconds( '12:05 PM' ) )
 
    slots, end_seconds = LoopScheduleSlotAssigner.assign_contiguous_respecting_attraction_hours(
       stops,
-      start_seconds=DateValues.time_value_in_seconds( '12:00 PM' ),
-      hours_by_attraction_name={ 'Splash Island': hours } )
+      start_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ),
+      hours_by_attraction_name={ SPLASH_ISLAND: hours } )
 
    assert slots == []
-   assert end_seconds == DateValues.time_value_in_seconds( '12:00 PM' )
+   assert end_seconds == DateValues.time_value_in_seconds( TIME_12_00_PM )
 
 
 def Test_AssignContiguous_TestWarthogBeforeGiraffe_ExpectEndBeforeStart() -> None:
    stops = [
       _timed_stop(
          species='Warthog',
-         exhibit='Africa Savanna',
+         exhibit=AFRICA_SAVANNA,
          duration_seconds=300,
          travel_before_seconds=0 ),
       _timed_stop(
          species='Masai Giraffe',
-         exhibit='Africa Savanna',
+         exhibit=AFRICA_SAVANNA,
          enclosure_name='Outdoor',
          duration_seconds=480,
          travel_before_seconds=120 ),
@@ -236,11 +245,11 @@ def Test_AssignContiguous_TestWarthogBeforeGiraffe_ExpectEndBeforeStart() -> Non
 
 def Test_DurationSecondsForStop_TestStoredCustomTimes_ExpectElapsedSeconds() -> None:
    lion = ItineraryAnimalRecord(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100,
-      start_time='10:00 AM',
+      start_time=TIME_10_00_AM,
       end_time='10:20 AM',
    )
 
@@ -254,8 +263,8 @@ def Test_DurationSecondsForStop_TestStoredCustomTimes_ExpectElapsedSeconds() -> 
 def Test_DurationSecondsForStop_TestUnscheduledAnimal_ExpectDefaultDuration(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    lion = ItineraryAnimalRecord(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100,
    )
@@ -273,8 +282,8 @@ def Test_DurationSecondsForStop_TestUnscheduledAnimal_ExpectDefaultDuration(
 
 def Test_PrepareStops_TestInterStopTravelAndDurations_ExpectTimedStops(
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   first = _animal_record( species='Cheetah', exhibit='Indo-Malaya Outdoor' )
-   second = _animal_record( species='African Lion', exhibit='Africa Savanna' )
+   first = _animal_record( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR )
+   second = _animal_record( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA )
    duration_by_stop = {
       id( first ): 300,
       id( second ): 480,
@@ -307,7 +316,7 @@ def Test_PrepareStops_TestInterStopTravelAndDurations_ExpectTimedStops(
 
 def Test_PrepareStops_TestMissingDuration_ExpectNone(
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   animal = _animal_record( species='Cheetah', exhibit='Indo-Malaya Outdoor' )
+   animal = _animal_record( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR )
 
    monkeypatch.setattr(
       'api.itinerary.scheduling.bulk.loop_schedule_slot_assigner.LoopUnitTravelTimeCalculator.inter_stop_seconds',
@@ -328,7 +337,7 @@ def Test_PrepareStops_TestMissingDuration_ExpectNone(
 def Test_DefaultDurationSecondsForStop_TestAttraction_ExpectAttractionDefault(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    splash = ItineraryAttractionRecord(
-      attraction='Splash Island',
+      attraction=SPLASH_ISLAND,
       old_likelihood=None,
       new_likelihood=100 )
 
@@ -365,7 +374,7 @@ def Test_DefaultDurationSecondsForStop_TestTransportation_ExpectTransportDefault
 def Test_AssignContiguousRespectingAttractionHours_TestInvalidTimeKey_ExpectEmpty(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    splash = ItineraryAttractionRecord(
-      attraction='Splash Island',
+      attraction=SPLASH_ISLAND,
       old_likelihood=None,
       new_likelihood=100 )
    stops = [
@@ -382,18 +391,18 @@ def Test_AssignContiguousRespectingAttractionHours_TestInvalidTimeKey_ExpectEmpt
 
    slots, end_seconds = LoopScheduleSlotAssigner.assign_contiguous_respecting_attraction_hours(
       stops,
-      start_seconds=DateValues.time_value_in_seconds( '10:00 AM' ),
+      start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       hours_by_attraction_name=None )
 
    assert slots == []
-   assert end_seconds == DateValues.time_value_in_seconds( '10:00 AM' )
+   assert end_seconds == DateValues.time_value_in_seconds( TIME_10_00_AM )
 
 
 def Test_AssignContiguousEndingBy_TestNegativeStart_ExpectNone() -> None:
    stops = [
       _timed_stop(
          species='Cheetah',
-         exhibit='Indo-Malaya Outdoor',
+         exhibit=INDO_MALAYA_OUTDOOR,
          duration_seconds=300,
          travel_before_seconds=0 ),
    ]
@@ -410,7 +419,7 @@ def Test_AssignContiguousEndingBy_TestSegmentOverflow_ExpectNone(
    stops = [
       _timed_stop(
          species='Cheetah',
-         exhibit='Indo-Malaya Outdoor',
+         exhibit=INDO_MALAYA_OUTDOOR,
          duration_seconds=300,
          travel_before_seconds=0 ),
    ]

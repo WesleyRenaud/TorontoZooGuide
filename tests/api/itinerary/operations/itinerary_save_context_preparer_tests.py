@@ -21,21 +21,25 @@ from api.models.animal_diff import AnimalDiff
 from api.shared.enums import ItineraryAdjustmentType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 SAVE_INPUT = ItinerarySaveInput(
    date=date( 2026, 6, 22 ),
    arrival_time='09:30',
    departure_time='17:00',
-   animals=[ ItineraryAnimalInput( species='African Lion', exhibit='Africa Savanna' ) ],
+   animals=[ ItineraryAnimalInput( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA ) ],
 )
 
 VALIDATED_ITINERARY = ValidatedItinerary(
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
    animals=[
       AnimalDiff(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          old_likelihood=None,
          new_likelihood=100 ),
    ],
@@ -47,8 +51,8 @@ VALIDATED_ITINERARY = ValidatedItinerary(
 
 SAVED_ITINERARY = SavedItinerary(
    date_value='2026-06-20',
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
 )
 
 UNSCHEDULE_REQUIREMENTS = ItineraryUnscheduleRequirements(
@@ -61,7 +65,7 @@ ADJUSTMENTS = [
       type=ItineraryAdjustmentType.ARRIVAL_TIME_ADJUSTED,
       field='arrivalTime',
       previous_value='9:00 AM',
-      value='9:30 AM',
+      value=TIME_9_30_AM,
       reason=ItineraryAdjustmentReason.ARRIVAL_OUTSIDE_ADMISSION_HOURS ),
 ]
 

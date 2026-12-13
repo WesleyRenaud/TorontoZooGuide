@@ -7,6 +7,9 @@ import pytest
 from api.animals.data_access.animal_viewing_alert_provider import AnimalViewingAlertProvider
 from api.shared.enums.position import Position
 
+DATE_2026_07_01 = '2026-07-01'
+DATE_2026_07_15 = '2026-07-15'
+UPDATED_ALERT = 'Updated alert.'
 
 SPECIES = 'Amur Tiger'
 EXHIBIT = 'Eurasia Wilds'
@@ -80,9 +83,9 @@ def Test_SaveAnimalViewingAlert_TestExistingAlert_ExpectReplacesRow(
       animal_viewing_alert_conn,
       species=SPECIES,
       exhibit=EXHIBIT,
-      alert_start_date='2026-07-01',
-      alert_end_date='2026-07-15',
-      message='Updated alert.' )
+      alert_start_date=DATE_2026_07_01,
+      alert_end_date=DATE_2026_07_15,
+      message=UPDATED_ALERT )
 
    assert result is True
 
@@ -95,7 +98,7 @@ def Test_SaveAnimalViewingAlert_TestExistingAlert_ExpectReplacesRow(
       ( SPECIES, EXHIBIT ) ).fetchall()
 
    assert len( rows ) == 1
-   assert tuple( rows[ Position.FIRST ] ) == ( 'Updated alert.', '2026-07-01', '2026-07-15' )
+   assert tuple( rows[ Position.FIRST ] ) == ( UPDATED_ALERT, DATE_2026_07_01, DATE_2026_07_15 )
 
 
 def Test_DeleteAnimalViewingAlert_TestExistingAlert_ExpectRemovesRow(

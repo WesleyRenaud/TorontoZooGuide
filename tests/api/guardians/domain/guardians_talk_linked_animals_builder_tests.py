@@ -11,6 +11,12 @@ from api.models.guardians_talk_linked_animal import GuardiansTalkLinkedAnimal
 from api.shared.enums.position import Position
 from api.types import Types
 
+AFRICA_SAVANNA = 'Africa Savanna'
+AMERICAS_PAVILION = 'Americas Pavilion'
+GOLDEN_LION_TAMARIN = 'Golden Lion Tamarin'
+TWO_TOED_SLOTH = 'Two-Toed Sloth'
+WHITE_FACED_SAKI = 'White-Faced Saki'
+
 STATION_COORD = 0.0
 
 AFRICAN_LION_TALK = 'African Lion'
@@ -31,26 +37,26 @@ def _animal_links_by_talk() -> dict[ str, list[ GuardiansTalkAnimalRecord ] ]:
       AFRICAN_LION_TALK: [
          GuardiansTalkAnimalRecord(
             talk_name=AFRICAN_LION_TALK,
-            location='Africa Savanna',
-            species='African Lion',
-            exhibit='Africa Savanna' ),
+            location=AFRICA_SAVANNA,
+            species=AFRICAN_LION_TALK,
+            exhibit=AFRICA_SAVANNA ),
       ],
       NEW_WORLD_PRIMATES_TALK: [
          GuardiansTalkAnimalRecord(
             talk_name=NEW_WORLD_PRIMATES_TALK,
-            location='Americas Pavilion',
-            species='Golden Lion Tamarin',
-            exhibit='Americas Pavilion' ),
+            location=AMERICAS_PAVILION,
+            species=GOLDEN_LION_TAMARIN,
+            exhibit=AMERICAS_PAVILION ),
          GuardiansTalkAnimalRecord(
             talk_name=NEW_WORLD_PRIMATES_TALK,
-            location='Americas Pavilion',
-            species='Two-Toed Sloth',
-            exhibit='Americas Pavilion' ),
+            location=AMERICAS_PAVILION,
+            species=TWO_TOED_SLOTH,
+            exhibit=AMERICAS_PAVILION ),
          GuardiansTalkAnimalRecord(
             talk_name=NEW_WORLD_PRIMATES_TALK,
-            location='Americas Pavilion',
-            species='White-Faced Saki',
-            exhibit='Americas Pavilion' ),
+            location=AMERICAS_PAVILION,
+            species=WHITE_FACED_SAKI,
+            exhibit=AMERICAS_PAVILION ),
       ],
    }
 
@@ -74,26 +80,26 @@ def Test_Attach_TestLinkedTalks_ExpectMappedLinkedAnimals(
    talks = GuardiansTalkLinkedAnimalsBuilder.attach(
       conn=STUB_REQUEST_CONNECTION,
       talks=[
-         _talk( AFRICAN_LION_TALK, 'Africa Savanna' ),
-         _talk( NEW_WORLD_PRIMATES_TALK, 'Americas Pavilion' ),
+         _talk( AFRICAN_LION_TALK, AFRICA_SAVANNA ),
+         _talk( NEW_WORLD_PRIMATES_TALK, AMERICAS_PAVILION ),
          _talk( UNMAPPED_TALK, 'Nowhere' ),
       ] )
 
    assert talks[ Position.FIRST ].linked_animals == [
       GuardiansTalkLinkedAnimal(
-         species='African Lion',
-         exhibit='Africa Savanna' ),
+         species=AFRICAN_LION_TALK,
+         exhibit=AFRICA_SAVANNA ),
    ]
    assert talks[ Position.SECOND ].linked_animals == [
       GuardiansTalkLinkedAnimal(
-         species='Golden Lion Tamarin',
-         exhibit='Americas Pavilion' ),
+         species=GOLDEN_LION_TAMARIN,
+         exhibit=AMERICAS_PAVILION ),
       GuardiansTalkLinkedAnimal(
-         species='Two-Toed Sloth',
-         exhibit='Americas Pavilion' ),
+         species=TWO_TOED_SLOTH,
+         exhibit=AMERICAS_PAVILION ),
       GuardiansTalkLinkedAnimal(
-         species='White-Faced Saki',
-         exhibit='Americas Pavilion' ),
+         species=WHITE_FACED_SAKI,
+         exhibit=AMERICAS_PAVILION ),
    ]
    assert talks[ Position.THIRD ].linked_animals == []
 

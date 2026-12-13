@@ -8,10 +8,11 @@ from api.itinerary.scheduling.bulk.master_route_stop_sorter import MasterRouteSt
 from api.shared.enums.position import Position
 from api.walk_graph.master_route_provider import MasterRouteProvider
 
+AFRICA_SAVANNA = 'Africa Savanna'
 
 LION = ItineraryAnimalRecord(
    species='African Lion',
-   exhibit='Africa Savanna',
+   exhibit=AFRICA_SAVANNA,
    old_likelihood=None,
    new_likelihood=100,
 )
@@ -65,7 +66,7 @@ def Test_Sort_TestUnmappedAnimal_ExpectExhibitNameOrder(
       stub_master_route_indexes: None ) -> None:
    zebra = ItineraryAnimalRecord(
       species="Grevy's Zebra",
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
 

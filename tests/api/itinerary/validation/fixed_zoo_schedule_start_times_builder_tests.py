@@ -12,6 +12,14 @@ from api.itinerary.validation.fixed_zoo_schedule_start_times_builder import Fixe
 from api.itinerary.wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
 from api.shared.calendar_dates import DateValues
 
+TIME_09_30 = '09:30'
+TIME_12_00 = '12:00'
+TIME_12_00_PM = '12:00 PM'
+TIME_14_00 = '14:00'
+TIME_17_00 = '17:00'
+TIME_1_00_PM = '1:00 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 VISIT_DATE = date( 2026, 6, 15 )
 GREVYS_ZEBRA = "Grevy's Zebra"
@@ -21,7 +29,7 @@ ENCOUNTER_DURATION_MINUTES = 45
 
 
 def Test_FromSavedItinerary_TestActiveTalksAndEncounters_ExpectStartTimes() -> None:
-   talk_start_time = '12:00 PM'
+   talk_start_time = TIME_12_00_PM
    encounter_start_time = '2:00 PM'
    active_talk = ItineraryGuardiansTalkRecord(
       talk_name=GREVYS_ZEBRA,
@@ -30,8 +38,8 @@ def Test_FromSavedItinerary_TestActiveTalksAndEncounters_ExpectStartTimes() -> N
       is_deleted=False )
    deleted_talk = ItineraryGuardiansTalkRecord(
       talk_name='Deleted Talk',
-      start_time='1:00 PM',
-      end_time=DateValues.add_minutes_to_time( '1:00 PM', TALK_DURATION_MINUTES ),
+      start_time=TIME_1_00_PM,
+      end_time=DateValues.add_minutes_to_time( TIME_1_00_PM, TALK_DURATION_MINUTES ),
       is_deleted=True )
    encounter = ItineraryWildEncounterRecord(
       wild_encounter=AFRICAN_RAINFOREST,
@@ -42,8 +50,8 @@ def Test_FromSavedItinerary_TestActiveTalksAndEncounters_ExpectStartTimes() -> N
       is_deleted=False )
    saved = SavedItinerary(
       date_value=VISIT_DATE.isoformat(),
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       guardians_talk_rows=[ active_talk, deleted_talk ],
       wild_encounter_rows=[ encounter ],
    )
@@ -62,15 +70,15 @@ def Test_FromSavedItinerary_TestNone_ExpectEmpty() -> None:
 
 
 def Test_FromSaveInput_TestTalksAndEncounters_ExpectStartTimes() -> None:
-   talk = ItineraryGuardiansTalkInput( name=GREVYS_ZEBRA, start_time='12:00' )
+   talk = ItineraryGuardiansTalkInput( name=GREVYS_ZEBRA, start_time=TIME_12_00 )
    untimed_talk = ItineraryGuardiansTalkInput( name='No Time Talk', start_time=None )
    encounter = WildEncounterScheduleItemKey(
       name=AFRICAN_RAINFOREST,
-      start_time='14:00' )
+      start_time=TIME_14_00 )
    save_input = ItinerarySaveInput(
       date=VISIT_DATE,
-      arrival_time='09:30',
-      departure_time='17:00',
+      arrival_time=TIME_09_30,
+      departure_time=TIME_17_00,
       guardians_talks=[ talk, untimed_talk ],
       wild_encounters=[ encounter ],
    )
@@ -82,7 +90,7 @@ def Test_FromSaveInput_TestTalksAndEncounters_ExpectStartTimes() -> None:
 
 def Test_Merge_TestMultipleGroups_ExpectConcatenated() -> None:
    morning = [ '10:00' ]
-   afternoon = [ '12:00', '14:00' ]
+   afternoon = [ TIME_12_00, TIME_14_00 ]
 
    merged = FixedZooScheduleStartTimesBuilder.merge( morning, afternoon )
 
@@ -96,7 +104,7 @@ def Test_FromSaveInput_TestPreOpenWildEncounter_ExpectStartTime() -> None:
    save_input = ItinerarySaveInput(
       date=VISIT_DATE,
       arrival_time=encounter.start_time,
-      departure_time='17:00',
+      departure_time=TIME_17_00,
       wild_encounters=[ encounter ],
    )
 
@@ -106,7 +114,7 @@ def Test_FromSaveInput_TestPreOpenWildEncounter_ExpectStartTime() -> None:
 
 
 def Test_FromSavedItinerary_TestUntimedEncounter_ExpectTalkOnly() -> None:
-   talk_start_time = '12:00 PM'
+   talk_start_time = TIME_12_00_PM
    talk = ItineraryGuardiansTalkRecord(
       talk_name=GREVYS_ZEBRA,
       start_time=talk_start_time,
@@ -119,8 +127,8 @@ def Test_FromSavedItinerary_TestUntimedEncounter_ExpectTalkOnly() -> None:
       is_deleted=False )
    saved = SavedItinerary(
       date_value=VISIT_DATE.isoformat(),
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       guardians_talk_rows=[ talk ],
       wild_encounter_rows=[ untimed_encounter ],
    )
@@ -131,11 +139,11 @@ def Test_FromSavedItinerary_TestUntimedEncounter_ExpectTalkOnly() -> None:
 
 
 def Test_FromSaveInput_TestUntimedEncounter_ExpectTalkOnly() -> None:
-   talk = ItineraryGuardiansTalkInput( name=GREVYS_ZEBRA, start_time='12:00' )
+   talk = ItineraryGuardiansTalkInput( name=GREVYS_ZEBRA, start_time=TIME_12_00 )
    save_input = ItinerarySaveInput(
       date=VISIT_DATE,
-      arrival_time='09:30',
-      departure_time='17:00',
+      arrival_time=TIME_09_30,
+      departure_time=TIME_17_00,
       guardians_talks=[ talk ],
       wild_encounters=[ Mock( start_time=None ) ],  # type: ignore[ list-item ]
    )

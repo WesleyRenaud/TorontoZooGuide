@@ -4,28 +4,31 @@ from api.itinerary.conflicts.visit_window_overflow_keep_item import VisitWindowO
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums.position import Position
 
+AFRICAN_LION = 'African Lion'
+SPLASH_ISLAND = 'Splash Island'
+TIME_10_00_AM = '10:00 AM'
 
 def Test_FromWire_TestTalk_ExpectKeepItem() -> None:
    keep_item = VisitWindowOverflowKeepItem.from_wire(
       {
-         'name': 'African Lion',
+         'name': AFRICAN_LION,
          'item_type': ItinerarySaveIssueItemType.GUARDIANS_TALK.value,
-         'start_time': '10:00 AM',
+         'start_time': TIME_10_00_AM,
       } )
 
-   assert keep_item.name == 'African Lion'
+   assert keep_item.name == AFRICAN_LION
    assert keep_item.item_type == ItinerarySaveIssueItemType.GUARDIANS_TALK
-   assert keep_item.start_time == '10:00 AM'
+   assert keep_item.start_time == TIME_10_00_AM
 
 
 def Test_FromWire_TestAttractionWithoutStart_ExpectKeepItem() -> None:
    keep_item = VisitWindowOverflowKeepItem.from_wire(
       {
-         'name': 'Splash Island',
+         'name': SPLASH_ISLAND,
          'item_type': ItinerarySaveIssueItemType.ATTRACTION.value,
       } )
 
-   assert keep_item.name == 'Splash Island'
+   assert keep_item.name == SPLASH_ISLAND
    assert keep_item.item_type == ItinerarySaveIssueItemType.ATTRACTION
    assert keep_item.start_time is None
 
@@ -34,19 +37,19 @@ def Test_FromWires_TestItems_ExpectParsedItems() -> None:
    keep_items = VisitWindowOverflowKeepItem.from_wires(
       [
          {
-            'name': 'African Lion',
+            'name': AFRICAN_LION,
             'item_type': ItinerarySaveIssueItemType.GUARDIANS_TALK.value,
-            'start_time': '10:00 AM',
+            'start_time': TIME_10_00_AM,
          },
          {
-            'name': 'Splash Island',
+            'name': SPLASH_ISLAND,
             'item_type': ItinerarySaveIssueItemType.ATTRACTION.value,
          },
       ] )
 
    assert len( keep_items ) == 2
-   assert keep_items[ Position.FIRST ].name == 'African Lion'
-   assert keep_items[ Position.SECOND ].name == 'Splash Island'
+   assert keep_items[ Position.FIRST ].name == AFRICAN_LION
+   assert keep_items[ Position.SECOND ].name == SPLASH_ISLAND
 
 
 def Test_FromWires_TestNone_ExpectEmpty() -> None:

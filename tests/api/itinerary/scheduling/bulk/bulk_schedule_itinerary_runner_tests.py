@@ -29,6 +29,17 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType, Position
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
+AFRICAN_LION = 'African Lion'
+AFRICAN_PENGUIN = 'African Penguin'
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_20 = '2026-06-20'
+GREVY_S_ZEBRA = "Grevy's Zebra"
+TIME_2_00_PM = '2:00 PM'
+TIME_2_30_PM = '2:30 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
+TIME_9_38_AM = '9:38 AM'
 
 EMPTY_SAVED_ITINERARY = SavedItinerary(
    date_value=None,
@@ -37,27 +48,27 @@ EMPTY_SAVED_ITINERARY = SavedItinerary(
 )
 
 DATE_ONLY_SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-20',
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   date_value=DATE_2026_06_20,
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
 )
 
 TALK_ONLY_SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-15',
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   date_value=DATE_2026_06_15,
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
    guardians_talk_rows=[
       ItineraryGuardiansTalkRecord(
-         talk_name="Grevy's Zebra",
-         start_time='2:00 PM',
-         end_time='2:30 PM',
+         talk_name=GREVY_S_ZEBRA,
+         start_time=TIME_2_00_PM,
+         end_time=TIME_2_30_PM,
          is_deleted=False,
       ),
    ],
 )
 
 TALK_ONLY_ITINERARY = ItineraryBuilder.build(
-   date='2026-06-15',
+   date=DATE_2026_06_15,
    selected_exhibits=[],
    animals=[],
    attractions=[],
@@ -65,18 +76,18 @@ TALK_ONLY_ITINERARY = ItineraryBuilder.build(
    transportation_stations=[],
    guardians_talks=[
       GuardiansTalk(
-         name="Grevy's Zebra",
-         location='Africa Savanna',
+         name=GREVY_S_ZEBRA,
+         location=AFRICA_SAVANNA,
          x_coord=0.0,
          y_coord=0.0,
-         start_time='2:00 PM',
-         end_time='2:30 PM',
+         start_time=TIME_2_00_PM,
+         end_time=TIME_2_30_PM,
       ),
    ],
    wild_encounters=[],
    events=[],
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   arrival_time=TIME_9_30_AM,
+   departure_time=TIME_5_00_PM,
 )
 
 ITINERARY_CONTEXT = { 'visit_date_temp': None }
@@ -139,7 +150,7 @@ def Test_Run_TestDateOnlyItinerary_ExpectAlreadyScheduled(
          status=status,
          reasons=[],
          itinerary=ItineraryBuilder.build(
-            date='2026-06-20',
+            date=DATE_2026_06_20,
             selected_exhibits=[],
             animals=[],
             attractions=[],
@@ -148,8 +159,8 @@ def Test_Run_TestDateOnlyItinerary_ExpectAlreadyScheduled(
             guardians_talks=[],
             wild_encounters=[],
             events=[],
-            arrival_time='9:30 AM',
-            departure_time='5:00 PM',
+            arrival_time=TIME_9_30_AM,
+            departure_time=TIME_5_00_PM,
          ) ) )
 
    result = BulkScheduleItineraryRunner.run(
@@ -170,7 +181,7 @@ def Test_Run_TestTalkOnlyItinerary_ExpectSuccess(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    prepared_window = PreparedScheduleWindow(
       saved_itinerary=TALK_ONLY_SAVED_ITINERARY,
-      window=( DateValues.time_value_in_seconds( '9:00 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) ),
+      window=( DateValues.time_value_in_seconds( '9:00 AM' ), DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
       visit_date=date( 2026, 6, 15 ),
    )
    prep = _TalkOnlyPrep()
@@ -224,8 +235,8 @@ def Test_Run_TestRemainingStopsFromPacker_ExpectSuccessWithNotEnoughTimeIssue(
       stub_bulk_runner_context: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    saved_itinerary = SavedItinerary(
-      date_value='2026-06-20',
-      arrival_time='9:30 AM',
+      date_value=DATE_2026_06_20,
+      arrival_time=TIME_9_30_AM,
       departure_time=None,
       animal_rows=[
          ItineraryAnimalRecord(
@@ -233,18 +244,18 @@ def Test_Run_TestRemainingStopsFromPacker_ExpectSuccessWithNotEnoughTimeIssue(
             exhibit='Indo-Malaya',
             old_likelihood=None,
             new_likelihood=100,
-            start_time='9:30 AM',
-            end_time='9:38 AM',
+            start_time=TIME_9_30_AM,
+            end_time=TIME_9_38_AM,
          ),
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
          ),
          ItineraryAnimalRecord(
-            species='African Penguin',
-            exhibit='Africa Savanna',
+            species=AFRICAN_PENGUIN,
+            exhibit=AFRICA_SAVANNA,
             enclosure_name='Outdoor',
             old_likelihood=None,
             new_likelihood=100,
@@ -253,25 +264,25 @@ def Test_Run_TestRemainingStopsFromPacker_ExpectSuccessWithNotEnoughTimeIssue(
    )
    prepared_window = PreparedScheduleWindow(
       saved_itinerary=saved_itinerary,
-      window=( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '9:41 AM' ) ),
+      window=( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( '9:41 AM' ) ),
       visit_date=date( 2026, 6, 20 ),
    )
    prep = _TalkOnlyPrep()
    prep.previous_itinerary = ItineraryBuilder.build(
-      date='2026-06-20',
+      date=DATE_2026_06_20,
       selected_exhibits=[],
       animals=[
          Animal(
             species='Cheetah',
             exhibit='Indo-Malaya',
-            start_time='9:30 AM',
-            end_time='9:38 AM' ),
+            start_time=TIME_9_30_AM,
+            end_time=TIME_9_38_AM ),
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna' ),
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA ),
          Animal(
-            species='African Penguin',
-            exhibit='Africa Savanna',
+            species=AFRICAN_PENGUIN,
+            exhibit=AFRICA_SAVANNA,
             enclosure_name='Outdoor' ),
       ],
       attractions=[],
@@ -285,15 +296,15 @@ def Test_Run_TestRemainingStopsFromPacker_ExpectSuccessWithNotEnoughTimeIssue(
    packing = BulkScheduleLoopPackingResult(
       remaining_stops=[
          ItineraryAnimalRecord(
-            species='African Penguin',
-            exhibit='Africa Savanna',
+            species=AFRICAN_PENGUIN,
+            exhibit=AFRICA_SAVANNA,
             enclosure_name='Outdoor',
             old_likelihood=None,
             new_likelihood=100,
          ),
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
          ),
@@ -362,13 +373,13 @@ def Test_Run_TestPrepareWindowFailure_ExpectSaveResult(
       reasons=[],
       itinerary=ItineraryBuilder.empty() )
    saved_itinerary = SavedItinerary(
-      date_value='2026-06-20',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_20,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
          ),
@@ -397,13 +408,13 @@ def Test_Run_TestEmptyPackingResult_ExpectFinalize(
       stub_bulk_runner_context: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    saved_itinerary = SavedItinerary(
-      date_value='2026-06-20',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      date_value=DATE_2026_06_20,
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
          ),
@@ -411,7 +422,7 @@ def Test_Run_TestEmptyPackingResult_ExpectFinalize(
    )
    prepared_window = PreparedScheduleWindow(
       saved_itinerary=saved_itinerary,
-      window=( DateValues.time_value_in_seconds( '9:30 AM' ), DateValues.time_value_in_seconds( '5:00 PM' ) ),
+      window=( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
       visit_date=date( 2026, 6, 20 ),
    )
    prep = _TalkOnlyPrep()

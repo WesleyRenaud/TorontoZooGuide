@@ -8,6 +8,15 @@ from api.shared.calendar_dates import CalendarDates
 from tools.checks.viewing_hours import ViewingHours
 from tools.checks.viewing_hours_plan import ViewingHoursPlan
 
+DATE_2026_10_20 = '2026-10-20'
+DATE_2026_11_01 = '2026-11-01'
+TIME_10_00_AM = '10:00 AM'
+TIME_10_30_AM = '10:30 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_1_00_PM = '1:00 PM'
+TIME_2_00_PM = '2:00 PM'
+TIME_2_30_PM = '2:30 PM'
+TIME_9_00_AM = '9:00 AM'
 
 class HoursLabel( NamedTuple ):
    species: str
@@ -74,32 +83,32 @@ def _labels( hours: list[ ViewingHours ] ) -> list[ HoursLabel ]:
 
 def Test_Build_TestNewTrimExtendAndRemove_ExpectMonthWindow() -> None:
    website = [
-      _website( OTTER, AMERICAS, '10:00 AM', '1:00 PM' ),
-      _website( 'pygmy hippopotamus', 'african rainforest pavilion', '10:30 AM', '2:30 PM' ),
-      _website( CAMEL, EURASIA, '10:00 AM', '2:00 PM' ),
-      _website( WOMBAT, AUSTRALASIA, '9:00 AM', '11:00 AM' ),
+      _website( OTTER, AMERICAS, TIME_10_00_AM, TIME_1_00_PM ),
+      _website( 'pygmy hippopotamus', 'african rainforest pavilion', TIME_10_30_AM, TIME_2_30_PM ),
+      _website( CAMEL, EURASIA, TIME_10_00_AM, TIME_2_00_PM ),
+      _website( WOMBAT, AUSTRALASIA, TIME_9_00_AM, TIME_11_00_AM ),
    ]
    stored = [
-      _stored( HIPPO, PAVILION, '2026-10-20', None, '10:30 AM', '2:30 PM' ),
-      _stored( CAMEL, EURASIA, '2026-11-01', '2026-11-20', '10:00 AM', '2:00 PM' ),
-      _stored( WOMBAT, AUSTRALASIA, None, '2027-01-01', '8:00 AM', '10:00 AM' ),
-      _stored( GIRAFFE, SAVANNA, '2026-11-01', '2026-12-01', '11:00 AM', '1:00 PM' ),
+      _stored( HIPPO, PAVILION, DATE_2026_10_20, None, TIME_10_30_AM, TIME_2_30_PM ),
+      _stored( CAMEL, EURASIA, DATE_2026_11_01, '2026-11-20', TIME_10_00_AM, TIME_2_00_PM ),
+      _stored( WOMBAT, AUSTRALASIA, None, '2027-01-01', '8:00 AM', TIME_10_00_AM ),
+      _stored( GIRAFFE, SAVANNA, DATE_2026_11_01, '2026-12-01', TIME_11_00_AM, TIME_1_00_PM ),
    ]
 
    plan = ViewingHoursPlan.build( website, stored, TODAY )
 
    assert _labels( plan.added ) == [
-      HoursLabel( OTTER, AMERICAS, TODAY, HORIZON, '10:00 AM', '1:00 PM' ),
+      HoursLabel( OTTER, AMERICAS, TODAY, HORIZON, TIME_10_00_AM, TIME_1_00_PM ),
    ]
    assert _labels( plan.trimmed ) == [
-      HoursLabel( HIPPO, PAVILION, date( 2026, 10, 20 ), HORIZON, '10:30 AM', '2:30 PM' ),
-      HoursLabel( WOMBAT, AUSTRALASIA, TODAY, HORIZON, '9:00 AM', '11:00 AM' ),
+      HoursLabel( HIPPO, PAVILION, date( 2026, 10, 20 ), HORIZON, TIME_10_30_AM, TIME_2_30_PM ),
+      HoursLabel( WOMBAT, AUSTRALASIA, TODAY, HORIZON, TIME_9_00_AM, TIME_11_00_AM ),
    ]
    assert _labels( plan.extended ) == [
-      HoursLabel( CAMEL, EURASIA, date( 2026, 11, 1 ), HORIZON, '10:00 AM', '2:00 PM' ),
+      HoursLabel( CAMEL, EURASIA, date( 2026, 11, 1 ), HORIZON, TIME_10_00_AM, TIME_2_00_PM ),
    ]
    assert _labels( plan.removed ) == [
-      HoursLabel( GIRAFFE, SAVANNA, date( 2026, 11, 1 ), date( 2026, 12, 1 ), '11:00 AM', '1:00 PM' ),
+      HoursLabel( GIRAFFE, SAVANNA, date( 2026, 11, 1 ), date( 2026, 12, 1 ), TIME_11_00_AM, TIME_1_00_PM ),
    ]
    assert plan.realigned == []
 
@@ -107,7 +116,7 @@ def Test_Build_TestNewTrimExtendAndRemove_ExpectMonthWindow() -> None:
 def Test_Build_TestAlignedClock_ExpectNoChanges() -> None:
    website = [ _website( HIPPO, PAVILION, '10:30am', '2:30pm' ) ]
    stored = [
-      _stored( HIPPO, PAVILION, TODAY.isoformat(), HORIZON.isoformat(), '10:30 AM', '2:30 PM' ),
+      _stored( HIPPO, PAVILION, TODAY.isoformat(), HORIZON.isoformat(), TIME_10_30_AM, TIME_2_30_PM ),
    ]
 
    plan = ViewingHoursPlan.build( website, stored, TODAY )
@@ -116,15 +125,15 @@ def Test_Build_TestAlignedClock_ExpectNoChanges() -> None:
 
 
 def Test_Build_TestDifferentClock_ExpectRealigned() -> None:
-   website = [ _website( HIPPO, PAVILION, '11:00 AM', '1:00 PM' ) ]
+   website = [ _website( HIPPO, PAVILION, TIME_11_00_AM, TIME_1_00_PM ) ]
    stored = [
-      _stored( HIPPO, PAVILION, '2026-10-20', HORIZON.isoformat(), '10:30 AM', '2:30 PM' ),
+      _stored( HIPPO, PAVILION, DATE_2026_10_20, HORIZON.isoformat(), TIME_10_30_AM, TIME_2_30_PM ),
    ]
 
    plan = ViewingHoursPlan.build( website, stored, TODAY )
 
    assert _labels( plan.realigned ) == [
-      HoursLabel( HIPPO, PAVILION, date( 2026, 10, 20 ), HORIZON, '11:00 AM', '1:00 PM' ),
+      HoursLabel( HIPPO, PAVILION, date( 2026, 10, 20 ), HORIZON, TIME_11_00_AM, TIME_1_00_PM ),
    ]
    assert plan.added == []
    assert plan.removed == []

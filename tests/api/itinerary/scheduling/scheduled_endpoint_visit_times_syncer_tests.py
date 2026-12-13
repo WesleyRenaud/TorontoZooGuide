@@ -16,6 +16,16 @@ from api.shared.duration_values import DurationValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+TIME_11_00_AM = '11:00 AM'
+TIME_11_08_AM = '11:08 AM'
+TIME_11_40_AM = '11:40 AM'
+TIME_5_00_PM = '5:00 PM'
+TIME_6_00_PM = '6:00 PM'
+TIME_9_30_AM = '9:30 AM'
+TIME_9_38_AM = '9:38 AM'
+TIME_9_45_AM = '9:45 AM'
 
 VISIT_DATE = '2026-06-15'
 ENTRANCE_TRAVEL_MINUTES = 10
@@ -41,8 +51,8 @@ def _fully_scheduled_lion_itinerary() -> Itinerary:
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             start_time=LION_START,
             end_time=LION_END ),
       ],
@@ -72,7 +82,7 @@ def _talk_only_itinerary(
             location='Americas Pavilion',
             x_coord=0,
             y_coord=0,
-            start_time='10:00 AM',
+            start_time=LION_START,
             end_time='10:15 AM' ),
       ],
       wild_encounters=[],
@@ -111,15 +121,15 @@ def _two_animal_itinerary() -> Itinerary:
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             start_time=LION_START,
             end_time=LION_END ),
          Animal(
             species='Cheetah',
-            exhibit='Africa Savanna',
-            start_time='11:00 AM',
-            end_time='11:08 AM' ),
+            exhibit=AFRICA_SAVANNA,
+            start_time=TIME_11_00_AM,
+            end_time=TIME_11_08_AM ),
       ],
       attractions=[],
       transportations=[],
@@ -137,10 +147,10 @@ def _lion_at_eleven_itinerary() -> Itinerary:
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna',
-            start_time='11:00 AM',
-            end_time='11:08 AM' ),
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
+            start_time=TIME_11_00_AM,
+            end_time=TIME_11_08_AM ),
       ],
       attractions=[],
       transportations=[],
@@ -148,8 +158,8 @@ def _lion_at_eleven_itinerary() -> Itinerary:
       guardians_talks=[],
       wild_encounters=[],
       events=[],
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM' )
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM )
 
 
 def _partially_scheduled_itinerary() -> Itinerary:
@@ -158,13 +168,13 @@ def _partially_scheduled_itinerary() -> Itinerary:
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             start_time='9:23 AM',
             end_time='9:31 AM' ),
          Animal(
             species='Cheetah',
-            exhibit='Africa Savanna' ),
+            exhibit=AFRICA_SAVANNA ),
       ],
       attractions=[],
       transportations=[],
@@ -182,8 +192,8 @@ def _morning_rescheduled_lion_itinerary() -> Itinerary:
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             start_time='9:40 AM',
             end_time='9:48 AM' ),
       ],
@@ -193,8 +203,8 @@ def _morning_rescheduled_lion_itinerary() -> Itinerary:
       guardians_talks=[],
       wild_encounters=[],
       events=[],
-      arrival_time='6:00 PM',
-      departure_time='6:00 PM' )
+      arrival_time=TIME_6_00_PM,
+      departure_time=TIME_6_00_PM )
 
 
 @pytest.fixture
@@ -210,8 +220,8 @@ def Test_IsFullyScheduled_TestUnscheduledAnimal_ExpectFalse() -> None:
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna' ),
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA ),
       ],
       attractions=[],
       transportations=[],
@@ -277,8 +287,8 @@ def Test_SeedIfComplete_TestUnscheduledAnimal_ExpectNoUpdate(
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna' ),
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA ),
       ],
       attractions=[],
       transportations=[],
@@ -401,7 +411,7 @@ def Test_SeedIfComplete_TestGuestTimesSet_ExpectNoUpdate(
       'api.itinerary.scheduling.scheduled_endpoint_visit_times_syncer.ItineraryTimeProvider.set_itinerary_departure_time',
       lambda conn, departure_time: updated.__setitem__( 'departure_time', departure_time ) or True )
 
-   itinerary = _talk_only_itinerary( arrival_time='9:45 AM', departure_time='2:00 PM' )
+   itinerary = _talk_only_itinerary( arrival_time=TIME_9_45_AM, departure_time='2:00 PM' )
 
    ScheduledEndpointVisitTimesSyncer.seed_if_complete( syncer_conn, itinerary )
 
@@ -423,7 +433,7 @@ def Test_SeedIfComplete_TestOnlyArrivalSet_ExpectDepartureFilled(
       'api.itinerary.scheduling.scheduled_endpoint_visit_times_syncer.ItineraryTimeProvider.set_itinerary_departure_time',
       lambda conn, departure_time: updated.__setitem__( 'departure_time', departure_time ) or True )
 
-   itinerary = _talk_only_itinerary( arrival_time='9:45 AM' )
+   itinerary = _talk_only_itinerary( arrival_time=TIME_9_45_AM )
    talk = itinerary.guardians_talks[ Position.FIRST ]
 
    ScheduledEndpointVisitTimesSyncer.seed_if_complete( syncer_conn, itinerary )
@@ -448,8 +458,8 @@ def Test_ClearIfBecameIncomplete_TestLosesSchedule_ExpectTimesCleared(
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             start_time=LION_START,
             end_time=LION_END ),
       ],
@@ -466,8 +476,8 @@ def Test_ClearIfBecameIncomplete_TestLosesSchedule_ExpectTimesCleared(
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna' ),
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA ),
       ],
       attractions=[],
       transportations=[],
@@ -624,10 +634,10 @@ def Test_SyncIfComplete_TestGuestDepartureSet_ExpectDepartureFromLatestAnimalEnd
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna',
-            start_time='9:38 AM',
-            end_time=DateValues.add_minutes_to_time( '9:38 AM', LION_DURATION_MINUTES ) ),
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
+            start_time=TIME_9_38_AM,
+            end_time=DateValues.add_minutes_to_time( TIME_9_38_AM, LION_DURATION_MINUTES ) ),
       ],
       attractions=[],
       transportations=[],
@@ -635,8 +645,8 @@ def Test_SyncIfComplete_TestGuestDepartureSet_ExpectDepartureFromLatestAnimalEnd
       guardians_talks=[],
       wild_encounters=[],
       events=[],
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM' )
+      arrival_time=TIME_9_30_AM,
+      departure_time=TIME_5_00_PM )
    lion = itinerary.animals[ Position.FIRST ]
 
    ScheduledEndpointVisitTimesSyncer.sync_if_complete( syncer_conn, itinerary )
@@ -664,8 +674,8 @@ def Test_ClearIfBecameIncomplete_TestZoomobileUnscheduledAnimalRemains_ExpectVis
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             start_time=LION_START,
             end_time=LION_END ),
       ],
@@ -674,7 +684,7 @@ def Test_ClearIfBecameIncomplete_TestZoomobileUnscheduledAnimalRemains_ExpectVis
          ItineraryTransportation(
             name=TransportationName.ZOOMOBILE,
             added_as_attraction=True,
-            start_time='11:00 AM',
+            start_time=TIME_11_00_AM,
             end_time='11:30 AM' ),
       ],
       transportation_stations=[],
@@ -682,14 +692,14 @@ def Test_ClearIfBecameIncomplete_TestZoomobileUnscheduledAnimalRemains_ExpectVis
       wild_encounters=[],
       events=[],
       arrival_time=_time_minus_travel( LION_START ),
-      departure_time='11:40 AM' )
+      departure_time=TIME_11_40_AM )
    current_itinerary = ItineraryBuilder.build(
       date=VISIT_DATE,
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA,
             start_time=LION_START,
             end_time=LION_END ),
       ],
@@ -704,7 +714,7 @@ def Test_ClearIfBecameIncomplete_TestZoomobileUnscheduledAnimalRemains_ExpectVis
       wild_encounters=[],
       events=[],
       arrival_time=_time_minus_travel( LION_START ),
-      departure_time='11:40 AM' )
+      departure_time=TIME_11_40_AM )
 
    ScheduledEndpointVisitTimesSyncer.clear_if_became_incomplete(
       syncer_conn,
@@ -712,7 +722,7 @@ def Test_ClearIfBecameIncomplete_TestZoomobileUnscheduledAnimalRemains_ExpectVis
       current_itinerary=current_itinerary )
 
    assert cleared == [ 'arrival', 'departure' ]
-   assert current_itinerary.animals[ Position.FIRST ].start_time == '10:00 AM'
+   assert current_itinerary.animals[ Position.FIRST ].start_time == LION_START
 
 
 def Test_ClearIfBecameIncomplete_TestNoPreviousItinerary_ExpectNoClear(
@@ -752,8 +762,8 @@ def Test_ClearIfBecameIncomplete_TestPreviousIncomplete_ExpectNoClear(
       selected_exhibits=[],
       animals=[
          Animal(
-            species='African Lion',
-            exhibit='Africa Savanna' ),
+            species=AFRICAN_LION,
+            exhibit=AFRICA_SAVANNA ),
       ],
       attractions=[],
       transportations=[],
@@ -794,7 +804,7 @@ def Test_ClearIfBecameIncomplete_TestLastTalkDropped_ExpectNoClear(
       guardians_talks=[],
       wild_encounters=[],
       events=[],
-      arrival_time='11:00 AM',
+      arrival_time=TIME_11_00_AM,
       departure_time='1:00 PM' )
 
    ScheduledEndpointVisitTimesSyncer.clear_if_became_incomplete(

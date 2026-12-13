@@ -11,6 +11,7 @@ from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
+TIME_10_00_AM = '10:00 AM'
 
 MAIN = 'Main Zoomobile Station'
 CANADA = 'Canadian Domain Zoomobile Station'
@@ -85,7 +86,7 @@ def Test_InsertItineraryTransportation_TestNewRow_ExpectInserted(
       transportation_provider_conn: sqlite3.Connection ) -> None:
    transportation = TransportationName.ZOOMOBILE
    added_as_attraction = True
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    duration_minutes = 75
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    route = 'summer'
@@ -160,7 +161,7 @@ def Test_InsertItineraryTransportationLegs_TestLegs_ExpectPersistedRows(
       transportation_provider_conn: sqlite3.Connection ) -> None:
    transportation = TransportationName.ZOOMOBILE
    added_as_attraction = True
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    duration_minutes = 20
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    legs = [
@@ -199,7 +200,7 @@ def Test_ClearItineraryTransportationScheduleTimes_TestScheduledRow_ExpectCleare
       transportation_provider_conn: sqlite3.Connection ) -> None:
    transportation = TransportationName.ZOOMOBILE
    added_as_attraction = True
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    duration_minutes = 75
    cur = transportation_provider_conn.cursor()
    ItineraryTransportationProvider.insert_itinerary_transportation(
@@ -272,7 +273,7 @@ def Test_DeleteItineraryTransportation_TestScheduledRow_ExpectRowLegsAndMarkersR
       transportation_provider_conn: sqlite3.Connection ) -> None:
    transportation = TransportationName.ZOOMOBILE
    added_as_attraction = True
-   start_time = '10:00 AM'
+   start_time = TIME_10_00_AM
    duration_minutes = 20
    cur = transportation_provider_conn.cursor()
    ItineraryTransportationProvider.insert_itinerary_transportation(
@@ -324,7 +325,7 @@ def Test_DeleteItineraryTransportation_TestScheduledRow_ExpectRowLegsAndMarkersR
 def Test_ClearAllItineraryTransportationScheduleTimes_TestScheduledRows_ExpectAllCleared(
       transportation_provider_conn: sqlite3.Connection ) -> None:
    transportation = TransportationName.ZOOMOBILE
-   attraction_start_time = '10:00 AM'
+   attraction_start_time = TIME_10_00_AM
    attraction_duration_minutes = 75
    transit_start_time = '11:30 AM'
    transit_duration_minutes = 30

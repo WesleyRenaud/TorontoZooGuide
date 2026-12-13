@@ -11,6 +11,9 @@ from api.guardians.data_access.guardians_talk_schedule_record import GuardiansTa
 from api.shared.enums.position import Position
 from api.types import Types
 
+TIME_1_00_PM = '1:00 PM'
+TIME_2_00_PM = '2:00 PM'
+
 TALK_NAME = 'African Lion'
 TALK_LOCATION = 'Africa Savanna'
 STATION_COORD = 0.0
@@ -82,8 +85,8 @@ def Test_FetchDayScheduleRecords_TestDifferentWeekdayTimes_ExpectMatchingTalkTim
          _target_date: Types.DateKey,
    ) -> list[ GuardiansTalkScheduleRecord ]:
       return [
-         _schedule_record( talk_time='1:00 PM', wednesday=True ),
-         _schedule_record( talk_time='2:00 PM', thursday=True ),
+         _schedule_record( talk_time=TIME_1_00_PM, wednesday=True ),
+         _schedule_record( talk_time=TIME_2_00_PM, thursday=True ),
       ]
 
    def fetch_day_schedule_records_from_occurrences(
@@ -108,8 +111,8 @@ def Test_FetchDayScheduleRecords_TestDifferentWeekdayTimes_ExpectMatchingTalkTim
       STUB_REQUEST_CONNECTION,
       THURSDAY_VISIT_DATE )
 
-   assert [ record.talk_time for record in wednesday_records ] == [ '1:00 PM' ]
-   assert [ record.talk_time for record in thursday_records ] == [ '2:00 PM' ]
+   assert [ record.talk_time for record in wednesday_records ] == [ TIME_1_00_PM ]
+   assert [ record.talk_time for record in thursday_records ] == [ TIME_2_00_PM ]
 
 
 def Test_FetchDayScheduleRecords_TestAddedOccurrenceWithoutSchedule_ExpectAddedTalkIncluded(

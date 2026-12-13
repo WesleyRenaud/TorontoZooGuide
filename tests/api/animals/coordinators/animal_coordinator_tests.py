@@ -73,6 +73,21 @@ from api.shared.enums.position import Position
 from api.types import Types
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
+AFRICAN_PENGUIN = 'African Penguin'
+AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
+DATE_2026_06_14 = '2026-06-14'
+DATE_2026_06_15 = '2026-06-15'
+DATE_2026_09_16 = '2026-09-16'
+DATE_2026_11_01 = '2026-11-01'
+DATE_2026_11_02 = '2026-11-02'
+FEMALE_HERD = 'Female Herd'
+INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
+MALE_HERD = 'Male Herd'
+SAVANNA_RENO = 'Savanna reno'
+TIME_10_30_AM = '10:30 AM'
+TIME_10_38_AM = '10:38 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_12_00_PM = '12:00 PM'
 
 VISIT_DATE = date( 2026, 6, 15 )
 LION_SPECIES = 'African Lion'
@@ -100,7 +115,7 @@ ITINERARY_CONTEXT = {
 
 ISOLATED_TALK = GuardiansTalk(
    name=MEERKAT_TALK,
-   location='African Rainforest Pavilion',
+   location=AFRICAN_RAINFOREST_PAVILION,
    x_coord=0.0,
    y_coord=0.0,
    start_time=TALK_START,
@@ -108,7 +123,7 @@ ISOLATED_TALK = GuardiansTalk(
 )
 
 SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-15',
+   date_value=DATE_2026_06_15,
    arrival_time=ARRIVAL_TIME,
    departure_time=DEPARTURE_TIME,
    animal_rows=[
@@ -137,10 +152,10 @@ QUERY = 'lion'
 START_DATE = '2026-06-01'
 END_DATE = '2026-06-30'
 MESSAGE = 'Behind the scenes.'
-DAILY_START = '10:00 AM'
+DAILY_START = ANIMAL_START
 DAILY_END = '4:00 PM'
-SPECIES = 'African Lion'
-EXHIBIT = 'Africa Savanna'
+SPECIES = LION_SPECIES
+EXHIBIT = LION_EXHIBIT
 VISIT_DAY = 15
 VISIT_MONTH = 'June'
 VISIT_YEAR = 2026
@@ -301,7 +316,7 @@ def Test_IsIsolatedAfterAdding_TestIsolatedWithNoAnimalsToPack_ExpectTrue(
       long_wait_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    empty_saved = SavedItinerary(
-      date_value='2026-06-15',
+      date_value=DATE_2026_06_15,
       arrival_time=ARRIVAL_TIME,
       departure_time=DEPARTURE_TIME,
    )
@@ -443,7 +458,7 @@ def Test_NewlyAddedReason_TestNoIsolatedNewItems_ExpectNone(
       visit_date=VISIT_DATE,
       itinerary_context=ITINERARY_CONTEXT,
       saved_itinerary=SavedItinerary(
-         date_value='2026-06-14',
+         date_value=DATE_2026_06_14,
          arrival_time=ARRIVAL_TIME,
          departure_time=DEPARTURE_TIME,
       ) )
@@ -465,7 +480,7 @@ def Test_NewlyAddedReason_TestIsolatedNewTalk_ExpectLongWaitReason(
             is_deleted=False,
             start_time=TALK_START,
             end_time=TALK_END,
-            location='African Rainforest Pavilion' ),
+            location=AFRICAN_RAINFOREST_PAVILION ),
       ],
       wild_encounters=[],
       events=[],
@@ -490,7 +505,7 @@ def Test_NewlyAddedReason_TestIsolatedNewTalk_ExpectLongWaitReason(
       visit_date=VISIT_DATE,
       itinerary_context=ITINERARY_CONTEXT,
       saved_itinerary=SavedItinerary(
-         date_value='2026-06-14',
+         date_value=DATE_2026_06_14,
          arrival_time=ARRIVAL_TIME,
          departure_time=DEPARTURE_TIME,
       ) )
@@ -530,16 +545,16 @@ def Test_ApplySlotsToItineraryAnimals_TestAnimalAndAttractionSlots_ExpectTimesAp
       old_likelihood=None,
       new_likelihood=100 )
    slots = [
-      LoopScheduleSlot( animal_row, '10:30 AM', '10:38 AM' ),
-      LoopScheduleSlot( attraction_row, '11:00 AM', '12:00 PM' ),
+      LoopScheduleSlot( animal_row, TIME_10_30_AM, TIME_10_38_AM ),
+      LoopScheduleSlot( attraction_row, TIME_11_00_AM, TIME_12_00_PM ),
    ]
 
    BulkRescheduleLongWaitSimulator._apply_slots_to_itinerary_animals( itinerary, slots )
 
-   assert itinerary.animals[ Position.FIRST ].start_time == '10:30 AM'
-   assert itinerary.animals[ Position.FIRST ].end_time == '10:38 AM'
-   assert itinerary.attractions[ Position.FIRST ].start_time == '11:00 AM'
-   assert itinerary.attractions[ Position.FIRST ].end_time == '12:00 PM'
+   assert itinerary.animals[ Position.FIRST ].start_time == TIME_10_30_AM
+   assert itinerary.animals[ Position.FIRST ].end_time == TIME_10_38_AM
+   assert itinerary.attractions[ Position.FIRST ].start_time == TIME_11_00_AM
+   assert itinerary.attractions[ Position.FIRST ].end_time == TIME_12_00_PM
 
 
 def Test_ApplyTalkCovered_TestMatchingAnimal_ExpectTalkTimesAndCovered() -> None:
@@ -644,7 +659,7 @@ def Test_BuildItineraryFromProposedItems_TestCoordinatorStubs_ExpectBuiltItinera
          WildEncounterDiff(
             name='Giraffe Encounter',
             is_deleted=False,
-            start_time='3:00 PM',
+            start_time=ATTRACTION_END,
             end_time='3:15 PM' ),
       ],
       events=[],
@@ -844,7 +859,7 @@ def Test_IsIsolatedAfterAdding_TestInvalidNewItemTimes_ExpectFalse(
 
    invalid_talk = GuardiansTalk(
       name=MEERKAT_TALK,
-      location='African Rainforest Pavilion',
+      location=AFRICAN_RAINFOREST_PAVILION,
       x_coord=0.0,
       y_coord=0.0,
       start_time=None,
@@ -881,7 +896,7 @@ def Test_NewlyAddedReason_TestTimedAnimalsPacked_ExpectPackedIsolationPath(
             is_deleted=False,
             start_time=TALK_START,
             end_time=TALK_END,
-            location='African Rainforest Pavilion' ),
+            location=AFRICAN_RAINFOREST_PAVILION ),
       ],
       wild_encounters=[],
       events=[],
@@ -976,13 +991,13 @@ def Test_NewlyAddedLongWaitItems_TestPackedItineraryFilters_ExpectMatchingNames(
             is_deleted=False,
             start_time=TALK_START,
             end_time=TALK_END,
-            location='African Rainforest Pavilion' ),
+            location=AFRICAN_RAINFOREST_PAVILION ),
          GuardiansTalkDiff(
-            name='African Lion',
+            name=LION_SPECIES,
             is_deleted=False,
-            start_time='2:00 PM',
+            start_time=ATTRACTION_START,
             end_time='2:30 PM',
-            location='Africa Savanna' ),
+            location=LION_EXHIBIT ),
       ],
       wild_encounters=[],
       events=[],
@@ -1074,7 +1089,7 @@ def Test_ApplySlotsToItineraryAnimals_TestUnknownTargets_ExpectSkipped() -> None
    original_attraction_start = itinerary.attractions[ Position.FIRST ].start_time
    unknown_animal = ItineraryAnimalRecord(
       species='Cheetah',
-      exhibit='Indo-Malaya Outdoor',
+      exhibit=INDO_MALAYA_OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    unknown_attraction = ItineraryAttractionRecord(
@@ -1085,8 +1100,8 @@ def Test_ApplySlotsToItineraryAnimals_TestUnknownTargets_ExpectSkipped() -> None
    BulkRescheduleLongWaitSimulator._apply_slots_to_itinerary_animals(
       itinerary,
       [
-         LoopScheduleSlot( unknown_attraction, '11:00 AM', '12:00 PM' ),
-         LoopScheduleSlot( unknown_animal, '10:30 AM', '10:38 AM' ),
+         LoopScheduleSlot( unknown_attraction, TIME_11_00_AM, TIME_12_00_PM ),
+         LoopScheduleSlot( unknown_animal, TIME_10_30_AM, TIME_10_38_AM ),
       ] )
 
    assert itinerary.animals[ Position.FIRST ].start_time == original_animal_start
@@ -1097,7 +1112,7 @@ def Test_ApplyTalkCovered_TestAnimalNotOnItinerary_ExpectSkipped() -> None:
    itinerary = _timed_itinerary()
    unknown_animal = ItineraryAnimalRecord(
       species='Cheetah',
-      exhibit='Indo-Malaya Outdoor',
+      exhibit=INDO_MALAYA_OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    loop_pin = LoopSchedulePin(
@@ -1123,7 +1138,7 @@ def Test_ApplyAttractionCovered_TestMissingAnimalOrAttraction_ExpectSkipped() ->
    itinerary = _timed_itinerary()
    unknown_animal = ItineraryAnimalRecord(
       species='Cheetah',
-      exhibit='Indo-Malaya Outdoor',
+      exhibit=INDO_MALAYA_OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    lion_row = ItineraryAnimalRecord(
@@ -1162,7 +1177,7 @@ def Test_GetOffDisplayRecords_TestProvider_ExpectRecords(
    record = AnimalOffDisplayRecord(
       species=SPECIES,
       is_off_display=True,
-      start='2026-11-02',
+      start=DATE_2026_11_02,
       end=None,
       off_for_season=True )
 
@@ -1180,7 +1195,7 @@ def Test_GetSeasonalOffDisplayAnimals_TestRecords_ExpectBuiltAnimals(
    records = [ AnimalOffDisplayRecord(
       species=SPECIES,
       is_off_display=True,
-      start='2026-11-02',
+      start=DATE_2026_11_02,
       end=None,
       off_for_season=True,
    ) ]
@@ -1249,7 +1264,7 @@ def Test_GetOffDisplayAnimalOptions_TestProviderNames_ExpectReturned(
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       AnimalOffDisplaySpeciesNameProvider,
       'fetch_off_display_species_names_in_exhibit',
@@ -1261,7 +1276,7 @@ def Test_GetOffDisplayAnimalOptions_TestProviderNames_ExpectReturned(
 
    assert off_display_animal_options == [ SPECIES ]
    assert captured == {
-      'today': '2026-09-16',
+      'today': DATE_2026_09_16,
       'exhibit': EXHIBIT,
       'for_season_only': True,
    }
@@ -1283,7 +1298,7 @@ def Test_GetOffDisplayAnimalOptions_TestBlankExhibit_ExpectProviderCalledWithout
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       AnimalOffDisplaySpeciesNameProvider,
       'fetch_off_display_species_names',
@@ -1295,7 +1310,7 @@ def Test_GetOffDisplayAnimalOptions_TestBlankExhibit_ExpectProviderCalledWithout
 
    assert off_display_animal_options == []
    assert captured == {
-      'today': '2026-09-16',
+      'today': DATE_2026_09_16,
       'for_season_only': False,
    }
 
@@ -1316,7 +1331,7 @@ def Test_GetOffDisplayExhibitOptions_TestProviderNames_ExpectReturned(
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       AnimalOffDisplayExhibitNameProvider,
       'fetch_off_display_exhibit_names',
@@ -1328,7 +1343,7 @@ def Test_GetOffDisplayExhibitOptions_TestProviderNames_ExpectReturned(
 
    assert off_display_exhibit_options == [ EXHIBIT ]
    assert captured == {
-      'today': '2026-09-16',
+      'today': DATE_2026_09_16,
       'for_season_only': True,
    }
 
@@ -1351,7 +1366,7 @@ def Test_GetOffDisplayExhibitOptions_TestSpecies_ExpectProviderCalledWithSpecies
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       AnimalOffDisplayExhibitNameProvider,
       'fetch_off_display_exhibit_names_for_species',
@@ -1363,7 +1378,7 @@ def Test_GetOffDisplayExhibitOptions_TestSpecies_ExpectProviderCalledWithSpecies
 
    assert off_display_exhibit_options == [ EXHIBIT ]
    assert captured == {
-      'today': '2026-09-16',
+      'today': DATE_2026_09_16,
       'species': SPECIES,
       'for_season_only': False,
    }
@@ -1385,7 +1400,7 @@ def Test_GetAnimalVisibilityScheduleOptions_TestProviderNames_ExpectReturned(
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       AnimalVisibilityScheduleSpeciesNameProvider,
       'fetch_visibility_schedule_species_names_in_exhibit',
@@ -1395,7 +1410,7 @@ def Test_GetAnimalVisibilityScheduleOptions_TestProviderNames_ExpectReturned(
 
    assert animal_visibility_schedule_options == [ SPECIES ]
    assert captured == {
-      'today': '2026-09-16',
+      'today': DATE_2026_09_16,
       'exhibit': EXHIBIT,
    }
 
@@ -1414,7 +1429,7 @@ def Test_GetAnimalVisibilityScheduleOptions_TestBlankExhibit_ExpectProviderCalle
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       AnimalVisibilityScheduleSpeciesNameProvider,
       'fetch_visibility_schedule_species_names',
@@ -1423,7 +1438,7 @@ def Test_GetAnimalVisibilityScheduleOptions_TestBlankExhibit_ExpectProviderCalle
    animal_visibility_schedule_options = AnimalCoordinator.get_animal_visibility_schedule_options()
 
    assert animal_visibility_schedule_options == []
-   assert captured == { 'today': '2026-09-16' }
+   assert captured == { 'today': DATE_2026_09_16 }
 
 
 def Test_GetAnimalVisibilityScheduleExhibitOptions_TestProviderNames_ExpectReturned(
@@ -1440,7 +1455,7 @@ def Test_GetAnimalVisibilityScheduleExhibitOptions_TestProviderNames_ExpectRetur
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       AnimalVisibilityScheduleExhibitNameProvider,
       'fetch_visibility_schedule_exhibit_names',
@@ -1449,7 +1464,7 @@ def Test_GetAnimalVisibilityScheduleExhibitOptions_TestProviderNames_ExpectRetur
    animal_visibility_schedule_exhibit_options = AnimalCoordinator.get_animal_visibility_schedule_exhibit_options( species='' )
 
    assert animal_visibility_schedule_exhibit_options == [ EXHIBIT ]
-   assert captured == { 'today': '2026-09-16' }
+   assert captured == { 'today': DATE_2026_09_16 }
 
 
 def Test_GetAnimalVisibilityScheduleExhibitOptions_TestSpecies_ExpectProviderCalledWithSpecies(
@@ -1468,7 +1483,7 @@ def Test_GetAnimalVisibilityScheduleExhibitOptions_TestSpecies_ExpectProviderCal
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       AnimalVisibilityScheduleExhibitNameProvider,
       'fetch_visibility_schedule_exhibit_names_for_species',
@@ -1479,7 +1494,7 @@ def Test_GetAnimalVisibilityScheduleExhibitOptions_TestSpecies_ExpectProviderCal
 
    assert animal_visibility_schedule_exhibit_options == [ EXHIBIT ]
    assert captured == {
-      'today': '2026-09-16',
+      'today': DATE_2026_09_16,
       'species': SPECIES,
    }
 
@@ -1500,7 +1515,7 @@ def Test_GetAnimalViewingAlertOptions_TestProviderNames_ExpectReturned(
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       AnimalViewingAlertSpeciesNameProvider,
       'fetch_viewing_alert_species_names_in_exhibit',
@@ -1510,7 +1525,7 @@ def Test_GetAnimalViewingAlertOptions_TestProviderNames_ExpectReturned(
 
    assert animal_viewing_alert_options == [ SPECIES ]
    assert captured == {
-      'today': '2026-09-16',
+      'today': DATE_2026_09_16,
       'exhibit': EXHIBIT,
    }
 
@@ -1529,7 +1544,7 @@ def Test_GetAnimalViewingAlertOptions_TestBlankExhibit_ExpectProviderCalledWitho
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       AnimalViewingAlertSpeciesNameProvider,
       'fetch_viewing_alert_species_names',
@@ -1538,7 +1553,7 @@ def Test_GetAnimalViewingAlertOptions_TestBlankExhibit_ExpectProviderCalledWitho
    animal_viewing_alert_options = AnimalCoordinator.get_animal_viewing_alert_options()
 
    assert animal_viewing_alert_options == []
-   assert captured == { 'today': '2026-09-16' }
+   assert captured == { 'today': DATE_2026_09_16 }
 
 
 def Test_GetAnimalViewingAlertExhibitOptions_TestProviderNames_ExpectReturned(
@@ -1555,7 +1570,7 @@ def Test_GetAnimalViewingAlertExhibitOptions_TestProviderNames_ExpectReturned(
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       AnimalViewingAlertExhibitNameProvider,
       'fetch_viewing_alert_exhibit_names',
@@ -1564,7 +1579,7 @@ def Test_GetAnimalViewingAlertExhibitOptions_TestProviderNames_ExpectReturned(
    animal_viewing_alert_exhibit_options = AnimalCoordinator.get_animal_viewing_alert_exhibit_options( species='' )
 
    assert animal_viewing_alert_exhibit_options == [ EXHIBIT ]
-   assert captured == { 'today': '2026-09-16' }
+   assert captured == { 'today': DATE_2026_09_16 }
 
 
 def Test_GetAnimalViewingAlertExhibitOptions_TestSpecies_ExpectProviderCalledWithSpecies(
@@ -1583,7 +1598,7 @@ def Test_GetAnimalViewingAlertExhibitOptions_TestSpecies_ExpectProviderCalledWit
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       AnimalViewingAlertExhibitNameProvider,
       'fetch_viewing_alert_exhibit_names_for_species',
@@ -1594,7 +1609,7 @@ def Test_GetAnimalViewingAlertExhibitOptions_TestSpecies_ExpectProviderCalledWit
 
    assert animal_viewing_alert_exhibit_options == [ EXHIBIT ]
    assert captured == {
-      'today': '2026-09-16',
+      'today': DATE_2026_09_16,
       'species': SPECIES,
    }
 
@@ -1619,14 +1634,14 @@ def Test_GetAnimalViewingScopes_TestProviderScopes_ExpectReturned(
       AnimalViewingScopeProvider,
       'fetch_animal_viewing_scopes',
       lambda _conn, *, species, exhibit: (
-         [ AnimalViewingScope.from_enclosure_name( 'Male Herd' ) ]
+         [ AnimalViewingScope.from_enclosure_name( MALE_HERD ) ]
          if species == SPECIES and exhibit == EXHIBIT
          else [] ) )
 
    animal_viewing_scopes = AnimalCoordinator.get_animal_viewing_scopes( SPECIES, EXHIBIT )
 
    assert animal_viewing_scopes == [
-      AnimalViewingScope.from_enclosure_name( 'Male Herd' ),
+      AnimalViewingScope.from_enclosure_name( MALE_HERD ),
    ]
 
 
@@ -1650,7 +1665,7 @@ def Test_GetOffDisplayViewingScopeOptions_TestProviderScopes_ExpectReturned(
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       AnimalOffDisplayViewingScopeProvider,
       'fetch_off_display_viewing_scopes',
@@ -1665,7 +1680,7 @@ def Test_GetOffDisplayViewingScopeOptions_TestProviderScopes_ExpectReturned(
       AnimalViewingScope.from_enclosure_name( 'Indoor' ),
    ]
    assert captured == {
-      'today': '2026-09-16',
+      'today': DATE_2026_09_16,
       'species': SPECIES,
       'exhibit': EXHIBIT,
       'for_season_only': True,
@@ -1763,7 +1778,7 @@ def Test_SetAnimalAsOffDisplay_TestBuilderAndProvider_ExpectDelegated(
    status = AnimalOffDisplayStatus(
       species=SPECIES,
       exhibit=EXHIBIT,
-      viewing_scopes=[ AnimalViewingScope.from_enclosure_name( 'Male Herd' ) ],
+      viewing_scopes=[ AnimalViewingScope.from_enclosure_name( MALE_HERD ) ],
       start_date=START_DATE,
       end_date=END_DATE,
       message=MESSAGE,
@@ -1816,7 +1831,7 @@ def Test_SetAnimalAsOffDisplay_TestBuilderAndProvider_ExpectDelegated(
       START_DATE,
       END_DATE,
       MESSAGE,
-      viewing_scopes=[ AnimalViewingScope.from_enclosure_name( 'Male Herd' ) ],
+      viewing_scopes=[ AnimalViewingScope.from_enclosure_name( MALE_HERD ) ],
       is_off_display_for_season=True,
       closure_update_title=None,
       closure_update_start=None )
@@ -1826,7 +1841,7 @@ def Test_SetAnimalAsOffDisplay_TestBuilderAndProvider_ExpectDelegated(
    assert captured[ 'args' ] == (
       SPECIES,
       EXHIBIT,
-      [ AnimalViewingScope.from_enclosure_name( 'Male Herd' ) ],
+      [ AnimalViewingScope.from_enclosure_name( MALE_HERD ) ],
       START_DATE,
       END_DATE,
       MESSAGE,
@@ -1857,16 +1872,16 @@ def Test_SetAnimalAsOffDisplay_TestClosureUpdate_ExpectFormDates(
       START_DATE,
       END_DATE,
       MESSAGE,
-      viewing_scopes=[ AnimalViewingScope.from_enclosure_name( 'Male Herd' ) ],
+      viewing_scopes=[ AnimalViewingScope.from_enclosure_name( MALE_HERD ) ],
       is_off_display_for_season=False,
-      closure_update_title='Savanna reno',
-      closure_update_start='2026-11-01' )
+      closure_update_title=SAVANNA_RENO,
+      closure_update_start=DATE_2026_11_01 )
 
    assert result is True
    assert captured[ 'args' ][ 'start_date' ] == START_DATE
    assert captured[ 'args' ][ 'end_date' ] == END_DATE
-   assert captured[ 'args' ][ 'closure_update_title' ] == 'Savanna reno'
-   assert captured[ 'args' ][ 'closure_update_start' ] == '2026-11-01'
+   assert captured[ 'args' ][ 'closure_update_title' ] == SAVANNA_RENO
+   assert captured[ 'args' ][ 'closure_update_start' ] == DATE_2026_11_01
 
 
 def Test_GetEnclosureOffDisplayMonths_TestProvider_ExpectDelegated(
@@ -1968,13 +1983,13 @@ def Test_SetAnimalAsOnDisplay_TestProvider_ExpectDelegated(
    result = AnimalCoordinator.set_animal_as_on_display(
       SPECIES,
       EXHIBIT,
-      viewing_scopes=[ AnimalViewingScope.from_enclosure_name( 'Female Herd' ) ] )
+      viewing_scopes=[ AnimalViewingScope.from_enclosure_name( FEMALE_HERD ) ] )
 
    assert result is True
    assert captured[ 'args' ] == (
       SPECIES,
       EXHIBIT,
-      [ AnimalViewingScope.from_enclosure_name( 'Female Herd' ) ] )
+      [ AnimalViewingScope.from_enclosure_name( FEMALE_HERD ) ] )
 
 
 def Test_SetAnimalLimitedViewingSchedule_TestBuilderAndProvider_ExpectDelegated(
@@ -2133,9 +2148,9 @@ def Test_GetAnimalsForSavedItinerary_TestEmptySavedAnimals_ExpectEmpty() -> None
 def Test_GetAnimalsForSavedItinerary_TestSavedAnimals_ExpectBuilderFilteredAnimals(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    viewable_animals = [
-      _animal( 'African Penguin', 'Africa Savanna', enclosure_name='Outdoor' ),
-      _animal( 'African Lion', 'Africa Savanna' ),
-      _animal( 'Masai Giraffe', 'Africa Savanna' ),
+      _animal( AFRICAN_PENGUIN, LION_EXHIBIT, enclosure_name='Outdoor' ),
+      _animal( LION_SPECIES, LION_EXHIBIT ),
+      _animal( 'Masai Giraffe', LION_EXHIBIT ),
    ]
    captured: dict[ str, object ] = {}
 
@@ -2150,14 +2165,14 @@ def Test_GetAnimalsForSavedItinerary_TestSavedAnimals_ExpectBuilderFilteredAnima
 
    saved_animals = [
       ItineraryAnimalRecord(
-         species='African Penguin',
-         exhibit='Africa Savanna',
+         species=AFRICAN_PENGUIN,
+         exhibit=LION_EXHIBIT,
          enclosure_name='Outdoor',
          old_likelihood=None,
          new_likelihood=None ),
       ItineraryAnimalRecord(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=LION_SPECIES,
+         exhibit=LION_EXHIBIT,
          old_likelihood=None,
          new_likelihood=None ),
    ]
@@ -2176,6 +2191,6 @@ def Test_GetAnimalsForSavedItinerary_TestSavedAnimals_ExpectBuilderFilteredAnima
       'temp': None,
       'include_off_display_animals': True,
       'threshold': 0,
-      'exhibits_to_include': [ 'Africa Savanna' ],
+      'exhibits_to_include': [ LION_EXHIBIT ],
    }
-   assert [ animal.species for animal in animals ] == [ 'African Lion', 'African Penguin' ]
+   assert [ animal.species for animal in animals ] == [ LION_SPECIES, AFRICAN_PENGUIN ]

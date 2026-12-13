@@ -11,6 +11,11 @@ from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
+AFRICAN_LION = 'African Lion'
+AFRICAN_PENGUIN = 'African Penguin'
+AFRICA_SAVANNA = 'Africa Savanna'
+CONSERVATION_CAROUSEL = 'Conservation Carousel'
+SPOTTED_HYENA = 'Spotted Hyena'
 
 ACCEPT_ITINERARY_SCHEMA = """
 CREATE TABLE ItineraryAnimal (
@@ -170,9 +175,9 @@ def _insert_transportation(
 
 def Test_AcceptItinerary_TestAddedAnimalFlags_ExpectCleared(
       accept_itinerary_conn: sqlite3.Connection ) -> None:
-   lion_species = 'African Lion'
-   penguin_species = 'African Penguin'
-   exhibit = 'Africa Savanna'
+   lion_species = AFRICAN_LION
+   penguin_species = AFRICAN_PENGUIN
+   exhibit = AFRICA_SAVANNA
    _insert_animal(
       accept_itinerary_conn,
       species=lion_species,
@@ -202,12 +207,12 @@ def Test_AcceptItinerary_TestAddedAnimalFlags_ExpectCleared(
 
 def Test_AcceptItinerary_TestZeroLikelihoodAndDeletedItems_ExpectDeclinedRemoved(
       accept_itinerary_conn: sqlite3.Connection ) -> None:
-   lion_species = 'African Lion'
-   penguin_species = 'African Penguin'
-   exhibit = 'Africa Savanna'
-   carousel = 'Conservation Carousel'
+   lion_species = AFRICAN_LION
+   penguin_species = AFRICAN_PENGUIN
+   exhibit = AFRICA_SAVANNA
+   carousel = CONSERVATION_CAROUSEL
    greenhouse = 'Greenhouse'
-   deleted_talk = 'African Lion'
+   deleted_talk = AFRICAN_LION
    kept_talk = 'Amur Tiger'
    talk_start_time = '10:00 AM'
    talk_duration_minutes = 30
@@ -325,9 +330,9 @@ def Test_AcceptItinerary_TestZeroLikelihoodAndDeletedItems_ExpectDeclinedRemoved
 
 def Test_AcceptItinerary_TestBelowMinLikelihoodAnimals_ExpectDeclinedRemoved(
       accept_itinerary_conn: sqlite3.Connection ) -> None:
-   declined_species = 'Spotted Hyena'
+   declined_species = SPOTTED_HYENA
    kept_species = 'Masai Giraffe'
-   exhibit = 'Africa Savanna'
+   exhibit = AFRICA_SAVANNA
    enclosure_name = 'Giraffe House'
    _insert_animal(
       accept_itinerary_conn,
@@ -355,10 +360,10 @@ def Test_AcceptItinerary_TestBelowMinLikelihoodAnimals_ExpectDeclinedRemoved(
 
 def Test_AcceptItinerary_TestBelowMinLikelihoodWithoutOverride_ExpectThresholdSplit(
       accept_itinerary_conn: sqlite3.Connection ) -> None:
-   lion_species = 'African Lion'
-   hyena_species = 'Spotted Hyena'
-   penguin_species = 'African Penguin'
-   exhibit = 'Africa Savanna'
+   lion_species = AFRICAN_LION
+   hyena_species = SPOTTED_HYENA
+   penguin_species = AFRICAN_PENGUIN
+   exhibit = AFRICA_SAVANNA
    _insert_animal(
       accept_itinerary_conn,
       species=lion_species,
@@ -391,16 +396,16 @@ def Test_AcceptItinerary_TestBelowMinLikelihoodWithoutOverride_ExpectThresholdSp
 
 def Test_AcceptItinerary_TestZeroLikelihoodAnimals_ExpectAllRemoved(
       accept_itinerary_conn: sqlite3.Connection ) -> None:
-   exhibit = 'Africa Savanna'
+   exhibit = AFRICA_SAVANNA
    _insert_animal(
       accept_itinerary_conn,
-      species='African Lion',
+      species=AFRICAN_LION,
       exhibit=exhibit,
       old_likelihood=80,
       new_likelihood=0 )
    _insert_animal(
       accept_itinerary_conn,
-      species='African Penguin',
+      species=AFRICAN_PENGUIN,
       exhibit=exhibit,
       old_likelihood=70,
       new_likelihood=0 )
@@ -416,8 +421,8 @@ def Test_AcceptItinerary_TestZeroLikelihoodAnimals_ExpectAllRemoved(
 
 def Test_AcceptItinerary_TestZeroLikelihoodAnimalsWithOverride_ExpectKeptAnimal(
       accept_itinerary_conn: sqlite3.Connection ) -> None:
-   species = 'African Lion'
-   exhibit = 'Africa Savanna'
+   species = AFRICAN_LION
+   exhibit = AFRICA_SAVANNA
    animals_to_keep = [
       ItineraryAnimalInput(
          species=species,
@@ -431,7 +436,7 @@ def Test_AcceptItinerary_TestZeroLikelihoodAnimalsWithOverride_ExpectKeptAnimal(
       new_likelihood=0 )
    _insert_animal(
       accept_itinerary_conn,
-      species='African Penguin',
+      species=AFRICAN_PENGUIN,
       exhibit=exhibit,
       old_likelihood=70,
       new_likelihood=0 )
@@ -458,7 +463,7 @@ def Test_AcceptItinerary_TestZeroLikelihoodAttractions_ExpectAllRemoved(
       accept_itinerary_conn: sqlite3.Connection ) -> None:
    _insert_attraction(
       accept_itinerary_conn,
-      attraction='Conservation Carousel',
+      attraction=CONSERVATION_CAROUSEL,
       old_likelihood=100,
       new_likelihood=0 )
    _insert_attraction(
@@ -478,7 +483,7 @@ def Test_AcceptItinerary_TestZeroLikelihoodAttractions_ExpectAllRemoved(
 
 def Test_AcceptItinerary_TestZeroLikelihoodAttractionsWithOverride_ExpectKeptAttraction(
       accept_itinerary_conn: sqlite3.Connection ) -> None:
-   kept_attraction = 'Conservation Carousel'
+   kept_attraction = CONSERVATION_CAROUSEL
    attractions_to_keep = [ kept_attraction ]
    _insert_attraction(
       accept_itinerary_conn,

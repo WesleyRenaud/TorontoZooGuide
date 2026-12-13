@@ -14,6 +14,12 @@ from tools.checks.animal_detail_image import AnimalDetailImage
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
+GIBBON_HABITAT = 'Gibbon habitat'
+INDOOR_HABITAT = 'Indoor habitat'
+OUTDOOR_HABITAT = 'Outdoor habitat'
+PANDA_HABITAT = 'Panda habitat'
+SEASONAL_HABITAT = 'Seasonal habitat'
+TAPIR_HABITAT = 'Tapir habitat'
 
 class AnimalScope( NamedTuple ):
    species: str
@@ -76,12 +82,12 @@ def _database( path: Path ) -> None:
       ( EURASIA_UPDATE, EURASIA_START ),
    )
    rows = (
-      ( ORANGUTAN, EXHIBIT, 1, 'Indoor habitat', LAST_DAY, 0, ORANGUTAN_UPDATE, ORANGUTAN_START ),
-      ( ORANGUTAN, EXHIBIT, 1, 'Outdoor habitat', LAST_DAY, 0, ORANGUTAN_UPDATE, ORANGUTAN_START ),
-      ( GIBBON, EXHIBIT, 1, 'Gibbon habitat', LATER, 0, ORANGUTAN_UPDATE, ORANGUTAN_START ),
-      ( TAPIR, EXHIBIT, 0, 'Tapir habitat', LAST_DAY, 0, ORANGUTAN_UPDATE, ORANGUTAN_START ),
-      ( SEASONAL, EXHIBIT, 1, 'Seasonal habitat', LAST_DAY, 1, ORANGUTAN_UPDATE, ORANGUTAN_START ),
-      ( PANDA, 'Eurasia Wilds', 1, 'Panda habitat', LAST_DAY, 0, EURASIA_UPDATE, EURASIA_START ),
+      ( ORANGUTAN, EXHIBIT, 1, INDOOR_HABITAT, LAST_DAY, 0, ORANGUTAN_UPDATE, ORANGUTAN_START ),
+      ( ORANGUTAN, EXHIBIT, 1, OUTDOOR_HABITAT, LAST_DAY, 0, ORANGUTAN_UPDATE, ORANGUTAN_START ),
+      ( GIBBON, EXHIBIT, 1, GIBBON_HABITAT, LATER, 0, ORANGUTAN_UPDATE, ORANGUTAN_START ),
+      ( TAPIR, EXHIBIT, 0, TAPIR_HABITAT, LAST_DAY, 0, ORANGUTAN_UPDATE, ORANGUTAN_START ),
+      ( SEASONAL, EXHIBIT, 1, SEASONAL_HABITAT, LAST_DAY, 1, ORANGUTAN_UPDATE, ORANGUTAN_START ),
+      ( PANDA, 'Eurasia Wilds', 1, PANDA_HABITAT, LAST_DAY, 0, EURASIA_UPDATE, EURASIA_START ),
    )
 
    for species, exhibit, off_display, scope, end, for_season, title, start in rows:
@@ -199,22 +205,22 @@ def Test_CheckSchedules_TestLinkedAnimalReturnsTomorrow_ExpectClosureExtended(
    assert _update_end( database, ORANGUTAN_UPDATE ) == EXTENDED.isoformat()
    assert _update_end( database, EURASIA_UPDATE ) == None
    ends = _ends( database )
-   assert ends[ AnimalScope( ORANGUTAN, 'Indoor habitat' ) ] == EXTENDED.isoformat()
-   assert ends[ ( ORANGUTAN, 'Outdoor habitat' ) ] == EXTENDED.isoformat()
-   assert ends[ AnimalScope( GIBBON, 'Gibbon habitat' ) ] == EXTENDED.isoformat()
-   assert ends[ ( TAPIR, 'Tapir habitat' ) ] == LAST_DAY
-   assert ends[ ( SEASONAL, 'Seasonal habitat' ) ] == LAST_DAY
-   assert ends[ AnimalScope( PANDA, 'Panda habitat' ) ] == LAST_DAY
+   assert ends[ AnimalScope( ORANGUTAN, INDOOR_HABITAT ) ] == EXTENDED.isoformat()
+   assert ends[ ( ORANGUTAN, OUTDOOR_HABITAT ) ] == EXTENDED.isoformat()
+   assert ends[ AnimalScope( GIBBON, GIBBON_HABITAT ) ] == EXTENDED.isoformat()
+   assert ends[ ( TAPIR, TAPIR_HABITAT ) ] == LAST_DAY
+   assert ends[ ( SEASONAL, SEASONAL_HABITAT ) ] == LAST_DAY
+   assert ends[ AnimalScope( PANDA, PANDA_HABITAT ) ] == LAST_DAY
    assert output == (
       CheckReport.heading( 'closureOffDisplay', TODAY )
       + '\n\n'
       + CheckReport.category_line( 'checks.closureOffDisplayEndingWithinTheMonth', 3 )
       + '\n'
-      + _line( ORANGUTAN, EXHIBIT, 'Indoor habitat' )
+      + _line( ORANGUTAN, EXHIBIT, INDOOR_HABITAT )
       + '\n'
-      + _line( ORANGUTAN, EXHIBIT, 'Outdoor habitat' )
+      + _line( ORANGUTAN, EXHIBIT, OUTDOOR_HABITAT )
       + '\n'
-      + _line( GIBBON, EXHIBIT, 'Gibbon habitat' )
+      + _line( GIBBON, EXHIBIT, GIBBON_HABITAT )
       + '\n\n'
    )
 
@@ -234,8 +240,8 @@ def Test_CheckSchedules_TestReturningTomorrowNotOnWebsite_ExpectUnchanged(
    assert CheckReport.fixed_count == 0
    assert capsys.readouterr().out == ''
    assert _update_end( database, ORANGUTAN_UPDATE ) == LAST_DAY
-   assert _ends( database )[ AnimalScope( ORANGUTAN, 'Indoor habitat' ) ] == LAST_DAY
-   assert _ends( database )[ AnimalScope( GIBBON, 'Gibbon habitat' ) ] == LATER
+   assert _ends( database )[ AnimalScope( ORANGUTAN, INDOOR_HABITAT ) ] == LAST_DAY
+   assert _ends( database )[ AnimalScope( GIBBON, GIBBON_HABITAT ) ] == LATER
 
 
 def Test_CheckSchedules_TestEndInsideTheMonth_ExpectExtended(
@@ -266,9 +272,9 @@ def Test_CheckSchedules_TestEndInsideTheMonth_ExpectExtended(
 
    assert result == 0
    assert CheckReport.fixed_count == 4
-   assert _ends( database )[ AnimalScope( ORANGUTAN, 'Indoor habitat' ) ] == EXTENDED.isoformat()
-   assert _ends( database )[ AnimalScope( GIBBON, 'Gibbon habitat' ) ] == EXTENDED.isoformat()
-   assert _ends( database )[ AnimalScope( PANDA, 'Panda habitat' ) ] == EXTENDED.isoformat()
+   assert _ends( database )[ AnimalScope( ORANGUTAN, INDOOR_HABITAT ) ] == EXTENDED.isoformat()
+   assert _ends( database )[ AnimalScope( GIBBON, GIBBON_HABITAT ) ] == EXTENDED.isoformat()
+   assert _ends( database )[ AnimalScope( PANDA, PANDA_HABITAT ) ] == EXTENDED.isoformat()
    assert _update_end( database, ORANGUTAN_UPDATE ) == EXTENDED.isoformat()
    assert _update_end( database, EURASIA_UPDATE ) == None
    assert CheckReport.category_line( 'checks.closureOffDisplayEndingWithinTheMonth', 4 ) in capsys.readouterr().out
@@ -303,7 +309,7 @@ def Test_CheckSchedules_TestEndAlreadyAMonthOut_ExpectUnchanged(
    assert result == 0
    assert CheckReport.fixed_count == 0
    assert capsys.readouterr().out == ''
-   assert _ends( database )[ AnimalScope( ORANGUTAN, 'Indoor habitat' ) ] == kept
-   assert _ends( database )[ AnimalScope( GIBBON, 'Gibbon habitat' ) ] == kept
+   assert _ends( database )[ AnimalScope( ORANGUTAN, INDOOR_HABITAT ) ] == kept
+   assert _ends( database )[ AnimalScope( GIBBON, GIBBON_HABITAT ) ] == kept
    assert _update_end( database, ORANGUTAN_UPDATE ) == kept
    assert _update_end( database, EURASIA_UPDATE ) == None

@@ -23,6 +23,8 @@ from api.shared.calendar_dates import CalendarDates
 from api.shared.calendar_dates import DateValues
 from api.types import Types
 
+DATE_2026_09_16 = '2026-09-16'
+
 VISIT_DAY = 15
 VISIT_MONTH = 'June'
 VISIT_YEAR = 2026
@@ -239,7 +241,7 @@ def Test_GetClosedExhibitOptions_TestProviderNames_ExpectReturned(
    monkeypatch.setattr(
       DateValues,
       'today_date_key',
-      lambda: '2026-09-16' )
+      lambda: DATE_2026_09_16 )
    monkeypatch.setattr(
       ClosedExhibitNameProvider,
       'fetch_closed_exhibit_names',
@@ -248,7 +250,7 @@ def Test_GetClosedExhibitOptions_TestProviderNames_ExpectReturned(
    closed_exhibit_options = ExhibitCoordinator.get_closed_exhibit_options( for_season_only=True )
 
    assert closed_exhibit_options == [ EXHIBIT_NAME ]
-   assert captured == { 'today': '2026-09-16', 'for_season_only': True }
+   assert captured == { 'today': DATE_2026_09_16, 'for_season_only': True }
 
 
 def Test_SetExhibitAsClosed_TestBuilderAndProvider_ExpectDelegated(

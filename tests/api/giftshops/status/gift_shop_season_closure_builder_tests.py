@@ -7,6 +7,7 @@ from api.app_string_provider import AppStringProvider
 from api.giftshops.data_access.gift_shop_closure_record import GiftShopClosureRecord
 from api.giftshops.status.gift_shop_season_closure_builder import GiftShopSeasonClosureBuilder
 
+DATE_2027_04_01 = '2027-04-01'
 
 GIFT_SHOP_NAME = 'Zootique'
 CUSTOM_MESSAGE = 'Closed until the shop reopens in spring.'
@@ -34,11 +35,11 @@ def Test_Build_TestCustomMessage_ExpectMessageRetained() -> None:
    status = GiftShopSeasonClosureBuilder.build(
       gift_shop=GIFT_SHOP_NAME,
       start_date=START_DATE,
-      end_date='2027-04-01',
+      end_date=DATE_2027_04_01,
       message=CUSTOM_MESSAGE )
 
    assert status.start_date == START_DATE
-   assert status.end_date == '2027-04-01'
+   assert status.end_date == DATE_2027_04_01
    assert status.message == CUSTOM_MESSAGE
 
 

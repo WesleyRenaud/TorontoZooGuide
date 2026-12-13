@@ -11,6 +11,11 @@ from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.transportation_station_provider import TransportationStationProvider
 from api.transportation.data_access.transportation_station_record import TransportationStationRecord
 
+TIME_10_00_AM = '10:00 AM'
+TIME_10_10_AM = '10:10 AM'
+TIME_10_20_AM = '10:20 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_11_10_AM = '11:10 AM'
 
 AFRICA = 'Africa'
 AMERICAS = 'Americas'
@@ -78,13 +83,13 @@ def Test_GroupConsecutiveLegSequences_TestContinuousLegs_ExpectOneSequence() -> 
    first_leg = _leg(
       from_station=AFRICA,
       to_station=AMERICAS,
-      start_time='10:00 AM',
-      end_time='10:10 AM' )
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_10_AM )
    second_leg = _leg(
       from_station=AMERICAS,
       to_station=EURASIA,
       start_time=first_leg.end_time,
-      end_time='10:20 AM' )
+      end_time=TIME_10_20_AM )
    legs = [ first_leg, second_leg ]
 
    sequences = ItineraryTransportationStationsBuilder.group_consecutive_leg_sequences( legs )
@@ -96,13 +101,13 @@ def Test_GroupConsecutiveLegSequences_TestStationGap_ExpectSplitSequences() -> N
    first_leg = _leg(
       from_station=AFRICA,
       to_station=AMERICAS,
-      start_time='10:00 AM',
-      end_time='10:10 AM' )
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_10_AM )
    second_leg = _leg(
       from_station=EURASIA,
       to_station=INDO_MALAYA,
       start_time=first_leg.end_time,
-      end_time='10:20 AM' )
+      end_time=TIME_10_20_AM )
    legs = [ first_leg, second_leg ]
 
    sequences = ItineraryTransportationStationsBuilder.group_consecutive_leg_sequences( legs )
@@ -117,13 +122,13 @@ def Test_GroupConsecutiveLegSequences_TestTimeGap_ExpectSplitSequences() -> None
    first_leg = _leg(
       from_station=EURASIA,
       to_station=INDO_MALAYA,
-      start_time='10:10 AM',
-      end_time='10:20 AM' )
+      start_time=TIME_10_10_AM,
+      end_time=TIME_10_20_AM )
    second_leg = _leg(
       from_station=INDO_MALAYA,
       to_station=CANADIAN_DOMAIN,
-      start_time='11:00 AM',
-      end_time='11:10 AM' )
+      start_time=TIME_11_00_AM,
+      end_time=TIME_11_10_AM )
    legs = [ first_leg, second_leg ]
 
    sequences = ItineraryTransportationStationsBuilder.group_consecutive_leg_sequences( legs )
@@ -146,13 +151,13 @@ def Test_StationRolesForTransportation_TestSingleRide_ExpectOnboardAndOffboard()
    first_leg = _leg(
       from_station=AFRICA,
       to_station=AMERICAS,
-      start_time='10:00 AM',
-      end_time='10:10 AM' )
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_10_AM )
    second_leg = _leg(
       from_station=AMERICAS,
       to_station=EURASIA,
       start_time=first_leg.end_time,
-      end_time='10:20 AM' )
+      end_time=TIME_10_20_AM )
    transportation = _transportation( [ first_leg, second_leg ] )
 
    roles = ItineraryTransportationStationsBuilder._station_roles_for_transportation(
@@ -168,13 +173,13 @@ def Test_StationRolesForTransportation_TestReturnRide_ExpectRoundTripStations() 
    outbound = _leg(
       from_station=AFRICA,
       to_station=AMERICAS,
-      start_time='10:00 AM',
-      end_time='10:10 AM' )
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_10_AM )
    return_ride = _leg(
       from_station=AMERICAS,
       to_station=AFRICA,
-      start_time='11:00 AM',
-      end_time='11:10 AM' )
+      start_time=TIME_11_00_AM,
+      end_time=TIME_11_10_AM )
    transportation = _transportation( [ outbound, return_ride ] )
 
    roles = ItineraryTransportationStationsBuilder._station_roles_for_transportation(
@@ -212,13 +217,13 @@ def Test_BuildStationsForTransportation_TestOnboardOffboard_ExpectStationsFromRe
    first_leg = _leg(
       from_station=AFRICA,
       to_station=AMERICAS,
-      start_time='10:00 AM',
-      end_time='10:10 AM' )
+      start_time=TIME_10_00_AM,
+      end_time=TIME_10_10_AM )
    second_leg = _leg(
       from_station=AMERICAS,
       to_station=EURASIA,
       start_time=first_leg.end_time,
-      end_time='10:20 AM' )
+      end_time=TIME_10_20_AM )
    transportation = _transportation( [ first_leg, second_leg ] )
 
    stations = ItineraryTransportationStationsBuilder.build_stations_for_transportation(
@@ -256,16 +261,16 @@ def Test_AttachToTransportations_TestMultipleRides_ExpectStationsAttachedAndFlat
          _leg(
             from_station=AFRICA,
             to_station=AMERICAS,
-            start_time='10:00 AM',
-            end_time='10:10 AM' ),
+            start_time=TIME_10_00_AM,
+            end_time=TIME_10_10_AM ),
       ] )
    second = _transportation(
       [
          _leg(
             from_station=AMERICAS,
             to_station=EURASIA,
-            start_time='11:00 AM',
-            end_time='11:10 AM' ),
+            start_time=TIME_11_00_AM,
+            end_time=TIME_11_10_AM ),
          _leg(
             from_station=EURASIA,
             to_station=AMERICAS,

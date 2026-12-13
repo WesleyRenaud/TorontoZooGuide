@@ -26,6 +26,8 @@ from api.shared.enums.position import Position
 from api.transportation.coordinators.transportation_coordinator import TransportationCoordinator
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
 
 QUERY = 'lion'
 VISIT_MONTH = 'June'
@@ -34,7 +36,7 @@ VISIT_YEAR = 2026
 VISIT_TEMP = 22.0
 TRANSPORTATION_ROUTE = 'summer'
 
-ANIMAL = Animal( species='African Lion', exhibit='Africa Savanna', likelihood=100 )
+ANIMAL = Animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA, likelihood=100 )
 PAVILION = Pavilion( name='Africa Pavilion', region='Africa' )
 RESTAURANT = Restaurant(
    name='Africa Restaurant',
@@ -53,8 +55,8 @@ TRANSPORTATION_STATION = TransportationStation(
    x_coord=1.0,
    y_coord=2.0 )
 GUARDIANS_TALK = GuardiansTalk(
-   name='African Lion',
-   location='Africa Savanna',
+   name=AFRICAN_LION,
+   location=AFRICA_SAVANNA,
    x_coord=1.0,
    y_coord=2.0 )
 WILD_ENCOUNTER = WildEncounter(

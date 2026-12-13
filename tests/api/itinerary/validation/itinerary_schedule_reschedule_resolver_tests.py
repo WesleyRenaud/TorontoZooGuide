@@ -16,6 +16,11 @@ from api.shared.enums import ItineraryEventType
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
+TIME_10_00_AM = '10:00 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_12_00_PM = '12:00 PM'
+TIME_4_15_PM = '4:15 PM'
+TIME_4_30_PM = '4:30 PM'
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
@@ -37,7 +42,7 @@ def _saved(
       *,
       arrival_time: str = DEFAULT_ARRIVAL_TIME,
       departure_time: str = DEFAULT_DEPARTURE_TIME,
-      animal_start: str | None = '11:00 AM',
+      animal_start: str | None = TIME_11_00_AM,
       animal_end: str | None = None ) -> SavedItinerary:
    if animal_end is None and animal_start is not None:
       animal_end = DateValues.add_minutes_to_time(
@@ -98,7 +103,7 @@ def Test_NeedsReschedule_TestNewTalkOverlapsSaved_ExpectTrue() -> None:
 
 def Test_NeedsReschedule_TestVisitWindowCutsOffAnimal_ExpectTrue() -> None:
    saved = _saved()
-   later_arrival = '12:00 PM'
+   later_arrival = TIME_12_00_PM
    validated = _validated( arrival_time=later_arrival )
    requested_departure_time = saved.departure_time
 
@@ -124,8 +129,8 @@ def Test_NeedsReschedule_TestUnchangedWindow_ExpectFalse() -> None:
 
 
 def Test_NeedsReschedule_TestChangedWindowWithoutCutoff_ExpectFalse() -> None:
-   saved = _saved( animal_start='12:00 PM' )
-   earlier_arrival = '11:00 AM'
+   saved = _saved( animal_start=TIME_12_00_PM )
+   earlier_arrival = TIME_11_00_AM
    validated = _validated( arrival_time=earlier_arrival )
    requested_departure_time = saved.departure_time
 
@@ -138,9 +143,9 @@ def Test_NeedsReschedule_TestChangedWindowWithoutCutoff_ExpectFalse() -> None:
 
 
 def Test_NeedsReschedule_TestDepartureCutsOffAnimal_ExpectTrue() -> None:
-   saved = _saved( animal_start='4:30 PM' )
+   saved = _saved( animal_start=TIME_4_30_PM )
    validated = _validated()
-   requested_departure_time = '4:15 PM'
+   requested_departure_time = TIME_4_15_PM
 
    needs_reschedule = ItineraryScheduleRescheduleResolver.needs_reschedule(
       saved,
@@ -151,7 +156,7 @@ def Test_NeedsReschedule_TestDepartureCutsOffAnimal_ExpectTrue() -> None:
 
 
 def Test_NeedsReschedule_TestDepartureCutsOffEvent_ExpectTrue() -> None:
-   lunch_start = '4:30 PM'
+   lunch_start = TIME_4_30_PM
    saved = SavedItinerary(
       date_value=VISIT_DATE,
       arrival_time=DEFAULT_ARRIVAL_TIME,
@@ -166,7 +171,7 @@ def Test_NeedsReschedule_TestDepartureCutsOffEvent_ExpectTrue() -> None:
       ],
    )
    validated = _validated()
-   requested_departure_time = '4:15 PM'
+   requested_departure_time = TIME_4_15_PM
 
    needs_reschedule = ItineraryScheduleRescheduleResolver.needs_reschedule(
       saved,
@@ -177,7 +182,7 @@ def Test_NeedsReschedule_TestDepartureCutsOffEvent_ExpectTrue() -> None:
 
 
 def Test_NeedsReschedule_TestDepartureCutsOffAttraction_ExpectTrue() -> None:
-   attraction_start = '4:30 PM'
+   attraction_start = TIME_4_30_PM
    saved = SavedItinerary(
       date_value=VISIT_DATE,
       arrival_time=DEFAULT_ARRIVAL_TIME,
@@ -194,7 +199,7 @@ def Test_NeedsReschedule_TestDepartureCutsOffAttraction_ExpectTrue() -> None:
       ],
    )
    validated = _validated()
-   requested_departure_time = '4:15 PM'
+   requested_departure_time = TIME_4_15_PM
 
    needs_reschedule = ItineraryScheduleRescheduleResolver.needs_reschedule(
       saved,
@@ -205,7 +210,7 @@ def Test_NeedsReschedule_TestDepartureCutsOffAttraction_ExpectTrue() -> None:
 
 
 def Test_NeedsReschedule_TestRemovedWildEncounter_ExpectFalse() -> None:
-   animal_start = '10:00 AM'
+   animal_start = TIME_10_00_AM
    encounter_start = '3:30 PM'
    saved = SavedItinerary(
       date_value=VISIT_DATE,
@@ -244,8 +249,8 @@ def Test_NeedsReschedule_TestRemovedWildEncounter_ExpectFalse() -> None:
 
 
 def Test_NeedsReschedule_TestRemovedGuardiansTalk_ExpectFalse() -> None:
-   animal_start = '10:00 AM'
-   talk_start = '11:00 AM'
+   animal_start = TIME_10_00_AM
+   talk_start = TIME_11_00_AM
    saved = SavedItinerary(
       date_value=VISIT_DATE,
       arrival_time=DEFAULT_ARRIVAL_TIME,
@@ -283,8 +288,8 @@ def Test_NeedsReschedule_TestRemovedGuardiansTalk_ExpectFalse() -> None:
 
 
 def Test_NeedsReschedule_TestLaterArrivalWithoutCutoff_ExpectFalse() -> None:
-   saved = _saved( animal_start='11:00 AM' )
-   later_arrival = '10:00 AM'
+   saved = _saved( animal_start=TIME_11_00_AM )
+   later_arrival = TIME_10_00_AM
    validated = _validated( arrival_time=later_arrival )
    requested_departure_time = saved.departure_time
 
@@ -297,7 +302,7 @@ def Test_NeedsReschedule_TestLaterArrivalWithoutCutoff_ExpectFalse() -> None:
 
 
 def Test_NeedsReschedule_TestLaterArrivalCutsOffAnimal_ExpectTrue() -> None:
-   saved = _saved( animal_start='10:00 AM' )
+   saved = _saved( animal_start=TIME_10_00_AM )
    later_arrival = '10:30 AM'
    validated = _validated( arrival_time=later_arrival )
    requested_departure_time = saved.departure_time
@@ -318,7 +323,7 @@ def Test_NeedsReschedule_TestDateChangeEarlyAdmissionToStandardOpen_ExpectTrue()
    saved = _saved(
       arrival_time=early_arrival,
       animal_start=animal_start )
-   standard_open = '9:30 AM'
+   standard_open = DEFAULT_ARRIVAL_TIME
    validated = _validated( arrival_time=standard_open )
    requested_departure_time = saved.departure_time
 
@@ -346,7 +351,7 @@ def Test_NeedsReschedule_TestDateChangeShorterCloseCutsOffEveningAnimal_ExpectTr
 
 
 def Test_NeedsReschedule_TestNewWildEncounterOverlapsSaved_ExpectTrue() -> None:
-   animal_start = '10:00 AM'
+   animal_start = TIME_10_00_AM
    saved = SavedItinerary(
       date_value=VISIT_DATE,
       arrival_time=DEFAULT_ARRIVAL_TIME,
@@ -392,7 +397,7 @@ def Test_NeedsReschedule_TestNewWildEncounterOverlapsSaved_ExpectTrue() -> None:
 
 
 def Test_NeedsReschedule_TestDepartureCutsOffTransportation_ExpectTrue() -> None:
-   ride_start = '4:30 PM'
+   ride_start = TIME_4_30_PM
    saved = SavedItinerary(
       date_value=VISIT_DATE,
       arrival_time=DEFAULT_ARRIVAL_TIME,
@@ -410,7 +415,7 @@ def Test_NeedsReschedule_TestDepartureCutsOffTransportation_ExpectTrue() -> None
       ],
    )
    validated = _validated()
-   requested_departure_time = '4:15 PM'
+   requested_departure_time = TIME_4_15_PM
 
    needs_reschedule = ItineraryScheduleRescheduleResolver.needs_reschedule(
       saved,
@@ -432,9 +437,9 @@ def Test_NeedsReschedule_TestDepartureCutsOffArrivalEvent_ExpectFalse() -> None:
             end_time=DEFAULT_ARRIVAL_TIME ),
       ],
    )
-   later_arrival = '10:00 AM'
+   later_arrival = TIME_10_00_AM
    validated = _validated( arrival_time=later_arrival )
-   requested_departure_time = '4:15 PM'
+   requested_departure_time = TIME_4_15_PM
 
    needs_reschedule = ItineraryScheduleRescheduleResolver.needs_reschedule(
       saved,

@@ -7,6 +7,7 @@ import pytest
 from api.seed.seed_data_applier import SeedDataApplier
 from api.seed.seed_runner import SeedRunner
 
+DATABASE_SEED_DATA_APPLIED_SUCCESSFULLY = 'Database seed data applied successfully.'
 
 DB_PATH = 'test-animals.db'
 
@@ -24,7 +25,7 @@ def Test_Main_TestAppliesSeedData_ExpectDelegatesToSeedRunner(
    SeedDataApplier.main( DB_PATH )
 
    assert calls == [ DB_PATH ]
-   assert 'Database seed data applied successfully.' in capsys.readouterr().out
+   assert DATABASE_SEED_DATA_APPLIED_SUCCESSFULLY in capsys.readouterr().out
 
 
 def Test_ModuleMain_TestAppliesSeedData_ExpectDelegatesToSeedRunner(
@@ -40,4 +41,4 @@ def Test_ModuleMain_TestAppliesSeedData_ExpectDelegatesToSeedRunner(
    runpy.run_module( 'api.seed.seed_data_applier', run_name='__main__' )
 
    assert calls == [ 'animals.db' ]
-   assert 'Database seed data applied successfully.' in capsys.readouterr().out
+   assert DATABASE_SEED_DATA_APPLIED_SUCCESSFULLY in capsys.readouterr().out

@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from api.wild_encounters.domain.wild_encounter_include_filter import WildEncounterIncludeFilter
 
+GIRAFFE_FEEDING = 'Giraffe Feeding'
 
 def Test_FromOptionalList_TestNone_ExpectAllEncountersAllowed() -> None:
-   encounter_name = 'Giraffe Feeding'
+   encounter_name = GIRAFFE_FEEDING
 
    include_filter = WildEncounterIncludeFilter.from_optional_list( None )
 
@@ -21,7 +22,7 @@ def Test_ShouldReturnEmpty_TestExplicitEmptyList_ExpectTrue() -> None:
 
 
 def Test_AllowsWildEncounterName_TestIncludedName_ExpectTrue() -> None:
-   encounter_name = 'Giraffe Feeding'
+   encounter_name = GIRAFFE_FEEDING
    include_filter = WildEncounterIncludeFilter.from_optional_list(
       [ f' { encounter_name } ' ] )
 
@@ -31,7 +32,7 @@ def Test_AllowsWildEncounterName_TestIncludedName_ExpectTrue() -> None:
 
 
 def Test_AllowsWildEncounterName_TestExcludedName_ExpectFalse() -> None:
-   encounter_name = 'Giraffe Feeding'
+   encounter_name = GIRAFFE_FEEDING
    other_name = 'Rhino Encounter'
    include_filter = WildEncounterIncludeFilter.from_optional_list( [ encounter_name ] )
 

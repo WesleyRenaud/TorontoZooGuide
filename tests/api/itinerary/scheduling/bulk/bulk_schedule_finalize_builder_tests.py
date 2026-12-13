@@ -13,44 +13,50 @@ from api.models import Animal
 from api.shared.enums import ItineraryErrorType, Position
 from api.shared.enums import ItinerarySaveIssueItemType
 
+AFRICAN_LION = 'African Lion'
+AFRICAN_PENGUIN = 'African Penguin'
+AFRICA_SAVANNA = 'Africa Savanna'
+DATE_2026_06_20 = '2026-06-20'
+TIME_9_30_AM = '9:30 AM'
+TIME_9_38_AM = '9:38 AM'
 
 CHEETAH = ItineraryAnimalRecord(
    species='Cheetah',
    exhibit='Indo-Malaya',
    old_likelihood=None,
    new_likelihood=100,
-   start_time='9:30 AM',
-   end_time='9:38 AM',
+   start_time=TIME_9_30_AM,
+   end_time=TIME_9_38_AM,
 )
 PENGUIN = ItineraryAnimalRecord(
-   species='African Penguin',
-   exhibit='Africa Savanna',
+   species=AFRICAN_PENGUIN,
+   exhibit=AFRICA_SAVANNA,
    enclosure_name='Outdoor',
    old_likelihood=None,
    new_likelihood=100,
 )
 LION = ItineraryAnimalRecord(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=AFRICAN_LION,
+   exhibit=AFRICA_SAVANNA,
    old_likelihood=None,
    new_likelihood=100,
 )
 
 PARTIAL_SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-20',
+   date_value=DATE_2026_06_20,
    arrival_time=None,
    departure_time=None,
    animal_rows=[
       CHEETAH,
       ItineraryAnimalRecord(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          old_likelihood=None,
          new_likelihood=100,
       ),
       ItineraryAnimalRecord(
-         species='African Penguin',
-         exhibit='Africa Savanna',
+         species=AFRICAN_PENGUIN,
+         exhibit=AFRICA_SAVANNA,
          enclosure_name='Outdoor',
          old_likelihood=None,
          new_likelihood=100,
@@ -59,22 +65,22 @@ PARTIAL_SAVED_ITINERARY = SavedItinerary(
 )
 
 FULLY_SCHEDULED_PREVIOUS_ITINERARY = ItineraryBuilder.build(
-   date='2026-06-20',
+   date=DATE_2026_06_20,
    selected_exhibits=[],
    animals=[
       Animal(
          species='Cheetah',
          exhibit='Indo-Malaya',
-         start_time='9:30 AM',
-         end_time='9:38 AM' ),
+         start_time=TIME_9_30_AM,
+         end_time=TIME_9_38_AM ),
       Animal(
-         species='African Lion',
-         exhibit='Africa Savanna',
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA,
          start_time='9:40 AM',
          end_time='9:48 AM' ),
       Animal(
-         species='African Penguin',
-         exhibit='Africa Savanna',
+         species=AFRICAN_PENGUIN,
+         exhibit=AFRICA_SAVANNA,
          enclosure_name='Outdoor',
          start_time='9:50 AM',
          end_time='10:05 AM' ),
@@ -89,20 +95,20 @@ FULLY_SCHEDULED_PREVIOUS_ITINERARY = ItineraryBuilder.build(
    departure_time='10:15 AM' )
 
 PARTIAL_CURRENT_ITINERARY = ItineraryBuilder.build(
-   date='2026-06-20',
+   date=DATE_2026_06_20,
    selected_exhibits=[],
    animals=[
       Animal(
          species='Cheetah',
          exhibit='Indo-Malaya',
-         start_time='9:30 AM',
-         end_time='9:38 AM' ),
+         start_time=TIME_9_30_AM,
+         end_time=TIME_9_38_AM ),
       Animal(
-         species='African Lion',
-         exhibit='Africa Savanna' ),
+         species=AFRICAN_LION,
+         exhibit=AFRICA_SAVANNA ),
       Animal(
-         species='African Penguin',
-         exhibit='Africa Savanna',
+         species=AFRICAN_PENGUIN,
+         exhibit=AFRICA_SAVANNA,
          enclosure_name='Outdoor' ),
    ],
    attractions=[],

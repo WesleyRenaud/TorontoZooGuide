@@ -8,14 +8,16 @@ from api.shared.enums import ItineraryErrorType, Position
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums.transportation_name import TransportationName
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
 
 CAROUSEL = 'Conservation Carousel'
 
 
 def Test_BuildNotEnoughTimeIssue_TestAnimalAndAttraction_ExpectIssueItems() -> None:
    lion = ItineraryAnimalRecord(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    attraction = ItineraryAttractionRecord(
@@ -39,13 +41,13 @@ def Test_BuildNotEnoughTimeIssue_TestAnimalAndAttraction_ExpectIssueItems() -> N
 def Test_BuildNotEnoughTimeIssue_TestPenguinAndLion_ExpectIssueOrderPreserved() -> None:
    penguin = ItineraryAnimalRecord(
       species='African Penguin',
-      exhibit='Africa Savanna',
+      exhibit=AFRICA_SAVANNA,
       enclosure_name='Outdoor',
       old_likelihood=None,
       new_likelihood=100 )
    lion = ItineraryAnimalRecord(
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=AFRICAN_LION,
+      exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
    items = [ penguin, lion ]

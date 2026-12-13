@@ -8,6 +8,13 @@ from api.attractions.scheduling.attraction_hours_time_bounds import AttractionHo
 from api.zoo_hours.data_access.zoo_hours_provider import ZooHoursProvider
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
+TIME_10_00_AM = '10:00 AM'
+TIME_11_00_AM = '11:00 AM'
+TIME_4_00_PM = '4:00 PM'
+TIME_5_00_PM = '5:00 PM'
+TIME_6_00_PM = '6:00 PM'
+TIME_7_00_PM = '7:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 WEEKDAY_OPERATING_DATE = '2026-06-15'
 WEEKEND_OPERATING_DATE = '2026-06-20'
@@ -24,7 +31,7 @@ def _zoo_hours_record(
       operating_date=operating_date,
       early_admission_time='9:00 AM',
       open_time=open_time,
-      last_admission_time='6:00 PM',
+      last_admission_time=TIME_6_00_PM,
       close_time=close_time )
 
 
@@ -40,12 +47,12 @@ def Test_ResolveDateRange_TestExplicitDates_ExpectNormalizedRange() -> None:
 def Test_RecordsForDayKind_TestWeekdayAndWeekendRecords_ExpectFilteredByDayKind() -> None:
    weekday_record = _zoo_hours_record(
       operating_date=WEEKDAY_OPERATING_DATE,
-      open_time='9:30 AM',
-      close_time='7:00 PM' )
+      open_time=TIME_9_30_AM,
+      close_time=TIME_7_00_PM )
    weekend_record = _zoo_hours_record(
       operating_date=WEEKEND_OPERATING_DATE,
-      open_time='10:00 AM',
-      close_time='6:00 PM' )
+      open_time=TIME_10_00_AM,
+      close_time=TIME_6_00_PM )
 
    weekday_records = AttractionHoursScheduleTimeBoundsBuilder._records_for_day_kind(
       [ weekday_record, weekend_record ],
@@ -61,21 +68,21 @@ def Test_RecordsForDayKind_TestWeekdayAndWeekendRecords_ExpectFilteredByDayKind(
 def Test_TimesAreWithinBounds_TestValidTimes_ExpectTrue() -> None:
    bounds = AttractionHoursScheduleTimeBounds(
       weekday=AttractionHoursTimeBounds(
-         open_time='9:30 AM',
-         close_time='7:00 PM',
+         open_time=TIME_9_30_AM,
+         close_time=TIME_7_00_PM,
          operating_date=WEEKDAY_OPERATING_DATE ),
       weekend_holiday=AttractionHoursTimeBounds(
-         open_time='10:00 AM',
-         close_time='6:00 PM',
+         open_time=TIME_10_00_AM,
+         close_time=TIME_6_00_PM,
          operating_date=WEEKEND_OPERATING_DATE ),
    )
 
    result = AttractionHoursScheduleTimeBoundsBuilder.times_are_within_bounds(
       bounds,
-      weekday_start_time='10:00 AM',
-      weekday_end_time='4:00 PM',
-      weekend_holiday_start_time='11:00 AM',
-      weekend_holiday_end_time='5:00 PM' )
+      weekday_start_time=TIME_10_00_AM,
+      weekday_end_time=TIME_4_00_PM,
+      weekend_holiday_start_time=TIME_11_00_AM,
+      weekend_holiday_end_time=TIME_5_00_PM )
 
    assert result
 
@@ -83,21 +90,21 @@ def Test_TimesAreWithinBounds_TestValidTimes_ExpectTrue() -> None:
 def Test_TimesAreWithinBounds_TestOutOfRangeWeekdayEnd_ExpectFalse() -> None:
    bounds = AttractionHoursScheduleTimeBounds(
       weekday=AttractionHoursTimeBounds(
-         open_time='9:30 AM',
-         close_time='7:00 PM',
+         open_time=TIME_9_30_AM,
+         close_time=TIME_7_00_PM,
          operating_date=WEEKDAY_OPERATING_DATE ),
       weekend_holiday=AttractionHoursTimeBounds(
-         open_time='10:00 AM',
-         close_time='6:00 PM',
+         open_time=TIME_10_00_AM,
+         close_time=TIME_6_00_PM,
          operating_date=WEEKEND_OPERATING_DATE ),
    )
 
    result = AttractionHoursScheduleTimeBoundsBuilder.times_are_within_bounds(
       bounds,
-      weekday_start_time='10:00 AM',
+      weekday_start_time=TIME_10_00_AM,
       weekday_end_time='8:00 PM',
-      weekend_holiday_start_time='11:00 AM',
-      weekend_holiday_end_time='5:00 PM' )
+      weekend_holiday_start_time=TIME_11_00_AM,
+      weekend_holiday_end_time=TIME_5_00_PM )
 
    assert not result
 
@@ -107,12 +114,12 @@ def Test_Fetch_TestWeekdayAndWeekendRecords_ExpectScheduleBounds(
    records = [
       _zoo_hours_record(
          operating_date=WEEKDAY_OPERATING_DATE,
-         open_time='9:30 AM',
-         close_time='7:00 PM' ),
+         open_time=TIME_9_30_AM,
+         close_time=TIME_7_00_PM ),
       _zoo_hours_record(
          operating_date=WEEKEND_OPERATING_DATE,
-         open_time='10:00 AM',
-         close_time='6:00 PM' ),
+         open_time=TIME_10_00_AM,
+         close_time=TIME_6_00_PM ),
    ]
    monkeypatch.setattr(
       ZooHoursProvider,
@@ -124,10 +131,10 @@ def Test_Fetch_TestWeekdayAndWeekendRecords_ExpectScheduleBounds(
       start_date=START_DATE,
       end_date=END_DATE )
 
-   assert bounds.weekday.open_time == '9:30 AM'
-   assert bounds.weekday.close_time == '7:00 PM'
-   assert bounds.weekend_holiday.open_time == '10:00 AM'
-   assert bounds.weekend_holiday.close_time == '6:00 PM'
+   assert bounds.weekday.open_time == TIME_9_30_AM
+   assert bounds.weekday.close_time == TIME_7_00_PM
+   assert bounds.weekend_holiday.open_time == TIME_10_00_AM
+   assert bounds.weekend_holiday.close_time == TIME_6_00_PM
 
 
 def Test_Fetch_TestMissingDayKindBounds_ExpectNone(
@@ -138,8 +145,8 @@ def Test_Fetch_TestMissingDayKindBounds_ExpectNone(
       lambda _conn, _start, _end: [
          _zoo_hours_record(
             operating_date=WEEKDAY_OPERATING_DATE,
-            open_time='9:30 AM',
-            close_time='7:00 PM' ),
+            open_time=TIME_9_30_AM,
+            close_time=TIME_7_00_PM ),
       ] )
 
    bounds = AttractionHoursScheduleTimeBoundsBuilder.fetch(
@@ -158,17 +165,17 @@ def Test_HoursFallWithin_TestMissingDayKind_ExpectFalse(
       lambda _conn, _start, _end: [
          _zoo_hours_record(
             operating_date=WEEKDAY_OPERATING_DATE,
-            open_time='9:30 AM',
-            close_time='7:00 PM' ),
+            open_time=TIME_9_30_AM,
+            close_time=TIME_7_00_PM ),
       ] )
 
    within = AttractionHoursScheduleTimeBoundsBuilder.hours_fall_within(
       None,
       start_date=START_DATE,
       end_date=END_DATE,
-      weekday_start_time='10:00 AM',
-      weekday_end_time='4:00 PM',
-      weekend_holiday_start_time='11:00 AM',
-      weekend_holiday_end_time='5:00 PM' )
+      weekday_start_time=TIME_10_00_AM,
+      weekday_end_time=TIME_4_00_PM,
+      weekend_holiday_start_time=TIME_11_00_AM,
+      weekend_holiday_end_time=TIME_5_00_PM )
 
    assert not within

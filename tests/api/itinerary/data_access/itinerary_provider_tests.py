@@ -10,6 +10,14 @@ from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
+AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = 'Africa Savanna'
+AFRICA_ZOOMOBILE_STATION = 'Africa Zoomobile Station'
+CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station'
+DATE_2026_06_15 = '2026-06-15'
+TIME_10_00_AM = '10:00 AM'
+TIME_5_00_PM = '5:00 PM'
+TIME_9_30_AM = '9:30 AM'
 
 ITINERARY_PROVIDER_SCHEMA = """
 CREATE TABLE ItineraryDate (
@@ -126,9 +134,9 @@ def Test_FetchItineraryDate_TestEmptyDatabase_ExpectNone(
 
 def Test_FetchItineraryDate_TestSavedDate_ExpectVisitDate(
       itinerary_provider_conn: sqlite3.Connection ) -> None:
-   visit_date = '2026-06-15'
-   arrival_time = '9:30 AM'
-   departure_time = '5:00 PM'
+   visit_date = DATE_2026_06_15
+   arrival_time = TIME_9_30_AM
+   departure_time = TIME_5_00_PM
    itinerary_provider_conn.execute(
       """   INSERT INTO ItineraryDate (
                ITINERARY_DATE,
@@ -158,14 +166,14 @@ def Test_FetchSavedItinerary_TestEmptyDatabase_ExpectEmpty(
 
 def Test_FetchSavedItinerary_TestSavedRows_ExpectPersistedContent(
       itinerary_provider_conn: sqlite3.Connection ) -> None:
-   visit_date = '2026-06-15'
-   arrival_time = '9:30 AM'
-   departure_time = '5:00 PM'
-   species = 'African Lion'
-   exhibit = 'Africa Savanna'
+   visit_date = DATE_2026_06_15
+   arrival_time = TIME_9_30_AM
+   departure_time = TIME_5_00_PM
+   species = AFRICAN_LION
+   exhibit = AFRICA_SAVANNA
    attraction = 'Conservation Carousel'
-   talk_name = 'African Lion'
-   talk_start_time = '10:00 AM'
+   talk_name = AFRICAN_LION
+   talk_start_time = TIME_10_00_AM
    talk_duration_minutes = 30
    talk_end_time = DateValues.add_minutes_to_time(
       talk_start_time,
@@ -245,10 +253,10 @@ def Test_FetchSavedItinerary_TestSavedRows_ExpectPersistedContent(
 def Test_FetchItineraryAnimalRows_TestAddedByTransportation_ExpectCatalogTransportation(
       itinerary_provider_conn: sqlite3.Connection ) -> None:
    transportation = TransportationName.ZOOMOBILE
-   from_station = 'Canadian Domain Zoomobile Station'
-   to_station = 'Africa Zoomobile Station'
+   from_station = CANADIAN_DOMAIN_ZOOMOBILE_STATION
+   to_station = AFRICA_ZOOMOBILE_STATION
    species = 'Masai Giraffe'
-   exhibit = 'Africa Savanna'
+   exhibit = AFRICA_SAVANNA
    enclosure_name = 'Outdoor'
    itinerary_provider_conn.execute(
       """   INSERT INTO TransportationAnimal (
@@ -292,9 +300,9 @@ def Test_FetchItineraryTransportationLegRows_TestSavedLegs_ExpectMappedLegs(
       itinerary_provider_conn: sqlite3.Connection ) -> None:
    transportation = TransportationName.ZOOMOBILE
    main_station = 'Main Zoomobile Station'
-   canada_station = 'Canadian Domain Zoomobile Station'
-   africa_station = 'Africa Zoomobile Station'
-   start_time = '10:00 AM'
+   canada_station = CANADIAN_DOMAIN_ZOOMOBILE_STATION
+   africa_station = AFRICA_ZOOMOBILE_STATION
+   start_time = TIME_10_00_AM
    first_duration_minutes = 20
    first_end_time = DateValues.add_minutes_to_time(
       start_time,

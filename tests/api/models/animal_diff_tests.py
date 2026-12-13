@@ -4,11 +4,13 @@ from api.animals.search.species_exhibit_key import SpeciesExhibitKey
 from api.models.animal_diff import AnimalDiff
 from api.shared.value_conversion import ValueConversion
 
+AMUR_TIGER = 'Amur Tiger'
+EURASIA_WILDS = 'Eurasia Wilds'
 
 def Test_ViewingSpotKey_TestEnclosureName_ExpectNormalizedTuple() -> None:
    diff = AnimalDiff(
-      species='Amur Tiger',
-      exhibit='Eurasia Wilds',
+      species=AMUR_TIGER,
+      exhibit=EURASIA_WILDS,
       old_likelihood=80,
       new_likelihood=60,
       enclosure_name='Indoor' )
@@ -24,8 +26,8 @@ def Test_ViewingSpotKey_TestEnclosureName_ExpectNormalizedTuple() -> None:
 
 def Test_ToDict_TestFields_ExpectFrontendShape() -> None:
    diff = AnimalDiff(
-      species='Amur Tiger',
-      exhibit='Eurasia Wilds',
+      species=AMUR_TIGER,
+      exhibit=EURASIA_WILDS,
       old_likelihood=80,
       new_likelihood=60,
       enclosure_name='Indoor',

@@ -6,6 +6,10 @@ from api.shared.enums.transportation_route_id import TransportationRouteId
 from api.transportation.scheduling.transportation_current_route_schedule import TransportationCurrentRouteSchedule
 from tools.checks.zoomobile_route_builder import ZoomobileRouteBuilder
 
+DATE_2026_05_01 = '2026-05-01'
+DATE_2026_11_08 = '2026-11-08'
+DATE_2026_12_31 = '2026-12-31'
+DATE_2027_04_30 = '2027-04-30'
 
 SUMMER = TransportationRouteId.SUMMER.value
 WINTER = TransportationRouteId.WINTER.value
@@ -40,7 +44,7 @@ def Test_Through_TestWebsiteRoute_ExpectScheduledEnd() -> None:
 def Test_Build_TestSameRouteAndEnd_ExpectNoWrite() -> None:
    plan = ZoomobileRouteBuilder.build(
       SUMMER,
-      [ schedule( SUMMER, '2026-05-01', '2026-10-31' ) ],
+      [ schedule( SUMMER, DATE_2026_05_01, '2026-10-31' ) ],
       date( 2026, 7, 1 ),
    )
 
@@ -50,7 +54,7 @@ def Test_Build_TestSameRouteAndEnd_ExpectNoWrite() -> None:
 def Test_Build_TestLongerEnd_ExpectTrimmed() -> None:
    plan = ZoomobileRouteBuilder.build(
       SUMMER,
-      [ schedule( SUMMER, '2026-11-01', '2026-12-31' ) ],
+      [ schedule( SUMMER, '2026-11-01', DATE_2026_12_31 ) ],
       date( 2026, 11, 14 ),
    )
 
@@ -63,8 +67,8 @@ def Test_Build_TestOlderRowPastTheEnd_ExpectItDoesNotResume() -> None:
    plan = ZoomobileRouteBuilder.build(
       SUMMER,
       [
-         schedule( SUMMER, '2026-05-01', '2026-12-31' ),
-         schedule( WINTER, '2026-11-08', '2027-04-30' ),
+         schedule( SUMMER, DATE_2026_05_01, DATE_2026_12_31 ),
+         schedule( WINTER, DATE_2026_11_08, DATE_2027_04_30 ),
       ],
       date( 2026, 11, 14 ),
    )
@@ -79,7 +83,7 @@ def Test_Build_TestOlderRowPastTheEnd_ExpectItDoesNotResume() -> None:
 def Test_Build_TestOtherRoute_ExpectReplacedFromToday() -> None:
    plan = ZoomobileRouteBuilder.build(
       SUMMER,
-      [ schedule( WINTER, '2026-11-08', '2027-04-30' ) ],
+      [ schedule( WINTER, DATE_2026_11_08, DATE_2027_04_30 ) ],
       date( 2026, 11, 14 ),
    )
 

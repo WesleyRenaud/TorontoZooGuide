@@ -16,6 +16,9 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums.position import Position
 from api.walk_graph.domain.walk_graph import WalkGraph
 
+DATE_2026_07_11 = '2026-07-11'
+TIME_6_00_PM = '6:00 PM'
+TIME_9_00_AM = '9:00 AM'
 
 EMPTY_GRAPH: WalkGraph = {
    'map_width_px': 100,
@@ -35,9 +38,9 @@ EMPTY_GRAPH: WalkGraph = {
 
 WINDOW_PREP = BulkScheduleWindowPrep(
    saved_itinerary=SavedItinerary(
-      date_value='2026-07-11',
-      arrival_time='9:00 AM',
-      departure_time='6:00 PM',
+      date_value=DATE_2026_07_11,
+      arrival_time=TIME_9_00_AM,
+      departure_time=TIME_6_00_PM,
       transportation_rows=[
          ItineraryTransportationRecord(
             transportation='Zoomobile',
@@ -58,20 +61,20 @@ WINDOW_PREP = BulkScheduleWindowPrep(
    ),
    previous_itinerary=None,
    itinerary_context={},
-   anchor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-   day_end_seconds=DateValues.time_value_in_seconds( '6:00 PM' ),
+   anchor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+   day_end_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ),
    blockers=[],
    walk_graph=EMPTY_GRAPH,
    start_state=BulkScheduleStartState(
       start_node_id='n-entrance',
-      schedule_anchor_seconds=DateValues.time_value_in_seconds( '9:00 AM' ) ),
+      schedule_anchor_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ) ),
    schedule_windows=[
       ItineraryScheduleWindow(
-         start_seconds=DateValues.time_value_in_seconds( '9:00 AM' ),
-         end_seconds=DateValues.time_value_in_seconds( '6:00 PM' ) ),
+         start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
+         end_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) ),
    ],
    loop_pins=[],
-   visit_date='2026-07-11',
+   visit_date=DATE_2026_07_11,
    zoo_operating_hours=None,
 )
 
@@ -100,8 +103,8 @@ def Test_Apply_TestTransitZoomobile_ExpectRideApplierCalled(
       builder_conn,
       prep=WINDOW_PREP )
 
-   assert captured[ 'visit_date' ] == '2026-07-11'
-   assert captured[ 'schedule_anchor_seconds' ] == DateValues.time_value_in_seconds( '9:00 AM' )
+   assert captured[ 'visit_date' ] == DATE_2026_07_11
+   assert captured[ 'schedule_anchor_seconds' ] == DateValues.time_value_in_seconds( TIME_9_00_AM )
    assert len( captured[ 'transit_rows' ] ) == 1
    assert captured[ 'transit_rows' ][ Position.FIRST ].added_as_attraction is False
    assert len( captured[ 'scheduled_animals' ] ) == 1

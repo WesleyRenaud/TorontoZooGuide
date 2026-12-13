@@ -14,6 +14,12 @@ from tools.checks.animal_off_for_season_ramp_down_on_website_not_in_app_checker 
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
+AFRICA_SAVANNA = 'Africa Savanna'
+APRIL_30_2027 = 'April 30, 2027'
+HARRIS_S_HAWK = "Harris's hawk"
+KIDS_ZOO = 'Kids Zoo'
+MARABOU_STORK = 'Marabou stork'
+NOVEMBER_2_2026 = 'November 2, 2026'
 
 class OffSeasonAnimal( NamedTuple ):
    species: str
@@ -107,7 +113,7 @@ def _write_database(
       off_season: list[ OffSeasonAnimal ],
       curves: list[ SeasonCurve ],
       closures: list[ SeasonClosure ] | None = None,
-      home_exhibit: str = 'Africa Savanna',
+      home_exhibit: str = AFRICA_SAVANNA,
       until_month: int = 4 ) -> None:
    if closures == None:
       closures = []
@@ -151,7 +157,7 @@ def _write_database(
                   OFF_DISPLAY_FOR_SEASON
                ) VALUES ( ?, ?, 1, ?, ?, ?, 1 )
          """,
-         ( name, 'Africa Savanna', name, start, end ),
+         ( name, AFRICA_SAVANNA, name, start, end ),
       )
 
    for scheduled_date, yesterday_value, today_value in curves:
@@ -165,7 +171,7 @@ def _write_database(
                   VALUE
                ) VALUES ( ?, ?, ?, ?, ? )
          """,
-         ( STORK, 'Africa Savanna', yesterday.month, yesterday.day, yesterday_value ),
+         ( STORK, AFRICA_SAVANNA, yesterday.month, yesterday.day, yesterday_value ),
       )
       connection.execute(
          """   INSERT INTO AnimalDaySeasonalViewabilityMultiplier (
@@ -176,7 +182,7 @@ def _write_database(
                   VALUE
                ) VALUES ( ?, ?, ?, ?, ? )
          """,
-         ( STORK, 'Africa Savanna', scheduled_date.month, scheduled_date.day, today_value ),
+         ( STORK, AFRICA_SAVANNA, scheduled_date.month, scheduled_date.day, today_value ),
       )
 
    for exhibit, start, end, closed_for_season in closures:
@@ -200,7 +206,7 @@ def _write_database(
    connection.close()
 
 
-def _page( animals: list[ str ], section: str = 'Africa Savanna' ) -> str:
+def _page( animals: list[ str ], section: str = AFRICA_SAVANNA ) -> str:
    cards = []
 
    for name in animals:
@@ -267,7 +273,7 @@ def Test_CheckSchedules_TestRampDownWebsiteOnly_ExpectWebsiteMiss(
    _write_database( database, [ STORK, HAWK ], [], [ SeasonCurve( TODAY, 1.0, 0.5 ) ] )
    _install_page(
       monkeypatch,
-      _page( [ 'Marabou stork' ] ).replace(
+      _page( [ MARABOU_STORK ] ).replace(
          '</div>',
          '<a href="/animals/Harris&#39;s%20hawk">'
          '<span class="line2 status sseason">Off for the Season</span></a></div>',
@@ -278,8 +284,8 @@ def Test_CheckSchedules_TestRampDownWebsiteOnly_ExpectWebsiteMiss(
    result, output = _check( database, TODAY, capsys )
 
    assert result == 0
-   assert _corrected( STORK, 'Africa Savanna', 'November 2, 2026', 'April 30, 2027' ) in output
-   assert _corrected( HAWK, 'Africa Savanna', 'November 2, 2026', 'April 30, 2027' ) in output
+   assert _corrected( STORK, AFRICA_SAVANNA, NOVEMBER_2_2026, APRIL_30_2027 ) in output
+   assert _corrected( HAWK, AFRICA_SAVANNA, NOVEMBER_2_2026, APRIL_30_2027 ) in output
    assert '&#39;' not in output
    assert CheckReport.category_line( 'checks.offForSeasonWebsiteOnly', 2 ) in output
    assert CheckReport.category_line( 'checks.offForSeasonAppOnly', 0 ) not in output
@@ -309,7 +315,7 @@ def Test_CheckSchedules_TestMayanTempleWebsiteSection_ExpectVultureOffDisplay(
    result, output = _check( database, TODAY, capsys )
 
    assert result == 0
-   assert _corrected( vulture, exhibit, 'November 2, 2026', 'March 31, 2027' ) in output
+   assert _corrected( vulture, exhibit, NOVEMBER_2_2026, 'March 31, 2027' ) in output
    assert CheckReport.category_line( 'checks.offForSeasonWebsiteOnly', 1 ) in output
 
 
@@ -323,9 +329,9 @@ def Test_CheckSchedules_TestExhibitClosedForSeason_ExpectAnimalsCovered(
       [ HAWK ],
       [],
       [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
-      [ SeasonClosure( 'Kids Zoo', TODAY.isoformat(), None, True ) ],
+      [ SeasonClosure( KIDS_ZOO, TODAY.isoformat(), None, True ) ],
    )
-   _install_page( monkeypatch, _page( [ "Harris's hawk" ], 'Kids Zoo' ) )
+   _install_page( monkeypatch, _page( [ HARRIS_S_HAWK ], KIDS_ZOO ) )
 
    result, output = _check( database, TODAY, capsys )
 
@@ -344,15 +350,15 @@ def Test_CheckSchedules_TestExhibitClosedNotForSeason_ExpectWebsiteMiss(
       [ HAWK ],
       [],
       [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
-      [ SeasonClosure( 'Kids Zoo', TODAY.isoformat(), None, False ) ],
-      home_exhibit='Kids Zoo',
+      [ SeasonClosure( KIDS_ZOO, TODAY.isoformat(), None, False ) ],
+      home_exhibit=KIDS_ZOO,
    )
-   _install_page( monkeypatch, _page( [ "Harris's hawk" ], 'Kids Zoo' ) )
+   _install_page( monkeypatch, _page( [ HARRIS_S_HAWK ], KIDS_ZOO ) )
 
    result, output = _check( database, TODAY, capsys )
 
    assert result == 0
-   assert _corrected( HAWK, 'Kids Zoo', 'November 2, 2026', 'April 30, 2027' ) in output
+   assert _corrected( HAWK, KIDS_ZOO, NOVEMBER_2_2026, APRIL_30_2027 ) in output
    assert CheckReport.category_line( 'checks.offForSeasonWebsiteOnly', 1 ) in output
 
 
@@ -382,7 +388,7 @@ def Test_CheckSchedules_TestWebsiteOnly_ExpectSavedUntilMonthEnd(
    connection.close()
 
    assert result == 0
-   assert _corrected( 'Warthog', 'Africa Savanna', 'November 2, 2026', 'April 30, 2027' ) in output
+   assert _corrected( 'Warthog', AFRICA_SAVANNA, NOVEMBER_2_2026, APRIL_30_2027 ) in output
    assert row == ( 1, TODAY.isoformat(), '2027-04-30', 1, '' )
 
 
@@ -397,7 +403,7 @@ def Test_CheckSchedules_TestRampDownMatch_ExpectNoIssues(
       [ OffSeasonAnimal( STORK, TODAY.isoformat(), None ) ],
       [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
-   _install_page( monkeypatch, _page( [ 'Marabou stork' ] ) )
+   _install_page( monkeypatch, _page( [ MARABOU_STORK ] ) )
 
    result, output = _check( database, TODAY, capsys )
 
@@ -423,7 +429,7 @@ def Test_CheckSchedules_TestDifferentAnimalsOffDisplay_ExpectWebsiteMiss(
 
    assert result == 0
    assert f'  { STORK }' not in output
-   assert _corrected( TORTOISE, 'Africa Savanna', 'November 2, 2026', 'April 30, 2027' ) in output
+   assert _corrected( TORTOISE, AFRICA_SAVANNA, NOVEMBER_2_2026, APRIL_30_2027 ) in output
    assert CheckReport.category_line( 'checks.offForSeasonWebsiteOnly', 1 ) in output
    assert CheckReport.category_line( 'checks.offForSeasonAppOnly', 1 ) not in output
 
@@ -440,7 +446,7 @@ def Test_CheckSchedules_TestAugust_ExpectWebsiteMiss(
    result, output = _check( database, today, capsys )
 
    assert result == 0
-   assert _corrected( 'Zebra', 'Africa Savanna', 'August 1, 2026', 'April 30, 2027' ) in output
+   assert _corrected( 'Zebra', AFRICA_SAVANNA, 'August 1, 2026', APRIL_30_2027 ) in output
 
 
 def Test_CheckSchedules_TestJanuary_ExpectWebsiteMiss(
@@ -455,7 +461,7 @@ def Test_CheckSchedules_TestJanuary_ExpectWebsiteMiss(
    result, output = _check( database, today, capsys )
 
    assert result == 0
-   assert _corrected( 'Zebra', 'Africa Savanna', 'January 31, 2026', 'April 30, 2026' ) in output
+   assert _corrected( 'Zebra', AFRICA_SAVANNA, 'January 31, 2026', 'April 30, 2026' ) in output
 
 
 def Test_CheckSchedules_TestMarchZebraComingOnDisplay_ExpectNotCompared(
@@ -512,7 +518,7 @@ def Test_CheckSchedules_TestOffDisplayOnSteadyDate_ExpectNotCompared(
       [ OffSeasonAnimal( STORK, STEADY.isoformat(), None ) ],
       [ SeasonCurve( STEADY, 1.0, 1.0 ) ],
    )
-   _install_page( monkeypatch, _page( [ 'Marabou stork' ] ) )
+   _install_page( monkeypatch, _page( [ MARABOU_STORK ] ) )
 
    result, output = _check( database, STEADY, capsys )
 
