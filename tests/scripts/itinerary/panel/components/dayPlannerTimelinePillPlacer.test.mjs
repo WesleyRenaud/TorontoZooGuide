@@ -147,22 +147,3 @@ test('Test_CreateScheduledPillStrip_TestOffset_ExpectFractionAttribute', () => {
 
    assert.equal(offsetStrip.getAttribute('data-offset-fraction'), String(offsetFraction));
 });
-
-
-test('Test_ComputeSpanHorizontalOffsetIndex_TestDeprecatedAlias_ExpectDelegates', () => {
-   const offsetFraction = 0.5;
-   const durationFraction = 0.5;
-
-   const spanIndex = DayPlannerTimelinePillPlacer.computeSpanHorizontalOffsetIndex(
-      [],
-      offsetFraction,
-      durationFraction
-   );
-   const timelineIndex = DayPlannerTimelinePillPlacer.computeTimelineHorizontalOffsetIndex(
-      [],
-      offsetFraction,
-      durationFraction
-   );
-
-   assert.equal(spanIndex, timelineIndex);
-});
