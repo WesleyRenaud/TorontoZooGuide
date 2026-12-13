@@ -174,7 +174,6 @@ body > .console-operations-page {
    flex-direction: column;
 
    background-color: var(--color-surface-panel);
-   backdrop-filter: blur(1.5px);
    border-right: 0.5px solid #5e960059;
 }
 
