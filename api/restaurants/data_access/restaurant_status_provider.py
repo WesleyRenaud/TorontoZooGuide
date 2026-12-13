@@ -100,37 +100,6 @@ class RestaurantStatusProvider():
 
 
    @classmethod
-   def fetch_closure_record(
-         cls,
-         conn: Types.Connection,
-         restaurant: str ) -> RestaurantClosureRecord | None:
-      cur = conn.cursor()
-
-      try:
-         row = cur.execute(
-            """   SELECT
-                     RESTAURANT,
-                     CLOSED_START,
-                     CLOSED_END,
-                     CLOSED_MESSAGE,
-                     CLOSED_FOR_SEASON
-                  FROM RestaurantStatus
-                  WHERE RESTAURANT = ?
-                     AND IS_CLOSED = 1
-                     AND CLOSED_FOR_SEASON = 1;
-            """,
-            ( restaurant, ) ).fetchone()
-
-         if row == None:
-            return None
-
-         return RestaurantClosureMapper.map_record( row )
-
-      finally:
-         cur.close()
-
-
-   @classmethod
    def fetch_closure_records( cls, conn: Types.Connection ) -> list[ RestaurantClosureRecord ]:
       cur = conn.cursor()
 

@@ -1,10 +1,8 @@
 from __future__ import annotations
 
-from collections import defaultdict
 from functools import lru_cache
 import json
 
-from ..animals.search.species_exhibit_key import SpeciesExhibitKey
 from .data_access.enclosure_viewing_walk_node_provider import EnclosureViewingWalkNodeProvider
 from .data_access.paths import Paths
 from .domain.enclosure_viewing_walk_node import EnclosureViewingWalkNode
@@ -54,22 +52,6 @@ class EnclosureViewingWalkNodeLookup():
 
 
    @classmethod
-   @lru_cache( maxsize=1 )
-   def grouped_by_species_exhibit( cls ) -> dict[
-         SpeciesExhibitKey,
-         list[ EnclosureViewingWalkNode ],
-      ]:
-      grouped: dict[ SpeciesExhibitKey, list[ EnclosureViewingWalkNode ] ] = defaultdict( list )
-
-      for row in EnclosureViewingWalkNodeProvider.fetch_records():
-         grouped[
-            SpeciesExhibitKey.from_values( row[ 'species' ], row[ 'exhibit' ] )
-         ].append( row )
-
-      return dict( grouped )
-
-
-   @classmethod
    def for_viewing_spot(
          cls,
          species: str,
@@ -78,14 +60,3 @@ class EnclosureViewingWalkNodeLookup():
          y: float ) -> EnclosureViewingWalkNode | None:
       return cls.by_viewing_spot().get(
          ViewingSpotKeyBuilder.from_coordinates( species, exhibit, x, y ) )
-
-
-   @classmethod
-   def for_species_exhibit(
-         cls,
-         species: str,
-         exhibit: str ) -> list[ EnclosureViewingWalkNode ]:
-      return list(
-         cls.grouped_by_species_exhibit().get(
-            SpeciesExhibitKey.from_values( species, exhibit ),
-            [] ) )

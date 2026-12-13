@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import pytest
 
-from api.itinerary.data_access.itinerary_wild_encounter_record import ItineraryWildEncounterRecord
 from api.itinerary.schedule_item_key_separator import ScheduleItemKeySeparator
 from api.itinerary.wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
 from api.shared.calendar_dates import DateValues
@@ -103,25 +102,6 @@ def Test_FromWires_TestMixedEntries_ExpectValidKeysOnly() -> None:
          name=other_name,
          start_time=DateValues.normalize_schedule_time( other_start ) ),
    ]
-
-
-def Test_FromRow_TestWildEncounterRecord_ExpectScheduleItemKey() -> None:
-   start_time = '13:00'
-   end_time = '13:45'
-   record = ItineraryWildEncounterRecord(
-      wild_encounter='Kangaroo',
-      start_time=start_time,
-      end_time=end_time,
-      is_deleted=False )
-
-   key = record.schedule_item_key()
-
-   assert key == WildEncounterScheduleItemKey(
-      name=record.wild_encounter,
-      start_time=DateValues.normalize_schedule_time( record.start_time ),
-      end_time=DateValues.normalize_schedule_time( record.end_time ) )
-   assert key.to_wire() == ScheduleItemKeySeparator.VALUE.join(
-      [ record.wild_encounter, key.start_time, key.end_time ] )
 
 
 def Test_Equality_TestEndTimeDifference_ExpectIgnored() -> None:

@@ -11,11 +11,6 @@ HTML_STRING_TOKEN_RE = re.compile( r'\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}' )
 
 class HtmlStringRenderer():
    @classmethod
-   def clear_cache( cls ) -> None:
-      AppStringProvider.clear_cache()
-
-
-   @classmethod
    def values( cls ) -> dict[ str, str ]:
       return AppStringProvider.values()
 

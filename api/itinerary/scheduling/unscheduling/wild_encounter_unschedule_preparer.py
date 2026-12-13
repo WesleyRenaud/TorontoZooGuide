@@ -4,10 +4,8 @@ from ..core.time_block import TimeBlock
 from ..core.time_block_builder import TimeBlockBuilder
 from ...data_access.itinerary_name_key_builder import ItineraryNameKeyBuilder
 from ...data_access.saved_itinerary import SavedItinerary
-from ...data_access.validated_itinerary import ValidatedItinerary
 from .fixed_time_activity_unschedule_preparer import FixedTimeActivityUnschedulePreparer
 from ....models.wild_encounter_diff import WildEncounterDiff
-from ....types import Types
 
 
 class WildEncounterUnschedulePreparer():
@@ -53,37 +51,5 @@ class WildEncounterUnschedulePreparer():
          saved_itinerary: SavedItinerary,
          new_wild_encounters: list[ WildEncounterDiff ] ) -> bool:
       return FixedTimeActivityUnschedulePreparer.saved_itinerary_has_overlap(
-         saved_itinerary,
-         cls.time_blocks( new_wild_encounters ) )
-
-
-   @classmethod
-   def prepare_validated_for_reschedule(
-         cls,
-         validated_itinerary: ValidatedItinerary,
-         new_wild_encounters: list[ WildEncounterDiff ] ) -> ValidatedItinerary:
-      return FixedTimeActivityUnschedulePreparer.prepare_validated_for_reschedule(
-         validated_itinerary,
-         cls.time_blocks( new_wild_encounters ) )
-
-
-   @classmethod
-   def apply_to_validated_itinerary(
-         cls,
-         validated_itinerary: ValidatedItinerary,
-         new_wild_encounters: list[ WildEncounterDiff ] ) -> ValidatedItinerary:
-      return cls.prepare_validated_for_reschedule(
-         validated_itinerary,
-         new_wild_encounters )
-
-
-   @classmethod
-   def clear_overlapping_saved_schedules(
-         cls,
-         cur: Types.Cursor,
-         saved_itinerary: SavedItinerary,
-         new_wild_encounters: list[ WildEncounterDiff ] ) -> None:
-      FixedTimeActivityUnschedulePreparer.clear_overlapping_saved_schedules(
-         cur,
          saved_itinerary,
          cls.time_blocks( new_wild_encounters ) )

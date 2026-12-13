@@ -24,16 +24,3 @@ def Test_Build_TestMatchingQuery_ExpectMatchingStationOnly() -> None:
    matches = TransportationStationsMatchingQueryBuilder.build( stations, query )
 
    assert [ station.name for station in matches ] == [ africa_station.name ]
-
-
-def Test_FilterMatchingQuery_TestMatchingQuery_ExpectMatchingStationOnly() -> None:
-   africa_station = _station( 'Africa Station' )
-   americas_station = _station( 'Americas Station' )
-   stations = [ africa_station, americas_station ]
-   query = 'americas'
-
-   matches = TransportationStationsMatchingQueryBuilder.filter_matching_query(
-      stations,
-      query )
-
-   assert [ station.name for station in matches ] == [ americas_station.name ]

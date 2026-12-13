@@ -16,13 +16,3 @@ class TransportationBoardingStationResolver():
          return legs[ Position.FIRST ].from_station
 
       return legs[ Position.LAST ].to_station
-
-
-   @classmethod
-   def boarding_station_for_legs(
-         cls,
-         legs: list[ ItineraryTransportationLeg ],
-         ) -> str:
-      return cls.station_for_legs(
-         legs,
-         TransitRideEndpoint.ONBOARDING )

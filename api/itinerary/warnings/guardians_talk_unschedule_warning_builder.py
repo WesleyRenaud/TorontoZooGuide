@@ -11,28 +11,6 @@ from ...shared.enums import ItineraryErrorType
 
 class GuardiansTalkUnscheduleWarningBuilder():
    @classmethod
-   def is_required(
-         cls,
-         saved_itinerary: SavedItinerary,
-         validated_itinerary: ValidatedItinerary,
-         *,
-         confirming_guardians_talk_unschedule: bool ) -> bool:
-      if confirming_guardians_talk_unschedule:
-         return False
-
-      new_guardians_talks = GuardiansTalkUnschedulePreparer.newly_added_active(
-         saved_itinerary,
-         validated_itinerary.guardians_talks )
-
-      if not new_guardians_talks:
-         return False
-
-      return GuardiansTalkUnschedulePreparer.saved_itinerary_has_overlap(
-         saved_itinerary,
-         new_guardians_talks )
-
-
-   @classmethod
    def new_talks_overlapping_saved_schedule(
          cls,
          saved_itinerary: SavedItinerary,

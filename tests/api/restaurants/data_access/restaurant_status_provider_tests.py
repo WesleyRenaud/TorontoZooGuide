@@ -139,36 +139,6 @@ def Test_FetchClosedForSeasonNames_TestExpiredAndCurrent_ExpectCurrentOnly(
    assert names == [ RESTAURANT ]
 
 
-def Test_FetchClosureRecord_TestSavedRow_ExpectMappedRecord(
-      restaurant_status_conn: sqlite3.Connection ) -> None:
-   RestaurantStatusProvider.save_closed_for_season(
-      restaurant_status_conn,
-      restaurant=RESTAURANT,
-      start_date=START_DATE,
-      end_date=None,
-      message=CLOSED_MESSAGE )
-
-   record = RestaurantStatusProvider.fetch_closure_record(
-      restaurant_status_conn,
-      restaurant=RESTAURANT )
-
-   assert record != None
-   assert record.restaurant == RESTAURANT
-   assert record.closed_start == START_DATE
-   assert record.closed_end == None
-   assert record.closed_message == CLOSED_MESSAGE
-   assert record.is_closed_for_season is True
-
-
-def Test_FetchClosureRecord_TestMissingRestaurant_ExpectNone(
-      restaurant_status_conn: sqlite3.Connection ) -> None:
-   record = RestaurantStatusProvider.fetch_closure_record(
-      restaurant_status_conn,
-      restaurant=RESTAURANT )
-
-   assert record == None
-
-
 def Test_FetchClosureRecords_TestSavedRows_ExpectAllSeasonClosures(
       restaurant_status_conn: sqlite3.Connection ) -> None:
    RestaurantStatusProvider.save_closed_for_season(

@@ -28,13 +28,6 @@ class AttractionBuilder():
 
 
    @classmethod
-   def calculate_likelihood(
-         cls,
-         day_seasonal_availability_multiplier: Types.SeasonalMultiplier ) -> int:
-      return OpeningScheduleStatusResolver.calculate_seasonal_likelihood( day_seasonal_availability_multiplier )
-
-
-   @classmethod
    def group_schedule_records_by_name(
          cls,
          schedule_records: list[ AttractionScheduleRecord ] ) -> dict[ str, list[ AttractionScheduleRecord ] ]:
@@ -46,18 +39,6 @@ class AttractionBuilder():
          cls,
          override_records: list[ AttractionScheduleOverrideRecord ] ) -> dict[ str, list[ AttractionScheduleOverrideRecord ] ]:
       return OpeningScheduleStatusResolver.group_records_by_name( override_records, lambda record: record.attraction )
-
-
-   @classmethod
-   def is_open_on_day(
-         cls,
-         schedule_record: AttractionScheduleRecord,
-         weekday: int,
-         is_holiday: bool ) -> bool:
-      return OpeningScheduleStatusResolver.is_open_on_weekday(
-         schedule_record=schedule_record,
-         weekday=weekday,
-         is_holiday=is_holiday )
 
 
    @classmethod
@@ -74,22 +55,6 @@ class AttractionBuilder():
       return AppStringProvider.format(
          'guestStatus.attractions.notScheduledToday',
          attractionName=attraction_name )
-
-
-   @classmethod
-   def get_active_schedule_status(
-         cls,
-         schedule_records: list[ AttractionScheduleRecord ],
-         attraction_name: str,
-         target_date: date,
-         weekday: int ) -> tuple[ ScheduleStatus, str | None ]:
-      return OpeningScheduleStatusResolver.get_active_opening_schedule_status(
-         schedule_records=schedule_records,
-         target_date=target_date,
-         weekday=weekday,
-         build_closed_message=lambda schedule_record: cls.build_closed_schedule_message(
-            attraction_name=attraction_name,
-            schedule_record=schedule_record ) )
 
 
    @classmethod

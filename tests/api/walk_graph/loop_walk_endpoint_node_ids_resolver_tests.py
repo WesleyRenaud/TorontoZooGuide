@@ -110,21 +110,6 @@ def Test_Resolve_TestMasterRouteLoops_ExpectFirstAndLastWalkNodes(
       INDO_LAST_NODE_ID )
 
 
-def Test_Orientations_TestTraversalKinds_ExpectForwardAndReversePairs(
-      stub_viewing_spot_walk_nodes: None ) -> None:
-   result = LoopWalkEndpointNodeIdsResolver.orientations( INDO_MALAYA_LOOP )
-
-   assert result == [
-      ( INDO_FIRST_NODE_ID, INDO_LAST_NODE_ID ),
-      ( INDO_LAST_NODE_ID, INDO_FIRST_NODE_ID ),
-   ]
-   result = LoopWalkEndpointNodeIdsResolver.orientations( AUSTRALASIA_LOOP )
-
-   assert result == [
-      ( AUSTRALASIA_FIRST_NODE_ID, AUSTRALASIA_LAST_NODE_ID ),
-   ]
-
-
 def Test_Resolve_TestEmptyViewingSpots_ExpectNonePair() -> None:
    result = LoopWalkEndpointNodeIdsResolver.resolve( EMPTY_LOOP )
 

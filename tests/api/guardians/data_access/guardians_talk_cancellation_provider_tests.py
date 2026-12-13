@@ -119,68 +119,17 @@ def Test_FetchCancellations_TestSavedRow_ExpectMappedInput(
    assert cancellations == [ saved ]
 
 
-def Test_FetchOccurrenceIsCancelled_TestMissing_ExpectFalse(
-      cancellation_provider_conn: sqlite3.Connection ) -> None:
-   occurrence_is_cancelled = GuardiansTalkCancellationProvider.fetch_occurrence_is_cancelled(
-      cancellation_provider_conn,
-      TALK_NAME,
-      LOCATION,
-      CANCELLATION_DATE,
-      TALK_TIME,
-      enclosure_name=None )
-
-   assert occurrence_is_cancelled is False
-
-
-def Test_FetchOccurrenceIsCancelled_TestMatching_ExpectTrue(
-      cancellation_provider_conn: sqlite3.Connection ) -> None:
-   _insert_cancellation( cancellation_provider_conn )
-   cancellation_provider_conn.commit()
-
-   occurrence_is_cancelled = GuardiansTalkCancellationProvider.fetch_occurrence_is_cancelled(
-      cancellation_provider_conn,
-      TALK_NAME,
-      LOCATION,
-      CANCELLATION_DATE,
-      TALK_TIME,
-      enclosure_name=None )
-
-   assert occurrence_is_cancelled is True
-
-
-def Test_FetchOccurrenceIsCancelled_TestDifferentTime_ExpectFalse(
-      cancellation_provider_conn: sqlite3.Connection ) -> None:
-   _insert_cancellation( cancellation_provider_conn )
-   cancellation_provider_conn.commit()
-
-   occurrence_is_cancelled = GuardiansTalkCancellationProvider.fetch_occurrence_is_cancelled(
-      cancellation_provider_conn,
-      TALK_NAME,
-      LOCATION,
-      CANCELLATION_DATE,
-      SECOND_TALK_TIME,
-      enclosure_name=None )
-
-   assert occurrence_is_cancelled is False
-
-
 def Test_SaveCancellation_TestNewRow_ExpectTrueAndPersisted(
       cancellation_provider_conn: sqlite3.Connection ) -> None:
+   cancellation = _cancellation_input()
+
    result = GuardiansTalkCancellationProvider.save_cancellation(
       cancellation_provider_conn,
-      _cancellation_input() )
+      cancellation )
 
    assert result is True
-
-   occurrence_is_cancelled = GuardiansTalkCancellationProvider.fetch_occurrence_is_cancelled(
-      cancellation_provider_conn,
-      TALK_NAME,
-      LOCATION,
-      CANCELLATION_DATE,
-      TALK_TIME,
-      enclosure_name=None )
-
-   assert occurrence_is_cancelled is True
+   assert GuardiansTalkCancellationProvider.fetch_cancellations(
+      cancellation_provider_conn ) == [ cancellation ]
 
 
 def Test_SaveCancellation_TestDuplicate_ExpectFalse(

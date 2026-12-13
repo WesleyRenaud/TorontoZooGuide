@@ -37,31 +37,6 @@ def Test_ResolveDateRange_TestExplicitDates_ExpectNormalizedRange() -> None:
    assert end_date == END_DATE
 
 
-def Test_BuildTimeBounds_TestEmptyRecords_ExpectNone() -> None:
-   result = AttractionHoursScheduleTimeBoundsBuilder._build_time_bounds( [] )
-
-   assert result is None
-
-
-def Test_BuildTimeBounds_TestMultipleRecords_ExpectLatestOpenAndEarliestClose() -> None:
-   records = [
-      _zoo_hours_record(
-         operating_date=WEEKDAY_OPERATING_DATE,
-         open_time='9:30 AM',
-         close_time='7:00 PM' ),
-      _zoo_hours_record(
-         operating_date='2026-06-16',
-         open_time='10:00 AM',
-         close_time='5:00 PM' ),
-   ]
-
-   bounds = AttractionHoursScheduleTimeBoundsBuilder._build_time_bounds( records )
-
-   assert bounds is not None
-   assert bounds.open_time == '10:00 AM'
-   assert bounds.close_time == '5:00 PM'
-
-
 def Test_RecordsForDayKind_TestWeekdayAndWeekendRecords_ExpectFilteredByDayKind() -> None:
    weekday_record = _zoo_hours_record(
       operating_date=WEEKDAY_OPERATING_DATE,

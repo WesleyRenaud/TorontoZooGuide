@@ -117,26 +117,6 @@ class FixedTimeItemLongWaitWarningBuilder():
 
 
    @classmethod
-   def reasons_from_itinerary(
-         cls,
-         itinerary: Itinerary ) -> list[ ItineraryResultReason ]:
-      issue_items: list[ ItinerarySaveIssueItem ] = []
-
-      for item_type in cls.LONG_WAIT_ITEM_TYPES:
-         for item in cls.isolated_from_itinerary( itinerary, item_type ):
-            issue_items.append( cls.build_issue_item( item_type, item ) )
-
-      if not issue_items:
-         return []
-
-      return [
-         ItineraryResultReason(
-            code=ItineraryErrorType.FIXED_TIME_ITEM_LONG_WAIT,
-            items=issue_items ),
-      ]
-
-
-   @classmethod
    def is_isolated_after_adding(
          cls,
          itinerary: Itinerary,

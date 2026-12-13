@@ -29,13 +29,6 @@ class RestaurantBuilder():
 
 
    @classmethod
-   def calculate_likelihood(
-         cls,
-         day_seasonal_availability_multiplier: Types.SeasonalMultiplier ) -> int:
-      return OpeningScheduleStatusResolver.calculate_seasonal_likelihood( day_seasonal_availability_multiplier )
-
-
-   @classmethod
    def group_schedule_records_by_name(
          cls,
          schedule_records: list[ RestaurantScheduleRecord ] ) -> dict[ str, list[ RestaurantScheduleRecord ] ]:
@@ -47,30 +40,6 @@ class RestaurantBuilder():
          cls,
          override_records: list[ RestaurantScheduleOverrideRecord ] ) -> dict[ str, list[ RestaurantScheduleOverrideRecord ] ]:
       return OpeningScheduleStatusResolver.group_records_by_name( override_records, lambda record: record.restaurant )
-
-
-   @classmethod
-   def is_open_on_day(
-         cls,
-         schedule_record: RestaurantScheduleRecord,
-         weekday: int,
-         is_holiday: bool ) -> bool:
-      return OpeningScheduleStatusResolver.is_open_on_weekday(
-         schedule_record=schedule_record,
-         weekday=weekday,
-         is_holiday=is_holiday )
-
-
-   @classmethod
-   def get_active_schedule_status(
-         cls,
-         schedule_records: list[ RestaurantScheduleRecord ],
-         target_date: date,
-         weekday: int ) -> tuple[ ScheduleStatus, str | None ]:
-      return OpeningScheduleStatusResolver.get_active_opening_schedule_status(
-         schedule_records=schedule_records,
-         target_date=target_date,
-         weekday=weekday )
 
 
    @classmethod

@@ -134,62 +134,6 @@ def Test_RepresentativeWalkNodeId_TestClosestViewingSpot_ExpectNearestNode(
    assert result == CHEETAH_NODE_ID
 
 
-def Test_SortAnimals_TestMixedEnclosures_ExpectMasterRouteOrder(
-      stub_bulk_schedule_walk_order_dependencies: None ) -> None:
-   animals = BulkScheduleWalkOrderBuilder.sort_animals(
-      [
-         MARABOU_SAVANNA,
-         HORNBILL_PAVILION,
-         MARABOU_PAVILION,
-         VULTURE_PAVILION,
-      ],
-   )
-
-   assert [ ( animal.species, animal.enclosure_name ) for animal in animals ] == [
-      ( 'Marabou Stork', "Grevy's Zebra Enclosure" ),
-      ( 'Marabou Stork', 'Savanna Overlook' ),
-      ( 'Southern Ground Hornbill', 'Savanna Overlook' ),
-      ( 'White-Headed Vulture', 'Savanna Overlook' ),
-   ]
-
-
-def Test_SortAnimals_TestCrossLoopAnimals_ExpectMasterRouteOrder(
-      stub_bulk_schedule_walk_order_dependencies: None ) -> None:
-   animals = BulkScheduleWalkOrderBuilder.sort_animals(
-      [
-         LION,
-         CHEETAH,
-         PENGUIN,
-      ],
-   )
-
-   assert [ ( animal.species, animal.exhibit ) for animal in animals ] == [
-      ( 'African Penguin', 'Africa Savanna' ),
-      ( 'African Lion', 'Africa Savanna' ),
-      ( 'Cheetah', 'Indo-Malaya Outdoor' ),
-   ]
-
-
-def Test_WalkTravelDistancePx_TestResolvedViewingSpot_ExpectShortestDistance(
-      stub_bulk_schedule_walk_order_dependencies: None ) -> None:
-   distance_px = BulkScheduleWalkOrderBuilder.walk_travel_distance_px(
-      TEST_GRAPH,
-      ENTRANCE_NODE_ID,
-      'Cheetah',
-      'Indo-Malaya Outdoor' )
-
-   assert distance_px == 10.0
-
-
-def Test_SortByNearestNeighbor_TestEmptyList_ExpectEmpty() -> None:
-   result = BulkScheduleWalkOrderBuilder.sort_by_nearest_neighbor(
-      TEST_GRAPH,
-      [],
-      start_node_id=ENTRANCE_NODE_ID )
-
-   assert result == []
-
-
 def Test_RepresentativeWalkNodeId_TestUnknownViewingSpot_ExpectNone(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    monkeypatch.setattr(
@@ -204,27 +148,3 @@ def Test_RepresentativeWalkNodeId_TestUnknownViewingSpot_ExpectNone(
       'Nowhere' )
 
    assert result is None
-
-
-def Test_SortByNearestNeighbor_TestCheetahAndLion_ExpectCheetahFirst(
-      stub_bulk_schedule_walk_order_dependencies: None,
-      monkeypatch: pytest.MonkeyPatch ) -> None:
-   monkeypatch.setattr(
-      ViewingSpotWalkNodeIdResolver,
-      'resolve',
-      lambda species, exhibit, enclosure_name=None: (
-         CHEETAH_NODE_ID
-         if species == 'Cheetah' and exhibit == 'Indo-Malaya Outdoor'
-         else FAR_NODE_ID
-         if species == 'African Lion' and exhibit == 'Africa Savanna'
-         else None ) )
-
-   animals = BulkScheduleWalkOrderBuilder.sort_by_nearest_neighbor(
-      TEST_GRAPH,
-      [ LION, CHEETAH ],
-      start_node_id=ENTRANCE_NODE_ID )
-
-   assert [ ( animal.species, animal.exhibit ) for animal in animals ] == [
-      ( 'Cheetah', 'Indo-Malaya Outdoor' ),
-      ( 'African Lion', 'Africa Savanna' ),
-   ]

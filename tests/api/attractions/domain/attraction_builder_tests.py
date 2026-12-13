@@ -96,21 +96,6 @@ def _override_record( **overrides: object ) -> AttractionScheduleOverrideRecord:
    return AttractionScheduleOverrideRecord( **values )
 
 
-def Test_CalculateLikelihood_TestSeasonalMultiplier_ExpectClampedAndRounded() -> None:
-   result = AttractionBuilder.calculate_likelihood( None )
-
-   assert result == 100
-   result = AttractionBuilder.calculate_likelihood( -0.5 )
-
-   assert result == 0
-   result = AttractionBuilder.calculate_likelihood( 0.444 )
-
-   assert result == 44
-   result = AttractionBuilder.calculate_likelihood( 1.5 )
-
-   assert result == 100
-
-
 def Test_BuildClosedScheduleMessage_TestCustomMessage_ExpectScheduleMessageRetained() -> None:
    schedule_record = _schedule_record( schedule_message=CUSTOM_SCHEDULE_MESSAGE )
 
@@ -142,17 +127,6 @@ def Test_BuildClosedScheduleMessage_TestNoCustomMessage_ExpectNotScheduledTodayM
       schedule_record )
 
    assert closed_schedule_message == NOT_SCHEDULED_MESSAGE
-
-
-def Test_GetActiveScheduleStatus_TestOpenMonday_ExpectOpen() -> None:
-   status, message = AttractionBuilder.get_active_schedule_status(
-      schedule_records=[ _schedule_record( monday=True ) ],
-      attraction_name=ATTRACTION_NAME,
-      target_date=WEEKDAY_VISIT_DATE,
-      weekday=WEEKDAY_VISIT_DATE.weekday() )
-
-   assert status == ScheduleStatus.OPEN
-   assert message is None
 
 
 def Test_BuildAttraction_TestWeekdayVisit_ExpectWeekdayHours() -> None:
@@ -298,17 +272,6 @@ def Test_ResolveContext_TestVisitDay_ExpectVisitContext() -> None:
 
    assert context.normalized_day == 15
    assert context.normalized_month == 6
-
-
-def Test_IsOpenOnDay_TestMondaySchedule_ExpectOpenOnMonday() -> None:
-   schedule = _schedule_record( monday=True )
-
-   flag = AttractionBuilder.is_open_on_day(
-      schedule,
-      weekday=WEEKDAY_VISIT_DATE.weekday(),
-      is_holiday=False )
-
-   assert flag is True
 
 
 def Test_GetActiveScheduleOverrideStatus_TestClosedOverride_ExpectClosed() -> None:

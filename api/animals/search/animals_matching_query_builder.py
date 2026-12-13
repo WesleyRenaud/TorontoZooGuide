@@ -7,17 +7,6 @@ from .viewing_spot_key_builder import ViewingSpotKeyBuilder
 
 class AnimalsMatchingQueryBuilder():
    @classmethod
-   def filter_matching_query(
-         cls,
-         animals: list[ Animal ],
-         query: str ) -> list[ Animal ]:
-      return NameMatchingQueryBuilder.filter_matching(
-         animals,
-         query,
-         Animal.name_key )
-
-
-   @classmethod
    def sort_by_species_and_exhibit(
          cls,
          animals: list[ Animal ] ) -> list[ Animal ]:

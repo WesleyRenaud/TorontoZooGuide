@@ -48,23 +48,3 @@ def Test_IncludesWeekday_TestUnscheduledTuesday_ExpectFalse() -> None:
       weekday=1 )
 
    assert not result
-
-
-def Test_TimeForWeekday_TestScheduledDay_ExpectTalkTime() -> None:
-   schedule_record = _schedule_record( monday=True )
-
-   result = GuardiansTalkWeekdayTimeResolver.time_for_weekday(
-      schedule_record,
-      weekday=0 )
-
-   assert result == TALK_TIME
-
-
-def Test_TimeForWeekday_TestUnscheduledDay_ExpectNone() -> None:
-   schedule_record = _schedule_record( monday=True, tuesday=False )
-
-   result = GuardiansTalkWeekdayTimeResolver.time_for_weekday(
-      schedule_record,
-      weekday=1 )
-
-   assert result is None

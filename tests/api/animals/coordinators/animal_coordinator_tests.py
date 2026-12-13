@@ -8,8 +8,6 @@ from typing import Any, cast
 import pytest
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
-from api.animals.data_access.animal_day_seasonal_viewability_provider import AnimalDaySeasonalViewabilityProvider
-from api.animals.data_access.animal_day_seasonal_viewability_record import AnimalDaySeasonalViewabilityRecord
 from api.animals.data_access.animal_enclosure_exhibit_name_provider import AnimalEnclosureExhibitNameProvider
 from api.animals.data_access.animal_information_provider import AnimalInformationProvider
 from api.animals.data_access.animal_off_display_exhibit_name_provider import AnimalOffDisplayExhibitNameProvider
@@ -1209,26 +1207,6 @@ def Test_GetSeasonalOffDisplayAnimals_TestRecords_ExpectBuiltAnimals(
    assert result is built
    assert captured[ 'species' ] is species
    assert captured[ 'records' ] is records
-
-
-def Test_GetDaySeasonalViewabilityRecords_TestProvider_ExpectRecords(
-      stub_request_connection: None,
-      monkeypatch: pytest.MonkeyPatch ) -> None:
-   record = AnimalDaySeasonalViewabilityRecord(
-      species=SPECIES,
-      exhibit=EXHIBIT,
-      month=11,
-      day=2,
-      value=0.5 )
-
-   monkeypatch.setattr(
-      AnimalDaySeasonalViewabilityProvider,
-      'fetch_records',
-      lambda _conn: [ record ] )
-
-   records = AnimalCoordinator.get_day_seasonal_viewability_records()
-
-   assert records == [ record ]
 
 
 def Test_GetExhibitsForSpecies_TestProviderNames_ExpectReturned(

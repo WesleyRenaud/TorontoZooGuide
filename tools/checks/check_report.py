@@ -4,7 +4,6 @@ from datetime import date
 
 from api.app_string_provider import AppStringProvider
 from api.shared.date_values import DateValues
-from .date_span import DateSpan
 
 
 class CheckReport():
@@ -53,26 +52,6 @@ class CheckReport():
             print( item )
 
       print()
-
-
-   @classmethod
-   def report_differences(
-         cls,
-         heading: str,
-         website_only: list[ str ],
-         app_only: list[ str ] ) -> None:
-      print( heading )
-      print()
-      cls.print_category( 'checks.websiteOnly', website_only )
-      cls.print_category( 'checks.appOnly', app_only )
-
-
-   @classmethod
-   def count_differences(
-         cls,
-         website_only: list[ str ],
-         app_only: list[ str ] ) -> int:
-      return len( website_only ) + len( app_only )
 
 
    @classmethod
@@ -156,26 +135,3 @@ class CheckReport():
          )
 
       return cls.text( 'checks.setScheduleFrom' ) + shown + cls.text( 'checks.period' )
-
-
-   @classmethod
-   def date_spans( cls, dates: list[ date ] ) -> list[ DateSpan ]:
-      ordered = sorted( dates )
-      spans = [ DateSpan( start=ordered[ 0 ], end=ordered[ 0 ] ) ]
-
-      for current in ordered[ 1: ]:
-         if spans[ -1 ].is_next_day( current ):
-            spans[ -1 ] = spans[ -1 ].extended_to( current )
-            continue
-
-         spans.append( DateSpan( start=current, end=current ) )
-
-      return spans
-
-
-   @classmethod
-   def format_date_list( cls, dates: list[ date ] ) -> str:
-      return AppStringProvider.values()[ 'format.listJoin' ].join(
-         cls.format_date_span( span.start, span.end )
-         for span in cls.date_spans( dates )
-      )

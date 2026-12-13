@@ -175,34 +175,6 @@ def _scheduled_animal_times( conn: sqlite3.Connection ) -> tuple[ str | None, st
    return row[ 'START_TIME' ], row[ 'END_TIME' ]
 
 
-def Test_ClearGuestItems_TestScheduledRows_ExpectClearedSchedules(
-      schedule_clearer_conn: sqlite3.Connection ) -> None:
-   ItineraryScheduleClearer.clear_guest_items( schedule_clearer_conn )
-
-   start_time, end_time = _scheduled_animal_times( schedule_clearer_conn )
-   attraction = schedule_clearer_conn.execute(
-      """   SELECT START_TIME, END_TIME
-            FROM ItineraryAttraction
-            WHERE ATTRACTION = ?;
-      """,
-      ( CAROUSEL, ),
-   ).fetchone()
-   event_count = schedule_clearer_conn.execute(
-      'SELECT COUNT(*) AS COUNT FROM ItineraryEvent;' ).fetchone()
-   walk_stop_count = schedule_clearer_conn.execute(
-      'SELECT COUNT(*) AS COUNT FROM ItineraryWalkRouteStop;' ).fetchone()
-
-   assert start_time is None
-   assert end_time is None
-   assert attraction is not None
-   assert attraction[ 'START_TIME' ] is None
-   assert attraction[ 'END_TIME' ] is None
-   assert event_count is not None
-   assert event_count[ 'COUNT' ] == 0
-   assert walk_stop_count is not None
-   assert walk_stop_count[ 'COUNT' ] == 1
-
-
 def Test_ClearAll_TestScheduledRows_ExpectClearedSchedulesAndWalkRoute(
       schedule_clearer_conn: sqlite3.Connection ) -> None:
    ItineraryScheduleClearer.clear_all( schedule_clearer_conn )

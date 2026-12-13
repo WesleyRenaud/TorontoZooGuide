@@ -41,7 +41,7 @@ def Test_UrlsForEntry_TestMissingFile_ExpectEmpty() -> None:
 
 
 def Test_UrlsForEntry_TestCalledTwice_ExpectReusesGraph() -> None:
-   ModulePreloadBuilder.clear_cache()
+   ModulePreloadBuilder.graphs.clear()
 
    first = ModulePreloadBuilder.urls_for_entry( ANIMALS_ENTRY )
    second = ModulePreloadBuilder.urls_for_entry( ANIMALS_ENTRY )
@@ -52,7 +52,7 @@ def Test_UrlsForEntry_TestCalledTwice_ExpectReusesGraph() -> None:
 
 
 def Test_UrlsForEntry_TestDynamicImport_ExpectIncludesTarget() -> None:
-   ModulePreloadBuilder.clear_cache()
+   ModulePreloadBuilder.graphs.clear()
 
    urls = ModulePreloadBuilder.urls_for_entry( './scripts/mainItineraryBootstrap.js' )
 
@@ -64,7 +64,7 @@ def Test_UrlsForEntry_TestImportCycle_ExpectEachFileOnce( tmp_path: Path ) -> No
    second = tmp_path / 'second.js'
    first.write_text( "import './second.js'\n", encoding='utf-8' )
    second.write_text( "import './first.js'\n", encoding='utf-8' )
-   ModulePreloadBuilder.clear_cache()
+   ModulePreloadBuilder.graphs.clear()
 
    urls = ModulePreloadBuilder.urls_for_entry( str( first ) )
 
@@ -76,7 +76,7 @@ def Test_UrlsForEntry_TestExtensionlessImport_ExpectAddsJs( tmp_path: Path ) -> 
    dependency = tmp_path / 'dependency.js'
    entry.write_text( 'import "./dependency"\n', encoding='utf-8' )
    dependency.write_text( 'export const value = 1\n', encoding='utf-8' )
-   ModulePreloadBuilder.clear_cache()
+   ModulePreloadBuilder.graphs.clear()
 
    urls = ModulePreloadBuilder.urls_for_entry( str( entry ) )
 
@@ -86,7 +86,7 @@ def Test_UrlsForEntry_TestExtensionlessImport_ExpectAddsJs( tmp_path: Path ) -> 
 def Test_UrlsForEntry_TestMissingImport_ExpectSkipsIt( tmp_path: Path ) -> None:
    entry = tmp_path / 'entry.js'
    entry.write_text( "import './missing.js'\n", encoding='utf-8' )
-   ModulePreloadBuilder.clear_cache()
+   ModulePreloadBuilder.graphs.clear()
 
    urls = ModulePreloadBuilder.urls_for_entry( str( entry ) )
 
@@ -96,7 +96,7 @@ def Test_UrlsForEntry_TestMissingImport_ExpectSkipsIt( tmp_path: Path ) -> None:
 def Test_UrlsForEntry_TestChangedFile_ExpectRebuilds( tmp_path: Path ) -> None:
    entry = tmp_path / 'entry.js'
    entry.write_text( 'export const value = 1\n', encoding='utf-8' )
-   ModulePreloadBuilder.clear_cache()
+   ModulePreloadBuilder.graphs.clear()
    first = ModulePreloadBuilder.urls_for_entry( str( entry ) )
    later = time.time() + 5
    os.utime( entry, ( later, later ) )

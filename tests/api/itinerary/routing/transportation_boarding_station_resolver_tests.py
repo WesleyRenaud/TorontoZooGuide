@@ -36,13 +36,6 @@ TRANSPORTATION_LEGS = [
 ]
 
 
-def Test_BoardingStationForLegs_TestMultiLegRide_ExpectFirstFromStation() -> None:
-   station = TransportationBoardingStationResolver.boarding_station_for_legs(
-      TRANSPORTATION_LEGS )
-
-   assert station == TRANSPORTATION_LEGS[ Position.FIRST ].from_station
-
-
 def Test_StationForLegs_TestOnboardingEndpoint_ExpectFirstFromStation() -> None:
    station = TransportationBoardingStationResolver.station_for_legs(
       TRANSPORTATION_LEGS,

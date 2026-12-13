@@ -121,38 +121,6 @@ class UpdateProvider():
 
 
    @classmethod
-   def fetch_closure_update(
-         cls,
-         conn: Types.Connection,
-         title: str,
-         start_date: Types.DateKey ) -> Update | None:
-      cur = conn.cursor()
-
-      try:
-         row = cur.execute(
-            """   SELECT
-                     TITLE,
-                     DESCRIPTION,
-                     UPDATE_TYPE,
-                     START_DATE,
-                     END_DATE
-                  FROM ZooUpdate
-                  WHERE TITLE = ?
-                     AND START_DATE = ?
-                     AND UPDATE_TYPE = ?;
-            """,
-            ( title, start_date, UpdateType.CLOSURE.value ) ).fetchone()
-
-         if row == None:
-            return None
-
-         return UpdateMapper.map_record( row )
-
-      finally:
-         cur.close()
-
-
-   @classmethod
    def fetch_current_closures(
          cls,
          conn: Types.Connection,

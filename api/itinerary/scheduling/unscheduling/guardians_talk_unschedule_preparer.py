@@ -4,10 +4,8 @@ from ..core.time_block import TimeBlock
 from ..core.time_block_builder import TimeBlockBuilder
 from ...data_access.itinerary_name_key_builder import ItineraryNameKeyBuilder
 from ...data_access.saved_itinerary import SavedItinerary
-from ...data_access.validated_itinerary import ValidatedItinerary
 from .fixed_time_activity_unschedule_preparer import FixedTimeActivityUnschedulePreparer
 from ....models.guardians_talk_diff import GuardiansTalkDiff
-from ....types import Types
 
 
 class GuardiansTalkUnschedulePreparer():
@@ -53,37 +51,5 @@ class GuardiansTalkUnschedulePreparer():
          saved_itinerary: SavedItinerary,
          new_guardians_talks: list[ GuardiansTalkDiff ] ) -> bool:
       return FixedTimeActivityUnschedulePreparer.saved_itinerary_has_overlap(
-         saved_itinerary,
-         cls.time_blocks( new_guardians_talks ) )
-
-
-   @classmethod
-   def prepare_validated_for_reschedule(
-         cls,
-         validated_itinerary: ValidatedItinerary,
-         new_guardians_talks: list[ GuardiansTalkDiff ] ) -> ValidatedItinerary:
-      return FixedTimeActivityUnschedulePreparer.prepare_validated_for_reschedule(
-         validated_itinerary,
-         cls.time_blocks( new_guardians_talks ) )
-
-
-   @classmethod
-   def apply_to_validated_itinerary(
-         cls,
-         validated_itinerary: ValidatedItinerary,
-         new_guardians_talks: list[ GuardiansTalkDiff ] ) -> ValidatedItinerary:
-      return cls.prepare_validated_for_reschedule(
-         validated_itinerary,
-         new_guardians_talks )
-
-
-   @classmethod
-   def clear_overlapping_saved_schedules(
-         cls,
-         cur: Types.Cursor,
-         saved_itinerary: SavedItinerary,
-         new_guardians_talks: list[ GuardiansTalkDiff ] ) -> None:
-      FixedTimeActivityUnschedulePreparer.clear_overlapping_saved_schedules(
-         cur,
          saved_itinerary,
          cls.time_blocks( new_guardians_talks ) )

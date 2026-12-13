@@ -187,6 +187,7 @@ def Test_FindSavedItineraryScheduleItemRow_TestEventType_ExpectEventRow() -> Non
 def Test_FindSavedItineraryScheduleItemRow_TestWildEncounterKey_ExpectMatchingStart() -> None:
    encounter_name = 'African Rainforest'
    start_time = '3:30 PM'
+   key_start_time = '15:30'
    duration_minutes = 45
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    encounter_row = ItineraryWildEncounterRecord(
@@ -204,7 +205,7 @@ def Test_FindSavedItineraryScheduleItemRow_TestWildEncounterKey_ExpectMatchingSt
       wild_encounter_rows=( encounter_row, ) )
    schedule_item_key = WildEncounterScheduleItemKey(
       name=encounter_name,
-      start_time=DateValues.format_time_value( start_time ) )
+      start_time=key_start_time )
 
    row = SavedItineraryScheduleItemRowFinder.find_saved_itinerary_schedule_item_row(
       saved_itinerary,
@@ -219,7 +220,7 @@ def Test_FindSavedItineraryScheduleItemRow_TestWildEncounterDifferentStart_Expec
    encounter_name = 'African Rainforest'
    start_time = '3:30 PM'
    duration_minutes = 45
-   other_start_time = '2:00 PM'
+   other_start_time = '14:00'
    encounter_row = ItineraryWildEncounterRecord(
       wild_encounter=encounter_name,
       start_time=start_time,
@@ -235,7 +236,7 @@ def Test_FindSavedItineraryScheduleItemRow_TestWildEncounterDifferentStart_Expec
       wild_encounter_rows=( encounter_row, ) )
    schedule_item_key = WildEncounterScheduleItemKey(
       name=encounter_name,
-      start_time=DateValues.format_time_value( other_start_time ) )
+      start_time=other_start_time )
 
    row = SavedItineraryScheduleItemRowFinder.find_saved_itinerary_schedule_item_row(
       saved_itinerary,

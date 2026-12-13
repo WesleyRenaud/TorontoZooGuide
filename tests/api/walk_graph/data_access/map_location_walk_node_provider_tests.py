@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import asdict
 import json
 from pathlib import Path
 
@@ -35,10 +36,10 @@ def Test_FetchRecords_TestJsonFiles_ExpectParsedAndSortedRecords( tmp_path: Path
    attraction_path = tmp_path / 'attraction_walk_nodes.json'
    guardians_talk_path = tmp_path / 'guardians_talk_walk_nodes.json'
    attraction_path.write_text(
-      json.dumps( [ ATTRACTION_RECORD.to_json() ] ),
+      json.dumps( [ asdict( ATTRACTION_RECORD ) ] ),
       encoding='utf-8' )
    guardians_talk_path.write_text(
-      json.dumps( [ GUARDIANS_TALK_RECORD.to_json() ] ),
+      json.dumps( [ asdict( GUARDIANS_TALK_RECORD ) ] ),
       encoding='utf-8' )
 
    records = MapLocationWalkNodeProvider.fetch_records(

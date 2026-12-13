@@ -42,17 +42,6 @@ def Test_Build_TestSpeciesQuery_ExpectMatchingAnimalOnly() -> None:
    assert [ animal.species for animal in matches ] == [ zebra.species ]
 
 
-def Test_FilterMatchingQuery_TestSpeciesQuery_ExpectMatchingAnimalOnly() -> None:
-   zebra = _animal( species='Zebra', exhibit='Africa Savanna' )
-   african_lion = _animal( species='African Lion', exhibit='Africa Savanna' )
-   animals = [ zebra, african_lion ]
-   query = 'zebra'
-
-   matches = AnimalsMatchingQueryBuilder.filter_matching_query( animals, query )
-
-   assert [ animal.species for animal in matches ] == [ zebra.species ]
-
-
 def Test_SortBySpeciesAndExhibit_TestMixedExhibits_ExpectSpeciesThenExhibitOrder() -> None:
    tundra_zebra = _animal(
       species='Zebra',

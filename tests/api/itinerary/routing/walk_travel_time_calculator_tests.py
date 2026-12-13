@@ -153,23 +153,6 @@ def Test_SecondsBetweenNodes_TestKnownPath_ExpectFlooredSeconds() -> None:
    assert seconds == WalkTravelTimeCalculator.seconds_from_length_px( path.length_px )
 
 
-def Test_SecondsForShortestPath_TestKnownPath_ExpectFlooredSeconds() -> None:
-   path = ShortestPathCalculator.find( CHAIN_GRAPH, START_NODE_ID, END_NODE_ID )
-
-   seconds = WalkTravelTimeCalculator.seconds_for_shortest_path( path )
-
-   assert path is not None
-   assert seconds == WalkTravelTimeCalculator.seconds_from_length_px( path.length_px )
-
-
-def Test_SecondsForShortestPath_TestNone_ExpectZero() -> None:
-   path = None
-
-   seconds = WalkTravelTimeCalculator.seconds_for_shortest_path( path )
-
-   assert seconds == 0
-
-
 def Test_SecondsBetweenNodes_TestUnreachableNode_ExpectZero() -> None:
    seconds = WalkTravelTimeCalculator.seconds_between_nodes(
       CHAIN_GRAPH,

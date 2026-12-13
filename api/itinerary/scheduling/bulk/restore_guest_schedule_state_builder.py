@@ -13,19 +13,6 @@ from ..unscheduling.itinerary_schedule_clearer import ItineraryScheduleClearer
 
 class RestoreGuestScheduleStateBuilder():
    @classmethod
-   def snapshot(
-         cls,
-         conn: Types.Connection,
-         saved_itinerary: SavedItinerary ) -> tuple[
-            SavedItinerary,
-            ItineraryWalkRoute,
-         ]:
-      return (
-         saved_itinerary,
-         ItineraryWalkRouteProvider.fetch_itinerary_walk_route( conn ) )
-
-
-   @classmethod
    def restore(
          cls,
          conn: Types.Connection,

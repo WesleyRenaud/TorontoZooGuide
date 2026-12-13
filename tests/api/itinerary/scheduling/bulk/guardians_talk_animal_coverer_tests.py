@@ -638,69 +638,6 @@ def Test_Apply_TestEmptyCoveredDict_ExpectNoDatabaseChange(
    assert row[ 'START_TIME' ] is None
 
 
-def Test_UncoverForTalk_TestCoveredAnimal_ExpectScheduleCleared(
-      lion_coverer_conn: sqlite3.Connection,
-      monkeypatch: pytest.MonkeyPatch ) -> None:
-   monkeypatch.setattr(
-      'api.itinerary.scheduling.bulk.guardians_talk_animal_coverer.GuardiansTalkAnimalProvider.fetch_animal_links',
-      lambda conn, talk_name, **_kwargs: [ LION_LINK ] if talk_name == LION_TALK else [] )
-   covered = GuardiansTalkAnimalCoverer.keys_to_cover(
-      lion_coverer_conn,
-      [ _lion_loop_pin() ],
-      [ LION_ROW ],
-   )
-   GuardiansTalkAnimalCoverer.apply( lion_coverer_conn, covered )
-
-   cur = lion_coverer_conn.cursor()
-   uncovered = GuardiansTalkAnimalCoverer.uncover_for_talk(
-      cur,
-      lion_coverer_conn,
-      talk_name=LION_TALK,
-      animal_rows=[
-         ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
-            covered_by_talk=True,
-            start_time='11:00 AM',
-            end_time='11:30 AM',
-         ),
-      ],
-   )
-   lion_coverer_conn.commit()
-   cur.close()
-
-   assert len( uncovered ) == 1
-   row = lion_coverer_conn.execute(
-      """   SELECT COVERED_BY_TALK, START_TIME, END_TIME
-            FROM ItineraryAnimal
-            WHERE SPECIES = 'African Lion';
-      """,
-   ).fetchone()
-
-   assert row is not None
-   assert row[ 'START_TIME' ] is None
-   assert row[ 'END_TIME' ] is None
-
-
-def Test_UncoverForTalk_TestNotCoveredAnimal_ExpectEmpty(
-      lion_coverer_conn: sqlite3.Connection,
-      monkeypatch: pytest.MonkeyPatch ) -> None:
-   monkeypatch.setattr(
-      'api.itinerary.scheduling.bulk.guardians_talk_animal_coverer.GuardiansTalkAnimalProvider.fetch_animal_links',
-      lambda conn, talk_name, **_kwargs: [ LION_LINK ] if talk_name == LION_TALK else [] )
-
-   cur = lion_coverer_conn.cursor()
-   uncovered = GuardiansTalkAnimalCoverer.uncover_for_talk(
-      cur,
-      lion_coverer_conn,
-      talk_name=LION_TALK,
-      animal_rows=[ LION_ROW ],
-   )
-   cur.close()
-
-   assert uncovered == []
-
-
 def Test_RestoreAfterRemoved_TestMissingDuration_ExpectScheduleCleared(
       lion_coverer_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:

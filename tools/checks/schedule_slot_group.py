@@ -3,7 +3,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import time
 
-from api.app_string_provider import AppStringProvider
 from api.shared.calendar_dates import CalendarDates
 from api.shared.date_values import DateValues
 from .schedule_slot import ScheduleSlot
@@ -40,11 +39,3 @@ class ScheduleSlotGroup:
          cls( time=slot_time, slots=frozenset( grouped ) )
          for slot_time, grouped in sorted( by_time.items() )
       ]
-
-
-   @classmethod
-   def describe( cls, slots: set[ ScheduleSlot ] ) -> str:
-      return AppStringProvider.values()[ 'format.semicolonJoin' ].join(
-         group.description()
-         for group in cls.from_slots( slots )
-      )

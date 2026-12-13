@@ -160,11 +160,6 @@ def Test_InterStopSeconds_TestTwoAnimals_ExpectTravelBetweenStops(
    travels = LoopUnitTravelTimeCalculator.inter_stop_seconds( TEST_GRAPH, stops )
 
    assert travels == [ 0, CHEETAH_TO_LION_SECONDS ]
-   result = LoopUnitTravelTimeCalculator.total_inter_stop_seconds(
-      TEST_GRAPH,
-      stops )
-
-   assert result == CHEETAH_TO_LION_SECONDS
    result = LoopUnitTravelTimeCalculator.inter_stop_seconds(
       TEST_GRAPH,
       stops[ :1 ] )

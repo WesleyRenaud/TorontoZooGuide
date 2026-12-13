@@ -28,47 +28,6 @@ class WalkGraphSpurBuilder():
 
 
    @classmethod
-   def index_for_viewing_node_ids(
-         cls,
-         spurs: list[ WalkGraphSpur ],
-         viewing_node_ids: list[ str ] ) -> int | None:
-      best_index: int | None = None
-      best_overlap = 0
-
-      for index, spur in enumerate( spurs ):
-         overlap = sum(
-            1
-            for node_id in viewing_node_ids
-            if node_id in spur.node_ids
-         )
-
-         if overlap > best_overlap:
-            best_overlap = overlap
-            best_index = index
-
-      if best_overlap == 0:
-         return None
-
-      return best_index
-
-
-   @classmethod
-   def is_active(
-         cls,
-         spur: WalkGraphSpur,
-         current_node_id: str,
-         distances_from_current: dict[ str, float ] ) -> bool:
-      if current_node_id in spur.node_ids:
-         return True
-
-      return any(
-         distances_from_current.get( attachment_node_id, float( 'inf' ) )
-            <= SPUR_ATTACHMENT_ACTIVATION_RADIUS_PX
-         for attachment_node_id in spur.attachment_node_ids
-      )
-
-
-   @classmethod
    def _from_graph( cls, graph: WalkGraph ) -> list[ WalkGraphSpur ]:
       adjacency = WalkGraphAdjacencyBuilder.build( graph )
       entrance_node_id = str( graph[ 'entrance_node_id' ] )

@@ -157,48 +157,6 @@ class CalendarDates:
 
 
    @staticmethod
-   def get_day_of_year( month: str, day: int ) -> int:
-      month_index = CalendarDates.normalize_month( month )
-
-      if month_index is None:
-         raise KeyError( month )
-
-      doy = sum( CalendarDates.DAYS_IN_MONTH[ :month_index - 1 ] )
-      return doy + ( day - 1 )
-
-
-   @staticmethod
-   def get_next_month( month: str ) -> str | None:
-      month_index = CalendarDates.normalize_month( month )
-
-      if month_index is None:
-         return None
-
-      next_index = 1 if month_index == 12 else month_index + 1
-      return CalendarDates.MONTH_ABBREVIATIONS[ next_index - 1 ]
-
-
-   @staticmethod
-   def get_number_of_days_in_month( month: str ) -> int | None:
-      month_index = CalendarDates.normalize_month( month )
-
-      if month_index is None:
-         return None
-
-      return CalendarDates.DAYS_IN_MONTH[ month_index - 1 ]
-
-
-   @staticmethod
-   def is_peak_season_month( month: Types.MonthInput ) -> bool:
-      month = CalendarDates.normalize_month( month )
-
-      if month >= 5 and month <= 10:
-         return True
-
-      return False
-
-
-   @staticmethod
    def is_christmas( d: date ) -> bool:
       return d.month == 12 and d.day == 25
 
@@ -233,22 +191,6 @@ class CalendarDates:
 
 
    @staticmethod
-   def next_weekday_date( d: date ) -> date:
-      while CalendarDates.is_weekend_or_holiday( d=d ):
-         d += timedelta( days=1 )
-
-      return d
-
-
-   @staticmethod
-   def next_weekend_or_holiday_date( d: date ) -> date:
-      while not CalendarDates.is_weekend_or_holiday( d=d ):
-         d += timedelta( days=1 )
-
-      return d
-
-
-   @staticmethod
    def one_day_earlier( day: date ) -> date:
       return day - timedelta( days=1 )
 
@@ -279,14 +221,6 @@ class CalendarDates:
          return 12
 
       return month - 1
-
-
-   @staticmethod
-   def next_month_start( year: int, month: int ) -> date:
-      if month == 12:
-         return date( year + 1, 1, 1 )
-
-      return date( year, month + 1, 1 )
 
 
    @staticmethod

@@ -84,41 +84,6 @@ class GuardiansTalkAnimalCoverer():
 
 
    @classmethod
-   def uncover_for_talk(
-         cls,
-         cur: Types.Cursor,
-         conn: Types.Connection,
-         *,
-         talk_name: str,
-         animal_rows: list[ ItineraryAnimalRecord ],
-         enclosure_name: str | None = None,
-      ) -> list[ ItineraryAnimalRecord ]:
-      animal_by_key = {
-         animal_row.viewing_spot_key(): animal_row
-         for animal_row in animal_rows
-      }
-      uncovered: list[ ItineraryAnimalRecord ] = []
-
-      for link in GuardiansTalkAnimalProvider.fetch_animal_links(
-            conn,
-            talk_name,
-            enclosure_name=enclosure_name ):
-         animal_row = animal_by_key.get( link.viewing_spot_key() )
-
-         if animal_row is None or not animal_row.covered_by_talk:
-            continue
-
-         UnscheduleItineraryItemProvider.clear_itinerary_animal_schedule(
-            cur,
-            species=animal_row.species,
-            exhibit=animal_row.exhibit,
-            enclosure_name=animal_row.enclosure_name )
-         uncovered.append( animal_row )
-
-      return uncovered
-
-
-   @classmethod
    def restore_after_removed(
          cls,
          cur: Types.Cursor,

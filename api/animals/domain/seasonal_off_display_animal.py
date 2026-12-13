@@ -15,17 +15,6 @@ class SeasonalOffDisplayAnimal:
    off_for_season: bool
 
 
-   @classmethod
-   def species_name( cls, name: str, animals: list[ SeasonalOffDisplayAnimal ] ) -> str:
-      folded = name.casefold()
-
-      for animal in animals:
-         if animal.name.casefold() == folded:
-            return animal.name
-
-      return name
-
-
    def off_for_season_on( self, today: date ) -> bool:
       if not self.is_off_display or not self.off_for_season:
          return False

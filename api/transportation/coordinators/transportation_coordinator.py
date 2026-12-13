@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from datetime import date
-
 from ..data_access.closed_transportation_station_name_provider import ClosedTransportationStationNameProvider
 from ..data_access.transportation_active_route_provider import TransportationActiveRouteProvider
 from ..data_access.transportation_provider import TransportationProvider
@@ -21,7 +19,6 @@ from ..scheduling.transportation_current_route_schedule_builder import Transport
 from ..scheduling.zoomobile_season import ZoomobileSeason
 from ..search.transportation_stations_matching_query_builder import TransportationStationsMatchingQueryBuilder
 from ..search.transportations_matching_query_builder import TransportationsMatchingQueryBuilder
-from ...shared.calendar_dates import CalendarDates
 from ...shared.calendar_dates import DateValues
 from ...shared.enums.transportation_name import TransportationName
 from ...shared.opening_schedule_visit_context_resolver import OpeningScheduleVisitContextResolver
@@ -200,44 +197,6 @@ class TransportationCoordinator():
             year=route_context.target_date.year,
             transportation_stations_to_include=transportation_stations_to_include,
             transportation=transportation ) )
-
-
-   @classmethod
-   def get_active_transportation_route(
-         cls,
-         target_date: date,
-         transportation: str = TransportationName.ZOOMOBILE ) -> str | None:
-      route = TransportationActiveRouteProvider.fetch_active_transportation_route(
-         RequestConnectionProvider.get(),
-         transportation,
-         target_date=target_date )
-
-      if not ActiveTransportationRouteBuilder.is_valid_transportation_route(
-            route,
-            cls.get_transportation_route_ids( transportation ) ):
-         return None
-
-      return route
-
-
-   @classmethod
-   def get_transportation_day_route(
-         cls,
-         month: Types.MonthInput,
-         transportation: str = TransportationName.ZOOMOBILE ) -> str | None:
-      month_number = CalendarDates.normalize_month( month )
-
-      if month_number is None:
-         return None
-
-      route = ZoomobileSeason.route_for( transportation, month_number )
-
-      if not ActiveTransportationRouteBuilder.is_valid_transportation_route(
-            route,
-            cls.get_transportation_route_ids( transportation ) ):
-         return None
-
-      return route
 
 
    @classmethod

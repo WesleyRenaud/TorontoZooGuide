@@ -64,42 +64,6 @@ class GuardiansTalkCancellationProvider():
 
 
    @classmethod
-   def fetch_occurrence_is_cancelled(
-         cls,
-         conn: Types.Connection,
-         talk_name: str,
-         location: str,
-         cancellation_date: Types.DateKey,
-         talk_time: str,
-         *,
-         enclosure_name: str ) -> bool:
-      cur = conn.cursor()
-
-      try:
-         cancellation_data = cur.execute(
-            """   SELECT 1
-                     FROM GuardiansTalkCancellation
-                     WHERE TALK_NAME = ?
-                     AND LOCATION = ?
-                     AND ENCLOSURE_NAME IS ?
-                     AND CANCELLATION_DATE = ?
-                     AND TALK_TIME = ?;
-               """,
-            (
-               talk_name,
-               location,
-               enclosure_name,
-               cancellation_date,
-               talk_time,
-            ) )
-
-         return cancellation_data.fetchone() != None
-
-      finally:
-         cur.close()
-
-
-   @classmethod
    def save_cancellation(
          cls,
          conn: Types.Connection,

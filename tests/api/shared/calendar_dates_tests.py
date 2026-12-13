@@ -322,103 +322,6 @@ def Test_ScheduleIncludesWeekday_TestIndexPastSunday_ExpectFalse() -> None:
    assert included is False
 
 
-@pytest.mark.parametrize(
-   'month, day',
-   [
-      ( 'JAN', 1 ),
-      ( 'FEB', 1 ),
-      ( 'MAR', 1 ),
-      ( 'APR', 15 ),
-      ( 'JUN', 15 ),
-      ( 'DEC', 31 ),
-   ]
-)
-def Test_get_day_of_year( month: str, day: int ) -> None:
-   year = 2026
-
-   day_of_year = CalendarDates.get_day_of_year( month, day )
-
-   assert day_of_year == date(
-      year,
-      CalendarDates.resolve_visit_calendar_month( month ),
-      day ).timetuple().tm_yday - 1
-
-
-def Test_GetDayOfYear_TestInvalidMonth_ExpectKeyError() -> None:
-   month = 'NotAMonth'
-
-   with pytest.raises( KeyError ):
-      CalendarDates.get_day_of_year( month, 1 )
-
-
-@pytest.mark.parametrize(
-   'month, expected',
-   [
-      ( 'Jan', 'Feb' ),
-      ( 'JAN', 'Feb' ),
-      ( 'Feb', 'Mar' ),
-      ( 'MAR', 'Apr' ),
-      ( 'Apr', 'May' ),
-      ( 'MAY', 'Jun' ),
-      ( 'Jun', 'Jul' ),
-      ( 'JUL', 'Aug' ),
-      ( 'Aug', 'Sep' ),
-      ( 'SEP', 'Oct' ),
-      ( 'Oct', 'Nov' ),
-      ( 'NOV', 'Dec' ),
-      ( 'Dec', 'Jan' ),
-      ( 'DEC', 'Jan' ),
-      ( 'BadMonth', None ),
-   ]
-)
-def Test_get_next_month( month: str, expected: str | None ) -> None:
-   next_month = CalendarDates.get_next_month( month )
-
-   assert next_month == expected
-
-
-@pytest.mark.parametrize(
-   'month, expected',
-   [
-      ( 'JAN', 31 ),
-      ( 'Jan', 31 ),
-      ( 'MAR', 31 ),
-      ( 'APR', 30 ),
-      ( 'Apr', 30 ),
-      ( 'JUN', 30 ),
-      ( 'SEP', 30 ),
-      ( 'NOV', 30 ),
-      ( 'FEB', 28 ),
-      ( 'Feb', 28 ),
-      ( 'BadMonth', None ),
-   ]
-)
-def Test_get_number_of_days_in_month( month: str, expected: int | None ) -> None:
-   days = CalendarDates.get_number_of_days_in_month( month )
-
-   assert days == expected
-
-
-@pytest.mark.parametrize(
-   'month, expected',
-   [
-      ( 5, True ),
-      ( 6, True ),
-      ( 10, True ),
-      ( 'May', True ),
-      ( 'October', True ),
-      ( 4, False ),
-      ( 11, False ),
-      ( 'April', False ),
-      ( 'November', False ),
-   ]
-)
-def Test_is_peak_season_month( month: Types.MonthInput, expected: bool ) -> None:
-   is_peak = CalendarDates.is_peak_season_month( month )
-
-   assert is_peak is expected
-
-
 def Test_GetEasterDate_TestYear2026_ExpectAprilFifth() -> None:
    year = 2026
 
@@ -518,24 +421,6 @@ def Test_IsHoliday_TestMidJune_ExpectFalse() -> None:
    assert is_holiday is False
 
 
-def Test_NextWeekdayDate_TestFromSaturday_ExpectMonday() -> None:
-   saturday = date( 2026, 6, 20 )
-
-   next_weekday = CalendarDates.next_weekday_date( saturday )
-
-   assert next_weekday.weekday() < 5
-   assert CalendarDates.is_holiday( next_weekday ) is False
-   assert next_weekday > saturday
-
-
-def Test_NextWeekdayDate_TestFromMonday_ExpectSameDate() -> None:
-   monday = date( 2026, 6, 15 )
-
-   next_weekday = CalendarDates.next_weekday_date( monday )
-
-   assert next_weekday == monday
-
-
 def Test_UpcomingMonthStart_TestAprilStillAhead_ExpectThisApril() -> None:
    assert CalendarDates.upcoming_month_start( 4, date( 2026, 2, 10 ) ) == date( 2026, 4, 1 )
 
@@ -550,14 +435,6 @@ def Test_PreviousMonth_TestJanuary_ExpectDecember() -> None:
 
 def Test_PreviousMonth_TestMay_ExpectApril() -> None:
    assert CalendarDates.previous_month( 5 ) == 4
-
-
-def Test_NextMonthStart_TestApril_ExpectMay1() -> None:
-   assert CalendarDates.next_month_start( 2026, 4 ) == date( 2026, 5, 1 )
-
-
-def Test_NextMonthStart_TestDecember_ExpectJanuary1() -> None:
-   assert CalendarDates.next_month_start( 2026, 12 ) == date( 2027, 1, 1 )
 
 
 def Test_OneDayEarlier_TestNovember2_ExpectNovember1() -> None:
@@ -586,31 +463,6 @@ def Test_OneMonthLater_TestJanuary31_ExpectFebruary28() -> None:
 
 def Test_OneMonthLater_TestDecember11_ExpectJanuary11() -> None:
    assert CalendarDates.one_month_later( date( 2026, 12, 11 ) ) == date( 2027, 1, 11 )
-
-
-def Test_NextWeekendOrHolidayDate_TestFromWeekday_ExpectWeekendOrHoliday() -> None:
-   weekday = date( 2026, 6, 15 )
-
-   next_date = CalendarDates.next_weekend_or_holiday_date( weekday )
-
-   assert CalendarDates.is_weekend_or_holiday( next_date )
-   assert next_date >= weekday
-
-
-def Test_NextWeekendOrHolidayDate_TestFromSaturday_ExpectSameDate() -> None:
-   saturday = date( 2026, 6, 20 )
-
-   next_date = CalendarDates.next_weekend_or_holiday_date( saturday )
-
-   assert next_date == saturday
-
-
-def Test_NextWeekendOrHolidayDate_TestFromHoliday_ExpectSameDate() -> None:
-   canada_day = date( 2026, 7, 1 )
-
-   next_date = CalendarDates.next_weekend_or_holiday_date( canada_day )
-
-   assert next_date == canada_day
 
 
 def Test_ResolveVisitCalendarMonth_TestNormalizeReturnsNone_ExpectValueError(
