@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import { FormatString } from '../../scripts/strings/formatString.js';
+import { LintStrings } from '../../scripts/strings/lintStrings.js';
 
 export class JsImportStyle {
    static rootDirs = [path.resolve('scripts'), path.resolve('tools/lint')];
@@ -127,9 +129,11 @@ export class JsImportStyle {
 
          if (namedImports.length > 1) {
             hasMultiNamedImport = true;
-            this.violations.push(
-               `${relativePath}: import only one name per module (found ${namedImports.length}: ${namedImports.join(', ')}); use Class.member`
-            );
+            this.violations.push(FormatString.formatString(LintStrings.lint.messages.jsImportOneName, {
+               path: relativePath,
+               count: namedImports.length,
+               names: namedImports.join(', '),
+            }));
          }
       });
 
@@ -158,11 +162,11 @@ export class JsImportStyle {
       this.rootDirs.forEach(dir => this.walk(dir));
 
       if (this.violations.length > 0 && !this.shouldFix) {
-         console.error('JavaScript import style violations:');
+         console.error(FormatString.formatString(LintStrings.lint.messages.jsImportHeader));
          this.violations.forEach(file => {
             console.error(file);
          });
-         console.error('Run `node tools/lint/jsImportStyle.js --fix` to alphabetize single-name imports.');
+         console.error(FormatString.formatString(LintStrings.lint.messages.jsImportFix));
          process.exit(1);
       }
       return 0;

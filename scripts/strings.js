@@ -3,6 +3,7 @@ import { CommonStrings } from './strings/commonStrings.js';
 import { ConsoleStrings } from './strings/consoleStrings.js';
 import { GuestStatusStrings } from './strings/guestStatusStrings.js';
 import { ItineraryStrings } from './strings/itineraryStrings.js';
+import { LintStrings } from './strings/lintStrings.js';
 import { MapStrings } from './strings/mapStrings.js';
 import { PageStrings } from './strings/pageStrings.js';
 
@@ -21,6 +22,7 @@ export class Strings {
    static loadErrors = ConsoleStrings.loadErrors;
    static labels = CommonStrings.labels;
    static likelihood = CommonStrings.likelihood;
+   static lint = LintStrings.lint;
    static map = MapStrings.map;
    static placeholders = ConsoleStrings.placeholders;
    static textareas = ConsoleStrings.textareas;

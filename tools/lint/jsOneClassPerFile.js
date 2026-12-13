@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import { FormatString } from '../../scripts/strings/formatString.js';
+import { LintStrings } from '../../scripts/strings/lintStrings.js';
 
 export class JsOneClassPerFile {
    static ROOT = process.cwd();
@@ -53,15 +55,26 @@ export class JsOneClassPerFile {
       const classes = this.topLevelClassNames(source);
 
       if (classes.length === 0) {
-         return `${relativePath}: expected exactly one class named ${expected}, found none`;
+         return FormatString.formatString(LintStrings.lint.messages.oneClassNone, {
+            path: relativePath,
+            expected,
+         });
       }
 
       if (classes.length > 1) {
-         return `${relativePath}: expected exactly one class, found ${classes.length}: ${classes.join(', ')}`;
+         return FormatString.formatString(LintStrings.lint.messages.oneClassMany, {
+            path: relativePath,
+            count: classes.length,
+            names: classes.join(', '),
+         });
       }
 
       if (classes[0] !== expected) {
-         return `${relativePath}: class ${classes[0]} must match file name ${expected}`;
+         return FormatString.formatString(LintStrings.lint.messages.classNameMismatch, {
+            path: relativePath,
+            name: classes[0],
+            expected,
+         });
       }
 
       return null;
@@ -87,7 +100,9 @@ export class JsOneClassPerFile {
       violations.forEach(violation => {
          console.error(violation);
       });
-      console.error(`\nFound ${violations.length} one-class-per-file violation(s).`);
+      console.error(FormatString.formatString(LintStrings.lint.messages.foundOneClassViolations, {
+         count: violations.length,
+      }));
       return 1;
    }
 

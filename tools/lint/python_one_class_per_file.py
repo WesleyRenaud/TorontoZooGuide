@@ -7,6 +7,7 @@ from pathlib import Path, PurePosixPath
 import tomllib
 from typing import Any
 
+from api.app_string_provider import AppStringProvider
 from tools.lint.project_root import ProjectRoot
 
 
@@ -101,7 +102,10 @@ class PythonOneClassPerFile():
       try:
          tree = ast.parse( path.read_text() )
       except SyntaxError as error:
-         return [ f'{ display_path }: { error }' ]
+         return [ AppStringProvider.format(
+            'lint.messages.syntaxError',
+            path=display_path,
+            error=error ) ]
 
       loops = [
          node
@@ -121,18 +125,21 @@ class PythonOneClassPerFile():
 
       for node in tree.body:
          if isinstance( node, ast.For ):
-            violations.append(
-               f'{ display_path }:{ node.lineno }: '
-               'module-level for loop must be inside the class' )
+            violations.append( AppStringProvider.format(
+               'lint.messages.moduleForLoop',
+               path=display_path,
+               line=node.lineno ) )
             continue
 
          for name in cls.assigned_names( node ):
             if name not in used_names:
                continue
 
-            violations.append(
-               f'{ display_path }:{ node.lineno }: '
-               f'{ name } must be inside the class' )
+            violations.append( AppStringProvider.format(
+               'lint.messages.nameInsideClass',
+               path=display_path,
+               line=node.lineno,
+               name=name ) )
 
       return violations
 
@@ -142,7 +149,10 @@ class PythonOneClassPerFile():
       try:
          tree = ast.parse( path.read_text() )
       except SyntaxError as error:
-         raise ValueError( f'{ cls.get_display_path( path ) }: { error }' ) from error
+         raise ValueError( AppStringProvider.format(
+            'lint.messages.syntaxError',
+            path=cls.get_display_path( path ),
+            error=error ) ) from error
 
       return [
          node.name
@@ -159,18 +169,26 @@ class PythonOneClassPerFile():
       violations: list[ str ] = []
 
       if len( classes ) == 0:
-         violations.append(
-            f'{ display_path }: expected exactly one class named { expected }, found none' )
+         violations.append( AppStringProvider.format(
+            'lint.messages.oneClassNone',
+            path=display_path,
+            expected=expected ) )
          return violations
 
       if len( classes ) > 1:
-         violations.append(
-            f'{ display_path }: expected exactly one class, found { len( classes ) }: { ", ".join( classes ) }' )
+         violations.append( AppStringProvider.format(
+            'lint.messages.oneClassMany',
+            path=display_path,
+            count=len( classes ),
+            names=', '.join( classes ) ) )
          return violations
 
       if classes[ 0 ] != expected:
-         violations.append(
-            f'{ display_path }: class { classes[ 0 ] } must match file name { expected }' )
+         violations.append( AppStringProvider.format(
+            'lint.messages.classNameMismatch',
+            path=display_path,
+            name=classes[ 0 ],
+            expected=expected ) )
 
       return violations
 
@@ -217,7 +235,9 @@ class PythonOneClassPerFile():
       for violation in violations:
          print( violation )
 
-      print( f'\nFound { len( violations ) } one-class-per-file violation(s).' )
+      print( AppStringProvider.format(
+         'lint.messages.foundOneClassViolations',
+         count=len( violations ) ) )
       return 1
 
 

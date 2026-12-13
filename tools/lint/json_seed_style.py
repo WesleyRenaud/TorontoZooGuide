@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import re
 
+from api.app_string_provider import AppStringProvider
 from tools.lint.project_root import ProjectRoot
 
 
 class JsonSeedStyle():
    ROOT = ProjectRoot.find()
    SEED_DATA_DIR = ROOT / 'api' / 'seed' / 'data'
-   ESCAPE_PATTERN = re.compile( r'\\u[0-9a-fA-F]{4}' )
+   ESCAPE_PATTERN = re.compile( AppStringProvider.values()[ 'lint.jsonUnicodeEscape' ] )
 
 
    @classmethod
@@ -19,7 +20,10 @@ class JsonSeedStyle():
          for line_number, line in enumerate( path.read_text( encoding='utf-8' ).splitlines(), start=1 ):
             if cls.ESCAPE_PATTERN.search( line ):
                relative = path.relative_to( cls.ROOT )
-               violations.append( f'{ relative }:{ line_number }' )
+               violations.append( AppStringProvider.format(
+                  'lint.messages.pathAndLine',
+                  path=relative,
+                  line=line_number ) )
 
       return violations
 
@@ -31,12 +35,12 @@ class JsonSeedStyle():
       if not violations:
          return 0
 
-      print( 'Seed JSON must use UTF-8 characters instead of \\u escapes:' )
+      print( AppStringProvider.format( 'lint.messages.seedUnicodeHeader' ) )
 
       for violation in violations:
          print( violation )
 
-      print( "Write JSON with json.dump( ..., ensure_ascii=False )." )
+      print( AppStringProvider.format( 'lint.messages.seedUnicodeFix' ) )
       return 1
 
 
