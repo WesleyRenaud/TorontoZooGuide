@@ -20,6 +20,14 @@ function _getIconClass(bannerEl) {
    return iconEl.children[0].getAttribute('class');
 }
 
+function _installTooltip() {
+   const tooltipEl = document.createElement('div');
+   tooltipEl.id = 'tooltip';
+   document.body.appendChild(tooltipEl);
+   document.getElementById = (id) => id === 'tooltip' ? tooltipEl : null;
+   return tooltipEl;
+}
+
 installDomTestHooks({ before: _installCreateElementNS });
 
 
@@ -158,4 +166,29 @@ test('Test_CreateMessageBanner_TestSyncEmptyAfterShown_ExpectTextCleared', () =>
    banner.sync({});
 
    assert.equal(banner.getText(), '');
+});
+
+
+test('Test_CreateSingleMessageBanner_TestTooltipPresent_ExpectBannerInsideTooltip', () => {
+   const tooltipEl = _installTooltip();
+   const banner = MessageFragment.createSingleMessageBanner((item) => item?.closed_message);
+
+   banner.sync({ closed_message: 'Closed today' });
+
+   assert.equal(tooltipEl.children.length, 1);
+   assert.equal(tooltipEl.children[0].className, 'off-display-closed-banner');
+});
+
+
+test('Test_CreateSingleMessageBanner_TestTooltipEmptied_ExpectBannerReattachedOnSync', () => {
+   const tooltipEl = _installTooltip();
+   const banner = MessageFragment.createSingleMessageBanner((item) => item?.closed_message);
+   banner.sync({ closed_message: 'Closed today' });
+   const bannerEl = tooltipEl.children[0];
+
+   tooltipEl.replaceChildren();
+   banner.sync({ closed_message: 'Closed today' });
+
+   assert.equal(tooltipEl.children.length, 1);
+   assert.equal(tooltipEl.children[0], bannerEl);
 });
