@@ -43,7 +43,6 @@ def Test_Groups_TestTwoClosures_ExpectOneGroupPerUpdate() -> None:
          animals=[ panda ],
       ),
    ]
-   assert groups[ 0 ].ends_on( date( 2026, 11, 9 ) )
    assert groups[ 0 ].enclosures() == [
       AnimalSpeciesExhibit( species='Sumatran Orangutan', exhibit='Indo-Malaya Pavilion' ),
       AnimalSpeciesExhibit( species='White-Handed Gibbon', exhibit='Indo-Malaya Pavilion' ),

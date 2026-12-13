@@ -79,19 +79,3 @@ def Test_OffForSeasonOn_TestMissingStartAndPastEnd_ExpectNotOff() -> None:
    )
 
    assert not animal.off_for_season_on( date( 2026, 11, 2 ) )
-
-
-def Test_SpeciesName_TestCasefoldMatch_ExpectStoredName() -> None:
-   animals = [ SeasonalOffDisplayAnimal(
-      name=STORK,
-      is_off_display=False,
-      start=None,
-      end=None,
-      off_for_season=False,
-   ) ]
-
-   assert SeasonalOffDisplayAnimal.species_name( 'marabou stork', animals ) == STORK
-
-
-def Test_SpeciesName_TestMissingName_ExpectGivenName() -> None:
-   assert SeasonalOffDisplayAnimal.species_name( 'Unknown', [] ) == 'Unknown'

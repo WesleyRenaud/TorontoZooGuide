@@ -12,17 +12,6 @@ class RestroomsMatchingQueryBuilder():
 
 
    @classmethod
-   def filter_matching_query(
-         cls,
-         restrooms: list[ Restroom ],
-         query: str ) -> list[ Restroom ]:
-      return NameMatchingQueryBuilder.filter_matching(
-         restrooms,
-         query,
-         cls._title_key )
-
-
-   @classmethod
    def build(
          cls,
          restrooms: list[ Restroom ],

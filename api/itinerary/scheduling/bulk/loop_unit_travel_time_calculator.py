@@ -63,20 +63,6 @@ class LoopUnitTravelTimeCalculator():
 
 
    @classmethod
-   def total_inter_stop_seconds(
-         cls,
-         walk_graph: WalkGraph,
-         stops: list[ LoopScheduleStop.Stop ],
-         *,
-         adjacency: WalkGraphAdjacency | None = None ) -> int:
-      return sum(
-         cls.inter_stop_seconds(
-            walk_graph,
-            stops,
-            adjacency=adjacency ) )
-
-
-   @classmethod
    def packed_units_occupied_seconds(
          cls,
          walk_graph: WalkGraph,

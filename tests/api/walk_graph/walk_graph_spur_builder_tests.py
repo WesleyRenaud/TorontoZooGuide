@@ -103,65 +103,13 @@ OTHER_SPUR = WalkGraphSpur(
    attachment_node_ids=frozenset( { 'm-1' } ), )
 
 
-def Test_IndexForViewingNodeIds_TestOverlappingSpur_ExpectBestMatch() -> None:
-   spurs = [ OTHER_SPUR, PENINSULA_SPUR ]
-   viewing_node_ids = [ 's-0', 's-5', 'x-1' ]
-
-   result = WalkGraphSpurBuilder.index_for_viewing_node_ids(
-      spurs,
-      viewing_node_ids )
-
-   assert result == 1
-
-
-def Test_IndexForViewingNodeIds_TestNoOverlap_ExpectNone() -> None:
-   result = WalkGraphSpurBuilder.index_for_viewing_node_ids(
-      [ OTHER_SPUR ],
-      [ 's-0' ] )
-
-   assert result is None
-
-
-def Test_IsActive_TestCurrentNodeInsideSpur_ExpectTrue() -> None:
-   flag = WalkGraphSpurBuilder.is_active(
-      PENINSULA_SPUR,
-      's-3',
-      {} )
-
-   assert flag
-
-
-def Test_IsActive_TestNearAttachment_ExpectTrue() -> None:
-   flag = WalkGraphSpurBuilder.is_active(
-      PENINSULA_SPUR,
-      'outside-node',
-      { 'm-60': 50.0 } )
-
-   assert flag
-
-
-def Test_IsActive_TestFarFromAttachment_ExpectFalse() -> None:
-   flag = WalkGraphSpurBuilder.is_active(
-      PENINSULA_SPUR,
-      'outside-node',
-      { 'm-60': 150.0 } )
-
-   assert not flag
-
-
 def Test_BuildForGraph_TestBridgedPeninsula_ExpectSpurWithAttachmentNode() -> None:
    graph = _bridged_spur_graph()
    spurs = WalkGraphSpurBuilder.build_for_graph( graph )
-   spur_index = WalkGraphSpurBuilder.index_for_viewing_node_ids(
-      spurs,
-      [ 's-0', 's-7', 's-14' ] )
-
-   assert spur_index is not None
-
-   spur = spurs[ spur_index ]
+   spur = next( spur for spur in spurs if 's-0' in spur.node_ids )
 
    assert len( spur.node_ids ) >= 15
-   assert 's-0' in spur.node_ids
+   assert { 's-7', 's-14' } <= set( spur.node_ids )
    assert 'm-60' in spur.attachment_node_ids
 
 

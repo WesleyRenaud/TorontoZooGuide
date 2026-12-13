@@ -15,25 +15,6 @@ class DateValues:
 
 
    @staticmethod
-   def parse_datetime_value( value: str | None ) -> datetime | None:
-      if value == None:
-         return None
-
-      for fmt in (
-         '%Y-%m-%d %I:%M %p',
-         '%Y-%m-%d %H:%M:%S',
-         '%Y-%m-%d %H:%M'
-      ):
-
-         try:
-            return datetime.strptime( value, fmt )
-         except ValueError:
-            pass
-
-      raise ValueError( f'Unsupported datetime format: { value }' )
-
-
-   @staticmethod
    def parse_time_value( value: Types.TimeInput ) -> time | None:
       if value == None:
          return None
@@ -64,19 +45,6 @@ class DateValues:
             pass
 
       raise ValueError( f'Unsupported time format: { value }' )
-
-
-   @staticmethod
-   def format_time_value( value: Types.TimeInput ) -> str | None:
-      parsed_time = DateValues.parse_time_value( value )
-
-      if parsed_time == None:
-         return None
-
-      if parsed_time.second == 0:
-         return parsed_time.strftime( '%H:%M' )
-
-      return parsed_time.strftime( '%H:%M:%S' )
 
 
    @staticmethod
@@ -341,12 +309,6 @@ class DateValues:
    @staticmethod
    def normalize_itinerary_schedule_time( value: Types.TimeInput ) -> str | None:
       return DateValues.normalize_schedule_time( value )
-
-
-   @staticmethod
-   def normalize_unique_itinerary_schedule_times(
-         values: list[ Types.TimeInput ] ) -> list[ str ]:
-      return DateValues.normalize_unique_schedule_times( values )
 
 
    @staticmethod

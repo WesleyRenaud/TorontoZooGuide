@@ -104,33 +104,11 @@ def Test_ResolveOpenEndedDateRange_TestMissingStart_ExpectUsesFrozenToday(
    assert date_range.end_date is None
 
 
-@pytest.mark.parametrize(
-   'value, expected',
-   [
-      ( None, None ),
-      ( '2026-06-15 09:30 AM', datetime( 2026, 6, 15, 9, 30 ) ),
-      ( '2026-06-15 17:45:00', datetime( 2026, 6, 15, 17, 45 ) ),
-      ( '2026-06-15 17:45', datetime( 2026, 6, 15, 17, 45 ) )
-   ]
-)
-def Test_parse_datetime_value( value: str | None, expected: datetime | None ) -> None:
-   parsed = DateValues.parse_datetime_value( value )
-
-   assert parsed == expected
-
-
 def Test_ParseDateValue_TestUnsupportedFormat_ExpectValueError() -> None:
    value = 'June 15, 2026'
 
    with pytest.raises( ValueError ):
       DateValues.parse_date_value( value )
-
-
-def Test_ParseDatetimeValue_TestUnsupportedFormat_ExpectValueError() -> None:
-   value = 'June 15, 2026 9:30'
-
-   with pytest.raises( ValueError ):
-      DateValues.parse_datetime_value( value )
 
 
 @pytest.mark.parametrize(
@@ -382,14 +360,6 @@ def Test_ParseTimeValue_TestDatetimeInput_ExpectTimeComponent() -> None:
    assert parsed == value.time()
 
 
-def Test_FormatTimeValue_TestSecondsPresent_ExpectHmsFormat() -> None:
-   value = '14:30:45'
-
-   formatted = DateValues.format_time_value( value )
-
-   assert formatted == value
-
-
 def Test_ScheduleTimeKeyFromSeconds_TestInvalidSeconds_ExpectValueError() -> None:
    total_seconds = -1
 
@@ -488,30 +458,6 @@ def Test_FormatDisplayWeekday_TestInvalidDate_ExpectNone() -> None:
    display = DateValues.format_display_weekday( value )
 
    assert display is None
-
-
-def Test_FormatTimeValue_TestEmptyTime_ExpectNone() -> None:
-   value = ''
-
-   formatted = DateValues.format_time_value( value )
-
-   assert formatted is None
-
-
-def Test_FormatTimeValue_TestWithoutSeconds_ExpectHmFormat() -> None:
-   value = '14:30'
-
-   formatted = DateValues.format_time_value( value )
-
-   assert formatted == value
-
-
-def Test_NormalizeUniqueItineraryScheduleTimes_TestDelegates_ExpectUniqueTimes() -> None:
-   times = [ '10:00 AM', '10:00 AM', '11:00 AM' ]
-
-   unique_times = DateValues.normalize_unique_itinerary_schedule_times( times )
-
-   assert unique_times == DateValues.normalize_unique_schedule_times( times )
 
 
 def Test_ScheduleTimeKeyFromSeconds_TestFormatReturnsNone_ExpectValueError(

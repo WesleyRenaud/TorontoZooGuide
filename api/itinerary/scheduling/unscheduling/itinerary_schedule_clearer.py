@@ -15,18 +15,6 @@ class ItineraryScheduleClearer():
 
 
    @classmethod
-   def clear_guest_items( cls, conn: Types.Connection ) -> None:
-      cur = conn.cursor()
-
-      try:
-         cls._clear_guest_items( cur )
-         conn.commit()
-
-      finally:
-         cur.close()
-
-
-   @classmethod
    def clear_all( cls, conn: Types.Connection ) -> None:
       cur = conn.cursor()
 

@@ -186,7 +186,7 @@ def Test_RenderHtml_TestAnimalCatalogAndOffDisplay_ExpectOneSection() -> None:
    assert CheckReport.text( 'checks.websiteOnly' ) in html
    assert 'Capybara' in html
    assert 'Americas Pavilion' in html
-   colors = ExhibitRegionColors.exhibit_colors( 'Americas Pavilion' )
+   colors = ExhibitRegionColors.place_colors( 'Americas Pavilion' )
    assert colors.background in html
    assert colors.foreground in html
    assert CheckReport.text( 'checks.offForSeasonWebsiteOnly' ) in html
@@ -307,7 +307,7 @@ def Test_RenderHtml_TestCorrectedOffDisplay_ExpectPhotoExhibitAndCorrection() ->
       """
    )
    html = CheckEmailRenderer.render_html( body, 1 )
-   colors = ExhibitRegionColors.exhibit_colors( 'Kids Zoo' )
+   colors = ExhibitRegionColors.place_colors( 'Kids Zoo' )
 
    assert f'<span style="color:{ colors.foreground };">Harris&#x27;s Hawk</span>' in html
    assert 'Kids Zoo' in html
@@ -349,7 +349,7 @@ def Test_RenderHtml_TestCorrectedAppOffDisplay_ExpectPhotoExhibitAndCorrection()
       """
    )
    html = CheckEmailRenderer.render_html( body, 1 )
-   colors = ExhibitRegionColors.exhibit_colors( 'Kids Zoo' )
+   colors = ExhibitRegionColors.place_colors( 'Kids Zoo' )
    image = CheckEmailRenderer.image_src( photo )
    label = f'<span style="color:{ colors.foreground };">Abyssinian Ground Hornbill</span>'
 
@@ -677,7 +677,7 @@ def Test_RenderHtml_TestFixedAndCatalogueMiss_ExpectGreenFixAndDangerMiss() -> N
    assert f'color:{ green };">{ fixed_title }' in html
    assert f'color:{ danger };">{ missed_title }' in html
    assert CheckReport.text( 'checks.appOnly' ) not in html
-   colors = ExhibitRegionColors.exhibit_colors( 'Africa Savanna' )
+   colors = ExhibitRegionColors.place_colors( 'Africa Savanna' )
    assert f'color:{ colors.foreground };">Tiger' in html
    image = CheckEmailRenderer.image_src( photo )
    assert image in html

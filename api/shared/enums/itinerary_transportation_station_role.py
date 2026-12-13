@@ -30,36 +30,6 @@ class ItineraryTransportationStationRole( str, Enum ):
       return _OFFBOARDING_BY_ROLE.get( self, False )
 
 
-   @classmethod
-   def onboarding_roles(
-         cls ) -> frozenset[ ItineraryTransportationStationRole ]:
-      return frozenset(
-         role
-         for role in cls
-         if role.onboarding
-      )
-
-
-   @classmethod
-   def offboarding_roles(
-         cls ) -> frozenset[ ItineraryTransportationStationRole ]:
-      return frozenset(
-         role
-         for role in cls
-         if role.offboarding
-      )
-
-
-   @classmethod
-   def onboarding_role_values( cls ) -> list[ str ]:
-      return sorted( role.value for role in cls.onboarding_roles() )
-
-
-   @classmethod
-   def offboarding_role_values( cls ) -> list[ str ]:
-      return sorted( role.value for role in cls.offboarding_roles() )
-
-
 _ONBOARDING_BY_ROLE.update( {
    ItineraryTransportationStationRole[ member_name ]: bool(
       member_definition.get( 'onboarding', False )

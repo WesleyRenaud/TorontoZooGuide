@@ -40,7 +40,6 @@ ENCLOSURE_VIEWING_ROWS = [
 def _clear_lookup_cache() -> None:
    EnclosureViewingWalkNodeLookup.by_viewing_spot.cache_clear()
    EnclosureViewingWalkNodeLookup.walk_node_id_by_enclosure_name.cache_clear()
-   EnclosureViewingWalkNodeLookup.grouped_by_species_exhibit.cache_clear()
 
 
 @pytest.fixture

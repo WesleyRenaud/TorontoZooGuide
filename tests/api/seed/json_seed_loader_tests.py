@@ -87,30 +87,6 @@ def Test_LoadJsonRecords_TestNonObjectRecord_ExpectValueError(
       JsonSeedLoader.load_json_records( path, fields=[ 'name' ] )
 
 
-def Test_LoadJsonRows_TestValidRows_ExpectCopiedLists(
-      tmp_path: Path ) -> None:
-   path = tmp_path / 'rows.json'
-   path.write_text(
-      json.dumps( [ [ 'Lion', 'Africa' ], [ 'Giraffe', 'Africa' ] ] ),
-      encoding='utf-8' )
-
-   result = JsonSeedLoader.load_json_rows( path )
-
-   assert result == [
-      [ 'Lion', 'Africa' ],
-      [ 'Giraffe', 'Africa' ],
-   ]
-
-
-def Test_LoadJsonRows_TestNonArray_ExpectValueError(
-      tmp_path: Path ) -> None:
-   path = tmp_path / 'rows.json'
-   path.write_text( json.dumps( { 'row': 1 } ), encoding='utf-8' )
-
-   with pytest.raises( ValueError, match='Expected a JSON array' ):
-      JsonSeedLoader.load_json_rows( path )
-
-
 def Test_LoadDayCurveFile_TestValidPayload_ExpectEntityPlusDayRows(
       tmp_path: Path ) -> None:
    path = tmp_path / 'curve.json'
@@ -271,21 +247,6 @@ def Test_InsertRows_TestValidRows_ExpectExecutemany() -> None:
    assert call.rows == [ [ 'Lion', 'Africa' ] ]
 
 
-def Test_InsertJsonRows_TestPath_ExpectInserted(
-      tmp_path: Path ) -> None:
-   path = tmp_path / 'rows.json'
-   path.write_text( json.dumps( [ [ 'Lion', 'Africa' ] ] ), encoding='utf-8' )
-   stub, cursor = _cursor()
-
-   JsonSeedLoader.insert_json_rows(
-      cursor,
-      table='Animal',
-      columns=[ 'SPECIES', 'EXHIBIT' ],
-      path=path )
-
-   assert stub.executemany_calls[ Position.FIRST ].rows == [ [ 'Lion', 'Africa' ] ]
-
-
 def Test_InsertJsonRecords_TestPath_ExpectInserted(
       tmp_path: Path ) -> None:
    path = tmp_path / 'records.json'
@@ -302,28 +263,6 @@ def Test_InsertJsonRecords_TestPath_ExpectInserted(
       path=path )
 
    assert stub.executemany_calls[ Position.FIRST ].rows == [ [ 'Lion', 'Africa' ] ]
-
-
-def Test_InsertDayCurveFile_TestPath_ExpectInserted(
-      tmp_path: Path ) -> None:
-   path = tmp_path / 'curve.json'
-   path.write_text(
-      json.dumps( {
-         'species': 'Lion',
-         'days': [ { 'day': 1, 'value': 0.5 } ],
-      } ),
-      encoding='utf-8' )
-   stub, cursor = _cursor()
-
-   JsonSeedLoader.insert_day_curve_file(
-      cursor,
-      table='AnimalCurve',
-      columns=[ 'SPECIES', 'DAY', 'VALUE' ],
-      path=path,
-      entity_fields=[ 'species' ],
-      day_fields=[ 'day', 'value' ] )
-
-   assert stub.executemany_calls[ Position.FIRST ].rows == [ [ 'Lion', 1, 0.5 ] ]
 
 
 def Test_InsertDayCurveDirectory_TestDirectory_ExpectInserted(

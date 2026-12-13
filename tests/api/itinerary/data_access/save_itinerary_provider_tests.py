@@ -199,7 +199,7 @@ def Test_SaveItineraryGuardiansTalks_TestScheduledTalk_ExpectDisplayFormat(
          name=talk_name,
          is_deleted=False,
          start_time=start_time,
-         end_time=DateValues.format_time_value( end_time ) ),
+         end_time=end_time ),
    ]
    cur = save_provider_conn.cursor()
 
@@ -217,7 +217,7 @@ def Test_SaveItineraryGuardiansTalks_TestScheduledTalk_ExpectDisplayFormat(
    assert dict( talk ) == {
       'START_TIME': DateValues.normalize_itinerary_schedule_time( start_time ),
       'END_TIME': DateValues.normalize_itinerary_schedule_time(
-         DateValues.format_time_value( end_time ) ),
+         end_time ),
       'IS_DELETED': 0,
    }
 
@@ -403,7 +403,7 @@ def Test_SaveItineraryAnimals_TestScheduledAnimal_ExpectPersistedRow(
          is_added=is_added,
          covered_by_talk=False,
          start_time=start_time,
-         end_time=DateValues.format_time_value( end_time ) ),
+         end_time=end_time ),
    ]
    cur = save_provider_conn.cursor()
 
@@ -467,7 +467,7 @@ def Test_SaveValidatedItinerary_TestExistingTransportationAnimal_ExpectPromotedT
                is_added=True,
                covered_by_talk=False,
                start_time=start_time,
-               end_time=DateValues.format_time_value( end_time ) ),
+               end_time=end_time ),
          ],
       ) )
    row = save_provider_conn.execute(
@@ -521,8 +521,7 @@ def Test_SaveItineraryAnimals_TestUnrelatedTransportationAnimal_ExpectUnrelatedR
             is_added=True,
             covered_by_talk=False,
             start_time='10:00',
-            end_time=DateValues.format_time_value(
-               DateValues.add_minutes_to_time( '10:00', 8 ) ) ),
+            end_time=DateValues.add_minutes_to_time( '10:00', 8 ) ),
       ] )
    save_provider_conn.commit()
    cur.close()
@@ -580,8 +579,7 @@ def Test_SaveItineraryAttractions_TestScheduledAttraction_ExpectPersistedRow(
             old_likelihood=None,
             new_likelihood=3,
             start_time='11:00',
-            end_time=DateValues.format_time_value(
-               DateValues.add_minutes_to_time( '11:00', 15 ) ) ),
+            end_time=DateValues.add_minutes_to_time( '11:00', 15 ) ),
       ] )
    save_provider_conn.commit()
    cur.close()
@@ -709,8 +707,7 @@ def Test_SaveItineraryEvents_TestLunchEvent_ExpectPersistedRow(
          ItineraryEvent(
             event_type=ItineraryEventType.LUNCH,
             start_time='12:00',
-            end_time=DateValues.format_time_value(
-               DateValues.add_minutes_to_time( '12:00', 30 ) ) ),
+            end_time=DateValues.add_minutes_to_time( '12:00', 30 ) ),
       ] )
    save_provider_conn.commit()
    cur.close()

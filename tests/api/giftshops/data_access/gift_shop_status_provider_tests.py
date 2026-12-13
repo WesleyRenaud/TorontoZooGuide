@@ -139,36 +139,6 @@ def Test_FetchClosedForSeasonNames_TestExpiredAndCurrent_ExpectCurrentOnly(
    assert names == [ GIFT_SHOP ]
 
 
-def Test_FetchClosureRecord_TestSavedRow_ExpectMappedRecord(
-      gift_shop_status_conn: sqlite3.Connection ) -> None:
-   GiftShopStatusProvider.save_closed_for_season(
-      gift_shop_status_conn,
-      gift_shop=GIFT_SHOP,
-      start_date=START_DATE,
-      end_date=None,
-      message=CLOSED_MESSAGE )
-
-   record = GiftShopStatusProvider.fetch_closure_record(
-      gift_shop_status_conn,
-      gift_shop=GIFT_SHOP )
-
-   assert record != None
-   assert record.gift_shop == GIFT_SHOP
-   assert record.closed_start == START_DATE
-   assert record.closed_end == None
-   assert record.closed_message == CLOSED_MESSAGE
-   assert record.is_closed_for_season is True
-
-
-def Test_FetchClosureRecord_TestMissingGiftShop_ExpectNone(
-      gift_shop_status_conn: sqlite3.Connection ) -> None:
-   record = GiftShopStatusProvider.fetch_closure_record(
-      gift_shop_status_conn,
-      gift_shop=GIFT_SHOP )
-
-   assert record == None
-
-
 def Test_FetchClosureRecords_TestSavedRows_ExpectAllSeasonClosures(
       gift_shop_status_conn: sqlite3.Connection ) -> None:
    GiftShopStatusProvider.save_closed_for_season(

@@ -26,13 +26,6 @@ class AppStringProvider():
 
 
    @classmethod
-   def clear_cache( cls ) -> None:
-      cls._cached_mtime = None
-      cls._cached_source = None
-      cls._cached_values = None
-
-
-   @classmethod
    def values( cls ) -> dict[ str, str ]:
       cls._load( cls._string_source_mtime() )
       return cls._cached_values or {}

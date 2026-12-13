@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from datetime import date
 
-from ..data_access.animal_day_seasonal_viewability_provider import AnimalDaySeasonalViewabilityProvider
-from ..data_access.animal_day_seasonal_viewability_record import AnimalDaySeasonalViewabilityRecord
 from ..data_access.animal_enclosure_exhibit_name_provider import AnimalEnclosureExhibitNameProvider
 from ..data_access.animal_information_provider import AnimalInformationProvider
 from ..data_access.animal_off_display_exhibit_name_provider import AnimalOffDisplayExhibitNameProvider
@@ -173,11 +171,6 @@ class AnimalCoordinator():
    def get_enclosure_off_display_months( cls ) -> list[ EnclosureOffDisplayMonth ]:
       return EnclosureOffDisplayMonthProvider.fetch_off_display_months(
          RequestConnectionProvider.get() )
-
-
-   @classmethod
-   def get_day_seasonal_viewability_records( cls ) -> list[ AnimalDaySeasonalViewabilityRecord ]:
-      return AnimalDaySeasonalViewabilityProvider.fetch_records( RequestConnectionProvider.get() )
 
 
    @classmethod

@@ -14,10 +14,6 @@ class ClosureLinkedOffDisplayAnimals:
    animals: list[ ClosureLinkedOffDisplayAnimal ]
 
 
-   def ends_on( self, day: date ) -> bool:
-      return any( animal.end == day for animal in self.animals )
-
-
    def enclosures( self ) -> list[ AnimalSpeciesExhibit ]:
       return list( dict.fromkeys(
          AnimalSpeciesExhibit( species=animal.species, exhibit=animal.exhibit )

@@ -100,11 +100,6 @@ class ExhibitRegionColors():
 
 
    @classmethod
-   def exhibit_colors( cls, exhibit: str ) -> RegionColor:
-      return cls.region_colors( cls.exhibit_region( exhibit ) )
-
-
-   @classmethod
    def place_region( cls, place: str ) -> str:
       folded = place.casefold()
       regions = [

@@ -4,8 +4,6 @@ import sqlite3
 
 import pytest
 
-from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
-from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.transportation_route_leg_marker_provider import TransportationRouteLegMarkerProvider
 from api.transportation.data_access.transportation_route_leg_marker_record import TransportationRouteLegMarkerRecord
@@ -126,71 +124,3 @@ def Test_FetchTransportationRouteLegMarkersByLeg_TestInsertedRows_ExpectTravelOr
 
    assert markers_by_leg[ ( MAIN, CANADA ) ] == MAIN_TO_CANADA_MARKERS[ :3 ]
    assert markers_by_leg[ ( EURASIA, MAIN ) ] == EURASIA_TO_MAIN_MARKERS[ :2 ]
-
-
-def Test_FetchTransportationRouteLegMarkerIds_TestEmptyLegs_ExpectEmptyList(
-      leg_marker_conn: sqlite3.Connection ) -> None:
-   transportation_route_leg_marker_ids = TransportationRouteLegMarkerProvider.fetch_transportation_route_leg_marker_ids(
-      leg_marker_conn,
-      transportation=TransportationName.ZOOMOBILE,
-      route=SUMMER_ROUTE,
-      legs=[] )
-
-   assert transportation_route_leg_marker_ids == []
-
-
-def Test_FetchTransportationRouteLegMarkerIds_TestSingleLeg_ExpectTravelOrder(
-      leg_marker_conn: sqlite3.Connection ) -> None:
-   for marker_id in MAIN_TO_CANADA_MARKERS[ :4 ]:
-      _insert_marker(
-         leg_marker_conn,
-         from_station=MAIN,
-         to_station=CANADA,
-         marker_id=marker_id )
-
-   marker_ids_result = TransportationRouteLegMarkerProvider.fetch_transportation_route_leg_marker_ids(
-      leg_marker_conn,
-      transportation=TransportationName.ZOOMOBILE,
-      route=SUMMER_ROUTE,
-      legs=[
-         ItineraryTransportationLeg(
-            transportation=TransportationName.ZOOMOBILE,
-            from_station=MAIN,
-            to_station=CANADA,
-            start_time='10:00 AM',
-            end_time='10:20 AM',
-            added_as_attraction=False,
-         ),
-      ],
-   )
-
-   assert marker_ids_result == MAIN_TO_CANADA_MARKERS[ :4 ]
-
-
-def Test_FetchTransportationRouteLegMarkerIds_TestWraparoundLeg_ExpectTravelOrder(
-      leg_marker_conn: sqlite3.Connection ) -> None:
-   for marker_id in EURASIA_TO_MAIN_MARKERS[ :3 ]:
-      _insert_marker(
-         leg_marker_conn,
-         from_station=EURASIA,
-         to_station=MAIN,
-         marker_id=marker_id )
-
-   marker_ids_result = TransportationRouteLegMarkerProvider.fetch_transportation_route_leg_marker_ids(
-      leg_marker_conn,
-      transportation=TransportationName.ZOOMOBILE,
-      route=SUMMER_ROUTE,
-      legs=[
-         ItineraryTransportationLeg(
-            transportation=TransportationName.ZOOMOBILE,
-            from_station=EURASIA,
-            to_station=MAIN,
-            start_time='11:00 AM',
-            end_time='11:15 AM',
-            added_as_attraction=False,
-         ),
-      ],
-   )
-
-   assert marker_ids_result == EURASIA_TO_MAIN_MARKERS[ :3 ]
-   assert marker_ids_result[ Position.FIRST ] == 'zm-s-252'

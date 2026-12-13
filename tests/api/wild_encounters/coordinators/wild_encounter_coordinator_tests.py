@@ -23,7 +23,6 @@ from api.wild_encounters.data_access.wild_encounter_schedule_name_provider impor
 from api.wild_encounters.data_access.wild_encounter_schedule_provider import WildEncounterScheduleProvider
 from api.wild_encounters.data_access.wild_encounter_schedule_record import WildEncounterScheduleRecord
 from api.wild_encounters.domain.wild_encounter_builder import WildEncounterBuilder
-from api.wild_encounters.domain.wild_encounter_link import WildEncounterLink
 from api.wild_encounters.domain.wild_encounter_schedule import WildEncounterSchedule
 from api.wild_encounters.domain.wild_encounter_schedules_builder import WildEncounterSchedulesBuilder
 from api.wild_encounters.itinerary.itinerary_wild_encounters_builder import ItineraryWildEncountersBuilder
@@ -106,21 +105,6 @@ def Test_GetWildEncounterNames_TestProviderNames_ExpectReturned(
    wild_encounter_names = WildEncounterCoordinator.get_wild_encounter_names()
 
    assert wild_encounter_names == [ WILD_ENCOUNTER_NAME ]
-
-
-def Test_GetWildEncounterLinks_TestProvider_ExpectLinks(
-      stub_request_connection: None,
-      monkeypatch: pytest.MonkeyPatch ) -> None:
-   links = [ WildEncounterLink( name=WILD_ENCOUNTER_NAME, link='https://example.test/encounter' ) ]
-
-   monkeypatch.setattr(
-      WildEncounterProvider,
-      'fetch_wild_encounter_links',
-      lambda _conn: links )
-
-   result = WildEncounterCoordinator.get_wild_encounter_links()
-
-   assert result is links
 
 
 def Test_GetWildEncounterScheduleListingRecords_TestProvider_ExpectRecords(

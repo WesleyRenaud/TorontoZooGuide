@@ -3,7 +3,6 @@ from __future__ import annotations
 from ..core.time_block import TimeBlock
 from ..core.time_block_builder import TimeBlockBuilder
 from ...data_access.saved_itinerary import SavedItinerary
-from ...data_access.unschedule_itinerary_item_provider import UnscheduleItineraryItemProvider
 from ...data_access.validated_itinerary import ValidatedItinerary
 from ....types import Types
 
@@ -100,49 +99,3 @@ class FixedTimeActivityUnschedulePreparer():
          transportation.legs = []
 
       return validated_itinerary
-
-
-   @classmethod
-   def clear_overlapping_saved_schedules(
-         cls,
-         cur: Types.Cursor,
-         saved_itinerary: SavedItinerary,
-         activity_blocks: list[ TimeBlock ] ) -> None:
-      for animal in saved_itinerary.animal_rows:
-         if cls.overlaps_any_time_block(
-               animal.start_time,
-               animal.end_time,
-               activity_blocks ):
-            UnscheduleItineraryItemProvider.clear_itinerary_animal_schedule(
-               cur,
-               species=animal.species,
-               exhibit=animal.exhibit,
-               enclosure_name=animal.enclosure_name )
-
-      for attraction in saved_itinerary.attraction_rows:
-         if cls.overlaps_any_time_block(
-               attraction.start_time,
-               attraction.end_time,
-               activity_blocks ):
-            UnscheduleItineraryItemProvider.clear_itinerary_attraction_schedule(
-               cur,
-               name=attraction.attraction )
-
-      for transportation in saved_itinerary.transportation_rows:
-         if cls.overlaps_any_time_block(
-               transportation.start_time,
-               transportation.end_time,
-               activity_blocks ):
-            UnscheduleItineraryItemProvider.clear_itinerary_transportation_schedule(
-               cur,
-               name=transportation.transportation,
-               added_as_attraction=transportation.added_as_attraction )
-
-      for event in saved_itinerary.event_rows:
-         if cls.overlaps_any_time_block(
-               event.start_time,
-               event.end_time,
-               activity_blocks ):
-            UnscheduleItineraryItemProvider.delete_itinerary_event_schedule(
-               cur,
-               event_type=event.event_type )

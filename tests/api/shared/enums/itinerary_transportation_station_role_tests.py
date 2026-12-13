@@ -50,21 +50,3 @@ def Test_ItineraryTransportationStationRole_TestRoundTrip_ExpectBothFlags() -> N
 
    assert role.onboarding is True
    assert role.offboarding is True
-
-
-def Test_ItineraryTransportationStationRole_TestOnboardingRoleValues_ExpectSortedKinds() -> None:
-   role_values = ItineraryTransportationStationRole.onboarding_role_values()
-
-   assert role_values == sorted(
-      member.value
-      for member in ItineraryTransportationStationRole
-      if member.onboarding )
-
-
-def Test_ItineraryTransportationStationRole_TestOffboardingRoleValues_ExpectSortedKinds() -> None:
-   role_values = ItineraryTransportationStationRole.offboarding_role_values()
-
-   assert role_values == sorted(
-      member.value
-      for member in ItineraryTransportationStationRole
-      if member.offboarding )

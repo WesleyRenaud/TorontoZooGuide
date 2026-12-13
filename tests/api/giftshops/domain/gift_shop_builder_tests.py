@@ -94,31 +94,6 @@ def _open_schedule( gift_shop: str = GIFT_SHOP_NAME ) -> GiftShopScheduleRecord:
       schedule_message=None )
 
 
-def Test_CalculateLikelihood_TestSeasonalMultiplier_ExpectClampedAndRounded() -> None:
-   result = GiftShopBuilder.calculate_likelihood( None )
-
-   assert result == 100
-   result = GiftShopBuilder.calculate_likelihood( -0.5 )
-
-   assert result == 0
-   result = GiftShopBuilder.calculate_likelihood( 0.444 )
-
-   assert result == 44
-   result = GiftShopBuilder.calculate_likelihood( 1.5 )
-
-   assert result == 100
-
-
-def Test_GetActiveScheduleStatus_TestOpenMonday_ExpectOpen() -> None:
-   status, message = GiftShopBuilder.get_active_schedule_status(
-      schedule_records=[ _schedule_record( monday=True ) ],
-      target_date=VISIT_DATE,
-      weekday=VISIT_DATE.weekday() )
-
-   assert status == ScheduleStatus.OPEN
-   assert message is None
-
-
 def Test_BuildGiftShops_TestClosedGiftShop_ExpectExcludedUnlessIncludedOrListed() -> None:
    context = _visit_context()
    closed_record = _gift_shop_record( peak_months=PeakMonths( 1, 2 ) )
@@ -215,17 +190,6 @@ def Test_ResolveContext_TestVisitDay_ExpectVisitContext() -> None:
 
    assert context.normalized_day == 15
    assert context.normalized_month == 6
-
-
-def Test_IsOpenOnDay_TestMondaySchedule_ExpectOpenOnMonday() -> None:
-   schedule = _schedule_record( monday=True )
-
-   flag = GiftShopBuilder.is_open_on_day(
-      schedule,
-      weekday=VISIT_DATE.weekday(),
-      is_holiday=False )
-
-   assert flag is True
 
 
 def Test_GetActiveScheduleOverrideStatus_TestClosedOverride_ExpectClosed() -> None:

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from .transportation_leg_stations import TransportationLegStations
 from .transportation_route_leg_marker_mapper import TransportationRouteLegMarkerMapper
 from .transportation_route_leg_marker_record import TransportationRouteLegMarkerRecord
 from ...types import Types
@@ -50,30 +49,3 @@ class TransportationRouteLegMarkerProvider():
 
       return cls.markers_by_leg_for_markers(
          TransportationRouteLegMarkerMapper.map_records( rows ) )
-
-
-   @classmethod
-   def fetch_transportation_route_leg_marker_ids(
-         cls,
-         conn: Types.Connection,
-         *,
-         transportation: str,
-         route: str,
-         legs: list[ TransportationLegStations ],
-   ) -> list[ str ]:
-      if not legs:
-         return []
-
-      markers_by_leg = cls.fetch_transportation_route_leg_markers_by_leg(
-         conn,
-         transportation=transportation,
-         route=route,
-      )
-      return [
-         marker_id
-         for leg in legs
-         for marker_id in markers_by_leg.get(
-            ( leg.from_station, leg.to_station ),
-            [],
-         )
-      ]

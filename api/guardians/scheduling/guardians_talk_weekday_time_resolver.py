@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from ..data_access.guardians_talk_schedule_record import GuardiansTalkScheduleRecord
 from ...shared.calendar_dates import CalendarDates
-from ...types import Types
 
 
 class GuardiansTalkWeekdayTimeResolver():
@@ -29,14 +28,3 @@ class GuardiansTalkWeekdayTimeResolver():
       return CalendarDates.schedule_includes_weekday(
          weekday,
          cls.weekday_flags( schedule_record ) )
-
-
-   @classmethod
-   def time_for_weekday(
-         cls,
-         schedule_record: GuardiansTalkScheduleRecord,
-         weekday: int ) -> Types.ScheduleTimeKey:
-      if not cls.includes_weekday( schedule_record, weekday ):
-         return None
-
-      return schedule_record.talk_time

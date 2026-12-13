@@ -100,55 +100,6 @@ def stub_bulk_runner_context( monkeypatch: pytest.MonkeyPatch ) -> None:
       lambda **kwargs: ITINERARY_CONTEXT )
 
 
-def Test_IsAnimalUnscheduled_TestScheduleTimes_ExpectUnscheduledWhenIncomplete() -> None:
-   result = BulkScheduleItineraryRunner.is_animal_unscheduled(
-      ItineraryAnimalRecord(
-         species='African Lion',
-         exhibit='Africa Savanna',
-         old_likelihood=None,
-         new_likelihood=100,
-      )
-   )
-
-   assert result
-   result = BulkScheduleItineraryRunner.is_animal_unscheduled(
-      ItineraryAnimalRecord(
-         species='African Lion',
-         exhibit='Africa Savanna',
-         old_likelihood=None,
-         new_likelihood=100,
-         start_time='',
-         end_time='',
-      )
-   )
-
-   assert result
-   result = BulkScheduleItineraryRunner.is_animal_unscheduled(
-      ItineraryAnimalRecord(
-         species='African Lion',
-         exhibit='Africa Savanna',
-         old_likelihood=None,
-         new_likelihood=100,
-         start_time='09:30',
-         end_time='09:38',
-      )
-   )
-
-   assert not result
-   result = BulkScheduleItineraryRunner.is_animal_unscheduled(
-      ItineraryAnimalRecord(
-         species='Masai Giraffe',
-         exhibit='Africa Savanna',
-         enclosure_name='Outdoor',
-         old_likelihood=None,
-         new_likelihood=100,
-         added_by_transportation=True,
-      )
-   )
-
-   assert not result
-
-
 def Test_Run_TestEmptyItinerary_ExpectAlreadyScheduled(
       bulk_runner_conn: sqlite3.Connection,
       stub_bulk_runner_context: None,

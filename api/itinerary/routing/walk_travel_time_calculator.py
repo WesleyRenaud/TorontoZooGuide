@@ -5,7 +5,6 @@ import math
 from ...shared.duration_values import DurationValues
 from ...shared.enums import ScheduleItemKind
 from ...walk_graph.domain.walk_graph import WalkGraph
-from ...walk_graph.shortest_path import ShortestPath
 from ...walk_graph.shortest_path import WalkGraphAdjacency
 from ...walk_graph.shortest_path_calculator import ShortestPathCalculator
 from .walk_route_leg import WalkRouteLeg
@@ -44,14 +43,6 @@ class WalkTravelTimeCalculator():
          to_node_id,
          adjacency=adjacency )
 
-      if path is None:
-         return 0
-
-      return cls.seconds_from_length_px( path.length_px )
-
-
-   @classmethod
-   def seconds_for_shortest_path( cls, path: ShortestPath | None ) -> int:
       if path is None:
          return 0
 

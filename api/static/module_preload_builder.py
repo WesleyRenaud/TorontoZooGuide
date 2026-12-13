@@ -17,11 +17,6 @@ class ModulePreloadBuilder():
 
 
    @classmethod
-   def clear_cache( cls ) -> None:
-      cls.graphs.clear()
-
-
-   @classmethod
    def inject(
          cls,
          content: str,

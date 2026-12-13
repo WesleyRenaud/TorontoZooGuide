@@ -100,37 +100,6 @@ class GiftShopStatusProvider():
 
 
    @classmethod
-   def fetch_closure_record(
-         cls,
-         conn: Types.Connection,
-         gift_shop: str ) -> GiftShopClosureRecord | None:
-      cur = conn.cursor()
-
-      try:
-         row = cur.execute(
-            """   SELECT
-                     GIFT_SHOP,
-                     CLOSED_START,
-                     CLOSED_END,
-                     CLOSED_MESSAGE,
-                     CLOSED_FOR_SEASON
-                  FROM GiftShopStatus
-                  WHERE GIFT_SHOP = ?
-                     AND IS_CLOSED = 1
-                     AND CLOSED_FOR_SEASON = 1;
-            """,
-            ( gift_shop, ) ).fetchone()
-
-         if row == None:
-            return None
-
-         return GiftShopClosureMapper.map_record( row )
-
-      finally:
-         cur.close()
-
-
-   @classmethod
    def fetch_closure_records( cls, conn: Types.Connection ) -> list[ GiftShopClosureRecord ]:
       cur = conn.cursor()
 

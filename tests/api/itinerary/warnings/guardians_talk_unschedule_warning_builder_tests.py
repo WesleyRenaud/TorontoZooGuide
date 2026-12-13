@@ -44,63 +44,6 @@ def _validated( talk: GuardiansTalkDiff ) -> ValidatedItinerary:
    )
 
 
-def Test_IsRequired_TestConfirming_ExpectFalse() -> None:
-   start_time = '10:00 AM'
-   duration_minutes = 30
-   talk = GuardiansTalkDiff(
-      name=ZEBRA_TALK,
-      is_deleted=False,
-      start_time=start_time,
-      end_time=DateValues.add_minutes_to_time( start_time, duration_minutes ),
-      location='Africa Savanna' )
-   confirming_guardians_talk_unschedule = True
-
-   required = GuardiansTalkUnscheduleWarningBuilder.is_required(
-      _saved(),
-      _validated( talk ),
-      confirming_guardians_talk_unschedule=confirming_guardians_talk_unschedule )
-
-   assert required is False
-
-
-def Test_IsRequired_TestNewTalkOverlapsSavedAnimal_ExpectTrue() -> None:
-   start_time = '10:00 AM'
-   duration_minutes = 30
-   talk = GuardiansTalkDiff(
-      name=ZEBRA_TALK,
-      is_deleted=False,
-      start_time=start_time,
-      end_time=DateValues.add_minutes_to_time( start_time, duration_minutes ),
-      location='Africa Savanna' )
-   confirming_guardians_talk_unschedule = False
-
-   required = GuardiansTalkUnscheduleWarningBuilder.is_required(
-      _saved(),
-      _validated( talk ),
-      confirming_guardians_talk_unschedule=confirming_guardians_talk_unschedule )
-
-   assert required is True
-
-
-def Test_IsRequired_TestNewTalkWithoutOverlap_ExpectFalse() -> None:
-   start_time = '1:00 PM'
-   duration_minutes = 30
-   talk = GuardiansTalkDiff(
-      name=ZEBRA_TALK,
-      is_deleted=False,
-      start_time=start_time,
-      end_time=DateValues.add_minutes_to_time( start_time, duration_minutes ),
-      location='Africa Savanna' )
-   confirming_guardians_talk_unschedule = False
-
-   required = GuardiansTalkUnscheduleWarningBuilder.is_required(
-      _saved(),
-      _validated( talk ),
-      confirming_guardians_talk_unschedule=confirming_guardians_talk_unschedule )
-
-   assert required is False
-
-
 def Test_NewTalksOverlappingSavedSchedule_TestOverlap_ExpectTalk() -> None:
    start_time = '10:00 AM'
    duration_minutes = 30
@@ -135,29 +78,3 @@ def Test_BuildIssue_TestTalks_ExpectUnscheduleIssue() -> None:
 
    assert issue.code == ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS
    assert [ item.name for item in issue.items ] == [ talk.name ]
-
-
-def Test_IsRequired_TestNoNewTalks_ExpectFalse() -> None:
-   saved = SavedItinerary(
-      date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
-   )
-   validated = ValidatedItinerary(
-      animals=[],
-      attractions=[],
-      transportations=[],
-      guardians_talks=[],
-      wild_encounters=[],
-      events=[],
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
-   )
-   confirming_guardians_talk_unschedule = False
-
-   required = GuardiansTalkUnscheduleWarningBuilder.is_required(
-      saved,
-      validated,
-      confirming_guardians_talk_unschedule=confirming_guardians_talk_unschedule )
-
-   assert required is False

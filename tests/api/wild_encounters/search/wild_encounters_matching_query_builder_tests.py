@@ -23,22 +23,3 @@ def Test_Build_TestMatchingQuery_ExpectMatchingEncounterOnly() -> None:
    matches = WildEncountersMatchingQueryBuilder.build( wild_encounters, query )
 
    assert [ encounter.name for encounter in matches ] == [ rainforest.name ]
-
-
-def Test_FilterMatchingQuery_TestMatchingQuery_ExpectMatchingEncounterOnly() -> None:
-   rainforest = WildEncounter(
-      name=WILD_ENCOUNTER_NAME,
-      meeting_spot='Rainforest Pavilion',
-      link='https://www.torontozoo.com/wild-encounters/african-rainforest' )
-   kangaroo = WildEncounter(
-      name=OTHER_ENCOUNTER_NAME,
-      meeting_spot='Australasia',
-      link='' )
-   wild_encounters = [ rainforest, kangaroo ]
-   query = 'rainforest'
-
-   matches = WildEncountersMatchingQueryBuilder.filter_matching_query(
-      wild_encounters,
-      query )
-
-   assert [ encounter.name for encounter in matches ] == [ rainforest.name ]

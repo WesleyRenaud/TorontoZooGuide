@@ -158,11 +158,6 @@ class WebsitePage():
 
 
    @classmethod
-   def is_seasonally_closed( cls, body: str, today: date ) -> bool:
-      return cls.is_closed_for_season_status( cls.opening_status( body ), today )
-
-
-   @classmethod
    def col3_openings( cls, page_html: str ) -> list[ re.Match[ str ] ]:
       return list( cls.COL3_OPENING_RE.finditer( page_html ) )
 

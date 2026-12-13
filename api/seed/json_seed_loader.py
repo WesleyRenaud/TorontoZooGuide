@@ -75,17 +75,6 @@ class JsonSeedLoader():
 
 
    @classmethod
-   def load_json_rows( cls, path: Path ) -> list[ list[ Any ] ]:
-      with path.open( encoding='utf-8' ) as seed_file:
-         rows = json.load( seed_file )
-
-      if not isinstance( rows, list ):
-         raise ValueError( f'Expected a JSON array in { path }.' )
-
-      return [ list( row ) for row in rows ]
-
-
-   @classmethod
    def load_day_curve_file( cls,
          path: Path,
          *,
@@ -161,20 +150,6 @@ class JsonSeedLoader():
 
 
    @classmethod
-   def insert_json_rows( cls,
-         cursor: Types.Cursor,
-         *,
-         table: str,
-         columns: list[ str ],
-         path: Path ) -> None:
-      cls.insert_rows(
-         cursor,
-         table=table,
-         columns=columns,
-         rows=cls.load_json_rows( path ) )
-
-
-   @classmethod
    def insert_json_records( cls,
          cursor: Types.Cursor,
          *,
@@ -187,25 +162,6 @@ class JsonSeedLoader():
          table=table,
          columns=columns,
          rows=cls.load_json_records( path, fields=fields ) )
-
-
-   @classmethod
-   def insert_day_curve_file( cls,
-         cursor: Types.Cursor,
-         *,
-         table: str,
-         columns: list[ str ],
-         path: Path,
-         entity_fields: list[ str ] | None = None,
-         day_fields: list[ str ] ) -> None:
-      cls.insert_rows(
-         cursor,
-         table=table,
-         columns=columns,
-         rows=cls.load_day_curve_file(
-            path,
-            entity_fields=entity_fields,
-            day_fields=day_fields ) )
 
 
    @classmethod

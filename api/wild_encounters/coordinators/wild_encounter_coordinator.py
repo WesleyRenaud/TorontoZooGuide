@@ -9,7 +9,6 @@ from ..data_access.wild_encounter_schedule_listing_record import WildEncounterSc
 from ..data_access.wild_encounter_schedule_name_provider import WildEncounterScheduleNameProvider
 from ..data_access.wild_encounter_schedule_provider import WildEncounterScheduleProvider
 from ..domain.wild_encounter_builder import WildEncounterBuilder
-from ..domain.wild_encounter_link import WildEncounterLink
 from ..domain.wild_encounter_schedule import WildEncounterSchedule
 from ..domain.wild_encounter_schedules_builder import WildEncounterSchedulesBuilder
 from ...itinerary.data_access.itinerary_wild_encounter_record import ItineraryWildEncounterRecord
@@ -83,11 +82,6 @@ class WildEncounterCoordinator():
    @classmethod
    def get_wild_encounter_names( cls ) -> list[ str ]:
       return WildEncounterProvider.fetch_wild_encounter_names( RequestConnectionProvider.get() )
-
-
-   @classmethod
-   def get_wild_encounter_links( cls ) -> list[ WildEncounterLink ]:
-      return WildEncounterProvider.fetch_wild_encounter_links( RequestConnectionProvider.get() )
 
 
    @classmethod

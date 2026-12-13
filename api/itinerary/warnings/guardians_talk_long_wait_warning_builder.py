@@ -3,25 +3,13 @@ from __future__ import annotations
 from typing import Any
 
 from .fixed_time_item_long_wait_warning_builder import FixedTimeItemLongWaitWarningBuilder
-from ...models import GuardiansTalk
-from ...models import Itinerary
 from ...models.guardians_talk_diff import GuardiansTalkDiff
 from ..results.itinerary_result_reason import ItineraryResultReason
 from ..scheduling.bulk.bulk_reschedule_long_wait_simulator import BulkRescheduleLongWaitSimulator
-from ...shared.enums import ItinerarySaveIssueItemType
 from ...types import Types
 
 
 class GuardiansTalkLongWaitWarningBuilder():
-   @classmethod
-   def isolated_from_itinerary(
-         cls,
-         itinerary: Itinerary ) -> list[ GuardiansTalk ]:
-      return FixedTimeItemLongWaitWarningBuilder.isolated_from_itinerary(
-         itinerary,
-         ItinerarySaveIssueItemType.GUARDIANS_TALK )
-
-
    @classmethod
    def reason_after_adding_with_simulated_bulk(
          cls,

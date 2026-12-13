@@ -68,17 +68,3 @@ class SavedItinerary:
          transportation.transportation
          for transportation in self.transportation_rows
       ]
-
-
-   def guardians_talk_names( self ) -> list[ str ]:
-      return [
-         talk.talk_name
-         for talk in self.guardians_talk_rows
-      ]
-
-
-   def wild_encounter_names( self ) -> list[ str ]:
-      return [
-         encounter.wild_encounter
-         for encounter in self.wild_encounter_rows
-      ]

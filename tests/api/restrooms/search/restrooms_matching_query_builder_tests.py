@@ -15,19 +15,6 @@ def Test_Build_TestMatchingQuery_ExpectMatchingRestroomOnly() -> None:
    assert [ restroom.title for restroom in matches ] == [ zootique_restroom.title ]
 
 
-def Test_FilterMatchingQuery_TestMatchingQuery_ExpectMatchingRestroomOnly() -> None:
-   zootique_restroom = Restroom( 'Zootique Restroom' )
-   entrance_restroom = Restroom( 'Entrance Restroom' )
-   restrooms = [ zootique_restroom, entrance_restroom ]
-   query = 'zootique'
-
-   matches = RestroomsMatchingQueryBuilder.filter_matching_query(
-      restrooms,
-      query )
-
-   assert [ restroom.title for restroom in matches ] == [ zootique_restroom.title ]
-
-
 def Test_Build_TestEmptyQuery_ExpectAllRestroomsInInputOrder() -> None:
    zootique_restroom = Restroom( 'Zootique Restroom' )
    entrance_restroom = Restroom( 'Entrance Restroom' )

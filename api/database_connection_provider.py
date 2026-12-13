@@ -24,12 +24,6 @@ class DatabaseConnectionProvider():
 
 
    @classmethod
-   def open_read_only( cls, db_path: str | Path ) -> Types.Connection:
-      path = Path( db_path )
-      return sqlite3.connect( f'{ path.resolve().as_uri() }?mode=ro', uri=True )
-
-
-   @classmethod
    def close( cls, conn: Types.Connection | None ) -> None:
       if conn is None:
          return

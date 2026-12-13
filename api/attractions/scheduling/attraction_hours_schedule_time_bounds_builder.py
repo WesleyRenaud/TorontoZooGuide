@@ -16,16 +16,6 @@ from ...zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
 class AttractionHoursScheduleTimeBoundsBuilder():
    @classmethod
-   def _build_time_bounds(
-         cls,
-         records: list[ ZooHoursRecord ] ) -> AttractionHoursTimeBounds | None:
-      if not records:
-         return None
-
-      return cls._tightest_bounds( records )
-
-
-   @classmethod
    def _tightest_bounds(
          cls,
          records: list[ ZooHoursRecord ] ) -> AttractionHoursTimeBounds:

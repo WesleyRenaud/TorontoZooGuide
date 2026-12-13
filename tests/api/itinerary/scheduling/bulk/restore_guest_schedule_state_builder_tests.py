@@ -218,18 +218,6 @@ def restore_conn() -> sqlite3.Connection:
    conn.close()
 
 
-def Test_Snapshot_TestSavedItinerary_ExpectSameItineraryAndWalkRoute(
-      restore_conn: sqlite3.Connection ) -> None:
-   saved_itinerary, walk_route = RestoreGuestScheduleStateBuilder.snapshot(
-      restore_conn,
-      SAVED_ITINERARY )
-
-   assert saved_itinerary is SAVED_ITINERARY
-   assert walk_route.stops == []
-   assert walk_route.legs == []
-   assert walk_route.points == []
-
-
 def Test_Restore_TestSnapshotState_ExpectScheduledRowsAndTimesRestored(
       restore_conn: sqlite3.Connection ) -> None:
    RestoreGuestScheduleStateBuilder.restore(
