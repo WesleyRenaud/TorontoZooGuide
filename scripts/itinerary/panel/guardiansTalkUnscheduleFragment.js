@@ -15,14 +15,6 @@ export class GuardiansTalkUnscheduleFragment {
       getMessageWithoutTime: (name) => Strings.itinerary.confirmation.guardiansTalkRescheduleMessageWithoutTime(name),
    });
 
-   static getGuardiansTalkNamesFromUnscheduleIssues(issues = []) {
-      return ScheduleItemUnscheduleFragment.getNamesFromUnscheduleIssues(
-         issues,
-         GuardiansTalkUnscheduleFragment.GUARDIANS_TALK_UNSCHEDULE_CONFIG
-      );
-
-   }
-
    static getPrimaryGuardiansTalkFromUnscheduleIssues(issues = []) {
       return ScheduleItemUnscheduleFragment.getPrimaryFromUnscheduleIssues(
          issues,

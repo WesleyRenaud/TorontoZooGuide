@@ -15,14 +15,6 @@ export class WildEncounterUnscheduleFragment {
       getMessageWithoutTime: (name) => Strings.itinerary.confirmation.wildEncounterRescheduleMessageWithoutTime(name),
    });
 
-   static getWildEncounterNamesFromUnscheduleIssues(issues = []) {
-      return ScheduleItemUnscheduleFragment.getNamesFromUnscheduleIssues(
-         issues,
-         WildEncounterUnscheduleFragment.WILD_ENCOUNTER_UNSCHEDULE_CONFIG
-      );
-
-   }
-
    static getPrimaryWildEncounterFromUnscheduleIssues(issues = []) {
       return ScheduleItemUnscheduleFragment.getPrimaryFromUnscheduleIssues(
          issues,

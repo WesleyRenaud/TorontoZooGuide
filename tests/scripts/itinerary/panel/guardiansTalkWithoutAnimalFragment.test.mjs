@@ -27,19 +27,6 @@ test('Test_HasGuardiansTalkWithoutAnimalIssue_TestOtherType_ExpectFalse', () => 
 });
 
 
-test('Test_GetPrimaryGuardiansTalkFromWithoutAnimalIssues_TestTalk_ExpectNoTime', () => {
-   const talkName = 'Komodo Dragon';
-   const issues = [{
-      type: ItineraryErrorType.GUARDIANS_TALK_WITHOUT_ANIMAL,
-      items: [{ name: talkName }],
-   }];
-
-   const talk = GuardiansTalkWithoutAnimalFragment.getPrimaryGuardiansTalkFromWithoutAnimalIssues(issues);
-
-   assert.deepEqual(talk, { talkName });
-});
-
-
 test('Test_GetGuardiansTalksFromWithoutAnimalIssues_TestNamedTalks_ExpectAll', () => {
    const kangaroo = 'Western Grey Kangaroo';
    const kangarooTime = '11:00 AM';
@@ -118,22 +105,4 @@ test('Test_ShowGuardiansTalkWithoutAnimalConfirmation_TestMissingName_ExpectNoOp
    const popup = document.querySelector('.tzg-popup');
 
    assert.equal(popup, null);
-});
-
-
-test('Test_GetGuardiansTalkNamesFromWithoutAnimalIssues_TestNamesAndBlanks_ExpectFiltered', () => {
-   const komodo = 'Komodo Dragon';
-   const lion = 'African Lion';
-   const issues = [{
-      type: ItineraryErrorType.GUARDIANS_TALK_WITHOUT_ANIMAL,
-      items: [
-         { name: `  ${komodo}  `, start_time: '11:00 AM' },
-         { name: '' },
-         { name: lion },
-      ],
-   }];
-
-   const names = GuardiansTalkWithoutAnimalFragment.getGuardiansTalkNamesFromWithoutAnimalIssues(issues);
-
-   assert.deepEqual(names, [komodo, lion]);
 });

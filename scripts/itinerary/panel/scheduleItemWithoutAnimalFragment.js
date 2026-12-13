@@ -39,19 +39,6 @@ export class ScheduleItemWithoutAnimalFragment {
 
    }
 
-   static getNamesFromWithoutAnimalIssues(issues = [], config) {
-      return ScheduleItemWithoutAnimalFragment.getItemsFromWithoutAnimalIssues(issues, config)
-         .map((item) => item[config.nameKey]);
-
-   }
-
-   static getPrimaryFromWithoutAnimalIssues(issues = [], config) {
-      const [item] = ScheduleItemWithoutAnimalFragment.getItemsFromWithoutAnimalIssues(issues, config);
-
-      return item ?? null;
-
-   }
-
    static withoutAnimalMessage(item, config, {
       includeConfirmPrompt = false,
       strings = Strings.itinerary.confirmation,
