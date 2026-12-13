@@ -5,7 +5,6 @@ import sqlite3
 import pytest
 
 from api.itinerary.animal_schedule_item_key import AnimalScheduleItemKey
-from api.itinerary.data_access.itinerary_walk_route_matcher import ItineraryWalkRouteMatcher
 from api.itinerary.data_access.itinerary_walk_route_provider import ItineraryWalkRouteProvider
 from api.itinerary.routing.itinerary_walk_route import ItineraryWalkRoute
 from api.itinerary.routing.itinerary_walk_route_builder import ItineraryWalkRouteBuilder
@@ -134,7 +133,7 @@ def Test_SaveItineraryWalkRoute_TestRoute_ExpectRoundTrip(
       walk_route_conn )
 
    assert saved
-   assert ItineraryWalkRouteMatcher.matches( SAMPLE_ROUTE, persisted_route )
+   assert persisted_route == SAMPLE_ROUTE
 
 
 def Test_SaveItineraryWalkRoute_TestEmptyRoute_ExpectClearedTables(
