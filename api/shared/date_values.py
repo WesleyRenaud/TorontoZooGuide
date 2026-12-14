@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import calendar
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time
 from zoneinfo import ZoneInfo
 
 from ..app_string_provider import AppStringProvider
@@ -12,6 +12,11 @@ from ..types import Types
 
 class DateValues:
    EASTERN_TIME = ZoneInfo( 'America/Toronto' )
+   SECONDS_PER_MINUTE = 60
+   MINUTES_PER_HOUR = 60
+   HOURS_PER_DAY = 24
+   SECONDS_PER_HOUR = MINUTES_PER_HOUR * SECONDS_PER_MINUTE
+   SECONDS_PER_DAY = HOURS_PER_DAY * SECONDS_PER_HOUR
 
 
    @staticmethod
@@ -68,8 +73,8 @@ class DateValues:
          return None
 
       return (
-         ( parsed_time.hour * 3600 )
-         + ( parsed_time.minute * 60 )
+         ( parsed_time.hour * DateValues.SECONDS_PER_HOUR )
+         + ( parsed_time.minute * DateValues.SECONDS_PER_MINUTE )
          + parsed_time.second )
 
 
@@ -119,14 +124,14 @@ class DateValues:
       if parsed_time == None:
          return None
 
-      return ( parsed_time.hour * 60 ) + parsed_time.minute
+      return ( parsed_time.hour * DateValues.MINUTES_PER_HOUR ) + parsed_time.minute
 
 
    @staticmethod
    def schedule_time_key_from_seconds( total_seconds: int ) -> str:
-      hours = total_seconds // 3600
-      minutes = ( total_seconds % 3600 ) // 60
-      seconds = total_seconds % 60
+      hours = total_seconds // DateValues.SECONDS_PER_HOUR
+      minutes = ( total_seconds % DateValues.SECONDS_PER_HOUR ) // DateValues.SECONDS_PER_MINUTE
+      seconds = total_seconds % DateValues.SECONDS_PER_MINUTE
 
       time_value = time(
          hour=hours,
@@ -142,8 +147,8 @@ class DateValues:
 
    @staticmethod
    def schedule_time_key_from_minutes( minutes: int ) -> str:
-      hours = minutes // 60
-      minute_value = minutes % 60
+      hours = minutes // DateValues.MINUTES_PER_HOUR
+      minute_value = minutes % DateValues.MINUTES_PER_HOUR
       formatted = DateValues.format_display_time_value(
          time( hour=hours, minute=minute_value ) )
 
@@ -155,19 +160,31 @@ class DateValues:
 
    @staticmethod
    def add_minutes_to_time( value: Types.TimeInput, minutes: int | None ) -> str | None:
-      parsed_time = DateValues.parse_time_value( value )
+      return DateValues._shift_time_by_minutes( value, minutes, forward=True )
 
-      if parsed_time == None or minutes == None:
+
+   @staticmethod
+   def subtract_minutes_from_time( value: Types.TimeInput, minutes: int | None ) -> str | None:
+      return DateValues._shift_time_by_minutes( value, minutes, forward=False )
+
+
+   @staticmethod
+   def _shift_time_by_minutes(
+         value: Types.TimeInput,
+         minutes: int | None,
+         *,
+         forward: bool ) -> str | None:
+      total_seconds = DateValues.time_value_in_seconds( value )
+
+      if total_seconds == None or minutes == None or minutes <= 0:
          return None
 
-      duration = int( minutes )
-
-      if duration <= 0:
-         return None
-
-      anchor = datetime.combine( date.today(), parsed_time )
-      result_time = ( anchor + timedelta( minutes=duration ) ).time()
-      return DateValues.format_display_time_value( result_time )
+      signed_seconds = (
+         minutes * DateValues.SECONDS_PER_MINUTE
+         if forward
+         else -minutes * DateValues.SECONDS_PER_MINUTE )
+      return DateValues.schedule_time_key_from_seconds(
+         ( total_seconds + signed_seconds ) % DateValues.SECONDS_PER_DAY )
 
 
    @staticmethod
