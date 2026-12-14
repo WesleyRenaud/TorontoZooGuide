@@ -20,6 +20,7 @@ from api.itinerary.scheduling.bulk.bulk_schedule_stop_selector import BulkSchedu
 from api.itinerary.transportation_schedule_item_key import TransportationScheduleItemKey
 from api.itinerary.wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
 from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.shared.enums import ItineraryEventType
 from api.shared.enums.transportation_name import TransportationName
@@ -35,8 +36,8 @@ STATION_C = 'Station C'
 TIME_11_45_AM = '11:45 AM'
 TIME_5_00_PM = '5:00 PM'
 TIME_9_30_AM = '9:30 AM'
-ZOOMOBILE_ATTRACTION_END = '11:30 AM'
 ZOOMOBILE_ATTRACTION_START = '11:00 AM'
+ZOOMOBILE_ATTRACTION_END = DateValues.add_minutes_to_time( ZOOMOBILE_ATTRACTION_START, 30 )
 ZOOMOBILE_TRANSIT_END = '12:00 PM'
 
 class TransitStations( NamedTuple ):

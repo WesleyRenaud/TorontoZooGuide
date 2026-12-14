@@ -55,7 +55,7 @@ DELETED_CARIBOU_TALK = GuardiansTalkDiff(
 PENGUIN_TALK = 'African Penguin'
 LION_TALK = 'African Lion'
 LION_TALK_START_TIME = '11:00 AM'
-LION_TALK_END_TIME = '11:30 AM'
+LION_TALK_END_TIME = DateValues.add_minutes_to_time( LION_TALK_START_TIME, 30 )
 OTTER_TALK = 'North American River Otter'
 
 PENGUIN_INDOOR_ROW = ItineraryAnimalRecord(

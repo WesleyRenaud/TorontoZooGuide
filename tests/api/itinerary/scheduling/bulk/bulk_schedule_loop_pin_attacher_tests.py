@@ -26,15 +26,15 @@ DAY_END_TIME = '5:00 PM'
 ARRIVAL_TIME = '9:30 AM'
 NOON_TIME = '12:00 PM'
 ZEBRA_START_TIME = NOON_TIME
-ZEBRA_END_TIME = '12:30 PM'
+ZEBRA_END_TIME = DateValues.add_minutes_to_time( ZEBRA_START_TIME, 30 )
 CAMEL_START_TIME = ZEBRA_END_TIME
-CAMEL_END_TIME = '1:00 PM'
+CAMEL_END_TIME = DateValues.add_minutes_to_time( CAMEL_START_TIME, 30 )
 LION_START_TIME = '11:00 AM'
-LION_END_TIME = '11:30 AM'
+LION_END_TIME = DateValues.add_minutes_to_time( LION_START_TIME, 30 )
 OTTER_START_TIME = '2:00 PM'
-OTTER_END_TIME = '2:30 PM'
+OTTER_END_TIME = DateValues.add_minutes_to_time( OTTER_START_TIME, 30 )
 ENCOUNTER_START_TIME = '3:30 PM'
-ENCOUNTER_END_TIME = '4:00 PM'
+ENCOUNTER_END_TIME = DateValues.add_minutes_to_time( ENCOUNTER_START_TIME, 30 )
 
 
 def _seconds( schedule_time: str ) -> int:

@@ -12,6 +12,7 @@ from api.itinerary.schedule_item_key_separator import ScheduleItemKeySeparator
 from api.itinerary.transportation_schedule_item_key import TransportationScheduleItemKey
 from api.models import Animal
 from api.models import Itinerary
+from api.shared.date_values import DateValues
 from api.shared.enums import Position, ScheduleItemKind
 from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.data_access.walk_graph_provider import WalkGraphProvider
@@ -37,7 +38,7 @@ MISSING_NODE_ID = 'missing'
 ONBOARD_TIME = '10:00 AM'
 OFFBOARD_TIME = '10:20 AM'
 ANIMAL_START_TIME = '10:30 AM'
-ANIMAL_END_TIME = '11:00 AM'
+ANIMAL_END_TIME = DateValues.add_minutes_to_time( ANIMAL_START_TIME, 30 )
 UNRESOLVED_ANIMAL_END_TIME = '11:30 AM'
 ZOOMOBILE_TRANSIT_RIDE_KEY = TransportationScheduleItemKey(
    name=TransportationName.ZOOMOBILE,

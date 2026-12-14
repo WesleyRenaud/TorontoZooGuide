@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from api.itinerary.data_access.itinerary_wild_encounter_record import ItineraryWildEncounterRecord
 from api.models.wild_encounter import WildEncounter
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.wild_encounters.itinerary.itinerary_wild_encounters_builder import ItineraryWildEncountersBuilder
 
@@ -13,7 +14,7 @@ TIME_2_00_PM = '2:00 PM'
 BEAVER = 'Canadian Beaver Encounter'
 OTTER = 'Otter Encounter'
 SAVED_START = '11:00 AM'
-SAVED_END = '11:30 AM'
+SAVED_END = DateValues.add_minutes_to_time( SAVED_START, 30 )
 
 def _wild_encounter(
       name: str,
