@@ -26,6 +26,12 @@ export class JsUnitTestStyle {
 
    static FIXTURE_CLOCK_RE = /^\d{1,2}:\d{2}(?: [AP]M)?$/;
 
+   static DISPLAY_CLOCK_RE = /(?<!\d)(?:0?[1-9]|1[0-2]):[0-5]\d(?::[0-5]\d)? [AP]M\b/g;
+
+   static DISPLAY_CLOCK_ORACLES = new Set([
+      'tests/scripts/shared/zooClockTimeHelper.test.mjs',
+   ]);
+
    static FIXTURE_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
    static FIXTURE_SQL_RE = /\b(?:SELECT|INSERT|UPDATE|DELETE|FROM|VALUES)\b/i;
@@ -675,6 +681,60 @@ export class JsUnitTestStyle {
       return end;
    }
 
+   static displayClockPieces(node) {
+      if (node.type === 'Literal' && typeof node.value === 'string') {
+         return [{ value: node.value, line: node.loc.start.line }];
+      }
+
+      if (node.type === 'Literal' && node.regex) {
+         return [{ value: node.regex.pattern, line: node.loc.start.line }];
+      }
+
+      if (node.type === 'TemplateElement') {
+         return [{
+            value: node.value.cooked ?? '',
+            line: node.loc.start.line,
+         }];
+      }
+
+      return [];
+   }
+
+   static checkDisplayClocks(relativePath, source) {
+      if (this.DISPLAY_CLOCK_ORACLES.has(relativePath)) {
+         return [];
+      }
+
+      let program;
+
+      try {
+         program = this.parseModule(source);
+      } catch {
+         return [];
+      }
+
+      const violations = [];
+      const pattern = new RegExp(this.DISPLAY_CLOCK_RE.source, 'g');
+
+      this.walk(program, node => {
+         this.displayClockPieces(node).forEach(piece => {
+            pattern.lastIndex = 0;
+
+            for (const match of piece.value.matchAll(pattern)) {
+               const line = piece.line + piece.value.slice(0, match.index).split('\n').length - 1;
+               violations.push(FormatString.formatString(LintStrings.lint.messages.handwrittenDisplayClock, {
+                  path: relativePath,
+                  line,
+                  value: JSON.stringify(match[0]),
+                  helper: 'ZooClockTimeHelper.displayString',
+               }));
+            }
+         });
+      });
+
+      return violations;
+   }
+
    static checkRepeatedFixtureLiterals(relativePath, source) {
       let program;
 
@@ -815,6 +875,7 @@ export class JsUnitTestStyle {
       const source = fs.readFileSync(fullPath, 'utf8');
       const violations = this.checkFileName(relativePath);
 
+      violations.push(...this.checkDisplayClocks(relativePath, source));
       violations.push(...this.checkRepeatedFixtureLiterals(relativePath, source));
 
       this.extractTestTitles(source).forEach(({ title, index }) => {
