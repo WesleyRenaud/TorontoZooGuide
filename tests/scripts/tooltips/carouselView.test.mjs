@@ -6,6 +6,9 @@ import { Strings } from '../../../scripts/strings.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AMUR_TIGER = 'Amur Tiger';
+
 installDomTestHooks();
 
 
@@ -44,9 +47,9 @@ test('Test_CreateTooltipCarouselView_TestEmpty_ExpectNoArrows', () => {
 
 test('Test_CreateTooltipCarouselView_TestSkipItem_ExpectRenderableCards', () => {
    const tooltipEl = document.createElement('div');
-   const first = { name: 'African Lion' };
+   const first = { name: AFRICAN_LION };
    const skipped = { name: 'Skip', skip: true };
-   const second = { name: 'Amur Tiger' };
+   const second = { name: AMUR_TIGER };
 
    const view = _createView(tooltipEl, {
       getRendererForItem: (item) => (item.skip ? null : _createRenderer()),
@@ -64,9 +67,9 @@ test('Test_CreateTooltipCarouselView_TestSkipItem_ExpectRenderableCards', () => 
 test('Test_CreateTooltipCarouselView_TestStepAndJump_ExpectIndexChanges', () => {
    const indexChanges = [];
    const tooltipEl = document.createElement('div');
-   const first = { name: 'African Lion' };
+   const first = { name: AFRICAN_LION };
    const skipped = { name: 'Skip', skip: true };
-   const second = { name: 'Amur Tiger' };
+   const second = { name: AMUR_TIGER };
 
    const view = _createView(tooltipEl, {
       getRendererForItem: (item) => (item.skip ? null : _createRenderer()),
@@ -88,7 +91,7 @@ test('Test_CreateTooltipCarouselView_TestStepAndJump_ExpectIndexChanges', () => 
 test('Test_CreateTooltipCarouselView_TestClear_ExpectEmpty', () => {
    const tooltipEl = document.createElement('div');
    const view = _createView(tooltipEl);
-   view.render([{ name: 'African Lion' }, { name: 'Amur Tiger' }]);
+   view.render([{ name: AFRICAN_LION }, { name: AMUR_TIGER }]);
 
    view.clear();
    view.step(1);
@@ -108,7 +111,7 @@ test('Test_CreateTooltipCarouselView_TestEmptyCarouselCards_ExpectShowIndexNoop'
          indexChanges.push(index);
       },
    });
-   view.render([{ name: 'African Lion' }]);
+   view.render([{ name: AFRICAN_LION }]);
    tooltipEl.querySelector('.tooltip-carousel').replaceChildren();
 
    view.showIndex(Position.FIRST);
@@ -121,7 +124,7 @@ test('Test_CreateTooltipCarouselView_TestSingleCard_ExpectNoArrows', () => {
    const tooltipEl = document.createElement('div');
    const view = _createView(tooltipEl);
 
-   const rendered = view.render([{ name: 'African Lion' }]);
+   const rendered = view.render([{ name: AFRICAN_LION }]);
 
    assert.equal(rendered, true);
    assert.ok(tooltipEl.classList.contains('no-arrows'));
@@ -145,7 +148,7 @@ test('Test_CreateTooltipCarouselView_TestOnClose_ExpectCloseButton', () => {
    let closes = 0;
    const view = _createView(tooltipEl, { onClose: () => { closes += 1; } });
 
-   view.render([{ name: 'African Lion' }]);
+   view.render([{ name: AFRICAN_LION }]);
    const closeButton = tooltipEl.querySelector('.tooltip-close');
    closeButton.click();
 
@@ -161,7 +164,7 @@ test('Test_CreateTooltipCarouselView_TestWithoutOnClose_ExpectNoCloseButton', ()
    const tooltipEl = document.createElement('div');
    const view = _createView(tooltipEl);
 
-   view.render([{ name: 'African Lion' }]);
+   view.render([{ name: AFRICAN_LION }]);
 
    assert.equal(tooltipEl.querySelector('.tooltip-close'), null);
 });
@@ -172,7 +175,7 @@ test('Test_CreateTooltipCarouselView_TestArrows_ExpectKeyboardOperableButtons', 
    const indices = [];
    const view = _createView(tooltipEl, { onIndexChange: (index) => indices.push(index) });
 
-   view.render([{ name: 'African Lion' }, { name: 'Amur Tiger' }]);
+   view.render([{ name: AFRICAN_LION }, { name: AMUR_TIGER }]);
    view.showFirst();
    const prev = tooltipEl.querySelector('.tooltip-prev');
    const next = tooltipEl.querySelector('.tooltip-next');

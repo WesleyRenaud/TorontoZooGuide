@@ -18,6 +18,9 @@ import {
 } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { StorageKeys } from '../../../../scripts/itinerary/storageKeys.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const DATE_2026_06_15 = '2026-06-15';
 const _year = 2026;
 const _juneIndex = 5;
 const _day = 15;
@@ -147,7 +150,7 @@ test('Test_OpenItineraryWizard_TestCloseWithUnsavedChanges_ExpectSavePrompt', as
    const mountEl = createDomNode('div', 'wizard-mount');
    const popups = [];
    let closeHandler = null;
-   const animal = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const animal = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const selectedDate = makeNoonDate(_year, _juneIndex, _day);
 
    await WizardController.openItineraryWizard({
@@ -192,7 +195,7 @@ test('Test_OpenItineraryWizard_TestFinishWithChanges_ExpectFinalize', async () =
    const mountEl = createDomNode('div', 'wizard-mount');
    let finishHandler = null;
    const finalized = [];
-   const animal = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const animal = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const selectedDate = makeNoonDate(_year, _juneIndex, _day);
 
    await WizardController.openItineraryWizard({
@@ -237,8 +240,8 @@ test('Test_OpenItineraryWizard_TestFinishOverrideNullSelection_ExpectSkipsUpdate
    let wizard = null;
    const originalBuild = WizardStepConfigs.buildSelectionStepHandlers;
    let capturedFinish = null;
-   const animal = { species: 'African Lion', exhibit: 'Africa Savanna' };
-   const visitDate = '2026-06-15';
+   const animal = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
+   const visitDate = DATE_2026_06_15;
    WizardStepConfigs.buildSelectionStepHandlers = (options) => {
       capturedFinish = options.finish;
       return originalBuild(options);
@@ -295,8 +298,8 @@ test('Test_Syncs_TestSyncsTheActiveSelectionStepDraftBeforePrompting_ExpectOk', 
    const popupConfigs = [];
    let closeHandler = null;
    const selectedAnimals = [{
-      species: 'African Lion',
-      exhibit: 'Africa Savanna',
+      species: AFRICAN_LION,
+      exhibit: AFRICA_SAVANNA,
    }];
 
    await WizardController.openItineraryWizard({
@@ -448,7 +451,7 @@ test('Test_Selection_TestSelectionFinishHandlersFinalizeTheWizard_ExpectOk', asy
    const finishCalls = [];
    let finishHandler = null;
    const selectedAnimals = syncedSelection();
-   const visitDate = '2026-06-15';
+   const visitDate = DATE_2026_06_15;
 
    await WizardController.openItineraryWizard({
       mountEl,
@@ -499,10 +502,10 @@ test('Test_Cancelling_TestCancellingFinishLeavesAnimalSelectionsWhenIssuesHave_E
    let finishHandler = null;
    let closeHandler = null;
    let wizard = null;
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
-   const cheetah = { species: 'Cheetah', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
+   const cheetah = { species: 'Cheetah', exhibit: AFRICA_SAVANNA };
    let selectionSnapshot = [lion];
-   const visitDate = '2026-06-15';
+   const visitDate = DATE_2026_06_15;
 
    await WizardController.openItineraryWizard({
       mountEl,
@@ -653,7 +656,7 @@ test('Test_Skips_TestSkipsSaveWhenFinishingWithoutSelectionChanges_ExpectOk', as
    const finalizeCalls = [];
    let finishHandler = null;
    const existingAnimals = syncedSelection();
-   const visitDate = '2026-06-15';
+   const visitDate = DATE_2026_06_15;
    mountEl.appendChild(createDomNode('div', 'keep-until-close'));
 
    await WizardController.openItineraryWizard({
@@ -708,12 +711,12 @@ test('Test_Saves_TestSavesWhenFinishingAfterSelectionChanges_ExpectOk', async ()
    const finalizeCalls = [];
    let finishHandler = null;
    const existingAnimals = syncedSelection();
-   const cheetah = { species: 'Cheetah', exhibit: 'Africa Savanna' };
+   const cheetah = { species: 'Cheetah', exhibit: AFRICA_SAVANNA };
    const nextAnimals = [
       ...existingAnimals,
       cheetah,
    ];
-   const visitDate = '2026-06-15';
+   const visitDate = DATE_2026_06_15;
 
    await WizardController.openItineraryWizard({
       mountEl,
@@ -842,7 +845,7 @@ test('Test_Skips_TestSkipsDateDraftSyncWhenThePickerDate_ExpectOk', async () => 
    const popupConfigs = [];
    let closeHandler = null;
    const selectedDate = makeNoonDate(_year, _juneIndex, _day);
-   const visitDate = '2026-06-15';
+   const visitDate = DATE_2026_06_15;
 
    await WizardController.openItineraryWizard({
       mountEl,
@@ -937,7 +940,7 @@ test('Test_Finalize_TestFinalizeOnDoneConsumesPendingValidationAndClearsThe_Expe
    const mountEl = createDomNode('div', 'wizard-mount');
    let finishHandler = null;
    const selectedAnimals = syncedSelection();
-   const visitDate = '2026-06-15';
+   const visitDate = DATE_2026_06_15;
    const savedItinerary = {
       date: visitDate,
       animals: selectedAnimals,
@@ -1065,8 +1068,8 @@ test('Test_Closes_TestClosesImmediatelyWhenThereAreNoUnsavedChanges_ExpectOk', a
 test('Test_Syncs_TestSyncsAnimalDraftStateForAnActiveItinerary_ExpectOk', async () => {
    const syncedItineraries = [];
    const mountEl = createDomNode('div', 'wizard-mount');
-   const animal = { species: 'African Lion', exhibit: 'Africa Savanna' };
-   const visitDate = '2026-06-15';
+   const animal = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
+   const visitDate = DATE_2026_06_15;
 
    await WizardController.openItineraryWizard({
       mountEl,
@@ -1094,7 +1097,7 @@ test('Test_Syncs_TestSyncsAnimalDraftStateForAnActiveItinerary_ExpectOk', async 
 
 test('Test_Clears_TestClearsStaleRegionSelectionStorageWhenOpeningWithout_ExpectOk', async () => {
    const mountEl = createDomNode('div', 'wizard-mount');
-   const exhibit = 'Africa Savanna';
+   const exhibit = AFRICA_SAVANNA;
    localStorage.setItem(
       StorageKeys.SELECTED_EXHIBITS_KEY,
       JSON.stringify([exhibit])
@@ -1128,7 +1131,7 @@ test('Test_Prompts_TestPromptsToSaveWhenClosingWithUnsavedChanges_ExpectOk', asy
    const mountEl = createDomNode('div', 'wizard-mount');
    const popupConfigs = [];
    let closeHandler = null;
-   const animal = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const animal = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const selectedDate = makeNoonDate(_year, _juneIndex, _day);
 
    await WizardController.openItineraryWizard({
@@ -1237,7 +1240,7 @@ test('Test_Date_TestDateSaveAdvancesToTheRegionsStep_ExpectOk', async () => {
    const mountEl = createDomNode('div', 'wizard-mount');
    const shownSteps = [];
    let saveHandler = null;
-   const visitDate = '2026-06-15';
+   const visitDate = DATE_2026_06_15;
 
    await WizardController.openItineraryWizard({
       mountEl,
@@ -1281,9 +1284,9 @@ test('Test_Regions_TestRegionsFinishSavesWhenOnlyTheVisitDate_ExpectOk', async (
    let regionsFinishHandler = null;
    const finishCalls = [];
    const existingAnimals = [
-      { species: 'African Lion', exhibit: 'Africa Savanna' },
+      { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA },
    ];
-   const nextDate = '2026-06-15';
+   const nextDate = DATE_2026_06_15;
    const existingDate = '2026-06-01';
    mountEl.appendChild(createDomNode('div', 'keep-until-close'));
 
@@ -1438,7 +1441,7 @@ test('Test_Finish_TestFinishAfterSelectionChangesClearsTheWizardOverlay_ExpectOk
    let finishHandler = null;
    const selectedAnimals = syncedSelection();
    const finalizeCalls = [];
-   const visitDate = '2026-06-15';
+   const visitDate = DATE_2026_06_15;
    mountEl.appendChild(createDomNode('div', 'keep-until-close'));
 
    await WizardController.openItineraryWizard({
@@ -1489,7 +1492,7 @@ test('Test_Date_TestDateFinishSavesWhenOnlyTheVisitDate_ExpectOk', async () => {
    const mountEl = createDomNode('div', 'wizard-mount');
    let finishHandler = null;
    const finishCalls = [];
-   const visitDate = '2026-06-15';
+   const visitDate = DATE_2026_06_15;
    mountEl.appendChild(createDomNode('div', 'keep-until-close'));
 
    await WizardController.openItineraryWizard({
@@ -1524,7 +1527,7 @@ test('Test_Date_TestDateFinishSavesChangedVisitTimes_ExpectDraftTimes', async ()
    const mountEl = createDomNode('div', 'wizard-mount');
    let finishHandler = null;
    const finishCalls = [];
-   const visitDate = '2026-06-15';
+   const visitDate = DATE_2026_06_15;
    const arrivalTime = '10:00 AM';
    const departureTime = '4:00 PM';
    mountEl.appendChild(createDomNode('div', 'keep-until-close'));

@@ -5,6 +5,14 @@ import { AnimalExhibitAutofillController } from '../../../../../scripts/consoleO
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const EURASIA_WILDS = 'Eurasia Wilds';
+const FULL_LIST_FAILED = 'full list failed';
+const SHOULD_NOT_LOAD_EXHIBITS_FOR_SPECIES = 'should not load exhibits for species';
+const SHOULD_NOT_POPULATE = 'should not populate';
+const SPECIES_LIST_FAILED = 'species list failed';
+
 installDomTestHooks();
 
 function _createSelect(options = []) {
@@ -30,9 +38,9 @@ function _populateExhibits(targetEl, exhibits) {
 
 
 test('Test_CreateAnimalExhibitAutofillController_TestUniqueSpecies_ExpectSetsExhibitWithoutClearingSpecies', async () => {
-   const africanLion = 'African Lion';
-   const africaSavanna = 'Africa Savanna';
-   const eurasiaWilds = 'Eurasia Wilds';
+   const africanLion = AFRICAN_LION;
+   const africaSavanna = AFRICA_SAVANNA;
+   const eurasiaWilds = EURASIA_WILDS;
    const uniqueExhibits = [africaSavanna];
    const populated = [];
    const uniqueFills = [];
@@ -69,18 +77,18 @@ test('Test_CreateAnimalExhibitAutofillController_TestUniqueSpecies_ExpectSetsExh
 
 
 test('Test_CreateAnimalExhibitAutofillController_TestMultipleExhibits_ExpectNarrowsAndLeavesEmpty', async () => {
-   const eurasiaWilds = 'Eurasia Wilds';
+   const eurasiaWilds = EURASIA_WILDS;
    const canadianDomain = 'Canadian Domain';
    const exhibits = [eurasiaWilds, canadianDomain];
    const speciesEl = document.createElement('input');
-   const exhibitEl = _createSelect(['Africa Savanna']);
+   const exhibitEl = _createSelect([AFRICA_SAVANNA]);
    speciesEl.value = 'Bactrian Camel';
    exhibitEl.value = '';
 
    AnimalExhibitAutofillController.createAnimalExhibitAutofillController({
       speciesEl,
       exhibitEl,
-      loadExhibits: async () => ['Africa Savanna', eurasiaWilds],
+      loadExhibits: async () => [AFRICA_SAVANNA, eurasiaWilds],
       loadExhibitsForSpecies: async () => exhibits,
       populateExhibits: _populateExhibits,
    });
@@ -95,18 +103,18 @@ test('Test_CreateAnimalExhibitAutofillController_TestMultipleExhibits_ExpectNarr
 
 
 test('Test_CreateAnimalExhibitAutofillController_TestSelectedExhibitMultipleExhibits_ExpectNarrowsAndKeepsSelection', async () => {
-   const africaSavanna = 'Africa Savanna';
+   const africaSavanna = AFRICA_SAVANNA;
    const speciesExhibits = [africaSavanna, 'African Rainforest Pavilion', 'Kids Zoo'];
    const uniqueFills = [];
    const speciesEl = document.createElement('input');
-   const exhibitEl = _createSelect([africaSavanna, 'Eurasia Wilds']);
+   const exhibitEl = _createSelect([africaSavanna, EURASIA_WILDS]);
    speciesEl.value = 'Marabou Stork';
    exhibitEl.value = africaSavanna;
 
    AnimalExhibitAutofillController.createAnimalExhibitAutofillController({
       speciesEl,
       exhibitEl,
-      loadExhibits: async () => [africaSavanna, 'Eurasia Wilds'],
+      loadExhibits: async () => [africaSavanna, EURASIA_WILDS],
       loadExhibitsForSpecies: async () => speciesExhibits,
       populateExhibits: _populateExhibits,
       onUniqueFill: () => {
@@ -126,8 +134,8 @@ test('Test_CreateAnimalExhibitAutofillController_TestSelectedExhibitMultipleExhi
 
 
 test('Test_CreateAnimalExhibitAutofillController_TestEmptySpecies_ExpectRestoresExhibitListAndKeepsSelection', async () => {
-   const africaSavanna = 'Africa Savanna';
-   const eurasiaWilds = 'Eurasia Wilds';
+   const africaSavanna = AFRICA_SAVANNA;
+   const eurasiaWilds = EURASIA_WILDS;
    const exhibits = [africaSavanna, eurasiaWilds];
    const speciesEl = document.createElement('input');
    const exhibitEl = _createSelect([eurasiaWilds]);
@@ -139,7 +147,7 @@ test('Test_CreateAnimalExhibitAutofillController_TestEmptySpecies_ExpectRestores
       exhibitEl,
       loadExhibits: async () => exhibits,
       loadExhibitsForSpecies: async () => {
-         assert.fail('should not load exhibits for species');
+         assert.fail(SHOULD_NOT_LOAD_EXHIBITS_FOR_SPECIES);
       },
       populateExhibits: _populateExhibits,
    });
@@ -154,9 +162,9 @@ test('Test_CreateAnimalExhibitAutofillController_TestEmptySpecies_ExpectRestores
 
 
 test('Test_CreateAnimalExhibitAutofillController_TestClearSpeciesInput_ExpectKeepsExhibitUntilBlank', async () => {
-   const africanLion = 'African Lion';
-   const africaSavanna = 'Africa Savanna';
-   const eurasiaWilds = 'Eurasia Wilds';
+   const africanLion = AFRICAN_LION;
+   const africaSavanna = AFRICA_SAVANNA;
+   const eurasiaWilds = EURASIA_WILDS;
    const exhibits = [africaSavanna, eurasiaWilds];
    const speciesEl = document.createElement('input');
    const exhibitEl = _createSelect(exhibits);
@@ -169,7 +177,7 @@ test('Test_CreateAnimalExhibitAutofillController_TestClearSpeciesInput_ExpectKee
       exhibitEl,
       loadExhibits: async () => exhibits,
       loadExhibitsForSpecies: async () => {
-         assert.fail('should not load exhibits for species');
+         assert.fail(SHOULD_NOT_LOAD_EXHIBITS_FOR_SPECIES);
       },
       populateExhibits: (targetEl, nextExhibits) => {
          populated.push(nextExhibits);
@@ -185,9 +193,9 @@ test('Test_CreateAnimalExhibitAutofillController_TestClearSpeciesInput_ExpectKee
 
 
 test('Test_CreateAnimalExhibitAutofillController_TestClearSpeciesInput_ExpectRestoresListAndKeepsExhibit', async () => {
-   const africanLion = 'African Lion';
-   const africaSavanna = 'Africa Savanna';
-   const eurasiaWilds = 'Eurasia Wilds';
+   const africanLion = AFRICAN_LION;
+   const africaSavanna = AFRICA_SAVANNA;
+   const eurasiaWilds = EURASIA_WILDS;
    const exhibits = [africaSavanna, eurasiaWilds];
    const speciesEl = document.createElement('input');
    const exhibitEl = _createSelect(exhibits);
@@ -200,7 +208,7 @@ test('Test_CreateAnimalExhibitAutofillController_TestClearSpeciesInput_ExpectRes
       exhibitEl,
       loadExhibits: async () => exhibits,
       loadExhibitsForSpecies: async () => {
-         assert.fail('should not load exhibits for species');
+         assert.fail(SHOULD_NOT_LOAD_EXHIBITS_FOR_SPECIES);
       },
       populateExhibits: (targetEl, nextExhibits) => {
          populated.push(nextExhibits);
@@ -219,9 +227,9 @@ test('Test_CreateAnimalExhibitAutofillController_TestClearSpeciesInput_ExpectRes
 
 test('Test_CreateAnimalExhibitAutofillController_TestManualExhibitChange_ExpectKeepsSpecies', () => {
    const lesserKudu = 'Lesser Kudu';
-   const africaSavanna = 'Africa Savanna';
+   const africaSavanna = AFRICA_SAVANNA;
    const speciesEl = document.createElement('input');
-   const exhibitEl = _createSelect([africaSavanna, 'Eurasia Wilds']);
+   const exhibitEl = _createSelect([africaSavanna, EURASIA_WILDS]);
    speciesEl.value = lesserKudu;
    exhibitEl.value = africaSavanna;
 
@@ -241,8 +249,8 @@ test('Test_CreateAnimalExhibitAutofillController_TestManualExhibitChange_ExpectK
 
 
 test('Test_CreateAnimalExhibitAutofillController_TestNoMatches_ExpectEmptyExhibit', async () => {
-   const africanLion = 'African Lion';
-   const africaSavanna = 'Africa Savanna';
+   const africanLion = AFRICAN_LION;
+   const africaSavanna = AFRICA_SAVANNA;
    const speciesEl = document.createElement('input');
    const exhibitEl = _createSelect([africaSavanna]);
    speciesEl.value = africanLion;
@@ -251,7 +259,7 @@ test('Test_CreateAnimalExhibitAutofillController_TestNoMatches_ExpectEmptyExhibi
    AnimalExhibitAutofillController.createAnimalExhibitAutofillController({
       speciesEl,
       exhibitEl,
-      loadExhibits: async () => [africaSavanna, 'Eurasia Wilds'],
+      loadExhibits: async () => [africaSavanna, EURASIA_WILDS],
       loadExhibitsForSpecies: async () => [],
       populateExhibits: _populateExhibits,
    });
@@ -271,8 +279,8 @@ test('Test_CreateAnimalExhibitAutofillController_TestMissingFields_ExpectNoop', 
 
 
 test('Test_CreateAnimalExhibitAutofillController_TestSpeciesLoadThrows_ExpectKeepsExhibit', async () => {
-   const africanLion = 'African Lion';
-   const africaSavanna = 'Africa Savanna';
+   const africanLion = AFRICAN_LION;
+   const africaSavanna = AFRICA_SAVANNA;
    const speciesEl = document.createElement('input');
    const exhibitEl = _createSelect([africaSavanna]);
    speciesEl.value = africanLion;
@@ -282,13 +290,13 @@ test('Test_CreateAnimalExhibitAutofillController_TestSpeciesLoadThrows_ExpectKee
       speciesEl,
       exhibitEl,
       loadExhibits: async () => {
-         throw new Error('full list failed');
+         throw new Error(FULL_LIST_FAILED);
       },
       loadExhibitsForSpecies: async () => {
-         throw new Error('species list failed');
+         throw new Error(SPECIES_LIST_FAILED);
       },
       populateExhibits: () => {
-         assert.fail('should not populate');
+         assert.fail(SHOULD_NOT_POPULATE);
       },
    });
 
@@ -299,7 +307,7 @@ test('Test_CreateAnimalExhibitAutofillController_TestSpeciesLoadThrows_ExpectKee
 
 
 test('Test_CreateAnimalExhibitAutofillController_TestEmptySpeciesLoadThrows_ExpectKeepsExhibit', async () => {
-   const africaSavanna = 'Africa Savanna';
+   const africaSavanna = AFRICA_SAVANNA;
    const speciesEl = document.createElement('input');
    const exhibitEl = _createSelect([africaSavanna]);
    speciesEl.value = '';
@@ -309,13 +317,13 @@ test('Test_CreateAnimalExhibitAutofillController_TestEmptySpeciesLoadThrows_Expe
       speciesEl,
       exhibitEl,
       loadExhibits: async () => {
-         throw new Error('full list failed');
+         throw new Error(FULL_LIST_FAILED);
       },
       loadExhibitsForSpecies: async () => {
-         throw new Error('species list failed');
+         throw new Error(SPECIES_LIST_FAILED);
       },
       populateExhibits: () => {
-         assert.fail('should not populate');
+         assert.fail(SHOULD_NOT_POPULATE);
       },
    });
 

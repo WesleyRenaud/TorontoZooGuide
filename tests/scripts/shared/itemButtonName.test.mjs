@@ -5,10 +5,11 @@ import { ItemButtonName } from '../../../scripts/shared/itemButtonName.js';
 import { FormatString } from '../../../scripts/strings/formatString.js';
 import { Strings } from '../../../scripts/strings.js';
 
+const AFRICAN_LION = 'African Lion';
 
 test('Test_FromTemplate_TestItemName_ExpectNameInPlaceholder', () => {
    const template = Strings.itinerary.aria.addToItinerary;
-   const itemName = 'African Lion';
+   const itemName = AFRICAN_LION;
 
    const result = ItemButtonName.fromTemplate(template, itemName);
 
@@ -21,7 +22,7 @@ test('Test_FromTemplate_TestItemName_ExpectNameInPlaceholder', () => {
 
 test('Test_FromTemplate_TestPaddedName_ExpectTrimmedName', () => {
    const template = Strings.itinerary.aria.addToItinerary;
-   const itemName = 'African Lion';
+   const itemName = AFRICAN_LION;
 
    const result = ItemButtonName.fromTemplate(template, `  ${itemName}  `);
 
@@ -31,7 +32,7 @@ test('Test_FromTemplate_TestPaddedName_ExpectTrimmedName', () => {
 
 test('Test_FromLabel_TestItemName_ExpectLabelThenName', () => {
    const label = Strings.itinerary.dayPlanner.remove;
-   const itemName = 'African Lion';
+   const itemName = AFRICAN_LION;
 
    const result = ItemButtonName.fromLabel(label, itemName);
 

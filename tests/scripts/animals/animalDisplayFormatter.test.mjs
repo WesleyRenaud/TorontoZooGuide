@@ -4,9 +4,10 @@ import { test } from 'node:test';
 import { AnimalDisplayFormatter } from '../../../scripts/animals/animalDisplayFormatter.js';
 import { TimelineLayoutConstants } from '../../../scripts/shared/timelineLayoutConstants.js';
 
+const MARABOU_STORK = 'Marabou Stork';
 
 test('Test_FormatSpeciesEnclosureLine_TestNullEnclosure_ExpectSpeciesOnly', () => {
-   const species = 'Marabou Stork';
+   const species = MARABOU_STORK;
    const enclosureName = null;
 
    const line = AnimalDisplayFormatter.formatSpeciesEnclosureLine(species, enclosureName);
@@ -16,7 +17,7 @@ test('Test_FormatSpeciesEnclosureLine_TestNullEnclosure_ExpectSpeciesOnly', () =
 
 
 test('Test_FormatSpeciesEnclosureLine_TestBlankEnclosure_ExpectSpeciesOnly', () => {
-   const species = 'Marabou Stork';
+   const species = MARABOU_STORK;
    const enclosureName = '';
 
    const line = AnimalDisplayFormatter.formatSpeciesEnclosureLine(species, enclosureName);
@@ -26,7 +27,7 @@ test('Test_FormatSpeciesEnclosureLine_TestBlankEnclosure_ExpectSpeciesOnly', () 
 
 
 test('Test_FormatSpeciesEnclosureLine_TestEnclosureName_ExpectJoined', () => {
-   const species = 'Marabou Stork';
+   const species = MARABOU_STORK;
    const enclosureName = 'White Rhino Viewing';
 
    const line = AnimalDisplayFormatter.formatSpeciesEnclosureLine(species, enclosureName);

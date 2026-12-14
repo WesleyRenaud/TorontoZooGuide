@@ -11,6 +11,11 @@ import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AMUR_TIGER = 'Amur Tiger';
+const NO_ANIMALS_FOUND = 'No animals found';
+const TALK = ' talk';
+
 installDomTestHooks();
 
 
@@ -30,7 +35,7 @@ function _renderRows(resultsEl, rows) {
    ResultRenderer.renderSelectorResults({
       resultsEl,
       rows,
-      emptyText: 'No animals found',
+      emptyText: NO_ANIMALS_FOUND,
       getId: (row) => row.id,
       getItemName: (row) => row.name,
       isSelected: () => false,
@@ -73,7 +78,7 @@ test('Test_CreateSelectorThumb_TestImage_ExpectDecorativeImage', () => {
 test('Test_CreateDefaultSelectorRowLeftRenderer_TestImage_ExpectDecorativeImage', () => {
    const render = ResultRenderer.createDefaultSelectorRowLeftRenderer({
       getTitle: (row) => row.name,
-      getTitleSuffix: () => ' talk',
+      getTitleSuffix: () => TALK,
       getSubtitle: () => 'Africa',
       getImageSrc: () => '../images/details/animals/lion.png',
       getInfoLink: () => null,
@@ -164,7 +169,7 @@ test('Test_CreateDefaultSelectorRowLeftRenderer_TestRow_ExpectContent', () => {
    const name = 'Lion';
    const render = ResultRenderer.createDefaultSelectorRowLeftRenderer({
       getTitle: (row) => row.name,
-      getTitleSuffix: () => ' talk',
+      getTitleSuffix: () => TALK,
       getSubtitle: () => 'Africa',
       getImageSrc: () => null,
       getInfoLink: () => null,
@@ -183,14 +188,14 @@ test('Test_RenderSelectorResults_TestRowsAndToggle_ExpectOk', () => {
    const toggled = [];
    const selectedIds = new Set();
    const lionId = 'lion';
-   const lionName = 'African Lion';
+   const lionName = AFRICAN_LION;
    const tigerId = 'tiger';
-   const tigerName = 'Amur Tiger';
+   const tigerName = AMUR_TIGER;
    const rows = [
       { id: lionId, name: lionName },
       { id: tigerId, name: tigerName },
    ];
-   const emptyText = 'No animals found';
+   const emptyText = NO_ANIMALS_FOUND;
 
    ResultRenderer.renderSelectorResults({
       resultsEl,
@@ -226,7 +231,7 @@ test('Test_RenderSelectorResults_TestRowsAndToggle_ExpectOk', () => {
 
 test('Test_RenderSelectorResults_TestEmptyRows_ExpectEmptyState', () => {
    const resultsEl = createDomNode('div', 'animal-results');
-   const emptyText = 'No animals found';
+   const emptyText = NO_ANIMALS_FOUND;
 
    ResultRenderer.renderSelectorResults({
       resultsEl,
@@ -261,12 +266,12 @@ test('Test_RenderSelectorResults_TestBeforeToggleAdd_ExpectProceedOrder', () => 
    const confirmed = 'confirmed';
    const toggled = 'toggled';
    const lionId = 'lion';
-   const lionName = 'African Lion';
+   const lionName = AFRICAN_LION;
 
    ResultRenderer.renderSelectorResults({
       resultsEl,
       rows: [{ id: lionId, name: lionName }],
-      emptyText: 'No animals found',
+      emptyText: NO_ANIMALS_FOUND,
       getId: (row) => row.id,
       getItemName: (row) => row.name,
       isSelected: () => false,
@@ -321,9 +326,9 @@ test('Test_RenderSelectorResults_TestToggle_ExpectSelectionState', () => {
    const toggled = [];
    const selectedIds = new Set();
    const lionId = 'lion';
-   const lionName = 'African Lion';
+   const lionName = AFRICAN_LION;
    const tigerId = 'tiger';
-   const tigerName = 'Amur Tiger';
+   const tigerName = AMUR_TIGER;
    const rows = [
       { id: lionId, name: lionName },
       { id: tigerId, name: tigerName },
@@ -332,7 +337,7 @@ test('Test_RenderSelectorResults_TestToggle_ExpectSelectionState', () => {
    ResultRenderer.renderSelectorResults({
       resultsEl,
       rows,
-      emptyText: 'No animals found',
+      emptyText: NO_ANIMALS_FOUND,
       getId: (row) => row.id,
       getItemName: (row) => row.name,
       isSelected: (id) => selectedIds.has(id),
@@ -367,8 +372,8 @@ test('Test_RenderSelectorResults_TestToggle_ExpectSelectionState', () => {
 test('Test_RenderSelectorResults_TestRows_ExpectStatusCount', () => {
    const { resultsEl, statusEl } = _makeResultsWithStatus();
    const rows = [
-      { id: 'lion', name: 'African Lion' },
-      { id: 'tiger', name: 'Amur Tiger' },
+      { id: 'lion', name: AFRICAN_LION },
+      { id: 'tiger', name: AMUR_TIGER },
    ];
 
    _renderRows(resultsEl, rows);
@@ -388,7 +393,7 @@ test('Test_RenderSelectorResults_TestRows_ExpectStatusCount', () => {
 
 test('Test_RenderSelectorResults_TestNoStatusElement_ExpectRenderOnly', () => {
    const resultsEl = createDomNode('div', 'itin-results');
-   const rows = [{ id: 'lion', name: 'African Lion' }];
+   const rows = [{ id: 'lion', name: AFRICAN_LION }];
 
    _renderRows(resultsEl, rows);
 
@@ -399,7 +404,7 @@ test('Test_RenderSelectorResults_TestNoStatusElement_ExpectRenderOnly', () => {
 test('Test_RenderSelectorResults_TestParentWithoutStatus_ExpectRenderOnly', () => {
    const bodyEl = createDomNode('div', 'itin-card-body');
    const resultsEl = createDomNode('div', 'itin-results');
-   const rows = [{ id: 'lion', name: 'African Lion' }];
+   const rows = [{ id: 'lion', name: AFRICAN_LION }];
 
    bodyEl.append(resultsEl);
 

@@ -9,18 +9,20 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const TIME_13_00 = '13:00';
+const TIME_13_45 = '13:45';
 const firstEncounter = {
    name: 'From Howls to Honks',
-   start_time: '13:00',
-   end_time: '13:45',
+   start_time: TIME_13_00,
+   end_time: TIME_13_45,
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
    meeting_spot: 'Wild Encounter - Mayan Temple Meeting Spot',
 };
 
 const secondEncounter = {
    name: 'Great Barrier Reef',
-   start_time: '13:00',
-   end_time: '13:45',
+   start_time: TIME_13_00,
+   end_time: TIME_13_45,
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
    meeting_spot: 'Wild Encounter - Eurasia Meeting Spot',
 };

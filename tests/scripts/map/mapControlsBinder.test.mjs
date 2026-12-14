@@ -10,6 +10,8 @@ import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const DATE_2026_06_15 = '2026-06-15';
+
 installDomTestHooks();
 
 
@@ -160,7 +162,7 @@ test('Test_IsSpecificDayPreset_TestNull_ExpectFalse', () => {
 
 
 test('Test_GetCurrentDateStr_TestInput_ExpectValue', () => {
-   const iso = '2026-06-15';
+   const iso = DATE_2026_06_15;
 
    const dateStr = MapControlsBinder.getCurrentDateStr({ value: iso }, null);
 
@@ -207,7 +209,7 @@ test('Test_UpdateMapForCurrentControls_TestEmptyPreset_ExpectNoUpdate', () => {
 
    MapControlsBinder.updateMapForCurrentControls({
       mapPreset: { value: '' },
-      mapDateInput: { value: '2026-06-15' },
+      mapDateInput: { value: DATE_2026_06_15 },
       onUpdate: (...args) => updates.push(args),
    });
 
@@ -232,7 +234,7 @@ test('Test_UpdateMapForCurrentControls_TestSpecificDayEmpty_ExpectNoUpdate', () 
 test('Test_UpdateMapForCurrentControls_TestSpecificDay_ExpectIso', () => {
    const updates = [];
    const preset = Strings.map.presetIds.specificDay;
-   const iso = '2026-06-15';
+   const iso = DATE_2026_06_15;
 
    MapControlsBinder.updateMapForCurrentControls({
       mapPreset: { value: preset },
@@ -287,7 +289,7 @@ test('Test_InitMapDatePicker_TestCallbacks_ExpectFlatpickrOptions', () => {
    const specificDayChanges = [];
    const blurs = [];
    const floor = new Date('2026-06-01T12:00:00');
-   const iso = '2026-06-15';
+   const iso = DATE_2026_06_15;
 
    VisitDateValidator.getToday = () => floor;
    MapControlsBinder.blurMapDateInput = (input) => {
@@ -585,7 +587,7 @@ test('Test_InitMapDatePicker_TestKeyboardState_ExpectFocusOnChangeAndClose', () 
       keyboardState: { returnFocus: true },
       onSpecificDayChange: () => events.push('change'),
    });
-   optionsSeen.at(Position.FIRST).options.onChange(null, '2026-06-15', { close() {} });
+   optionsSeen.at(Position.FIRST).options.onChange(null, DATE_2026_06_15, { close() {} });
    optionsSeen.at(Position.FIRST).options.onClose();
 
    assert.deepEqual(events, ['focus', 'change', 'focus']);

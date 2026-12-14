@@ -5,6 +5,8 @@ import { SpeciesOverlayModal } from '../../../scripts/overlays/speciesOverlayMod
 import { createDomNode } from '../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+
 installDomTestHooks();
 
 
@@ -42,7 +44,7 @@ function _buildPage() {
    scroll.removeAttribute('tabindex');
    const title = _focusable('h2', 'animal-species-name');
    title.removeAttribute('tabindex');
-   title.textContent = 'African Lion';
+   title.textContent = AFRICAN_LION;
 
    alreadyInert.setAttribute('inert', '');
    main.appendChild(pin);
@@ -359,7 +361,7 @@ test('Test_CreateSpeciesOverlayModal_TestTitleWithoutScroll_ExpectNamedDialog', 
    const card = createDomNode('div', 'species-overlay-card');
    const title = _focusable('h2', 'animal-species-name');
    title.removeAttribute('tabindex');
-   title.textContent = 'African Lion';
+   title.textContent = AFRICAN_LION;
    overlay.appendChild(card);
    card.appendChild(title);
    const modal = SpeciesOverlayModal.createSpeciesOverlayModal({

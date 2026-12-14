@@ -8,6 +8,8 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { installDocument, teardownDocument } from '../../../helpers/domMock.mjs';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 
+const ITINERARY_DAY_OPEN_PILL_ITINERARY_DAY_OPEN_PILL_WI = 'itinerary-day-open-pill itinerary-day-open-pill--with-menu';
+
 let documentListeners = {};
 
 beforeEach(() => {
@@ -47,7 +49,7 @@ function _escapeEvent(overrides = {}) {
 
 
 function _bindMenu() {
-   const pill = createDomNode('span', 'itinerary-day-open-pill itinerary-day-open-pill--with-menu');
+   const pill = createDomNode('span', ITINERARY_DAY_OPEN_PILL_ITINERARY_DAY_OPEN_PILL_WI);
    const menuItems = [{ label: 'Remove', onAction: () => {} }];
    const { menu, menuButton, menuPanel } = ItineraryPillView.buildPillMenuNodes('Menu', menuItems);
    const focusCalls = [];
@@ -112,7 +114,7 @@ test('Test_BuildPillMenuNodes_TestNamedItems_ExpectAriaWithItemName', () => {
 
 
 test('Test_BindPillMenu_TestMenuButton_ExpectToggle', () => {
-   const pill = createDomNode('span', 'itinerary-day-open-pill itinerary-day-open-pill--with-menu');
+   const pill = createDomNode('span', ITINERARY_DAY_OPEN_PILL_ITINERARY_DAY_OPEN_PILL_WI);
    const menuItems = [{ label: 'Remove', onAction: () => {} }];
    const { menu, menuButton, menuPanel } = ItineraryPillView.buildPillMenuNodes('Menu', menuItems);
 
@@ -137,7 +139,7 @@ test('Test_BindPillMenu_TestMenuButton_ExpectToggle', () => {
 
 
 test('Test_BindPillMenu_TestOutsideClick_ExpectClosed', () => {
-   const pill = createDomNode('span', 'itinerary-day-open-pill itinerary-day-open-pill--with-menu');
+   const pill = createDomNode('span', ITINERARY_DAY_OPEN_PILL_ITINERARY_DAY_OPEN_PILL_WI);
    const outside = createDomNode('div');
    const menuItems = [{ label: 'Remove', onAction: () => {} }];
    const { menu, menuButton, menuPanel } = ItineraryPillView.buildPillMenuNodes('Menu', menuItems);
@@ -158,7 +160,7 @@ test('Test_BindPillMenu_TestOutsideClick_ExpectClosed', () => {
 
 
 test('Test_BindPillMenu_TestPanelClick_ExpectStopPropagation', () => {
-   const pill = createDomNode('span', 'itinerary-day-open-pill itinerary-day-open-pill--with-menu');
+   const pill = createDomNode('span', ITINERARY_DAY_OPEN_PILL_ITINERARY_DAY_OPEN_PILL_WI);
    const menuItems = [{ label: 'Remove', onAction: () => {} }];
    const { menu, menuButton, menuPanel } = ItineraryPillView.buildPillMenuNodes('Menu', menuItems);
    const stopped = [];
@@ -182,7 +184,7 @@ test('Test_BindPillMenu_TestPanelClick_ExpectStopPropagation', () => {
 
 
 test('Test_BindPillMenu_TestCleanup_ExpectUnbind', () => {
-   const pill = createDomNode('span', 'itinerary-day-open-pill itinerary-day-open-pill--with-menu');
+   const pill = createDomNode('span', ITINERARY_DAY_OPEN_PILL_ITINERARY_DAY_OPEN_PILL_WI);
    const menuItems = [{ label: 'Remove', onAction: () => {} }];
    const { menu, menuButton, menuPanel } = ItineraryPillView.buildPillMenuNodes('Menu', menuItems);
 
@@ -203,7 +205,7 @@ test('Test_BindPillMenu_TestCleanup_ExpectUnbind', () => {
 
 test('Test_BindPillMenu_TestMenuItemAction_ExpectInvokeAndClose', async () => {
    let removed = false;
-   const pill = createDomNode('span', 'itinerary-day-open-pill itinerary-day-open-pill--with-menu');
+   const pill = createDomNode('span', ITINERARY_DAY_OPEN_PILL_ITINERARY_DAY_OPEN_PILL_WI);
    const menuItems = [{ label: 'Remove', onAction: async () => { removed = true; } }];
    const { menu, menuButton, menuPanel } = ItineraryPillView.buildPillMenuNodes('Menu', menuItems);
 
@@ -220,7 +222,7 @@ test('Test_BindPillMenu_TestMenuItemAction_ExpectInvokeAndClose', async () => {
 test('Test_BindPillMenu_TestGetMenuItems_ExpectRefreshOnReopen', () => {
    const firstLabel = 'Unschedule';
    const secondLabel = 'Remove';
-   const pill = createDomNode('span', 'itinerary-day-open-pill itinerary-day-open-pill--with-menu');
+   const pill = createDomNode('span', ITINERARY_DAY_OPEN_PILL_ITINERARY_DAY_OPEN_PILL_WI);
    let menuItems = [{ label: firstLabel, onAction: () => {} }];
    const { menu, menuButton, menuPanel } = ItineraryPillView.buildPillMenuNodes('Menu', menuItems);
 

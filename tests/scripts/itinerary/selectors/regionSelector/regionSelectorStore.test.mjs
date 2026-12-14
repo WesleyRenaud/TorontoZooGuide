@@ -8,6 +8,12 @@ import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/sched
 import { createLocalStorageMock } from '../../../helpers/localStorageMock.mjs';
 import { createFetchMock } from '../../../helpers/fetchMock.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_PENGUIN = 'African Penguin';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const RED_PANDA = 'Red Panda';
+const WATUSI_CATTLE = 'Watusi Cattle';
+
 beforeEach(() => {
    globalThis.localStorage = createLocalStorageMock();
 });
@@ -75,9 +81,9 @@ test('Test_GetAnimalsByExhibit_TestNoVisit_ExpectTodayFallback', async () => {
 
 
 test('Test_BuildUpdatedAnimalsFromSelection_TestIncompleteDeselect_ExpectRemainingAnimals', async () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
-   const penguin = { species: 'African Penguin', exhibit: 'Africa Savanna' };
-   const giraffe = { species: 'Masai Giraffe', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
+   const penguin = { species: AFRICAN_PENGUIN, exhibit: AFRICA_SAVANNA };
+   const giraffe = { species: 'Masai Giraffe', exhibit: AFRICA_SAVANNA };
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion, penguin]));
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([lion.exhibit]));
    globalThis.fetch = async () => ({
@@ -102,8 +108,8 @@ test('Test_BuildUpdatedAnimalsFromSelection_TestIncompleteDeselect_ExpectRemaini
 
 
 test('Test_HydrateSelectionsFromStorage_TestMissingCatalogAnimals_ExpectDeselected', async () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
-   const cattle = { species: 'Watusi Cattle', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
+   const cattle = { species: WATUSI_CATTLE, exhibit: AFRICA_SAVANNA };
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion]));
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([lion.exhibit]));
    globalThis.fetch = async () => ({
@@ -127,8 +133,8 @@ test('Test_HydrateSelectionsFromStorage_TestMissingCatalogAnimals_ExpectDeselect
 
 
 test('Test_HydrateSelectionsFromStorage_TestCatalogGrew_ExpectKept', async () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
-   const cattle = { species: 'Watusi Cattle', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
+   const cattle = { species: WATUSI_CATTLE, exhibit: AFRICA_SAVANNA };
    localStorage.setItem(StorageKeys.DATE_KEY, '2026-10-17');
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion]));
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([lion.exhibit]));
@@ -161,8 +167,8 @@ test('Test_HydrateSelectionsFromStorage_TestCatalogGrew_ExpectKept', async () =>
 
 
 test('Test_ToggleExhibit_TestReselect_ExpectRemovedAnimalsRestored', async () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
-   const penguin = { species: 'African Penguin', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
+   const penguin = { species: AFRICAN_PENGUIN, exhibit: AFRICA_SAVANNA };
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion]));
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([lion.exhibit]));
    globalThis.fetch = async () => ({
@@ -193,8 +199,8 @@ test('Test_ToggleExhibit_TestReselect_ExpectRemovedAnimalsRestored', async () =>
 
 
 test('Test_ToggleExhibit_TestDeselectBulk_ExpectAnimalsRemoved', async () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
-   const penguin = { species: 'African Penguin', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
+   const penguin = { species: AFRICAN_PENGUIN, exhibit: AFRICA_SAVANNA };
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion, penguin]));
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([lion.exhibit]));
    globalThis.fetch = async () => ({
@@ -217,8 +223,8 @@ test('Test_ToggleExhibit_TestDeselectBulk_ExpectAnimalsRemoved', async () => {
 
 
 test('Test_ToggleExhibit_TestDeselectBulk_ExpectManualAnimalsKept', async () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
-   const panda = { species: 'Red Panda', exhibit: 'Indo-Malaya' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
+   const panda = { species: RED_PANDA, exhibit: 'Indo-Malaya' };
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion, panda]));
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([lion.exhibit]));
    globalThis.fetch = async () => ({
@@ -243,7 +249,7 @@ test('Test_ToggleExhibit_TestDeselectBulk_ExpectManualAnimalsKept', async () => 
 
 
 test('Test_CreateRegionSelectorState_TestGuardPaths_ExpectFallbacks', async () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    globalThis.fetch = async () => ({
       ok: true,
       status: 200,
@@ -257,7 +263,7 @@ test('Test_CreateRegionSelectorState_TestGuardPaths_ExpectFallbacks', async () =
 
    const emptyName = 'Empty';
    const africa = 'Africa';
-   const savanna = 'Africa Savanna';
+   const savanna = AFRICA_SAVANNA;
    const tundra = 'Tundra';
    state.setRegions([
       { name: emptyName, exhibits: [] },
@@ -272,7 +278,7 @@ test('Test_CreateRegionSelectorState_TestGuardPaths_ExpectFallbacks', async () =
    assert.equal(state.toggleRegion(africa), true);
 
    const mystery = { species: 'Mystery Bird' };
-   const panda = { species: 'Red Panda', exhibit: 'Indo-Malaya' };
+   const panda = { species: RED_PANDA, exhibit: 'Indo-Malaya' };
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([mystery, panda, lion]));
 
    const preserved = await state.buildUpdatedAnimalsFromSelection();

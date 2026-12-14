@@ -4,9 +4,10 @@ import test from 'node:test';
 import { DayPlannerScheduleController } from '../../../../scripts/itinerary/panel/dayPlannerScheduleController.js';
 import { DayPlannerScheduleHelper } from '../../../../scripts/itinerary/panel/dayPlannerScheduleHelper.js';
 
+const TIME_10_00 = '10:00';
 
 test('Test_IsTimeWithinBounds_TestInside_ExpectTrue', () => {
-   const timeValue = '10:00';
+   const timeValue = TIME_10_00;
    const bounds = { minMinutes: 9 * 60, maxMinutes: 17 * 60 };
 
    const isWithin = DayPlannerScheduleHelper.isTimeWithinBounds(timeValue, bounds);
@@ -38,7 +39,7 @@ test('Test_IsTimeWithinBounds_TestBlank_ExpectTrue', () => {
 
 
 test('Test_IsTimeWithinBounds_TestNullBounds_ExpectTrue', () => {
-   const timeValue = '10:00';
+   const timeValue = TIME_10_00;
    const bounds = null;
 
    const isWithin = DayPlannerScheduleHelper.isTimeWithinBounds(timeValue, bounds);

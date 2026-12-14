@@ -10,6 +10,7 @@ import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
+const AFRICAN_LION = 'African Lion';
 
 test('Test_CreateNoCacheSource_TestFetchRows_ExpectNoCachePolicy', async () => {
    const rows = [{ id: 1 }];
@@ -37,7 +38,7 @@ test('Test_CreateTypedDynamicApiSource_TestFetch_ExpectNormalizedRows', async ()
    const payloads = [];
    const originalCreate = SourceHelper.createDynamicTypedSource;
    const originalNormalize = SourceHelper.normalizeTypedRows;
-   const africanLion = { species: 'African Lion' };
+   const africanLion = { species: AFRICAN_LION };
    const type = ItemType.ANIMAL;
    const ctx = { month: 'JUN', day: 1, year: 2026, temp: 18 };
 
@@ -166,7 +167,7 @@ test('Test_CreateDataSources_TestStore_ExpectAllKeysAndWiring', async () => {
       year: 2026,
       temp: 20,
       includeOffDisplayAnimals: true,
-      speciesToInclude: ['African Lion'],
+      speciesToInclude: [AFRICAN_LION],
       animalsToInclude: ['a1'],
       itineraryMode: true,
    };

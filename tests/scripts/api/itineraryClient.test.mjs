@@ -10,6 +10,19 @@ import { ItinerarySaveIssueItemType } from '../../../scripts/shared/enums/itiner
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../scripts/shared/enums/scheduleItemKind.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION_AFRICA_SAVANNA = 'African Lion||Africa Savanna';
+const AFRICAN_RAINFOREST = 'African Rainforest';
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_06_20 = '2026-06-20';
+const TIME_09_00 = '09:00';
+const TIME_09_30 = '09:30';
+const TIME_09_45 = '09:45';
+const TIME_17_00 = '17:00';
+const TIME_5_00_PM = '5:00 PM';
+const TIME_9_30_AM = '9:30 AM';
+
 function _normalizedItineraryConfig(overrides = {}) {
    return {
       animalVisibilityChangeThreshold: overrides.animalVisibilityChangeThreshold,
@@ -41,7 +54,7 @@ function _mockItineraryPathResponse(overrides = {}) {
          stops: overrides.stops ?? [
             {
                schedule_item_kind: ScheduleItemKind.ANIMAL.itemType,
-               item_key: 'African Lion||Africa Savanna',
+               item_key: AFRICAN_LION_AFRICA_SAVANNA,
                walk_node_id: 'v-0255',
                start_time: '10:00 AM',
                end_time: '10:30 AM',
@@ -50,7 +63,7 @@ function _mockItineraryPathResponse(overrides = {}) {
          legs: overrides.legs ?? [
             {
                from_item_key: 'arrival',
-               to_item_key: 'African Lion||Africa Savanna',
+               to_item_key: AFRICAN_LION_AFRICA_SAVANNA,
                from_schedule_item_kind: 'visit_boundary',
                to_schedule_item_kind: ScheduleItemKind.ANIMAL.itemType,
                node_ids: ['n-0001', 'n-0002'],
@@ -104,7 +117,7 @@ test('Test_GetItineraryDateRequest_TestEmptyDate_ExpectNull', async () => {
 
 
 test('Test_GetItineraryDateRequest_TestStoredDate_ExpectNormalized', async () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const url = '/get-itinerary-date';
    globalThis.fetch = async (requestedUrl, options) => {
       assert.equal(requestedUrl, url);
@@ -123,13 +136,13 @@ test('Test_GetItineraryDateRequest_TestStoredDate_ExpectNormalized', async () =>
 
 
 test('Test_GetItineraryRequest_TestSnakeCaseKeys_ExpectNormalized', async () => {
-   const date = '2026-06-15';
-   const arrivalTime = '09:30';
-   const departureTime = '17:00';
-   const animal = { species: 'African Lion' };
-   const attraction = { name: 'Conservation Carousel' };
+   const date = DATE_2026_06_15;
+   const arrivalTime = TIME_09_30;
+   const departureTime = TIME_17_00;
+   const animal = { species: AFRICAN_LION };
+   const attraction = { name: CONSERVATION_CAROUSEL };
    const guardiansTalk = { name: 'Amur Tiger' };
-   const wildEncounter = { name: 'African Rainforest' };
+   const wildEncounter = { name: AFRICAN_RAINFOREST };
    const lunchEvent = { event_type: 'lunch', start_time: '12:00 PM', end_time: '12:40 PM' };
    const url = '/get-itinerary';
    const pathResponse = _mockItineraryPathResponse();
@@ -180,7 +193,7 @@ test('Test_GetItineraryRequest_TestSnakeCaseKeys_ExpectNormalized', async () => 
 
 
 test('Test_SetItineraryRequest_TestMissingPath_ExpectEmptyArrays', async () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    globalThis.fetch = async () => mockJsonResponse({
       status: ItineraryErrorType.SUCCESS,
       itinerary: {
@@ -197,15 +210,15 @@ test('Test_SetItineraryRequest_TestMissingPath_ExpectEmptyArrays', async () => {
 
 
 test('Test_SetItineraryRequest_TestFailurePayload_ExpectItineraryKept', async () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const status = ItineraryErrorType.ARRIVAL_DEPARTURE_TOO_CLOSE;
-   const attraction = { name: 'Conservation Carousel' };
+   const attraction = { name: CONSERVATION_CAROUSEL };
    globalThis.fetch = async () => mockJsonResponse({
       success: false,
       status,
       itinerary: {
          date,
-         animals: 'African Lion',
+         animals: AFRICAN_LION,
          attractions: [attraction],
       },
       ..._mockItineraryConfigResponse(),
@@ -235,7 +248,7 @@ test('Test_SetItineraryRequest_TestFailurePayload_ExpectItineraryKept', async ()
 
 
 test('Test_SetItineraryArrivalTimeRequest_TestTrimmedTime_ExpectNormalized', async () => {
-   const arrivalTime = '09:45';
+   const arrivalTime = TIME_09_45;
    const status = ItineraryErrorType.SUCCESS;
    const url = '/set-itinerary-arrival-time';
    const calls = [];
@@ -358,7 +371,7 @@ test('Test_UnsuppressItineraryWarningRequest_TestWarningType_ExpectPosted', asyn
 
 
 test('Test_SetItineraryArrivalTimeRequest_TestSuppressedWarnings_ExpectNormalized', async () => {
-   const arrivalTime = '09:45';
+   const arrivalTime = TIME_09_45;
    const status = ItineraryErrorType.SUCCESS;
    const warningType = ItineraryErrorType.ARRIVAL_DEPARTURE_TOO_CLOSE;
    globalThis.fetch = async () => mockJsonResponse({
@@ -379,9 +392,9 @@ test('Test_SetItineraryArrivalTimeRequest_TestSuppressedWarnings_ExpectNormalize
 
 test('Test_SetItineraryRequest_TestAdjustments_ExpectNormalized', async () => {
    const date = '2026-06-22';
-   const previousArrivalTime = '09:00';
-   const arrivalTime = '09:30';
-   const departureTime = '17:00';
+   const previousArrivalTime = TIME_09_00;
+   const arrivalTime = TIME_09_30;
+   const departureTime = TIME_17_00;
    const status = ItineraryErrorType.SUCCESS;
    const adjustmentType = ItineraryAdjustmentType.ARRIVAL_TIME_ADJUSTED;
    const field = 'arrivalTime';
@@ -454,10 +467,10 @@ test('Test_SetItineraryArrivalTimeRequest_TestShortVisit_ExpectWarning', async (
 
 
 test('Test_AcceptItineraryRequest_TestResponse_ExpectNormalized', async () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const status = ItineraryErrorType.SUCCESS;
    const code = ItineraryErrorType.WILD_ENCOUNTER_TIME_CONFLICT;
-   const rainforest = 'African Rainforest';
+   const rainforest = AFRICAN_RAINFOREST;
    const rainforestStart = '14:00';
    const rainforestEnd = '14:45';
    const rainforestSpot = 'Wild Encounter - Africa Meeting Spot';
@@ -539,7 +552,7 @@ test('Test_AcceptItineraryRequest_TestResponse_ExpectNormalized', async () => {
 
 
 test('Test_GetItineraryRequest_TestConfig_ExpectNormalized', async () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const emptyTime = '';
    const visibilityThreshold = 25;
    const minLikelihood = 40;
@@ -601,9 +614,9 @@ test('Test_GetZooHoursRequest_TestResponse_ExpectNormalized', async () => {
    const day = 20;
    const month = 'JUN';
    const year = 2026;
-   const date = '2026-06-20';
-   const earlyAdmissionTime = '09:00';
-   const openTime = '09:30';
+   const date = DATE_2026_06_20;
+   const earlyAdmissionTime = TIME_09_00;
+   const openTime = TIME_09_30;
    const lastAdmissionTime = '18:00';
    const closeTime = '19:00';
    const url = '/get-zoo-hours';
@@ -640,7 +653,7 @@ test('Test_GetZooHoursRequest_TestResponse_ExpectNormalized', async () => {
 
 test('Test_UnscheduleItineraryItemRequest_TestResponse_ExpectNormalized', async () => {
    const itemType = ScheduleItemKind.ANIMAL.itemType;
-   const key = 'African Lion||Africa Savanna';
+   const key = AFRICAN_LION_AFRICA_SAVANNA;
    const status = ItineraryErrorType.SUCCESS;
    const url = '/unschedule-itinerary-item';
    const request = { itemType, key };
@@ -661,7 +674,7 @@ test('Test_UnscheduleItineraryItemRequest_TestResponse_ExpectNormalized', async 
 
 test('Test_RemoveItemFromItineraryRequest_TestResponse_ExpectNormalized', async () => {
    const itemType = ScheduleItemKind.ATTRACTION.itemType;
-   const key = 'Conservation Carousel';
+   const key = CONSERVATION_CAROUSEL;
    const status = ItineraryErrorType.SUCCESS;
    const url = '/remove-item-from-itinerary';
    const request = { itemType, key };
@@ -714,9 +727,9 @@ test('Test_BulkScheduleItineraryRequest_TestAnimals_ExpectNormalized', async () 
    const temp = true;
    const status = ItineraryErrorType.SUCCESS;
    const code = ItineraryErrorType.BULK_SCHEDULE_ITINERARY_NOT_ENOUGH_TIME;
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const exhibit = 'Africa Savanna';
-   const date = '2026-06-20';
+   const date = DATE_2026_06_20;
    const url = '/bulk-schedule-itinerary';
    globalThis.fetch = async (requestedUrl, options) => {
       assert.equal(requestedUrl, url);
@@ -738,8 +751,8 @@ test('Test_BulkScheduleItineraryRequest_TestAnimals_ExpectNormalized', async () 
          ],
          itinerary: {
             date,
-            arrival_time: '9:30 AM',
-            departure_time: '5:00 PM',
+            arrival_time: TIME_9_30_AM,
+            departure_time: TIME_5_00_PM,
             animals: [
                {
                   species,
@@ -770,7 +783,7 @@ test('Test_BulkScheduleItineraryRequest_TestAnimals_ExpectNormalized', async () 
 test('Test_UnscheduleAllItineraryItemsRequest_TestResponse_ExpectNormalized', async () => {
    const temp = true;
    const status = ItineraryErrorType.SUCCESS;
-   const date = '2026-06-20';
+   const date = DATE_2026_06_20;
    const url = '/unschedule-all-itinerary-items';
    globalThis.fetch = async (requestedUrl, options) => {
       assert.equal(requestedUrl, url);
@@ -780,8 +793,8 @@ test('Test_UnscheduleAllItineraryItemsRequest_TestResponse_ExpectNormalized', as
          status,
          itinerary: {
             date,
-            arrival_time: '9:30 AM',
-            departure_time: '5:00 PM',
+            arrival_time: TIME_9_30_AM,
+            departure_time: TIME_5_00_PM,
             animals: [],
             attractions: [],
             guardians_talks: [],

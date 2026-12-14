@@ -6,6 +6,8 @@ import { ItemButtonName } from '../../../../scripts/shared/itemButtonName.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+
 installDomTestHooks();
 
 
@@ -34,7 +36,7 @@ test('Test_CreateSelectButton_TestUnselected_ExpectAddSymbol', () => {
 
 
 test('Test_CreateSelectButton_TestUnselected_ExpectSelectAriaWithItemName', () => {
-   const name = 'African Lion';
+   const name = AFRICAN_LION;
 
    const { button } = ScheduleItemResultsBuilder.createSelectButton({
       name,
@@ -51,7 +53,7 @@ test('Test_CreateSelectButton_TestUnselected_ExpectSelectAriaWithItemName', () =
 
 test('Test_CreateSelectButton_TestSelected_ExpectAddedState', () => {
    let selected = false;
-   const name = 'African Lion';
+   const name = AFRICAN_LION;
    const { button, updateButtonState } = ScheduleItemResultsBuilder.createSelectButton({
       name,
       isSelected: () => selected,
@@ -129,7 +131,7 @@ test('Test_CreateResultRow_TestClick_ExpectSelectedId', () => {
 
 
 test('Test_CreateResultRow_TestRow_ExpectSelectAriaFromTitleGetter', () => {
-   const row = { id: 'lion', name: 'African Lion' };
+   const row = { id: 'lion', name: AFRICAN_LION };
 
    const item = ScheduleItemResultsBuilder.createResultRow({
       row,

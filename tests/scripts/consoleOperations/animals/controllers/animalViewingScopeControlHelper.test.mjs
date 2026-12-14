@@ -5,6 +5,8 @@ import { AnimalViewingScopeControlHelper } from '../../../../../scripts/consoleO
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const MALE_HERD = 'Male Herd';
+
 installDomTestHooks();
 
 function _createFieldGrid() {
@@ -17,7 +19,7 @@ function _createFieldGrid() {
 
 
 test('Test_PopulateOptions_TestCheckedOptions_ExpectSelectedNames', () => {
-   const maleHerd = 'Male Herd';
+   const maleHerd = MALE_HERD;
    const unnamed = '';
    const { fieldEl, gridEl } = _createFieldGrid();
 
@@ -34,7 +36,7 @@ test('Test_PopulateOptions_TestCheckedOptions_ExpectSelectedNames', () => {
 
 
 test('Test_SelectedEnclosureNames_TestUncheckedOption_ExpectRemainingName', () => {
-   const maleHerd = 'Male Herd';
+   const maleHerd = MALE_HERD;
    const unnamed = '';
    const { gridEl } = _createFieldGrid();
    AnimalViewingScopeControlHelper.populateOptions(gridEl, [
@@ -52,7 +54,7 @@ test('Test_SelectedEnclosureNames_TestUncheckedOption_ExpectRemainingName', () =
 test('Test_ClearOptions_TestPopulatedGrid_ExpectEmptyAndHidden', () => {
    const { fieldEl, gridEl } = _createFieldGrid();
    AnimalViewingScopeControlHelper.populateOptions(gridEl, [
-      { enclosureName: 'Male Herd', label: 'Male Herd' },
+      { enclosureName: MALE_HERD, label: MALE_HERD },
       { enclosureName: '', label: 'Main' },
    ]);
 

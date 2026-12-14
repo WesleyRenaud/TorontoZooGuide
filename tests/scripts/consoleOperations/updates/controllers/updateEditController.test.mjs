@@ -11,6 +11,12 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const DATE_2026_01_01 = '2026-01-01';
+const DATE_2026_02_01 = '2026-02-01';
+const DATE_2026_03_01 = '2026-03-01';
+const MUTATION_FAILED = 'mutation failed';
+const UPDATED_DETAILS = 'Updated details';
+
 installDomTestHooks();
 
 
@@ -38,20 +44,20 @@ test('Test_CreateEditUpdateController_TestShowAndSubmitSuccess_ExpectStatus', as
    };
    UpdateOptions.getSelectedUpdateData = () => ({
       title: 'Notice',
-      startDate: '2026-01-01',
+      startDate: DATE_2026_01_01,
       description: 'Details',
       type: 'info',
-      endDate: '2026-02-01',
+      endDate: DATE_2026_02_01,
    });
    ControllerHelper.getFieldValue = (el) => el?.value ?? '';
    ControllerHelper.resetFormFields = () => {};
    ConsoleOperationsClient.editUpdate = async (values) => {
       assert.deepEqual(values, {
          title: 'Notice',
-         startDate: '2026-01-01',
-         description: 'Updated details',
+         startDate: DATE_2026_01_01,
+         description: UPDATED_DETAILS,
          type: 'warning',
-         endDate: '2026-03-01',
+         endDate: DATE_2026_03_01,
       });
       return { success: true };
    };
@@ -72,9 +78,9 @@ test('Test_CreateEditUpdateController_TestShowAndSubmitSuccess_ExpectStatus', as
    const descriptionEl = document.createElement('input');
    const typeEl = document.createElement('input');
    const endDateEl = document.createElement('input');
-   descriptionEl.value = 'Updated details';
+   descriptionEl.value = UPDATED_DETAILS;
    typeEl.value = 'warning';
-   endDateEl.value = '2026-03-01';
+   endDateEl.value = DATE_2026_03_01;
 
    const controller = UpdateEditController.createEditUpdateController({
       showButtonEl,
@@ -95,11 +101,11 @@ test('Test_CreateEditUpdateController_TestShowAndSubmitSuccess_ExpectStatus', as
    await updateEl.listeners.change();
    assert.equal(descriptionEl.value, 'Details');
    assert.equal(typeEl.value, 'info');
-   assert.equal(endDateEl.value, '2026-02-01');
+   assert.equal(endDateEl.value, DATE_2026_02_01);
 
-   descriptionEl.value = 'Updated details';
+   descriptionEl.value = UPDATED_DETAILS;
    typeEl.value = 'warning';
-   endDateEl.value = '2026-03-01';
+   endDateEl.value = DATE_2026_03_01;
    await submitButtonEl.listeners.click();
    assert.ok(
       statuses.some((entry) => (
@@ -127,7 +133,7 @@ test('Test_CreateEditUpdateController_TestValidationAndFailures_ExpectErrorStatu
    ControllerHelper.hideConsolePanel = (args) => {
       hides.push(args);
    };
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -170,7 +176,7 @@ test('Test_CreateEditUpdateController_TestValidationAndFailures_ExpectErrorStatu
    statuses.length = 0;
    UpdateOptions.getSelectedUpdateData = () => ({
       title: 'Notice',
-      startDate: '2026-01-01',
+      startDate: DATE_2026_01_01,
    });
    ControllerHelper.getFieldValue = (el) => {
       if (el === descriptionEl) return '';
@@ -211,12 +217,12 @@ test('Test_CreateEditUpdateController_TestValidationAndFailures_ExpectErrorStatu
    ControllerHelper.getFieldValue = (el) => {
       if (el === descriptionEl) return 'Details';
       if (el === typeEl) return 'info';
-      if (el === endDateEl) return '2026-02-01';
+      if (el === endDateEl) return DATE_2026_02_01;
       return '';
    };
    ConsoleOperationsClient.editUpdate = async () => ({ success: false });
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    ConsoleOperationsClient.editUpdate = async () => {
@@ -232,7 +238,7 @@ test('Test_CreateEditUpdateController_TestValidationAndFailures_ExpectErrorStatu
    UpdateOptions.getSelectedUpdateData = () => ({
       description: 'Ignored',
       type: 'info',
-      endDate: '2026-02-01',
+      endDate: DATE_2026_02_01,
    });
    const updateEl = document.createElement('select');
    UpdateEditController.createEditUpdateController({
@@ -263,7 +269,7 @@ test('Test_CreateEditUpdateController_TestReloadOptionsThrows_ExpectClearsFields
    ConsoleStatusPresenter.setStatus = () => {};
    UpdateOptions.getSelectedUpdateData = () => ({
       title: 'Notice',
-      startDate: '2026-01-01',
+      startDate: DATE_2026_01_01,
    });
    ControllerHelper.getFieldValue = (el) => el?.value ?? '';
    ControllerHelper.reloadOptions = async () => {

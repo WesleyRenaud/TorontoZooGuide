@@ -10,6 +10,9 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const AFRICAN_RAINFOREST = 'African Rainforest';
+const TIME_2_00_PM = '2:00 PM';
+
 installDomTestHooks();
 
 
@@ -169,7 +172,7 @@ test('Test_ReadItemKey_TestAnimalAndWild_ExpectExistingKeys', () => {
    );
    const wildKey = ItemRowDescriptionHelper.readItemKey(
       ScheduleItemKind.WILD_ENCOUNTER.itemType,
-      { name: 'African Rainforest', start_time: '2:00 PM' }
+      { name: AFRICAN_RAINFOREST, start_time: TIME_2_00_PM }
    );
 
    assert.equal(
@@ -183,7 +186,7 @@ test('Test_ReadItemKey_TestAnimalAndWild_ExpectExistingKeys', () => {
       wildKey,
       ScheduleItemSearcher.getItineraryItemKey(
          ScheduleItemKind.WILD_ENCOUNTER.itemType,
-         { name: 'African Rainforest', start_time: '2:00 PM' }
+         { name: AFRICAN_RAINFOREST, start_time: TIME_2_00_PM }
       ).toWire()
    );
 });

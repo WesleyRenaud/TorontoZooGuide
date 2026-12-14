@@ -11,6 +11,8 @@ import {
    teardownDocument,
 } from '../../../helpers/domMock.mjs';
 
+const DATE_2026_06_20 = '2026-06-20';
+
 afterEach(() => {
    teardownDocument();
    delete globalThis.window;
@@ -43,7 +45,7 @@ test('Test_MakeDayPlannerPreview_TestRebuildButton_ExpectBelowScheduleItem', () 
    let rebuildScheduleClicked = false;
 
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
-      { date: '2026-06-20' },
+      { date: DATE_2026_06_20 },
       {
          animals: [],
          attractions: [],
@@ -81,7 +83,7 @@ test('Test_MakeDayPlannerPreview_TestScheduledItems_ExpectUnscheduleButton', () 
 
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
+         date: DATE_2026_06_20,
          openTime: '09:30',
          closeTime: '19:00',
       },
@@ -130,7 +132,7 @@ test('Test_MakeDayPlannerPreview_TestEmptyItinerary_ExpectUnscheduleButton', () 
    let unscheduleAllClicked = false;
 
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
-      { date: '2026-06-20' },
+      { date: DATE_2026_06_20 },
       {
          animals: [],
          attractions: [],

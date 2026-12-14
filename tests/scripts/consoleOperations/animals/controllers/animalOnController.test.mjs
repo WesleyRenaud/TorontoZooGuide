@@ -16,6 +16,8 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const MALE_HERD = 'Male Herd';
+
 installDomTestHooks();
 
 function _restore(originals) {
@@ -38,7 +40,7 @@ function _installBaseStubs({
    resets = [],
    autofillArgs = [],
    scopeArgs = [],
-   viewingScopes = ['Male Herd'],
+   viewingScopes = [MALE_HERD],
 } = {}) {
    const originals = {
       load: ControllerHelper.loadOptionsAndShowPanel,
@@ -153,7 +155,7 @@ test('Test_CreateAnimalOnDisplayController_TestSubmitSuccess_ExpectStatus', asyn
    const resets = [];
    const species = 'Lion';
    const exhibit = 'Savanna';
-   const viewingScopes = ['Male Herd'];
+   const viewingScopes = [MALE_HERD];
    const originals = _installBaseStubs({ statuses, resets, viewingScopes });
 
    ConsoleOperationsClient.setAnimalOnDisplay = async (payload) => {

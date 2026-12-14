@@ -6,6 +6,7 @@ import { SpeciesProvider } from '../../../../../scripts/consoleOperations/animal
 import { SpeciesSourceNormalizer } from '../../../../../scripts/consoleOperations/animals/autocomplete/speciesSourceNormalizer.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
+const AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion';
 
 test('Test_NormalizeSpeciesList_TestDuplicatesAndWhitespace_ExpectUniqueSorted', () => {
    const amurTiger = 'Amur Tiger';
@@ -37,7 +38,7 @@ test('Test_NormalizeSpeciesList_TestUndefined_ExpectEmpty', () => {
 
 
 test('Test_NormalizeExhibitKey_TestWhitespace_ExpectTrimmed', () => {
-   const exhibit = 'African Rainforest Pavilion';
+   const exhibit = AFRICAN_RAINFOREST_PAVILION;
    const value = `  ${exhibit}  `;
 
    const key = SpeciesSourceNormalizer.normalizeExhibitKey(value);
@@ -74,7 +75,7 @@ test('Test_NormalizeExhibitKey_TestBlank_ExpectEmpty', () => {
 
 
 test('Test_CreateAnimalSpeciesSource_TestLoadForExhibitUsesNormalizeExhibitKey_ExpectTrimmedExhibit', async () => {
-   const exhibit = 'African Rainforest Pavilion';
+   const exhibit = AFRICAN_RAINFOREST_PAVILION;
    const value = `  ${exhibit}  `;
    const blackCrake = 'Black Crake';
    const yellowVentedBulbul = 'Yellow-Vented Bulbul';

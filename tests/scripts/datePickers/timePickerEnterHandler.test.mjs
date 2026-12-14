@@ -7,6 +7,11 @@ import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const TIME_11_00_AM = '11:00 AM';
+const TIME_11_30_AM = '11:30 AM';
+const TIME_11_48_AM = '11:48 AM';
+const TIME_3_00_PM = '3:00 PM';
+
 installDomTestHooks();
 
 
@@ -36,7 +41,7 @@ function _createOpenPickerInstance({ hour, minute, amPm }) {
 test('Test_ResolveOpenTimePickerValue_TestInputValue_ExpectPreferInput', () => {
    const original = ReadOpenPickerFormatter.readOpenPickerTime;
    const time = '1:00 PM';
-   ReadOpenPickerFormatter.readOpenPickerTime = () => '3:00 PM';
+   ReadOpenPickerFormatter.readOpenPickerTime = () => TIME_3_00_PM;
 
    using cleanup = deferCleanup(() => {
       ReadOpenPickerFormatter.readOpenPickerTime = original;
@@ -50,7 +55,7 @@ test('Test_ResolveOpenTimePickerValue_TestInputValue_ExpectPreferInput', () => {
 
 test('Test_ResolveOpenTimePickerValue_TestBlankInput_ExpectPickerTime', () => {
    const original = ReadOpenPickerFormatter.readOpenPickerTime;
-   const pickerTime = '3:00 PM';
+   const pickerTime = TIME_3_00_PM;
    ReadOpenPickerFormatter.readOpenPickerTime = () => pickerTime;
 
    using cleanup = deferCleanup(() => {
@@ -65,7 +70,7 @@ test('Test_ResolveOpenTimePickerValue_TestBlankInput_ExpectPickerTime', () => {
 
 test('Test_ResolveOpenTimePickerValue_TestNullInput_ExpectPickerTime', () => {
    const original = ReadOpenPickerFormatter.readOpenPickerTime;
-   const pickerTime = '3:00 PM';
+   const pickerTime = TIME_3_00_PM;
    ReadOpenPickerFormatter.readOpenPickerTime = () => pickerTime;
 
    using cleanup = deferCleanup(() => {
@@ -79,17 +84,17 @@ test('Test_ResolveOpenTimePickerValue_TestNullInput_ExpectPickerTime', () => {
 
 
 test('Test_ResolvePickerControlsValue_TestTypedMinuteNotInInput_ExpectControlTime', () => {
-   const inputEl = { value: '11:48 AM' };
+   const inputEl = { value: TIME_11_48_AM };
    const instance = _createOpenPickerInstance({ hour: '11', minute: '30', amPm: 'AM' });
 
    const resolved = TimePickerEnterHandler.resolvePickerControlsValue(inputEl, instance);
 
-   assert.equal(resolved, '11:30 AM');
+   assert.equal(resolved, TIME_11_30_AM);
 });
 
 
 test('Test_ResolvePickerControlsValue_TestBlankMinute_ExpectInputValue', () => {
-   const time = '11:48 AM';
+   const time = TIME_11_48_AM;
    const inputEl = { value: time };
    const instance = _createOpenPickerInstance({ hour: '11', minute: '', amPm: 'AM' });
 
@@ -102,7 +107,7 @@ test('Test_ResolvePickerControlsValue_TestBlankMinute_ExpectInputValue', () => {
 test('Test_WireTimePickerEnterCommit_TestEnterInPickerControls_ExpectControlTime', () => {
    const commits = [];
    const inputEl = document.createElement('input');
-   inputEl.value = '11:48 AM';
+   inputEl.value = TIME_11_48_AM;
    const instance = _createOpenPickerInstance({ hour: '11', minute: '30', amPm: 'AM' });
    TimePickerEnterHandler.wireTimePickerEnterCommit(inputEl, instance, (nextTime) => {
       commits.push(nextTime);
@@ -114,7 +119,7 @@ test('Test_WireTimePickerEnterCommit_TestEnterInPickerControls_ExpectControlTime
       stopImmediatePropagation() {},
    });
 
-   assert.deepEqual(commits, ['11:30 AM']);
+   assert.deepEqual(commits, [TIME_11_30_AM]);
 });
 
 
@@ -145,7 +150,7 @@ test('Test_CommitTimeToInput_TestFallback_ExpectInputValue', () => {
 
 test('Test_WireTimePickerEnterCommit_TestEnter_ExpectCommit', () => {
    const commits = [];
-   const time = '11:00 AM';
+   const time = TIME_11_00_AM;
    const inputEl = document.createElement('input');
    inputEl.value = time;
    const instance = {
@@ -171,7 +176,7 @@ test('Test_WireTimePickerEnterCommit_TestEnter_ExpectCommit', () => {
 
 test('Test_WireTimePickerEnterCommit_TestTab_ExpectNoCommit', () => {
    const commits = [];
-   const time = '11:00 AM';
+   const time = TIME_11_00_AM;
    const inputEl = document.createElement('input');
    inputEl.value = time;
    const instance = {
@@ -229,7 +234,7 @@ test('Test_WireTimePickerEnterCommit_TestEnterEmpty_ExpectNoCommit', () => {
 
 test('Test_WireTimePickerEnterCommit_TestEnterWhenClosed_ExpectNoCommit', () => {
    const commits = [];
-   const time = '11:00 AM';
+   const time = TIME_11_00_AM;
    const inputEl = document.createElement('input');
    inputEl.value = time;
    const instance = {

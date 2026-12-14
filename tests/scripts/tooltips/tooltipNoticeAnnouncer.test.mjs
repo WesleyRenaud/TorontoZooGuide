@@ -4,6 +4,9 @@ import test from 'node:test';
 import { TooltipNoticeAnnouncer } from '../../../scripts/tooltips/tooltipNoticeAnnouncer.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const IN_DIALOG = 'In dialog';
+const IN_PAGE = 'In page';
+
 installDomTestHooks();
 
 
@@ -45,15 +48,15 @@ test('Test_CreateTooltipNoticeAnnouncer_TestAnnounce_ExpectOnlyTargetRegionUpdat
    const [pageRegion] = _findStatusRegions(document.body);
    const [dialogRegion] = _findStatusRegions(tooltipEl);
 
-   announcer.announceInDialog('In dialog');
+   announcer.announceInDialog(IN_DIALOG);
 
-   assert.equal(dialogRegion.textContent, 'In dialog');
+   assert.equal(dialogRegion.textContent, IN_DIALOG);
    assert.equal(pageRegion.textContent, '');
 
-   announcer.announceInPage('In page');
+   announcer.announceInPage(IN_PAGE);
 
-   assert.equal(pageRegion.textContent, 'In page');
-   assert.equal(dialogRegion.textContent, 'In dialog');
+   assert.equal(pageRegion.textContent, IN_PAGE);
+   assert.equal(dialogRegion.textContent, IN_DIALOG);
 });
 
 
@@ -63,8 +66,8 @@ test('Test_CreateTooltipNoticeAnnouncer_TestClear_ExpectBothRegionsEmpty', () =>
    announcer.attachToDialog();
    const [pageRegion] = _findStatusRegions(document.body);
    const [dialogRegion] = _findStatusRegions(tooltipEl);
-   announcer.announceInPage('In page');
-   announcer.announceInDialog('In dialog');
+   announcer.announceInPage(IN_PAGE);
+   announcer.announceInDialog(IN_DIALOG);
 
    announcer.clear();
 

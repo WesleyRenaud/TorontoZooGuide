@@ -4,11 +4,14 @@ import test from 'node:test';
 import { ItemRowHelper } from '../../../../../scripts/itinerary/panel/components/itemRowHelper.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+
 installDomTestHooks();
 
 
 test('Test_CreateItemNameElement_TestSpecies_ExpectPanelName', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const enclosureName = 'African Savanna';
 
    const animalTitle = ItemRowHelper.createItemNameElement({
@@ -22,7 +25,7 @@ test('Test_CreateItemNameElement_TestSpecies_ExpectPanelName', () => {
 
 
 test('Test_CreateItemNameElement_TestPlainName_ExpectPanelName', () => {
-   const name = 'Conservation Carousel';
+   const name = CONSERVATION_CAROUSEL;
    const nameSuffix = ' • Open';
 
    const plainTitle = ItemRowHelper.createItemNameElement({
@@ -36,7 +39,7 @@ test('Test_CreateItemNameElement_TestPlainName_ExpectPanelName', () => {
 
 
 test('Test_ResolveItemName_TestSpecies_ExpectSpecies', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
 
    const itemName = ItemRowHelper.resolveItemName({ species, name: 'ignored' });
 
@@ -45,7 +48,7 @@ test('Test_ResolveItemName_TestSpecies_ExpectSpecies', () => {
 
 
 test('Test_ResolveItemName_TestPlainName_ExpectName', () => {
-   const name = 'Conservation Carousel';
+   const name = CONSERVATION_CAROUSEL;
 
    const itemName = ItemRowHelper.resolveItemName({ name });
 
@@ -54,7 +57,7 @@ test('Test_ResolveItemName_TestPlainName_ExpectName', () => {
 
 
 test('Test_ReadRowName_TestNameElement_ExpectTrimmedText', () => {
-   const name = 'African Lion';
+   const name = AFRICAN_LION;
    const row = document.createElement('div');
    row.appendChild(ItemRowHelper.createItemNameElement({ name: `  ${name}  ` }));
 

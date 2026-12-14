@@ -9,12 +9,17 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const ALDABRA_TORTOISE = 'Aldabra Tortoise';
+const TIME_2_00_PM = '2:00 PM';
+const WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo';
+const talkTime = '11:00 AM';
+
 ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
    suppressedErrorTypes: [],
 });
 
 const talkName = 'Amur Tiger';
-const talkTime = '11:00 AM';
 const overlapAndWithoutAnimalIssues = [
    {
       type: ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS,
@@ -58,13 +63,13 @@ test('Test_HasMultipleItineraryBuildWarnings_TestMultipleLongWaitItems_ExpectTru
       type: ItineraryErrorType.FIXED_TIME_ITEM_LONG_WAIT,
       items: [
          {
-            name: 'Western Grey Kangaroo',
-            start_time: '11:00 AM',
+            name: WESTERN_GREY_KANGAROO,
+            start_time: talkTime,
             item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
          },
          {
-            name: 'Aldabra Tortoise',
-            start_time: '2:00 PM',
+            name: ALDABRA_TORTOISE,
+            start_time: TIME_2_00_PM,
             item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
          },
       ],
@@ -80,8 +85,8 @@ test('Test_HasMultipleItineraryBuildWarnings_TestSingleLongWaitItem_ExpectFalse'
    const issues = [{
       type: ItineraryErrorType.FIXED_TIME_ITEM_LONG_WAIT,
       items: [{
-         name: 'Western Grey Kangaroo',
-         start_time: '11:00 AM',
+         name: WESTERN_GREY_KANGAROO,
+         start_time: talkTime,
          item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
       }],
    }];
@@ -97,12 +102,12 @@ test('Test_HasMultipleItineraryBuildWarnings_TestMultipleWithoutAnimalTalks_Expe
       type: ItineraryErrorType.GUARDIANS_TALK_WITHOUT_ANIMAL,
       items: [
          {
-            name: 'Western Grey Kangaroo',
-            start_time: '11:00 AM',
+            name: WESTERN_GREY_KANGAROO,
+            start_time: talkTime,
          },
          {
-            name: 'African Lion',
-            start_time: '2:00 PM',
+            name: AFRICAN_LION,
+            start_time: TIME_2_00_PM,
          },
       ],
    }];
@@ -267,10 +272,10 @@ test('Test_ShowItineraryBuildWarningsConfirmation_TestMultipleWarnings_ExpectOne
 
 
 test('Test_ShowItineraryBuildWarningsConfirmation_TestMultipleLongWaitItems_ExpectListed', () => {
-   const kangarooName = 'Western Grey Kangaroo';
-   const kangarooTime = '11:00 AM';
-   const tortoiseName = 'Aldabra Tortoise';
-   const tortoiseTime = '2:00 PM';
+   const kangarooName = WESTERN_GREY_KANGAROO;
+   const kangarooTime = talkTime;
+   const tortoiseName = ALDABRA_TORTOISE;
+   const tortoiseTime = TIME_2_00_PM;
    let confirmed = false;
 
    ItineraryBuildWarningsFragment.showItineraryBuildWarningsConfirmation({
@@ -330,10 +335,10 @@ test('Test_ShowItineraryBuildWarningsConfirmation_TestMultipleLongWaitItems_Expe
 
 
 test('Test_ShowItineraryBuildWarningsConfirmation_TestWithoutAnimalAndLongWait_ExpectListed', () => {
-   const kangarooName = 'Western Grey Kangaroo';
-   const kangarooTime = '11:00 AM';
-   const lionName = 'African Lion';
-   const lionTime = '2:00 PM';
+   const kangarooName = WESTERN_GREY_KANGAROO;
+   const kangarooTime = talkTime;
+   const lionName = AFRICAN_LION;
+   const lionTime = TIME_2_00_PM;
 
    ItineraryBuildWarningsFragment.showItineraryBuildWarningsConfirmation({
       issues: [

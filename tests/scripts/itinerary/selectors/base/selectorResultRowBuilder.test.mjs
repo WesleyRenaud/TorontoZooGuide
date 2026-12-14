@@ -7,6 +7,8 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+
 installDomTestHooks();
 
 
@@ -86,7 +88,7 @@ test('Test_CreateToggleButton_TestAdd_ExpectAddSymbol', () => {
    const button = SelectorResultRowBuilder.createToggleButton({
       id,
       row,
-      name: 'African Lion',
+      name: AFRICAN_LION,
       isSelected: (value) => selected.has(value),
       onToggle: () => {},
    });
@@ -96,7 +98,7 @@ test('Test_CreateToggleButton_TestAdd_ExpectAddSymbol', () => {
 
 
 test('Test_CreateToggleButton_TestAdd_ExpectAddAriaWithItemName', () => {
-   const name = 'African Lion';
+   const name = AFRICAN_LION;
    const button = SelectorResultRowBuilder.createToggleButton({
       id: 'lion',
       row: { species: 'Lion' },
@@ -118,7 +120,7 @@ test('Test_CreateToggleButton_TestClick_ExpectToggle', () => {
    const toggles = [];
    const id = 'lion';
    const row = { species: 'Lion' };
-   const name = 'African Lion';
+   const name = AFRICAN_LION;
    const button = SelectorResultRowBuilder.createToggleButton({
       id,
       row,

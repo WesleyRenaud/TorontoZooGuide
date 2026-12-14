@@ -9,6 +9,9 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
+const AMUR_TIGER = 'Amur Tiger';
+const GIRAFFE_ENCOUNTER = 'Giraffe Encounter';
+const TIME_1_00_PM = '1:00 PM';
 const guardiansTalkConfig = Object.freeze({
    issueType: ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS,
    nameKey: 'talkName',
@@ -29,7 +32,7 @@ const wildEncounterConfig = Object.freeze({
 
 
 test('Test_GetNamesFromUnscheduleIssues_TestIssues_ExpectNames', () => {
-   const talkName = 'Amur Tiger';
+   const talkName = AMUR_TIGER;
    const issues = [
       { type: guardiansTalkConfig.issueType, items: [{ name: talkName }, { name: '' }] },
       { type: 'other', items: [{ name: 'Skip' }] },
@@ -43,7 +46,7 @@ test('Test_GetNamesFromUnscheduleIssues_TestIssues_ExpectNames', () => {
 
 test('Test_GetPrimaryFromUnscheduleIssues_TestWithTime_ExpectItem', () => {
    const original = ItineraryItemFormatter.formatClockTime;
-   const talkName = 'Amur Tiger';
+   const talkName = AMUR_TIGER;
    const talkTime = '11:00 AM';
    ItineraryItemFormatter.formatClockTime = () => talkTime;
 
@@ -72,7 +75,7 @@ test('Test_GetPrimaryFromUnscheduleIssues_TestMissingName_ExpectNull', () => {
 
 test('Test_GetPrimaryFromUnscheduleIssues_TestMissingTime_ExpectNameOnly', () => {
    const original = ItineraryItemFormatter.formatClockTime;
-   const encounterName = 'Giraffe Encounter';
+   const encounterName = GIRAFFE_ENCOUNTER;
    ItineraryItemFormatter.formatClockTime = () => '';
 
    using cleanup = deferCleanup(() => {
@@ -91,8 +94,8 @@ test('Test_ShowUnscheduleConfirmation_TestIssues_ExpectPopup', () => {
    const calls = [];
    const originalShow = ConfirmFragment.showItineraryConfirmPopup;
    const originalFormat = ItineraryItemFormatter.formatClockTime;
-   const encounterName = 'Giraffe Encounter';
-   const encounterTime = '1:00 PM';
+   const encounterName = GIRAFFE_ENCOUNTER;
+   const encounterTime = TIME_1_00_PM;
    const mountEl = { id: 'mount' };
    ConfirmFragment.showItineraryConfirmPopup = (args) => { calls.push(args); };
    ItineraryItemFormatter.formatClockTime = () => encounterTime;
@@ -121,7 +124,7 @@ test('Test_ShowUnscheduleConfirmation_TestEmptyIssues_ExpectNoPopup', () => {
    const originalFormat = ItineraryItemFormatter.formatClockTime;
    const mountEl = { id: 'mount' };
    ConfirmFragment.showItineraryConfirmPopup = (args) => { calls.push(args); };
-   ItineraryItemFormatter.formatClockTime = () => '1:00 PM';
+   ItineraryItemFormatter.formatClockTime = () => TIME_1_00_PM;
 
    using cleanup = deferCleanup(() => {
       ConfirmFragment.showItineraryConfirmPopup = originalShow;
@@ -141,7 +144,7 @@ test('Test_ShowUnscheduleConfirmation_TestWithoutTime_ExpectMessageWithoutTime',
    const calls = [];
    const originalShow = ConfirmFragment.showItineraryConfirmPopup;
    const originalFormat = ItineraryItemFormatter.formatClockTime;
-   const talkName = 'Amur Tiger';
+   const talkName = AMUR_TIGER;
    const mountEl = { id: 'mount' };
    ConfirmFragment.showItineraryConfirmPopup = (args) => { calls.push(args); };
    ItineraryItemFormatter.formatClockTime = () => '';

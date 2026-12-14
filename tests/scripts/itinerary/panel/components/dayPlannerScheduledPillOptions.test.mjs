@@ -7,6 +7,7 @@ import { ScheduledPillChecker } from '../../../../../scripts/itinerary/panel/com
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
+const AFRICAN_LION = 'African Lion';
 
 test('Test_ResolveScheduledPillOptions_TestEmptyMenu_ExpectEmptyObject', () => {
    const originalBuild = DayPlannerScheduledPillOptionsBuilder.buildScheduledPillMenuItems;
@@ -49,7 +50,7 @@ test('Test_BuildGroupedScheduledPillItems_TestItems_ExpectMappedGroup', () => {
    const originalFlatten = DayPlannerScheduledPillOptionsBuilder.flattenScheduledItemsForPillGroup;
    const originalSort = ScheduledPillChecker.sortScheduledItemsForGroupDisplay;
    const originalBuild = DayPlannerScheduledPillOptionsBuilder.buildScheduledPillMenuItems;
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const startTime = '10:00';
    const endTime = '11:00';
    const menuItems = [{ label: 'Unschedule' }];
@@ -90,7 +91,7 @@ test('Test_ResolveGroupedScheduledPillOptions_TestSparseGroup_ExpectEmpty', () =
    const originalBuildGrouped = DayPlannerScheduledPillOptions.buildGroupedScheduledPillItems;
    const originalMerge = DayPlannerScheduledPillOptionsBuilder.mergeScheduledPillMenuItems;
 
-   DayPlannerScheduledPillOptions.buildGroupedScheduledPillItems = () => [{ label: 'African Lion' }];
+   DayPlannerScheduledPillOptions.buildGroupedScheduledPillItems = () => [{ label: AFRICAN_LION }];
    DayPlannerScheduledPillOptionsBuilder.mergeScheduledPillMenuItems = () => [];
 
    using cleanup = deferCleanup(() => {
@@ -108,7 +109,7 @@ test('Test_ResolveGroupedScheduledPillOptions_TestMenusOrMany_ExpectOptions', ()
    const originalBuildGrouped = DayPlannerScheduledPillOptions.buildGroupedScheduledPillItems;
    const originalMerge = DayPlannerScheduledPillOptionsBuilder.mergeScheduledPillMenuItems;
    const groupItems = [
-      { label: 'African Lion' },
+      { label: AFRICAN_LION },
       { label: 'Amur Tiger' },
    ];
    const menuItems = [{ label: 'Remove' }];

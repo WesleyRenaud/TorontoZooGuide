@@ -3,9 +3,10 @@ import test from 'node:test';
 
 import { FocusFromQueryHelper } from '../../../scripts/focus/focusFromQueryHelper.js';
 
+const AFRICAN_LION = 'African Lion';
 
 test('Test_GetFocusRequestFromQuery_TestSpeciesAndExhibit_ExpectRequest', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const exhibit = 'African Savanna';
    const search = `?focus=${encodeURIComponent(species)}&exhibit=${encodeURIComponent(exhibit)}`;
 
@@ -16,7 +17,7 @@ test('Test_GetFocusRequestFromQuery_TestSpeciesAndExhibit_ExpectRequest', () => 
 
 
 test('Test_GetFocusRequestFromQuery_TestSpeciesOnly_ExpectNullExhibit', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const search = `?focus=${encodeURIComponent(species)}`;
 
    const request = FocusFromQueryHelper.getFocusRequestFromQuery(search);

@@ -5,6 +5,9 @@ import { UpdateOptionsFormatter } from '../../../../../scripts/consoleOperations
 import { Strings } from '../../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const DATE_2026_01_01 = '2026-01-01';
+const DATE_2026_02_01 = '2026-02-01';
+
 installDomTestHooks();
 
 
@@ -20,7 +23,7 @@ test('Test_CreatePlaceholderOption_TestLabel_ExpectEmptyValueOption', () => {
 
 
 test('Test_FormatDateRange_TestOpenEnded_ExpectOnward', () => {
-   const startDate = '2026-01-01';
+   const startDate = DATE_2026_01_01;
    const update = { start_date: startDate };
 
    const formatted = UpdateOptionsFormatter.formatDateRange(update);
@@ -30,8 +33,8 @@ test('Test_FormatDateRange_TestOpenEnded_ExpectOnward', () => {
 
 
 test('Test_FormatDateRange_TestClosedRange_ExpectTo', () => {
-   const startDate = '2026-01-01';
-   const endDate = '2026-02-01';
+   const startDate = DATE_2026_01_01;
+   const endDate = DATE_2026_02_01;
    const update = {
       start_date: startDate,
       end_date: endDate,
@@ -46,8 +49,8 @@ test('Test_FormatDateRange_TestClosedRange_ExpectTo', () => {
 test('Test_FormatUpdateOptionLabel_TestUpdate_ExpectCombinedLabel', () => {
    const title = 'Carousel Hours';
    const type = 'attraction';
-   const startDate = '2026-01-01';
-   const endDate = '2026-02-01';
+   const startDate = DATE_2026_01_01;
+   const endDate = DATE_2026_02_01;
    const update = {
       title,
       type,

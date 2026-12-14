@@ -7,6 +7,9 @@ import { RecurringScheduleBuilder } from '../../../../scripts/consoleOperations/
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const TIME_11_00_AM = '11:00 AM';
+const TIME_2_00_PM = '2:00 PM';
+
 installDomTestHooks();
 
 
@@ -61,7 +64,7 @@ test('Test_CreateRecurringScheduleRowsController_TestAddGetValidateReset_ExpectR
    assert.equal(created[0].allowRemove, false);
    assert.equal(rowsEl.children.length, 1);
 
-   controller.addRow({ time: '2:00 PM', tuesday: true });
+   controller.addRow({ time: TIME_2_00_PM, tuesday: true });
    assert.equal(created.length, 2);
    assert.equal(created[1].allowRemove, true);
    assert.equal(rowsEl.children.length, 2);
@@ -78,7 +81,7 @@ test('Test_CreateRecurringScheduleRowsController_TestAddGetValidateReset_ExpectR
          sunday: false,
       },
       {
-         time: '2:00 PM',
+         time: TIME_2_00_PM,
          monday: false,
          tuesday: true,
          wednesday: false,
@@ -95,9 +98,9 @@ test('Test_CreateRecurringScheduleRowsController_TestAddGetValidateReset_ExpectR
 
    const secondRow = created[1];
    // remove is wired on the returned row controller from addRow; fetch via getRows length before remove
-   controller.setRows([{ time: '11:00 AM', monday: true }]);
+   controller.setRows([{ time: TIME_11_00_AM, monday: true }]);
    assert.equal(created.length, 4);
-   assert.deepEqual(controller.getRows()[0].time, '11:00 AM');
+   assert.deepEqual(controller.getRows()[0].time, TIME_11_00_AM);
 
    controller.reset();
    assert.equal(controller.getRows().length, 1);
@@ -131,7 +134,7 @@ test('Test_CreateRecurringScheduleRowsController_TestRemoveRow_ExpectKeepsFirst'
    });
 
    controller.addRow({ time: '1:00 PM' });
-   controller.addRow({ time: '2:00 PM' });
+   controller.addRow({ time: TIME_2_00_PM });
    assert.equal(controller.getRows().length, 3);
 
    rowControllers[0].removeButtonEl.listeners.click();

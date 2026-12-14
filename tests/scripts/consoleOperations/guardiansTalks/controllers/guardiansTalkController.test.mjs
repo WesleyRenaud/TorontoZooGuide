@@ -14,6 +14,10 @@ import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 
+const DATE_2026_01_01 = '2026-01-01';
+const KEEPER_TALK = 'Keeper Talk';
+const TIME_11_00_AM = '11:00 AM';
+
 installDomTestHooks();
 
 
@@ -30,7 +34,7 @@ test('Test_CreateGuardiansTalkScheduleController_TestWiring_ExpectFormCallbacks'
    let captured;
    const calls = [];
    const scheduleRowsController = {
-      getRows: () => [{ time: '11:00 AM', monday: true }],
+      getRows: () => [{ time: TIME_11_00_AM, monday: true }],
       reset: () => {
          calls.push('rowsReset');
       },
@@ -80,7 +84,7 @@ test('Test_CreateGuardiansTalkScheduleController_TestWiring_ExpectFormCallbacks'
    });
 
    const talkNameEl = document.createElement('select');
-   talkNameEl.value = 'Keeper Talk';
+   talkNameEl.value = KEEPER_TALK;
    const locationEl = document.createElement('select');
    locationEl.value = 'Africa';
 
@@ -98,7 +102,7 @@ test('Test_CreateGuardiansTalkScheduleController_TestWiring_ExpectFormCallbacks'
    assert.deepEqual(result, { controller: true });
    assert.equal(captured.loadErrorMessage, Strings.loadErrors.locations);
    assert.deepEqual(captured.getSelectionValues(), {
-      talk: 'Keeper Talk',
+      talk: KEEPER_TALK,
       location: 'Africa',
       enclosure_name: '',
    });
@@ -139,7 +143,7 @@ test('Test_CreateGuardiansTalkScheduleController_TestWiring_ExpectFormCallbacks'
          startDate: null,
          endDate: null,
          message: 'hi',
-         scheduleRows: [{ time: '11:00 AM', monday: true }],
+         scheduleRows: [{ time: TIME_11_00_AM, monday: true }],
       }
    );
 
@@ -155,7 +159,7 @@ test('Test_CreateGuardiansTalkScheduleController_TestWiring_ExpectFormCallbacks'
       (await captured.submitSchedule({
          talk: 'Talk',
          location: 'Africa',
-         startDate: '2026-01-01',
+         startDate: DATE_2026_01_01,
          endDate: '',
          message: '',
       })).replaced,
@@ -169,7 +173,7 @@ test('Test_CreateGuardiansTalkScheduleController_TestWiring_ExpectFormCallbacks'
       (await captured.submitSchedule({
          talk: 'Talk',
          location: 'Africa',
-         startDate: '2026-01-01',
+         startDate: DATE_2026_01_01,
          endDate: '',
          message: '',
       })).trimmed,
@@ -181,7 +185,7 @@ test('Test_CreateGuardiansTalkScheduleController_TestWiring_ExpectFormCallbacks'
       await captured.submitSchedule({
          talk: 'Talk',
          location: 'Africa',
-         startDate: '2026-01-01',
+         startDate: DATE_2026_01_01,
          endDate: '',
          message: '',
       }),

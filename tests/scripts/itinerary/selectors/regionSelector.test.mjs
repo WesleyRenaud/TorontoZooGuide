@@ -14,6 +14,9 @@ import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
 import { clickExhibitToggle, clickRegionToggle } from '../../helpers/regionSelectorDom.mjs';
 import { mockRegionSelectorFetch } from '../../helpers/fetchMock.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICA_SAVANNA = 'Africa Savanna';
+
 async function _flushAsyncWork() {
    await new Promise((resolve) => {
       setImmediate(resolve);
@@ -37,7 +40,7 @@ afterEach(() => {
 
 
 test('Test_CreateItineraryRegionSelectorController_TestUnchangedExhibits_ExpectSkipRebuild', async () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion]));
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([lion.exhibit]));
    mockRegionSelectorFetch();
@@ -60,8 +63,8 @@ test('Test_CreateItineraryRegionSelectorController_TestUnchangedExhibits_ExpectS
 
 
 test('Test_CreateItineraryRegionSelectorController_TestReselectExhibit_ExpectRebuild', async () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
-   const penguin = { species: 'African Penguin', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
+   const penguin = { species: 'African Penguin', exhibit: AFRICA_SAVANNA };
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion]));
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([lion.exhibit]));
    globalThis.fetch = mockRegionSelectorFetch({
@@ -148,7 +151,7 @@ test('Test_CloseAndPrev_TestActions_ExpectRouted', async () => {
 
 
 test('Test_Prev_TestToggledExhibit_ExpectRebuiltAnimals', async () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const beaver = {
       species: 'American Beaver',
       exhibit: 'Americas Outdoor Mayan Temple Ruins',
@@ -192,7 +195,7 @@ test('Test_Prev_TestToggledExhibit_ExpectRebuiltAnimals', async () => {
 
 
 test('Test_Finish_TestUnchangedStoredAnimals_ExpectSkipRebuild', async () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion]));
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([lion.exhibit]));
    mockRegionSelectorFetch({
@@ -218,8 +221,8 @@ test('Test_Finish_TestUnchangedStoredAnimals_ExpectSkipRebuild', async () => {
 
 
 test('Test_Finish_TestCatalogGrew_ExpectRebuiltAnimals', async () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
-   const cattle = { species: 'Watusi Cattle', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
+   const cattle = { species: 'Watusi Cattle', exhibit: AFRICA_SAVANNA };
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion]));
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([lion.exhibit]));
    mockRegionSelectorFetch({
@@ -249,7 +252,7 @@ test('Test_Finish_TestCatalogGrew_ExpectRebuiltAnimals', async () => {
 
 
 test('Test_Finish_TestReselectedExhibit_ExpectRebuiltAnimals', async () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    mockRegionSelectorFetch({
       animals: [lion],
    });
@@ -279,7 +282,7 @@ test('Test_Finish_TestReselectedExhibit_ExpectRebuiltAnimals', async () => {
 test('Test_ToggleRegion_TestEmptyRegion_ExpectIgnored', async () => {
    const africa = 'Africa';
    const empty = 'Empty';
-   const savanna = 'Africa Savanna';
+   const savanna = AFRICA_SAVANNA;
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([]));
    mockRegionSelectorFetch({
       regions: [
@@ -300,7 +303,7 @@ test('Test_ToggleRegion_TestEmptyRegion_ExpectIgnored', async () => {
 
 
 test('Test_Finish_TestSelectionChanged_ExpectCommittedAnimals', async () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([]));
    mockRegionSelectorFetch({
       animals: [lion],
@@ -386,7 +389,7 @@ test('Test_Show_TestMissingRootEl_ExpectNoMount', async () => {
 test('Test_ShouldSkipClosingSelectionSync_TestAnimalsNeedRebuild_ExpectFalse', async () => {
    const originalNeedRebuild = RegionStore.selectedExhibitsNeedAnimalRebuild;
    RegionStore.selectedExhibitsNeedAnimalRebuild = () => true;
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
 
    using cleanup = deferCleanup(() => {
       RegionStore.selectedExhibitsNeedAnimalRebuild = originalNeedRebuild;

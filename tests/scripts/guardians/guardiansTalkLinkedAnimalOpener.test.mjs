@@ -7,9 +7,11 @@ import { SpeciesFragment } from '../../../scripts/overlays/speciesFragment.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_SAVANNA = 'African Savanna';
 
 test('Test_GetGuardiansTalkLinkedAnimal_TestTalk_ExpectFirst', () => {
-   const first = { species: 'African Lion', exhibit: 'African Savanna' };
+   const first = { species: AFRICAN_LION, exhibit: AFRICAN_SAVANNA };
    const talk = {
       linked_animals: [
          first,
@@ -36,8 +38,8 @@ test('Test_OpenGuardiansTalkLinkedAnimal_TestLinked_ExpectOverlayOpened', async 
    const originalGet = AnimalsClient.getAnimalInformation;
    const originalOpen = SpeciesFragment.openAnimalSpeciesOverlay;
    const opened = [];
-   const species = 'African Lion';
-   const exhibit = 'African Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICAN_SAVANNA;
    AnimalsClient.getAnimalInformation = async (linked) => ({ species: linked.species });
    SpeciesFragment.openAnimalSpeciesOverlay = (animal, options) => {
       opened.push({ animal, options });
@@ -88,7 +90,7 @@ test('Test_OpenGuardiansTalkLinkedAnimal_TestReturnFocusFallback_ExpectPassedThr
    });
 
    await GuardiansTalkLinkedAnimalOpener.openGuardiansTalkLinkedAnimal(
-      { linked_animals: [{ species: 'African Lion', exhibit: 'African Savanna' }] },
+      { linked_animals: [{ species: AFRICAN_LION, exhibit: AFRICAN_SAVANNA }] },
       { returnFocusFallback: pin }
    );
 

@@ -3,11 +3,13 @@ import test from 'node:test';
 
 import { WizardDraft } from '../../../../scripts/itinerary/wizard/wizardDraft.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICA_SAVANNA = 'Africa Savanna';
 
 test('Test_BuildWizardDraft_TestDateChange_ExpectTimesPreserved', () => {
    const arrivalTime = '09:15';
    const departureTime = '17:00';
-   const animal = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const animal = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const attraction = 'Conservation Carousel';
    const currentDate = '2026-06-13';
    const nextDate = '2026-06-15';
@@ -41,7 +43,7 @@ test('Test_BuildWizardDraft_TestDateChange_ExpectTimesPreserved', () => {
 
 test('Test_BuildWizardDraft_TestTransportations_ExpectPreserved', () => {
    const date = '2026-08-17';
-   const animal = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const animal = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const transportation = { name: 'Zoomobile', added_as_attraction: true };
    const source = {
       date,

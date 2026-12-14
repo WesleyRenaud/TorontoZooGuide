@@ -7,6 +7,11 @@ import {
 } from '../../../../scripts/itinerary/pastItinerary/pastItineraryPromptTracker.js';
 import { makeNoonDate } from '../../helpers/visitDateMock.mjs';
 
+const AFRICA_SAVANNA = 'Africa Savanna';
+const DATE_2026_01_01 = '2026-01-01';
+const DATE_2026_06_10 = '2026-06-10';
+const DATE_2026_06_20 = '2026-06-20';
+const DATE_2026_09_08 = '2026-09-08';
 
 const tomorrow = makeNoonDate(2026, 5, 16);
 
@@ -63,7 +68,7 @@ test('Test_OfferPastItineraryClearOrRecovery_TestNoContent_ExpectFalse', async (
 test('Test_OfferPastItineraryClearOrRecovery_TestDateStillValid_ExpectFalse', async () => {
    const mountEl = {};
    const visitDate = '2026-09-20';
-   const earliestSelectableDate = '2026-09-08';
+   const earliestSelectableDate = DATE_2026_09_08;
    const itinerary = {
       date: visitDate,
       animals: [{ species: 'Lion' }],
@@ -92,8 +97,8 @@ test('Test_OfferPastItineraryClearOrRecovery_TestClearPath_ExpectCleared', async
    const cleared = 'cleared';
    const promptOpened = true;
    const promptClosed = false;
-   const visitDate = '2026-01-01';
-   const earliestSelectableDate = '2026-09-08';
+   const visitDate = DATE_2026_01_01;
+   const earliestSelectableDate = DATE_2026_09_08;
    const animal = { species: 'Lion' };
    const mountEl = { id: 'mount' };
 
@@ -138,8 +143,8 @@ test('Test_OfferPastItineraryClearOrRecovery_TestRecoverPath_ExpectRecovered', a
    const recovered = 'recovered';
    const promptOpened = true;
    const promptClosed = false;
-   const visitDate = '2026-01-01';
-   const earliestSelectableDate = '2026-09-08';
+   const visitDate = DATE_2026_01_01;
+   const earliestSelectableDate = DATE_2026_09_08;
    const recoveredDate = '2026-09-10';
    const recoveredItinerary = { date: recoveredDate };
    const animal = { species: 'Lion' };
@@ -185,8 +190,8 @@ test('Test_OfferPastItineraryClearOrRecovery_TestRecoverPath_ExpectRecovered', a
 test('Test_OfferPastItineraryClearOrRecovery_TestRecoverCancel_ExpectPromptAgain', async () => {
    const events = [];
    const prompt = 'prompt';
-   const visitDate = '2026-01-01';
-   const earliestSelectableDate = '2026-09-08';
+   const visitDate = DATE_2026_01_01;
+   const earliestSelectableDate = DATE_2026_09_08;
    const animal = { species: 'Lion' };
    const mountEl = { id: 'mount' };
    let recoverOptions;
@@ -248,9 +253,9 @@ test('Test_OfferPastItineraryClearOrRecovery_TestEmpty_ExpectNoPrompt', async ()
 test('Test_OfferPastItineraryClearOrRecovery_TestPastDate_ExpectPrompt', async () => {
    const calls = [];
    const mountEl = { replaceChildren() {} };
-   const date = '2026-06-10';
-   const recoveredDate = '2026-06-20';
-   const animal = { species: 'Cheetah', exhibit: 'Africa Savanna' };
+   const date = DATE_2026_06_10;
+   const recoveredDate = DATE_2026_06_20;
+   const animal = { species: 'Cheetah', exhibit: AFRICA_SAVANNA };
    const prompt = 'prompt';
    const recovery = 'recovery';
    const recovered = 'recovered';
@@ -288,8 +293,8 @@ test('Test_OfferPastItineraryClearOrRecovery_TestPastDate_ExpectPrompt', async (
 test('Test_OfferPastItineraryClearOrRecovery_TestChooseClear_ExpectCleared', async () => {
    const calls = [];
    const mountEl = { replaceChildren() {} };
-   const date = '2026-06-10';
-   const animal = { species: 'Cheetah', exhibit: 'Africa Savanna' };
+   const date = DATE_2026_06_10;
+   const animal = { species: 'Cheetah', exhibit: AFRICA_SAVANNA };
    const clear = 'clear';
    const cleared = 'cleared';
 
@@ -318,8 +323,8 @@ test('Test_OfferPastItineraryClearOrRecovery_TestChooseClear_ExpectCleared', asy
 
 
 test('Test_OfferPastItineraryClearOrRecovery_TestCurrent_ExpectNoPrompt', async () => {
-   const date = '2026-06-20';
-   const animal = { species: 'Cheetah', exhibit: 'Africa Savanna' };
+   const date = DATE_2026_06_20;
+   const animal = { species: 'Cheetah', exhibit: AFRICA_SAVANNA };
 
    const pastDatePromptShown = await OfferPastItineraryClearOrRecoverer.offerPastItineraryClearOrRecovery({
       itinerary: {

@@ -4,17 +4,19 @@ import test from 'node:test';
 import { LayerRequest } from '../../../scripts/map/layerRequest.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 
+const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
+const ZOO_SHUTTLE = 'Zoo Shuttle';
 const africanLion = { species: 'African Lion' };
 const cheetahSavanna = { species: 'Cheetah', exhibit: 'Africa Savanna' };
 const cheetahIndoMalaya = { species: 'Cheetah', exhibit: 'Indo-Malaya Outdoor' };
 const conservationCarousel = { name: 'Conservation Carousel' };
 const zoomobile = { name: 'Zoomobile', added_as_attraction: false, legs: [] };
 const zoomobileAttraction = { name: 'Zoomobile', added_as_attraction: true, legs: [] };
-const zooShuttle = { name: 'Zoo Shuttle', added_as_attraction: false, legs: [] };
+const zooShuttle = { name: ZOO_SHUTTLE, added_as_attraction: false, legs: [] };
 const amurTigerTalk = { name: 'Amur Tiger' };
 const africanRainforestEncounter = { name: 'African Rainforest' };
 const mainStation = {
-   name: 'Main Zoomobile Station',
+   name: MAIN_ZOOMOBILE_STATION,
    transportation: 'Zoomobile',
    role: 'onboarding_station',
 };
@@ -147,7 +149,7 @@ test('Test_ResolveItineraryTransportationRouteMarkers_TestScheduledLegs_ExpectRo
          route,
          route_marker_sequences: markerSequences,
          legs: [{
-            from_station: 'Main Zoomobile Station',
+            from_station: MAIN_ZOOMOBILE_STATION,
             to_station: 'Canadian Domain Zoomobile Station',
          }],
       }],
@@ -167,7 +169,7 @@ test('Test_ResolveItineraryTransportationRouteMarkers_TestShuttle_ExpectRouteMar
    const markerSequences = [['zm-s-005']];
    const itinerary = {
       transportations: [{
-         name: 'Zoo Shuttle',
+         name: ZOO_SHUTTLE,
          route,
          route_marker_sequences: markerSequences,
          legs: [{ from_station: 'A', to_station: 'B' }],

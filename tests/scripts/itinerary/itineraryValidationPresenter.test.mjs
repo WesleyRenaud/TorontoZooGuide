@@ -4,6 +4,10 @@ import test from 'node:test';
 import { ItineraryValidationPresenter } from '../../../scripts/itinerary/itineraryValidationPresenter.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const AMUR_TIGER = 'Amur Tiger';
+const TUNDRA_TREK = 'Tundra Trek';
 
 test('Test_MaxStoredLikelihood_TestValues_ExpectMax', () => {
    const first = 10;
@@ -23,10 +27,10 @@ test('Test_MaxStoredLikelihood_TestEmpty_ExpectNull', () => {
 
 
 test('Test_AggregateAnimalsForVisibilityComparison_TestSameKey_ExpectMaxLikelihood', () => {
-   const lion = 'African Lion';
-   const exhibit = 'Africa Savanna';
-   const tiger = 'Amur Tiger';
-   const tigerExhibit = 'Tundra Trek';
+   const lion = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
+   const tiger = AMUR_TIGER;
+   const tigerExhibit = TUNDRA_TREK;
    const lowerLikelihood = 20;
    const higherLikelihood = 50;
    const oldLikelihood = 10;
@@ -96,14 +100,14 @@ test('Test_HasMeaningfulVisibilityChange_TestMissingOld_ExpectFalse', () => {
 
 
 test('Test_BuildRemovedAnimals_TestBelowMin_ExpectVisibilityFields', () => {
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
    const likelihood = 5;
    const oldLikelihood = 40;
    const minLikelihood = 10;
    const animals = [
       { species, exhibit, likelihood, old_likelihood: oldLikelihood },
-      { species: 'Amur Tiger', exhibit: 'Tundra Trek', likelihood: 50, old_likelihood: oldLikelihood },
+      { species: AMUR_TIGER, exhibit: TUNDRA_TREK, likelihood: 50, old_likelihood: oldLikelihood },
       { species: 'Grizzly Bear', exhibit: 'Canadian Domain', likelihood },
    ];
 
@@ -122,15 +126,15 @@ test('Test_BuildRemovedAnimals_TestBelowMin_ExpectVisibilityFields', () => {
 
 test('Test_BuildReducedAndImprovedVisibilityAnimals_TestDirection_ExpectBuckets', () => {
    const reducedAnimal = {
-      species: 'African Lion',
-      exhibit: 'Africa Savanna',
+      species: AFRICAN_LION,
+      exhibit: AFRICA_SAVANNA,
       likelihood: 20,
       old_likelihood: 80,
       is_added: false,
    };
    const improvedAnimal = {
-      species: 'Amur Tiger',
-      exhibit: 'Tundra Trek',
+      species: AMUR_TIGER,
+      exhibit: TUNDRA_TREK,
       likelihood: 90,
       old_likelihood: 40,
       is_added: false,
@@ -149,7 +153,7 @@ test('Test_BuildReducedAndImprovedVisibilityAnimals_TestDirection_ExpectBuckets'
       },
       {
          species: 'Masai Giraffe',
-         exhibit: 'Africa Savanna',
+         exhibit: AFRICA_SAVANNA,
          likelihood: 70,
          old_likelihood: 40,
          is_added: true,
@@ -174,8 +178,8 @@ test('Test_BuildReducedAndImprovedVisibilityAnimals_TestDirection_ExpectBuckets'
 
 
 test('Test_BuildAddedAnimals_TestFlag_ExpectAddedOnly', () => {
-   const added = { species: 'African Lion', is_added: true, likelihood: 50 };
-   const existing = { species: 'Amur Tiger', is_added: false, likelihood: 50 };
+   const added = { species: AFRICAN_LION, is_added: true, likelihood: 50 };
+   const existing = { species: AMUR_TIGER, is_added: false, likelihood: 50 };
    const animals = [added, existing];
 
    const addedAnimals = ItineraryValidationPresenter.buildAddedAnimals(animals);

@@ -10,6 +10,8 @@ import { VisitDateFormatter } from '../../../../../scripts/visitDates/visitDateF
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const DATE_2026_06_15 = '2026-06-15';
+
 function _prettyDate(date) {
    return `pretty:${date}`;
 }
@@ -38,7 +40,7 @@ test('Test_MakeDateCard_TestItineraryDate_ExpectCardAndEditEvent', () => {
    const originalGet = DraftStore.getStoredItineraryDate;
    const originalEl = ItineraryPanelHelper.el;
    const originalCustomEvent = globalThis.CustomEvent;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const dispatched = [];
 
    VisitDateFormatter.formatLong = _prettyDate;
@@ -110,7 +112,7 @@ test('Test_MakeDateCard_TestStoredDate_ExpectPrettyStored', () => {
 });
 
 test('Test_MakeDateCard_TestEditButton_ExpectVisitDateAriaLabel', () => {
-   const card = DateView.makeDateCard({ date: '2026-06-15' });
+   const card = DateView.makeDateCard({ date: DATE_2026_06_15 });
    const editBtn = card.querySelector('.itin-panel-section-edit-btn');
 
    assert.equal(

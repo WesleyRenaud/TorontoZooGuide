@@ -5,6 +5,11 @@ import { AnimalViewingScopeController } from '../../../../../scripts/consoleOper
 import { AnimalViewingScopeControlHelper } from '../../../../../scripts/consoleOperations/animals/controllers/animalViewingScopeControlHelper.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const AFRICA_SAVANNA = 'Africa Savanna';
+const INDO_MALAYA_PAVILION = 'Indo-Malaya Pavilion';
+const LESSER_KUDU = 'Lesser Kudu';
+const SUMATRAN_ORANGUTAN = 'Sumatran Orangutan';
+
 installDomTestHooks();
 
 const originalFetch = globalThis.fetch;
@@ -80,8 +85,8 @@ test('Test_CreateAnimalViewingScopeControl_TestEnclosures_ExpectAllSelected', as
 test('Test_CreateAnimalViewingScopeControl_TestExhibitSelectedAfterSpecies_ExpectLoadsScopes', async () => {
    const main = 'Main';
    const yard = 'Yard';
-   const exhibit = 'Africa Savanna';
-   const speciesEl = _createField('Lesser Kudu');
+   const exhibit = AFRICA_SAVANNA;
+   const speciesEl = _createField(LESSER_KUDU);
    const exhibitEl = _createField('');
    const viewingScopeEl = _createGrid();
    _mockViewingScopesResponse([
@@ -107,7 +112,7 @@ test('Test_CreateAnimalViewingScopeControl_TestExhibitSelectedAfterSpecies_Expec
 
 
 test('Test_CreateAnimalViewingScopeControl_TestSpeciesWithoutExhibit_ExpectNoCheckboxes', async () => {
-   const speciesEl = _createField('Lesser Kudu');
+   const speciesEl = _createField(LESSER_KUDU);
    const exhibitEl = _createField('');
    const viewingScopeEl = _createGrid();
    _mockViewingScopesResponse([
@@ -130,7 +135,7 @@ test('Test_CreateAnimalViewingScopeControl_TestSpeciesWithoutExhibit_ExpectNoChe
 test('Test_CreateAnimalViewingScopeControl_TestUnnamedEnclosure_ExpectMainSelected', async () => {
    const unnamed = '';
    const speciesEl = _createField('African Lion');
-   const exhibitEl = _createField('Africa Savanna');
+   const exhibitEl = _createField(AFRICA_SAVANNA);
    const viewingScopeEl = _createGrid();
    _mockViewingScopesResponse([
       { enclosureName: unnamed, label: 'Main' },
@@ -152,8 +157,8 @@ test('Test_CreateAnimalViewingScopeControl_TestUnnamedEnclosure_ExpectMainSelect
 
 
 test('Test_CreateAnimalViewingScopeControl_TestInjectedLoader_ExpectUsed', async () => {
-   const species = 'Sumatran Orangutan';
-   const exhibit = 'Indo-Malaya Pavilion';
+   const species = SUMATRAN_ORANGUTAN;
+   const exhibit = INDO_MALAYA_PAVILION;
    const indoor = 'Indoor';
    const speciesEl = _createField(species);
    const exhibitEl = _createField(exhibit);
@@ -185,8 +190,8 @@ test('Test_CreateAnimalViewingScopeControl_TestInjectedLoader_ExpectUsed', async
 test('Test_CreateAnimalViewingScopeControl_TestSingleClosedAmongMany_ExpectFieldVisible', async () => {
    const indoor = 'Indoor';
    const outdoor = 'Outdoor';
-   const speciesEl = _createField('Sumatran Orangutan');
-   const exhibitEl = _createField('Indo-Malaya Pavilion');
+   const speciesEl = _createField(SUMATRAN_ORANGUTAN);
+   const exhibitEl = _createField(INDO_MALAYA_PAVILION);
    const viewingScopeEl = _createGrid();
 
    const control = AnimalViewingScopeController.createAnimalViewingScopeControl({

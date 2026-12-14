@@ -9,6 +9,11 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const CLEAR_ARRIVAL = 'Clear arrival';
+const CLEAR_DEPARTURE = 'Clear departure';
+const TIME_09_00 = '09:00';
+const TIME_18_00 = '18:00';
+
 function _createElement(tag, className, text) {
    const el = document.createElement(tag);
    if (className) el.className = className;
@@ -39,9 +44,9 @@ test('Test_MakeDayPlannerControls_TestArrivalAndDeparture_ExpectWiredInputs', ()
    ItineraryPanelHelper.el = _createElement;
    DayPlannerScheduleController.buildArrivalTimeBounds = (...args) => {
       arrivalBoundsArgs.push(args);
-      return { min: '09:00' };
+      return { min: TIME_09_00 };
    };
-   DayPlannerScheduleController.buildDepartureTimeBounds = () => ({ max: '18:00' });
+   DayPlannerScheduleController.buildDepartureTimeBounds = () => ({ max: TIME_18_00 });
    DayPlannerScheduleController.resolveArrivalTimeValidationError = () => arrivalError;
    DayPlannerScheduleController.resolveDepartureTimeValidationError = () => null;
    ItineraryTimeView.makeItineraryTimeInput = (config) => {
@@ -68,12 +73,12 @@ test('Test_MakeDayPlannerControls_TestArrivalAndDeparture_ExpectWiredInputs', ()
       {
          arrivalInputLabel: arrivalLabel,
          departureInputLabel: departureLabel,
-         clearArrivalTimeAria: 'Clear arrival',
-         clearDepartureTimeAria: 'Clear departure',
+         clearArrivalTimeAria: CLEAR_ARRIVAL,
+         clearDepartureTimeAria: CLEAR_DEPARTURE,
          arrivalTimeInvalid: 'Arrival invalid',
          departureTimeInvalid: 'Departure invalid',
       },
-      { open: '09:00', close: '18:00' }
+      { open: TIME_09_00, close: TIME_18_00 }
    );
    const arrivalConfig = timeConfigs.at(Position.FIRST);
    const departureConfig = timeConfigs.at(Position.SECOND);
@@ -116,8 +121,8 @@ test('Test_MakeDayPlannerControls_TestEmptyDate_ExpectOmitsDateLabel', () => {
       {
          arrivalInputLabel: 'Arrival',
          departureInputLabel: 'Departure',
-         clearArrivalTimeAria: 'Clear arrival',
-         clearDepartureTimeAria: 'Clear departure',
+         clearArrivalTimeAria: CLEAR_ARRIVAL,
+         clearDepartureTimeAria: CLEAR_DEPARTURE,
       },
       {}
    );

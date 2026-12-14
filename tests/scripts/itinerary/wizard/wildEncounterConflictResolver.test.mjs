@@ -6,44 +6,51 @@ import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/schedule
 import { ScheduleConflictChecker } from '../../../../scripts/itinerary/wizard/scheduleConflictChecker.js';
 import { WildEncounterConflictResolver } from '../../../../scripts/itinerary/wizard/wildEncounterConflictResolver.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const TIME_13_00 = '13:00';
+const TIME_13_45 = '13:45';
+const TIME_14_00 = '14:00';
+const TIME_14_30 = '14:30';
+const WILD_ENCOUNTER_PENGUIN_MEETING_SPOT = 'Wild Encounter - Penguin Meeting Spot';
 const firstEncounter = {
    name: 'From Howls to Honks',
-   start_time: '13:00',
-   end_time: '13:45',
+   start_time: TIME_13_00,
+   end_time: TIME_13_45,
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
    meeting_spot: 'Wild Encounter - Mayan Temple Meeting Spot',
 };
 
 const secondEncounter = {
    name: 'Great Barrier Reef',
-   start_time: '13:00',
-   end_time: '13:45',
+   start_time: TIME_13_00,
+   end_time: TIME_13_45,
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
    meeting_spot: 'Wild Encounter - Eurasia Meeting Spot',
 };
 
 const thirdEncounter = {
    name: 'Savanna Safari',
-   start_time: '14:00',
-   end_time: '14:30',
+   start_time: TIME_14_00,
+   end_time: TIME_14_30,
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
-   meeting_spot: 'Wild Encounter - Penguin Meeting Spot',
+   meeting_spot: WILD_ENCOUNTER_PENGUIN_MEETING_SPOT,
 };
 
 const fourthEncounter = {
    name: 'Guardians of Gorillas',
-   start_time: '14:30',
+   start_time: TIME_14_30,
    end_time: '15:00',
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
-   meeting_spot: 'Wild Encounter - Penguin Meeting Spot',
+   meeting_spot: WILD_ENCOUNTER_PENGUIN_MEETING_SPOT,
 };
 
 const guardiansTalk = {
-   name: 'African Lion',
-   start_time: '14:00',
-   end_time: '14:30',
+   name: AFRICAN_LION,
+   start_time: TIME_14_00,
+   end_time: TIME_14_30,
    item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
-   location: 'Africa Savanna',
+   location: AFRICA_SAVANNA,
 };
 
 const _emptyItinerary = {
@@ -192,19 +199,19 @@ test('Test_BuildItineraryWithSelectedConflictResolutions_TestOmitsScheduleTimesF
    const itinerary = { ..._emptyItinerary };
    const encounterName = 'Grizzly Bear';
    const meetingSpot = 'Spot';
-   const talkName = 'African Lion';
-   const location = 'Africa Savanna';
+   const talkName = AFRICAN_LION;
+   const location = AFRICA_SAVANNA;
    const encounter = {
       name: encounterName,
-      start_time: '13:00',
-      end_time: '13:45',
+      start_time: TIME_13_00,
+      end_time: TIME_13_45,
       item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
       meeting_spot: meetingSpot,
    };
    const talk = {
       name: talkName,
       start_time: '13:30',
-      end_time: '14:00',
+      end_time: TIME_14_00,
       item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
       location,
    };

@@ -14,6 +14,20 @@ import {
    ScheduleItemKeySeparator,
 } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 
+const AFRICAN_RAINFOREST = 'African Rainforest';
+const AMUR_TIGER = 'Amur Tiger';
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const EURASIA_WILDS = 'Eurasia Wilds';
+const GIANT_PANDA = 'Giant Panda';
+const KIDS_ZOO = 'Kids Zoo';
+const POLAR_BEAR = 'Polar Bear';
+const TIGER_TALK = 'Tiger Talk';
+const TIME_14_00 = '14:00';
+const TIME_1_00_PM = '1:00 PM';
+const TIME_1_30_PM = '1:30 PM';
+const TIME_2_00_PM = '2:00 PM';
+const ZOO_SHUTTLE = 'Zoo Shuttle';
+
 test('Test_BuildScheduleItemSearchPayload_TestAnimalModule_ExpectAnimalsOnly', () => {
    const query = 'panda';
    const itemType = ScheduleItemKind.ANIMAL.itemType;
@@ -119,8 +133,8 @@ test('Test_BuildScheduleItemSearchPayload_TestEventTypeSelection_ExpectQueryOnly
 test('Test_ExtractScheduleItemSearchRows_TestEventTypeSelection_ExpectEmptyRows', () => {
    const itemType = 'lunch';
    const response = {
-      animals: [{ species: 'Amur Tiger', exhibit: 'Eurasia Wilds' }],
-      attractions: [{ name: 'Conservation Carousel' }],
+      animals: [{ species: AMUR_TIGER, exhibit: EURASIA_WILDS }],
+      attractions: [{ name: CONSERVATION_CAROUSEL }],
    };
 
    const rows = ScheduleItemSearcher.extractScheduleItemSearchRows(itemType, response);
@@ -243,12 +257,12 @@ test('Test_IsScheduleItemSearchEnabled_TestCatalogTypes_ExpectTrue', () => {
 
 
 test('Test_ExtractScheduleItemSearchRows_TestUnsetModule_ExpectCombinedTaggedRows', () => {
-   const species = 'Giant Panda';
+   const species = GIANT_PANDA;
    const exhibit = 'Bamboo';
-   const attractionName = 'Conservation Carousel';
-   const talkName = 'Amur Tiger';
-   const talkLocation = 'Eurasia Wilds';
-   const encounterName = 'African Rainforest';
+   const attractionName = CONSERVATION_CAROUSEL;
+   const talkName = AMUR_TIGER;
+   const talkLocation = EURASIA_WILDS;
+   const encounterName = AFRICAN_RAINFOREST;
    const meetingSpot = 'Africa';
    const response = {
       animals: [{ species, exhibit }],
@@ -284,11 +298,11 @@ test('Test_ExtractScheduleItemSearchRows_TestUnsetModule_ExpectCombinedTaggedRow
 
 
 test('Test_ExtractScheduleItemSearchRows_TestAnimalModule_ExpectTaggedAnimals', () => {
-   const species = 'Giant Panda';
+   const species = GIANT_PANDA;
    const exhibit = 'Bamboo';
    const response = {
       animals: [{ species, exhibit }],
-      attractions: [{ name: 'Conservation Carousel' }],
+      attractions: [{ name: CONSERVATION_CAROUSEL }],
    };
 
    const rows = ScheduleItemSearcher.extractScheduleItemSearchRows(
@@ -305,9 +319,9 @@ test('Test_ExtractScheduleItemSearchRows_TestAnimalModule_ExpectTaggedAnimals', 
 
 
 test('Test_ExtractScheduleItemSearchRows_TestAttractionModule_ExpectTaggedAttractions', () => {
-   const attractionName = 'Conservation Carousel';
+   const attractionName = CONSERVATION_CAROUSEL;
    const response = {
-      animals: [{ species: 'Giant Panda', exhibit: 'Bamboo' }],
+      animals: [{ species: GIANT_PANDA, exhibit: 'Bamboo' }],
       attractions: [{ name: attractionName }],
    };
 
@@ -325,7 +339,7 @@ test('Test_ExtractScheduleItemSearchRows_TestAttractionModule_ExpectTaggedAttrac
 
 test('Test_ExtractScheduleItemSearchRows_TestTransportationModule_ExpectTagged', () => {
    const transportationName = 'Zoomobile';
-   const attractionName = 'Conservation Carousel';
+   const attractionName = CONSERVATION_CAROUSEL;
    const response = {
       transportations: [
          { name: transportationName, free_with_admission: false },
@@ -351,7 +365,7 @@ test('Test_ExtractScheduleItemSearchRows_TestTransportationModule_ExpectTagged',
 
 test('Test_ExtractScheduleItemSearchRows_TestAttractionAlsoTransportation_ExpectTagged', () => {
    const transportationName = 'Zoomobile';
-   const attractionName = 'Conservation Carousel';
+   const attractionName = CONSERVATION_CAROUSEL;
    const response = {
       transportations: [
          { name: transportationName, free_with_admission: false },
@@ -398,13 +412,13 @@ test('Test_GetScheduleItemRowKindAndId_TestMixedRows_ExpectResolved', () => {
       scheduleItemKind: 'transportations',
    };
    const guardiansTalkRow = {
-      name: 'Amur Tiger',
-      start_time: '14:00',
+      name: AMUR_TIGER,
+      start_time: TIME_14_00,
       scheduleItemKind: 'guardians_talks',
    };
    const wildEncounterRow = {
-      name: 'African Rainforest',
-      start_time: '14:00',
+      name: AFRICAN_RAINFOREST,
+      start_time: TIME_14_00,
       scheduleItemKind: 'wild_encounters',
    };
 
@@ -468,32 +482,32 @@ test('Test_BuildItineraryScheduleItemRowIds_TestMixedItinerary_ExpectIdSets', ()
       attractions: [{ name: 'Carousel' }],
       transportations: [
          { name: 'Zoomobile', added_as_attraction: true },
-         { name: 'Zoo Shuttle', added_as_attraction: false },
+         { name: ZOO_SHUTTLE, added_as_attraction: false },
       ],
-      guardiansTalks: [{ name: 'Amur Tiger', start_time: '1:30 PM' }],
+      guardiansTalks: [{ name: AMUR_TIGER, start_time: TIME_1_30_PM }],
       wildEncounters: [
-         { name: 'African Rainforest', start_time: '' },
-         { name: 'Americas', start_time: '2:00 PM' },
+         { name: AFRICAN_RAINFOREST, start_time: '' },
+         { name: 'Americas', start_time: TIME_2_00_PM },
       ],
    });
 
    assert.equal(ids.animalIds.has('Tiger||Savanna'), true);
    assert.equal(ids.attractionIds.has('Carousel'), true);
    assert.equal(ids.attractionIds.has('Zoomobile'), true);
-   assert.equal(ids.attractionIds.has('Zoo Shuttle'), false);
+   assert.equal(ids.attractionIds.has(ZOO_SHUTTLE), false);
    assert.equal(ids.transportationIds.has('Zoomobile'), false);
-   assert.equal(ids.transportationIds.has('Zoo Shuttle'), false);
+   assert.equal(ids.transportationIds.has(ZOO_SHUTTLE), false);
    assert.equal(ids.transportationIds.has('Zoo Shuttle||0'), true);
    assert.equal(
       ids.guardiansTalkIds.has(
-         new GuardiansTalkScheduleItemKey('Amur Tiger', '1:30 PM').toWire()
+         new GuardiansTalkScheduleItemKey(AMUR_TIGER, TIME_1_30_PM).toWire()
       ),
       true
    );
-   assert.equal(ids.wildEncounterIds.has('African Rainforest'), false);
+   assert.equal(ids.wildEncounterIds.has(AFRICAN_RAINFOREST), false);
    assert.equal(
       ids.wildEncounterIds.has(
-         new WildEncounterScheduleItemKey('Americas', '2:00 PM').toWire()
+         new WildEncounterScheduleItemKey('Americas', TIME_2_00_PM).toWire()
       ),
       true
    );
@@ -503,12 +517,12 @@ test('Test_BuildItineraryScheduleItemRowIds_TestMixedItinerary_ExpectIdSets', ()
 test('Test_BuildItineraryScheduleItemRowIds_TestUnscheduledOnly_ExpectUnscheduledIds', () => {
    const ids = ScheduleItemSearcher.buildItineraryScheduleItemRowIds({
       animals: [
-         { species: 'Tiger', exhibit: 'Savanna', start_time: '1:00 PM' },
-         { species: 'Giant Panda', exhibit: 'Bamboo' },
+         { species: 'Tiger', exhibit: 'Savanna', start_time: TIME_1_00_PM },
+         { species: GIANT_PANDA, exhibit: 'Bamboo' },
       ],
       guardiansTalks: [
-         { name: 'Amur Tiger', start_time: '1:30 PM' },
-         { name: 'Polar Bear', start_time: '' },
+         { name: AMUR_TIGER, start_time: TIME_1_30_PM },
+         { name: POLAR_BEAR, start_time: '' },
       ],
    }, { unscheduledOnly: true });
 
@@ -516,7 +530,7 @@ test('Test_BuildItineraryScheduleItemRowIds_TestUnscheduledOnly_ExpectUnschedule
    assert.equal(ids.animalIds.has('Giant Panda||Bamboo'), true);
    assert.equal(
       ids.guardiansTalkIds.has(
-         new GuardiansTalkScheduleItemKey('Amur Tiger', '1:30 PM').toWire()
+         new GuardiansTalkScheduleItemKey(AMUR_TIGER, TIME_1_30_PM).toWire()
       ),
       false
    );
@@ -527,24 +541,24 @@ test('Test_BuildItineraryScheduleItemRowIds_TestUnscheduledOnly_ExpectUnschedule
 test('Test_BuildItineraryScheduleItemRowIds_TestScheduledOnly_ExpectScheduledIds', () => {
    const ids = ScheduleItemSearcher.buildItineraryScheduleItemRowIds({
       guardiansTalks: [
-         { name: 'Amur Tiger', start_time: '1:30 PM' },
-         { name: 'Polar Bear', start_time: '' },
+         { name: AMUR_TIGER, start_time: TIME_1_30_PM },
+         { name: POLAR_BEAR, start_time: '' },
       ],
       wildEncounters: [
-         { name: 'African Rainforest', start_time: '2:00 PM' },
+         { name: AFRICAN_RAINFOREST, start_time: TIME_2_00_PM },
       ],
    }, { scheduledOnly: true });
 
    assert.equal(
       ids.guardiansTalkIds.has(
-         new GuardiansTalkScheduleItemKey('Amur Tiger', '1:30 PM').toWire()
+         new GuardiansTalkScheduleItemKey(AMUR_TIGER, TIME_1_30_PM).toWire()
       ),
       true
    );
    assert.equal(ids.guardiansTalkIds.has(''), false);
    assert.equal(
       ids.wildEncounterIds.has(
-         new WildEncounterScheduleItemKey('African Rainforest', '2:00 PM').toWire()
+         new WildEncounterScheduleItemKey(AFRICAN_RAINFOREST, TIME_2_00_PM).toWire()
       ),
       true
    );
@@ -554,18 +568,18 @@ test('Test_BuildItineraryScheduleItemRowIds_TestScheduledOnly_ExpectScheduledIds
 test('Test_FilterScheduleItemRowsExcludingScheduledOccurrences_TestScheduledItems_ExpectHidden', () => {
    const rows = [
       {
-         name: 'Amur Tiger',
-         start_time: '1:30 PM',
+         name: AMUR_TIGER,
+         start_time: TIME_1_30_PM,
          scheduleItemKind: 'guardians_talks',
       },
       {
-         name: 'Polar Bear',
-         start_time: '2:00 PM',
+         name: POLAR_BEAR,
+         start_time: TIME_2_00_PM,
          scheduleItemKind: 'guardians_talks',
       },
       {
-         name: 'African Rainforest',
-         start_time: '2:00 PM',
+         name: AFRICAN_RAINFOREST,
+         start_time: TIME_2_00_PM,
          scheduleItemKind: 'wild_encounters',
       },
       {
@@ -574,40 +588,40 @@ test('Test_FilterScheduleItemRowsExcludingScheduledOccurrences_TestScheduledItem
          scheduleItemKind: 'animals',
       },
       {
-         species: 'Giant Panda',
+         species: GIANT_PANDA,
          exhibit: 'Bamboo',
          scheduleItemKind: 'animals',
       },
       {
-         name: 'Conservation Carousel',
+         name: CONSERVATION_CAROUSEL,
          scheduleItemKind: 'attractions',
       },
       {
-         name: 'Kids Zoo',
+         name: KIDS_ZOO,
          scheduleItemKind: 'attractions',
       },
    ];
 
    assert.deepEqual(
       ScheduleItemSearcher.filterScheduleItemRowsExcludingScheduledOccurrences(rows, {
-         animals: [{ species: 'Tiger', exhibit: 'Savanna', start_time: '1:00 PM' }],
-         attractions: [{ name: 'Conservation Carousel', start_time: '11:00 AM' }],
-         guardiansTalks: [{ name: 'Amur Tiger', start_time: '1:30 PM' }],
-         wildEncounters: [{ name: 'African Rainforest', start_time: '2:00 PM' }],
+         animals: [{ species: 'Tiger', exhibit: 'Savanna', start_time: TIME_1_00_PM }],
+         attractions: [{ name: CONSERVATION_CAROUSEL, start_time: '11:00 AM' }],
+         guardiansTalks: [{ name: AMUR_TIGER, start_time: TIME_1_30_PM }],
+         wildEncounters: [{ name: AFRICAN_RAINFOREST, start_time: TIME_2_00_PM }],
       }),
       [
          {
-            name: 'Polar Bear',
-            start_time: '2:00 PM',
+            name: POLAR_BEAR,
+            start_time: TIME_2_00_PM,
             scheduleItemKind: 'guardians_talks',
          },
          {
-            species: 'Giant Panda',
+            species: GIANT_PANDA,
             exhibit: 'Bamboo',
             scheduleItemKind: 'animals',
          },
          {
-            name: 'Kids Zoo',
+            name: KIDS_ZOO,
             scheduleItemKind: 'attractions',
          },
       ]
@@ -623,35 +637,35 @@ test('Test_FilterScheduleItemRowsForScheduleModule_TestOccurrenceRules_ExpectFil
          scheduleItemKind: 'animals',
       },
       {
-         species: 'Giant Panda',
+         species: GIANT_PANDA,
          exhibit: 'Bamboo',
          scheduleItemKind: 'animals',
       },
       {
-         name: 'Amur Tiger',
-         start_time: '1:30 PM',
+         name: AMUR_TIGER,
+         start_time: TIME_1_30_PM,
          scheduleItemKind: 'guardians_talks',
       },
       {
-         name: 'African Rainforest',
-         start_time: '2:00 PM',
+         name: AFRICAN_RAINFOREST,
+         start_time: TIME_2_00_PM,
          scheduleItemKind: 'wild_encounters',
       },
    ];
    const itinerary = {
       animals: [
-         { species: 'Tiger', exhibit: 'Savanna', start_time: '1:00 PM' },
-         { species: 'Giant Panda', exhibit: 'Bamboo' },
+         { species: 'Tiger', exhibit: 'Savanna', start_time: TIME_1_00_PM },
+         { species: GIANT_PANDA, exhibit: 'Bamboo' },
       ],
-      guardiansTalks: [{ name: 'Amur Tiger', start_time: '1:30 PM' }],
-      wildEncounters: [{ name: 'African Rainforest', start_time: '2:00 PM' }],
+      guardiansTalks: [{ name: AMUR_TIGER, start_time: TIME_1_30_PM }],
+      wildEncounters: [{ name: AFRICAN_RAINFOREST, start_time: TIME_2_00_PM }],
    };
 
    assert.deepEqual(
       ScheduleItemSearcher.filterScheduleItemRowsForScheduleModule(rows, itinerary),
       [
          {
-            species: 'Giant Panda',
+            species: GIANT_PANDA,
             exhibit: 'Bamboo',
             scheduleItemKind: 'animals',
          },
@@ -663,7 +677,7 @@ test('Test_FilterScheduleItemRowsForScheduleModule_TestOccurrenceRules_ExpectFil
       }),
       [
          {
-            species: 'Giant Panda',
+            species: GIANT_PANDA,
             exhibit: 'Bamboo',
             scheduleItemKind: 'animals',
          },
@@ -680,7 +694,7 @@ test('Test_FilterScheduleItemRowsToItinerary_TestOwnedRows_ExpectKept', () => {
          scheduleItemKind: 'animals',
       },
       {
-         species: 'Giant Panda',
+         species: GIANT_PANDA,
          exhibit: 'Bamboo',
          scheduleItemKind: 'animals',
       },
@@ -693,18 +707,18 @@ test('Test_FilterScheduleItemRowsToItinerary_TestOwnedRows_ExpectKept', () => {
          scheduleItemKind: 'attractions',
       },
       {
-         name: 'Amur Tiger',
-         start_time: '1:30 PM',
+         name: AMUR_TIGER,
+         start_time: TIME_1_30_PM,
          scheduleItemKind: 'guardians_talks',
       },
       {
-         name: 'Polar Bear',
-         start_time: '2:00 PM',
+         name: POLAR_BEAR,
+         start_time: TIME_2_00_PM,
          scheduleItemKind: 'guardians_talks',
       },
       {
-         name: 'African Rainforest',
-         start_time: '2:00 PM',
+         name: AFRICAN_RAINFOREST,
+         start_time: TIME_2_00_PM,
          scheduleItemKind: 'wild_encounters',
       },
    ];
@@ -713,8 +727,8 @@ test('Test_FilterScheduleItemRowsToItinerary_TestOwnedRows_ExpectKept', () => {
       ScheduleItemSearcher.filterScheduleItemRowsToItinerary(rows, {
          animals: [{ species: 'Tiger', exhibit: 'Savanna' }],
          attractions: [{ name: 'Carousel' }],
-         guardiansTalks: [{ name: 'Amur Tiger', start_time: '1:30 PM' }],
-         wildEncounters: [{ name: 'African Rainforest', start_time: '2:00 PM' }],
+         guardiansTalks: [{ name: AMUR_TIGER, start_time: TIME_1_30_PM }],
+         wildEncounters: [{ name: AFRICAN_RAINFOREST, start_time: TIME_2_00_PM }],
       }),
       [
          {
@@ -727,13 +741,13 @@ test('Test_FilterScheduleItemRowsToItinerary_TestOwnedRows_ExpectKept', () => {
             scheduleItemKind: 'attractions',
          },
          {
-            name: 'Amur Tiger',
-            start_time: '1:30 PM',
+            name: AMUR_TIGER,
+            start_time: TIME_1_30_PM,
             scheduleItemKind: 'guardians_talks',
          },
          {
-            name: 'African Rainforest',
-            start_time: '2:00 PM',
+            name: AFRICAN_RAINFOREST,
+            start_time: TIME_2_00_PM,
             scheduleItemKind: 'wild_encounters',
          },
       ]
@@ -813,11 +827,11 @@ test('Test_FilterScheduleItemRowsToItinerary_TestAddedAsAttraction_ExpectAttract
 
 test('Test_TagScheduleItemRow_TestModuleKinds_ExpectTagged', () => {
    const animalRow = ScheduleItemSearcher.tagScheduleItemRow(ScheduleItemKind.ANIMAL.itemType, {
-      species: 'Giant Panda',
-      exhibit: 'Eurasia Wilds',
+      species: GIANT_PANDA,
+      exhibit: EURASIA_WILDS,
    });
    const attractionRow = ScheduleItemSearcher.tagScheduleItemRow(ScheduleItemKind.ATTRACTION.itemType, {
-      name: 'Conservation Carousel',
+      name: CONSERVATION_CAROUSEL,
    });
    const transportationAsAttractionRow = ScheduleItemSearcher.tagScheduleItemRow(
       ScheduleItemKind.TRANSPORTATION.itemType,
@@ -831,8 +845,8 @@ test('Test_TagScheduleItemRow_TestModuleKinds_ExpectTagged', () => {
       added_as_attraction: false,
    });
    const guardiansTalkRow = ScheduleItemSearcher.tagScheduleItemRow(ScheduleItemKind.GUARDIANS_TALK.itemType, {
-      name: 'Amur Tiger',
-      start_time: '1:30 PM',
+      name: AMUR_TIGER,
+      start_time: TIME_1_30_PM,
    });
 
    assert.equal(animalRow.scheduleItemKind, ScheduleItemKind.ANIMAL.itemType);
@@ -841,7 +855,7 @@ test('Test_TagScheduleItemRow_TestModuleKinds_ExpectTagged', () => {
       'Giant Panda||Eurasia Wilds'
    );
    assert.equal(attractionRow.scheduleItemKind, ScheduleItemKind.ATTRACTION.itemType);
-   assert.equal(ScheduleItemSearcher.getScheduleItemRowId(attractionRow), 'Conservation Carousel');
+   assert.equal(ScheduleItemSearcher.getScheduleItemRowId(attractionRow), CONSERVATION_CAROUSEL);
    assert.equal(
       transportationAsAttractionRow.scheduleItemKind,
       ScheduleItemKind.ATTRACTION.itemType
@@ -874,7 +888,7 @@ test('Test_ResolveEffectiveScheduleItemSelection_TestUnsetWithoutRow_ExpectSelec
 test('Test_TagScheduleItemRow_TestWildEncounter_ExpectTagged', () => {
    const wildEncounterRow = ScheduleItemSearcher.tagScheduleItemRow(
       ScheduleItemKind.WILD_ENCOUNTER.itemType,
-      { name: 'African Rainforest', meeting_spot: 'Africa', start_time: '2:00 PM' }
+      { name: AFRICAN_RAINFOREST, meeting_spot: 'Africa', start_time: TIME_2_00_PM }
    );
 
    assert.equal(wildEncounterRow.scheduleItemKind, ScheduleItemKind.WILD_ENCOUNTER.itemType);
@@ -907,16 +921,16 @@ test('Test_GetItineraryItemKey_TestModuleKinds_ExpectKeys', () => {
    assert.equal(
       ScheduleItemSearcher.getItineraryItemKey(
          ScheduleItemKind.GUARDIANS_TALK.itemType,
-         { name: 'Amur Tiger', start_time: '1:30 PM' }
+         { name: AMUR_TIGER, start_time: TIME_1_30_PM }
       ),
-      new GuardiansTalkScheduleItemKey('Amur Tiger', '1:30 PM').toWire()
+      new GuardiansTalkScheduleItemKey(AMUR_TIGER, TIME_1_30_PM).toWire()
    );
    assert.equal(
       ScheduleItemSearcher.getItineraryItemKey(
          ScheduleItemKind.WILD_ENCOUNTER.itemType,
-         { name: 'African Rainforest', start_time: '2:00 PM' }
+         { name: AFRICAN_RAINFOREST, start_time: TIME_2_00_PM }
       ).toWire(),
-      new WildEncounterScheduleItemKey('African Rainforest', '2:00 PM').toWire()
+      new WildEncounterScheduleItemKey(AFRICAN_RAINFOREST, TIME_2_00_PM).toWire()
    );
    assert.equal(ScheduleItemSearcher.getItineraryItemKey('', { name: 'x' }), '');
 });
@@ -927,10 +941,10 @@ test('Test_ExtractScheduleItemSearchRows_TestGuardiansAndWild_ExpectTagged', () 
    assert.deepEqual(
       ScheduleItemSearcher.extractScheduleItemSearchRows(
          ScheduleItemKind.GUARDIANS_TALK.itemType,
-         { guardians_talks: [{ name: 'Tiger Talk', location: 'Eurasia' }] }
+         { guardians_talks: [{ name: TIGER_TALK, location: 'Eurasia' }] }
       ),
       [{
-         name: 'Tiger Talk',
+         name: TIGER_TALK,
          location: 'Eurasia',
          scheduleItemKind: ScheduleItemKind.GUARDIANS_TALK.itemType,
       }]
@@ -1010,7 +1024,7 @@ test('Test_GetItineraryItemKey_TestTransportation_ExpectWireKey', () => {
 
 
 test('Test_GetItineraryItemKey_TestGuardiansTalkWithoutTime_ExpectEmpty', () => {
-   const item = { name: 'Amur Tiger' };
+   const item = { name: AMUR_TIGER };
 
    const key = ScheduleItemSearcher.getItineraryItemKey(ScheduleItemKind.GUARDIANS_TALK.itemType, item);
 
@@ -1019,8 +1033,8 @@ test('Test_GetItineraryItemKey_TestGuardiansTalkWithoutTime_ExpectEmpty', () => 
 
 
 test('Test_GetItineraryItemKey_TestGuardiansTalk_ExpectWireKey', () => {
-   const name = 'Amur Tiger';
-   const startTime = '14:00';
+   const name = AMUR_TIGER;
+   const startTime = TIME_14_00;
    const item = { name, start_time: startTime };
 
    const key = ScheduleItemSearcher.getItineraryItemKey(ScheduleItemKind.GUARDIANS_TALK.itemType, item);
@@ -1030,7 +1044,7 @@ test('Test_GetItineraryItemKey_TestGuardiansTalk_ExpectWireKey', () => {
 
 
 test('Test_GetItineraryItemKey_TestWildEncounterWithoutTime_ExpectNull', () => {
-   const item = { name: 'African Rainforest' };
+   const item = { name: AFRICAN_RAINFOREST };
 
    const key = ScheduleItemSearcher.getItineraryItemKey(ScheduleItemKind.WILD_ENCOUNTER.itemType, item);
 
@@ -1040,7 +1054,7 @@ test('Test_GetItineraryItemKey_TestWildEncounterWithoutTime_ExpectNull', () => {
 
 test('Test_GetItineraryItemKey_TestWildEncounter_ExpectKey', () => {
    const name = 'Masai Giraffe';
-   const startTime = '14:00';
+   const startTime = TIME_14_00;
    const item = { name, start_time: startTime };
 
    const key = ScheduleItemSearcher.getItineraryItemKey(ScheduleItemKind.WILD_ENCOUNTER.itemType, item);

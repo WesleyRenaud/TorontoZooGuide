@@ -10,6 +10,11 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const DATE_2026_07_01 = '2026-07-01';
+const KEEPER_TALK = 'Keeper Talk';
+const MUTATION_FAILED = 'mutation failed';
+const TIME_11_00_AM = '11:00 AM';
+
 installDomTestHooks();
 
 
@@ -29,18 +34,18 @@ test('Test_CreateAddGuardiansTalkOccurrenceController_TestShowAndSubmitSuccess_E
    ControllerHelper.resetFormFields = () => {};
    ConsoleOperationsClient.addGuardiansTalkOccurrence = async (payload) => {
       assert.deepEqual(payload, {
-         talk: 'Keeper Talk',
+         talk: KEEPER_TALK,
          location: 'Africa',
-         date: '2026-07-01',
-         times: ['11:00 AM'],
+         date: DATE_2026_07_01,
+         times: [TIME_11_00_AM],
          enclosure_name: '',
       });
       return {
          success: true,
-         talk: 'Keeper Talk',
+         talk: KEEPER_TALK,
          location: 'Africa',
-         date: '2026-07-01',
-         times: ['11:00 AM'],
+         date: DATE_2026_07_01,
+         times: [TIME_11_00_AM],
       };
    };
 
@@ -57,10 +62,10 @@ test('Test_CreateAddGuardiansTalkOccurrenceController_TestShowAndSubmitSuccess_E
    const locationEl = document.createElement('select');
    const dateEl = document.createElement('input');
    const timeEl = document.createElement('input');
-   talkNameEl.value = 'Keeper Talk';
+   talkNameEl.value = KEEPER_TALK;
    locationEl.value = 'Africa';
-   dateEl.value = '2026-07-01';
-   timeEl.value = '11:00 AM';
+   dateEl.value = DATE_2026_07_01;
+   timeEl.value = TIME_11_00_AM;
 
    const talkLocationFilterController = {
       clear: () => {
@@ -121,7 +126,7 @@ test('Test_CreateAddGuardiansTalkOccurrenceController_TestValidationAndFailures_
    ControllerHelper.hideConsolePanel = (args) => {
       hides.push(args);
    };
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -208,7 +213,7 @@ test('Test_CreateAddGuardiansTalkOccurrenceController_TestValidationAndFailures_
    ControllerHelper.getFieldValue = (el) => {
       if (el === locationEl) return 'Africa';
       if (el === talkNameEl) return 'Talk';
-      if (el === dateEl) return '2026-07-01';
+      if (el === dateEl) return DATE_2026_07_01;
       return '';
    };
    await submitButtonEl.listeners.click();
@@ -222,13 +227,13 @@ test('Test_CreateAddGuardiansTalkOccurrenceController_TestValidationAndFailures_
    ControllerHelper.getFieldValue = (el) => {
       if (el === locationEl) return 'Africa';
       if (el === talkNameEl) return 'Talk';
-      if (el === dateEl) return '2026-07-01';
-      if (el === timeEl) return '11:00 AM';
+      if (el === dateEl) return DATE_2026_07_01;
+      if (el === timeEl) return TIME_11_00_AM;
       return '';
    };
    ConsoleOperationsClient.addGuardiansTalkOccurrence = async () => ({ success: false });
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    ConsoleOperationsClient.addGuardiansTalkOccurrence = async () => {

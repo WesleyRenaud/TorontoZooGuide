@@ -34,10 +34,18 @@ import {
    TransportationScheduleItemKey,
 } from '../../../../scripts/itinerary/selectors/transportationSelector/transportationScheduleItemKey.js';
 
+const AFRICAN_LION = 'African Lion';
+const AMUR_TIGER = 'Amur Tiger';
+const ARCTIC_WOLF = 'Arctic Wolf';
+const EURASIA_WILDS = 'Eurasia Wilds';
+const TIME_10_00 = '10:00';
+const TIME_10_00_AM = '10:00 AM';
+const TIME_11_00 = '11:00';
+const TIME_11_00_AM = '11:00 AM';
 
 const visitDate = '2026-06-15';
-const species = 'Amur Tiger';
-const exhibit = 'Eurasia Wilds';
+const species = AMUR_TIGER;
+const exhibit = EURASIA_WILDS;
 
 
 function _mockItineraryDateResponse() {
@@ -74,7 +82,7 @@ test('Test_BuildScheduleItemRequest_TestEventType_ExpectPayload', () => {
       isScheduleItemEventType: ItineraryEventTypes.isScheduleItemEventType,
    };
    const itemType = 'arrival';
-   const startTime = '10:00';
+   const startTime = TIME_10_00;
    const durationMinutes = 30;
    ItineraryEventTypes.isScheduleItemEventType = () => true;
 
@@ -264,7 +272,7 @@ test('Test_ScheduleSelectedItineraryItem_TestSuccess_ExpectScheduled', async () 
       ScheduleItemKind.ANIMAL.itemType,
       {},
       [],
-      { startTime: '11:00' }
+      { startTime: TIME_11_00 }
    );
 
    assert.deepEqual(result, { ok: true, request });
@@ -438,7 +446,7 @@ test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryI
 
    const schedulePromise = ScheduleItemController.scheduleSelectedItineraryItem(
       {
-         date: '2026-06-15',
+         date: visitDate,
          animals: [],
          attractions: [],
          guardiansTalks: [{ name: talkName }],
@@ -480,8 +488,8 @@ test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryI
 
 test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryItemConfirmsBeforeSchedulingAGuardiansTalk_ExpectOk', async () => {
    const requests = [];
-   const talkName = 'African Lion';
-   const startTime = '10:00';
+   const talkName = AFRICAN_LION;
+   const startTime = TIME_10_00;
 
    globalThis.fetch = async (url, options = {}) => {
       if (url === '/get-itinerary-date') {
@@ -512,7 +520,7 @@ test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryI
 
    const schedulePromise = ScheduleItemController.scheduleSelectedItineraryItem(
       {
-         date: '2026-06-15',
+         date: visitDate,
          animals: [{ species, exhibit, start_time: startTime }],
          attractions: [],
          guardiansTalks: [{ name: talkName }],
@@ -560,9 +568,9 @@ test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryI
             reasons: [{
                code: ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS,
                items: [{
-                  name: 'Arctic Wolf',
+                  name: ARCTIC_WOLF,
                   item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
-                  start_time: '11:00',
+                  start_time: TIME_11_00,
                }],
             }],
          },
@@ -571,13 +579,13 @@ test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryI
 
    const schedulePromise = ScheduleItemController.scheduleSelectedItineraryItem(
       {
-         date: '2026-06-15',
-         animals: [{ species, exhibit, start_time: '11:00' }],
+         date: visitDate,
+         animals: [{ species, exhibit, start_time: TIME_11_00 }],
          attractions: [],
-         guardiansTalks: [{ name: 'Arctic Wolf' }],
+         guardiansTalks: [{ name: ARCTIC_WOLF }],
       },
       'guardians_talks',
-      { name: 'Arctic Wolf', scheduleItemKind: 'guardians_talks' },
+      { name: ARCTIC_WOLF, scheduleItemKind: 'guardians_talks' },
       []
    );
 
@@ -628,7 +636,7 @@ test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryI
 
    const schedulePromise = ScheduleItemController.scheduleSelectedItineraryItem(
       {
-         date: '2026-06-15',
+         date: visitDate,
          animals: [{ species, exhibit, start_time: startTime }],
          attractions: [],
          wildEncounters: [{ name: encounterName }],
@@ -693,17 +701,17 @@ test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryI
             {
                code: ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS,
                items: [{
-                  name: 'Amur Tiger',
+                  name: AMUR_TIGER,
                   item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
-                  start_time: '11:00 AM',
+                  start_time: TIME_11_00_AM,
                }],
             },
             {
                code: ItineraryErrorType.GUARDIANS_TALK_WITHOUT_ANIMAL,
                items: [{
-                  name: 'Amur Tiger',
+                  name: AMUR_TIGER,
                   item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
-                  start_time: '11:00 AM',
+                  start_time: TIME_11_00_AM,
                }],
             },
          ],
@@ -712,15 +720,15 @@ test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryI
 
    const schedulePromise = ScheduleItemController.scheduleSelectedItineraryItem(
       {
-         date: '2026-06-15',
-         animals: [{ species: 'African Lion', exhibit: 'Africa Savanna', start_time: '11:00 AM' }],
+         date: visitDate,
+         animals: [{ species: AFRICAN_LION, exhibit: 'Africa Savanna', start_time: TIME_11_00_AM }],
          attractions: [],
          guardiansTalks: [],
       },
       'guardians_talks',
       {
-         name: 'Amur Tiger',
-         start_time: '11:00 AM',
+         name: AMUR_TIGER,
+         start_time: TIME_11_00_AM,
          scheduleItemKind: 'guardians_talks',
       },
       []
@@ -778,7 +786,7 @@ test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryI
    };
 
    const attractionName = 'Splash Island';
-   const startTime = '10:00 AM';
+   const startTime = TIME_10_00_AM;
 
    const schedulePromise = ScheduleItemController.scheduleSelectedItineraryItem(
       {
@@ -909,8 +917,8 @@ test('Test_ResolveItineraryErrorMessage_TestScheduleWindowUnavailable_ExpectMess
 
 
 test('Test_BuildScheduleItemRequest_TestAnimalRow_ExpectPayload', () => {
-   const species = 'Amur Tiger';
-   const exhibit = 'Eurasia Wilds';
+   const species = AMUR_TIGER;
+   const exhibit = EURASIA_WILDS;
    const itemType = ScheduleItemKind.ANIMAL.itemType;
    const row = {
       species,
@@ -963,7 +971,7 @@ test('Test_BuildScheduleItemRequest_TestTransportationRow_ExpectPayload', () => 
 
 test('Test_BuildScheduleItemRequest_TestEventTimes_ExpectTimes', () => {
    const itemType = 'lunch';
-   const startTime = '10:00 AM';
+   const startTime = TIME_10_00_AM;
    const durationMinutes = 20;
 
    const request = ScheduleItemController.buildScheduleItemRequest(itemType, null, [itemType], {
@@ -981,8 +989,8 @@ test('Test_BuildScheduleItemRequest_TestEventTimes_ExpectTimes', () => {
 
 
 test('Test_BuildScheduleItemRequest_TestAnimalDuration_ExpectDuration', () => {
-   const species = 'Amur Tiger';
-   const exhibit = 'Eurasia Wilds';
+   const species = AMUR_TIGER;
+   const exhibit = EURASIA_WILDS;
    const itemType = ScheduleItemKind.ANIMAL.itemType;
    const durationMinutes = 20;
    const row = {
@@ -1005,7 +1013,7 @@ test('Test_ScheduleSelectedItineraryItem_TestAnimalSuccess_ExpectItineraryUpdate
    const events = [];
    const itinerary = {
       date: visitDate,
-      animals: [{ species, exhibit, start_time: '10:00' }],
+      animals: [{ species, exhibit, start_time: TIME_10_00 }],
       attractions: [],
       guardians_talks: [],
       wild_encounters: [],

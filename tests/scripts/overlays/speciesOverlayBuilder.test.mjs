@@ -8,6 +8,10 @@ import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_SAVANNA = 'African Savanna';
+const AMUR_TIGER = 'Amur Tiger';
+
 installDomTestHooks();
 
 
@@ -47,8 +51,8 @@ test('Test_ResolveOverlayElements_TestPresent_ExpectParts', () => {
 
 
 test('Test_FindLinkedAnimalIndex_TestMatch_ExpectIndex', () => {
-   const africanLion = { species: 'African Lion', exhibit: 'African Savanna' };
-   const amurTiger = { species: 'Amur Tiger', exhibit: 'Eurasia' };
+   const africanLion = { species: AFRICAN_LION, exhibit: AFRICAN_SAVANNA };
+   const amurTiger = { species: AMUR_TIGER, exhibit: 'Eurasia' };
    const linkedAnimals = [africanLion, amurTiger];
 
    const index = SpeciesOverlayBuilder.findLinkedAnimalIndex(linkedAnimals, amurTiger);
@@ -59,13 +63,13 @@ test('Test_FindLinkedAnimalIndex_TestMatch_ExpectIndex', () => {
 
 test('Test_FindLinkedAnimalIndex_TestMissing_ExpectLast', () => {
    const linkedAnimals = [
-      { species: 'African Lion', exhibit: 'African Savanna' },
-      { species: 'Amur Tiger', exhibit: 'Eurasia' },
+      { species: AFRICAN_LION, exhibit: AFRICAN_SAVANNA },
+      { species: AMUR_TIGER, exhibit: 'Eurasia' },
    ];
 
    const index = SpeciesOverlayBuilder.findLinkedAnimalIndex(linkedAnimals, {
       species: 'Giraffe',
-      exhibit: 'African Savanna',
+      exhibit: AFRICAN_SAVANNA,
    });
 
    assert.equal(index, Position.LAST);
@@ -95,7 +99,7 @@ test('Test_CreateNavButton_TestClick_ExpectHandler', () => {
 
 test('Test_CreateOverlayHeader_TestSingleAnimal_ExpectEmptyHeader', () => {
    const header = SpeciesOverlayBuilder.createOverlayHeader({
-      linkedAnimals: [{ species: 'African Lion' }],
+      linkedAnimals: [{ species: AFRICAN_LION }],
       index: Position.FIRST,
       onNavigate: () => {},
    });
@@ -107,7 +111,7 @@ test('Test_CreateOverlayHeader_TestSingleAnimal_ExpectEmptyHeader', () => {
 
 test('Test_CreateOverlayHeader_TestMultipleAnimals_ExpectNav', () => {
    const navigations = [];
-   const linkedAnimals = [{ species: 'African Lion' }, { species: 'Amur Tiger' }];
+   const linkedAnimals = [{ species: AFRICAN_LION }, { species: AMUR_TIGER }];
 
    const header = SpeciesOverlayBuilder.createOverlayHeader({
       linkedAnimals,
@@ -135,7 +139,7 @@ test('Test_CreateOverlayScrollContent_TestAnimal_ExpectScroll', () => {
       SpeciesOverlayView.buildSpeciesContent = original;
    });
 
-   const scroll = SpeciesOverlayBuilder.createOverlayScrollContent({ species: 'African Lion' });
+   const scroll = SpeciesOverlayBuilder.createOverlayScrollContent({ species: AFRICAN_LION });
 
    assert.equal(scroll.className, 'species-overlay-scroll');
    assert.equal(scroll.children.at(Position.FIRST).className, 'species-content');

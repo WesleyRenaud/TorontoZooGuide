@@ -5,39 +5,48 @@ import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/iti
 import { ScheduleConflictChecker } from '../../../../scripts/itinerary/wizard/scheduleConflictChecker.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 
+const LATER_TIGER_TALK = 'Later Tiger Talk';
+const TIME_13_00 = '13:00';
+const TIME_13_15 = '13:15';
+const TIME_13_20 = '13:20';
+const TIME_13_30 = '13:30';
+const TIME_13_45 = '13:45';
+const TIME_14_00 = '14:00';
+const TIME_14_15 = '14:15';
+const TIME_14_30 = '14:30';
 const greatBarrierReef = {
    name: 'Great Barrier Reef',
-   start_time: '13:00',
-   end_time: '13:20',
+   start_time: TIME_13_00,
+   end_time: TIME_13_20,
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
 };
 
 const grizzly = {
    name: 'Grizzly Bear',
-   start_time: '13:00',
-   end_time: '13:45',
+   start_time: TIME_13_00,
+   end_time: TIME_13_45,
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
 };
 
 const capybara = {
    name: 'Capybara',
-   start_time: '13:30',
-   end_time: '14:00',
+   start_time: TIME_13_30,
+   end_time: TIME_14_00,
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
 };
 
 const africanLionTalk = {
    name: 'African Lion',
-   start_time: '13:30',
-   end_time: '14:00',
+   start_time: TIME_13_30,
+   end_time: TIME_14_00,
    item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
    location: 'Africa Savanna',
 };
 
 const amurTigerTalk = {
    name: 'Amur Tiger',
-   start_time: '13:30',
-   end_time: '14:00',
+   start_time: TIME_13_30,
+   end_time: TIME_14_00,
    item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
    location: 'Eurasia Wilds',
 };
@@ -52,8 +61,8 @@ const gibbonTalk = {
 
 const gibbonTalkAtOne = {
    ...gibbonTalk,
-   start_time: '13:00',
-   end_time: '13:30',
+   start_time: TIME_13_00,
+   end_time: TIME_13_30,
 };
 
 
@@ -177,8 +186,8 @@ test('Test_ConflictItemRequiresTrimOverride_TestNoOverlap_ExpectFalse', () => {
    const selection = ScheduleConflictChecker.createConflictSelection();
    const laterTalk = {
       ...africanLionTalk,
-      start_time: '14:00',
-      end_time: '14:30',
+      start_time: TIME_14_00,
+      end_time: TIME_14_30,
    };
    ScheduleConflictChecker.toggleConflictItemSelection(selection, greatBarrierReef);
 
@@ -195,8 +204,8 @@ test('Test_ConflictItemRequiresTrimOverride_TestNonOverlapEncounter_ExpectFalse'
    const selection = ScheduleConflictChecker.createConflictSelection();
    const laterTalk = {
       ...africanLionTalk,
-      start_time: '14:00',
-      end_time: '14:30',
+      start_time: TIME_14_00,
+      end_time: TIME_14_30,
    };
    ScheduleConflictChecker.toggleConflictItemSelection(selection, laterTalk);
 
@@ -213,8 +222,8 @@ test('Test_CanSelectConflictItem_TestTalkFullyCovered_ExpectBlocked', () => {
    const selection = ScheduleConflictChecker.createConflictSelection();
    const fullyCoveredTalk = {
       ...africanLionTalk,
-      start_time: '13:15',
-      end_time: '13:30',
+      start_time: TIME_13_15,
+      end_time: TIME_13_30,
    };
    ScheduleConflictChecker.toggleConflictItemSelection(selection, grizzly);
 
@@ -228,9 +237,9 @@ test('Test_CanSelectConflictItem_TestEarlierTalkPrecedence_ExpectLaterBlocked', 
    const selection = ScheduleConflictChecker.createConflictSelection();
    const laterTalk = {
       ...amurTigerTalk,
-      name: 'Later Tiger Talk',
-      start_time: '13:45',
-      end_time: '14:15',
+      name: LATER_TIGER_TALK,
+      start_time: TIME_13_45,
+      end_time: TIME_14_15,
    };
    ScheduleConflictChecker.toggleConflictItemSelection(selection, africanLionTalk);
 
@@ -246,9 +255,9 @@ test('Test_CanSelectConflictItem_TestLaterTalkSelected_ExpectSameTimeBlocked', (
    const selection = ScheduleConflictChecker.createConflictSelection();
    const laterTalk = {
       ...amurTigerTalk,
-      name: 'Later Tiger Talk',
-      start_time: '13:45',
-      end_time: '14:15',
+      name: LATER_TIGER_TALK,
+      start_time: TIME_13_45,
+      end_time: TIME_14_15,
    };
    ScheduleConflictChecker.toggleConflictItemSelection(selection, africanLionTalk);
    ScheduleConflictChecker.toggleConflictItemSelection(selection, laterTalk);
@@ -341,8 +350,8 @@ test('Test_ConflictItemRequiresTrimOverride_TestUnselectableTalk_ExpectFalse', (
    const selection = ScheduleConflictChecker.createConflictSelection();
    const fullyCoveredTalk = {
       ...africanLionTalk,
-      start_time: '13:15',
-      end_time: '13:30',
+      start_time: TIME_13_15,
+      end_time: TIME_13_30,
    };
    ScheduleConflictChecker.toggleConflictItemSelection(selection, grizzly);
 
@@ -378,8 +387,8 @@ test('Test_ToggleConflictItemSelection_TestCannotSelect_ExpectUnchanged', () => 
    ScheduleConflictChecker.toggleConflictItemSelection(selection, grizzly);
    const blocked = {
       name: 'Blocked Encounter',
-      start_time: '13:00',
-      end_time: '13:20',
+      start_time: TIME_13_00,
+      end_time: TIME_13_20,
       item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
    };
 

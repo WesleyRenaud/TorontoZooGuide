@@ -6,13 +6,15 @@ import { SpeciesOverlayContentBuilder } from '../../../scripts/overlays/speciesO
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+
 installDomTestHooks();
 
 
 test('Test_CreateTextElement_TestContent_ExpectNode', () => {
    const tagName = 'p';
    const className = 'detail';
-   const text = 'African Lion';
+   const text = AFRICAN_LION;
 
    const el = SpeciesOverlayContentBuilder.createTextElement(tagName, className, text);
 
@@ -23,7 +25,7 @@ test('Test_CreateTextElement_TestContent_ExpectNode', () => {
 
 
 test('Test_CreateSpeciesImage_TestAnimal_ExpectSrcAndAlt', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const exhibit = 'African Savanna';
 
    const image = SpeciesOverlayContentBuilder.createSpeciesImage({

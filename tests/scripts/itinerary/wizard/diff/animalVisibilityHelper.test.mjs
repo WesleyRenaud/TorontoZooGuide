@@ -3,6 +3,8 @@ import test from 'node:test';
 
 import { AnimalVisibilityHelper } from '../../../../../scripts/itinerary/wizard/diff/animalVisibilityHelper.js';
 
+const AFRICAN_LION = 'African Lion';
+const AMUR_TIGER = 'Amur Tiger';
 
 test('Test_GetAnimalLikelihood_TestPercent_ExpectFraction', () => {
    const likelihoodPercent = 50;
@@ -24,8 +26,8 @@ test('Test_GetAnimalLikelihood_TestMissing_ExpectNull', () => {
 
 
 test('Test_BuildAnimalsBySpecies_TestBestLikelihood_ExpectMap', () => {
-   const lion = 'African Lion';
-   const tiger = 'Amur Tiger';
+   const lion = AFRICAN_LION;
+   const tiger = AMUR_TIGER;
    const lowerLikelihood = 20;
    const higherLikelihood = 80;
    const tigerLikelihood = 40;
@@ -45,7 +47,7 @@ test('Test_BuildAnimalsBySpecies_TestBestLikelihood_ExpectMap', () => {
 
 
 test('Test_BuildAnimalsBySpecies_TestMissingLikelihoodKeepsCurrent_ExpectUnchanged', () => {
-   const lion = 'African Lion';
+   const lion = AFRICAN_LION;
    const likelihood = 70;
    const animals = [
       { species: lion, likelihood },
@@ -59,8 +61,8 @@ test('Test_BuildAnimalsBySpecies_TestMissingLikelihoodKeepsCurrent_ExpectUnchang
 
 
 test('Test_BuildRemovedSpeciesKeys_TestAnimals_ExpectSet', () => {
-   const lion = 'African Lion';
-   const tiger = 'Amur Tiger';
+   const lion = AFRICAN_LION;
+   const tiger = AMUR_TIGER;
    const animals = [
       { species: lion },
       { species: tiger },

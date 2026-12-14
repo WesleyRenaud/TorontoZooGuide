@@ -20,6 +20,8 @@ import { WildEncounterConflictResolver } from '../../../scripts/itinerary/wizard
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
+const DATE_2026_06_15 = '2026-06-15';
+
 function _stubErrorTypeChecks(activeType) {
    const originals = {
       success: ItineraryErrorTypes.isItinerarySuccess,
@@ -94,7 +96,7 @@ async function _assertConfirmationFlagPath({
    const restore = _stubErrorTypeChecks(activeType);
    const originalConfirm = ItineraryServiceSaveConfirmer.requestSetItineraryConfirmation;
    const payloads = [];
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
 
    ItineraryClient.setItineraryRequest = async () => ({
       errorType,
@@ -121,7 +123,7 @@ async function _assertConfirmationFlagPath({
 
 test('Test_CreateConfirmedSetItineraryResult_TestArgs_ExpectWrapped', () => {
    const result = { ok: true };
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const diffBaseline = { date };
 
    const confirmed = ItineraryServiceSaveConfirmer.createConfirmedSetItineraryResult(
@@ -136,7 +138,7 @@ test('Test_CreateConfirmedSetItineraryResult_TestArgs_ExpectWrapped', () => {
 
 test('Test_GetSetItineraryResultPayload_TestWithItinerary_ExpectPayload', () => {
    const original = ItineraryShape.toSetItineraryPayload;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    ItineraryShape.toSetItineraryPayload = (itinerary) => ({ date: itinerary.date });
 
    using cleanup = deferCleanup(() => {
@@ -168,7 +170,7 @@ test('Test_GetSetItineraryResultPayload_TestEmpty_ExpectEmptyObject', () => {
 test('Test_RequestSetItineraryConfirmation_TestConfirm_ExpectConfirmedResult', async () => {
    const originalRequest = ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations;
    const originalCancelled = ItineraryConfirmationResult.createItineraryConfirmationCancelledResult;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const confirmedPayload = { date, confirmed: true };
    const diffBaseline = { base: true };
    const beforeConfirmCalls = [];
@@ -248,7 +250,7 @@ test('Test_RequestSetItineraryConfirmation_TestCancel_ExpectCancelledResult', as
 test('Test_RequestSetItineraryWithConfirmations_TestSuccess_ExpectConfirmed', async () => {
    const originalRequest = ItineraryClient.setItineraryRequest;
    const restore = _stubErrorTypeChecks(null);
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const diffBaseline = 'base';
    const apiResult = { errorType: 'success', itinerary: {} };
    ItineraryClient.setItineraryRequest = async () => apiResult;
@@ -275,7 +277,7 @@ test('Test_RequestSetItineraryWithConfirmations_TestConflictPath_ExpectConfirmat
    const originalPayload = ItineraryServiceSaveConfirmer.getSetItineraryResultPayload;
    const restore = _stubErrorTypeChecks('conflict');
    const originalConfirm = ItineraryServiceSaveConfirmer.requestSetItineraryConfirmation;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const species = 'Lion';
    let shown = null;
    let confirmCalls = 0;
@@ -429,7 +431,7 @@ test('Test_RequestSetItineraryWithConfirmations_TestMultiWarnings_ExpectMergedOp
    const originalBuild = ItineraryBuildWarningsFragment.buildConfirmedOptionsFromBuildWarnings;
    const restore = _stubErrorTypeChecks('multiWarnings');
    const originalConfirm = ItineraryServiceSaveConfirmer.requestSetItineraryConfirmation;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const confirmingGuardiansTalkUnschedule = true;
    const confirmingFixedTimeItemLongWait = true;
    let payload = null;
@@ -465,7 +467,7 @@ test('Test_RequestSetItineraryWithConfirmations_TestMultiWarnings_ExpectMergedOp
 test('Test_RequestSetItineraryWithConfirmations_TestUnhandledError_ExpectPassthrough', async () => {
    const originalRequest = ItineraryClient.setItineraryRequest;
    const restore = _stubErrorTypeChecks(null);
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const diffBaseline = 'base';
    const apiResult = { errorType: 'unknown', issues: [] };
    ItineraryClient.setItineraryRequest = async () => apiResult;

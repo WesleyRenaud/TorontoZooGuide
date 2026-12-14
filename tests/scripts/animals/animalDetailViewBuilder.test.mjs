@@ -8,6 +8,9 @@ import { Strings } from '../../../scripts/strings.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_SAVANNA = 'African Savanna';
+
 installDomTestHooks();
 
 
@@ -72,8 +75,8 @@ test('Test_BuildAnimalImage_TestMissingExhibit_ExpectNull', () => {
 
 
 test('Test_BuildAnimalImage_TestAnimal_ExpectSrc', () => {
-   const species = 'African Lion';
-   const exhibit = 'African Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICAN_SAVANNA;
 
    const image = AnimalDetailViewBuilder.buildAnimalImage({
       species,
@@ -90,8 +93,8 @@ test('Test_BuildAnimalImage_TestAnimal_ExpectSrc', () => {
 
 test('Test_BuildViewOnMapButton_TestClick_ExpectNavigation', () => {
    const hrefs = [];
-   const species = 'African Lion';
-   const exhibit = 'African Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICAN_SAVANNA;
    const originalLocation = window.location;
    Object.defineProperty(window, 'location', {
       configurable: true,
@@ -129,10 +132,10 @@ test('Test_BuildViewOnMapButton_TestClick_ExpectNavigation', () => {
 
 
 test('Test_BuildAnimalDetailContent_TestAnimal_ExpectFragmentChildren', () => {
-   const exhibit = 'African Savanna';
+   const exhibit = AFRICAN_SAVANNA;
 
    const fragment = AnimalDetailViewBuilder.buildAnimalDetailContent({
-      species: 'African Lion',
+      species: AFRICAN_LION,
       latin_name: 'Panthera leo',
       exhibit,
       habitat: 'Grassland',

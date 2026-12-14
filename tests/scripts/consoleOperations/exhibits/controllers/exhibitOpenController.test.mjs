@@ -8,6 +8,7 @@ import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/o
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
+const KIDS_ZOO = 'Kids Zoo';
 
 function _captureOpenForm() {
    const original = EntityOpenFormController.createEntityOpenFormController;
@@ -93,7 +94,7 @@ test('Test_CreateExhibitOpenForSeasonController_TestWiring_ExpectSeasonLoadOptio
 
 
 test('Test_CreateExhibitOpenForSeasonController_TestSubmitOpenStatus_ExpectPayload', async (t) => {
-   const exhibit = 'Kids Zoo';
+   const exhibit = KIDS_ZOO;
    const startDate = '2027-04-09';
    const capture = _captureOpenForm();
    const originalSet = ConsoleOperationsClient.setExhibitOpen;
@@ -119,7 +120,7 @@ test('Test_CreateExhibitOpenForSeasonController_TestSubmitOpenStatus_ExpectPaylo
 
 
 test('Test_CreateExhibitOpenForSeasonController_TestSuccessMessage_ExpectSeasonMessage', (t) => {
-   const exhibit = 'Kids Zoo';
+   const exhibit = KIDS_ZOO;
    const capture = _captureOpenForm();
    t.after(capture.restore);
    ExhibitOpenController.createExhibitOpenForSeasonController({ exhibitEl: { id: 'exhibit' } });

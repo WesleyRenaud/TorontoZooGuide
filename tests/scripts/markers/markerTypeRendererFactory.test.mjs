@@ -9,6 +9,9 @@ import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const AFRICA_SAVANNA = 'Africa Savanna';
+const MARABOU_STORK = 'Marabou Stork';
+
 installDomTestHooks();
 
 function _markerEl() {
@@ -310,8 +313,8 @@ test('Test_RenderAnimalMarker_TestOffDisplayForSeason_ExpectWinterIcon', (t) => 
    const markerEl = _markerEl();
 
    MarkerTypeRendererFactory.renderAnimalMarker(markerEl, [{
-      species: 'Marabou Stork',
-      exhibit: 'Africa Savanna',
+      species: MARABOU_STORK,
+      exhibit: AFRICA_SAVANNA,
       likelihood: 0,
       is_off_display_for_season: true,
    }]);
@@ -329,8 +332,8 @@ test('Test_RenderAnimalMarker_TestOffDisplayForSeasonCount_ExpectWinterCountColo
    const markerEl = _markerEl();
 
    MarkerTypeRendererFactory.renderAnimalMarker(markerEl, [
-      { species: 'Marabou Stork', exhibit: 'Africa Savanna', is_off_display_for_season: true },
-      { species: 'White-Headed Vulture', exhibit: 'Africa Savanna', is_off_display_for_season: true },
+      { species: MARABOU_STORK, exhibit: AFRICA_SAVANNA, is_off_display_for_season: true },
+      { species: 'White-Headed Vulture', exhibit: AFRICA_SAVANNA, is_off_display_for_season: true },
    ]);
 
    assert.deepEqual(calls, [[markerEl, 2, '#9fd3f0']]);

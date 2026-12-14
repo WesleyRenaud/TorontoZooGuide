@@ -9,6 +9,11 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
+const GIANT_PANDA = 'Giant Panda';
+const TIME_1_00_PM = '1:00 PM';
+const TIME_1_30_PM = '1:30 PM';
+const TIME_2_30_PM = '2:30 PM';
+const TIME_3_00_PM = '3:00 PM';
 
 test('Test_CanShowItineraryItemScheduleControls_TestPureTransportation_ExpectFalse', () => {
    const itemType = ScheduleItemKind.TRANSPORTATION.itemType;
@@ -32,7 +37,7 @@ test('Test_CanShowItineraryItemScheduleControls_TestAttractionTransportation_Exp
 
 test('Test_CanShowItineraryItemScheduleControls_TestAnimal_ExpectTrue', () => {
    const itemType = ScheduleItemKind.ANIMAL.itemType;
-   const item = { species: 'Giant Panda' };
+   const item = { species: GIANT_PANDA };
 
    const canShow = RowActionPresenter.canShowItineraryItemScheduleControls(itemType, item);
 
@@ -55,8 +60,8 @@ test('Test_BuildUnscheduleRowProps_TestPureTransportation_ExpectEmpty', () => {
    const item = {
       name: 'Zoomobile',
       added_as_attraction: false,
-      start_time: '2:30 PM',
-      end_time: '3:00 PM',
+      start_time: TIME_2_30_PM,
+      end_time: TIME_3_00_PM,
    };
 
    const props = RowActionPresenter.buildUnscheduleRowProps(itemType, item, () => {});
@@ -70,8 +75,8 @@ test('Test_BuildUnscheduleRowProps_TestAttractionTransportation_ExpectUnschedule
    const item = {
       name: 'Zoomobile',
       added_as_attraction: true,
-      start_time: '2:30 PM',
-      end_time: '3:00 PM',
+      start_time: TIME_2_30_PM,
+      end_time: TIME_3_00_PM,
    };
 
    const props = RowActionPresenter.buildUnscheduleRowProps(itemType, item, () => {});
@@ -84,7 +89,7 @@ test('Test_BuildUnscheduleRowProps_TestAttractionTransportation_ExpectUnschedule
 test('Test_BuildScheduleRowProps_TestUnscheduledAnimal_ExpectScheduleAction', () => {
    const requests = [];
    const itemType = ScheduleItemKind.ANIMAL.itemType;
-   const item = { species: 'Giant Panda', exhibit: 'Bamboo' };
+   const item = { species: GIANT_PANDA, exhibit: 'Bamboo' };
 
    const props = RowActionPresenter.buildScheduleRowProps(
       itemType,
@@ -105,7 +110,7 @@ test('Test_BuildScheduleRowProps_TestUnscheduledAnimal_ExpectScheduleAction', ()
 
 test('Test_BuildScheduleRowProps_TestScheduledAnimal_ExpectEmpty', () => {
    const itemType = ScheduleItemKind.ANIMAL.itemType;
-   const item = { species: 'Giant Panda', start_time: '1:00 PM', end_time: '1:30 PM' };
+   const item = { species: GIANT_PANDA, start_time: TIME_1_00_PM, end_time: TIME_1_30_PM };
 
    const props = RowActionPresenter.buildScheduleRowProps(itemType, item, () => {});
 
@@ -125,7 +130,7 @@ test('Test_BuildScheduleRowProps_TestPureTransportation_ExpectEmpty', () => {
 
 test('Test_BuildScheduleRowProps_TestMissingCallback_ExpectEmpty', () => {
    const itemType = ScheduleItemKind.ANIMAL.itemType;
-   const item = { species: 'Giant Panda' };
+   const item = { species: GIANT_PANDA };
 
    const props = RowActionPresenter.buildScheduleRowProps(itemType, item, null);
 
@@ -135,7 +140,7 @@ test('Test_BuildScheduleRowProps_TestMissingCallback_ExpectEmpty', () => {
 
 test('Test_BuildUnscheduleRowProps_TestMissingCallback_ExpectEmpty', () => {
    const itemType = ScheduleItemKind.ANIMAL.itemType;
-   const item = { species: 'Giant Panda', start_time: '1:00 PM', end_time: '1:30 PM' };
+   const item = { species: GIANT_PANDA, start_time: TIME_1_00_PM, end_time: TIME_1_30_PM };
 
    const props = RowActionPresenter.buildUnscheduleRowProps(itemType, item, null);
 
@@ -145,7 +150,7 @@ test('Test_BuildUnscheduleRowProps_TestMissingCallback_ExpectEmpty', () => {
 
 test('Test_BuildUnscheduleRowProps_TestUnscheduledAnimal_ExpectEmpty', () => {
    const itemType = ScheduleItemKind.ANIMAL.itemType;
-   const item = { species: 'Giant Panda' };
+   const item = { species: GIANT_PANDA };
 
    const props = RowActionPresenter.buildUnscheduleRowProps(itemType, item, () => {});
 
@@ -156,7 +161,7 @@ test('Test_BuildUnscheduleRowProps_TestUnscheduledAnimal_ExpectEmpty', () => {
 test('Test_BuildUnscheduleRowProps_TestMissingKey_ExpectEmpty', () => {
    const originalKey = ScheduleItemSearcher.getItineraryItemKey;
    const itemType = ScheduleItemKind.ANIMAL.itemType;
-   const item = { species: 'Giant Panda', start_time: '1:00 PM', end_time: '1:30 PM' };
+   const item = { species: GIANT_PANDA, start_time: TIME_1_00_PM, end_time: TIME_1_30_PM };
    ScheduleItemSearcher.getItineraryItemKey = () => '';
 
    using cleanup = deferCleanup(() => {
@@ -172,7 +177,7 @@ test('Test_BuildUnscheduleRowProps_TestMissingKey_ExpectEmpty', () => {
 test('Test_BuildScheduleRowProps_TestMissingTaggedRow_ExpectEmpty', () => {
    const originalTag = ScheduleItemSearcher.tagScheduleItemRow;
    const itemType = ScheduleItemKind.ANIMAL.itemType;
-   const item = { species: 'Giant Panda', exhibit: 'Bamboo' };
+   const item = { species: GIANT_PANDA, exhibit: 'Bamboo' };
    ScheduleItemSearcher.tagScheduleItemRow = () => null;
 
    using cleanup = deferCleanup(() => {
@@ -188,13 +193,13 @@ test('Test_BuildScheduleRowProps_TestMissingTaggedRow_ExpectEmpty', () => {
 test('Test_BuildUnscheduleRowProps_TestOnAction_ExpectCallback', () => {
    const requests = [];
    const itemType = ScheduleItemKind.ANIMAL.itemType;
-   const species = 'Giant Panda';
+   const species = GIANT_PANDA;
    const exhibit = 'Bamboo';
    const item = {
       species,
       exhibit,
-      start_time: '1:00 PM',
-      end_time: '1:30 PM',
+      start_time: TIME_1_00_PM,
+      end_time: TIME_1_30_PM,
    };
 
    const props = RowActionPresenter.buildUnscheduleRowProps(
@@ -216,7 +221,7 @@ test('Test_BuildUnscheduleRowProps_TestOnAction_ExpectCallback', () => {
 test('Test_BuildRemoveRowProps_TestSecondary_ExpectRemove', () => {
    const requests = [];
    const itemType = ScheduleItemKind.ANIMAL.itemType;
-   const item = { species: 'Giant Panda', exhibit: 'Bamboo' };
+   const item = { species: GIANT_PANDA, exhibit: 'Bamboo' };
 
    const props = RowActionPresenter.buildRemoveRowProps(
       itemType,
@@ -239,7 +244,7 @@ test('Test_BuildRemoveRowProps_TestSecondary_ExpectRemove', () => {
 test('Test_BuildRemoveRowProps_TestPrimary_ExpectRemove', () => {
    const requests = [];
    const itemType = ScheduleItemKind.ANIMAL.itemType;
-   const item = { species: 'Giant Panda', exhibit: 'Bamboo' };
+   const item = { species: GIANT_PANDA, exhibit: 'Bamboo' };
 
    const props = RowActionPresenter.buildRemoveRowProps(
       itemType,
@@ -262,7 +267,7 @@ test('Test_BuildRemoveRowProps_TestPrimary_ExpectRemove', () => {
 
 test('Test_BuildRemoveRowProps_TestMissingCallback_ExpectEmpty', () => {
    const itemType = ScheduleItemKind.ANIMAL.itemType;
-   const item = { species: 'Giant Panda' };
+   const item = { species: GIANT_PANDA };
 
    const props = RowActionPresenter.buildRemoveRowProps(itemType, item, null);
 
@@ -273,7 +278,7 @@ test('Test_BuildRemoveRowProps_TestMissingCallback_ExpectEmpty', () => {
 test('Test_BuildRemoveRowProps_TestMissingKey_ExpectEmpty', () => {
    const originalKey = ScheduleItemSearcher.getItineraryItemKey;
    const itemType = ScheduleItemKind.ANIMAL.itemType;
-   const item = { species: 'Giant Panda', exhibit: 'Bamboo' };
+   const item = { species: GIANT_PANDA, exhibit: 'Bamboo' };
    ScheduleItemSearcher.getItineraryItemKey = () => '';
 
    using cleanup = deferCleanup(() => {
@@ -288,7 +293,7 @@ test('Test_BuildRemoveRowProps_TestMissingKey_ExpectEmpty', () => {
 
 test('Test_BuildRowScheduleActionProps_TestCombined_ExpectMerged', () => {
    const itemType = ScheduleItemKind.ANIMAL.itemType;
-   const item = { species: 'Giant Panda', exhibit: 'Bamboo' };
+   const item = { species: GIANT_PANDA, exhibit: 'Bamboo' };
 
    const props = RowActionPresenter.buildRowScheduleActionProps(
       itemType,

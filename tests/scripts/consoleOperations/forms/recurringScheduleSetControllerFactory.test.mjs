@@ -8,6 +8,10 @@ import { OpeningScheduleOverlapFragment } from '../../../../scripts/consoleOpera
 import { OpeningScheduleChecker } from '../../../../scripts/consoleOperations/forms/openingScheduleChecker.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
+const DATE_2026_01_01 = '2026-01-01';
+const LOAD_FAILED = 'load failed';
+const TIME_11_00_AM = '11:00 AM';
+
 test('Test_CreateRecurringScheduleSetController_TestWiring_ExpectRowsFormAndOverlap', async () => {
    const originalForm = RecurringScheduleFormController.createRecurringScheduleFormController;
    const originalRows = RecurringScheduleRowsController.createRecurringScheduleRowsController;
@@ -15,7 +19,7 @@ test('Test_CreateRecurringScheduleSetController_TestWiring_ExpectRowsFormAndOver
    let captured;
    const rowCalls = [];
    const scheduleRowsController = {
-      getRows: () => [{ time: '11:00 AM', monday: true }],
+      getRows: () => [{ time: TIME_11_00_AM, monday: true }],
       reset: () => {
          rowCalls.push('reset');
       },
@@ -48,7 +52,7 @@ test('Test_CreateRecurringScheduleSetController_TestWiring_ExpectRowsFormAndOver
       validateSelection: () => null,
       resetSelection: () => {},
       prepareForm: async () => {},
-      loadErrorMessage: 'load failed',
+      loadErrorMessage: LOAD_FAILED,
       successMessage: () => 'saved',
       setSchedule: async (payload) => setScheduleImpl(payload),
       replaceOverlaps: async (payload) => ({ replaced: true, ...payload }),
@@ -63,7 +67,7 @@ test('Test_CreateRecurringScheduleSetController_TestWiring_ExpectRowsFormAndOver
          addRowButtonEl: { add: true },
       },
    ]);
-   assert.equal(captured.loadErrorMessage, 'load failed');
+   assert.equal(captured.loadErrorMessage, LOAD_FAILED);
    assert.equal(captured.validateRecurringSchedule(), 'row-error');
    assert.equal(captured.shouldReportSubmitFailure({ dismissed: true }), false);
 
@@ -83,7 +87,7 @@ test('Test_CreateRecurringScheduleSetController_TestWiring_ExpectRowsFormAndOver
       startDate: null,
       endDate: null,
       message: 'hi',
-      scheduleRows: [{ time: '11:00 AM', monday: true }],
+      scheduleRows: [{ time: TIME_11_00_AM, monday: true }],
    });
    assert.equal('time' in successPayload, false);
 
@@ -98,7 +102,7 @@ test('Test_CreateRecurringScheduleSetController_TestWiring_ExpectRowsFormAndOver
    assert.equal(
       (await captured.submitSchedule({
          entity: 'B',
-         startDate: '2026-01-01',
+         startDate: DATE_2026_01_01,
          endDate: '',
          message: '',
       })).replaced,
@@ -111,7 +115,7 @@ test('Test_CreateRecurringScheduleSetController_TestWiring_ExpectRowsFormAndOver
    assert.equal(
       (await captured.submitSchedule({
          entity: 'B',
-         startDate: '2026-01-01',
+         startDate: DATE_2026_01_01,
          endDate: '',
          message: '',
       })).trimmed,
@@ -122,7 +126,7 @@ test('Test_CreateRecurringScheduleSetController_TestWiring_ExpectRowsFormAndOver
    assert.deepEqual(
       await captured.submitSchedule({
          entity: 'B',
-         startDate: '2026-01-01',
+         startDate: DATE_2026_01_01,
          endDate: '',
          message: '',
       }),

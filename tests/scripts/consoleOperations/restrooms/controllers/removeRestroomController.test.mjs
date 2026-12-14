@@ -12,6 +12,9 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const MUTATION_FAILED = 'mutation failed';
+const NEAR_CAFE = 'Near Cafe';
+
 installDomTestHooks();
 
 
@@ -34,7 +37,7 @@ test('Test_CreateRemoveRestroomAlertController_TestShowAndSubmitSuccess_ExpectSt
    ConsoleStatusPresenter.setStatus = (...args) => {
       statuses.push(args);
    };
-   const restroom = 'Near Cafe';
+   const restroom = NEAR_CAFE;
    ControllerHelper.getFieldValue = () => restroom;
    ControllerHelper.resetFormFields = () => {};
    ConsoleOperationsClient.removeRestroomAlert = async (payload) => {
@@ -92,7 +95,7 @@ test('Test_CreateRemoveRestroomAlertController_TestValidationAndFailures_ExpectE
    ControllerHelper.hideConsolePanel = (args) => {
       hides.push(args);
    };
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -125,10 +128,10 @@ test('Test_CreateRemoveRestroomAlertController_TestValidationAndFailures_ExpectE
    );
 
    statuses.length = 0;
-   ControllerHelper.getFieldValue = () => 'Near Cafe';
+   ControllerHelper.getFieldValue = () => NEAR_CAFE;
    ConsoleOperationsClient.removeRestroomAlert = async () => ({ success: false });
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    ConsoleOperationsClient.removeRestroomAlert = async () => {

@@ -8,6 +8,9 @@ import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateVali
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const DATE_2026_06_10 = '2026-06-10';
+const DATE_2026_06_20 = '2026-06-20';
+
 installDomTestHooks();
 
 
@@ -211,8 +214,8 @@ test('Test_ValidateOptionalDateRange_TestEmptyEnd_ExpectNull', () => {
 
 test('Test_ValidateOptionalDateRange_TestEndBeforeStart_ExpectMessage', () => {
    const original = VisitDateValidator.resolveOptionalStartDate;
-   const startDate = '2026-06-20';
-   const endDate = '2026-06-10';
+   const startDate = DATE_2026_06_20;
+   const endDate = DATE_2026_06_10;
    VisitDateValidator.resolveOptionalStartDate = (value) => value || startDate;
 
    using cleanup = deferCleanup(() => {
@@ -227,8 +230,8 @@ test('Test_ValidateOptionalDateRange_TestEndBeforeStart_ExpectMessage', () => {
 
 test('Test_ValidateOptionalDateRange_TestOrderedDates_ExpectNull', () => {
    const original = VisitDateValidator.resolveOptionalStartDate;
-   const startDate = '2026-06-10';
-   const endDate = '2026-06-20';
+   const startDate = DATE_2026_06_10;
+   const endDate = DATE_2026_06_20;
    VisitDateValidator.resolveOptionalStartDate = (value) => value || startDate;
 
    using cleanup = deferCleanup(() => {

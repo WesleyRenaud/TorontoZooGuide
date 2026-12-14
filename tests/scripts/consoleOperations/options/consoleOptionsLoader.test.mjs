@@ -7,6 +7,13 @@ import { ConsoleOptionsLoaderHelper } from '../../../../scripts/consoleOperation
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const ENTRANCE_RESTROOM = 'Entrance Restroom';
+const EURASIA_WILDS = 'Eurasia Wilds';
+const KIDS_ZOO = 'Kids Zoo';
+const MARABOU_STORK = 'Marabou Stork';
+const WHITE_RHINO_VIEWING = 'White Rhino Viewing';
 
 async function _withCachedLoader(run) {
    const original = ConsoleOptionsLoaderHelper.loadCachedOptions;
@@ -166,7 +173,7 @@ test('Test_LoadWildEncounters_TestDelegation_ExpectCachedLoaderArgs', async () =
 
 
 test('Test_LoadClosedExhibits_TestClientResult_ExpectExhibits', async () => {
-   const exhibits = ['Canadian Domain', 'Kids Zoo'];
+   const exhibits = ['Canadian Domain', KIDS_ZOO];
    const originalGet = ConsoleOperationsClient.getClosedExhibitOptions;
    const payloads = [];
    ConsoleOperationsClient.getClosedExhibitOptions = async (payload) => {
@@ -186,7 +193,7 @@ test('Test_LoadClosedExhibits_TestClientResult_ExpectExhibits', async () => {
 
 
 test('Test_LoadClosedForSeasonExhibits_TestClientResult_ExpectSeasonPayloadAndExhibits', async (t) => {
-   const exhibits = ['Kids Zoo'];
+   const exhibits = [KIDS_ZOO];
    const originalGet = ConsoleOperationsClient.getClosedExhibitOptions;
    const payloads = [];
    ConsoleOperationsClient.getClosedExhibitOptions = async (payload) => {
@@ -205,7 +212,7 @@ test('Test_LoadClosedForSeasonExhibits_TestClientResult_ExpectSeasonPayloadAndEx
 
 
 test('Test_LoadClosedRestrooms_TestClientResult_ExpectRestrooms', async () => {
-   const restrooms = ['Entrance Restroom', 'Africa Restaurant Restroom'];
+   const restrooms = [ENTRANCE_RESTROOM, 'Africa Restaurant Restroom'];
    const originalGet = ConsoleOperationsClient.getClosedRestroomOptions;
    ConsoleOperationsClient.getClosedRestroomOptions = async () => ({ restrooms });
 
@@ -220,7 +227,7 @@ test('Test_LoadClosedRestrooms_TestClientResult_ExpectRestrooms', async () => {
 
 
 test('Test_LoadAlertRestrooms_TestClientResult_ExpectRestrooms', async () => {
-   const restrooms = ['Entrance Restroom', 'Splash Island Restroom'];
+   const restrooms = [ENTRANCE_RESTROOM, 'Splash Island Restroom'];
    const originalGet = ConsoleOperationsClient.getRestroomAlertOptions;
    ConsoleOperationsClient.getRestroomAlertOptions = async () => ({ restrooms });
 
@@ -252,7 +259,7 @@ test('Test_LoadClosedTransportationStations_TestClientResult_ExpectStations', as
 
 
 test('Test_LoadOffDisplayExhibits_TestNoSpecies_ExpectExhibits', async () => {
-   const exhibits = ['Africa Savanna', 'Eurasia Wilds'];
+   const exhibits = [AFRICA_SAVANNA, EURASIA_WILDS];
    const originalGet = ConsoleOperationsClient.getOffDisplayExhibitOptions;
    const payloads = [];
    ConsoleOperationsClient.getOffDisplayExhibitOptions = async (payload) => {
@@ -272,8 +279,8 @@ test('Test_LoadOffDisplayExhibits_TestNoSpecies_ExpectExhibits', async () => {
 
 
 test('Test_LoadOffDisplayExhibits_TestSpecies_ExpectExhibits', async () => {
-   const species = 'African Lion';
-   const exhibits = ['Africa Savanna', 'Eurasia Wilds'];
+   const species = AFRICAN_LION;
+   const exhibits = [AFRICA_SAVANNA, EURASIA_WILDS];
    const originalGet = ConsoleOperationsClient.getOffDisplayExhibitOptions;
    const payloads = [];
    ConsoleOperationsClient.getOffDisplayExhibitOptions = async (payload) => {
@@ -318,7 +325,7 @@ test('Test_LoadOffDisplayViewingScopes_TestClientResult_ExpectScopes', async () 
 
 
 test('Test_LoadVisibilityScheduleExhibits_TestNoSpecies_ExpectExhibits', async () => {
-   const exhibits = ['Africa Savanna', 'Eurasia Wilds'];
+   const exhibits = [AFRICA_SAVANNA, EURASIA_WILDS];
    const originalGet = ConsoleOperationsClient.getAnimalVisibilityScheduleExhibitOptions;
    const payloads = [];
    ConsoleOperationsClient.getAnimalVisibilityScheduleExhibitOptions = async (payload) => {
@@ -338,8 +345,8 @@ test('Test_LoadVisibilityScheduleExhibits_TestNoSpecies_ExpectExhibits', async (
 
 
 test('Test_LoadVisibilityScheduleExhibits_TestSpecies_ExpectExhibits', async () => {
-   const species = 'African Lion';
-   const exhibits = ['Africa Savanna', 'Eurasia Wilds'];
+   const species = AFRICAN_LION;
+   const exhibits = [AFRICA_SAVANNA, EURASIA_WILDS];
    const originalGet = ConsoleOperationsClient.getAnimalVisibilityScheduleExhibitOptions;
    const payloads = [];
    ConsoleOperationsClient.getAnimalVisibilityScheduleExhibitOptions = async (payload) => {
@@ -376,7 +383,7 @@ test('Test_LoadScheduledWildEncounters_TestClientResult_ExpectEncounters', async
 
 
 test('Test_LoadViewingAlertExhibits_TestNoSpecies_ExpectExhibits', async () => {
-   const exhibits = ['Africa Savanna', 'Eurasia Wilds'];
+   const exhibits = [AFRICA_SAVANNA, EURASIA_WILDS];
    const originalGet = ConsoleOperationsClient.getAnimalViewingAlertExhibitOptions;
    const payloads = [];
    ConsoleOperationsClient.getAnimalViewingAlertExhibitOptions = async (payload) => {
@@ -396,8 +403,8 @@ test('Test_LoadViewingAlertExhibits_TestNoSpecies_ExpectExhibits', async () => {
 
 
 test('Test_LoadViewingAlertExhibits_TestSpecies_ExpectExhibits', async () => {
-   const species = 'African Lion';
-   const exhibits = ['Africa Savanna', 'Eurasia Wilds'];
+   const species = AFRICAN_LION;
+   const exhibits = [AFRICA_SAVANNA, EURASIA_WILDS];
    const originalGet = ConsoleOperationsClient.getAnimalViewingAlertExhibitOptions;
    const payloads = [];
    ConsoleOperationsClient.getAnimalViewingAlertExhibitOptions = async (payload) => {
@@ -417,8 +424,8 @@ test('Test_LoadViewingAlertExhibits_TestSpecies_ExpectExhibits', async () => {
 
 
 test('Test_LoadExhibitsForSpecies_TestClientResult_ExpectExhibits', async () => {
-   const species = 'African Lion';
-   const exhibits = ['Africa Savanna'];
+   const species = AFRICAN_LION;
+   const exhibits = [AFRICA_SAVANNA];
    const originalGet = ConsoleOperationsClient.getExhibitsForSpecies;
    ConsoleOperationsClient.getExhibitsForSpecies = async (payload) => {
       assert.deepEqual(payload, { species });
@@ -436,8 +443,8 @@ test('Test_LoadExhibitsForSpecies_TestClientResult_ExpectExhibits', async () => 
 
 
 test('Test_LoadOffDisplayForSeasonExhibits_TestSpecies_ExpectSeasonOnlyPayload', async (t) => {
-   const species = 'Marabou Stork';
-   const exhibits = ['Africa Savanna'];
+   const species = MARABOU_STORK;
+   const exhibits = [AFRICA_SAVANNA];
    const originalGet = ConsoleOperationsClient.getOffDisplayExhibitOptions;
    const payloads = [];
    t.after(() => {
@@ -456,9 +463,9 @@ test('Test_LoadOffDisplayForSeasonExhibits_TestSpecies_ExpectSeasonOnlyPayload',
 
 
 test('Test_LoadOffDisplayForSeasonViewingScopes_TestSpeciesAndExhibit_ExpectSeasonOnlyPayload', async (t) => {
-   const species = 'Marabou Stork';
-   const exhibit = 'Africa Savanna';
-   const viewingScopes = [{ enclosureName: 'White Rhino Viewing', label: 'White Rhino Viewing' }];
+   const species = MARABOU_STORK;
+   const exhibit = AFRICA_SAVANNA;
+   const viewingScopes = [{ enclosureName: WHITE_RHINO_VIEWING, label: WHITE_RHINO_VIEWING }];
    const originalGet = ConsoleOperationsClient.getOffDisplayViewingScopeOptions;
    const payloads = [];
    t.after(() => {

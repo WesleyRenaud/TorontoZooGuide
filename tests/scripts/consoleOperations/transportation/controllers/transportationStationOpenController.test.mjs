@@ -9,6 +9,7 @@ import { TransportationStationOpenController } from '../../../../../scripts/cons
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
+const MAIN_STATION = 'Main Station';
 
 function _captureOpenForm() {
    const original = EntityOpenFormController.createEntityOpenFormController;
@@ -50,7 +51,7 @@ test('Test_CreateTransportationStationOpenController_TestWiring_ExpectOpenForm',
 
 
 test('Test_CreateTransportationStationOpenController_TestSubmitOpenStatus_ExpectPayload', async () => {
-   const station = 'Main Station';
+   const station = MAIN_STATION;
    const capture = _captureOpenForm();
    const originalSet = ConsoleOperationsClient.setTransportationStationOpen;
    ConsoleOperationsClient.setTransportationStationOpen = async (payload) => payload;
@@ -70,7 +71,7 @@ test('Test_CreateTransportationStationOpenController_TestSubmitOpenStatus_Expect
 
 
 test('Test_CreateTransportationStationOpenController_TestSuccessMessage_ExpectCatalogMessage', () => {
-   const station = 'Main Station';
+   const station = MAIN_STATION;
    const capture = _captureOpenForm();
 
    using cleanup = deferCleanup(() => {

@@ -3,9 +3,10 @@ import test from 'node:test';
 
 import { RemovedItemsPopupHelper } from '../../../../../scripts/itinerary/panel/components/removedItemsPopupHelper.js';
 
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
 
 test('Test_ToggleKeptItem_TestAdd_ExpectMapUpdated', () => {
-   const attractionName = 'Conservation Carousel';
+   const attractionName = CONSERVATION_CAROUSEL;
    const attraction = { name: attractionName };
    const kept = new Map();
 
@@ -21,7 +22,7 @@ test('Test_ToggleKeptItem_TestAdd_ExpectMapUpdated', () => {
 
 
 test('Test_ToggleKeptItem_TestRemove_ExpectMapCleared', () => {
-   const attractionName = 'Conservation Carousel';
+   const attractionName = CONSERVATION_CAROUSEL;
    const attraction = { name: attractionName };
    const kept = new Map([[attractionName, { name: attractionName, kept: true }]]);
 

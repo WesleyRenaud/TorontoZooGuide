@@ -13,12 +13,14 @@ import { NewTabLink } from '../../../scripts/shared/newTabLink.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+
 installDomTestHooks();
 
 
 test('Test_GetRowTitle_TestPresentation_ExpectCombined', () => {
    const original = SearchResultPresenter.getSearchResultPresentation;
-   const title = 'African Lion';
+   const title = AFRICAN_LION;
    const suffix = ' (Yard)';
    SearchResultPresenter.getSearchResultPresentation = () => ({
       getTitle: () => title,
@@ -40,7 +42,7 @@ test('Test_GetRowSubtitle_TestPresentation_ExpectSubtitle', () => {
    const original = SearchResultPresenter.getSearchResultPresentation;
    const subtitle = 'Savanna';
    SearchResultPresenter.getSearchResultPresentation = () => ({
-      getTitle: () => 'African Lion',
+      getTitle: () => AFRICAN_LION,
       getTitleSuffix: () => '',
       getSubtitle: () => subtitle,
    });
@@ -79,7 +81,7 @@ test('Test_CreateResultText_TestWithSubtitle_ExpectLeftColumn', () => {
 test('Test_CreateResultContent_TestRenderer_ExpectRendered', () => {
    const originalGet = SearchResultRowBuilder.getRowLeftRenderers;
    const originalText = SearchResultRowBuilder.createResultText;
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    SearchResultRowBuilder.getRowLeftRenderers = () => ({
       [ItemType.ANIMAL]: (row) => {
          const el = document.createElement('div');
@@ -179,7 +181,7 @@ test('Test_CreateSearchResultItem_TestFocusClick_ExpectCallback', () => {
 
 test('Test_CreateFocusButton_TestRowTitle_ExpectAriaWithTitle', () => {
    const originalTitle = SearchResultRowBuilder.getRowTitle;
-   const title = 'African Lion';
+   const title = AFRICAN_LION;
    SearchResultRowBuilder.getRowTitle = () => title;
 
    using cleanup = deferCleanup(() => {

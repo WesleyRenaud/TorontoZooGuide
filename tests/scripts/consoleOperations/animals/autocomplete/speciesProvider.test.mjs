@@ -8,6 +8,8 @@ import { SpeciesSourceNormalizer } from '../../../../../scripts/consoleOperation
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
+const AFRICA_SAVANNA = 'Africa Savanna';
+const MARABOU_STORK = 'Marabou Stork';
 
 test('Test_CreateAnimalSpeciesSource_TestEmptyExhibit_ExpectCachedAllSpecies', async () => {
    const lion = 'Lion';
@@ -429,7 +431,7 @@ test('Test_CreateViewingAlertAnimalSpeciesSource_TestExhibit_ExpectExhibitSpecie
 
 
 test('Test_FetchOffDisplayForSeasonSpecies_TestClientPayload_ExpectSeasonOnlyPayload', async (t) => {
-   const stork = 'Marabou Stork';
+   const stork = MARABOU_STORK;
    const originalGet = ConsoleOperationsClient.getOffDisplayAnimalOptions;
    const payloads = [];
    t.after(() => {
@@ -448,8 +450,8 @@ test('Test_FetchOffDisplayForSeasonSpecies_TestClientPayload_ExpectSeasonOnlyPay
 
 
 test('Test_FetchOffDisplayForSeasonSpeciesInExhibit_TestClientPayload_ExpectSeasonOnlyPayload', async (t) => {
-   const stork = 'Marabou Stork';
-   const exhibit = 'Africa Savanna';
+   const stork = MARABOU_STORK;
+   const exhibit = AFRICA_SAVANNA;
    const originalGet = ConsoleOperationsClient.getOffDisplayAnimalOptions;
    const payloads = [];
    t.after(() => {
@@ -468,9 +470,9 @@ test('Test_FetchOffDisplayForSeasonSpeciesInExhibit_TestClientPayload_ExpectSeas
 
 
 test('Test_CreateOffDisplayForSeasonAnimalSpeciesSource_TestExhibit_ExpectSeasonFetchers', async (t) => {
-   const stork = 'Marabou Stork';
+   const stork = MARABOU_STORK;
    const vulture = 'White-Headed Vulture';
-   const exhibit = 'Africa Savanna';
+   const exhibit = AFRICA_SAVANNA;
    const originalAll = SpeciesProvider.fetchOffDisplayForSeasonSpecies;
    const originalExhibit = SpeciesProvider.fetchOffDisplayForSeasonSpeciesInExhibit;
    const calls = [];

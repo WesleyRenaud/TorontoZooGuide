@@ -12,6 +12,11 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const BAD_RANGE = 'bad range';
+const MUTATION_FAILED = 'mutation failed';
+const NEAR_CAFE = 'Near Cafe';
+const OUT_OF_ORDER = 'Out of order';
+
 installDomTestHooks();
 
 
@@ -35,9 +40,9 @@ test('Test_CreateRestroomAlertController_TestShowAndSubmitSuccess_ExpectStatus',
    ConsoleStatusPresenter.setStatus = (...args) => {
       statuses.push(args);
    };
-   const restroom = 'Near Cafe';
+   const restroom = NEAR_CAFE;
    const alertStartDate = '2026-06-01';
-   const message = 'Out of order';
+   const message = OUT_OF_ORDER;
    ControllerHelper.getFieldValue = (el) => el?.value ?? '';
    ControllerHelper.resetFormFields = () => {};
    ControllerHelper.validateOptionalDateRange = () => null;
@@ -113,7 +118,7 @@ test('Test_CreateRestroomAlertController_TestValidationAndFailures_ExpectErrorSt
    ControllerHelper.hideConsolePanel = (args) => {
       hides.push(args);
    };
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -151,7 +156,7 @@ test('Test_CreateRestroomAlertController_TestValidationAndFailures_ExpectErrorSt
    );
 
    statuses.length = 0;
-   ControllerHelper.getFieldValue = (el) => (el === restroomEl ? 'Near Cafe' : '');
+   ControllerHelper.getFieldValue = (el) => (el === restroomEl ? NEAR_CAFE : '');
    await submitButtonEl.listeners.click();
    assert.ok(
       statuses.some((entry) => (
@@ -161,19 +166,19 @@ test('Test_CreateRestroomAlertController_TestValidationAndFailures_ExpectErrorSt
 
    statuses.length = 0;
    ControllerHelper.getFieldValue = (el) => {
-      if (el === restroomEl) return 'Near Cafe';
-      if (el === messageEl) return 'Out of order';
+      if (el === restroomEl) return NEAR_CAFE;
+      if (el === messageEl) return OUT_OF_ORDER;
       return '';
    };
-   ControllerHelper.validateOptionalDateRange = () => 'bad range';
+   ControllerHelper.validateOptionalDateRange = () => BAD_RANGE;
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'bad range'));
+   assert.ok(statuses.some((entry) => entry[1] === BAD_RANGE));
 
    statuses.length = 0;
    ControllerHelper.validateOptionalDateRange = () => null;
    ConsoleOperationsClient.setRestroomAlert = async () => ({ success: false });
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    ConsoleOperationsClient.setRestroomAlert = async () => {

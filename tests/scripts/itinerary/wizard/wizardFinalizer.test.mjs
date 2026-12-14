@@ -7,6 +7,10 @@ import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const DATE_2026_06_15 = '2026-06-15';
+
 installDomTestHooks({
    before: () => {
       globalThis.localStorage = createLocalStorageMock();
@@ -25,8 +29,8 @@ test('Test_Saves_TestSavesSyncsDraftStateClearsTheMountAnd_ExpectOk', async () =
    const synced = [];
    const done = [];
    const savedItinerary = {
-      date: '2026-06-15',
-      animals: [{ species: 'African Lion', exhibit: 'Africa Savanna' }],
+      date: DATE_2026_06_15,
+      animals: [{ species: AFRICAN_LION, exhibit: AFRICA_SAVANNA }],
    };
 
    const result = await WizardFinalizer.finalizeItineraryWizard(
@@ -58,7 +62,7 @@ test('Test_Shows_TestShowsAWizardErrorPopupWhenSaveFails_ExpectOk', async () => 
    const mountEl = createDomNode('div', 'wizard-mount');
    const popupCalls = [];
    const saveError = 'Save failed';
-   const draft = { date: '2026-06-15', animals: ['Lion'] };
+   const draft = { date: DATE_2026_06_15, animals: ['Lion'] };
 
    const result = await WizardFinalizer.finalizeItineraryWizard(
       draft,
@@ -85,7 +89,7 @@ test('Test_Returns_TestReturnsCancelledWhenSaveIsCancelledFromA_ExpectOk', async
    const mountEl = createDomNode('div', 'wizard-mount');
    const popupCalls = [];
    const draft = {
-      date: '2026-06-15',
+      date: DATE_2026_06_15,
       guardiansTalks: [{ name: 'Arctic Wolf' }],
    };
    const cancelled = { cancelled: true };
@@ -113,8 +117,8 @@ test('Test_Opens_TestOpensTheSaveIssuesNoticeWhenTheBackend_ExpectOk', async () 
    const mountEl = createDomNode('div', 'wizard-mount');
    const saveIssuesCalls = [];
    const savedItinerary = {
-      date: '2026-06-15',
-      animals: [{ species: 'African Lion', exhibit: 'Africa Savanna' }],
+      date: DATE_2026_06_15,
+      animals: [{ species: AFRICAN_LION, exhibit: AFRICA_SAVANNA }],
       saveIssues: [{ type: 'conflict', message: 'Conflict' }],
    };
    const saveCalls = [];
@@ -162,7 +166,7 @@ test('Test_Opens_TestOpensTheSaveIssuesNoticeWhenTheBackend_ExpectOk', async () 
 test('Test_Returns_TestReturnsCancelledConfirmationResult_ExpectPassthrough', async () => {
    const mountEl = createDomNode('div', 'wizard-mount');
    const cancelled = { cancelled: true, reason: 'user' };
-   const draft = { date: '2026-06-15', animals: ['Lion'] };
+   const draft = { date: DATE_2026_06_15, animals: ['Lion'] };
 
    const result = await WizardFinalizer.finalizeItineraryWizard(
       draft,
@@ -182,7 +186,7 @@ test('Test_Returns_TestReturnsCancelledConfirmationResult_ExpectPassthrough', as
 test('Test_Saves_TestSavesDateOnlyItineraryWithoutBlocking_ExpectOk', async () => {
    const mountEl = createDomNode('div', 'wizard-mount');
    const saved = [];
-   const draft = { date: '2026-06-15', animals: [] };
+   const draft = { date: DATE_2026_06_15, animals: [] };
 
    const result = await WizardFinalizer.finalizeItineraryWizard(
       draft,

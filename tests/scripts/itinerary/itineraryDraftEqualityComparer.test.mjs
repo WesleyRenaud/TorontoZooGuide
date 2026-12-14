@@ -3,6 +3,12 @@ import test from 'node:test';
 
 import { ItineraryDraftEqualityComparer } from '../../../scripts/itinerary/itineraryDraftEqualityComparer.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const AMUR_TIGER = 'Amur Tiger';
+const GRANT_S_ZEBRA = "Grant's Zebra";
+const TIME_09_00 = '09:00';
+const TIME_17_00 = '17:00';
 
 test('Test_AreDraftValuesEqual_TestSameNumber_ExpectTrue', () => {
    const value = 1;
@@ -24,7 +30,7 @@ test('Test_AreDraftValuesEqual_TestDifferentNumbers_ExpectFalse', () => {
 
 
 test('Test_AreDraftValuesEqual_TestSameArray_ExpectTrue', () => {
-   const value = ['African Lion'];
+   const value = [AFRICAN_LION];
 
    const equal = ItineraryDraftEqualityComparer.areDraftValuesEqual(value, [...value]);
 
@@ -33,8 +39,8 @@ test('Test_AreDraftValuesEqual_TestSameArray_ExpectTrue', () => {
 
 
 test('Test_AreDraftValuesEqual_TestDifferentArray_ExpectFalse', () => {
-   const left = ['African Lion'];
-   const right = ['Amur Tiger'];
+   const left = [AFRICAN_LION];
+   const right = [AMUR_TIGER];
 
    const equal = ItineraryDraftEqualityComparer.areDraftValuesEqual(left, right);
 
@@ -43,8 +49,8 @@ test('Test_AreDraftValuesEqual_TestDifferentArray_ExpectFalse', () => {
 
 
 test('Test_AreDraftValuesEqual_TestDifferentArrayLength_ExpectFalse', () => {
-   const left = ['African Lion'];
-   const right = ['African Lion', 'Amur Tiger'];
+   const left = [AFRICAN_LION];
+   const right = [AFRICAN_LION, AMUR_TIGER];
 
    const equal = ItineraryDraftEqualityComparer.areDraftValuesEqual(left, right);
 
@@ -53,7 +59,7 @@ test('Test_AreDraftValuesEqual_TestDifferentArrayLength_ExpectFalse', () => {
 
 
 test('Test_AreDraftValuesEqual_TestArrayAndString_ExpectFalse', () => {
-   const value = 'African Lion';
+   const value = AFRICAN_LION;
 
    const equal = ItineraryDraftEqualityComparer.areDraftValuesEqual([value], value);
 
@@ -111,8 +117,8 @@ test('Test_AreObjectsEqual_TestDifferentKeys_ExpectFalse', () => {
 
 
 test('Test_SortStringsForComparison_TestUnsorted_ExpectSorted', () => {
-   const tiger = 'Amur Tiger';
-   const lion = 'African Lion';
+   const tiger = AMUR_TIGER;
+   const lion = AFRICAN_LION;
    const values = [tiger, lion];
 
    const sorted = ItineraryDraftEqualityComparer.sortStringsForComparison(values);
@@ -122,8 +128,8 @@ test('Test_SortStringsForComparison_TestUnsorted_ExpectSorted', () => {
 
 
 test('Test_SortScheduledItemsForSaveComparison_TestUnsorted_ExpectSorted', () => {
-   const zebra = { name: 'Grant\'s Zebra' };
-   const lion = { name: 'African Lion' };
+   const zebra = { name: GRANT_S_ZEBRA };
+   const lion = { name: AFRICAN_LION };
    const items = [zebra, lion];
 
    const sorted = ItineraryDraftEqualityComparer.sortScheduledItemsForSaveComparison(items);
@@ -144,9 +150,9 @@ test('Test_SortTransportationsForSaveComparison_TestUnsorted_ExpectSorted', () =
 
 
 test('Test_SortAnimalsForSaveComparison_TestUnsorted_ExpectSorted', () => {
-   const exhibit = 'Africa Savanna';
-   const zebra = { species: 'Grant\'s Zebra', exhibit };
-   const lion = { species: 'African Lion', exhibit };
+   const exhibit = AFRICA_SAVANNA;
+   const zebra = { species: GRANT_S_ZEBRA, exhibit };
+   const lion = { species: AFRICAN_LION, exhibit };
    const animals = [zebra, lion];
 
    const sorted = ItineraryDraftEqualityComparer.sortAnimalsForSaveComparison(animals);
@@ -156,9 +162,9 @@ test('Test_SortAnimalsForSaveComparison_TestUnsorted_ExpectSorted', () => {
 
 
 test('Test_AreItineraryDraftSaveItemSelectionsEqual_TestMatchingSaves_ExpectTrue', () => {
-   const arrivalTime = '09:00';
-   const departureTime = '17:00';
-   const animal = { species: 'African Lion', exhibit: 'African Savanna' };
+   const arrivalTime = TIME_09_00;
+   const departureTime = TIME_17_00;
+   const animal = { species: AFRICAN_LION, exhibit: 'African Savanna' };
    const attraction = 'Conservation Carousel';
    const transportation = { name: 'Zoomobile' };
    const talk = { name: 'Lion Talk' };
@@ -190,8 +196,8 @@ test('Test_AreItineraryDraftSaveItemSelectionsEqual_TestMatchingSaves_ExpectTrue
 
 test('Test_AreItineraryDraftSaveItemSelectionsEqual_TestDifferentArrival_ExpectFalse', () => {
    const base = {
-      arrivalTime: '09:00',
-      departureTime: '17:00',
+      arrivalTime: TIME_09_00,
+      departureTime: TIME_17_00,
       animals: [],
       attractions: [],
       transportations: [],
@@ -211,8 +217,8 @@ test('Test_AreItineraryDraftSaveItemSelectionsEqual_TestDifferentArrival_ExpectF
 
 test('Test_AreItineraryDraftSaveItemSelectionsEqual_TestDifferentDeparture_ExpectFalse', () => {
    const base = {
-      arrivalTime: '09:00',
-      departureTime: '17:00',
+      arrivalTime: TIME_09_00,
+      departureTime: TIME_17_00,
       animals: [],
       attractions: [],
       transportations: [],
@@ -232,15 +238,15 @@ test('Test_AreItineraryDraftSaveItemSelectionsEqual_TestDifferentDeparture_Expec
 
 test('Test_AreItineraryDraftSaveItemSelectionsEqual_TestDifferentAnimals_ExpectFalse', () => {
    const base = {
-      arrivalTime: '09:00',
-      departureTime: '17:00',
+      arrivalTime: TIME_09_00,
+      departureTime: TIME_17_00,
       animals: [],
       attractions: [],
       transportations: [],
       guardiansTalks: [],
       wildEncounters: [],
    };
-   const animal = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const animal = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
 
    const equal = ItineraryDraftEqualityComparer.areItineraryDraftSaveItemSelectionsEqual(
       { ...base, animals: [animal] },

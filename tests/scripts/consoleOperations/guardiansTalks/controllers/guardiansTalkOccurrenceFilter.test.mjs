@@ -8,6 +8,8 @@ import { OccurrenceFilterController } from '../../../../../scripts/consoleOperat
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
+const DATE_2026_06_15 = '2026-06-15';
+const TIME_11_00_AM = '11:00 AM';
 
 test('Test_CreateGuardiansTalkOccurrenceFilterController_TestSelectionValues_ExpectTalkAndLocation', () => {
    const talk = 'Tiger';
@@ -32,7 +34,7 @@ test('Test_CreateGuardiansTalkOccurrenceFilterController_TestSelectionValues_Exp
    GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
       talkNameEl: { value: talk },
       locationEl: { value: location },
-      dateEl: { value: '2026-06-15' },
+      dateEl: { value: DATE_2026_06_15 },
       timesEl: {},
    });
    const selection = captured.getSelectionValues();
@@ -63,7 +65,7 @@ test('Test_CreateGuardiansTalkOccurrenceFilterController_TestSelectionReady_Expe
    GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
       talkNameEl: { value: talk },
       locationEl: { value: '' },
-      dateEl: { value: '2026-06-15' },
+      dateEl: { value: DATE_2026_06_15 },
       timesEl: {},
    });
    const ready = captured.isSelectionReady({ talk, location: '' });
@@ -95,7 +97,7 @@ test('Test_CreateGuardiansTalkOccurrenceFilterController_TestSelectionReady_Expe
    GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
       talkNameEl: { value: talk },
       locationEl: { value: location },
-      dateEl: { value: '2026-06-15' },
+      dateEl: { value: DATE_2026_06_15 },
       timesEl: {},
    });
    const ready = captured.isSelectionReady({ talk, location });
@@ -107,7 +109,7 @@ test('Test_CreateGuardiansTalkOccurrenceFilterController_TestSelectionReady_Expe
 test('Test_CreateGuardiansTalkOccurrenceFilterController_TestLoadOccurrences_ExpectClientOccurrences', async () => {
    const talk = 'Tiger';
    const location = 'Eurasia';
-   const time = '11:00 AM';
+   const time = TIME_11_00_AM;
    const occurrences = [{ time }];
    const originalCreate = OccurrenceFilterController.createOccurrenceFilterController;
    const originalResolve = ScheduleTimesCheckboxField.resolveScheduleTimesListEl;
@@ -132,7 +134,7 @@ test('Test_CreateGuardiansTalkOccurrenceFilterController_TestLoadOccurrences_Exp
    GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
       talkNameEl: { value: talk },
       locationEl: { value: location },
-      dateEl: { value: '2026-06-15' },
+      dateEl: { value: DATE_2026_06_15 },
       timesEl: {},
    });
    const loaded = await captured.loadOccurrences({ talk, location });
@@ -167,7 +169,7 @@ test('Test_CreateGuardiansTalkOccurrenceFilterController_TestLoadOccurrencesMiss
    GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
       talkNameEl: { value: talk },
       locationEl: { value: location },
-      dateEl: { value: '2026-06-15' },
+      dateEl: { value: DATE_2026_06_15 },
       timesEl: {},
    });
    const loaded = await captured.loadOccurrences({ talk, location });
@@ -179,7 +181,7 @@ test('Test_CreateGuardiansTalkOccurrenceFilterController_TestLoadOccurrencesMiss
 test('Test_CreateGuardiansTalkOccurrenceFilterController_TestPopulateTimes_ExpectUpdate', () => {
    const talk = 'Tiger';
    const location = 'Eurasia';
-   const time = '11:00 AM';
+   const time = TIME_11_00_AM;
    const times = [time];
    const originalCreate = OccurrenceFilterController.createOccurrenceFilterController;
    const originalResolve = ScheduleTimesCheckboxField.resolveScheduleTimesListEl;
@@ -204,7 +206,7 @@ test('Test_CreateGuardiansTalkOccurrenceFilterController_TestPopulateTimes_Expec
    GuardiansTalkOccurrenceFilter.createGuardiansTalkOccurrenceFilterController({
       talkNameEl: { value: talk },
       locationEl: { value: location },
-      dateEl: { value: '2026-06-15' },
+      dateEl: { value: DATE_2026_06_15 },
       timesEl: {},
    });
    captured.populateTimes(times);

@@ -9,6 +9,10 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const BAD_RANGE = 'bad range';
+const MUTATION_FAILED = 'mutation failed';
+const NEAR_CAFE = 'Near Cafe';
+
 installDomTestHooks();
 
 
@@ -40,7 +44,7 @@ test('Test_CreateEntityClosedFormController_TestShowAndSubmitSuccess_ExpectStatu
       ControllerHelper.validateOptionalDateRange = originalValidate;
    });
 
-   const entity = 'Near Cafe';
+   const entity = NEAR_CAFE;
    const panelEl = { id: 'closed-form' };
    const showButtonEl = document.createElement('button');
    const submitButtonEl = document.createElement('button');
@@ -98,7 +102,7 @@ test('Test_CreateEntityClosedFormController_TestValidationAndFailures_ExpectErro
    ControllerHelper.hideConsolePanel = (args) => {
       hides.push(args);
    };
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -140,16 +144,16 @@ test('Test_CreateEntityClosedFormController_TestValidationAndFailures_ExpectErro
    );
 
    statuses.length = 0;
-   ControllerHelper.getFieldValue = (el) => (el === entityEl ? 'Near Cafe' : '');
-   ControllerHelper.validateOptionalDateRange = () => 'bad range';
+   ControllerHelper.getFieldValue = (el) => (el === entityEl ? NEAR_CAFE : '');
+   ControllerHelper.validateOptionalDateRange = () => BAD_RANGE;
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'bad range'));
+   assert.ok(statuses.some((entry) => entry[1] === BAD_RANGE));
 
    statuses.length = 0;
    ControllerHelper.validateOptionalDateRange = () => null;
    submitImpl = async () => ({ success: false });
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    submitImpl = async () => {
@@ -175,7 +179,7 @@ test('Test_CreateEntityClosedFormController_TestNoDateRange_ExpectSkipsDateValid
    ConsoleStatusPresenter.setStatus = (...args) => {
       statuses.push(args);
    };
-   ControllerHelper.getFieldValue = () => 'Near Cafe';
+   ControllerHelper.getFieldValue = () => NEAR_CAFE;
    ControllerHelper.resetFormFields = () => {};
    ControllerHelper.validateOptionalDateRange = () => {
       validated = true;
@@ -199,7 +203,7 @@ test('Test_CreateEntityClosedFormController_TestNoDateRange_ExpectSkipsDateValid
       activatePanel: () => {},
       loadOptions: async () => [],
       populateOptions: () => {},
-      submitClosedStatus: async () => ({ success: true, entity: 'Near Cafe' }),
+      submitClosedStatus: async () => ({ success: true, entity: NEAR_CAFE }),
       successMessage: () => 'closed',
    });
 

@@ -5,11 +5,15 @@ import { GuardiansTalkScheduleItemKey } from '../../../../../scripts/itinerary/s
 import { WildEncounterScheduleItemKey } from '../../../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterScheduleItemKey.js';
 import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 
+const AMUR_TIGER = 'Amur Tiger';
+const MASAI_GIRAFFE = 'Masai Giraffe';
+const TIME_11_30 = '11:30';
+const TIME_12_00 = '12:00';
 
 test('Test_FromWire_TestNameStartAndEnd_ExpectKey', () => {
-   const name = 'Amur Tiger';
-   const startTime = '11:30';
-   const endTime = '12:00';
+   const name = AMUR_TIGER;
+   const startTime = TIME_11_30;
+   const endTime = TIME_12_00;
    const wire = [name, startTime, endTime].join(ScheduleItemKeySeparator.VALUE);
 
    const key = GuardiansTalkScheduleItemKey.fromWire(wire);
@@ -19,8 +23,8 @@ test('Test_FromWire_TestNameStartAndEnd_ExpectKey', () => {
 
 
 test('Test_FromWire_TestNameAndStart_ExpectKey', () => {
-   const name = 'Amur Tiger';
-   const startTime = '11:30';
+   const name = AMUR_TIGER;
+   const startTime = TIME_11_30;
    const wire = [name, startTime].join(ScheduleItemKeySeparator.VALUE);
 
    const key = GuardiansTalkScheduleItemKey.fromWire(wire);
@@ -30,7 +34,7 @@ test('Test_FromWire_TestNameAndStart_ExpectKey', () => {
 
 
 test('Test_FromWire_TestNameOnly_ExpectNull', () => {
-   const wire = 'Amur Tiger';
+   const wire = AMUR_TIGER;
 
    const key = GuardiansTalkScheduleItemKey.fromWire(wire);
 
@@ -39,7 +43,7 @@ test('Test_FromWire_TestNameOnly_ExpectNull', () => {
 
 
 test('Test_FromWire_TestEmptyStart_ExpectNull', () => {
-   const name = 'Amur Tiger';
+   const name = AMUR_TIGER;
    const wire = `${name}${ScheduleItemKeySeparator.VALUE}`;
 
    const key = GuardiansTalkScheduleItemKey.fromWire(wire);
@@ -49,9 +53,9 @@ test('Test_FromWire_TestEmptyStart_ExpectNull', () => {
 
 
 test('Test_FromWire_TestEnclosure_ExpectKey', () => {
-   const name = 'Masai Giraffe';
-   const startTime = '11:30';
-   const endTime = '12:00';
+   const name = MASAI_GIRAFFE;
+   const startTime = TIME_11_30;
+   const endTime = TIME_12_00;
    const enclosureName = 'Giraffe House';
    const wire = [name, startTime, endTime, enclosureName].join(ScheduleItemKeySeparator.VALUE);
 
@@ -65,9 +69,9 @@ test('Test_FromWire_TestEnclosure_ExpectKey', () => {
 
 
 test('Test_FromWire_TestBlankEnclosure_ExpectTimedKey', () => {
-   const name = 'Masai Giraffe';
-   const startTime = '11:30';
-   const endTime = '12:00';
+   const name = MASAI_GIRAFFE;
+   const startTime = TIME_11_30;
+   const endTime = TIME_12_00;
    const wire = [name, startTime, endTime, '   '].join(ScheduleItemKeySeparator.VALUE);
 
    const key = GuardiansTalkScheduleItemKey.fromWire(wire);
@@ -77,8 +81,8 @@ test('Test_FromWire_TestBlankEnclosure_ExpectTimedKey', () => {
 
 
 test('Test_FromWire_TestBlankEndWithEnclosure_ExpectNull', () => {
-   const name = 'Masai Giraffe';
-   const startTime = '11:30';
+   const name = MASAI_GIRAFFE;
+   const startTime = TIME_11_30;
    const enclosureName = 'Outdoor';
    const wire = [name, startTime, '   ', enclosureName].join(ScheduleItemKeySeparator.VALUE);
 
@@ -89,8 +93,8 @@ test('Test_FromWire_TestBlankEndWithEnclosure_ExpectNull', () => {
 
 
 test('Test_FromWire_TestEmptyEnd_ExpectNull', () => {
-   const name = 'Amur Tiger';
-   const startTime = '11:30';
+   const name = AMUR_TIGER;
+   const startTime = TIME_11_30;
    const wire = [name, startTime, ''].join(ScheduleItemKeySeparator.VALUE);
 
    const key = GuardiansTalkScheduleItemKey.fromWire(wire);
@@ -100,9 +104,9 @@ test('Test_FromWire_TestEmptyEnd_ExpectNull', () => {
 
 
 test('Test_FromRow_TestNameFields_ExpectKey', () => {
-   const name = 'Amur Tiger';
-   const startTime = '11:30';
-   const endTime = '12:00';
+   const name = AMUR_TIGER;
+   const startTime = TIME_11_30;
+   const endTime = TIME_12_00;
    const row = {
       name,
       start_time: startTime,
@@ -130,9 +134,9 @@ test('Test_FromRow_TestTalkNameAlias_ExpectKey', () => {
 
 
 test('Test_FromRow_TestEnclosure_ExpectKey', () => {
-   const name = 'Masai Giraffe';
-   const startTime = '11:30';
-   const endTime = '12:00';
+   const name = MASAI_GIRAFFE;
+   const startTime = TIME_11_30;
+   const endTime = TIME_12_00;
    const enclosureName = 'Outdoor';
    const row = {
       name,
@@ -151,7 +155,7 @@ test('Test_FromRow_TestEnclosure_ExpectKey', () => {
 
 
 test('Test_FromRow_TestMissingStart_ExpectNull', () => {
-   const name = 'Amur Tiger';
+   const name = AMUR_TIGER;
    const row = { name };
 
    const key = GuardiansTalkScheduleItemKey.fromRow(row);
@@ -161,9 +165,9 @@ test('Test_FromRow_TestMissingStart_ExpectNull', () => {
 
 
 test('Test_ToWire_TestEnclosure_ExpectJoined', () => {
-   const name = 'Masai Giraffe';
-   const startTime = '11:30';
-   const endTime = '12:00';
+   const name = MASAI_GIRAFFE;
+   const startTime = TIME_11_30;
+   const endTime = TIME_12_00;
    const enclosureName = 'Outdoor';
    const key = new GuardiansTalkScheduleItemKey(name, startTime, endTime, enclosureName);
 
@@ -177,9 +181,9 @@ test('Test_ToWire_TestEnclosure_ExpectJoined', () => {
 
 
 test('Test_ToWire_TestWithEnd_ExpectJoined', () => {
-   const name = 'Amur Tiger';
-   const startTime = '11:30';
-   const endTime = '12:00';
+   const name = AMUR_TIGER;
+   const startTime = TIME_11_30;
+   const endTime = TIME_12_00;
    const key = new GuardiansTalkScheduleItemKey(name, startTime, endTime);
 
    const wire = key.toWire();
@@ -189,8 +193,8 @@ test('Test_ToWire_TestWithEnd_ExpectJoined', () => {
 
 
 test('Test_ToWire_TestWithoutEnd_ExpectJoined', () => {
-   const name = 'Amur Tiger';
-   const startTime = '11:30';
+   const name = AMUR_TIGER;
+   const startTime = TIME_11_30;
    const key = new GuardiansTalkScheduleItemKey(name, startTime);
 
    const wire = key.toWire();
@@ -200,9 +204,9 @@ test('Test_ToWire_TestWithoutEnd_ExpectJoined', () => {
 
 
 test('Test_GuardiansTalkScheduleItemKey_TestToWire_ExpectJoined', () => {
-   const name = 'Amur Tiger';
-   const startTime = '11:30';
-   const endTime = '12:00';
+   const name = AMUR_TIGER;
+   const startTime = TIME_11_30;
+   const endTime = TIME_12_00;
    const key = new GuardiansTalkScheduleItemKey(name, startTime, endTime);
 
    const wire = key.toWire();
@@ -212,9 +216,9 @@ test('Test_GuardiansTalkScheduleItemKey_TestToWire_ExpectJoined', () => {
 
 
 test('Test_GuardiansTalkScheduleItemKey_TestFromWire_ExpectSameKey', () => {
-   const name = 'Amur Tiger';
-   const startTime = '11:30';
-   const endTime = '12:00';
+   const name = AMUR_TIGER;
+   const startTime = TIME_11_30;
+   const endTime = TIME_12_00;
    const key = new GuardiansTalkScheduleItemKey(name, startTime, endTime);
 
    const parsed = GuardiansTalkScheduleItemKey.fromWire(key.toWire());
@@ -224,9 +228,9 @@ test('Test_GuardiansTalkScheduleItemKey_TestFromWire_ExpectSameKey', () => {
 
 
 test('Test_GuardiansTalkScheduleItemKey_TestFromRow_ExpectSameKey', () => {
-   const name = 'Amur Tiger';
-   const startTime = '11:30';
-   const endTime = '12:00';
+   const name = AMUR_TIGER;
+   const startTime = TIME_11_30;
+   const endTime = TIME_12_00;
    const key = new GuardiansTalkScheduleItemKey(name, startTime, endTime);
 
    const parsed = GuardiansTalkScheduleItemKey.fromRow({

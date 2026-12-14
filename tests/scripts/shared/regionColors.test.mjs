@@ -8,11 +8,16 @@ import {
    installPanelRowsTestHooks,
 } from '../helpers/panelRowsTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const FRONT_COURTYARD = 'Front Courtyard';
+const WILDLIFE_SCIENCE_CAMPUS = 'Wildlife Science Campus';
+
 installPanelRowsTestHooks();
 
 
 test('Test_ResolveRegionNameForExhibit_TestAfricaSavanna_ExpectAfrica', () => {
-   const exhibit = 'Africa Savanna';
+   const exhibit = AFRICA_SAVANNA;
 
    const region = RegionColors.resolveRegionNameForExhibit(exhibit);
 
@@ -102,7 +107,7 @@ test('Test_ResolveRegionColorSlugForExhibit_TestCanadianDomain_ExpectSlug', () =
 
 
 test('Test_ResolveRegionColorSlug_TestFrontCourtyard_ExpectSlug', () => {
-   const region = 'Front Courtyard';
+   const region = FRONT_COURTYARD;
 
    const slug = RegionColors.resolveRegionColorSlug(region);
 
@@ -111,7 +116,7 @@ test('Test_ResolveRegionColorSlug_TestFrontCourtyard_ExpectSlug', () => {
 
 
 test('Test_ResolveRegionColorSlug_TestWildlifeScienceCampus_ExpectSlug', () => {
-   const region = 'Wildlife Science Campus';
+   const region = WILDLIFE_SCIENCE_CAMPUS;
 
    const slug = RegionColors.resolveRegionColorSlug(region);
 
@@ -120,9 +125,9 @@ test('Test_ResolveRegionColorSlug_TestWildlifeScienceCampus_ExpectSlug', () => {
 
 
 test('Test_ResolveRegionColorSlugForScheduledItem_TestExhibit_ExpectSlug', () => {
-   const exhibit = 'Africa Savanna';
+   const exhibit = AFRICA_SAVANNA;
    const item = {
-      species: 'African Lion',
+      species: AFRICAN_LION,
       exhibit,
    };
 
@@ -133,7 +138,7 @@ test('Test_ResolveRegionColorSlugForScheduledItem_TestExhibit_ExpectSlug', () =>
 
 
 test('Test_ResolveRegionColorSlugForScheduledItem_TestFrontCourtyard_ExpectSlug', () => {
-   const region = 'Front Courtyard';
+   const region = FRONT_COURTYARD;
    const item = {
       name: 'Zoomobile',
       region,
@@ -146,7 +151,7 @@ test('Test_ResolveRegionColorSlugForScheduledItem_TestFrontCourtyard_ExpectSlug'
 
 
 test('Test_ResolveRegionColorSlugForScheduledItem_TestWildlifeCampus_ExpectSlug', () => {
-   const region = 'Wildlife Science Campus';
+   const region = WILDLIFE_SCIENCE_CAMPUS;
    const item = {
       name: 'Greenhouse',
       region,
@@ -173,7 +178,7 @@ test('Test_ResolveRegionColorSlugForScheduledItem_TestLocation_ExpectSlug', () =
 
 test('Test_ResolveRegionColorSlugForScheduledItem_TestNameOnly_ExpectEmpty', () => {
    const item = {
-      name: 'African Lion',
+      name: AFRICAN_LION,
    };
 
    const slug = RegionColors.resolveRegionColorSlugForScheduledItem(item);
@@ -196,8 +201,8 @@ test('Test_ApplyRegionColorsToElement_TestSlug_ExpectClassAndData', () => {
 
 
 test('Test_MakeScheduledPill_TestAnimalExhibit_ExpectRegionColored', () => {
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
    const minutes = 30;
 
    const pill = ScheduledTimelineView.makeScheduledPill(species, minutes, {

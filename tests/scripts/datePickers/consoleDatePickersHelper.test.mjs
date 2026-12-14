@@ -5,6 +5,8 @@ import { ConsoleDatePickersHelper } from '../../../scripts/datePickers/consoleDa
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const DATE_2026_06_15 = '2026-06-15';
+
 installDomTestHooks();
 
 
@@ -46,7 +48,7 @@ test('Test_BindEndDateMinDate_TestMissingPicker_ExpectNoOp', () => {
 
 test('Test_BindEndDateMinDate_TestChange_ExpectMinDateSynced', () => {
    const startDateEl = document.createElement('input');
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const emptyMinDate = 'today';
    const sets = [];
    const endDatePicker = {
@@ -66,7 +68,7 @@ test('Test_BindEndDateMinDate_TestChange_ExpectMinDateSynced', () => {
 
 test('Test_BindEndDateMinDate_TestBlankChange_ExpectEmptyMinDate', () => {
    const startDateEl = document.createElement('input');
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const emptyMinDate = 'today';
    const sets = [];
    const endDatePicker = {

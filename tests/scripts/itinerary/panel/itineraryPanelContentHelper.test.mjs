@@ -8,6 +8,8 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const DATE_2026_06_01 = '2026-06-01';
+
 function _appendDayPlanner(deps) {
    const opens = [];
    const feedback = [];
@@ -30,8 +32,8 @@ function _appendDayPlanner(deps) {
             openModule: (options) => {
                opens.push(options);
             },
-            bulkSchedule: async () => ({ itinerary: { date: '2026-06-01' } }),
-            unscheduleAll: async () => ({ itinerary: { date: '2026-06-01' } }),
+            bulkSchedule: async () => ({ itinerary: { date: DATE_2026_06_01 } }),
+            unscheduleAll: async () => ({ itinerary: { date: DATE_2026_06_01 } }),
             hasNotEnoughTimeIssue: () => false,
             setActionFeedback: (value) => {
                feedback.push(value);

@@ -8,6 +8,8 @@ import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+
 installDomTestHooks();
 
 
@@ -44,7 +46,7 @@ test('Test_FormatCoordinate_TestNumber_ExpectThreeDecimals', () => {
 
 
 test('Test_GetMarkerItemName_TestName_ExpectName', () => {
-   const name = 'African Lion';
+   const name = AFRICAN_LION;
 
    const itemName = CoordinateEditingStore.getMarkerItemName({ name });
 
@@ -219,7 +221,7 @@ test('Test_UpdateMarkerPosition_TestZeroSize_ExpectNull', () => {
 
 
 test('Test_BuildDraggedMarkerCoordinateRows_TestItems_ExpectFormattedRows', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const shop = 'Zootique';
    const x = 1.2;
    const y = 3.4;
@@ -251,7 +253,7 @@ test('Test_LogDraggedMarkerCoordinates_TestDrag_ExpectWindowAndConsole', () => {
    const tables = [];
    const originalLog = console.log;
    const originalTable = console.table;
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const x = 10;
    const y = 20;
    console.log = (...args) => logs.push(args);
@@ -313,7 +315,7 @@ test('Test_BeginAndFinishDragging_TestLifecycle_ExpectCaptureAndLog', () => {
    CoordinateEditingStore.finishDragging({
       markerEl,
       mapInner,
-      itemsAtPoint: [{ type: ItemType.ANIMAL, species: 'African Lion' }],
+      itemsAtPoint: [{ type: ItemType.ANIMAL, species: AFRICAN_LION }],
       state,
       event: {
          pointerId,

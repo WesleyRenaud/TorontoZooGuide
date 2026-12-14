@@ -5,6 +5,12 @@ import { MarkerHoverFormatter } from '../../../scripts/markers/markerHoverFormat
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Strings } from '../../../scripts/strings.js';
 
+const AMERICAS_PAVILION = 'Americas Pavilion';
+const AMERICAS_RESTROOM = 'Americas Restroom';
+const FIRST_AID = 'First Aid';
+const PEAKS_CAFE = 'Peaks Cafe';
+const STATION_1 = 'Station 1';
+const TUNDRA_TREK = 'Tundra Trek';
 const africanLion = 'African Lion';
 const amurTiger = 'Amur Tiger';
 const africanRainforest = 'African Rainforest';
@@ -54,16 +60,16 @@ test('Test_BuildHoverText_TestCountedItemTypes_ExpectFormattedTitles', () => {
          expected: `${africanLion} ${Strings.format.moreCount(1)}`,
       },
       {
-         items: [{ type: ItemType.PAVILION, name: 'Americas Pavilion' }],
-         expected: 'Americas Pavilion',
+         items: [{ type: ItemType.PAVILION, name: AMERICAS_PAVILION }],
+         expected: AMERICAS_PAVILION,
       },
       {
-         items: [{ type: ItemType.RESTAURANT, name: 'Peaks Cafe' }],
-         expected: 'Peaks Cafe',
+         items: [{ type: ItemType.RESTAURANT, name: PEAKS_CAFE }],
+         expected: PEAKS_CAFE,
       },
       {
-         items: [{ type: ItemType.RESTROOM, title: 'Americas Restroom' }],
-         expected: 'Americas Restroom',
+         items: [{ type: ItemType.RESTROOM, title: AMERICAS_RESTROOM }],
+         expected: AMERICAS_RESTROOM,
       },
       {
          items: [{ type: ItemType.GIFT_SHOP, name: 'Zootique' }],
@@ -78,8 +84,8 @@ test('Test_BuildHoverText_TestCountedItemTypes_ExpectFormattedTitles', () => {
          expected: 'Zoomobile',
       },
       {
-         items: [{ type: ItemType.TRANSPORTATION_STATION, name: 'Station 1' }],
-         expected: 'Station 1',
+         items: [{ type: ItemType.TRANSPORTATION_STATION, name: STATION_1 }],
+         expected: STATION_1,
       },
       {
          items: [{ type: ItemType.DRINKING_FOUNTAIN }, { type: ItemType.DRINKING_FOUNTAIN }],
@@ -94,16 +100,16 @@ test('Test_BuildHoverText_TestCountedItemTypes_ExpectFormattedTitles', () => {
          expected: Strings.map.hover.emergencyIntercom,
       },
       {
-         items: [{ type: ItemType.GUEST_SERVICE, service_type: 'First Aid' }],
-         expected: 'First Aid',
+         items: [{ type: ItemType.GUEST_SERVICE, service_type: FIRST_AID }],
+         expected: FIRST_AID,
       },
       {
          items: [{ type: ItemType.PICNIC_SITE }],
          expected: Strings.map.hover.picnicSite,
       },
       {
-         items: [{ type: ItemType.EVENT_SITE, name: 'Tundra Trek' }],
-         expected: 'Tundra Trek',
+         items: [{ type: ItemType.EVENT_SITE, name: TUNDRA_TREK }],
+         expected: TUNDRA_TREK,
       },
    ];
 

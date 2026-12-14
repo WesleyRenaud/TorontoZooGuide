@@ -8,6 +8,7 @@ import { RestroomOpenController } from '../../../../../scripts/consoleOperations
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
+const NEAR_CAFE = 'Near Cafe';
 
 function _captureOpenForm() {
    const original = EntityOpenFormController.createEntityOpenFormController;
@@ -39,7 +40,7 @@ test('Test_CreateRestroomOpenController_TestWiring_ExpectLoadOptions', () => {
 
 
 test('Test_CreateRestroomOpenController_TestSubmitOpenStatus_ExpectPayload', async () => {
-   const restroom = 'Near Cafe';
+   const restroom = NEAR_CAFE;
    const endDate = '2026-07-01';
    const capture = _captureOpenForm();
    const originalSet = ConsoleOperationsClient.setRestroomOpen;
@@ -66,7 +67,7 @@ test('Test_CreateRestroomOpenController_TestSubmitOpenStatus_ExpectPayload', asy
 
 
 test('Test_CreateRestroomOpenController_TestSuccessMessage_ExpectCatalogMessage', () => {
-   const restroom = 'Near Cafe';
+   const restroom = NEAR_CAFE;
    const capture = _captureOpenForm();
 
    using cleanup = deferCleanup(() => {

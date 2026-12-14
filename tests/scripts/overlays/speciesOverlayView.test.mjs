@@ -5,6 +5,7 @@ import { DetailImageBuilder } from '../../../scripts/assets/detailImageBuilder.j
 import { SpeciesOverlayView } from '../../../scripts/overlays/speciesOverlayView.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const AFRICA_SAVANNA = 'Africa Savanna';
 
 function _allText(node) {
    return [
@@ -36,7 +37,7 @@ installDomTestHooks();
 test('Test_BuildSpeciesContent_TestPopulatedAnimal_ExpectSections', () => {
    const species = 'African Lion';
    const latinName = 'Panthera leo';
-   const exhibit = 'Africa Savanna';
+   const exhibit = AFRICA_SAVANNA;
    const identification = 'Large cat with a mane';
 
    const fragment = SpeciesOverlayView.buildSpeciesContent({
@@ -68,7 +69,7 @@ test('Test_BuildSpeciesContent_TestPopulatedAnimal_ExpectSections', () => {
 
 test('Test_BuildSpeciesContent_TestBlankFields_ExpectOmitted', () => {
    const species = 'African Penguin';
-   const exhibit = 'Africa Savanna';
+   const exhibit = AFRICA_SAVANNA;
 
    const fragment = SpeciesOverlayView.buildSpeciesContent({
       species,

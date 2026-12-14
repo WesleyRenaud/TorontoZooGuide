@@ -10,6 +10,10 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const BAD_RANGE = 'bad range';
+const DATE_2026_06_01 = '2026-06-01';
+const MUTATION_FAILED = 'mutation failed';
+
 installDomTestHooks();
 
 
@@ -31,7 +35,7 @@ test('Test_CreateTransportationRouteController_TestShowAndSubmitSuccess_ExpectSt
    ConsoleOperationsClient.setCurrentTransportationRoute = async (payload) => {
       assert.deepEqual(payload, {
          route: 'summer',
-         startDate: '2026-06-01',
+         startDate: DATE_2026_06_01,
          endDate: null,
       });
       return { success: true, route: 'summer' };
@@ -50,7 +54,7 @@ test('Test_CreateTransportationRouteController_TestShowAndSubmitSuccess_ExpectSt
    const startDateEl = document.createElement('input');
    const summerRouteEl = document.createElement('input');
    const winterRouteEl = document.createElement('input');
-   startDateEl.value = '2026-06-01';
+   startDateEl.value = DATE_2026_06_01;
    summerRouteEl.checked = true;
    winterRouteEl.checked = false;
 
@@ -101,7 +105,7 @@ test('Test_CreateTransportationRouteController_TestValidationAndFailures_ExpectE
    ControllerHelper.hideConsolePanel = (args) => {
       hides.push(args);
    };
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -141,15 +145,15 @@ test('Test_CreateTransportationRouteController_TestValidationAndFailures_ExpectE
 
    statuses.length = 0;
    winterRouteEl.checked = true;
-   ControllerHelper.validateOptionalDateRange = () => 'bad range';
+   ControllerHelper.validateOptionalDateRange = () => BAD_RANGE;
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'bad range'));
+   assert.ok(statuses.some((entry) => entry[1] === BAD_RANGE));
 
    statuses.length = 0;
    ControllerHelper.validateOptionalDateRange = () => null;
    ConsoleOperationsClient.setCurrentTransportationRoute = async () => ({ success: false });
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    ConsoleOperationsClient.setCurrentTransportationRoute = async () => {

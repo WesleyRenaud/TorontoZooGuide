@@ -11,6 +11,13 @@ import { createDomNode } from '../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 import { createFetchMock } from '../helpers/fetchMock.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const AMERICAS_PAVILION = 'Americas Pavilion';
+const GOLDEN_LION_TAMARIN = 'Golden Lion Tamarin';
+const TWO_TOED_SLOTH = 'Two-Toed Sloth';
+const WHITE_FACED_SAKI = 'White-Faced Saki';
+
 function _installSpeciesOverlayDom() {
    const overlay = createDomNode('div', 'species-overlay hidden');
    overlay.id = 'speciesOverlay';
@@ -91,7 +98,7 @@ function _trackAllFocus() {
    };
 }
 
-const LION = Object.freeze({ species: 'African Lion', exhibit: 'Africa Savanna' });
+const LION = Object.freeze({ species: AFRICAN_LION, exhibit: AFRICA_SAVANNA });
 
 installDomTestHooks({
    before: () => {
@@ -120,8 +127,8 @@ test('Test_InitSpeciesOverlay_TestInitSpeciesOverlayOpensContentClosesFromBackdr
    const first = SpeciesFragment.initSpeciesOverlay();
 
    first.openFromAnimal({
-      species: 'African Lion',
-      exhibit: 'Africa Savanna',
+      species: AFRICAN_LION,
+      exhibit: AFRICA_SAVANNA,
       identification: 'Large cat with a mane',
    });
 
@@ -142,7 +149,7 @@ test('Test_InitSpeciesOverlay_TestInitSpeciesOverlayOpensContentClosesFromBackdr
 test('Test_OpenAnimalSpeciesOverlay_TestSingleLinked_ExpectNoNav', () => {
    const content = document.getElementById('speciesOverlay')
       ?.querySelector('.species-overlay-content');
-   const africanLion = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const africanLion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
 
    SpeciesFragment.openAnimalSpeciesOverlay(africanLion, {
       linkedAnimals: [africanLion],
@@ -155,9 +162,9 @@ test('Test_OpenAnimalSpeciesOverlay_TestSingleLinked_ExpectNoNav', () => {
 test('Test_OpenAnimalSpeciesOverlay_TestMultipleLinked_ExpectNav', () => {
    const content = document.getElementById('speciesOverlay')
       ?.querySelector('.species-overlay-content');
-   const tamarin = { species: 'Golden Lion Tamarin', exhibit: 'Americas Pavilion' };
-   const sloth = { species: 'Two-Toed Sloth', exhibit: 'Americas Pavilion' };
-   const saki = { species: 'White-Faced Saki', exhibit: 'Americas Pavilion' };
+   const tamarin = { species: GOLDEN_LION_TAMARIN, exhibit: AMERICAS_PAVILION };
+   const sloth = { species: TWO_TOED_SLOTH, exhibit: AMERICAS_PAVILION };
+   const saki = { species: WHITE_FACED_SAKI, exhibit: AMERICAS_PAVILION };
    const linkedAnimals = [tamarin, sloth, saki];
 
    SpeciesFragment.openAnimalSpeciesOverlay(tamarin, { linkedAnimals });
@@ -175,9 +182,9 @@ test('Test_Species_TestSpeciesOverlayNextArrowFetchesAndSwapsTo_ExpectOk', async
    const content = document.getElementById('speciesOverlay')
       ?.querySelector('.species-overlay-content');
    const requests = [];
-   const tamarin = { species: 'Golden Lion Tamarin', exhibit: 'Americas Pavilion' };
-   const sloth = { species: 'Two-Toed Sloth', exhibit: 'Americas Pavilion' };
-   const saki = { species: 'White-Faced Saki', exhibit: 'Americas Pavilion' };
+   const tamarin = { species: GOLDEN_LION_TAMARIN, exhibit: AMERICAS_PAVILION };
+   const sloth = { species: TWO_TOED_SLOTH, exhibit: AMERICAS_PAVILION };
+   const saki = { species: WHITE_FACED_SAKI, exhibit: AMERICAS_PAVILION };
    const linkedAnimals = [tamarin, sloth, saki];
 
    globalThis.fetch = createFetchMock({
@@ -226,8 +233,8 @@ test('Test_InitSpeciesOverlay_TestCloseMissingRenderNavigateGuards_ExpectHandled
    const controller = SpeciesFragment.initSpeciesOverlay();
 
    controller.openFromAnimal({
-      species: 'African Lion',
-      exhibit: 'Africa Savanna',
+      species: AFRICAN_LION,
+      exhibit: AFRICA_SAVANNA,
       identification: 'Large cat',
    });
    assert.equal(overlay?.classList.contains('hidden'), false);
@@ -244,8 +251,8 @@ test('Test_InitSpeciesOverlay_TestCloseMissingRenderNavigateGuards_ExpectHandled
       closeButton: null,
    }));
    controller.openFromAnimal({
-      species: 'African Lion',
-      exhibit: 'Africa Savanna',
+      species: AFRICAN_LION,
+      exhibit: AFRICA_SAVANNA,
    });
    resolveOverlayElements.mock.restore();
 
@@ -258,8 +265,8 @@ test('Test_InitSpeciesOverlay_TestCloseMissingRenderNavigateGuards_ExpectHandled
       return header;
    });
    controller.openFromAnimal({
-      species: 'African Lion',
-      exhibit: 'Africa Savanna',
+      species: AFRICAN_LION,
+      exhibit: AFRICA_SAVANNA,
    });
    createOverlayHeader.mock.restore();
 
@@ -274,8 +281,8 @@ test('Test_InitSpeciesOverlay_TestCloseMissingRenderNavigateGuards_ExpectHandled
       return fetchCount === 1
          ? null
          : {
-            species: 'Two-Toed Sloth',
-            exhibit: 'Americas Pavilion',
+            species: TWO_TOED_SLOTH,
+            exhibit: AMERICAS_PAVILION,
          };
    };
 
@@ -285,13 +292,13 @@ test('Test_InitSpeciesOverlay_TestCloseMissingRenderNavigateGuards_ExpectHandled
 
    controller.openFromAnimal(
       {
-         species: 'Golden Lion Tamarin',
-         exhibit: 'Americas Pavilion',
+         species: GOLDEN_LION_TAMARIN,
+         exhibit: AMERICAS_PAVILION,
       },
       {
          linkedAnimals: [
-            { species: 'Golden Lion Tamarin', exhibit: 'Americas Pavilion' },
-            { species: 'Two-Toed Sloth', exhibit: 'Americas Pavilion' },
+            { species: GOLDEN_LION_TAMARIN, exhibit: AMERICAS_PAVILION },
+            { species: TWO_TOED_SLOTH, exhibit: AMERICAS_PAVILION },
          ],
       }
    );
@@ -310,13 +317,13 @@ test('Test_InitSpeciesOverlay_TestCloseMissingRenderNavigateGuards_ExpectHandled
       });
       return {
          species: 'Stale Animal',
-         exhibit: 'Americas Pavilion',
+         exhibit: AMERICAS_PAVILION,
       };
    };
    nextButton.click();
    controller.openFromAnimal({
-      species: 'Golden Lion Tamarin',
-      exhibit: 'Americas Pavilion',
+      species: GOLDEN_LION_TAMARIN,
+      exhibit: AMERICAS_PAVILION,
    });
    resolveStale();
    await new Promise((resolve) => setTimeout(resolve, 0));
@@ -462,8 +469,8 @@ test('Test_Navigate_TestFocusOnNextButton_ExpectFocusOnNewNextButton', async () 
    _trackAllFocus();
    const content = document.getElementById('speciesOverlay')
       ?.querySelector('.species-overlay-content');
-   const tamarin = { species: 'Golden Lion Tamarin', exhibit: 'Americas Pavilion' };
-   const sloth = { species: 'Two-Toed Sloth', exhibit: 'Americas Pavilion' };
+   const tamarin = { species: GOLDEN_LION_TAMARIN, exhibit: AMERICAS_PAVILION };
+   const sloth = { species: TWO_TOED_SLOTH, exhibit: AMERICAS_PAVILION };
    globalThis.fetch = createFetchMock({
       '/get-animal-information': () => _animalPayload({ ...sloth, identification: 'Slow' }),
    });

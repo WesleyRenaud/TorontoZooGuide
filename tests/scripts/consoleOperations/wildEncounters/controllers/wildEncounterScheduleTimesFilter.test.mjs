@@ -8,24 +8,31 @@ import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { ConsoleScheduleTimesCheckboxFieldBuilder } from '../../../../../scripts/consoleOperations/templates/consoleScheduleTimesCheckboxFieldBuilder.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 
+const AFRICAN_RAINFOREST = 'African Rainforest';
+const ENCOUNTER_TIMES = 'Encounter times';
+const TIME_1_30_AM = '1:30 AM';
+const TIME_2_00_PM = '2:00 PM';
+const TIME_3_30_PM = '3:30 PM';
+const TIME_4_00_PM = '4:00 PM';
+
 installDomTestHooks();
 
 
 test('Test_CreateWildEncounterScheduleTimesFilterController_TestSelectedEncounter_ExpectTimesLoaded', async () => {
    const wildEncounterEl = document.createElement('select');
    const fieldEl = ConsoleScheduleTimesCheckboxFieldBuilder.createScheduleTimesCheckboxField({
-      label: 'Encounter times',
+      label: ENCOUNTER_TIMES,
       inputId: 'testWildEncounterScheduleTimes',
    });
    const timesEl = fieldEl.querySelector('.console-operations-schedule-times-list');
-   wildEncounterEl.value = 'African Rainforest';
+   wildEncounterEl.value = AFRICAN_RAINFOREST;
 
    const controller = WildEncounterScheduleTimesFilter.createWildEncounterScheduleTimesFilterController({
       wildEncounterEl,
       timesEl,
       loadScheduleTimes: async ({ wildEncounter }) => {
-         assert.equal(wildEncounter, 'African Rainforest');
-         return [ '2:00 PM', '3:30 PM' ];
+         assert.equal(wildEncounter, AFRICAN_RAINFOREST);
+         return [ TIME_2_00_PM, TIME_3_30_PM ];
       },
    });
 
@@ -39,8 +46,8 @@ test('Test_CreateWildEncounterScheduleTimesFilterController_TestSelectedEncounte
 
    assert.equal(timesEl.hidden, false);
    assert.equal(checkboxes.length, 2);
-   assert.equal(checkboxes.at(Position.FIRST).value, '2:00 PM');
-   assert.equal(checkboxes.at(Position.SECOND).value, '3:30 PM');
+   assert.equal(checkboxes.at(Position.FIRST).value, TIME_2_00_PM);
+   assert.equal(checkboxes.at(Position.SECOND).value, TIME_3_30_PM);
    assert.equal(checkboxes.at(Position.FIRST).checked, false);
 });
 
@@ -48,33 +55,33 @@ test('Test_CreateWildEncounterScheduleTimesFilterController_TestSelectedEncounte
 test('Test_CreateWildEncounterScheduleTimesFilterController_TestSingleTime_ExpectAutoSelect', async () => {
    const wildEncounterEl = document.createElement('select');
    const fieldEl = ConsoleScheduleTimesCheckboxFieldBuilder.createScheduleTimesCheckboxField({
-      label: 'Encounter times',
+      label: ENCOUNTER_TIMES,
       inputId: 'testWildEncounterScheduleTimesSingle',
    });
    const timesEl = fieldEl.querySelector('.console-operations-schedule-times-list');
-   wildEncounterEl.value = 'African Rainforest';
+   wildEncounterEl.value = AFRICAN_RAINFOREST;
 
    const controller = WildEncounterScheduleTimesFilter.createWildEncounterScheduleTimesFilterController({
       wildEncounterEl,
       timesEl,
-      loadScheduleTimes: async () => [ '1:30 AM' ],
+      loadScheduleTimes: async () => [ TIME_1_30_AM ],
    });
 
    await controller.refresh();
 
    assert.equal(
       timesEl.querySelector('.console-operations-schedule-times-single')?.textContent,
-      '1:30 AM'
+      TIME_1_30_AM
    );
 
-   assert.deepEqual(ScheduleTimesCheckboxField.getSelectedScheduleTimes(timesEl), [ '1:30 AM' ]);
+   assert.deepEqual(ScheduleTimesCheckboxField.getSelectedScheduleTimes(timesEl), [ TIME_1_30_AM ]);
 });
 
 
 test('Test_CreateWildEncounterScheduleTimesFilterController_TestDefaultLoaderClearAndError_ExpectHandled', async () => {
    const wildEncounterEl = document.createElement('select');
    const fieldEl = ConsoleScheduleTimesCheckboxFieldBuilder.createScheduleTimesCheckboxField({
-      label: 'Encounter times',
+      label: ENCOUNTER_TIMES,
       inputId: 'testWildEncounterScheduleTimesDefault',
    });
    const timesEl = fieldEl.querySelector('.console-operations-schedule-times-list');
@@ -84,7 +91,7 @@ test('Test_CreateWildEncounterScheduleTimesFilterController_TestDefaultLoaderCle
    const originalGet = ConsoleOperationsClient.getWildEncounterScheduleTimes;
    ConsoleOperationsClient.getWildEncounterScheduleTimes = async ({ wildEncounter }) => {
       assert.equal(wildEncounter, 'Giraffe');
-      return { times: [ '4:00 PM' ] };
+      return { times: [ TIME_4_00_PM ] };
    };
 
    using cleanup = deferCleanup(() => {
@@ -98,7 +105,7 @@ test('Test_CreateWildEncounterScheduleTimesFilterController_TestDefaultLoaderCle
 
    wildEncounterEl.value = 'Giraffe';
    await controller.refresh();
-   assert.deepEqual(ScheduleTimesCheckboxField.getSelectedScheduleTimes(timesEl), [ '4:00 PM' ]);
+   assert.deepEqual(ScheduleTimesCheckboxField.getSelectedScheduleTimes(timesEl), [ TIME_4_00_PM ]);
 
    controller.clear();
    assert.deepEqual(ScheduleTimesCheckboxField.getSelectedScheduleTimes(timesEl), []);

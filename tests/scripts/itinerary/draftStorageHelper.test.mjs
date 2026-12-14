@@ -9,6 +9,9 @@ import { StorageKeys } from '../../../scripts/itinerary/storageKeys.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { createLocalStorageMock } from '../helpers/localStorageMock.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const CANADIAN_DOMAIN = 'Canadian Domain';
+
 beforeEach(() => {
    globalThis.localStorage = createLocalStorageMock();
 });
@@ -25,7 +28,7 @@ test('Test_WriteItineraryAnimalDraft_TestAnimals_ExpectNormalizedSaved', () => {
          ? { species: animal.species, id: animal.species }
          : null
    );
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
 
    using cleanup = deferCleanup(() => {
       RegionStore.makeSelectedAnimal = originalMake;
@@ -51,7 +54,7 @@ test('Test_PruneSelectedExhibitsWithoutAnimals_TestMissing_ExpectFiltered', () =
    ]);
    const originalExhibits = RegionStore.getExhibitNamesFromAnimals;
    RegionStore.getExhibitNamesFromAnimals = () => [keptExhibit];
-   const animals = [{ species: 'African Lion' }];
+   const animals = [{ species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       RegionStore.getExhibitNamesFromAnimals = originalExhibits;
@@ -67,7 +70,7 @@ test('Test_PruneSelectedExhibitsWithoutAnimals_TestMissing_ExpectFiltered', () =
 
 
 test('Test_SyncSelectedExhibitsFromItinerary_TestArray_ExpectSaved', () => {
-   const exhibit = 'Canadian Domain';
+   const exhibit = CANADIAN_DOMAIN;
    const itinerary = { selectedExhibits: [exhibit] };
 
    DraftStorageHelper.syncSelectedExhibitsFromItinerary(itinerary);
@@ -80,7 +83,7 @@ test('Test_SyncSelectedExhibitsFromItinerary_TestArray_ExpectSaved', () => {
 
 
 test('Test_SyncSelectedExhibitsFromItinerary_TestMissing_ExpectUnchanged', () => {
-   const exhibit = 'Canadian Domain';
+   const exhibit = CANADIAN_DOMAIN;
    DraftStorageHelper.syncSelectedExhibitsFromItinerary({
       selectedExhibits: [exhibit],
    });

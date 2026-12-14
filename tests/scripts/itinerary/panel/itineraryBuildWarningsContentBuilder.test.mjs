@@ -13,6 +13,9 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const AMUR_TIGER = 'Amur Tiger';
+const TIME_11_00_AM = '11:00 AM';
+
 ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
    suppressedErrorTypes: [],
 });
@@ -108,8 +111,8 @@ test('Test_AsSections_TestSingleSection_ExpectWrapped', () => {
 
 
 test('Test_BuildGuardiansTalkUnscheduleSection_TestWithTime_ExpectSection', () => {
-   const talkName = 'Amur Tiger';
-   const talkTime = '11:00 AM';
+   const talkName = AMUR_TIGER;
+   const talkTime = TIME_11_00_AM;
    const original = GuardiansTalkUnscheduleFragment.getPrimaryGuardiansTalkFromUnscheduleIssues;
    GuardiansTalkUnscheduleFragment.getPrimaryGuardiansTalkFromUnscheduleIssues = () => ({
       talkName,
@@ -131,7 +134,7 @@ test('Test_BuildGuardiansTalkUnscheduleSection_TestWithTime_ExpectSection', () =
 
 
 test('Test_BuildGuardiansTalkUnscheduleSection_TestWithoutTime_ExpectOverlapMessage', () => {
-   const talkName = 'Amur Tiger';
+   const talkName = AMUR_TIGER;
    const original = GuardiansTalkUnscheduleFragment.getPrimaryGuardiansTalkFromUnscheduleIssues;
    GuardiansTalkUnscheduleFragment.getPrimaryGuardiansTalkFromUnscheduleIssues = () => ({
       talkName,
@@ -204,8 +207,8 @@ test('Test_BuildWildEncounterUnscheduleSection_TestWithoutTime_ExpectMessage', (
 
 
 test('Test_BuildGuardiansTalkWithoutAnimalSections_TestTalks_ExpectMessages', () => {
-   const talkName = 'Amur Tiger';
-   const talkTime = '11:00 AM';
+   const talkName = AMUR_TIGER;
+   const talkTime = TIME_11_00_AM;
    const secondTalkName = 'African Lion';
    const originalTalks = GuardiansTalkWithoutAnimalFragment.getGuardiansTalksFromWithoutAnimalIssues;
    GuardiansTalkWithoutAnimalFragment.getGuardiansTalksFromWithoutAnimalIssues = () => [

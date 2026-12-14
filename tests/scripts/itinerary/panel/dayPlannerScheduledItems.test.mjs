@@ -12,6 +12,34 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
 import { TransportationScheduleItemKey } from '../../../../scripts/itinerary/selectors/transportationSelector/transportationScheduleItemKey.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION_AFRICA_SAVANNA = 'African Lion||Africa Savanna';
+const AFRICAN_PENGUIN = 'African Penguin';
+const AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const AFRICA_ZOOMOBILE_STATION = 'Africa Zoomobile Station';
+const CANADIAN_DOMAIN = 'Canadian Domain';
+const CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station';
+const EURASIA_ZOOMOBILE_STATION = 'Eurasia Zoomobile Station';
+const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
+const MASAI_GIRAFFE = 'Masai Giraffe';
+const TIME_10_34_AM = '10:34 AM';
+const TIME_10_49_AM = '10:49 AM';
+const TIME_11_00_AM = '11:00 AM';
+const TIME_11_04_AM = '11:04 AM';
+const TIME_11_19_AM = '11:19 AM';
+const TIME_11_30_AM = '11:30 AM';
+const TIME_12_15_PM = '12:15 PM';
+const TIME_2_00_PM = '2:00 PM';
+const TIME_2_30_PM = '2:30 PM';
+const TIME_2_40_PM = '2:40 PM';
+const TIME_3_00_PM = '3:00 PM';
+const TIME_9_00_AM = '9:00 AM';
+const TIME_9_20_AM = '9:20 AM';
+const TIME_9_30_AM = '9:30 AM';
+const TUNDRA_ZOOMOBILE_STATION = 'Tundra Zoomobile Station';
+const WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla';
+
 installDomTestHooks();
 
 test('Test_ResolveScheduledPillOptions_TestPureTransportations_ExpectHideUnschedule', () => {
@@ -22,8 +50,8 @@ test('Test_ResolveScheduledPillOptions_TestPureTransportations_ExpectHideUnsched
          item: {
             name: 'Zoomobile',
             added_as_attraction: false,
-            start_time: '2:30 PM',
-            end_time: '3:00 PM',
+            start_time: TIME_2_30_PM,
+            end_time: TIME_3_00_PM,
          },
       },
       {
@@ -50,8 +78,8 @@ test('Test_ResolveScheduledPillOptions_TestAddedAsAttraction_ExpectKeepUnschedul
          item: {
             name: 'Zoomobile',
             added_as_attraction: true,
-            start_time: '2:30 PM',
-            end_time: '3:00 PM',
+            start_time: TIME_2_30_PM,
+            end_time: TIME_3_00_PM,
          },
       },
       {
@@ -71,7 +99,7 @@ test('Test_ResolveScheduledPillOptions_TestAddedAsAttraction_ExpectKeepUnschedul
 test('Test_ResolveGroupedScheduledPillOptions_TestGroupedPills_ExpectMergedMenus', () => {
    const options = DayPlannerScheduledPillOptions.resolveGroupedScheduledPillOptions(
       [
-         makeScheduledItem('African Lion', 570),
+         makeScheduledItem(AFRICAN_LION, 570),
          makeScheduledItem('Cheetah', 570),
       ],
       {
@@ -152,7 +180,7 @@ test('Test_ResolveScheduledPillOptions_TestAnimalsAndTalks_ExpectRemove', () => 
    const animalOptions = DayPlannerScheduledPillOptions.resolveScheduledPillOptions(
       {
          scheduleItemKind: 'animals',
-         scheduleItemKey: 'African Lion||Africa Savanna',
+         scheduleItemKey: AFRICAN_LION_AFRICA_SAVANNA,
       },
       {
          onRemoveItineraryItem: (request) => {
@@ -166,13 +194,13 @@ test('Test_ResolveScheduledPillOptions_TestAnimalsAndTalks_ExpectRemove', () => 
 
    assert.deepEqual(removeRequests, [{
       itemType: 'animals',
-      key: 'African Lion||Africa Savanna',
+      key: AFRICAN_LION_AFRICA_SAVANNA,
    }]);
 
    const amurTigerTalkKey = new GuardiansTalkScheduleItemKey(
       'Amur Tiger',
       '1:30 PM',
-      '2:00 PM'
+      TIME_2_00_PM
    ).toWire();
    const talkOptions = DayPlannerScheduledPillOptions.resolveScheduledPillOptions(
       {
@@ -204,15 +232,15 @@ test('Test_BuildScheduledItemRowsContext_TestSeparateViewingSpots_ExpectDistinct
       {
          animals: [
             {
-               species: 'Western Lowland Gorilla',
-               exhibit: 'African Rainforest Pavilion',
+               species: WESTERN_LOWLAND_GORILLA,
+               exhibit: AFRICAN_RAINFOREST_PAVILION,
                enclosure_name: 'Indoor',
-               start_time: '9:30 AM',
+               start_time: TIME_9_30_AM,
                end_time: '9:35 AM',
             },
             {
-               species: 'Western Lowland Gorilla',
-               exhibit: 'African Rainforest Pavilion',
+               species: WESTERN_LOWLAND_GORILLA,
+               exhibit: AFRICAN_RAINFOREST_PAVILION,
                enclosure_name: 'Outdoor',
                start_time: '9:40 AM',
                end_time: '9:45 AM',
@@ -246,16 +274,16 @@ test('Test_BuildScheduledItemRowsContext_TestCoveredByTalk_ExpectOmitPillKeepSch
       {
          animals: [
             {
-               species: 'African Lion',
-               exhibit: 'Africa Savanna',
+               species: AFRICAN_LION,
+               exhibit: AFRICA_SAVANNA,
                enclosure_name: null,
-               start_time: '11:00 AM',
-               end_time: '11:30 AM',
+               start_time: TIME_11_00_AM,
+               end_time: TIME_11_30_AM,
                covered_by_talk: true,
             },
             {
                species: 'Cheetah',
-               exhibit: 'Africa Savanna',
+               exhibit: AFRICA_SAVANNA,
                enclosure_name: null,
                start_time: '11:40 AM',
                end_time: '11:45 AM',
@@ -303,20 +331,20 @@ test('Test_BuildScheduledItemRowsContext_TestStationRange_ExpectRendered', () =>
                name: 'Zoomobile',
                added_as_attraction: false,
                bulk_transit_evaluated: true,
-               start_time: '2:30 PM',
-               end_time: '3:00 PM',
+               start_time: TIME_2_30_PM,
+               end_time: TIME_3_00_PM,
                legs: [
                   {
                      from_station: 'Main Station',
-                     to_station: 'Canadian Domain',
-                     start_time: '2:30 PM',
-                     end_time: '2:40 PM',
+                     to_station: CANADIAN_DOMAIN,
+                     start_time: TIME_2_30_PM,
+                     end_time: TIME_2_40_PM,
                   },
                   {
-                     from_station: 'Canadian Domain',
+                     from_station: CANADIAN_DOMAIN,
                      to_station: 'Wildlife Health',
-                     start_time: '2:40 PM',
-                     end_time: '3:00 PM',
+                     start_time: TIME_2_40_PM,
+                     end_time: TIME_3_00_PM,
                   },
                ],
             },
@@ -354,44 +382,44 @@ test('Test_BuildScheduledItemRowsContext_TestDiscontinuousRides_ExpectSplitPills
                name: 'Zoomobile',
                added_as_attraction: false,
                bulk_transit_evaluated: true,
-               start_time: '9:00 AM',
-               end_time: '11:19 AM',
+               start_time: TIME_9_00_AM,
+               end_time: TIME_11_19_AM,
                legs: [
                   {
-                     from_station: 'Main Zoomobile Station',
-                     to_station: 'Canadian Domain Zoomobile Station',
-                     start_time: '9:00 AM',
-                     end_time: '9:20 AM',
+                     from_station: MAIN_ZOOMOBILE_STATION,
+                     to_station: CANADIAN_DOMAIN_ZOOMOBILE_STATION,
+                     start_time: TIME_9_00_AM,
+                     end_time: TIME_9_20_AM,
                   },
                   {
-                     from_station: 'Canadian Domain Zoomobile Station',
-                     to_station: 'Africa Zoomobile Station',
-                     start_time: '9:20 AM',
-                     end_time: '9:30 AM',
+                     from_station: CANADIAN_DOMAIN_ZOOMOBILE_STATION,
+                     to_station: AFRICA_ZOOMOBILE_STATION,
+                     start_time: TIME_9_20_AM,
+                     end_time: TIME_9_30_AM,
                   },
                   {
-                     from_station: 'Canadian Domain Zoomobile Station',
-                     to_station: 'Africa Zoomobile Station',
+                     from_station: CANADIAN_DOMAIN_ZOOMOBILE_STATION,
+                     to_station: AFRICA_ZOOMOBILE_STATION,
                      start_time: '10:24 AM',
-                     end_time: '10:34 AM',
+                     end_time: TIME_10_34_AM,
                   },
                   {
-                     from_station: 'Africa Zoomobile Station',
-                     to_station: 'Tundra Zoomobile Station',
-                     start_time: '10:34 AM',
-                     end_time: '10:49 AM',
+                     from_station: AFRICA_ZOOMOBILE_STATION,
+                     to_station: TUNDRA_ZOOMOBILE_STATION,
+                     start_time: TIME_10_34_AM,
+                     end_time: TIME_10_49_AM,
                   },
                   {
-                     from_station: 'Tundra Zoomobile Station',
-                     to_station: 'Eurasia Zoomobile Station',
-                     start_time: '10:49 AM',
-                     end_time: '11:04 AM',
+                     from_station: TUNDRA_ZOOMOBILE_STATION,
+                     to_station: EURASIA_ZOOMOBILE_STATION,
+                     start_time: TIME_10_49_AM,
+                     end_time: TIME_11_04_AM,
                   },
                   {
-                     from_station: 'Eurasia Zoomobile Station',
-                     to_station: 'Main Zoomobile Station',
-                     start_time: '11:04 AM',
-                     end_time: '11:19 AM',
+                     from_station: EURASIA_ZOOMOBILE_STATION,
+                     to_station: MAIN_ZOOMOBILE_STATION,
+                     start_time: TIME_11_04_AM,
+                     end_time: TIME_11_19_AM,
                   },
                ],
             },
@@ -430,19 +458,19 @@ test('Test_BuildScheduledItemRowsContext_TestTrimmedGuardiansTalk_ExpectSchedule
          attractions: [],
          guardiansTalks: [
             {
-               name: 'African Penguin',
-               location: 'Africa Savanna',
-               start_time: '12:15 PM',
+               name: AFRICAN_PENGUIN,
+               location: AFRICA_SAVANNA,
+               start_time: TIME_12_15_PM,
                end_time: '12:30 PM',
                maximum_duration: 30,
             },
          ],
          wildEncounters: [
             {
-               name: 'Masai Giraffe',
+               name: MASAI_GIRAFFE,
                meeting_spot: 'Wild Encounter - Africa Meeting Spot',
-               start_time: '11:30 AM',
-               end_time: '12:15 PM',
+               start_time: TIME_11_30_AM,
+               end_time: TIME_12_15_PM,
                maximum_duration: 45,
             },
          ],
@@ -453,8 +481,8 @@ test('Test_BuildScheduledItemRowsContext_TestTrimmedGuardiansTalk_ExpectSchedule
    );
 
    const items = [...context.itemsByStart.values()].flat();
-   const talk = items.find((item) => item.label === 'African Penguin');
-   const encounter = items.find((item) => item.label === 'Masai Giraffe');
+   const talk = items.find((item) => item.label === AFRICAN_PENGUIN);
+   const encounter = items.find((item) => item.label === MASAI_GIRAFFE);
 
    assert.equal(talk?.maximumDuration, 15);
    assert.equal(encounter?.maximumDuration, 45);
@@ -468,10 +496,10 @@ test('Test_BuildScheduledItemRowsContext_TestMissingScheduledDuration_ExpectCata
          attractions: [],
          guardiansTalks: [
             {
-               name: 'African Penguin',
-               location: 'Africa Savanna',
-               start_time: '12:15 PM',
-               end_time: '12:15 PM',
+               name: AFRICAN_PENGUIN,
+               location: AFRICA_SAVANNA,
+               start_time: TIME_12_15_PM,
+               end_time: TIME_12_15_PM,
                maximum_duration: 30,
             },
          ],
@@ -483,7 +511,7 @@ test('Test_BuildScheduledItemRowsContext_TestMissingScheduledDuration_ExpectCata
    );
 
    const talk = [...context.itemsByStart.values()].flat()
-      .find((item) => item.label === 'African Penguin');
+      .find((item) => item.label === AFRICAN_PENGUIN);
 
    assert.equal(talk?.maximumDuration, 30);
 });
@@ -525,7 +553,7 @@ test('Test_BuildScheduledItemRowsContext_TestDeletedGuardiansTalks_ExpectOmitted
             {
                name: 'North American River Otter',
                location: 'Americas Pavilion',
-               start_time: '2:00 PM',
+               start_time: TIME_2_00_PM,
                end_time: '2:15 PM',
                maximum_duration: 15,
                is_deleted: true,
@@ -547,19 +575,19 @@ test('Test_BuildScheduledItemRowsContext_TestTalksAttractionsAndFilters_ExpectRo
    const context = DayPlannerScheduledItems.buildScheduledItemRowsContext(
       {
          animals: [
-            { species: 'Cheetah', exhibit: 'Africa Savanna' },
+            { species: 'Cheetah', exhibit: AFRICA_SAVANNA },
          ],
          attractions: [
             {
                name: 'Conservation Carousel',
-               start_time: '11:00 AM',
+               start_time: TIME_11_00_AM,
                end_time: '11:20 AM',
             },
          ],
          guardiansTalks: [
             {
-               name: 'African Lion',
-               location: 'Africa Savanna',
+               name: AFRICAN_LION,
+               location: AFRICA_SAVANNA,
                start_time: '1:00 PM',
                end_time: '1:15 PM',
                maximum_duration: 15,
@@ -569,7 +597,7 @@ test('Test_BuildScheduledItemRowsContext_TestTalksAttractionsAndFilters_ExpectRo
             {
                name: 'Kangaroo',
                meeting_spot: 'Eurasia',
-               start_time: '3:00 PM',
+               start_time: TIME_3_00_PM,
                end_time: '3:45 PM',
                maximum_duration: 45,
             },
@@ -645,8 +673,8 @@ test('Test_BuildUnscheduledItinerary_TestTransportationOnlyAnimals_ExpectOmitted
 
    assert.deepEqual(DayPlannerScheduledItems.buildUnscheduledItinerary({
       animals: [
-         { species: 'African Lion' },
-         { species: 'Masai Giraffe', added_by_transportation: true },
+         { species: AFRICAN_LION },
+         { species: MASAI_GIRAFFE, added_by_transportation: true },
       ],
-   }).animals, [{ species: 'African Lion' }]);
+   }).animals, [{ species: AFRICAN_LION }]);
 });

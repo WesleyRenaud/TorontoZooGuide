@@ -26,6 +26,18 @@ import {
 import { Strings } from '../../../scripts/strings.js';
 import { ItineraryServiceFormatter } from '../../../scripts/itinerary/itineraryServiceFormatter.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_RAINFOREST = 'African Rainforest';
+const AFRICAN_SAVANNA = 'African Savanna';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_06_20 = '2026-06-20';
+const TIME_09_00 = '09:00';
+const TIME_09_30 = '09:30';
+const TIME_14_00 = '14:00';
+const TIME_14_30 = '14:30';
+const TIME_14_45 = '14:45';
+
 installItineraryServiceTestHooks();
 
 
@@ -47,7 +59,7 @@ function _withNoSavedItinerary(handler) {
 
 test('Test_DispatchItineraryUpdated_TestItinerary_ExpectCustomEvent', () => {
    const events = [];
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const itinerary = { date };
    window.dispatchEvent = (event) => {
       events.push(event);
@@ -82,7 +94,7 @@ test('Test_DispatchScheduleItineraryItemResult_TestMissingItinerary_ExpectNoOp',
 test('Test_DispatchScheduleItineraryItemResult_TestWithItinerary_ExpectNormalizedDispatch', () => {
    const originalNormalize = ItineraryNormalizer.normalizeItineraryFromApiResult;
    const originalDispatch = ItineraryService.dispatchItineraryUpdated;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const calls = [];
    ItineraryNormalizer.normalizeItineraryFromApiResult = (result) => ({
       ...result.itinerary,
@@ -110,7 +122,7 @@ test('Test_GetItinerary_TestApiResult_ExpectNormalized', async () => {
    const originalContext = ItinerarySearchContext.getItineraryDateSearchContext;
    const originalRequest = ItineraryClient.getItineraryRequest;
    const originalNormalize = ItineraryNormalizer.normalizeItineraryFromApiResult;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const normalized = { date, animals: [] };
    ItineraryServiceHelper.fetchSavedItineraryVisitDate = async () => date;
    ItinerarySearchContext.getItineraryDateSearchContext = async () => ({ temp: null });
@@ -155,7 +167,7 @@ test('Test_GetZooHours_TestInvalidMonth_ExpectNull', async () => {
    const originalMonth = VisitDateValidator.getMonth;
    const originalDay = VisitDateValidator.getDay;
    const originalYear = VisitDateValidator.getYear;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    VisitDateValidator.getMonth = () => null;
    VisitDateValidator.getDay = () => 15;
    VisitDateValidator.getYear = () => 2026;
@@ -177,11 +189,11 @@ test('Test_GetZooHours_TestValidDate_ExpectHours', async () => {
    const originalDay = VisitDateValidator.getDay;
    const originalYear = VisitDateValidator.getYear;
    const originalRequest = ItineraryClient.getZooHoursRequest;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const day = 15;
    const month = 'JUN';
    const year = 2026;
-   const openTime = '09:30';
+   const openTime = TIME_09_30;
    const closeTime = '19:00';
    VisitDateValidator.getMonth = () => month;
    VisitDateValidator.getDay = () => day;
@@ -242,7 +254,7 @@ test('Test_BulkScheduleItinerary_TestError_ExpectMessagePayload', async () => {
    const originalRequest = ItineraryClient.bulkScheduleItineraryRequest;
    const originalSuccess = ItineraryErrorTypes.isItinerarySuccess;
    const originalResolve = ItineraryErrorTypes.resolveItineraryErrorMessage;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const errorType = ItineraryErrorType.BULK_SCHEDULE_ITINERARY_ALREADY_SCHEDULED;
    const message = 'already scheduled';
    const issues = [{ code: 'scheduled' }];
@@ -275,7 +287,7 @@ test('Test_BulkScheduleItinerary_TestSuccess_ExpectNormalizedItinerary', async (
    const originalSuccess = ItineraryErrorTypes.isItinerarySuccess;
    const originalNormalize = ItineraryNormalizer.normalizeItineraryFromApiResult;
    const originalDispatch = ItineraryService.dispatchItineraryUpdated;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const issues = [];
    const normalized = { date, animals: [] };
    const dispatches = [];
@@ -315,7 +327,7 @@ test('Test_UnscheduleAllItineraryItems_TestError_ExpectMessagePayload', async ()
    const originalRequest = ItineraryClient.unscheduleAllItineraryItemsRequest;
    const originalSuccess = ItineraryErrorTypes.isItinerarySuccess;
    const originalResolve = ItineraryErrorTypes.resolveItineraryErrorMessage;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const errorType = 'empty';
    const message = 'nothing scheduled';
    ItineraryServiceHelper.fetchSavedItineraryVisitDate = async () => date;
@@ -346,7 +358,7 @@ test('Test_UnscheduleAllItineraryItems_TestSuccess_ExpectNormalizedItinerary', a
    const originalSuccess = ItineraryErrorTypes.isItinerarySuccess;
    const originalNormalize = ItineraryNormalizer.normalizeItineraryFromApiResult;
    const originalDispatch = ItineraryService.dispatchItineraryUpdated;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const normalized = { date };
    ItineraryServiceHelper.fetchSavedItineraryVisitDate = async () => date;
    ItinerarySearchContext.getItineraryDateSearchContext = async () => ({ temp: null });
@@ -379,7 +391,7 @@ test('Test_AcceptItinerary_TestKeepLists_ExpectNormalized', async () => {
    const originalRequest = ItineraryClient.acceptItineraryRequest;
    const originalNormalize = ItineraryNormalizer.normalizeItineraryFromApiResult;
    const originalDispatch = ItineraryService.dispatchItineraryUpdated;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const animalsToKeep = ['Lion'];
    const attractionsToKeep = ['Carousel'];
    const normalized = { date, accepted: true };
@@ -415,9 +427,9 @@ test('Test_AcceptItinerary_TestKeepLists_ExpectNormalized', async () => {
 
 
 test('Test_ItineraryService_TestItineraryServiceGetItineraryNormalizesSavedItineraryResponses_ExpectOk', async () => {
-   const date = '2026-06-15';
-   const species = 'African Lion';
-   const exhibit = 'African Savanna';
+   const date = DATE_2026_06_15;
+   const species = AFRICAN_LION;
+   const exhibit = AFRICAN_SAVANNA;
    globalThis.fetch = async (url) => {
       if (url === '/get-itinerary-date') {
          return mockJsonResponse({ date });
@@ -481,8 +493,8 @@ test('Test_ItineraryService_TestItineraryServiceClearItineraryDispatchesClearedI
 
 
 test('Test_ItineraryService_TestItineraryServiceBulkScheduleItineraryReturnsNormalizedItineraryAndIssues_ExpectOk', async () => {
-   const date = '2026-06-15';
-   const species = 'African Lion';
+   const date = DATE_2026_06_15;
+   const species = AFRICAN_LION;
    const issueCode = 'bulkScheduleItineraryNotEnoughTime';
    globalThis.fetch = async (url, options) => {
       if (url === '/get-itinerary-date') {
@@ -495,7 +507,7 @@ test('Test_ItineraryService_TestItineraryServiceBulkScheduleItineraryReturnsNorm
             status: 'success',
             itinerary: {
                date,
-               animals: [{ species, exhibit: 'African Savanna' }],
+               animals: [{ species, exhibit: AFRICAN_SAVANNA }],
                attractions: [],
                guardians_talks: [],
                wild_encounters: [],
@@ -515,8 +527,8 @@ test('Test_ItineraryService_TestItineraryServiceBulkScheduleItineraryReturnsNorm
 
 
 test('Test_ItineraryService_TestItineraryServiceAcceptItineraryKeepsSelectedAnimalsAndAttractions_ExpectOk', async () => {
-   const date = '2026-06-15';
-   const species = 'African Lion';
+   const date = DATE_2026_06_15;
+   const species = AFRICAN_LION;
    const attractionName = 'Zoomobile';
    globalThis.fetch = async (url, options) => {
       if (url === '/get-itinerary-date') {
@@ -533,7 +545,7 @@ test('Test_ItineraryService_TestItineraryServiceAcceptItineraryKeepsSelectedAnim
          return mockJsonResponse({
             itinerary: {
                date,
-               animals: [{ species, exhibit: 'African Savanna' }],
+               animals: [{ species, exhibit: AFRICAN_SAVANNA }],
                attractions: [{ name: attractionName }],
                guardians_talks: [],
                wild_encounters: [],
@@ -555,8 +567,8 @@ test('Test_ItineraryService_TestItineraryServiceAcceptItineraryKeepsSelectedAnim
 
 
 test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryIncludesSelectedExhibitsInTheBackend_ExpectOk', async () => {
-   const date = '2026-06-15';
-   const africaSavanna = 'Africa Savanna';
+   const date = DATE_2026_06_15;
+   const africaSavanna = AFRICA_SAVANNA;
    const eurasia = 'Eurasia';
    const selectedExhibits = [africaSavanna, eurasia];
    const draft = {
@@ -610,8 +622,8 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryIncludesSel
 
 
 test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryOmitsSelectedExhibitsByDefault_ExpectOk', async () => {
-   const date = '2026-06-15';
-   const africaSavanna = 'Africa Savanna';
+   const date = DATE_2026_06_15;
+   const africaSavanna = AFRICA_SAVANNA;
    const draft = {
       date,
       animals: [],
@@ -650,7 +662,7 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryOmitsSelect
 
 test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryConfirmsBeforeSavingAGuardiansTalk_ExpectOk', async () => {
    const requests = [];
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const talkName = 'Komodo Dragon';
    const startTime = '2:00 PM';
    const location = 'Australasia Pavilion';
@@ -735,7 +747,7 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryConfirmsBef
 
 test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryConfirmsBeforeSavingAnAttractionWithout_ExpectOk', async () => {
    const requests = [];
-   const date = '2026-06-20';
+   const date = DATE_2026_06_20;
    const attractionName = 'Kangaroo Walk-Thru';
    const itineraryConfig = {
       itinerary_error_types: {
@@ -813,8 +825,8 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryConfirmsBef
 
 test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryConfirmsBeforeSavingAGuardiansTalkThatUnschedulesItems_ExpectOk', async () => {
    const requests = [];
-   const date = '2026-06-15';
-   const talkName = 'African Lion';
+   const date = DATE_2026_06_15;
+   const talkName = AFRICAN_LION;
    const startTime = '10:00';
    const itineraryConfig = {
       itinerary_error_types: {
@@ -892,7 +904,7 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryConfirmsBef
 
 
 test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryReturnsCancelledWhenGuardiansTalkReschedule_ExpectOk', async () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const talkName = 'Arctic Wolf';
    const startTime = '11:00';
    const errorType = ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS;
@@ -951,9 +963,9 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryReturnsCanc
 
 test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryConfirmsBeforeSavingAWildEncounter_ExpectOk', async () => {
    const requests = [];
-   const date = '2026-06-15';
-   const encounterName = 'African Rainforest';
-   const startTime = '14:00';
+   const date = DATE_2026_06_15;
+   const encounterName = AFRICAN_RAINFOREST;
+   const startTime = TIME_14_00;
    const itineraryConfig = {
       itinerary_error_types: {
          SUCCESS: 'success',
@@ -1031,9 +1043,9 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryConfirmsBef
 
 test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryResolvesScheduleTimeConflictsBeforeUnschedule_ExpectOk', async () => {
    const requests = [];
-   const date = '2026-06-15';
-   const talkName = 'African Lion';
-   const encounterName = 'African Rainforest';
+   const date = DATE_2026_06_15;
+   const talkName = AFRICAN_LION;
+   const encounterName = AFRICAN_RAINFOREST;
    const itineraryConfig = {
       itinerary_error_types: {
          SUCCESS: 'success',
@@ -1085,15 +1097,15 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryResolvesSch
                   {
                      name: talkName,
                      item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
-                     start_time: '14:00',
-                     end_time: '14:30',
-                     location: 'Africa Savanna',
+                     start_time: TIME_14_00,
+                     end_time: TIME_14_30,
+                     location: AFRICA_SAVANNA,
                   },
                   {
                      name: encounterName,
                      item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
-                     start_time: '14:00',
-                     end_time: '14:45',
+                     start_time: TIME_14_00,
+                     end_time: TIME_14_45,
                      meeting_spot: 'Wild Encounter - Africa Meeting Spot',
                   },
                ],
@@ -1148,7 +1160,7 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryResolvesSch
 
 test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryDoesNotDiffUnselectedScheduleConflicts_ExpectOk', async () => {
    const requests = [];
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const talkName = 'Highland Cattle';
    const encounterName = 'Grizzly Bear';
    const encounterStart = '13:00';
@@ -1261,16 +1273,16 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryDoesNotDiff
 
 test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryPreservesSavedAnimalsOnConflictRetry_ExpectOk', async () => {
    const requests = [];
-   const date = '2026-06-15';
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const date = DATE_2026_06_15;
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
    const talkName = 'Nile Soft-Shelled Turtle';
    const encounterName = 'Guardians of White Rhinos';
    const scheduledAnimal = {
       species,
       exhibit,
-      start_time: '14:30',
-      end_time: '14:45',
+      start_time: TIME_14_30,
+      end_time: TIME_14_45,
    };
    const itineraryConfig = {
       itinerary_error_types: {
@@ -1322,15 +1334,15 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryPreservesSa
                   {
                      name: talkName,
                      item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
-                     start_time: '14:00',
-                     end_time: '14:30',
+                     start_time: TIME_14_00,
+                     end_time: TIME_14_30,
                      location: 'African Rainforest Pavilion',
                   },
                   {
                      name: encounterName,
                      item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
-                     start_time: '14:00',
-                     end_time: '14:45',
+                     start_time: TIME_14_00,
+                     end_time: TIME_14_45,
                      meeting_spot: 'Wild Encounter - Penguin Meeting Spot',
                   },
                ],
@@ -1421,9 +1433,9 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryDoesNotDiff
 
 test('Test_ItineraryServiceTime_TestSetArrivalTimeConfirmsOverflowKeepBeforeRetrying_ExpectOk', async () => {
    const requests = [];
-   const date = '2026-06-20';
+   const date = DATE_2026_06_20;
    const arrivalTime = '11:00 AM';
-   const talkName = 'African Lion';
+   const talkName = AFRICAN_LION;
    const talkStart = '10:00 AM';
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
       suppressedErrorTypes: [],
@@ -1539,8 +1551,8 @@ test('Test_ItineraryServiceTime_TestSetArrivalTimeConfirmsOverflowKeepBeforeRetr
 
 test('Test_ItineraryServiceTime_TestItineraryServiceTimeSetItineraryArrivalTimeConfirmsEarlyAdmissionWarningBeforeRetrying_ExpectOk', async () => {
    const requests = [];
-   const date = '2026-06-20';
-   const arrivalTime = '09:00';
+   const date = DATE_2026_06_20;
+   const arrivalTime = TIME_09_00;
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
       suppressedErrorTypes: [],
    });
@@ -1640,7 +1652,7 @@ test('Test_ItineraryServiceTime_TestItineraryServiceTimeSetItineraryArrivalTimeC
 
 test('Test_ItineraryServiceTime_TestItineraryServiceTimeSetItineraryDepartureTimeConfirmsShortVisitWarningBeforeRetrying_ExpectOk', async () => {
    const requests = [];
-   const date = '2026-06-20';
+   const date = DATE_2026_06_20;
    const departureTime = '16:00';
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
       suppressedErrorTypes: [],
@@ -1732,8 +1744,8 @@ test('Test_ItineraryServiceTime_TestItineraryServiceTimeSetItineraryDepartureTim
 
 
 test('Test_ItineraryServiceTime_TestItineraryServiceTimeSetItineraryArrivalTimeRejectsWhenTheVisitorCancelsConfirmation_ExpectOk', async () => {
-   const date = '2026-06-20';
-   const arrivalTime = '09:00';
+   const date = DATE_2026_06_20;
+   const arrivalTime = TIME_09_00;
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
       suppressedErrorTypes: [],
    });
@@ -1798,8 +1810,8 @@ test('Test_ItineraryServiceTime_TestItineraryServiceTimeSetItineraryArrivalTimeR
 
 
 test('Test_ItineraryServiceTime_TestItineraryServiceTimeSetItineraryArrivalTimeThrowsForNonConfirmationErrors_ExpectOk', async () => {
-   const date = '2026-06-20';
-   const arrivalTime = '09:00';
+   const date = DATE_2026_06_20;
+   const arrivalTime = TIME_09_00;
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
       suppressedErrorTypes: [],
    });
@@ -1851,8 +1863,8 @@ test('Test_ItineraryServiceTime_TestItineraryServiceTimeSetItineraryArrivalTimeT
 
 
 test('Test_ItineraryServiceTime_TestItineraryServiceTimeSetItineraryArrivalTimeReturnsTheRawAPIResultWhen_ExpectOk', async () => {
-   const date = '2026-06-20';
-   const arrivalTime = '09:30';
+   const date = DATE_2026_06_20;
+   const arrivalTime = TIME_09_30;
    const errorType = 'success';
    globalThis.fetch = async (url) => {
       if (url === '/get-itinerary-date') {
@@ -1903,8 +1915,8 @@ test('Test_ItineraryServiceTime_TestItineraryServiceTimeSetItineraryArrivalTimeR
 
 test('Test_ItineraryServiceTime_TestItineraryServiceTimeSetItineraryArrivalTimePersistsWarningSuppressionWhenDoNot_ExpectOk', async () => {
    const requests = [];
-   const date = '2026-06-20';
-   const arrivalTime = '09:00';
+   const date = DATE_2026_06_20;
+   const arrivalTime = TIME_09_00;
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
       suppressedErrorTypes: [],
    });
@@ -2000,8 +2012,8 @@ test('Test_ItineraryServiceTime_TestItineraryServiceTimeSetItineraryArrivalTimeP
 
 test('Test_ItineraryServiceTime_TestItineraryServiceTimeSetItineraryArrivalTimeRejectsWhenTheConfirmedRetryFails_ExpectOk', async () => {
    let arrivalRequestCount = 0;
-   const date = '2026-06-20';
-   const arrivalTime = '09:00';
+   const date = DATE_2026_06_20;
+   const arrivalTime = TIME_09_00;
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
       suppressedErrorTypes: [],
    });
@@ -2075,8 +2087,8 @@ test('Test_ItineraryServiceTime_TestItineraryServiceTimeSetItineraryArrivalTimeR
 test('Test_ItineraryServiceTime_TestDepartureTimeDropsTalkSameDate_ExpectDispatchedWithoutChanges', async () => {
    const updates = [];
    const requestedUrls = [];
-   const date = '2026-06-15';
-   const arrivalTime = '09:30';
+   const date = DATE_2026_06_15;
+   const arrivalTime = TIME_09_30;
    const departureTime = '16:15';
    window.dispatchEvent = (event) => {
       if (event.type === 'tzg:itineraryUpdated') {

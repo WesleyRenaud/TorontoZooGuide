@@ -13,6 +13,9 @@ import { ItineraryErrorType } from '../../../scripts/shared/enums/itineraryError
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const DATE_2026_06_15 = '2026-06-15';
+
 function _withSuppressedErrorTypes(suppressedErrorTypes, run) {
    const originalSuppressed = ItineraryErrorTypes.suppressedItineraryErrorTypes;
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({ suppressedErrorTypes });
@@ -74,9 +77,9 @@ test('Test_GetConfirmationEntry_TestOverflow_ExpectFragment', () => {
 
 
 test('Test_BuildConfirmedPayload_TestOverflowKeepItems_ExpectMerged', () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const payload = { date };
-   const keptVisitWindowOverflowItems = [{ name: 'African Lion' }];
+   const keptVisitWindowOverflowItems = [{ name: AFRICAN_LION }];
    const errorType = ItineraryErrorType.SCHEDULED_ITEM_OUTSIDE_VISIT_HOURS;
    const entry = ItineraryConfirmationRegistry.getConfirmationEntry(errorType);
 
@@ -233,7 +236,7 @@ test('Test_BuildConfirmedOptions_TestFlag_ExpectTrue', () => {
 
 test('Test_ExtraConfirmedFields_TestOverflowBuilder_ExpectKeepItems', () => {
    const errorType = ItineraryErrorType.SCHEDULED_ITEM_OUTSIDE_VISIT_HOURS;
-   const keptVisitWindowOverflowItems = [{ name: 'African Lion' }];
+   const keptVisitWindowOverflowItems = [{ name: AFRICAN_LION }];
    const entry = ItineraryConfirmationRegistry.getConfirmationEntry(errorType);
 
    const extraFields = ItineraryConfirmationRegistry.extraConfirmedFields(entry, {
@@ -256,7 +259,7 @@ test('Test_ExtraConfirmedFields_TestMissingBuilder_ExpectEmpty', () => {
 
 test('Test_BuildConfirmedPayload_TestFlag_ExpectMerged', () => {
    const errorType = ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const payload = { date };
    const entry = ItineraryConfirmationRegistry.getConfirmationEntry(errorType);
 

@@ -31,6 +31,51 @@ import {
 } from '../../../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterScheduleItemKey.js';
 import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleItemKind.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION_AFRICA_SAVANNA = 'African Lion||Africa Savanna';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const AFRICA_ZOOMOBILE_STATION = 'Africa Zoomobile Station';
+const AMUR_TIGER = 'Amur Tiger';
+const CANADIAN_DOMAIN = 'Canadian Domain';
+const CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station';
+const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_06_20 = '2026-06-20';
+const EURASIA_WILDS = 'Eurasia Wilds';
+const EURASIA_ZOOMOBILE_STATION = 'Eurasia Zoomobile Station';
+const MAIN_STATION = 'Main Station';
+const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
+const POLAR_BEAR = 'Polar Bear';
+const PURE_TRANSPORTATIONS_SHOULD_NOT_EXPOSE_UNSCHEDULE = 'pure transportations should not expose unschedule';
+const RIDE_THE_RAILS = 'Ride the rails';
+const RING_TAILED_LEMUR = 'Ring-Tailed Lemur';
+const TIME_09_30 = '09:30';
+const TIME_09_45 = '09:45';
+const TIME_10_34_AM = '10:34 AM';
+const TIME_10_49_AM = '10:49 AM';
+const TIME_11_04_AM = '11:04 AM';
+const TIME_11_19_AM = '11:19 AM';
+const TIME_17_00 = '17:00';
+const TIME_17_15 = '17:15';
+const TIME_18_00 = '18:00';
+const TIME_18_30 = '18:30';
+const TIME_19_00 = '19:00';
+const TIME_1_00_PM = '1:00 PM';
+const TIME_1_15_PM = '1:15 PM';
+const TIME_1_30_PM = '1:30 PM';
+const TIME_1_45_PM = '1:45 PM';
+const TIME_2_00_PM = '2:00 PM';
+const TIME_2_30_PM = '2:30 PM';
+const TIME_2_40_PM = '2:40 PM';
+const TIME_3_00_PM = '3:00 PM';
+const TIME_3_30_PM = '3:30 PM';
+const TIME_4_15_PM = '4:15 PM';
+const TIME_4_32_PM = '4:32 PM';
+const TIME_8_45_AM = '8:45 AM';
+const TIME_9_20_AM = '9:20 AM';
+const TIME_9_30_AM = '9:30 AM';
+const TUNDRA_TREK = 'Tundra Trek';
+const TUNDRA_ZOOMOBILE_STATION = 'Tundra Zoomobile Station';
+const WILDLIFE_HEALTH = 'Wildlife Health';
 
 installPanelRowsTestHooks();
 
@@ -39,17 +84,17 @@ const transportationName = 'Zoomobile';
 
 
 const zooHours = {
-   date: '2026-06-20',
-   openTime: '09:30',
-   lastAdmissionTime: '18:00',
-   closeTime: '19:00',
+   date: DATE_2026_06_20,
+   openTime: TIME_09_30,
+   lastAdmissionTime: TIME_18_00,
+   closeTime: TIME_19_00,
 };
 
 
 test('Test_MakeDayPlannerPreview_TestArgs_ExpectDelegatesToView', () => {
    const original = DayPlannerView.makeDayPlannerPreview;
    const hours = 'hours';
-   const itinerary = { date: '2026-06-15' };
+   const itinerary = { date: DATE_2026_06_15 };
    const handlers = { onArrival: 1 };
    const preview = { preview: true };
    const calls = [];
@@ -72,13 +117,13 @@ test('Test_MakeDayPlannerPreview_TestArgs_ExpectDelegatesToView', () => {
 
 test('Test_MakeDayPlannerPreview_TestEarlyAdmissionAvailable_ExpectEarlyAndOpenLabels', () => {
    const earlyAdmissionTime = '09:00';
-   const openTime = '09:30';
+   const openTime = TIME_09_30;
    const zooHours = {
-      date: '2026-06-20',
+      date: DATE_2026_06_20,
       earlyAdmissionTime,
       openTime,
-      lastAdmissionTime: '18:00',
-      closeTime: '19:00',
+      lastAdmissionTime: TIME_18_00,
+      closeTime: TIME_19_00,
    };
 
    const planner = DayPlannerBuilder.makeDayPlannerPreview(zooHours, EMPTY_ITINERARY);
@@ -97,13 +142,13 @@ test('Test_MakeDayPlannerPreview_TestArrivalMarkerRemove_ExpectArrivalCleared', 
 
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
-         arrivalTime: '09:45',
+         arrivalTime: TIME_09_45,
          itineraryConfig: TEST_ITINERARY_CONFIG,
          ...EMPTY_ITINERARY,
       },
@@ -134,14 +179,14 @@ test('Test_Day_TestDayPlannerHeaderClearButtonsRemoveArrivalAnd_ExpectOk', async
    const departureChanges = [];
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
-         arrivalTime: '09:45',
-         departureTime: '17:15',
+         arrivalTime: TIME_09_45,
+         departureTime: TIME_17_15,
          itineraryConfig: TEST_ITINERARY_CONFIG,
          ...EMPTY_ITINERARY,
       },
@@ -179,10 +224,10 @@ test('Test_Day_TestDayPlannerHeaderClearButtonsRemoveArrivalAnd_ExpectOk', async
 test('Test_Day_TestDayPlannerHeaderDisablesClearButtonsWhenTimes_ExpectOk', () => {
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          itineraryConfig: TEST_ITINERARY_CONFIG,
@@ -237,13 +282,13 @@ test('Test_Day_TestDayPlannerDepartureInputRejectsInvalidPickerValue_ExpectOk', 
 
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
-         departureTime: '18:30',
+         departureTime: TIME_18_30,
          itineraryConfig: TEST_ITINERARY_CONFIG,
          ...EMPTY_ITINERARY,
       },
@@ -257,7 +302,7 @@ test('Test_Day_TestDayPlannerDepartureInputRejectsInvalidPickerValue_ExpectOk', 
    const departureInput = inputs.at(Position.SECOND);
    const outsideTarget = createNode('button');
    const invalidDeparture = '8:00 PM';
-   const restoredDeparture = ZooClockTimeHelper.formatClockTime('18:30');
+   const restoredDeparture = ZooClockTimeHelper.formatClockTime(TIME_18_30);
 
    departureInput.value = invalidDeparture;
    documentListeners.get('mousedown')?.forEach((handler) => {
@@ -277,13 +322,13 @@ test('Test_Departure_TestDepartureMarkerRemoveMenuClearsDepartureTimeThrough_Exp
    const departureRemovals = [];
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-15',
-         openTime: '09:30',
-         lastAdmissionTime: '17:00',
-         closeTime: '18:00',
+         date: DATE_2026_06_15,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_17_00,
+         closeTime: TIME_18_00,
       },
       {
-         departureTime: '17:15',
+         departureTime: TIME_17_15,
          itineraryConfig: TEST_ITINERARY_CONFIG,
          ...EMPTY_ITINERARY,
       },
@@ -307,14 +352,14 @@ test('Test_Departure_TestDepartureMarkerRemoveMenuClearsDepartureTimeThrough_Exp
 
 test('Test_Day_TestDayPlannerKeepsScheduledItemsVisibleWhenThey_ExpectOk', () => {
    const capybaraName = 'Capybara';
-   const arrivalTime = '09:30';
+   const arrivalTime = TIME_09_30;
 
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
+         date: DATE_2026_06_20,
          openTime: arrivalTime,
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          arrivalTime,
@@ -325,7 +370,7 @@ test('Test_Day_TestDayPlannerKeepsScheduledItemsVisibleWhenThey_ExpectOk', () =>
                species: capybaraName,
                exhibit: 'Indo-Malaya',
                start_time: arrivalTime,
-               end_time: '09:45',
+               end_time: TIME_09_45,
             },
          ],
       }
@@ -348,18 +393,18 @@ test('Test_Day_TestDayPlannerKeepsScheduledItemsVisibleWhenThey_ExpectOk', () =>
 test('Test_Day_TestDayPlannerStacksDepartureMarkerAndClosePills_ExpectOk', () => {
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-15',
-         openTime: '09:30',
-         lastAdmissionTime: '17:00',
-         closeTime: '18:00',
+         date: DATE_2026_06_15,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_17_00,
+         closeTime: TIME_18_00,
       },
       {
-         departureTime: '18:00',
+         departureTime: TIME_18_00,
          itineraryConfig: TEST_ITINERARY_CONFIG,
          ...EMPTY_ITINERARY,
       }
    );
-   const closeTime = ZooClockTimeHelper.formatClockTime('18:00');
+   const closeTime = ZooClockTimeHelper.formatClockTime(TIME_18_00);
    const timeCells = planner.querySelectorAll('.itinerary-day-time');
    const closeTimeCells = [...timeCells].filter((cell) => (
       cell.querySelector('.itinerary-day-time-label')?.textContent === closeTime
@@ -378,16 +423,16 @@ test('Test_Day_TestDayPlannerStacksDepartureMarkerAndClosePills_ExpectOk', () =>
 
 
 test('Test_Day_TestDayPlannerPositionsOffSlotArrivalAndDeparture_ExpectOk', () => {
-   const arrivalTime = '09:45';
-   const departureTime = '17:15';
+   const arrivalTime = TIME_09_45;
+   const departureTime = TIME_17_15;
    const offsetFraction = '0.5';
 
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          arrivalTime,
@@ -415,10 +460,10 @@ test('Test_Scheduled_TestScheduledGenericEventPillRendersOnTheTimeline_ExpectOk'
    const removeCalls = [];
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          ...EMPTY_ITINERARY,
@@ -467,19 +512,19 @@ test('Test_Scheduled_TestScheduledGuardiansTalkRendersAsTimelineEventCard_Expect
    const removeCalls = [];
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          ...EMPTY_ITINERARY,
          guardiansTalks: [
             {
-               name: 'Amur Tiger',
-               location: 'Eurasia Wilds',
-               start_time: '1:30 PM',
-               end_time: '2:00 PM',
+               name: AMUR_TIGER,
+               location: EURASIA_WILDS,
+               start_time: TIME_1_30_PM,
+               end_time: TIME_2_00_PM,
                maximum_duration: 30,
             },
          ],
@@ -497,7 +542,7 @@ test('Test_Scheduled_TestScheduledGuardiansTalkRendersAsTimelineEventCard_Expect
       }
    );
    const tigerEvent = [...planner.querySelectorAll('.itinerary-day-event')].find((event) => (
-      allTextFor(event).includes('Amur Tiger')
+      allTextFor(event).includes(AMUR_TIGER)
    ));
    const eventCard = tigerEvent?.querySelector('.itinerary-day-event-card');
    const menuItems = [
@@ -520,7 +565,7 @@ test('Test_Scheduled_TestScheduledGuardiansTalkRendersAsTimelineEventCard_Expect
    assert.deepEqual(unscheduleCalls, []);
    assert.deepEqual(removeCalls, [{
       itemType: 'guardians_talks',
-      key: new GuardiansTalkScheduleItemKey('Amur Tiger', '1:30 PM', '2:00 PM').toWire(),
+      key: new GuardiansTalkScheduleItemKey(AMUR_TIGER, TIME_1_30_PM, TIME_2_00_PM).toWire(),
    }]);
 });
 
@@ -530,10 +575,10 @@ test('Test_Scheduled_TestScheduledWildEncounterRendersAsTimelineEventCard_Expect
    const removeCalls = [];
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          ...EMPTY_ITINERARY,
@@ -541,8 +586,8 @@ test('Test_Scheduled_TestScheduledWildEncounterRendersAsTimelineEventCard_Expect
             {
                name: 'Kangaroo',
                meeting_spot: 'Wild Encounter – Eurasia Meeting Spot',
-               start_time: '3:30 PM',
-               end_time: '4:15 PM',
+               start_time: TIME_3_30_PM,
+               end_time: TIME_4_15_PM,
                maximum_duration: 45,
             },
          ],
@@ -578,7 +623,7 @@ test('Test_Scheduled_TestScheduledWildEncounterRendersAsTimelineEventCard_Expect
    assert.deepEqual(unscheduleCalls, []);
    assert.deepEqual(removeCalls, [{
       itemType: 'wild_encounters',
-      key: new WildEncounterScheduleItemKey('Kangaroo', '3:30 PM', '4:15 PM').toWire(),
+      key: new WildEncounterScheduleItemKey('Kangaroo', TIME_3_30_PM, TIME_4_15_PM).toWire(),
    }]);
 });
 
@@ -588,21 +633,21 @@ test('Test_Scheduled_TestScheduledAttractionRendersAsTimelineEventCardWith_Expec
    const removeCalls = [];
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          ...EMPTY_ITINERARY,
          attractions: [
             {
                name: 'Zoomobile',
-               subtitle: 'Ride the rails',
+               subtitle: RIDE_THE_RAILS,
                region: 'Front Courtyard',
                price: 'Free with admission',
-               start_time: '2:30 PM',
-               end_time: '3:00 PM',
+               start_time: TIME_2_30_PM,
+               end_time: TIME_3_00_PM,
             },
          ],
       },
@@ -662,10 +707,10 @@ test('Test_Scheduled_TestScheduledTransportationRendersAsTimelineEventCardWith_E
    const removeCalls = [];
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          ...EMPTY_ITINERARY,
@@ -673,20 +718,20 @@ test('Test_Scheduled_TestScheduledTransportationRendersAsTimelineEventCardWith_E
             {
                name: 'Zoomobile',
                added_as_attraction: true,
-               start_time: '2:30 PM',
-               end_time: '3:00 PM',
+               start_time: TIME_2_30_PM,
+               end_time: TIME_3_00_PM,
                legs: [
                   {
-                     from_station: 'Main Station',
-                     to_station: 'Canadian Domain',
-                     start_time: '2:30 PM',
-                     end_time: '2:40 PM',
+                     from_station: MAIN_STATION,
+                     to_station: CANADIAN_DOMAIN,
+                     start_time: TIME_2_30_PM,
+                     end_time: TIME_2_40_PM,
                   },
                   {
-                     from_station: 'Canadian Domain',
-                     to_station: 'Wildlife Health',
-                     start_time: '2:40 PM',
-                     end_time: '3:00 PM',
+                     from_station: CANADIAN_DOMAIN,
+                     to_station: WILDLIFE_HEALTH,
+                     start_time: TIME_2_40_PM,
+                     end_time: TIME_3_00_PM,
                   },
                ],
             },
@@ -744,10 +789,10 @@ test('Test_Scheduled_TestScheduledTransportationRendersAsTimelineEventCardWith_E
 test('Test_Scheduled_TestScheduledPureTransportationTimelineMenuOmitsUnschedule_ExpectOk', () => {
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          ...EMPTY_ITINERARY,
@@ -756,20 +801,20 @@ test('Test_Scheduled_TestScheduledPureTransportationTimelineMenuOmitsUnschedule_
                name: 'Zoomobile',
                added_as_attraction: false,
                bulk_transit_evaluated: true,
-               start_time: '2:30 PM',
-               end_time: '3:00 PM',
+               start_time: TIME_2_30_PM,
+               end_time: TIME_3_00_PM,
                legs: [
                   {
-                     from_station: 'Main Station',
-                     to_station: 'Canadian Domain',
-                     start_time: '2:30 PM',
-                     end_time: '2:40 PM',
+                     from_station: MAIN_STATION,
+                     to_station: CANADIAN_DOMAIN,
+                     start_time: TIME_2_30_PM,
+                     end_time: TIME_2_40_PM,
                   },
                   {
-                     from_station: 'Canadian Domain',
-                     to_station: 'Wildlife Health',
-                     start_time: '2:40 PM',
-                     end_time: '3:00 PM',
+                     from_station: CANADIAN_DOMAIN,
+                     to_station: WILDLIFE_HEALTH,
+                     start_time: TIME_2_40_PM,
+                     end_time: TIME_3_00_PM,
                   },
                ],
             },
@@ -779,7 +824,7 @@ test('Test_Scheduled_TestScheduledPureTransportationTimelineMenuOmitsUnschedule_
       {
          scheduleHandlers: {
             onUnscheduleItineraryItem: () => {
-               throw new Error('pure transportations should not expose unschedule');
+               throw new Error(PURE_TRANSPORTATIONS_SHOULD_NOT_EXPOSE_UNSCHEDULE);
             },
             onRemoveItineraryItem: () => {},
          },
@@ -804,18 +849,18 @@ test('Test_Pre_TestPreOpenWildEncounterKeepsItsStartSlot_ExpectOk', () => {
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
          date: '2026-07-06',
-         openTime: '09:30',
-         lastAdmissionTime: '17:00',
-         closeTime: '18:00',
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_17_00,
+         closeTime: TIME_18_00,
       },
       {
          ...EMPTY_ITINERARY,
-         arrivalTime: '8:45 AM',
+         arrivalTime: TIME_8_45_AM,
          wildEncounters: [
             {
                name: 'Mornings in Malaysia',
                meeting_spot: 'Wild Encounter - Zoo Front Entrance Gates Meeting Spot',
-               start_time: '8:45 AM',
+               start_time: TIME_8_45_AM,
                end_time: '9:45 AM',
                maximum_duration: 60,
             },
@@ -841,19 +886,19 @@ test('Test_Scheduled_TestScheduledAnimalPillMenuOffersUnscheduleAndRemove_Expect
    const removeCalls = [];
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          ...EMPTY_ITINERARY,
          animals: [
             {
-               species: 'African Lion',
-               exhibit: 'Africa Savanna',
-               start_time: '1:15 PM',
-               end_time: '1:45 PM',
+               species: AFRICAN_LION,
+               exhibit: AFRICA_SAVANNA,
+               start_time: TIME_1_15_PM,
+               end_time: TIME_1_45_PM,
             },
          ],
       },
@@ -870,7 +915,7 @@ test('Test_Scheduled_TestScheduledAnimalPillMenuOffersUnscheduleAndRemove_Expect
       }
    );
    const lionPill = [...planner.querySelectorAll('.itinerary-day-scheduled-pill')].find((pill) => (
-      allTextFor(pill).includes('African Lion')
+      allTextFor(pill).includes(AFRICAN_LION)
    ));
    const menuItems = [
       ...(lionPill?.querySelectorAll('.itinerary-day-open-pill-menu-item') ?? []),
@@ -887,11 +932,11 @@ test('Test_Scheduled_TestScheduledAnimalPillMenuOffersUnscheduleAndRemove_Expect
 
    assert.deepEqual(unscheduleCalls, [{
       itemType: 'animals',
-      key: 'African Lion||Africa Savanna',
+      key: AFRICAN_LION_AFRICA_SAVANNA,
    }]);
    assert.deepEqual(removeCalls, [{
       itemType: 'animals',
-      key: 'African Lion||Africa Savanna',
+      key: AFRICAN_LION_AFRICA_SAVANNA,
    }]);
 });
 
@@ -901,36 +946,36 @@ test('Test_Scheduled_TestScheduledListRowsShowUnscheduleAndRemoveButtons_ExpectO
    const removeCalls = [];
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          ...EMPTY_ITINERARY,
          guardiansTalks: [
             {
-               name: 'Amur Tiger',
-               location: 'Eurasia Wilds',
-               start_time: '1:30 PM',
-               end_time: '2:00 PM',
+               name: AMUR_TIGER,
+               location: EURASIA_WILDS,
+               start_time: TIME_1_30_PM,
+               end_time: TIME_2_00_PM,
                maximum_duration: 30,
             },
          ],
          animals: [
             {
-               species: 'African Lion',
-               exhibit: 'Africa Savanna',
-               start_time: '1:00 PM',
-               end_time: '1:30 PM',
+               species: AFRICAN_LION,
+               exhibit: AFRICA_SAVANNA,
+               start_time: TIME_1_00_PM,
+               end_time: TIME_1_30_PM,
             },
          ],
          attractions: [
             {
                name: 'Zoomobile',
-               subtitle: 'Ride the rails',
-               start_time: '2:30 PM',
-               end_time: '3:00 PM',
+               subtitle: RIDE_THE_RAILS,
+               start_time: TIME_2_30_PM,
+               end_time: TIME_3_00_PM,
             },
          ],
       },
@@ -955,7 +1000,7 @@ test('Test_Scheduled_TestScheduledListRowsShowUnscheduleAndRemoveButtons_ExpectO
    ));
    const scheduledButtons = scheduledList?.querySelectorAll('.itin-panel-item-action-btn') ?? [];
    const tigerRow = [...(scheduledList?.querySelectorAll('.itin-panel-item') ?? [])].find((row) => (
-      allTextFor(row).includes('Amur Tiger')
+      allTextFor(row).includes(AMUR_TIGER)
    ));
    const tigerButtons = tigerRow?.querySelectorAll('.itin-panel-item-action-btn') ?? [];
 
@@ -979,7 +1024,7 @@ test('Test_Scheduled_TestScheduledListRowsShowUnscheduleAndRemoveButtons_ExpectO
    assert.deepEqual(unscheduleCalls, [
       {
          itemType: 'animals',
-         key: 'African Lion||Africa Savanna',
+         key: AFRICAN_LION_AFRICA_SAVANNA,
       },
       {
          itemType: 'attractions',
@@ -993,19 +1038,19 @@ test('Test_Scheduled_TestScheduledListRowsShowUnscheduleAndRemoveButtons_ExpectO
 test('Test_Day_TestDayPlannerStacksZooHoursAndArrivalMarkers_ExpectOk', () => {
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
-         arrivalTime: '09:30',
+         arrivalTime: TIME_09_30,
          itineraryConfig: TEST_ITINERARY_CONFIG,
          ...EMPTY_ITINERARY,
       }
    );
    const openTimeCell = [...planner.querySelectorAll('.itinerary-day-time')].find((cell) => (
-      cell.querySelector('.itinerary-day-time-label')?.textContent === '9:30 AM'
+      cell.querySelector('.itinerary-day-time-label')?.textContent === TIME_9_30_AM
    ));
    const arrivalStrip = boundaryMarkerStripByLabel(planner, Strings.itinerary.dayPlanner.arrivalLabel);
    const markers = arrivalStrip?.querySelectorAll('.itinerary-day-boundary-marker') ?? [];
@@ -1020,18 +1065,18 @@ test('Test_Day_TestDayPlannerStacksZooHoursAndArrivalMarkers_ExpectOk', () => {
 test('Test_Day_TestDayPlannerRendersScheduledGuardiansTalksAndWild_ExpectOk', () => {
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          guardiansTalks: [
             {
-               name: 'Amur Tiger',
-               location: 'Eurasia Wilds',
-               start_time: '1:30 PM',
-               end_time: '2:00 PM',
+               name: AMUR_TIGER,
+               location: EURASIA_WILDS,
+               start_time: TIME_1_30_PM,
+               end_time: TIME_2_00_PM,
                maximum_duration: 30,
             },
          ],
@@ -1039,21 +1084,21 @@ test('Test_Day_TestDayPlannerRendersScheduledGuardiansTalksAndWild_ExpectOk', ()
             {
                name: 'African Rainforest',
                meeting_spot: 'Wild Encounter - Africa Meeting Spot',
-               start_time: '2:00 PM',
+               start_time: TIME_2_00_PM,
                end_time: '2:45 PM',
                maximum_duration: 45,
             },
          ],
          animals: [
             {
-               species: 'African Lion',
-               exhibit: 'Africa Savanna',
-               start_time: '1:00 PM',
-               end_time: '1:30 PM',
+               species: AFRICAN_LION,
+               exhibit: AFRICA_SAVANNA,
+               start_time: TIME_1_00_PM,
+               end_time: TIME_1_30_PM,
             },
             {
                species: 'Giant Panda',
-               exhibit: 'Eurasia Wilds',
+               exhibit: EURASIA_WILDS,
             },
          ],
          attractions: [
@@ -1063,9 +1108,9 @@ test('Test_Day_TestDayPlannerRendersScheduledGuardiansTalksAndWild_ExpectOk', ()
             },
             {
                name: 'Zoomobile',
-               subtitle: 'Ride the rails',
-               start_time: '2:30 PM',
-               end_time: '3:00 PM',
+               subtitle: RIDE_THE_RAILS,
+               start_time: TIME_2_30_PM,
+               end_time: TIME_3_00_PM,
             },
          ],
       }
@@ -1095,7 +1140,7 @@ test('Test_Day_TestDayPlannerRendersScheduledGuardiansTalksAndWild_ExpectOk', ()
    const timelineEventTexts = timelineScheduledPillTexts(planner);
 
    assert.equal(timelineEventTexts.length, 4);
-   assert.ok(timelineEventTexts.some((eventText) => eventText.includes('African Lion')));
+   assert.ok(timelineEventTexts.some((eventText) => eventText.includes(AFRICAN_LION)));
    assert.ok(timelineEventTexts.some((eventText) => /Amur Tiger\s+Meet The Guardians Talk/.test(eventText)));
    assert.ok(timelineEventTexts.some((eventText) => /African Rainforest\s+Wild Encounter/.test(eventText)));
    assert.ok(timelineEventTexts.some((eventText) => eventText.includes('Zoomobile')));
@@ -1121,25 +1166,25 @@ test('Test_Day_TestDayPlannerRendersScheduledGuardiansTalksAndWild_ExpectOk', ()
 test('Test_Day_TestDayPlannerPositionsOffSlotScheduledItemsBetween_ExpectOk', () => {
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          ...EMPTY_ITINERARY,
          animals: [
             {
-               species: 'African Lion',
-               exhibit: 'Africa Savanna',
-               start_time: '1:15 PM',
-               end_time: '1:45 PM',
+               species: AFRICAN_LION,
+               exhibit: AFRICA_SAVANNA,
+               start_time: TIME_1_15_PM,
+               end_time: TIME_1_45_PM,
             },
          ],
       }
    );
    const lionPill = [...planner.querySelectorAll('.itinerary-day-scheduled-pill')].find((pill) => (
-      allTextFor(pill).includes('African Lion')
+      allTextFor(pill).includes(AFRICAN_LION)
    ));
    const lionStrip = lionPill?.parentElement;
 
@@ -1153,20 +1198,20 @@ test('Test_Day_TestDayPlannerPositionsOffSlotScheduledItemsBetween_ExpectOk', ()
 test('Test_Day_TestDayPlannerRendersScheduledDurationAsALarger_ExpectOk', () => {
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          arrivalTime: '11:35',
-         departureTime: '17:15',
+         departureTime: TIME_17_15,
          itineraryConfig: TEST_ITINERARY_CONFIG,
          ...EMPTY_ITINERARY,
          animals: [
             {
-               species: 'Polar Bear',
-               exhibit: 'Tundra Trek',
+               species: POLAR_BEAR,
+               exhibit: TUNDRA_TREK,
                start_time: '11:35 AM',
                end_time: '11:45 AM',
             },
@@ -1174,7 +1219,7 @@ test('Test_Day_TestDayPlannerRendersScheduledDurationAsALarger_ExpectOk', () => 
       }
    );
    const polarPill = [...planner.querySelectorAll('.itinerary-day-scheduled-pill')].find((pill) => (
-      allTextFor(pill).includes('Polar Bear')
+      allTextFor(pill).includes(POLAR_BEAR)
    ));
    const polarStrip = polarPill?.parentElement;
 
@@ -1189,7 +1234,7 @@ test('Test_Day_TestDayPlannerRendersScheduledDurationAsALarger_ExpectOk', () => 
    assert.ok(boundaryMarkerByLabel(planner, 'Departure'));
    assert.equal(
       [...planner.querySelectorAll('.itinerary-day-boundary-marker')].some((marker) => (
-         marker.attributes?.['aria-label'] === 'Polar Bear'
+         marker.attributes?.['aria-label'] === POLAR_BEAR
       )),
       false
    );
@@ -1199,16 +1244,16 @@ test('Test_Day_TestDayPlannerRendersScheduledDurationAsALarger_ExpectOk', () => 
 test('Test_Day_TestDayPlannerKeepsShortScheduledVisitsReadable_ExpectOk', () => {
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          ...EMPTY_ITINERARY,
          animals: [
             {
-               species: 'Ring-Tailed Lemur',
+               species: RING_TAILED_LEMUR,
                exhibit: 'Australasia',
                start_time: '12:00',
                end_time: '12:08',
@@ -1223,7 +1268,7 @@ test('Test_Day_TestDayPlannerKeepsShortScheduledVisitsReadable_ExpectOk', () => 
       }
    );
    const lemurPill = [...planner.querySelectorAll('.itinerary-day-scheduled-pill')].find((pill) => (
-      allTextFor(pill).includes('Ring-Tailed Lemur')
+      allTextFor(pill).includes(RING_TAILED_LEMUR)
    ));
 
    assert.ok(lemurPill?.classList.contains('itinerary-day-scheduled-pill--with-menu'));
@@ -1235,32 +1280,32 @@ test('Test_Day_TestDayPlannerKeepsShortScheduledVisitsReadable_ExpectOk', () => 
 test('Test_Day_TestDayPlannerMergesOverlappingScheduledPillsIntoCarousel_ExpectOk', () => {
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          ...EMPTY_ITINERARY,
          animals: [
             {
-               species: 'Polar Bear',
-               exhibit: 'Tundra Trek',
+               species: POLAR_BEAR,
+               exhibit: TUNDRA_TREK,
                start_time: '4:30 PM',
-               end_time: '4:32 PM',
+               end_time: TIME_4_32_PM,
             },
             {
-               species: 'African Lion',
-               exhibit: 'Africa Savanna',
-               start_time: '4:32 PM',
+               species: AFRICAN_LION,
+               exhibit: AFRICA_SAVANNA,
+               start_time: TIME_4_32_PM,
                end_time: '4:34 PM',
             },
          ],
       }
    );
    const groupedPill = [...planner.querySelectorAll('.itinerary-day-scheduled-pill--grouped')].find((pill) => (
-      allTextFor(pill).includes('Polar Bear')
-      || allTextFor(pill).includes('African Lion')
+      allTextFor(pill).includes(POLAR_BEAR)
+      || allTextFor(pill).includes(AFRICAN_LION)
    ));
 
    assert.ok(groupedPill);
@@ -1271,10 +1316,10 @@ test('Test_Day_TestDayPlannerMergesOverlappingScheduledPillsIntoCarousel_ExpectO
 test('Test_Day_TestDayPlannerKeepsScheduledPillsWithinTheTimeline_ExpectOk', () => {
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         date: DATE_2026_06_20,
+         openTime: TIME_09_30,
+         lastAdmissionTime: TIME_18_00,
+         closeTime: TIME_19_00,
       },
       {
          ...EMPTY_ITINERARY,
@@ -1298,7 +1343,7 @@ test('Test_Day_TestDayPlannerKeepsScheduledPillsWithinTheTimeline_ExpectOk', () 
 
 
 test('Test_MakeDayPlannerPreview_TestGuardiansTalksOmittedFromUnscheduled_ExpectScheduledOnly', () => {
-   const talkName = 'Amur Tiger';
+   const talkName = AMUR_TIGER;
 
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       zooHours,
@@ -1307,9 +1352,9 @@ test('Test_MakeDayPlannerPreview_TestGuardiansTalksOmittedFromUnscheduled_Expect
          guardiansTalks: [
             {
                name: talkName,
-               location: 'Eurasia Wilds',
-               start_time: '1:30 PM',
-               end_time: '2:00 PM',
+               location: EURASIA_WILDS,
+               start_time: TIME_1_30_PM,
+               end_time: TIME_2_00_PM,
                maximum_duration: 30,
             },
          ],
@@ -1461,10 +1506,10 @@ test('Test_MakeDayPlannerPreview_TestBulkEvaluatedTransitWithoutLegs_ExpectSched
 
 test('Test_MakeDayPlannerPreview_TestBulkEvaluatedTransitWithLegs_ExpectStationsAndTime', () => {
    const addedAsAttraction = false;
-   const firstStation = 'Main Station';
-   const lastStation = 'Wildlife Health';
-   const startTime = '2:30 PM';
-   const endTime = '3:00 PM';
+   const firstStation = MAIN_STATION;
+   const lastStation = WILDLIFE_HEALTH;
+   const startTime = TIME_2_30_PM;
+   const endTime = TIME_3_00_PM;
 
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       zooHours,
@@ -1480,14 +1525,14 @@ test('Test_MakeDayPlannerPreview_TestBulkEvaluatedTransitWithLegs_ExpectStations
                legs: [
                   {
                      from_station: firstStation,
-                     to_station: 'Canadian Domain',
+                     to_station: CANADIAN_DOMAIN,
                      start_time: startTime,
-                     end_time: '2:40 PM',
+                     end_time: TIME_2_40_PM,
                   },
                   {
-                     from_station: 'Canadian Domain',
+                     from_station: CANADIAN_DOMAIN,
                      to_station: lastStation,
-                     start_time: '2:40 PM',
+                     start_time: TIME_2_40_PM,
                      end_time: endTime,
                   },
                ],
@@ -1498,7 +1543,7 @@ test('Test_MakeDayPlannerPreview_TestBulkEvaluatedTransitWithLegs_ExpectStations
       {
          scheduleHandlers: {
             onUnscheduleItineraryItem: () => {
-               throw new Error('pure transportations should not expose unschedule');
+               throw new Error(PURE_TRANSPORTATIONS_SHOULD_NOT_EXPOSE_UNSCHEDULE);
             },
             onRemoveItineraryItem: () => {},
          },
@@ -1530,10 +1575,10 @@ test('Test_MakeDayPlannerPreview_TestBulkEvaluatedTransitWithLegs_ExpectStations
 
 test('Test_MakeDayPlannerPreview_TestScheduledTransportationSequences_ExpectSplitRows', () => {
    const firstSequenceStart = '9:00 AM';
-   const firstFrom = 'Main Zoomobile Station';
-   const firstTo = 'Africa Zoomobile Station';
-   const secondFrom = 'Canadian Domain Zoomobile Station';
-   const secondTo = 'Main Zoomobile Station';
+   const firstFrom = MAIN_ZOOMOBILE_STATION;
+   const firstTo = AFRICA_ZOOMOBILE_STATION;
+   const secondFrom = CANADIAN_DOMAIN_ZOOMOBILE_STATION;
+   const secondTo = MAIN_ZOOMOBILE_STATION;
 
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       zooHours,
@@ -1545,43 +1590,43 @@ test('Test_MakeDayPlannerPreview_TestScheduledTransportationSequences_ExpectSpli
                added_as_attraction: false,
                bulk_transit_evaluated: true,
                start_time: firstSequenceStart,
-               end_time: '11:19 AM',
+               end_time: TIME_11_19_AM,
                legs: [
                   {
                      from_station: firstFrom,
-                     to_station: 'Canadian Domain Zoomobile Station',
+                     to_station: CANADIAN_DOMAIN_ZOOMOBILE_STATION,
                      start_time: firstSequenceStart,
-                     end_time: '9:20 AM',
+                     end_time: TIME_9_20_AM,
                   },
                   {
-                     from_station: 'Canadian Domain Zoomobile Station',
+                     from_station: CANADIAN_DOMAIN_ZOOMOBILE_STATION,
                      to_station: firstTo,
-                     start_time: '9:20 AM',
-                     end_time: '9:30 AM',
+                     start_time: TIME_9_20_AM,
+                     end_time: TIME_9_30_AM,
                   },
                   {
                      from_station: secondFrom,
-                     to_station: 'Africa Zoomobile Station',
+                     to_station: AFRICA_ZOOMOBILE_STATION,
                      start_time: '10:24 AM',
-                     end_time: '10:34 AM',
+                     end_time: TIME_10_34_AM,
                   },
                   {
-                     from_station: 'Africa Zoomobile Station',
-                     to_station: 'Tundra Zoomobile Station',
-                     start_time: '10:34 AM',
-                     end_time: '10:49 AM',
+                     from_station: AFRICA_ZOOMOBILE_STATION,
+                     to_station: TUNDRA_ZOOMOBILE_STATION,
+                     start_time: TIME_10_34_AM,
+                     end_time: TIME_10_49_AM,
                   },
                   {
-                     from_station: 'Tundra Zoomobile Station',
-                     to_station: 'Eurasia Zoomobile Station',
-                     start_time: '10:49 AM',
-                     end_time: '11:04 AM',
+                     from_station: TUNDRA_ZOOMOBILE_STATION,
+                     to_station: EURASIA_ZOOMOBILE_STATION,
+                     start_time: TIME_10_49_AM,
+                     end_time: TIME_11_04_AM,
                   },
                   {
-                     from_station: 'Eurasia Zoomobile Station',
+                     from_station: EURASIA_ZOOMOBILE_STATION,
                      to_station: secondTo,
-                     start_time: '11:04 AM',
-                     end_time: '11:19 AM',
+                     start_time: TIME_11_04_AM,
+                     end_time: TIME_11_19_AM,
                   },
                ],
             },

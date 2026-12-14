@@ -4,6 +4,7 @@ import test from 'node:test';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { BannerSynchronizer } from '../../../scripts/tooltips/bannerSynchronizer.js';
 
+const CLOSED_TODAY = 'Closed today';
 
 function _createBanner() {
    return {
@@ -140,7 +141,7 @@ test('Test_CreateTooltipBannerSync_TestFocusableElements_ExpectShownBannerOnly',
 test('Test_CreateTooltipBannerSync_TestNotice_ExpectShownBannerTextOnly', () => {
    const animal = _createBanner();
    const restaurant = _createBanner();
-   restaurant.text = 'Closed today';
+   restaurant.text = CLOSED_TODAY;
    const syncer = BannerSynchronizer.createTooltipBannerSync({
       offDisplayBanner: animal,
       restaurantClosedBanner: restaurant,
@@ -149,7 +150,7 @@ test('Test_CreateTooltipBannerSync_TestNotice_ExpectShownBannerTextOnly', () => 
    assert.equal(syncer.getNotice(), '');
 
    syncer.sync({ type: 'restaurant' });
-   assert.equal(syncer.getNotice(), 'Closed today');
+   assert.equal(syncer.getNotice(), CLOSED_TODAY);
 
    syncer.hideAll();
    assert.equal(syncer.getNotice(), '');

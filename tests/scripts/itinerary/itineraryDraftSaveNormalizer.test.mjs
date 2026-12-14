@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { ItineraryDraftSaveNormalizer } from '../../../scripts/itinerary/itineraryDraftSaveNormalizer.js';
 
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
 
 test('Test_NormalizeTransportationNameForSave_TestString_ExpectTrimmedName', () => {
    const name = 'Zoomobile';
@@ -34,7 +35,7 @@ test('Test_NormalizeTransportationNameForSave_TestNull_ExpectEmpty', () => {
 
 
 test('Test_GetAttractionDraftName_TestString_ExpectTrimmedName', () => {
-   const name = 'Conservation Carousel';
+   const name = CONSERVATION_CAROUSEL;
    const value = `  ${name}  `;
 
    const draftName = ItineraryDraftSaveNormalizer.getAttractionDraftName(value);
@@ -44,7 +45,7 @@ test('Test_GetAttractionDraftName_TestString_ExpectTrimmedName', () => {
 
 
 test('Test_GetAttractionDraftName_TestObject_ExpectTrimmedName', () => {
-   const name = 'Conservation Carousel';
+   const name = CONSERVATION_CAROUSEL;
    const value = { name: `  ${name}  ` };
 
    const draftName = ItineraryDraftSaveNormalizer.getAttractionDraftName(value);
@@ -54,7 +55,7 @@ test('Test_GetAttractionDraftName_TestObject_ExpectTrimmedName', () => {
 
 
 test('Test_BuildAttractionNameSet_TestDuplicates_ExpectUniqueNames', () => {
-   const carousel = 'Conservation Carousel';
+   const carousel = CONSERVATION_CAROUSEL;
    const zoomobile = 'Zoomobile';
    const values = [
       carousel,
@@ -129,7 +130,7 @@ test('Test_NormalizeTransportationsForSave_TestAttractionAndTransport_ExpectDedu
 
 
 test('Test_NormalizeAttractionsForSave_TestSkipsAddedAsAttraction_ExpectNames', () => {
-   const carousel = 'Conservation Carousel';
+   const carousel = CONSERVATION_CAROUSEL;
    const splashIsland = 'Splash Island';
    const attractions = [
       carousel,

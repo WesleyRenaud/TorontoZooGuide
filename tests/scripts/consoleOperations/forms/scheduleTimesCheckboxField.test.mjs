@@ -8,6 +8,9 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const TIME_2_00_PM = '2:00 PM';
+const TIME_3_30_PM = '3:30 PM';
+
 function _getCheckboxEls(listEl) {
    return [
       ...listEl?.children ?? [],
@@ -38,8 +41,8 @@ test('Test_CreateScheduleTimesCheckboxField_TestIdle_ExpectPlaceholder', () => {
 
 
 test('Test_PopulateScheduleTimesCheckboxList_TestTimes_ExpectUnchecked', () => {
-   const afternoon = '2:00 PM';
-   const later = '3:30 PM';
+   const afternoon = TIME_2_00_PM;
+   const later = TIME_3_30_PM;
    const times = [afternoon, later];
    const listEl = _createListEl('testEncounterTimes');
 
@@ -55,7 +58,7 @@ test('Test_PopulateScheduleTimesCheckboxList_TestTimes_ExpectUnchecked', () => {
 
 
 test('Test_PopulateScheduleTimesCheckboxList_TestSingleTime_ExpectAutoSelect', () => {
-   const afternoon = '2:00 PM';
+   const afternoon = TIME_2_00_PM;
    const times = [afternoon];
    const listEl = _createListEl('testEncounterTimesSingle');
 
@@ -74,7 +77,7 @@ test('Test_PopulateScheduleTimesCheckboxList_TestSingleTime_ExpectAutoSelect', (
 
 
 test('Test_UpdateScheduleTimesCheckboxList_TestSingleOccurrence_ExpectAutoSelect', () => {
-   const later = '3:30 PM';
+   const later = TIME_3_30_PM;
    const times = [later];
    const listEl = _createListEl('testEncounterTimesSingleUpdate');
 
@@ -103,7 +106,7 @@ test('Test_PopulateScheduleTimesCheckboxList_TestEmpty_ExpectNoTimesMessage', ()
 
 test('Test_ResetScheduleTimesCheckboxList_TestReset_ExpectIdlePlaceholder', () => {
    const listEl = _createListEl('testEncounterTimesReset');
-   ScheduleTimesCheckboxField.populateScheduleTimesCheckboxList(listEl, ['2:00 PM']);
+   ScheduleTimesCheckboxField.populateScheduleTimesCheckboxList(listEl, [TIME_2_00_PM]);
 
    ScheduleTimesCheckboxField.resetScheduleTimesCheckboxList(listEl);
 
@@ -131,8 +134,8 @@ test('Test_UpdateScheduleTimesCheckboxList_TestEncounterNoDate_ExpectSelectDate'
 
 
 test('Test_GetSelectedScheduleTimes_TestChecked_ExpectValues', () => {
-   const afternoon = '2:00 PM';
-   const later = '3:30 PM';
+   const afternoon = TIME_2_00_PM;
+   const later = TIME_3_30_PM;
    const listEl = _createListEl('testEncounterTimesSelected');
    ScheduleTimesCheckboxField.populateScheduleTimesCheckboxList(listEl, [afternoon, later]);
 

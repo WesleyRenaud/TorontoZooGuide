@@ -14,6 +14,9 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const BEHIND_GLASS = 'Behind glass';
+const DATE_2026_06_01 = '2026-06-01';
+
 installDomTestHooks();
 
 function _restore(originals) {
@@ -75,8 +78,8 @@ function _createController({
    panelEl = { id: 'viewing-alert' },
    species = 'Lion',
    exhibit = 'Savanna',
-   startDate = '2026-06-01',
-   message = 'Behind glass',
+   startDate = DATE_2026_06_01,
+   message = BEHIND_GLASS,
 } = {}) {
    const submitButtonEl = document.createElement('button');
    const cancelButtonEl = document.createElement('button');
@@ -139,8 +142,8 @@ test('Test_CreateAnimalViewingAlertController_TestSubmitSuccess_ExpectStatus', a
    const statuses = [];
    const species = 'Lion';
    const exhibit = 'Savanna';
-   const startDate = '2026-06-01';
-   const message = 'Behind glass';
+   const startDate = DATE_2026_06_01;
+   const message = BEHIND_GLASS;
    const originals = _installBaseStubs({ statuses });
 
    ConsoleOperationsClient.setAnimalViewingAlert = async (payload) => {

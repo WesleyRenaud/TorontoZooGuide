@@ -6,9 +6,10 @@ import { AttractionSelectorStoredAttractionFactory } from '../../../../../script
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
 
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
 
 const carouselRow = {
-   name: 'Conservation Carousel',
+   name: CONSERVATION_CAROUSEL,
    free_with_admission: true,
    part_of_seasonal_attraction: false,
    is_closed: false,
@@ -247,7 +248,7 @@ test('Test_BuildAlsoTransportationAttractionMessage_TestZoomobile_ExpectExplains
 
 test('Test_MigrateStoredAttractions_TestStringAndObject_ExpectNormalized', () => {
    const zoomobile = 'Zoomobile';
-   const carousel = 'Conservation Carousel';
+   const carousel = CONSERVATION_CAROUSEL;
    const subtitle = 'Seasonal';
    const infoLink = 'https://example.com';
    const imageSrc = '../images/carousel.png';

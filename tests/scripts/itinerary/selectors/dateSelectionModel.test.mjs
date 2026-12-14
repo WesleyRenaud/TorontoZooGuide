@@ -6,6 +6,7 @@ import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateVali
 
 import { makeNoonDate } from '../../helpers/visitDateMock.mjs';
 
+const DATE_2026_06_18 = '2026-06-18';
 const floor = makeNoonDate(2026, 5, 15);
 
 
@@ -101,7 +102,7 @@ test('Test_CreateDateSelectionModel_TestBeyondMax_ExpectRejected', () => {
 
 
 test('Test_CreateDateSelectionModel_TestStoredDate_ExpectPreferred', () => {
-   const storedDate = '2026-06-18';
+   const storedDate = DATE_2026_06_18;
    const model = DateSelectionModel.createDateSelectionModel({
       earliestDateFloor: floor,
       getTodayFn: () => floor,
@@ -115,7 +116,7 @@ test('Test_CreateDateSelectionModel_TestStoredDate_ExpectPreferred', () => {
 
 
 test('Test_CreateDateSelectionModel_TestStoredAndCurrentDate_ExpectStoredDate', () => {
-   const storedDate = '2026-06-18';
+   const storedDate = DATE_2026_06_18;
    const model = DateSelectionModel.createDateSelectionModel({
       earliestDateFloor: floor,
       getTodayFn: () => floor,

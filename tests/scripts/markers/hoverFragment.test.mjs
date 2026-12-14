@@ -3,6 +3,7 @@ import test, { afterEach, beforeEach } from 'node:test';
 
 import { HoverFragment } from '../../../scripts/markers/hoverFragment.js';
 
+const AFRICAN_LION = 'African Lion';
 
 function _installTooltipUnit() {
    globalThis.document = {
@@ -73,7 +74,7 @@ afterEach(() => {
 test('Test_CreateHoverTooltip_TestShow_ExpectVisible', () => {
    _installTooltipUnit();
    globalThis.window = { ...(globalThis.window || {}), innerWidth: 500, innerHeight: 400 };
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const hoverTooltipEl = {
       style: { display: 'none' },
       textContent: '',
@@ -98,7 +99,7 @@ test('Test_CreateHoverTooltip_TestMove_ExpectStaysOnMarker', () => {
       getBoundingClientRect: () => ({ width: 60, height: 20 }),
    };
    const hover = HoverFragment.createHoverTooltip(hoverTooltipEl);
-   hover.show('African Lion', _markerAt(70));
+   hover.show(AFRICAN_LION, _markerAt(70));
    const left = hoverTooltipEl.style.left;
    const top = hoverTooltipEl.style.top;
 
@@ -122,7 +123,7 @@ test('Test_CreateHoverTooltip_TestReposition_ExpectFollowsMarker', () => {
       getBoundingClientRect: () => ({ width: 60, height: 20 }),
    };
    const hover = HoverFragment.createHoverTooltip(hoverTooltipEl);
-   hover.show('African Lion', markerEl);
+   hover.show(AFRICAN_LION, markerEl);
    const top = hoverTooltipEl.style.top;
 
    markerTop = 110;
@@ -141,7 +142,7 @@ test('Test_CreateHoverTooltip_TestHide_ExpectHidden', () => {
       getBoundingClientRect: () => ({ width: 60, height: 20 }),
    };
    const hover = HoverFragment.createHoverTooltip(hoverTooltipEl);
-   hover.show('African Lion', _markerAt(80));
+   hover.show(AFRICAN_LION, _markerAt(80));
 
    hover.hide();
 
@@ -150,7 +151,7 @@ test('Test_CreateHoverTooltip_TestHide_ExpectHidden', () => {
 
 
 test('Test_CreateHoverTooltip_TestEscapeKey_ExpectHidden', () => {
-   _hover.show('African Lion', _markerAt(70));
+   _hover.show(AFRICAN_LION, _markerAt(70));
 
    _pressKey('Escape');
 
@@ -159,7 +160,7 @@ test('Test_CreateHoverTooltip_TestEscapeKey_ExpectHidden', () => {
 
 
 test('Test_CreateHoverTooltip_TestOtherKey_ExpectStillVisible', () => {
-   _hover.show('African Lion', _markerAt(70));
+   _hover.show(AFRICAN_LION, _markerAt(70));
 
    _pressKey('Enter');
 

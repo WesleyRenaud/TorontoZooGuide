@@ -6,11 +6,13 @@ import { Position } from '../../../scripts/shared/enums/position.js';
 import { NewTabLink } from '../../../scripts/shared/newTabLink.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+
 installDomTestHooks();
 
 
 test('Test_CreateSpeciesLinkTitleElement_TestPlainText_ExpectTitleWithoutLinkRole', () => {
-   const text = 'African Lion';
+   const text = AFRICAN_LION;
    const className = 'animal-title';
 
    const titleEl = SpeciesLinkTitleBuilder.createSpeciesLinkTitleElement({
@@ -26,7 +28,7 @@ test('Test_CreateSpeciesLinkTitleElement_TestPlainText_ExpectTitleWithoutLinkRol
 
 
 test('Test_CreateSpeciesLinkTitleElement_TestDatasetLink_ExpectSpeciesLink', () => {
-   const text = 'African Lion';
+   const text = AFRICAN_LION;
    const suffix = ' • Outdoor';
 
    const titleEl = SpeciesLinkTitleBuilder.createSpeciesLinkTitleElement({
@@ -44,7 +46,7 @@ test('Test_CreateSpeciesLinkTitleElement_TestDatasetLink_ExpectSpeciesLink', () 
 
 
 test('Test_CreateAnimalTitleLinkElement_TestEnclosureSuffix_ExpectFormattedTitle', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const enclosureName = 'African Savanna';
 
    const titleEl = SpeciesLinkTitleBuilder.createAnimalTitleLinkElement({

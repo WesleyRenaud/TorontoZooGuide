@@ -6,9 +6,10 @@ import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidat
 import { DailyHighTemperatureResolver } from '../../../scripts/weather/dailyHighTemperatureResolver.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
+const DATE_2026_06_15 = '2026-06-15';
 
 test('Test_BuildDateSearchContext_TestWithoutTemp_ExpectDateFields', async () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
 
    const context = await SearchContext.buildDateSearchContext(date, { includeTemp: false });
 
@@ -36,7 +37,7 @@ test('Test_BuildDateSearchContext_TestEmptyDate_ExpectNullFields', async () => {
 
 
 test('Test_BuildDateSearchContext_TestWithinWeek_ExpectTemp', async () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const temp = 22;
    const originalWithin = VisitDateValidator.isWithinNextNDays;
    const originalWeather = DailyHighTemperatureResolver.resolve;
@@ -55,7 +56,7 @@ test('Test_BuildDateSearchContext_TestWithinWeek_ExpectTemp', async () => {
 
 
 test('Test_BuildDateSearchContext_TestWeatherError_ExpectNullTemp', async () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const originalWithin = VisitDateValidator.isWithinNextNDays;
    const originalWeather = DailyHighTemperatureResolver.resolve;
    VisitDateValidator.isWithinNextNDays = () => true;

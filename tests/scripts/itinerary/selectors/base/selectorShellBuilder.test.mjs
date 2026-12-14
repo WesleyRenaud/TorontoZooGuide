@@ -5,13 +5,15 @@ import { SelectorShellBuilder } from '../../../../../scripts/itinerary/selectors
 import { Strings } from '../../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const PICK_ANIMALS = 'Pick animals';
+
 installDomTestHooks();
 
 
 test('Test_BuildSelectorShell_TestDefaults_ExpectShellParts', () => {
    const topTitle = 'Builder';
    const heading = 'Animals';
-   const subtitle = 'Pick animals';
+   const subtitle = PICK_ANIMALS;
 
    const shell = SelectorShellBuilder.buildSelectorShell({
       topTitle,
@@ -58,7 +60,7 @@ test('Test_BuildSelectorShell_TestResults_ExpectStatusWithoutLiveResults', () =>
    const shell = SelectorShellBuilder.buildSelectorShell({
       topTitle: 'Builder',
       h1: 'Animals',
-      subtitle: 'Pick animals',
+      subtitle: PICK_ANIMALS,
    });
    const statusEl = shell.bodyEl.querySelector('.results-status');
 

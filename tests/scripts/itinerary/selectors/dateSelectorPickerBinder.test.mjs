@@ -6,6 +6,8 @@ import { DateSelectorPickerBinder } from '../../../../scripts/itinerary/selector
 import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { makeNoonDate } from '../../helpers/visitDateMock.mjs';
 
+const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_06_16 = '2026-06-16';
 const floor = makeNoonDate(2026, 5, 15);
 const maxDate = makeNoonDate(2026, 5, 17);
 
@@ -55,8 +57,8 @@ test('Test_CreateDatePickerBinding_TestCallbacks_ExpectModelWired', () => {
             setDate() {},
          };
 
-         options.onReady(floor, '2026-06-15', instance);
-         options.onChange(selectedDate, '2026-06-16', instance);
+         options.onReady(floor, DATE_2026_06_15, instance);
+         options.onChange(selectedDate, DATE_2026_06_16, instance);
          options.onClose();
 
          return instance;
@@ -103,7 +105,7 @@ test('Test_CreateDatePickerBinding_TestPointerChange_ExpectBlur', () => {
             set() {},
             setDate() {},
          };
-         options.onChange(selectedDate, '2026-06-16', instance);
+         options.onChange(selectedDate, DATE_2026_06_16, instance);
          return instance;
       },
    });
@@ -140,7 +142,7 @@ test('Test_SyncBounds_TestNullDate_ExpectNoFlatpickrUpdate', () => {
             setDate() {},
          };
 
-         options.onReady(floor, '2026-06-15', instance);
+         options.onReady(floor, DATE_2026_06_15, instance);
          return instance;
       },
    });

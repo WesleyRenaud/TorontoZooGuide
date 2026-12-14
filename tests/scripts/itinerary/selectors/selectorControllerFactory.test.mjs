@@ -9,6 +9,8 @@ import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
 
+const AFRICAN_LION = 'African Lion';
+
 async function _renderToggleAria(selectorOptions) {
    const elements = _buildStubElements();
    const controller = SelectorControllerFactory.createItinerarySelectorController({
@@ -21,7 +23,7 @@ async function _renderToggleAria(selectorOptions) {
          buildElements: () => elements,
          createSearchRunner: (options) => ({
             runCurrentQuery: async () => {
-               options.onRows([{ id: 'lion', name: 'Lion', title: 'African Lion' }]);
+               options.onRows([{ id: 'lion', name: 'Lion', title: AFRICAN_LION }]);
             },
             scheduleCurrentQuery: () => {},
          }),
@@ -323,7 +325,7 @@ test('Test_Show_TestTitleOnly_ExpectToggleAriaUsesTitle', async () => {
 
    assert.equal(
       ariaLabel,
-      ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, 'African Lion')
+      ItemButtonName.fromTemplate(Strings.itinerary.aria.addToItinerary, AFRICAN_LION)
    );
 });
 

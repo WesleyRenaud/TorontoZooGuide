@@ -22,6 +22,11 @@ import {
 import { StorageKeys } from '../../../../scripts/itinerary/storageKeys.js';
 import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
 
+const AMERICAS_PAVILION = 'Americas Pavilion';
+const NEW_WORLD_PRIMATES = 'New World Primates';
+const TIME_11_30_AM = '11:30 AM';
+const TIME_12_00_PM = '12:00 PM';
+
 installDomTestHooks();
 
 
@@ -263,10 +268,10 @@ test('Test_CreateScheduledOccurrenceSelectorController_TestRowImageSrc_ExpectUse
 
 
 test('Test_IsSelected_TestTalkWithoutId_ExpectCatalogWireId', () => {
-   const name = 'New World Primates';
-   const location = 'Americas Pavilion';
-   const startTime = '11:30 AM';
-   const endTime = '12:00 PM';
+   const name = NEW_WORLD_PRIMATES;
+   const location = AMERICAS_PAVILION;
+   const startTime = TIME_11_30_AM;
+   const endTime = TIME_12_00_PM;
    const storedTalk = {
       name,
       location,
@@ -292,10 +297,10 @@ test('Test_IsSelected_TestTalkWithoutId_ExpectCatalogWireId', () => {
 
 
 test('Test_IsSelected_TestNameOnlyStoredId_ExpectUpgradedWire', () => {
-   const name = 'New World Primates';
-   const location = 'Americas Pavilion';
-   const startTime = '11:30 AM';
-   const endTime = '12:00 PM';
+   const name = NEW_WORLD_PRIMATES;
+   const location = AMERICAS_PAVILION;
+   const startTime = TIME_11_30_AM;
+   const endTime = TIME_12_00_PM;
    localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify([

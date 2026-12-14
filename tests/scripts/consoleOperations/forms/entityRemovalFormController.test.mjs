@@ -11,6 +11,10 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const AFRICA_SAVANNA = 'Africa Savanna';
+const LOAD_FAILED = 'load failed';
+const MUTATION_FAILED = 'mutation failed';
+
 installDomTestHooks();
 
 
@@ -24,7 +28,7 @@ test('Test_CreateEntityRemovalFormController_TestShowAndSubmitSuccess_ExpectStat
 
    ControllerHelper.loadOptionsAndShowPanel = async (options) => {
       activations.push(options.panelEl);
-      assert.equal(options.errorMessage, 'load failed');
+      assert.equal(options.errorMessage, LOAD_FAILED);
    };
    ConsoleStatusPresenter.setStatus = (...args) => { statuses.push(args); };
    ControllerHelper.resetFormFields = () => {};
@@ -58,7 +62,7 @@ test('Test_CreateEntityRemovalFormController_TestShowAndSubmitSuccess_ExpectStat
       loadOptions: async () => [],
       populateOptions: () => {},
       targetEl: exhibitEl,
-      loadErrorMessage: 'load failed',
+      loadErrorMessage: LOAD_FAILED,
       getFormValues: () => formValues,
       validateForm: () => null,
       submitRemoval: async (payload) => {
@@ -87,7 +91,7 @@ test('Test_CreateEntityRemovalFormController_TestValidationAndFailures_ExpectErr
    ConsoleStatusPresenter.setStatus = (...args) => { statuses.push(args); };
    ControllerHelper.resetFormFields = () => {};
    ControllerHelper.hideConsolePanel = (args) => { hides.push(args); };
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -135,7 +139,7 @@ test('Test_CreateEntityRemovalFormController_TestValidationAndFailures_ExpectErr
    formValues = { restroom: 'Near Cafe' };
    submitRemoval = async () => ({ success: false });
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    submitRemoval = async () => { throw new Error('network'); };
@@ -181,7 +185,7 @@ test('Test_CreateEntityRemovalFormController_TestReloadOptionsThrows_ExpectClear
       loadOptions: async () => [],
       populateOptions: () => {},
       targetEl: exhibitEl,
-      loadErrorMessage: 'load failed',
+      loadErrorMessage: LOAD_FAILED,
       getFormValues: () => ({ exhibit: 'Savanna' }),
       validateForm: () => null,
       submitRemoval: async () => ({ success: true, exhibit: 'Savanna' }),
@@ -198,8 +202,8 @@ test('Test_CreateEntityRemovalFormController_TestSpeciesLoaders_ExpectAutofillWi
    const autofillArgs = [];
    const speciesEl = document.createElement('input');
    const exhibitEl = document.createElement('select');
-   const loadOptions = async () => ['Africa Savanna'];
-   const loadOptionsForSpecies = async () => ['Africa Savanna'];
+   const loadOptions = async () => [AFRICA_SAVANNA];
+   const loadOptionsForSpecies = async () => [AFRICA_SAVANNA];
 
    AnimalExhibitAutofillController.createAnimalExhibitAutofillController = (args) => {
       autofillArgs.push(args);
@@ -219,7 +223,7 @@ test('Test_CreateEntityRemovalFormController_TestSpeciesLoaders_ExpectAutofillWi
       loadOptions,
       populateOptions: () => {},
       targetEl: exhibitEl,
-      loadErrorMessage: 'load failed',
+      loadErrorMessage: LOAD_FAILED,
       getFormValues: () => ({}),
       validateForm: () => null,
       submitRemoval: async () => ({ success: true }),
@@ -242,7 +246,7 @@ test('Test_CreateEntityRemovalFormController_TestSpeciesLoaders_ExpectAutofillWi
       loadOptions,
       populateOptions: () => {},
       targetEl: exhibitEl,
-      loadErrorMessage: 'load failed',
+      loadErrorMessage: LOAD_FAILED,
       getFormValues: () => ({}),
       validateForm: () => null,
       submitRemoval: async () => ({ success: true }),

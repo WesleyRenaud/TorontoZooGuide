@@ -8,6 +8,7 @@ import { WildEncounterOccurrenceFilter } from '../../../../../scripts/consoleOpe
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
+const DATE_2026_06_15 = '2026-06-15';
 
 test('Test_CreateWildEncounterOccurrenceFilterController_TestCreate_ExpectFilter', () => {
    const originalCreate = OccurrenceFilterController.createOccurrenceFilterController;
@@ -25,7 +26,7 @@ test('Test_CreateWildEncounterOccurrenceFilterController_TestCreate_ExpectFilter
 
    const created = WildEncounterOccurrenceFilter.createWildEncounterOccurrenceFilterController({
       wildEncounterEl: { value: 'Giraffe' },
-      dateEl: { value: '2026-06-15' },
+      dateEl: { value: DATE_2026_06_15 },
       timesEl: {},
    });
 
@@ -54,7 +55,7 @@ test('Test_CreateWildEncounterOccurrenceFilterController_TestSelectionValues_Exp
 
    WildEncounterOccurrenceFilter.createWildEncounterOccurrenceFilterController({
       wildEncounterEl: { value: wildEncounter },
-      dateEl: { value: '2026-06-15' },
+      dateEl: { value: DATE_2026_06_15 },
       timesEl: {},
    });
    const selection = captured.getSelectionValues();
@@ -89,7 +90,7 @@ test('Test_CreateWildEncounterOccurrenceFilterController_TestLoadOccurrences_Exp
 
    WildEncounterOccurrenceFilter.createWildEncounterOccurrenceFilterController({
       wildEncounterEl: { value: wildEncounter },
-      dateEl: { value: '2026-06-15' },
+      dateEl: { value: DATE_2026_06_15 },
       timesEl: {},
    });
    const loaded = await captured.loadOccurrences({ wildEncounter });
@@ -122,7 +123,7 @@ test('Test_CreateWildEncounterOccurrenceFilterController_TestPopulateTimes_Expec
 
    WildEncounterOccurrenceFilter.createWildEncounterOccurrenceFilterController({
       wildEncounterEl: { value: 'Giraffe' },
-      dateEl: { value: '2026-06-15' },
+      dateEl: { value: DATE_2026_06_15 },
       timesEl: {},
    });
    captured.populateTimes(times);

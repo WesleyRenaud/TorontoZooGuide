@@ -10,6 +10,8 @@ import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+
 installDomTestHooks();
 
 
@@ -127,7 +129,7 @@ test('Test_CreateSearchRunner_TestSuccess_ExpectRendered', async () => {
    const originalFlatten = SearchBuilder.flattenSearchRows;
    const originalRender = SearchResultsRenderer.renderSearchResults;
    const renders = [];
-   const lion = { species: 'African Lion' };
+   const lion = { species: AFRICAN_LION };
 
    SearchClient.searchZoo = async () => ({ animals: [lion] });
    SearchBuilder.flattenSearchRows = (response) => response.animals;
@@ -315,7 +317,7 @@ test('Test_CreateSearchRunner_TestStaleSuccess_ExpectSkipRender', async () => {
    const firstSearch = runSearch();
    inputEl.value = tigerQuery;
    const secondSearch = runSearch();
-   resolveFirstSearch({ animals: [{ species: 'African Lion' }] });
+   resolveFirstSearch({ animals: [{ species: AFRICAN_LION }] });
    await firstSearch;
    await secondSearch;
 

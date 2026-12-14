@@ -7,13 +7,15 @@ import { ItemKey } from '../../../../../scripts/itinerary/wizard/diff/itemKey.js
 import { ItineraryAdjustmentType } from '../../../../../scripts/shared/enums/itineraryAdjustmentType.js';
 import { Strings } from '../../../../../scripts/strings.js';
 
+const AFRICAN_LION = 'African Lion';
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
 const _removedAnimal = {
-   species: 'African Lion',
+   species: AFRICAN_LION,
    exhibit: 'Africa Savanna',
 };
 
 const _removedAttraction = {
-   name: 'Conservation Carousel',
+   name: CONSERVATION_CAROUSEL,
 };
 
 
@@ -104,7 +106,7 @@ test('Test_GetRemovedItemsPopupSectionSpecs_TestRemovedRows_ExpectKeepOverrides'
 
 
 test('Test_ResolveKeepOverride_TestAnimal_ExpectAnimalHandlers', () => {
-   const animal = { species: 'African Lion', exhibit: 'Savanna' };
+   const animal = { species: AFRICAN_LION, exhibit: 'Savanna' };
    const animalHandlers = {
       onToggleKeepAnimal: () => {},
       isKeepAnimalSelected: () => false,
@@ -124,7 +126,7 @@ test('Test_ResolveKeepOverride_TestAnimal_ExpectAnimalHandlers', () => {
 
 
 test('Test_ResolveKeepOverride_TestAttraction_ExpectAttractionHandlers', () => {
-   const attraction = { name: 'Conservation Carousel' };
+   const attraction = { name: CONSERVATION_CAROUSEL };
    const attractionHandlers = {
       onToggleKeepAttraction: () => {},
       isKeepAttractionSelected: () => true,

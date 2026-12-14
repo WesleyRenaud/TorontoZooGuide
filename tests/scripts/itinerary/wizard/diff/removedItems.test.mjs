@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { RemovedItems } from '../../../../../scripts/itinerary/wizard/diff/removedItems.js';
 
+const LION_TALK = 'Lion Talk';
 
 test('Test_FindRemovedItemsByField_TestMissingFromValidated_ExpectRemoved', () => {
    const carousel = { name: 'Conservation Carousel' };
@@ -23,9 +24,9 @@ test('Test_FindRemovedItemsByField_TestMissingFromValidated_ExpectRemoved', () =
 
 
 test('Test_MergeRemovedItems_TestBackendOnly_ExpectBackend', () => {
-   const backend = [{ name: 'Lion Talk', removalReason: 'unavailable' }];
+   const backend = [{ name: LION_TALK, removalReason: 'unavailable' }];
    const inferred = [];
-   const validated = [{ name: 'Lion Talk' }];
+   const validated = [{ name: LION_TALK }];
    const field = 'name';
 
    const merged = RemovedItems.mergeRemovedItems(backend, inferred, validated, field);
@@ -45,7 +46,7 @@ test('Test_MergeRemovedItems_TestInferredOnly_ExpectInferred', () => {
 
 
 test('Test_MergeRemovedItems_TestBoth_ExpectDedupedUnion', () => {
-   const talk = { name: 'Lion Talk', removalReason: 'closed' };
+   const talk = { name: LION_TALK, removalReason: 'closed' };
    const encounter = { name: 'Red Panda Encounter' };
    const inferredTalk = { name: talk.name };
    const field = 'name';

@@ -10,6 +10,11 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const BAD_RANGE = 'bad range';
+const MUTATION_FAILED = 'mutation failed';
+const OVERLAP_UNRESOLVED = 'overlap unresolved';
+const PEAKS_CAFE = 'Peaks Cafe';
+
 installDomTestHooks();
 
 
@@ -63,7 +68,7 @@ test('Test_CreateWeeklyAvailabilityFormController_TestShowAndSubmitSuccess_Expec
    const entityEl = document.createElement('select');
    const presetEl = document.createElement('select');
    const dayEls = _createDayEls();
-   entityEl.value = 'Peaks Cafe';
+   entityEl.value = PEAKS_CAFE;
    presetEl.value = 'everyDay';
 
    const controller = WeeklyAvailabilityFormController.createWeeklyAvailabilityFormController({
@@ -82,10 +87,10 @@ test('Test_CreateWeeklyAvailabilityFormController_TestShowAndSubmitSuccess_Expec
       loadOptions: async () => [],
       populateOptions: () => {},
       submitSchedule: async (payload) => {
-         assert.equal(payload.restaurant, 'Peaks Cafe');
+         assert.equal(payload.restaurant, PEAKS_CAFE);
          assert.equal(payload.monday, true);
          assert.equal(payload.holidaysOnly, true);
-         return { success: true, restaurant: 'Peaks Cafe' };
+         return { success: true, restaurant: PEAKS_CAFE };
       },
       entityLabel: Strings.entityLabels.restaurant,
       optionsLabel: 'restaurants',
@@ -101,7 +106,7 @@ test('Test_CreateWeeklyAvailabilityFormController_TestShowAndSubmitSuccess_Expec
    await submitButtonEl.listeners.click();
    assert.ok(
       statuses.some((entry) => (
-         entry[1] === Strings.status.openingScheduleSaved('Peaks Cafe')
+         entry[1] === Strings.status.openingScheduleSaved(PEAKS_CAFE)
          && entry[2] === 'is-success'
       ))
    );
@@ -181,7 +186,7 @@ test('Test_CreateWeeklyAvailabilityFormController_TestValidationOverlapAndFailur
    ControllerHelper.hideConsolePanel = (args) => {
       hides.push(args);
    };
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -242,16 +247,16 @@ test('Test_CreateWeeklyAvailabilityFormController_TestValidationOverlapAndFailur
 
    statuses.length = 0;
    ControllerHelper.hasCheckedField = () => true;
-   ControllerHelper.validateOptionalDateRange = () => 'bad range';
+   ControllerHelper.validateOptionalDateRange = () => BAD_RANGE;
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'bad range'));
+   assert.ok(statuses.some((entry) => entry[1] === BAD_RANGE));
 
    statuses.length = 0;
    ControllerHelper.validateOptionalDateRange = () => null;
    OpeningScheduleChecker.resultHasOpeningScheduleOverlap = () => false;
    submitImpl = async () => ({ success: false });
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    OpeningScheduleChecker.resultHasOpeningScheduleOverlap = () => true;
@@ -270,9 +275,9 @@ test('Test_CreateWeeklyAvailabilityFormController_TestValidationOverlapAndFailur
    );
 
    statuses.length = 0;
-   resolveOverlapConflict = async () => ({ success: false, error: 'overlap unresolved' });
+   resolveOverlapConflict = async () => ({ success: false, error: OVERLAP_UNRESOLVED });
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'overlap unresolved'));
+   assert.ok(statuses.some((entry) => entry[1] === OVERLAP_UNRESOLVED));
 
    statuses.length = 0;
    OpeningScheduleChecker.resultHasOpeningScheduleOverlap = () => false;

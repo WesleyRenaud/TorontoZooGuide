@@ -10,6 +10,8 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const SHOULD_NOT_CONFIRM = 'should not confirm';
+
 installDomTestHooks();
 
 ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
@@ -134,7 +136,7 @@ test('Test_ShowFixedTimeItemLongWaitConfirmation_TestMultiple_ExpectNoOp', () =>
          ],
       }],
       onConfirm: () => {
-         throw new Error('should not confirm');
+         throw new Error(SHOULD_NOT_CONFIRM);
       },
    });
 
@@ -151,7 +153,7 @@ test('Test_ShowFixedTimeItemLongWaitConfirmation_TestUnnamed_ExpectNoOp', () => 
          items: [{ name: '   ', item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK }],
       }],
       onConfirm: () => {
-         throw new Error('should not confirm');
+         throw new Error(SHOULD_NOT_CONFIRM);
       },
    });
 

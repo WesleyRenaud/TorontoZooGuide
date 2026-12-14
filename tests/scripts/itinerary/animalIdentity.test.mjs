@@ -4,11 +4,16 @@ import test from 'node:test';
 import { AnimalIdentity } from '../../../scripts/itinerary/animalIdentity.js';
 import { ScheduleItemKeySeparator } from '../../../scripts/itinerary/scheduleItemKeySeparator.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_PENGUIN = 'African Penguin';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const GIRAFFE_HOUSE = 'Giraffe House';
+const MASAI_GIRAFFE = 'Masai Giraffe';
 
 test('Test_NormalizeAnimalIdentityFields_TestWhitespace_ExpectTrimmed', () => {
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
-   const enclosureName = 'Giraffe House';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
+   const enclosureName = GIRAFFE_HOUSE;
    const animal = {
       species: `  ${species}  `,
       exhibit: ` ${exhibit} `,
@@ -26,8 +31,8 @@ test('Test_NormalizeAnimalIdentityFields_TestWhitespace_ExpectTrimmed', () => {
 
 
 test('Test_NormalizeAnimalIdentityFields_TestBlankEnclosure_ExpectNull', () => {
-   const species = 'African Penguin';
-   const exhibit = 'Africa Savanna';
+   const species = AFRICAN_PENGUIN;
+   const exhibit = AFRICA_SAVANNA;
    const animal = {
       species,
       exhibit,
@@ -45,9 +50,9 @@ test('Test_NormalizeAnimalIdentityFields_TestBlankEnclosure_ExpectNull', () => {
 
 
 test('Test_BuildAnimalIdentityComparisonKey_TestFields_ExpectLowercaseKey', () => {
-   const species = 'Masai Giraffe';
-   const exhibit = 'Africa Savanna';
-   const enclosureName = 'Giraffe House';
+   const species = MASAI_GIRAFFE;
+   const exhibit = AFRICA_SAVANNA;
+   const enclosureName = GIRAFFE_HOUSE;
    const animal = {
       species: ` ${species} `,
       exhibit,
@@ -65,8 +70,8 @@ test('Test_BuildAnimalIdentityComparisonKey_TestFields_ExpectLowercaseKey', () =
 
 
 test('Test_BuildAnimalIdentityStorageKey_TestFields_ExpectLowercaseKey', () => {
-   const species = 'African Penguin';
-   const exhibit = 'Africa Savanna';
+   const species = AFRICAN_PENGUIN;
+   const exhibit = AFRICA_SAVANNA;
    const enclosureName = 'Outdoor';
    const animal = {
       species,
@@ -85,8 +90,8 @@ test('Test_BuildAnimalIdentityStorageKey_TestFields_ExpectLowercaseKey', () => {
 
 
 test('Test_BuildAnimalIdentityStorageKey_TestMissingEnclosure_ExpectSpeciesAndExhibit', () => {
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
    const animal = { species, exhibit };
 
    const key = AnimalIdentity.buildAnimalIdentityStorageKey(animal);
@@ -99,8 +104,8 @@ test('Test_BuildAnimalIdentityStorageKey_TestMissingEnclosure_ExpectSpeciesAndEx
 
 
 test('Test_NormalizeAnimalForSave_TestValid_ExpectNormalized', () => {
-   const species = 'Masai Giraffe';
-   const exhibit = 'Africa Savanna';
+   const species = MASAI_GIRAFFE;
+   const exhibit = AFRICA_SAVANNA;
    const enclosureName = 'Outdoor';
    const animal = {
       species,
@@ -119,7 +124,7 @@ test('Test_NormalizeAnimalForSave_TestValid_ExpectNormalized', () => {
 
 
 test('Test_NormalizeAnimalForSave_TestBlankSpecies_ExpectNull', () => {
-   const animal = { species: '  ', exhibit: 'Africa Savanna' };
+   const animal = { species: '  ', exhibit: AFRICA_SAVANNA };
 
    const normalized = AnimalIdentity.normalizeAnimalForSave(animal);
 
@@ -146,8 +151,8 @@ test('Test_NormalizeAnimalForSave_TestString_ExpectNull', () => {
 
 
 test('Test_NormalizeAnimalForSave_TestSpeciesAndExhibit_ExpectNormalized', () => {
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
    const animal = { species, exhibit };
 
    const normalized = AnimalIdentity.normalizeAnimalForSave(animal);
@@ -159,7 +164,7 @@ test('Test_NormalizeAnimalForSave_TestSpeciesAndExhibit_ExpectNormalized', () =>
 test('Test_BuildAnimalIdentityStorageKey_TestMissingSpecies_ExpectEmpty', () => {
    const animal = {
       species: '  ',
-      exhibit: 'Africa Savanna',
+      exhibit: AFRICA_SAVANNA,
    };
 
    const key = AnimalIdentity.buildAnimalIdentityStorageKey(animal);

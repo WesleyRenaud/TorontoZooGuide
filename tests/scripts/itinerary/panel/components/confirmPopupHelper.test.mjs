@@ -5,11 +5,13 @@ import { ConfirmPopupHelper } from '../../../../../scripts/itinerary/panel/compo
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const CLEAR_THIS_ITINERARY = 'Clear this itinerary?';
+
 installDomTestHooks();
 
 
 test('Test_CreateConfirmPopupBody_TestMessageOnly_ExpectBody', () => {
-   const message = 'Clear this itinerary?';
+   const message = CLEAR_THIS_ITINERARY;
 
    const body = ConfirmPopupHelper.createConfirmPopupBody(message);
 
@@ -19,7 +21,7 @@ test('Test_CreateConfirmPopupBody_TestMessageOnly_ExpectBody', () => {
 
 
 test('Test_CreateConfirmPopupBody_TestDoNotShowAgain_ExpectCheckbox', () => {
-   const message = 'Clear this itinerary?';
+   const message = CLEAR_THIS_ITINERARY;
    const doNotShowAgainLabel = 'Do not show again';
 
    const result = ConfirmPopupHelper.createConfirmPopupBody(message, doNotShowAgainLabel);

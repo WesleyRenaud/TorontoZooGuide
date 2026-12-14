@@ -9,6 +9,20 @@ import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineL
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 import { Strings } from '../../../../../scripts/strings.js';
 
+const BIGHEAD_CARP = 'Bighead Carp';
+const BLACK_HANDED_SPIDER_MONKEY = 'Black-Handed Spider Monkey';
+const GREATER_ONE_HORNED_RHINOCEROS = 'Greater One-Horned Rhinoceros';
+const INDIAN_PEAFOWL = 'Indian Peafowl';
+const LUZON_BLEEDING_HEART_DOVE = 'Luzon Bleeding-Heart Dove';
+const RED_LEGGED_SERIEMA = 'Red-Legged Seriema';
+const RED_PANDA = 'Red Panda';
+const TIME_10_00 = '10:00';
+const TIME_10_30 = '10:30';
+const TIME_16_00 = '16:00';
+const TIME_16_30 = '16:30';
+const TIME_16_55 = '16:55';
+const TIME_9_30 = '9:30';
+
 function _minutes(clockTime) {
    return ZooClockTimeHelper.parseMinutes(clockTime);
 }
@@ -19,15 +33,15 @@ function _groupLabel(group) {
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestSequentialVisits_ExpectFirstColumn', () => {
-   const firstStart = _minutes('9:30');
-   const secondStart = _minutes('10:00');
-   const thirdStart = _minutes('10:30');
+   const firstStart = _minutes(TIME_9_30);
+   const secondStart = _minutes(TIME_10_00);
+   const thirdStart = _minutes(TIME_10_30);
    const durationMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
 
    const groupsByAnchor = ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor([
       makeScheduledItem('Capybara', firstStart, durationMinutes, firstStart),
-      makeScheduledItem('Greater One-Horned Rhinoceros', secondStart, durationMinutes, secondStart),
-      makeScheduledItem('Indian Peafowl', thirdStart, durationMinutes, thirdStart),
+      makeScheduledItem(GREATER_ONE_HORNED_RHINOCEROS, secondStart, durationMinutes, secondStart),
+      makeScheduledItem(INDIAN_PEAFOWL, thirdStart, durationMinutes, thirdStart),
    ]);
 
    assert.deepEqual(
@@ -42,7 +56,7 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestSequentialVisits_ExpectFirs
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestShortVisits_ExpectClustered', () => {
-   const startMinutes = _minutes('9:30');
+   const startMinutes = _minutes(TIME_9_30);
    const capybara = 'Capybara';
    const extraCount = 1;
 
@@ -64,8 +78,8 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestShortVisits_ExpectClustered
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestSameViewingStop_ExpectGrouped', () => {
-   const firstStart = _minutes('10:00');
-   const secondStart = _minutes('10:30');
+   const firstStart = _minutes(TIME_10_00);
+   const secondStart = _minutes(TIME_10_30);
    const durationMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
    const viewingWalkNodeId = 'v-0652';
    const penguin = 'African Penguin';
@@ -84,8 +98,8 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestSameViewingStop_ExpectGroup
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestSameStopAcrossSlots_ExpectGrouped', () => {
-   const firstStart = _minutes('10:00');
-   const nextSlot = _minutes('10:30');
+   const firstStart = _minutes(TIME_10_00);
+   const nextSlot = _minutes(TIME_10_30);
    const viewingWalkNodeId = 'v-0255';
    const meerkat = 'Slender-Tailed Meerkat';
 
@@ -111,8 +125,8 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestSameStopAcrossSlots_ExpectG
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestDifferentStops_ExpectSeparate', () => {
-   const firstStart = _minutes('10:00');
-   const secondStart = _minutes('10:30');
+   const firstStart = _minutes(TIME_10_00);
+   const secondStart = _minutes(TIME_10_30);
    const durationMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
    const gorilla = 'Western Lowland Gorilla';
 
@@ -129,13 +143,13 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestDifferentStops_ExpectSepara
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestConsecutiveBuckets_ExpectVisible', () => {
-   const startMinutes = _minutes('16:30');
+   const startMinutes = _minutes(TIME_16_30);
    const owl = 'Eurasian Eagle Owl';
    const stork = 'Marabou Stork';
    const flamingo = 'American Flamingo';
-   const monkey = 'Black-Handed Spider Monkey';
+   const monkey = BLACK_HANDED_SPIDER_MONKEY;
    const capybara = 'Capybara';
-   const seriema = 'Red-Legged Seriema';
+   const seriema = RED_LEGGED_SERIEMA;
 
    const groupsByAnchor = ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor([
       makeScheduledItem(owl, startMinutes, 2, startMinutes),
@@ -164,15 +178,15 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestConsecutiveBuckets_ExpectVi
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestNoGap_ExpectConsecutive', () => {
-   const firstStart = _minutes('9:30');
-   const secondStart = _minutes('10:00');
+   const firstStart = _minutes(TIME_9_30);
+   const secondStart = _minutes(TIME_10_00);
    const slotSpanMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
 
    const groups = ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor([
       makeScheduledItem('Clouded Leopard', firstStart, slotSpanMinutes, firstStart),
-      makeScheduledItem('Bighead Carp', secondStart, 4, secondStart),
+      makeScheduledItem(BIGHEAD_CARP, secondStart, 4, secondStart),
       makeScheduledItem('Crocodile Lizard', secondStart + 4, 4, secondStart),
-      makeScheduledItem('Luzon Bleeding-Heart Dove', secondStart + 8, 4, secondStart),
+      makeScheduledItem(LUZON_BLEEDING_HEART_DOVE, secondStart + 8, 4, secondStart),
       makeScheduledItem('Sumatran Orangutan', secondStart + 12, slotSpanMinutes, secondStart),
       makeScheduledItem('Tentacled Snake', secondStart + 42, 4, secondStart),
       makeScheduledItem('White-Handed Gibbon', secondStart + 46, 4, secondStart),
@@ -192,14 +206,14 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestNoGap_ExpectConsecutive', (
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestGappedUnderMin_ExpectMerged', () => {
-   const startMinutes = _minutes('10:00');
+   const startMinutes = _minutes(TIME_10_00);
    const partridge = 'Crested Wood Partridge';
    const firstDuration = 1;
    const lastDuration = 2;
    const lastStart = startMinutes + 4;
 
    const groups = ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor([
-      makeScheduledItem('Bighead Carp', startMinutes, firstDuration, startMinutes),
+      makeScheduledItem(BIGHEAD_CARP, startMinutes, firstDuration, startMinutes),
       makeScheduledItem('Black-Breasted Leaf Turtle', startMinutes + 1, firstDuration, startMinutes),
       makeScheduledItem('Burmese Star Tortoise', startMinutes + 3, firstDuration, startMinutes),
       makeScheduledItem(partridge, lastStart, lastDuration, startMinutes),
@@ -215,9 +229,9 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestGappedUnderMin_ExpectMerged
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestRealGaps_ExpectKept', () => {
-   const startMinutes = _minutes('10:00');
-   const peafowl = 'Indian Peafowl';
-   const dove = 'Luzon Bleeding-Heart Dove';
+   const startMinutes = _minutes(TIME_10_00);
+   const peafowl = INDIAN_PEAFOWL;
+   const dove = LUZON_BLEEDING_HEART_DOVE;
    const firstDuration = 1;
    const secondDuration = 2;
 
@@ -242,7 +256,7 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestRealGaps_ExpectKept', () =>
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestStartTimes_ExpectOffsets', () => {
-   const startMinutes = _minutes('9:30');
+   const startMinutes = _minutes(TIME_9_30);
    const slotMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
    const sloth = 'Two-Toed Sloth';
 
@@ -274,14 +288,14 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestStartTimes_ExpectOffsets', 
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestNextSlot_ExpectNaturalOffset', () => {
-   const firstStart = _minutes('9:30');
-   const nextStart = _minutes('10:00');
+   const firstStart = _minutes(TIME_9_30);
+   const nextStart = _minutes(TIME_10_00);
    const durationMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
 
    const groupsByAnchor = ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor([
       makeScheduledItem('Capybara', firstStart, durationMinutes, firstStart),
       makeScheduledItem('Cheetah', firstStart + 1, durationMinutes, firstStart),
-      makeScheduledItem('Red Panda', nextStart, 2, nextStart),
+      makeScheduledItem(RED_PANDA, nextStart, 2, nextStart),
    ]);
    const nextSlotGroups = groupsByAnchor.get(nextStart);
 
@@ -291,7 +305,7 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestNextSlot_ExpectNaturalOffse
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestOverlappingFullVisits_ExpectSeparate', () => {
-   const startMinutes = _minutes('9:30');
+   const startMinutes = _minutes(TIME_9_30);
    const durationMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
    const capybara = 'Capybara';
    const cheetah = 'Cheetah';
@@ -314,18 +328,18 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestOverlappingFullVisits_Expec
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestTailOrphan_ExpectMerged', () => {
-   const anchorMinutes = _minutes('16:30');
+   const anchorMinutes = _minutes(TIME_16_30);
    const firstStart = _minutes('16:45');
    const firstDuration = 10;
-   const secondStart = _minutes('16:55');
+   const secondStart = _minutes(TIME_16_55);
    const secondDuration = 2;
    const slotEndMinutes = _minutes('17:00');
-   const monkey = 'Black-Handed Spider Monkey';
+   const monkey = BLACK_HANDED_SPIDER_MONKEY;
    const withSlotEnd = (item, endMinutes) => ({ ...item, slotEndMinutes: endMinutes });
 
    const groupsByAnchor = ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor([
       withSlotEnd(makeScheduledItem(monkey, firstStart, firstDuration, anchorMinutes), slotEndMinutes),
-      withSlotEnd(makeScheduledItem('Red-Legged Seriema', secondStart, secondDuration, anchorMinutes), slotEndMinutes),
+      withSlotEnd(makeScheduledItem(RED_LEGGED_SERIEMA, secondStart, secondDuration, anchorMinutes), slotEndMinutes),
    ]);
    const groups = groupsByAnchor.get(anchorMinutes) ?? [];
    const group = groups.at(Position.FIRST);
@@ -340,16 +354,16 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestTailOrphan_ExpectMerged', (
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestIsolatedShortVisit_ExpectMinHeight', () => {
    const beforeStart = _minutes('15:30');
-   const startMinutes = _minutes('16:00');
-   const afterStart = _minutes('16:30');
+   const startMinutes = _minutes(TIME_16_00);
+   const afterStart = _minutes(TIME_16_30);
    const durationMinutes = 2;
    const slotMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
    const bird = 'Black-Throated Laughingthrush';
 
    const groups = ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor([
-      makeScheduledItem('Greater One-Horned Rhinoceros', beforeStart, slotMinutes, beforeStart),
+      makeScheduledItem(GREATER_ONE_HORNED_RHINOCEROS, beforeStart, slotMinutes, beforeStart),
       makeScheduledItem(bird, startMinutes, durationMinutes, startMinutes),
-      makeScheduledItem('Red Panda', afterStart, slotMinutes, afterStart),
+      makeScheduledItem(RED_PANDA, afterStart, slotMinutes, afterStart),
    ]).get(startMinutes) ?? [];
    const group = groups.at(Position.FIRST);
 
@@ -364,11 +378,11 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestIsolatedShortVisit_ExpectMi
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestFullWidth_ExpectFirstColumn', () => {
-   const anchorMinutes = _minutes('16:30');
-   const startMinutes = _minutes('16:55');
+   const anchorMinutes = _minutes(TIME_16_30);
+   const startMinutes = _minutes(TIME_16_55);
 
    const groupsByAnchor = ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor([
-      makeScheduledItem('Red-Legged Seriema', startMinutes, 2, anchorMinutes),
+      makeScheduledItem(RED_LEGGED_SERIEMA, startMinutes, 2, anchorMinutes),
    ]);
 
    assert.deepEqual(
@@ -379,7 +393,7 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestFullWidth_ExpectFirstColumn
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestOverlappingCarousel_ExpectGroups', () => {
-   const startMinutes = _minutes('16:00');
+   const startMinutes = _minutes(TIME_16_00);
    const snowLeopard = 'Snow Leopard';
    const eagle = 'Steller Sea Eagle';
    const tur = 'West Caucasian Tur';
@@ -408,12 +422,12 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestOverlappingCarousel_ExpectG
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestFullLengthVisits_ExpectOwnPills', () => {
-   const startMinutes = _minutes('9:30');
+   const startMinutes = _minutes(TIME_9_30);
    const durationMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
    const labels = [
       'Capybara',
       'Cheetah',
-      'Red Panda',
+      RED_PANDA,
       'Masai Giraffe',
       'Ostrich',
       'African Lion',

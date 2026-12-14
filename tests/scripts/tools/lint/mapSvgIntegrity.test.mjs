@@ -6,6 +6,7 @@ import test from 'node:test';
 
 import { MapSvgIntegrity } from '../../../../tools/lint/mapSvgIntegrity.js';
 
+const BELOW_MINIMUM_EXPECTED = 'below minimum expected';
 
 test('Test_ValidateMapSvg_TestCommittedZooMap_ExpectNoViolations', () => {
    const violations = MapSvgIntegrity.validateMapSvg(MapSvgIntegrity.MAP_SVG_PATH);
@@ -48,7 +49,7 @@ test('Test_ValidateMapSvg_TestTruncationAndMissingFragments_ExpectViolations', (
 
    const violations = MapSvgIntegrity.validateMapSvg(tempPath);
 
-   assert.ok(violations.some((violation) => violation.includes('below minimum expected')));
+   assert.ok(violations.some((violation) => violation.includes(BELOW_MINIMUM_EXPECTED)));
    assert.ok(violations.some((violation) => violation.includes('image39_2_6')));
    assert.ok(violations.some((violation) => violation.includes('zoomobile-route-winter')));
 });
@@ -64,7 +65,7 @@ test('Test_ValidateMapSvg_TestKnownTruncationSize_ExpectViolations', () => {
    const violations = MapSvgIntegrity.validateMapSvg(tempPath);
 
    assert.ok(violations.some((violation) => violation.includes('known truncation limit')));
-   assert.ok(violations.some((violation) => violation.includes('below minimum expected')));
+   assert.ok(violations.some((violation) => violation.includes(BELOW_MINIMUM_EXPECTED)));
 });
 
 

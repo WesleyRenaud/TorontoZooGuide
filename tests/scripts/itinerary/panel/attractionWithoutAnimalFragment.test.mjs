@@ -5,11 +5,15 @@ import { AttractionWithoutAnimalFragment } from '../../../../scripts/itinerary/p
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru';
+const SPLASH_ISLAND = 'Splash Island';
+const TIME_2_00_PM = '2:00 PM';
+
 installDomTestHooks();
 
 
 test('Test_ShowAttractionWithoutAnimalConfirmation_TestMessage_ExpectNoTime', () => {
-   const attractionName = 'Kangaroo Walk-Thru';
+   const attractionName = KANGAROO_WALK_THRU;
    let confirmed = false;
 
    AttractionWithoutAnimalFragment.showAttractionWithoutAnimalConfirmation({
@@ -52,9 +56,9 @@ test('Test_ShowAttractionWithoutAnimalConfirmation_TestMissingName_ExpectNoOp', 
 
 
 test('Test_GetAttractionsFromWithoutAnimalIssues_TestNamedItems_ExpectAttractions', () => {
-   const splashIsland = 'Splash Island';
-   const splashTime = '2:00 PM';
-   const kangaroo = 'Kangaroo Walk-Thru';
+   const splashIsland = SPLASH_ISLAND;
+   const splashTime = TIME_2_00_PM;
+   const kangaroo = KANGAROO_WALK_THRU;
    const issues = [{
       type: ItineraryErrorType.ATTRACTION_WITHOUT_ANIMAL,
       items: [
@@ -73,8 +77,8 @@ test('Test_GetAttractionsFromWithoutAnimalIssues_TestNamedItems_ExpectAttraction
 
 
 test('Test_AttractionWithoutAnimalMessage_TestWithTime_ExpectMessage', () => {
-   const attractionName = 'Splash Island';
-   const attractionTime = '2:00 PM';
+   const attractionName = SPLASH_ISLAND;
+   const attractionTime = TIME_2_00_PM;
 
    const message = AttractionWithoutAnimalFragment.attractionWithoutAnimalMessage({
       attractionName,
@@ -87,8 +91,8 @@ test('Test_AttractionWithoutAnimalMessage_TestWithTime_ExpectMessage', () => {
 
 
 test('Test_ShowAttractionWithoutAnimalConfirmation_TestMessage_ExpectWithTime', () => {
-   const attractionName = 'Splash Island';
-   const attractionTime = '2:00 PM';
+   const attractionName = SPLASH_ISLAND;
+   const attractionTime = TIME_2_00_PM;
 
    AttractionWithoutAnimalFragment.showAttractionWithoutAnimalConfirmation({
       issues: [{

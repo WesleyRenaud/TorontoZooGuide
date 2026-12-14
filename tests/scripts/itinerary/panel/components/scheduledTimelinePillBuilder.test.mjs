@@ -13,6 +13,9 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AMUR_TIGER = 'Amur Tiger';
+
 installDomTestHooks();
 
 function _stubPillView(menuButton) {
@@ -130,7 +133,7 @@ test('Test_MakeScheduledPillArrowButton_TestNext_ExpectLabel', () => {
 
 test('Test_ReplaceGroupedScheduledPillLabel_TestSuffix_ExpectCount', () => {
    const originalCreate = OpenTimelineView.createPillLabelNode;
-   const label = 'African Lion';
+   const label = AFRICAN_LION;
    const suffixCount = 2;
 
    OpenTimelineView.createPillLabelNode = (text) => {
@@ -199,8 +202,8 @@ test('Test_BuildGroupedScheduledPill_TestNavigation_ExpectActiveIndex', () => {
    const originalExtended = ScheduledPillPresenter.isExtendedScheduledPill;
    const originalBuild = ItineraryPillView.buildPillMenuNodes;
    const originalBind = ItineraryPillView.bindPillMenu;
-   const lion = 'African Lion';
-   const tiger = 'Amur Tiger';
+   const lion = AFRICAN_LION;
+   const tiger = AMUR_TIGER;
    const groupItems = [
       {
          label: lion,
@@ -262,7 +265,7 @@ test('Test_BuildScheduledPillWithMenu_TestExtended_ExpectMenuBound', () => {
    const originalBuild = ItineraryPillView.buildPillMenuNodes;
    const originalBind = ItineraryPillView.bindPillMenu;
    const binds = [];
-   const label = 'African Lion';
+   const label = AFRICAN_LION;
    const durationMinutes = TimelineLayoutConstants.EXTENDED_SCHEDULED_PILL_MINUTES + 10;
 
    OpenTimelineView.createPillLabelNode = (text) => {
@@ -301,7 +304,7 @@ test('Test_BuildScheduledPillWithMenu_TestExtended_ExpectMenuBound', () => {
 test('Test_BuildScheduledPillWithoutMenu_TestCompact_ExpectSpan', () => {
    const originalCreate = OpenTimelineView.createPillLabelNode;
    const originalExtended = ScheduledPillPresenter.isExtendedScheduledPill;
-   const label = 'African Lion';
+   const label = AFRICAN_LION;
    const durationMinutes = TimelineLayoutConstants.EXTENDED_SCHEDULED_PILL_MINUTES - 15;
 
    OpenTimelineView.createPillLabelNode = (text) => {
@@ -327,7 +330,7 @@ test('Test_BuildScheduledPillWithoutMenu_TestCompact_ExpectSpan', () => {
 test('Test_BuildScheduledPillWithoutMenu_TestExtended_ExpectHeader', () => {
    const originalCreate = OpenTimelineView.createPillLabelNode;
    const originalExtended = ScheduledPillPresenter.isExtendedScheduledPill;
-   const label = 'African Lion';
+   const label = AFRICAN_LION;
    const durationMinutes = TimelineLayoutConstants.EXTENDED_SCHEDULED_PILL_MINUTES + 10;
 
    OpenTimelineView.createPillLabelNode = (text) => {
@@ -351,7 +354,7 @@ test('Test_BuildScheduledPillWithoutMenu_TestExtended_ExpectHeader', () => {
 
 
 test('Test_BuildScheduledPillWithMenu_TestLabel_ExpectMenuAriaWithItemName', () => {
-   const label = 'African Lion';
+   const label = AFRICAN_LION;
    const menuAriaLabel = Strings.itinerary.dayPlanner.scheduledItemMenuAria;
    const menuButton = document.createElement('button');
    const { cleanup, menuAriaLabels } = _stubPillView(menuButton);
@@ -367,8 +370,8 @@ test('Test_BuildScheduledPillWithMenu_TestLabel_ExpectMenuAriaWithItemName', () 
 
 
 test('Test_BuildGroupedScheduledPill_TestNavigation_ExpectMenuAriaFollowsActiveItem', () => {
-   const lion = 'African Lion';
-   const tiger = 'Amur Tiger';
+   const lion = AFRICAN_LION;
+   const tiger = AMUR_TIGER;
    const menuAriaLabel = Strings.itinerary.dayPlanner.scheduledItemMenuAria;
    const menuButton = document.createElement('button');
    const groupItems = [

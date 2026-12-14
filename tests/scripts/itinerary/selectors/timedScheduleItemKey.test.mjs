@@ -5,11 +5,15 @@ import { GuardiansTalkScheduleItemKey } from '../../../../scripts/itinerary/sele
 import { TimedScheduleItemKey } from '../../../../scripts/itinerary/selectors/timedScheduleItemKey.js';
 import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 
+const OTTER_FEED = 'Otter Feed';
+const TIME_11_30 = '11:30';
+const TIME_1_00_PM = '1:00 PM';
+const TIME_1_30_PM = '1:30 PM';
 
 test('Test_Constructor_TestUntrimmedValues_ExpectFrozenTrimmedKey', () => {
-   const name = 'Otter Feed';
-   const startTime = '1:00 PM';
-   const endTime = '1:30 PM';
+   const name = OTTER_FEED;
+   const startTime = TIME_1_00_PM;
+   const endTime = TIME_1_30_PM;
 
    const key = new TimedScheduleItemKey(`  ${name}  `, ` ${startTime} `, ` ${endTime} `);
 
@@ -30,9 +34,9 @@ test('Test_Constructor_TestNoArguments_ExpectEmptyStrings', () => {
 
 
 test('Test_FromWire_TestNameStartAndEnd_ExpectKey', () => {
-   const name = 'Otter Feed';
-   const startTime = '1:00 PM';
-   const endTime = '1:30 PM';
+   const name = OTTER_FEED;
+   const startTime = TIME_1_00_PM;
+   const endTime = TIME_1_30_PM;
    const wire = [name, startTime, endTime].join(ScheduleItemKeySeparator.VALUE);
 
    const key = TimedScheduleItemKey.fromWire(wire);
@@ -42,8 +46,8 @@ test('Test_FromWire_TestNameStartAndEnd_ExpectKey', () => {
 
 
 test('Test_FromWire_TestNameAndStart_ExpectKey', () => {
-   const name = 'Otter Feed';
-   const startTime = '1:00 PM';
+   const name = OTTER_FEED;
+   const startTime = TIME_1_00_PM;
    const wire = [name, startTime].join(ScheduleItemKeySeparator.VALUE);
 
    const key = TimedScheduleItemKey.fromWire(wire);
@@ -53,7 +57,7 @@ test('Test_FromWire_TestNameAndStart_ExpectKey', () => {
 
 
 test('Test_FromWire_TestNameOnly_ExpectNull', () => {
-   const wire = 'Otter Feed';
+   const wire = OTTER_FEED;
 
    const key = TimedScheduleItemKey.fromWire(wire);
 
@@ -62,7 +66,7 @@ test('Test_FromWire_TestNameOnly_ExpectNull', () => {
 
 
 test('Test_FromWire_TestEmptyStart_ExpectNull', () => {
-   const name = 'Otter Feed';
+   const name = OTTER_FEED;
    const wire = `${name}${ScheduleItemKeySeparator.VALUE}`;
 
    const key = TimedScheduleItemKey.fromWire(wire);
@@ -72,8 +76,8 @@ test('Test_FromWire_TestEmptyStart_ExpectNull', () => {
 
 
 test('Test_FromWire_TestEmptyEnd_ExpectNull', () => {
-   const name = 'Otter Feed';
-   const startTime = '1:00 PM';
+   const name = OTTER_FEED;
+   const startTime = TIME_1_00_PM;
    const wire = [name, startTime, ''].join(ScheduleItemKeySeparator.VALUE);
 
    const key = TimedScheduleItemKey.fromWire(wire);
@@ -93,7 +97,7 @@ test('Test_FromWire_TestNull_ExpectNull', () => {
 
 test('Test_FromWire_TestSubclass_ExpectSubclassInstance', () => {
    const name = 'Amur Tiger';
-   const startTime = '11:30';
+   const startTime = TIME_11_30;
    const wire = [name, startTime].join(ScheduleItemKeySeparator.VALUE);
 
    const key = GuardiansTalkScheduleItemKey.fromWire(wire);
@@ -103,9 +107,9 @@ test('Test_FromWire_TestSubclass_ExpectSubclassInstance', () => {
 
 
 test('Test_FromRow_TestDefaultNameField_ExpectKey', () => {
-   const name = 'Otter Feed';
-   const startTime = '1:00 PM';
-   const endTime = '1:30 PM';
+   const name = OTTER_FEED;
+   const startTime = TIME_1_00_PM;
+   const endTime = TIME_1_30_PM;
    const row = {
       name,
       start_time: startTime,
@@ -119,7 +123,7 @@ test('Test_FromRow_TestDefaultNameField_ExpectKey', () => {
 
 
 test('Test_FromRow_TestMissingName_ExpectNull', () => {
-   const startTime = '1:00 PM';
+   const startTime = TIME_1_00_PM;
    const row = { start_time: startTime };
 
    const key = TimedScheduleItemKey.fromRow(row);
@@ -129,7 +133,7 @@ test('Test_FromRow_TestMissingName_ExpectNull', () => {
 
 
 test('Test_FromRow_TestMissingStart_ExpectNull', () => {
-   const name = 'Otter Feed';
+   const name = OTTER_FEED;
    const row = { name };
 
    const key = TimedScheduleItemKey.fromRow(row);
@@ -150,7 +154,7 @@ test('Test_FromRow_TestNull_ExpectNull', () => {
 test('Test_FromRow_TestSubclassPreferredName_ExpectFirstPresentField', () => {
    const preferred = 'Preferred';
    const fallback = 'Fallback';
-   const startTime = '11:30';
+   const startTime = TIME_11_30;
    const row = {
       name: preferred,
       talk_name: fallback,
@@ -165,7 +169,7 @@ test('Test_FromRow_TestSubclassPreferredName_ExpectFirstPresentField', () => {
 
 test('Test_FromRow_TestSubclassFallbackName_ExpectTalkName', () => {
    const fallback = 'Fallback';
-   const startTime = '11:30';
+   const startTime = TIME_11_30;
    const row = {
       talk_name: fallback,
       start_time: startTime,
@@ -178,9 +182,9 @@ test('Test_FromRow_TestSubclassFallbackName_ExpectTalkName', () => {
 
 
 test('Test_ToWire_TestWithEnd_ExpectJoined', () => {
-   const name = 'Otter Feed';
-   const startTime = '1:00 PM';
-   const endTime = '1:30 PM';
+   const name = OTTER_FEED;
+   const startTime = TIME_1_00_PM;
+   const endTime = TIME_1_30_PM;
    const key = new TimedScheduleItemKey(name, startTime, endTime);
 
    const wire = key.toWire();
@@ -190,8 +194,8 @@ test('Test_ToWire_TestWithEnd_ExpectJoined', () => {
 
 
 test('Test_ToWire_TestWithoutEnd_ExpectJoined', () => {
-   const name = 'Otter Feed';
-   const startTime = '1:00 PM';
+   const name = OTTER_FEED;
+   const startTime = TIME_1_00_PM;
    const key = new TimedScheduleItemKey(name, startTime);
 
    const wire = key.toWire();

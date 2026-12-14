@@ -6,6 +6,7 @@ import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryEr
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { Strings } from '../../../../scripts/strings.js';
 
+const AMUR_TIGER = 'Amur Tiger';
 
 test('Test_ResolveItemTypeMeta_TestGuardiansTalk_ExpectMeta', () => {
    const item = { item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK };
@@ -63,7 +64,7 @@ test('Test_IsLongWaitIssue_TestOtherType_ExpectFalse', () => {
 
 
 test('Test_LongWaitItems_TestIssues_ExpectFlattened', () => {
-   const firstTalk = { itemName: 'Amur Tiger' };
+   const firstTalk = { itemName: AMUR_TIGER };
    const secondTalk = { itemName: 'Snow Leopard' };
    const issues = [
       {
@@ -80,7 +81,7 @@ test('Test_LongWaitItems_TestIssues_ExpectFlattened', () => {
 
 
 test('Test_LongWaitConfirmMessage_TestWithTime_ExpectString', () => {
-   const itemName = 'Amur Tiger';
+   const itemName = AMUR_TIGER;
    const itemTime = '11:00 AM';
    const typePhrase = 'talk';
    const strings = {
@@ -99,7 +100,7 @@ test('Test_LongWaitConfirmMessage_TestWithTime_ExpectString', () => {
 
 
 test('Test_LongWaitConfirmMessage_TestWithoutTime_ExpectString', () => {
-   const itemName = 'Amur Tiger';
+   const itemName = AMUR_TIGER;
    const typePhrase = 'talk';
    const strings = {
       fixedTimeItemLongWaitMessage: (name, time, type) => `${name}@${time}:${type}`,

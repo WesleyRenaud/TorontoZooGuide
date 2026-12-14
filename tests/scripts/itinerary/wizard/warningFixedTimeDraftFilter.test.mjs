@@ -5,11 +5,14 @@ import { WarningFixedTimeDraftFilter } from '../../../../scripts/itinerary/wizar
 import { ItineraryItemFormatter } from '../../../../scripts/itinerary/panel/itineraryItemFormatter.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
+const MASAI_GIRAFFE = 'Masai Giraffe';
+const TIME_11_00_AM = '11:00 AM';
+const TIME_1_00_PM = '1:00 PM';
 
 test('Test_FixedTimeOccurrenceKey_TestNameAndTime_ExpectKey', () => {
    const original = ItineraryItemFormatter.formatClockTime;
    const name = 'Amur Tiger';
-   const startTime = '11:00 AM';
+   const startTime = TIME_11_00_AM;
    ItineraryItemFormatter.formatClockTime = () => startTime;
 
    using cleanup = deferCleanup(() => {
@@ -27,7 +30,7 @@ test('Test_FixedTimeOccurrenceKey_TestNameAndTime_ExpectKey', () => {
 
 test('Test_FixedTimeOccurrenceKey_TestEmptyName_ExpectEmpty', () => {
    const original = ItineraryItemFormatter.formatClockTime;
-   const startTime = '11:00 AM';
+   const startTime = TIME_11_00_AM;
    ItineraryItemFormatter.formatClockTime = () => startTime;
 
    using cleanup = deferCleanup(() => {
@@ -57,8 +60,8 @@ test('Test_FixedTimeOccurrenceKey_TestMissingTime_ExpectNameKey', () => {
 
 test('Test_RejectedOccurrenceKeys_TestFilter_ExpectRejected', () => {
    const original = ItineraryItemFormatter.formatClockTime;
-   const startTime = '1:00 PM';
-   const name = 'Masai Giraffe';
+   const startTime = TIME_1_00_PM;
+   const name = MASAI_GIRAFFE;
    ItineraryItemFormatter.formatClockTime = () => startTime;
    const items = [
       { name, start_time: startTime, item_type: 'wild' },
@@ -80,8 +83,8 @@ test('Test_RejectedOccurrenceKeys_TestFilter_ExpectRejected', () => {
 
 test('Test_KeepDraftItem_TestRejected_ExpectFalse', () => {
    const original = ItineraryItemFormatter.formatClockTime;
-   const startTime = '1:00 PM';
-   const name = 'Masai Giraffe';
+   const startTime = TIME_1_00_PM;
+   const name = MASAI_GIRAFFE;
    ItineraryItemFormatter.formatClockTime = () => startTime;
    const items = [
       { name, start_time: startTime, item_type: 'wild' },
@@ -107,8 +110,8 @@ test('Test_KeepDraftItem_TestRejected_ExpectFalse', () => {
 
 test('Test_KeepDraftItem_TestOtherTalk_ExpectTrue', () => {
    const original = ItineraryItemFormatter.formatClockTime;
-   const startTime = '1:00 PM';
-   const name = 'Masai Giraffe';
+   const startTime = TIME_1_00_PM;
+   const name = MASAI_GIRAFFE;
    ItineraryItemFormatter.formatClockTime = () => startTime;
    const items = [
       { name, start_time: startTime, item_type: 'wild' },

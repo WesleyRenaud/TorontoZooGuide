@@ -6,10 +6,11 @@ import { DayPlannerTimelineRenderer } from '../../../../scripts/itinerary/panel/
 import { ItineraryEventTypes } from '../../../../scripts/itinerary/itineraryEventTypes.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 
+const TIME_16_00 = '16:00';
 
 test('Test_BuildItineraryTimeMarkers_TestArrivalDeparture_ExpectMarkers', () => {
    const arrivalTime = '10:00';
-   const departureTime = '16:00';
+   const departureTime = TIME_16_00;
    const arrivalLabel = 'Arrive';
    const departureLabel = 'Depart';
    const visitBoundaryEventTypes = {
@@ -44,7 +45,7 @@ test('Test_BuildItineraryTimeMarkers_TestArrivalDeparture_ExpectMarkers', () => 
 
 test('Test_BuildItineraryTimeMarkers_TestMissingParts_ExpectFiltered', () => {
    const arrivalTime = 'bad';
-   const departureTime = '16:00';
+   const departureTime = TIME_16_00;
 
    const markers = DayPlannerTimelineRenderer.buildItineraryTimeMarkers(
       { arrivalTime, departureTime },

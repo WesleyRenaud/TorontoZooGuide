@@ -8,6 +8,13 @@ import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { MOCK_ERROR_TYPES } from '../../helpers/scheduleItemActionsTestSetup.mjs';
 
+const BULK_SCHEDULE_FAILED = 'Bulk schedule failed';
+const DATE_2026_06_15 = '2026-06-15';
+const FAILED_TO_FETCH = 'Failed to fetch';
+const TIME_09_30 = '09:30';
+const TIME_10_00 = '10:00';
+const TIME_10_30 = '10:30';
+const TIME_17_00 = '17:00';
 const ZOO_HOURS = {
    open: '09:00',
    close: '19:00',
@@ -122,7 +129,7 @@ test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildEmptyItineraryPan
    const feedbackCalls = [];
    const { deps, getPlannerOptions } = _captureDayPlannerOptions({
       bulkSchedule: async () => {
-         throw new Error('Bulk schedule failed');
+         throw new Error(BULK_SCHEDULE_FAILED);
       },
       setActionFeedback: (feedback) => {
          feedbackCalls.push(feedback);
@@ -141,7 +148,7 @@ test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildEmptyItineraryPan
    assert.equal(refreshed, true);
    assert.deepEqual(feedbackCalls, [{
       variant: 'error',
-      message: 'Bulk schedule failed',
+      message: BULK_SCHEDULE_FAILED,
    }]);
 });
 
@@ -263,7 +270,7 @@ test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildItineraryPanelCon
 
    ItineraryPanelContentView.buildItineraryPanelContent(
       {
-         date: '2026-06-15',
+         date: DATE_2026_06_15,
          animals: [],
          attractions: [],
          guardiansTalks: [],
@@ -303,12 +310,12 @@ test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildItineraryPanelCon
 
    ItineraryPanelContentView.buildItineraryPanelContent(
       {
-         date: '2026-06-15',
+         date: DATE_2026_06_15,
          animals: [{
             species: 'Tiger',
             exhibit: 'Savanna',
-            start_time: '10:00',
-            end_time: '10:30',
+            start_time: TIME_10_00,
+            end_time: TIME_10_30,
          }],
          attractions: [],
          guardiansTalks: [],
@@ -387,7 +394,7 @@ test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildItineraryPanelCon
 
    ItineraryPanelContentView.buildItineraryPanelContent(
       {
-         date: '2026-06-15',
+         date: DATE_2026_06_15,
          animals: [],
          attractions: [],
          guardiansTalks: [],
@@ -428,7 +435,7 @@ test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildItineraryPanelCon
 
    ItineraryPanelContentView.buildItineraryPanelContent(
       {
-         date: '2026-06-15',
+         date: DATE_2026_06_15,
          animals: [{ species: 'Tiger', exhibit: 'Savanna' }],
          attractions: [],
          guardiansTalks: [],
@@ -444,11 +451,11 @@ test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildItineraryPanelCon
       }
    );
 
-   await getTimeHandlers()?.onArrivalTimeChange?.('09:30');
-   await getTimeHandlers()?.onDepartureTimeChange?.('17:00');
+   await getTimeHandlers()?.onArrivalTimeChange?.(TIME_09_30);
+   await getTimeHandlers()?.onDepartureTimeChange?.(TIME_17_00);
 
-   assert.deepEqual(arrivalCalls, ['09:30']);
-   assert.deepEqual(departureCalls, ['17:00']);
+   assert.deepEqual(arrivalCalls, [TIME_09_30]);
+   assert.deepEqual(departureCalls, [TIME_17_00]);
    assert.equal(refreshed, 2);
 });
 
@@ -469,12 +476,12 @@ test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildItineraryPanelCon
 
    ItineraryPanelContentView.buildItineraryPanelContent(
       {
-         date: '2026-06-15',
+         date: DATE_2026_06_15,
          animals: [{
             species: 'Tiger',
             exhibit: 'Savanna',
-            start_time: '10:00',
-            end_time: '10:30',
+            start_time: TIME_10_00,
+            end_time: TIME_10_30,
          }],
          attractions: [],
          guardiansTalks: [],
@@ -524,7 +531,7 @@ test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildItineraryPanelCon
 
    ItineraryPanelContentView.buildItineraryPanelContent(
       {
-         date: '2026-06-15',
+         date: DATE_2026_06_15,
          animals: [{
             species: 'Tiger',
             exhibit: 'Savanna',
@@ -560,7 +567,7 @@ test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildItineraryPanelCon
    const notices = [];
    const { deps, getPlannerOptions } = _captureDayPlannerOptions({
       unscheduleAll: async () => {
-         throw new TypeError('Failed to fetch');
+         throw new TypeError(FAILED_TO_FETCH);
       },
       setActionFeedback: (feedback) => {
          feedbackCalls.push(feedback);
@@ -572,12 +579,12 @@ test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildItineraryPanelCon
 
    ItineraryPanelContentView.buildItineraryPanelContent(
       {
-         date: '2026-06-15',
+         date: DATE_2026_06_15,
          animals: [{
             species: 'Tiger',
             exhibit: 'Savanna',
-            start_time: '10:00',
-            end_time: '10:30',
+            start_time: TIME_10_00,
+            end_time: TIME_10_30,
          }],
          attractions: [],
          guardiansTalks: [],
@@ -599,6 +606,6 @@ test('Test_ItineraryPanelContent_TestItineraryPanelContentBuildItineraryPanelCon
    assert.deepEqual(notices, []);
    assert.deepEqual(feedbackCalls, [{
       variant: 'error',
-      message: 'Failed to fetch',
+      message: FAILED_TO_FETCH,
    }]);
 });

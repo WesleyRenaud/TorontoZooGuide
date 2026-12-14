@@ -10,6 +10,12 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const GIRAFFE_HOUSE = 'Giraffe House';
+const GREATER_ONE_HORNED_RHINOCEROS = 'Greater One-Horned Rhinoceros';
+const MASAI_GIRAFFE = 'Masai Giraffe';
+
 installDomTestHooks();
 
 
@@ -101,7 +107,7 @@ test('Test_CreateGuardiansTalkLocationFilterController_TestInjectedLoaders_Expec
    const locationCalls = [];
    const talkCalls = [];
 
-   ControllerHelper.getFieldValue = () => 'Africa Savanna';
+   ControllerHelper.getFieldValue = () => AFRICA_SAVANNA;
    ConsoleDropdownPopulator.populateValueDropdown = (el, names) => {
       locationCalls.push({ el, names });
    };
@@ -119,7 +125,7 @@ test('Test_CreateGuardiansTalkLocationFilterController_TestInjectedLoaders_Expec
       locationEl,
       talkNameEl,
       loadLocations: async () => ({
-         guardians_talk_locations: ['Africa Savanna'],
+         guardians_talk_locations: [AFRICA_SAVANNA],
       }),
       loadTalks: async ({ location }) => ({
          guardians_talks: [`${location} Talk`],
@@ -131,7 +137,7 @@ test('Test_CreateGuardiansTalkLocationFilterController_TestInjectedLoaders_Expec
 
    assert.deepEqual(locationCalls.at(Position.LAST), {
       el: locationEl,
-      names: ['Africa Savanna'],
+      names: [AFRICA_SAVANNA],
    });
    assert.deepEqual(talkCalls.at(Position.LAST), {
       el: talkNameEl,
@@ -224,7 +230,7 @@ test('Test_CreateGuardiansTalkLocationFilterController_TestDuplicateTalkNames_Ex
 
    enclosureFieldEl.className = 'console-operations-field';
    enclosureFieldEl.appendChild(enclosureEl);
-   locationEl.value = 'Africa Savanna';
+   locationEl.value = AFRICA_SAVANNA;
 
    const controller = GuardiansTalkLocationFilter.createGuardiansTalkLocationFilterController({
       locationEl,
@@ -232,9 +238,9 @@ test('Test_CreateGuardiansTalkLocationFilterController_TestDuplicateTalkNames_Ex
       enclosureEl,
       loadTalks: async () => ({
          guardians_talks: [
-            { name: 'Masai Giraffe', enclosure_names: ['Giraffe House', 'Outdoor'] },
-            { name: 'Greater One-Horned Rhinoceros', enclosure_names: ['Indoor'] },
-            { name: 'African Lion', enclosure_names: [] },
+            { name: MASAI_GIRAFFE, enclosure_names: [GIRAFFE_HOUSE, 'Outdoor'] },
+            { name: GREATER_ONE_HORNED_RHINOCEROS, enclosure_names: ['Indoor'] },
+            { name: AFRICAN_LION, enclosure_names: [] },
          ],
       }),
    });
@@ -243,12 +249,12 @@ test('Test_CreateGuardiansTalkLocationFilterController_TestDuplicateTalkNames_Ex
 
    assert.deepEqual(
       talkNameEl.children.slice(1).map(option => option.value),
-      ['African Lion', 'Greater One-Horned Rhinoceros', 'Masai Giraffe']
+      [AFRICAN_LION, GREATER_ONE_HORNED_RHINOCEROS, MASAI_GIRAFFE]
    );
    assert.equal(enclosureEl.disabled, true);
    assert.equal(enclosureFieldEl.classList.contains('is-invisible'), true);
 
-   talkNameEl.value = 'Masai Giraffe';
+   talkNameEl.value = MASAI_GIRAFFE;
    talkNameEl.dispatchEvent({ type: 'change' });
 
    assert.equal(enclosureEl.disabled, false);
@@ -256,18 +262,18 @@ test('Test_CreateGuardiansTalkLocationFilterController_TestDuplicateTalkNames_Ex
    assert.equal(enclosureEl.value, '');
    assert.deepEqual(
       enclosureEl.children.slice(1).map(option => option.value),
-      ['Giraffe House', 'Outdoor']
+      [GIRAFFE_HOUSE, 'Outdoor']
    );
    assert.equal(enclosureEl.value, '');
 
-   talkNameEl.value = 'Greater One-Horned Rhinoceros';
+   talkNameEl.value = GREATER_ONE_HORNED_RHINOCEROS;
    talkNameEl.dispatchEvent({ type: 'change' });
 
    assert.equal(enclosureEl.disabled, true);
    assert.equal(enclosureEl.value, 'Indoor');
    assert.equal(enclosureFieldEl.classList.contains('is-invisible'), true);
 
-   talkNameEl.value = 'African Lion';
+   talkNameEl.value = AFRICAN_LION;
    talkNameEl.dispatchEvent({ type: 'change' });
 
    assert.equal(enclosureEl.disabled, true);

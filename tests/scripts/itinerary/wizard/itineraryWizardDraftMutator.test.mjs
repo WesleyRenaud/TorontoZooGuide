@@ -7,6 +7,7 @@ import { ItineraryWizardDraftMutator } from '../../../../scripts/itinerary/wizar
 import { WizardDiffPresenter } from '../../../../scripts/itinerary/wizard/diff/wizardDiffPresenter.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
+const DATE_2026_06_15 = '2026-06-15';
 const _animalsKey = 'animals';
 
 
@@ -25,7 +26,7 @@ test('Test_CreatePendingValidationState_TestDefaults_ExpectNullFlags', () => {
 
 test('Test_BuildWizardDraftSnapshot_TestClone_ExpectShapeClone', () => {
    const original = ItineraryShape.cloneItineraryDraft;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const state = { date };
    ItineraryShape.cloneItineraryDraft = (value) => ({ ...value, cloned: true });
 
@@ -42,7 +43,7 @@ test('Test_BuildWizardDraftSnapshot_TestClone_ExpectShapeClone', () => {
 test('Test_WriteDraftState_TestDelegates_ExpectDraftStore', () => {
    const original = DraftStore.writeStoredItineraryDraft;
    const drafts = [];
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const draft = { date };
    DraftStore.writeStoredItineraryDraft = (value) => { drafts.push(value); };
 
@@ -58,7 +59,7 @@ test('Test_WriteDraftState_TestDelegates_ExpectDraftStore', () => {
 
 test('Test_AssignWizardDraft_TestNormalized_ExpectCopiedArrays', () => {
    const original = ItineraryShape.normalizeItineraryDraft;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const animal = { species: 'Lion' };
    const attraction = 'Carousel';
    const talk = { name: 'Talk' };

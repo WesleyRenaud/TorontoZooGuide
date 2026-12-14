@@ -9,11 +9,14 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICA_SAVANNA = 'Africa Savanna';
+
 installDomTestHooks();
 
 
 test('Test_HasRemovedItemsPopupContent_TestRemovedAnimals_ExpectTrue', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const exhibit = 'Savanna';
 
    const hasContent = RemovedItemsPopupSectionBuilder.hasRemovedItemsPopupContent({
@@ -29,8 +32,8 @@ test('Test_HasRemovedItemsPopupContent_TestRemovedAnimals_ExpectTrue', () => {
 test('Test_BuildRemovedItemsPopupSections_TestAdjustmentAndUnscheduled_ExpectSections', () => {
    const previousValue = '09:00';
    const value = '09:30';
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
 
    const sections = RemovedItemsPopupView.buildRemovedItemsPopupSections({
       adjustments: [{
@@ -61,8 +64,8 @@ test('Test_BuildRemovedItemsPopupSections_TestAdjustmentAndUnscheduled_ExpectSec
 
 
 test('Test_BuildRemovedItemsPopupSections_TestRemovedAnimals_ExpectKeepButtons', () => {
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
    const animal = { species, exhibit };
    const keptKeys = new Set();
 
@@ -90,8 +93,8 @@ test('Test_BuildRemovedItemsPopupSections_TestRemovedAnimals_ExpectKeepButtons',
 
 test('Test_BuildRemovedItemsPopupSections_TestViewAlternatives_ExpectStep', () => {
    const viewedSteps = [];
-   const talkName = 'African Lion';
-   const location = 'Africa Savanna';
+   const talkName = AFRICAN_LION;
+   const location = AFRICA_SAVANNA;
 
    const sections = RemovedItemsPopupView.buildRemovedItemsPopupSections({
       removed: {

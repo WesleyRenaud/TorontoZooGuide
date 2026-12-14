@@ -10,6 +10,8 @@ import { Strings } from '../../../../scripts/strings.js';
 import { TimelineLayoutConstants } from '../../../../scripts/shared/timelineLayoutConstants.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const DATE_2026_06_20 = '2026-06-20';
+
 installDomTestHooks();
 
 afterEach(() => {
@@ -91,7 +93,7 @@ test('Test_MakeDayPlannerPreview_TestPendingFeedback_ExpectBelowButtons', () => 
 
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
+         date: DATE_2026_06_20,
          openTime: '09:30',
          closeTime: '19:00',
       },
@@ -148,7 +150,7 @@ test('Test_MakeDayPlannerPreview_TestPendingFeedback_ExpectSingleLiveRegionEmpty
    DayPlannerActionPresenter.setPendingDayPlannerActionFeedback({ variant: 'success', message });
 
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
-      { date: '2026-06-20' },
+      { date: DATE_2026_06_20 },
       { animals: [], attractions: [], guardiansTalks: [], wildEncounters: [] },
       {},
       {
@@ -173,7 +175,7 @@ test('Test_MakeDayPlannerPreview_TestPendingFeedback_ExpectSingleLiveRegionEmpty
 
 test('Test_MakeDayPlannerPreview_TestNoFeedback_ExpectReservedSlot', () => {
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
-      { date: '2026-06-20' },
+      { date: DATE_2026_06_20 },
       {
          animals: [],
          attractions: [],

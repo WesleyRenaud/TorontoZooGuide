@@ -4,6 +4,7 @@ import test from 'node:test';
 import { AssetKeyNormalizer } from '../../../scripts/assets/assetKeyNormalizer.js';
 import { DetailImageBuilder } from '../../../scripts/assets/detailImageBuilder.js';
 
+const AFRICAN_LION = 'African Lion';
 
 test('Test_BuildDetailImageSrc_TestNamedAsset_ExpectNormalizedPath', () => {
    const kind = 'restaurants';
@@ -38,7 +39,7 @@ test('Test_BuildDetailImageSrc_TestEmptyName_ExpectNull', () => {
 
 test('Test_BuildDetailImageSrc_TestCustomBasePath_ExpectPrefixedPath', () => {
    const kind = 'animals';
-   const name = 'African Lion';
+   const name = AFRICAN_LION;
    const basePath = 'assets/details';
 
    const src = DetailImageBuilder.buildDetailImageSrc(kind, name, { basePath });
@@ -48,7 +49,7 @@ test('Test_BuildDetailImageSrc_TestCustomBasePath_ExpectPrefixedPath', () => {
 
 
 test('Test_BuildDetailImageSrcFromParts_TestValidSegments_ExpectJoinedPath', () => {
-   const parts = ['animals', 'Africa Savanna', 'African Lion'];
+   const parts = ['animals', 'Africa Savanna', AFRICAN_LION];
    const basePath = 'images/details';
 
    const src = DetailImageBuilder.buildDetailImageSrcFromParts(parts);
@@ -61,7 +62,7 @@ test('Test_BuildDetailImageSrcFromParts_TestValidSegments_ExpectJoinedPath', () 
 
 
 test('Test_BuildDetailImageSrcFromParts_TestInvalidSegment_ExpectNull', () => {
-   const parts = ['animals', '   ', 'African Lion'];
+   const parts = ['animals', '   ', AFRICAN_LION];
 
    const src = DetailImageBuilder.buildDetailImageSrcFromParts(parts);
 

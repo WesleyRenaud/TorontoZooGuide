@@ -10,6 +10,7 @@ import { createDomNode } from '../helpers/domNodeMock.mjs';
 import { querySelectorInNode } from '../helpers/domSelectorMock.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const ZOOMAPMOUNT_SVG = '#zooMapMount svg';
 
 function _installItineraryMapDom() {
    const svgRoot = createDomNode('svg');
@@ -34,7 +35,7 @@ function _installItineraryMapDom() {
    const previousQuerySelector = document.querySelector.bind(document);
 
    document.querySelector = (selector) => {
-      if (selector === '#zooMapMount svg') {
+      if (selector === ZOOMAPMOUNT_SVG) {
          return svgRoot;
       }
 
@@ -68,7 +69,7 @@ test('Test_RenderItineraryPathOverlay_TestExactPath_ExpectLayerInSvg', () => {
       legs: [],
       points,
    });
-   const svgRoot = document.querySelector('#zooMapMount svg');
+   const svgRoot = document.querySelector(ZOOMAPMOUNT_SVG);
    const path = svgRoot?.querySelector('.itinerary-path-line');
    const layer = path?.parentElement ?? path?.parent;
 
@@ -94,7 +95,7 @@ test('Test_RenderItineraryPathOverlay_TestRoute_ExpectArrows', () => {
          { nodeId: 'v-0002', xPx: 500, yPx: 200 },
       ],
    });
-   const svgRoot = document.querySelector('#zooMapMount svg');
+   const svgRoot = document.querySelector(ZOOMAPMOUNT_SVG);
    const arrows = svgRoot?.querySelectorAll('.itinerary-path-arrow') ?? [];
 
    assert.equal(arrows.length, expectedArrows);
@@ -106,7 +107,7 @@ test('Test_RenderItineraryPathOverlay_TestFewerThanTwoPoints_ExpectCleared', () 
       legs: [],
       points: [{ xPx: 100, yPx: 200 }],
    });
-   const path = document.querySelector('#zooMapMount svg')?.querySelector('.itinerary-path-line');
+   const path = document.querySelector(ZOOMAPMOUNT_SVG)?.querySelector('.itinerary-path-line');
 
    assert.equal(path, null);
 });
@@ -122,7 +123,7 @@ test('Test_ClearItineraryPathOverlay_TestExistingPath_ExpectCleared', () => {
    });
 
    ItineraryPathFragment.clearItineraryPathOverlay();
-   const path = document.querySelector('#zooMapMount svg')?.querySelector('.itinerary-path-line');
+   const path = document.querySelector(ZOOMAPMOUNT_SVG)?.querySelector('.itinerary-path-line');
 
    assert.equal(path, null);
 });

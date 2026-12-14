@@ -5,8 +5,14 @@ import { MarkerAccessibleNameFormatter } from '../../../scripts/markers/markerAc
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Strings } from '../../../scripts/strings.js';
 
+const AMUR_TIGER = 'Amur Tiger';
+const BLACK_TREE_MONITOR = 'Black Tree Monitor';
+const DEMOISELLE_CRANE = 'Demoiselle Crane';
+const PEAKS_CAFE = 'Peaks Cafe';
+const RED_PANDA = 'Red Panda';
+const SPLASH_ISLAND = 'Splash Island';
 
-function _animals(count, firstSpecies = 'Black Tree Monitor') {
+function _animals(count, firstSpecies = BLACK_TREE_MONITOR) {
    return Array.from({ length: count }, (_, index) => ({
       type: ItemType.ANIMAL,
       species: index === 0 ? firstSpecies : `Other ${index}`,
@@ -21,9 +27,9 @@ test('Test_BuildAccessibleName_TestEmptyItems_ExpectBlank', () => {
 
 
 test('Test_BuildAccessibleName_TestSingleAnimal_ExpectSpeciesName', () => {
-   const name = MarkerAccessibleNameFormatter.buildAccessibleName(_animals(1, 'Demoiselle Crane'));
+   const name = MarkerAccessibleNameFormatter.buildAccessibleName(_animals(1, DEMOISELLE_CRANE));
 
-   assert.equal(name, 'Demoiselle Crane');
+   assert.equal(name, DEMOISELLE_CRANE);
 });
 
 
@@ -32,7 +38,7 @@ test('Test_BuildAccessibleName_TestAnimalCluster_ExpectCountThenSpecies', () => 
 
    assert.equal(
       name,
-      Strings.map.markerAriaGroup(37, 'species', 'Black Tree Monitor', 36)
+      Strings.map.markerAriaGroup(37, 'species', BLACK_TREE_MONITOR, 36)
    );
    assert.equal(name, '37 species: Black Tree Monitor and 36 more');
    assert.equal(name.startsWith('37'), true);
@@ -40,7 +46,7 @@ test('Test_BuildAccessibleName_TestAnimalCluster_ExpectCountThenSpecies', () => 
 
 
 test('Test_BuildAccessibleName_TestTwoAnimals_ExpectOneMore', () => {
-   const name = MarkerAccessibleNameFormatter.buildAccessibleName(_animals(2, 'Amur Tiger'));
+   const name = MarkerAccessibleNameFormatter.buildAccessibleName(_animals(2, AMUR_TIGER));
 
    assert.equal(name, '2 species: Amur Tiger and 1 more');
 });
@@ -48,16 +54,16 @@ test('Test_BuildAccessibleName_TestTwoAnimals_ExpectOneMore', () => {
 
 test('Test_BuildAccessibleName_TestSingleRestaurant_ExpectNameOnly', () => {
    const name = MarkerAccessibleNameFormatter.buildAccessibleName([
-      { type: ItemType.RESTAURANT, name: 'Peaks Cafe' },
+      { type: ItemType.RESTAURANT, name: PEAKS_CAFE },
    ]);
 
-   assert.equal(name, 'Peaks Cafe');
+   assert.equal(name, PEAKS_CAFE);
 });
 
 
 test('Test_BuildAccessibleName_TestRestaurantCluster_ExpectCountThenName', () => {
    const name = MarkerAccessibleNameFormatter.buildAccessibleName([
-      { type: ItemType.RESTAURANT, name: 'Peaks Cafe' },
+      { type: ItemType.RESTAURANT, name: PEAKS_CAFE },
       { type: ItemType.RESTAURANT, name: 'Simba Safari Cafe' },
       { type: ItemType.RESTAURANT, name: 'Sylvans' },
    ]);
@@ -79,7 +85,7 @@ test('Test_BuildAccessibleName_TestHiddenType_ExpectBlank', () => {
 
 test('Test_BuildAccessibleName_TestGuardiansTalkCluster_ExpectTalkNoun', () => {
    const name = MarkerAccessibleNameFormatter.buildAccessibleName([
-      { type: ItemType.GUARDIANS_TALK, name: 'Amur Tiger' },
+      { type: ItemType.GUARDIANS_TALK, name: AMUR_TIGER },
       { type: ItemType.GUARDIANS_TALK, name: 'Indian Rhino' },
    ]);
 
@@ -88,7 +94,7 @@ test('Test_BuildAccessibleName_TestGuardiansTalkCluster_ExpectTalkNoun', () => {
 
 
 test('Test_BuildAccessibleName_TestSingleWildEncounter_ExpectHoverText', () => {
-   const encounterName = 'Red Panda';
+   const encounterName = RED_PANDA;
    const name = MarkerAccessibleNameFormatter.buildAccessibleName([
       { type: ItemType.WILD_ENCOUNTER, name: encounterName },
    ]);
@@ -99,7 +105,7 @@ test('Test_BuildAccessibleName_TestSingleWildEncounter_ExpectHoverText', () => {
 
 test('Test_BuildAccessibleName_TestWildEncounterCluster_ExpectCountThenName', () => {
    const name = MarkerAccessibleNameFormatter.buildAccessibleName([
-      { type: ItemType.WILD_ENCOUNTER, name: 'Red Panda' },
+      { type: ItemType.WILD_ENCOUNTER, name: RED_PANDA },
       { type: ItemType.WILD_ENCOUNTER, name: 'Gorilla' },
    ]);
 
@@ -145,7 +151,7 @@ test('Test_BuildAccessibleName_TestOtherCountedTypes_ExpectCountAndNoun', () => 
       },
       {
          items: [
-            { type: ItemType.ATTRACTION, name: 'Splash Island' },
+            { type: ItemType.ATTRACTION, name: SPLASH_ISLAND },
             { type: ItemType.ATTRACTION, name: 'Conservation Carousel' },
          ],
          expected: `2 ${Strings.entityLabels.attractions}: Splash Island and 1 more`,
@@ -174,7 +180,7 @@ test('Test_BuildAccessibleName_TestOtherCountedTypes_ExpectCountAndNoun', () => 
       {
          items: [
             { type: ItemType.EVENT_SITE, name: 'Americas Theatre' },
-            { type: ItemType.EVENT_SITE, name: 'Splash Island' },
+            { type: ItemType.EVENT_SITE, name: SPLASH_ISLAND },
          ],
          expected: '2 event sites: Americas Theatre and 1 more',
       },

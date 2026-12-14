@@ -5,6 +5,8 @@ import { WizardSaveIssuesFragment } from '../../../../scripts/itinerary/wizard/w
 import { Strings } from '../../../../scripts/strings.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 
+const TIME_13_00 = '13:00';
+const TIME_13_45 = '13:45';
 const savedItinerary = {
    date: '2026-06-15',
    animals: [{ species: 'African Lion', exhibit: 'Africa Savanna' }],
@@ -12,16 +14,16 @@ const savedItinerary = {
       type: 'wildEncounterTimeConflict',
       items: [{
          name: 'From Howls to Honks',
-         start_time: '13:00',
-         end_time: '13:45',
+         start_time: TIME_13_00,
+         end_time: TIME_13_45,
       }],
    }],
 };
 
 const selectedEncounter = {
    name: 'From Howls to Honks',
-   start_time: '13:00',
-   end_time: '13:45',
+   start_time: TIME_13_00,
+   end_time: TIME_13_45,
 };
 
 const _closed = 'closed';

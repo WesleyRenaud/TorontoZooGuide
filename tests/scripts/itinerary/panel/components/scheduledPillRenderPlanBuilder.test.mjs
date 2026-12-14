@@ -8,9 +8,10 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineLayoutConstants.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
+const TIME_10_00 = '10:00';
 
 test('Test_AppendRenderGroup_TestAnchor_ExpectGrouped', () => {
-   const startMinutes = ZooClockTimeHelper.parseMinutes('10:00');
+   const startMinutes = ZooClockTimeHelper.parseMinutes(TIME_10_00);
    const lionGroup = { id: 'african-lion' };
    const tigerGroup = { id: 'amur-tiger' };
    const groupsByAnchor = new Map();
@@ -23,7 +24,7 @@ test('Test_AppendRenderGroup_TestAnchor_ExpectGrouped', () => {
 
 
 test('Test_BuildRenderGroup_TestLayoutUnit_ExpectPlan', () => {
-   const startMinutes = ZooClockTimeHelper.parseMinutes('10:00');
+   const startMinutes = ZooClockTimeHelper.parseMinutes(TIME_10_00);
    const durationMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES * 2;
    const endMinutes = startMinutes + durationMinutes;
    const slotEndMinutes = startMinutes + TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
@@ -80,7 +81,7 @@ test('Test_CompareRenderGroupsForDisplay_TestLaterColumn_ExpectAfter', () => {
 
 
 test('Test_AssignLayoutUnitsByRenderAnchor_TestUnits_ExpectMap', () => {
-   const morningStart = ZooClockTimeHelper.parseMinutes('10:00');
+   const morningStart = ZooClockTimeHelper.parseMinutes(TIME_10_00);
    const laterStart = ZooClockTimeHelper.parseMinutes('11:00');
    const slotMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
    const morningUnit = {

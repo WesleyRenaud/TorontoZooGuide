@@ -8,6 +8,17 @@ import { ItineraryDiff } from '../../../../scripts/itinerary/wizard/itineraryDif
 import { WizardDiffPresenter } from '../../../../scripts/itinerary/wizard/diff/wizardDiffPresenter.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_RAINFOREST = 'African Rainforest';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const AMUR_TIGER = 'Amur Tiger';
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const SPOTTED_HYENA = 'Spotted Hyena';
+const TIME_09_08 = '09:08';
+const TIME_13_00 = '13:00';
+const TIME_13_30 = '13:30';
+const TIME_16_30 = '16:30';
+const TIME_16_45 = '16:45';
 const _animalVisibilityChangeThreshold = 20;
 
 function _draft(overrides = {}) {
@@ -16,10 +27,10 @@ function _draft(overrides = {}) {
 
 
 test('Test_BuildItineraryDiff_TestSeededRemoved_ExpectRemovedAttractionsAndEncounters', () => {
-   const lion = { species: 'African Lion' };
-   const carousel = { name: 'Conservation Carousel' };
-   const tigerTalk = { name: 'Amur Tiger' };
-   const rainforest = { name: 'African Rainforest' };
+   const lion = { species: AFRICAN_LION };
+   const carousel = { name: CONSERVATION_CAROUSEL };
+   const tigerTalk = { name: AMUR_TIGER };
+   const rainforest = { name: AFRICAN_RAINFOREST };
    const previous = _draft({
       animals: [lion],
       attractions: [carousel],
@@ -46,8 +57,8 @@ test('Test_BuildItineraryDiff_TestSeededRemoved_ExpectRemovedAttractionsAndEncou
 
 
 test('Test_BuildItineraryDiff_TestBackendProvided_ExpectBackendRows', () => {
-   const lion = { species: 'African Lion' };
-   const carousel = { name: 'Conservation Carousel' };
+   const lion = { species: AFRICAN_LION };
+   const carousel = { name: CONSERVATION_CAROUSEL };
 
    const diff = ItineraryDiff.buildItineraryDiff(
       _draft({
@@ -118,8 +129,8 @@ test('Test_BuildItineraryDiff_TestBackendTalkMerge_ExpectMerged', () => {
 
 
 test('Test_BuildItineraryDiff_TestVisibilityDelta_ExpectReducedAndImproved', () => {
-   const lion = { species: 'African Lion', likelihood: 90 };
-   const tiger = { species: 'Amur Tiger', likelihood: 0.25 };
+   const lion = { species: AFRICAN_LION, likelihood: 90 };
+   const tiger = { species: AMUR_TIGER, likelihood: 0.25 };
    const leopard = { species: 'Snow Leopard', likelihood: 70 };
    const previous = _draft({
       animals: [lion, tiger, leopard],
@@ -152,9 +163,9 @@ test('Test_BuildItineraryDiff_TestVisibilityDelta_ExpectReducedAndImproved', () 
 
 
 test('Test_BuildItineraryDiff_TestLostTimes_ExpectUnscheduled', () => {
-   const lionSpecies = 'African Lion';
-   const carouselName = 'Conservation Carousel';
-   const exhibit = 'Africa Savanna';
+   const lionSpecies = AFRICAN_LION;
+   const carouselName = CONSERVATION_CAROUSEL;
+   const exhibit = AFRICA_SAVANNA;
 
    const diff = ItineraryDiff.buildItineraryDiff(
       _draft({
@@ -163,13 +174,13 @@ test('Test_BuildItineraryDiff_TestLostTimes_ExpectUnscheduled', () => {
                species: lionSpecies,
                exhibit,
                start_time: '09:00',
-               end_time: '09:08',
+               end_time: TIME_09_08,
             },
          ],
          attractions: [
             {
                name: carouselName,
-               start_time: '09:08',
+               start_time: TIME_09_08,
                end_time: '09:16',
             },
          ],
@@ -208,16 +219,16 @@ test('Test_BuildItineraryDiff_TestLostTimes_ExpectUnscheduled', () => {
 
 
 test('Test_BuildItineraryDiff_TestDeletedTalks_ExpectNotUnscheduled', () => {
-   const talkName = 'Spotted Hyena';
-   const location = 'Africa Savanna';
+   const talkName = SPOTTED_HYENA;
+   const location = AFRICA_SAVANNA;
 
    const diff = ItineraryDiff.buildItineraryDiff(
       _draft({
          guardiansTalks: [
             {
                name: talkName,
-               start_time: '13:00',
-               end_time: '13:30',
+               start_time: TIME_13_00,
+               end_time: TIME_13_30,
                location,
             },
          ],
@@ -241,14 +252,14 @@ test('Test_BuildItineraryDiff_TestDeletedTalks_ExpectNotUnscheduled', () => {
 
 
 test('Test_BuildItineraryDiff_TestDeletedEncounters_ExpectNotUnscheduled', () => {
-   const encounterName = 'African Rainforest';
+   const encounterName = AFRICAN_RAINFOREST;
 
    const diff = ItineraryDiff.buildItineraryDiff(
       _draft({
          wildEncounters: [
             {
                name: encounterName,
-               start_time: '13:00',
+               start_time: TIME_13_00,
                end_time: '13:45',
             },
          ],
@@ -271,15 +282,15 @@ test('Test_BuildItineraryDiff_TestDeletedEncounters_ExpectNotUnscheduled', () =>
 
 
 test('Test_ApplyItineraryDiffToValidation_TestPriorRemoved_ExpectPreserved', () => {
-   const talkName = 'Spotted Hyena';
-   const location = 'Africa Savanna';
+   const talkName = SPOTTED_HYENA;
+   const location = AFRICA_SAVANNA;
    const previous = _draft({
       date: '2026-06-21',
       guardiansTalks: [
          {
             name: talkName,
-            start_time: '13:00',
-            end_time: '13:30',
+            start_time: TIME_13_00,
+            end_time: TIME_13_30,
             location,
          },
       ],
@@ -318,23 +329,23 @@ test('Test_ApplyItineraryDiffToValidation_TestPriorRemoved_ExpectPreserved', () 
 
 
 test('Test_BuildItineraryDiff_TestDroppedTalksEncounters_ExpectRemoved', () => {
-   const talkName = 'African Lion';
-   const encounterName = 'African Rainforest';
+   const talkName = AFRICAN_LION;
+   const encounterName = AFRICAN_RAINFOREST;
 
    const diff = ItineraryDiff.buildItineraryDiff(
       _draft({
          guardiansTalks: [
             {
                name: talkName,
-               start_time: '16:30',
-               end_time: '16:45',
+               start_time: TIME_16_30,
+               end_time: TIME_16_45,
             },
          ],
          wildEncounters: [
             {
                name: encounterName,
-               start_time: '16:30',
-               end_time: '16:45',
+               start_time: TIME_16_30,
+               end_time: TIME_16_45,
             },
          ],
       }),
@@ -416,7 +427,7 @@ test('Test_IsValidatedItineraryEmpty_TestEmptyDraft_ExpectTrue', () => {
 
 test('Test_IsValidatedItineraryEmpty_TestAnimals_ExpectFalse', () => {
    const itinerary = _draft({
-      animals: [{ species: 'African Lion' }],
+      animals: [{ species: AFRICAN_LION }],
    });
 
    const isEmpty = WizardDiffPresenter.isValidatedItineraryEmpty(itinerary);

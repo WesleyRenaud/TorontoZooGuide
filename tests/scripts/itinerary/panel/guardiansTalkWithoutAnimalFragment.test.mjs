@@ -6,13 +6,17 @@ import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryEr
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const SHOULD_NOT_CONFIRM = 'should not confirm';
+const WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo';
+
 installDomTestHooks();
 
 
 test('Test_GetGuardiansTalksFromWithoutAnimalIssues_TestNamedTalks_ExpectAll', () => {
-   const kangaroo = 'Western Grey Kangaroo';
+   const kangaroo = WESTERN_GREY_KANGAROO;
    const kangarooTime = '11:00 AM';
-   const lion = 'African Lion';
+   const lion = AFRICAN_LION;
    const lionTime = '2:00 PM';
    const issues = [{
       type: ItineraryErrorType.GUARDIANS_TALK_WITHOUT_ANIMAL,
@@ -61,12 +65,12 @@ test('Test_ShowGuardiansTalkWithoutAnimalConfirmation_TestMultiple_ExpectNoOp', 
       issues: [{
          type: ItineraryErrorType.GUARDIANS_TALK_WITHOUT_ANIMAL,
          items: [
-            { name: 'Western Grey Kangaroo' },
-            { name: 'African Lion' },
+            { name: WESTERN_GREY_KANGAROO },
+            { name: AFRICAN_LION },
          ],
       }],
       onConfirm: () => {
-         throw new Error('should not confirm');
+         throw new Error(SHOULD_NOT_CONFIRM);
       },
    });
 
@@ -80,7 +84,7 @@ test('Test_ShowGuardiansTalkWithoutAnimalConfirmation_TestMissingName_ExpectNoOp
    GuardiansTalkWithoutAnimalFragment.showGuardiansTalkWithoutAnimalConfirmation({
       issues: [{ type: ItineraryErrorType.GUARDIANS_TALK_WITHOUT_ANIMAL, items: [] }],
       onConfirm: () => {
-         throw new Error('should not confirm');
+         throw new Error(SHOULD_NOT_CONFIRM);
       },
    });
 

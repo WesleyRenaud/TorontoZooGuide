@@ -10,6 +10,10 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const COULD_NOT_LOAD = 'could not load';
+const MUTATION_FAILED = 'mutation failed';
+const TIME_11_00_AM = '11:00 AM';
+
 installDomTestHooks();
 
 
@@ -32,7 +36,7 @@ test('Test_CreateCancelOccurrenceController_TestShowAndSubmitSuccess_ExpectStatu
    };
    const entity = 'Giraffe';
    const date = '2026-07-01';
-   const times = ['11:00 AM'];
+   const times = [TIME_11_00_AM];
    const panelEl = { id: 'cancel-occurrence' };
    ScheduleTimesCheckboxField.getSelectedScheduleTimes = () => times;
 
@@ -123,7 +127,7 @@ test('Test_CreateCancelOccurrenceController_TestValidationAndFailures_ExpectErro
       hides.push(args);
    };
    ScheduleTimesCheckboxField.getSelectedScheduleTimes = () => [];
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -154,13 +158,13 @@ test('Test_CreateCancelOccurrenceController_TestValidationAndFailures_ExpectErro
       prepareForm: async () => {
          throw new Error('load failed');
       },
-      loadErrorMessage: 'could not load',
+      loadErrorMessage: COULD_NOT_LOAD,
       submitOccurrenceCancellation: async () => ({ success: false }),
       successMessage: () => 'ok',
    });
 
    await showButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'could not load' && entry[2] === 'is-error'));
+   assert.ok(statuses.some((entry) => entry[1] === COULD_NOT_LOAD && entry[2] === 'is-error'));
 
    statuses.length = 0;
    await submitButtonEl.listeners.click();
@@ -171,7 +175,7 @@ test('Test_CreateCancelOccurrenceController_TestValidationAndFailures_ExpectErro
    );
 
    statuses.length = 0;
-   ScheduleTimesCheckboxField.getSelectedScheduleTimes = () => ['11:00 AM'];
+   ScheduleTimesCheckboxField.getSelectedScheduleTimes = () => [TIME_11_00_AM];
    const mutationSubmitEl = document.createElement('button');
    CancelOccurrenceControllerFactory.createCancelOccurrenceController({
       showButtonEl: document.createElement('button'),
@@ -188,7 +192,7 @@ test('Test_CreateCancelOccurrenceController_TestValidationAndFailures_ExpectErro
       successMessage: () => 'ok',
    });
    await mutationSubmitEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    const networkSubmitEl = document.createElement('button');

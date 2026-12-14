@@ -5,6 +5,22 @@ import { ItineraryShape } from '../../../scripts/itinerary/itineraryShape.js';
 import { WildEncounterScheduleItemKey } from '../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterScheduleItemKey.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_RAINFOREST = 'African Rainforest';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const AMUR_TIGER = 'Amur Tiger';
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_08_17 = '2026-08-17';
+const MASAI_GIRAFFE = 'Masai Giraffe';
+const TIME_09_30 = '09:30';
+const TIME_12_00 = '12:00';
+const TIME_12_40 = '12:40';
+const TIME_13_00 = '13:00';
+const TIME_13_45 = '13:45';
+const TIME_14_00 = '14:00';
+const TIME_17_00 = '17:00';
+const ZOO_SHUTTLE = 'Zoo Shuttle';
 
 test('Test_CreateEmptyItineraryDraft_TestDefault_ExpectEmptyShape', () => {
    const emptyDraft = ItineraryShape.createEmptyItineraryDraft();
@@ -25,17 +41,17 @@ test('Test_CreateEmptyItineraryDraft_TestDefault_ExpectEmptyShape', () => {
 
 
 test('Test_NormalizeItineraryDraft_TestMixedInput_ExpectNormalizedShape', () => {
-   const date = '2026-06-15';
-   const arrivalTime = '09:30';
-   const departureTime = '17:00';
-   const animals = [{ species: 'African Lion' }];
-   const guardiansTalks = [{ name: 'Amur Tiger' }];
+   const date = DATE_2026_06_15;
+   const arrivalTime = TIME_09_30;
+   const departureTime = TIME_17_00;
+   const animals = [{ species: AFRICAN_LION }];
+   const guardiansTalks = [{ name: AMUR_TIGER }];
    const draft = {
       date,
       arrivalTime,
       departureTime,
       animals,
-      attractions: 'Conservation Carousel',
+      attractions: CONSERVATION_CAROUSEL,
       guardiansTalks,
       wildEncounters: null,
    };
@@ -56,7 +72,7 @@ test('Test_NormalizeItineraryDraft_TestMixedInput_ExpectNormalizedShape', () => 
 
 
 test('Test_NormalizeItineraryDraft_TestEvents_ExpectPreserved', () => {
-   const event = { event_type: 'lunch', start_time: '12:00', end_time: '12:40' };
+   const event = { event_type: 'lunch', start_time: TIME_12_00, end_time: TIME_12_40 };
 
    const normalized = ItineraryShape.normalizeItineraryDraft({
       events: [event],
@@ -76,18 +92,18 @@ test('Test_NormalizeItineraryDraft_TestEvents_ExpectPreserved', () => {
 
 
 test('Test_CloneItineraryDraft_TestArrayFields_ExpectIndependentCopy', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const animals = [{ species }];
    const draft = {
-      date: '2026-06-15',
+      date: DATE_2026_06_15,
       animals,
-      attractions: [{ name: 'Conservation Carousel' }],
+      attractions: [{ name: CONSERVATION_CAROUSEL }],
       guardiansTalks: [],
-      wildEncounters: [{ name: 'African Rainforest' }],
+      wildEncounters: [{ name: AFRICAN_RAINFOREST }],
    };
 
    const clone = ItineraryShape.cloneItineraryDraft(draft);
-   clone.animals.push({ species: 'Amur Tiger' });
+   clone.animals.push({ species: AMUR_TIGER });
 
    assert.notEqual(clone.animals, draft.animals);
    assert.deepEqual(draft.animals, animals);
@@ -95,9 +111,9 @@ test('Test_CloneItineraryDraft_TestArrayFields_ExpectIndependentCopy', () => {
 
 
 test('Test_AreItineraryDraftsSemanticallyEqual_TestMetadataDifference_ExpectEqual', () => {
-   const date = '2026-06-15';
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const date = DATE_2026_06_15;
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
    const left = {
       date,
       animals: [
@@ -118,9 +134,9 @@ test('Test_AreItineraryDraftsSemanticallyEqual_TestMetadataDifference_ExpectEqua
 
 
 test('Test_AreItineraryDraftsSemanticallyEqual_TestOrderDifference_ExpectEqual', () => {
-   const date = '2026-06-15';
-   const tiger = { species: 'Amur Tiger', exhibit: 'Eurasia' };
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const date = DATE_2026_06_15;
+   const tiger = { species: AMUR_TIGER, exhibit: 'Eurasia' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const left = { date, animals: [tiger, lion] };
    const right = { date, animals: [lion, tiger] };
 
@@ -131,8 +147,8 @@ test('Test_AreItineraryDraftsSemanticallyEqual_TestOrderDifference_ExpectEqual',
 
 
 test('Test_AreItineraryDraftsSemanticallyEqual_TestDifferentDates_ExpectNotEqual', () => {
-   const animal = { species: 'African Lion', exhibit: 'Africa Savanna' };
-   const left = { date: '2026-06-15', animals: [animal] };
+   const animal = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
+   const left = { date: DATE_2026_06_15, animals: [animal] };
    const right = { date: '2026-06-16', animals: [animal] };
 
    const areEqual = ItineraryShape.areItineraryDraftsSemanticallyEqual(left, right);
@@ -142,7 +158,7 @@ test('Test_AreItineraryDraftsSemanticallyEqual_TestDifferentDates_ExpectNotEqual
 
 
 test('Test_IsItineraryEmptyDraft_TestDateOnly_ExpectNonEmpty', () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
 
    const isEmpty = ItineraryShape.isItineraryEmptyDraft({ date });
 
@@ -151,8 +167,8 @@ test('Test_IsItineraryEmptyDraft_TestDateOnly_ExpectNonEmpty', () => {
 
 
 test('Test_IsItineraryEmptyDraft_TestArrivalTime_ExpectNonEmpty', () => {
-   const date = '2026-06-15';
-   const arrivalTime = '09:30';
+   const date = DATE_2026_06_15;
+   const arrivalTime = TIME_09_30;
 
    const isEmpty = ItineraryShape.isItineraryEmptyDraft({ date, arrivalTime });
 
@@ -161,8 +177,8 @@ test('Test_IsItineraryEmptyDraft_TestArrivalTime_ExpectNonEmpty', () => {
 
 
 test('Test_IsItineraryEmptyDraft_TestWildEncounters_ExpectNonEmpty', () => {
-   const date = '2026-06-15';
-   const wildEncounters = [{ name: 'African Rainforest' }];
+   const date = DATE_2026_06_15;
+   const wildEncounters = [{ name: AFRICAN_RAINFOREST }];
 
    const isEmpty = ItineraryShape.isItineraryEmptyDraft({ date, wildEncounters });
 
@@ -171,8 +187,8 @@ test('Test_IsItineraryEmptyDraft_TestWildEncounters_ExpectNonEmpty', () => {
 
 
 test('Test_IsItineraryEmptyDraft_TestEvents_ExpectNonEmpty', () => {
-   const date = '2026-06-15';
-   const events = [{ event_type: 'lunch', start_time: '12:00', end_time: '12:40' }];
+   const date = DATE_2026_06_15;
+   const events = [{ event_type: 'lunch', start_time: TIME_12_00, end_time: TIME_12_40 }];
 
    const isEmpty = ItineraryShape.isItineraryEmptyDraft({ date, events });
 
@@ -190,7 +206,7 @@ test('Test_IsItineraryEmptyDraft_TestAddedAsAttractionTransportation_ExpectNonEm
 
 
 test('Test_HasSavedItineraryContent_TestDateOnly_ExpectTrue', () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
 
    const hasContent = ItineraryShape.hasSavedItineraryContent({ date });
 
@@ -199,7 +215,7 @@ test('Test_HasSavedItineraryContent_TestDateOnly_ExpectTrue', () => {
 
 
 test('Test_IsItineraryCompletelyUnset_TestDateOnly_ExpectFalse', () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
 
    const isUnset = ItineraryShape.isItineraryCompletelyUnset({ date });
 
@@ -226,7 +242,7 @@ test('Test_IsItineraryCompletelyUnset_TestEmptyObject_ExpectTrue', () => {
 
 
 test('Test_IsItineraryEmptyDraft_TestAnimals_ExpectNonEmpty', () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const animals = [{ species: 'Tiger', exhibit: 'Savanna' }];
 
    const isEmpty = ItineraryShape.isItineraryEmptyDraft({ date, animals });
@@ -236,15 +252,15 @@ test('Test_IsItineraryEmptyDraft_TestAnimals_ExpectNonEmpty', () => {
 
 
 test('Test_ToSetItineraryPayload_TestCanonicalShapes_ExpectSaveApiShape', () => {
-   const date = '2026-06-15';
-   const africanLion = 'African Lion';
-   const africaSavanna = 'Africa Savanna';
-   const masaiGiraffe = 'Masai Giraffe';
+   const date = DATE_2026_06_15;
+   const africanLion = AFRICAN_LION;
+   const africaSavanna = AFRICA_SAVANNA;
+   const masaiGiraffe = MASAI_GIRAFFE;
    const giraffeHouse = 'Giraffe House';
-   const conservationCarousel = 'Conservation Carousel';
+   const conservationCarousel = CONSERVATION_CAROUSEL;
    const greenhouse = 'Greenhouse';
-   const rainforest = 'African Rainforest';
-   const startTime = '14:00';
+   const rainforest = AFRICAN_RAINFOREST;
+   const startTime = TIME_14_00;
 
    const payload = ItineraryShape.toSetItineraryPayload({
       date,
@@ -290,9 +306,9 @@ test('Test_ToSetItineraryPayload_TestCanonicalShapes_ExpectSaveApiShape', () => 
 
 
 test('Test_HydrateWizardDraftFromSavedItinerary_TestAddedAsAttraction_ExpectMovedToAttractions', () => {
-   const date = '2026-08-17';
+   const date = DATE_2026_08_17;
    const zoomobile = 'Zoomobile';
-   const zooShuttle = 'Zoo Shuttle';
+   const zooShuttle = ZOO_SHUTTLE;
 
    const hydrated = ItineraryShape.hydrateWizardDraftFromSavedItinerary({
       date,
@@ -310,10 +326,10 @@ test('Test_HydrateWizardDraftFromSavedItinerary_TestAddedAsAttraction_ExpectMove
 
 
 test('Test_HydrateWizardDraftFromSavedItinerary_TestTransportationOnlyAnimals_ExpectStripped', () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const giraffe = {
-      species: 'Masai Giraffe',
-      exhibit: 'Africa Savanna',
+      species: MASAI_GIRAFFE,
+      exhibit: AFRICA_SAVANNA,
       enclosure_name: 'Outdoor',
       added_by_transportation: true,
    };
@@ -327,10 +343,10 @@ test('Test_HydrateWizardDraftFromSavedItinerary_TestTransportationOnlyAnimals_Ex
 
 
 test('Test_ToSetItineraryPayload_TestTransportationOnlyAnimals_ExpectOmitted', () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const giraffe = {
-      species: 'Masai Giraffe',
-      exhibit: 'Africa Savanna',
+      species: MASAI_GIRAFFE,
+      exhibit: AFRICA_SAVANNA,
       enclosure_name: 'Outdoor',
       added_by_transportation: true,
    };
@@ -359,7 +375,7 @@ test('Test_HydrateWizardDraftFromSavedItinerary_TestBlankOrDuplicateAttractionNa
 
 
 test('Test_ToSetItineraryPayload_TestSameNameRoles_ExpectBothKept', () => {
-   const date = '2026-08-17';
+   const date = DATE_2026_08_17;
    const name = 'Zoomobile';
 
    const payload = ItineraryShape.toSetItineraryPayload({
@@ -376,13 +392,13 @@ test('Test_ToSetItineraryPayload_TestSameNameRoles_ExpectBothKept', () => {
 
 
 test('Test_ToSetItineraryPayload_TestSavedAddedAsAttraction_ExpectPreserved', () => {
-   const date = '2026-08-17';
+   const date = DATE_2026_08_17;
    const name = 'Zoomobile';
    const addedAsAttraction = true;
 
    const payload = ItineraryShape.toSetItineraryPayload({
       date,
-      animals: [{ species: 'African Lion', exhibit: 'Africa Savanna' }],
+      animals: [{ species: AFRICAN_LION, exhibit: AFRICA_SAVANNA }],
       transportations: [{ name, added_as_attraction: addedAsAttraction }],
    });
 
@@ -394,10 +410,10 @@ test('Test_ToSetItineraryPayload_TestSavedAddedAsAttraction_ExpectPreserved', ()
 
 
 test('Test_ToSetItineraryPayload_TestAlsoTransportationAttractions_ExpectMoved', () => {
-   const date = '2026-06-15';
-   const conservationCarousel = 'Conservation Carousel';
+   const date = DATE_2026_06_15;
+   const conservationCarousel = CONSERVATION_CAROUSEL;
    const zoomobile = 'Zoomobile';
-   const zooShuttle = 'Zoo Shuttle';
+   const zooShuttle = ZOO_SHUTTLE;
 
    const payload = ItineraryShape.toSetItineraryPayload({
       date,
@@ -420,10 +436,10 @@ test('Test_ToSetItineraryPayload_TestAlsoTransportationAttractions_ExpectMoved',
 
 
 test('Test_ToSetItineraryPayload_TestWildEncounters_ExpectWireStrings', () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const name = 'Kangaroo';
-   const startTime = '13:00';
-   const endTime = '13:45';
+   const startTime = TIME_13_00;
+   const endTime = TIME_13_45;
 
    const payload = ItineraryShape.toSetItineraryPayload({
       date,
@@ -442,14 +458,14 @@ test('Test_ToSetItineraryPayload_TestWildEncounters_ExpectWireStrings', () => {
 
 
 test('Test_ToSetItineraryPayload_TestScheduleTimes_ExpectPreserved', () => {
-   const date = '2026-06-15';
-   const arrivalTime = '09:30';
-   const departureTime = '17:00';
-   const talkName = 'African Lion';
-   const talkStart = '13:45';
-   const talkEnd = '14:00';
+   const date = DATE_2026_06_15;
+   const arrivalTime = TIME_09_30;
+   const departureTime = TIME_17_00;
+   const talkName = AFRICAN_LION;
+   const talkStart = TIME_13_45;
+   const talkEnd = TIME_14_00;
    const encounterName = 'Grizzly Bear';
-   const encounterStart = '13:00';
+   const encounterStart = TIME_13_00;
 
    const payload = ItineraryShape.toSetItineraryPayload({
       date,

@@ -11,6 +11,10 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const DATE_2026_01_01 = '2026-01-01';
+const DATE_2026_02_01 = '2026-02-01';
+const MUTATION_FAILED = 'mutation failed';
+
 installDomTestHooks();
 
 
@@ -38,15 +42,15 @@ test('Test_CreateEndUpdateController_TestShowAndSubmitSuccess_ExpectStatus', asy
    };
    UpdateOptions.getSelectedUpdateIdentity = () => ({
       title: 'Notice',
-      startDate: '2026-01-01',
+      startDate: DATE_2026_01_01,
    });
-   ControllerHelper.getFieldValue = () => '2026-02-01';
+   ControllerHelper.getFieldValue = () => DATE_2026_02_01;
    ControllerHelper.resetFormFields = () => {};
    ConsoleOperationsClient.endUpdate = async (values) => {
       assert.deepEqual(values, {
          title: 'Notice',
-         startDate: '2026-01-01',
-         endDate: '2026-02-01',
+         startDate: DATE_2026_01_01,
+         endDate: DATE_2026_02_01,
       });
       return { success: true };
    };
@@ -104,7 +108,7 @@ test('Test_CreateEndUpdateController_TestValidationAndFailures_ExpectErrorStatus
    ControllerHelper.hideConsolePanel = (args) => {
       hides.push(args);
    };
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -142,12 +146,12 @@ test('Test_CreateEndUpdateController_TestValidationAndFailures_ExpectErrorStatus
    statuses.length = 0;
    UpdateOptions.getSelectedUpdateIdentity = () => ({
       title: 'Notice',
-      startDate: '2026-01-01',
+      startDate: DATE_2026_01_01,
    });
-   ControllerHelper.getFieldValue = () => '2026-02-01';
+   ControllerHelper.getFieldValue = () => DATE_2026_02_01;
    ConsoleOperationsClient.endUpdate = async () => ({ success: false });
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    ConsoleOperationsClient.endUpdate = async () => {
@@ -174,9 +178,9 @@ test('Test_CreateEndUpdateController_TestReloadOptionsThrows_ExpectClearsFields'
    ConsoleStatusPresenter.setStatus = () => {};
    UpdateOptions.getSelectedUpdateIdentity = () => ({
       title: 'Notice',
-      startDate: '2026-01-01',
+      startDate: DATE_2026_01_01,
    });
-   ControllerHelper.getFieldValue = () => '2026-02-01';
+   ControllerHelper.getFieldValue = () => DATE_2026_02_01;
    ControllerHelper.reloadOptions = async () => {
       throw new Error('reload failed');
    };
