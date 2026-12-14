@@ -76,6 +76,7 @@ test('Test_InitTimePicker_TestDefaults_ExpectConsoleOptions', () => {
    assert.equal(options.enableTime, ConsoleDateFactory.CONSOLE_TIME_PICKER_OPTIONS.enableTime);
    assert.equal(options.noCalendar, ConsoleDateFactory.CONSOLE_TIME_PICKER_OPTIONS.noCalendar);
    assert.equal(options.dateFormat, ConsoleDateFactory.CONSOLE_TIME_PICKER_OPTIONS.dateFormat);
+   assert.equal(options.disableMobile, true);
 });
 
 
