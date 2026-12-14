@@ -112,6 +112,18 @@ export class JsNoUnusedClasses {
          .filter(Boolean);
    }
 
+   static runnerScriptPaths() {
+      const runnerPath = path.join(this.ROOT, 'tools/lint/lintRunner.js');
+
+      if (!fs.existsSync(runnerPath)) {
+         return [];
+      }
+
+      const source = fs.readFileSync(runnerPath, 'utf8');
+
+      return [...source.matchAll(/['"]([^'"]+\.js)['"]/g)].map(match => match[1]);
+   }
+
    static nodeScriptPaths() {
       const packageJson = JSON.parse(fs.readFileSync(path.join(this.ROOT, 'package.json'), 'utf8'));
       const paths = [];
@@ -147,6 +159,7 @@ export class JsNoUnusedClasses {
       });
 
       this.nodeScriptPaths().forEach(relativePath => referencedFiles.add(relativePath));
+      this.runnerScriptPaths().forEach(relativePath => referencedFiles.add(relativePath));
 
       if (fs.existsSync(pagesDir)) {
          this.walkFiles(pagesDir, '.html').forEach(htmlPath => {
