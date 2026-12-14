@@ -4,12 +4,14 @@ import test from 'node:test';
 import { ExploreUpdateView } from '../../../scripts/updates/exploreUpdateView.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const LION_EXHIBIT_CLOSED = 'Lion exhibit closed';
+
 installDomTestHooks();
 
 
 test('Test_CreateUpdateCard_TestUpdate_ExpectCard', () => {
    const type = 'Animal Closure';
-   const title = 'Lion exhibit closed';
+   const title = LION_EXHIBIT_CLOSED;
    const description = 'Maintenance';
 
    const card = ExploreUpdateView.createUpdateCard({
@@ -28,7 +30,7 @@ test('Test_CreateUpdateCard_TestUpdate_ExpectCard', () => {
 
 
 test('Test_CreateUpdateCard_TestUpdate_ExpectImageAfterTitle', () => {
-   const title = 'Lion exhibit closed';
+   const title = LION_EXHIBIT_CLOSED;
 
    const card = ExploreUpdateView.createUpdateCard({ title, has_image: true }, true);
    const imageEl = card.querySelector('img');
@@ -40,7 +42,7 @@ test('Test_CreateUpdateCard_TestUpdate_ExpectImageAfterTitle', () => {
 
 
 test('Test_CreateUpdateCard_TestUpdateWithoutImage_ExpectNoImage', () => {
-   const title = 'Lion exhibit closed';
+   const title = LION_EXHIBIT_CLOSED;
 
    const card = ExploreUpdateView.createUpdateCard({ title, has_image: false }, true);
 
