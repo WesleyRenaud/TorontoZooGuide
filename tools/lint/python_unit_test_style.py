@@ -184,17 +184,9 @@ class PythonUnitTestStyle():
 
 
    @classmethod
-   def check_test_function_names( cls, test_path: Path ) -> list[ str ]:
+   def check_test_function_names( cls, test_path: Path, tree: ast.AST ) -> list[ str ]:
       display_path = cls.get_display_path( test_path )
       violations: list[ str ] = []
-
-      try:
-         tree = ast.parse( test_path.read_text() )
-      except SyntaxError as error:
-         return [ AppStringProvider.format(
-            'lint.messages.syntaxError',
-            path=display_path,
-            error=error ) ]
 
       for node in tree.body:
          if not isinstance( node, ast.FunctionDef ) or not node.name.startswith( 'Test_' ):
@@ -226,18 +218,8 @@ class PythonUnitTestStyle():
 
 
    @classmethod
-   def check_test_spacing( cls, test_path: Path ) -> list[ str ]:
+   def check_test_spacing( cls, test_path: Path, file_text: str, tree: ast.AST ) -> list[ str ]:
       display_path = cls.get_display_path( test_path )
-
-      try:
-         file_text = test_path.read_text()
-         tree = ast.parse( file_text )
-      except SyntaxError as error:
-         return [ AppStringProvider.format(
-            'lint.messages.syntaxError',
-            path=display_path,
-            error=error ) ]
-
       lines = file_text.splitlines()
       tests = [
          node
@@ -268,18 +250,9 @@ class PythonUnitTestStyle():
 
 
    @classmethod
-   def check_helper_grouping( cls, test_path: Path ) -> list[ str ]:
+   def check_helper_grouping( cls, test_path: Path, tree: ast.AST ) -> list[ str ]:
       display_path = cls.get_display_path( test_path )
       violations: list[ str ] = []
-
-      try:
-         tree = ast.parse( test_path.read_text() )
-      except SyntaxError as error:
-         return [ AppStringProvider.format(
-            'lint.messages.syntaxError',
-            path=display_path,
-            error=error ) ]
-
       seen_test = False
 
       for node in tree.body:
@@ -304,17 +277,13 @@ class PythonUnitTestStyle():
 
 
    @classmethod
-   def check_test_syntax( cls, test_path: Path, *, check_nested_definitions: bool ) -> list[ str ]:
+   def check_test_syntax(
+         cls,
+         test_path: Path,
+         tree: ast.AST,
+         *,
+         check_nested_definitions: bool ) -> list[ str ]:
       display_path = cls.get_display_path( test_path )
-
-      try:
-         tree = ast.parse( test_path.read_text() )
-      except SyntaxError as error:
-         return [ AppStringProvider.format(
-            'lint.messages.syntaxError',
-            path=display_path,
-            error=error ) ]
-
       violations = [
          AppStringProvider.format(
             'lint.messages.noTryBlocks',
@@ -678,17 +647,8 @@ class PythonUnitTestStyle():
 
 
    @classmethod
-   def check_repeated_fixture_literals( cls, test_path: Path ) -> list[ str ]:
+   def check_repeated_fixture_literals( cls, test_path: Path, tree: ast.AST ) -> list[ str ]:
       display_path = cls.get_display_path( test_path )
-
-      try:
-         tree = ast.parse( test_path.read_text() )
-      except SyntaxError as error:
-         return [ AppStringProvider.format(
-            'lint.messages.syntaxError',
-            path=display_path,
-            error=error ) ]
-
       grouped: dict[ str, list[ ast.Constant ] ] = {}
 
       for node in cls.fixture_literals( tree ):
@@ -838,19 +798,50 @@ class PythonUnitTestStyle():
             cls.fix_repeated_fixture_literals( path )
 
       violations: list[ str ] = []
-
       violations.extend( cls.check_test_file_names( test_paths ) )
+      syntax_paths = list( dict.fromkeys( [
+         *test_paths,
+         *cls.iter_test_files( [ 'tests/**/*.py' ] ),
+      ] ) )
+      file_texts: dict[ Path, str ] = {}
+      trees: dict[ Path, ast.AST ] = {}
+
+      for path in syntax_paths:
+         display_path = cls.get_display_path( path )
+
+         try:
+            file_text = path.read_text()
+            file_texts[ path ] = file_text
+            trees[ path ] = ast.parse( file_text )
+         except SyntaxError as error:
+            violations.append( AppStringProvider.format(
+               'lint.messages.syntaxError',
+               path=display_path,
+               error=error ) )
 
       for path in test_paths:
-         violations.extend( cls.check_repeated_fixture_literals( path ) )
-         violations.extend( cls.check_test_function_names( path ) )
-         violations.extend( cls.check_test_spacing( path ) )
-         violations.extend( cls.check_helper_grouping( path ) )
+         tree = trees.get( path )
+
+         if tree == None:
+            continue
+
+         violations.extend( cls.check_repeated_fixture_literals( path, tree ) )
+         violations.extend( cls.check_test_function_names( path, tree ) )
+         violations.extend( cls.check_test_spacing( path, file_texts[ path ], tree ) )
+         violations.extend( cls.check_helper_grouping( path, tree ) )
 
       named_test_paths = set( test_paths )
 
       for path in cls.iter_test_files( [ 'tests/**/*.py' ] ):
-         violations.extend( cls.check_test_syntax( path, check_nested_definitions=path in named_test_paths ) )
+         tree = trees.get( path )
+
+         if tree == None:
+            continue
+
+         violations.extend( cls.check_test_syntax(
+            path,
+            tree,
+            check_nested_definitions=path in named_test_paths ) )
 
       if not violations:
          return 0

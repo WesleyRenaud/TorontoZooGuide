@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+from collections import deque
 from fnmatch import fnmatch
 from io import BytesIO
 from pathlib import Path
@@ -172,36 +173,27 @@ class PythonHouseStyle():
 
 
    @classmethod
-   def report_tuple_types(
+   def report_tuple_type(
          cls,
          violations: list[ HouseStyleViolation ],
          path: Path,
-         tree: ast.AST ) -> None:
-      parents: dict[ ast.AST, ast.AST ] = {}
+         node: ast.expr,
+         parents: dict[ ast.AST, ast.AST ] ) -> None:
+      if cls.is_variadic_tuple_annotation( node ):
+         message_key = 'lint.messages.variadicTuple'
+      elif node in cls.date_tuple_nodes( node ):
+         message_key = 'lint.messages.dateTuple'
+      elif cls.is_dict_key_tuple( node, parents ):
+         message_key = 'lint.messages.tupleDictKey'
+      else:
+         message_key = 'lint.messages.tupleRecord'
 
-      for parent in ast.walk( tree ):
-         for child in ast.iter_child_nodes( parent ):
-            parents[ child ] = parent
-
-      for node in ast.walk( tree ):
-         if not isinstance( node, ast.expr ) or not cls.is_tuple_annotation( node ):
-            continue
-
-         if cls.is_variadic_tuple_annotation( node ):
-            message_key = 'lint.messages.variadicTuple'
-         elif node in cls.date_tuple_nodes( node ):
-            message_key = 'lint.messages.dateTuple'
-         elif cls.is_dict_key_tuple( node, parents ):
-            message_key = 'lint.messages.tupleDictKey'
-         else:
-            message_key = 'lint.messages.tupleRecord'
-
-         cls.add_violation(
-            violations,
-            path,
-            node.lineno or 1,
-            ( node.col_offset or 0 ) + 1,
-            AppStringProvider.format( message_key ) )
+      cls.add_violation(
+         violations,
+         path,
+         node.lineno or 1,
+         ( node.col_offset or 0 ) + 1,
+         AppStringProvider.format( message_key ) )
 
 
    @classmethod
@@ -317,175 +309,182 @@ class PythonHouseStyle():
 
 
    @classmethod
-   def check_disallowed_collection_imports(
+   def report_disallowed_collection_import(
          cls,
+         violations: list[ HouseStyleViolation ],
          path: Path,
-         tree: ast.AST ) -> list[ HouseStyleViolation ]:
-      violations: list[ HouseStyleViolation ] = []
+         node: ast.Import | ast.ImportFrom ) -> None:
+      for alias in node.names:
+         imported_name = alias.name.rsplit( '.', 1 )[ -1 ]
 
-      for node in ast.walk( tree ):
-         if not isinstance( node, ( ast.Import, ast.ImportFrom ) ):
+         if imported_name not in cls.DISALLOWED_HOMOGENEOUS_COLLECTION_NAMES:
             continue
 
-         for alias in node.names:
-            imported_name = alias.name.rsplit( '.', 1 )[ -1 ]
-
-            if imported_name not in cls.DISALLOWED_HOMOGENEOUS_COLLECTION_NAMES:
-               continue
-
-            cls.add_violation(
-               violations,
-               path,
-               node.lineno,
-               ( node.col_offset or 0 ) + 1,
-               AppStringProvider.format(
-                  'lint.messages.doNotImportCollection',
-                  name=imported_name ) )
-
-      return violations
+         cls.add_violation(
+            violations,
+            path,
+            node.lineno,
+            ( node.col_offset or 0 ) + 1,
+            AppStringProvider.format(
+               'lint.messages.doNotImportCollection',
+               name=imported_name ) )
 
 
    @classmethod
    def check_typing_annotations(
          cls,
          path: Path,
-         file_text: str ) -> list[ HouseStyleViolation ]:
-      try:
-         tree = ast.parse( file_text )
-      except SyntaxError:
-         return []
+         tree: ast.AST ) -> list[ HouseStyleViolation ]:
+      import_violations: list[ HouseStyleViolation ] = []
+      tuple_violations: list[ HouseStyleViolation ] = []
+      annotation_violations: list[ HouseStyleViolation ] = []
+      parents: dict[ ast.AST, ast.AST ] = {}
+      pending: deque[ ast.AST ] = deque( [ tree ] )
 
-      violations: list[ HouseStyleViolation ] = []
-      violations.extend( cls.check_disallowed_collection_imports( path, tree ) )
-      cls.report_tuple_types( violations, path, tree )
+      while pending:
+         node = pending.popleft()
 
-      for node in ast.walk( tree ):
-         if isinstance( node, ast.AnnAssign ):
-            cls.report_disallowed_homogeneous_collections( violations, path, node.annotation )
+         if isinstance( node, ( ast.Import, ast.ImportFrom ) ):
+            cls.report_disallowed_collection_import( import_violations, path, node )
+         elif isinstance( node, ast.AnnAssign ):
+            cls.report_disallowed_homogeneous_collections(
+               annotation_violations,
+               path,
+               node.annotation )
+         elif isinstance( node, ( ast.FunctionDef, ast.AsyncFunctionDef ) ):
+            cls.report_callable_annotations( annotation_violations, path, node )
 
+         if isinstance( node, ast.expr ) and cls.is_tuple_annotation( node ):
+            cls.report_tuple_type( tuple_violations, path, node, parents )
+
+         for child in ast.iter_child_nodes( node ):
+            parents[ child ] = node
+            pending.append( child )
+
+      return [
+         *import_violations,
+         *tuple_violations,
+         *annotation_violations,
+      ]
+
+
+   @classmethod
+   def report_callable_annotations(
+         cls,
+         violations: list[ HouseStyleViolation ],
+         path: Path,
+         node: ast.FunctionDef | ast.AsyncFunctionDef ) -> None:
+      all_arguments = [
+         *node.args.posonlyargs,
+         *node.args.args,
+         *node.args.kwonlyargs,
+      ]
+
+      for arg in all_arguments:
+         if arg.arg in { 'self', 'cls' }:
             continue
 
-         if not isinstance( node, ( ast.FunctionDef, ast.AsyncFunctionDef ) ):
+         if arg.annotation is None:
+            cls.add_violation(
+               violations,
+               path,
+               arg.lineno or node.lineno,
+               ( arg.col_offset or 0 ) + 1,
+               AppStringProvider.format(
+                  'lint.messages.missingArgumentType',
+                  name=arg.arg ) )
             continue
 
-         all_arguments = [
-            *node.args.posonlyargs,
-            *node.args.args,
-            *node.args.kwonlyargs,
-         ]
+         if cls.annotation_uses_disallowed_object( arg.annotation ):
+            cls.add_violation(
+               violations,
+               path,
+               arg.lineno or node.lineno,
+               ( arg.col_offset or 0 ) + 1,
+               AppStringProvider.format(
+                  'lint.messages.objectArgumentType',
+                  name=arg.arg ) )
 
-         for arg in all_arguments:
-            if arg.arg in { 'self', 'cls' }:
-               continue
+         cls.report_disallowed_homogeneous_collections( violations, path, arg.annotation )
 
-            if arg.annotation is None:
-               cls.add_violation(
-                  violations,
-                  path,
-                  arg.lineno or node.lineno,
-                  ( arg.col_offset or 0 ) + 1,
-                  AppStringProvider.format(
-                     'lint.messages.missingArgumentType',
-                     name=arg.arg ) )
-               continue
+      if node.args.vararg is not None:
+         if node.args.vararg.annotation is None:
+            cls.add_violation(
+               violations,
+               path,
+               node.args.vararg.lineno or node.lineno,
+               ( node.args.vararg.col_offset or 0 ) + 1,
+               AppStringProvider.format(
+                  'lint.messages.missingVarargType',
+                  name=node.args.vararg.arg ) )
+         else:
+            cls.report_disallowed_homogeneous_collections(
+               violations,
+               path,
+               node.args.vararg.annotation )
 
-            if cls.annotation_uses_disallowed_object( arg.annotation ):
-               cls.add_violation(
-                  violations,
-                  path,
-                  arg.lineno or node.lineno,
-                  ( arg.col_offset or 0 ) + 1,
-                  AppStringProvider.format(
-                     'lint.messages.objectArgumentType',
-                     name=arg.arg ) )
+      if node.args.kwarg is not None:
+         if node.args.kwarg.annotation is None:
+            cls.add_violation(
+               violations,
+               path,
+               node.args.kwarg.lineno or node.lineno,
+               ( node.args.kwarg.col_offset or 0 ) + 1,
+               AppStringProvider.format(
+                  'lint.messages.missingKwargType',
+                  name=node.args.kwarg.arg ) )
+         else:
+            cls.report_disallowed_homogeneous_collections(
+               violations,
+               path,
+               node.args.kwarg.annotation )
 
-            cls.report_disallowed_homogeneous_collections( violations, path, arg.annotation )
-
-         if node.args.vararg is not None:
-            if node.args.vararg.annotation is None:
-               cls.add_violation(
-                  violations,
-                  path,
-                  node.args.vararg.lineno or node.lineno,
-                  ( node.args.vararg.col_offset or 0 ) + 1,
-                  AppStringProvider.format(
-                     'lint.messages.missingVarargType',
-                     name=node.args.vararg.arg ) )
-            else:
-               cls.report_disallowed_homogeneous_collections(
-                  violations,
-                  path,
-                  node.args.vararg.annotation )
-
-         if node.args.kwarg is not None:
-            if node.args.kwarg.annotation is None:
-               cls.add_violation(
-                  violations,
-                  path,
-                  node.args.kwarg.lineno or node.lineno,
-                  ( node.args.kwarg.col_offset or 0 ) + 1,
-                  AppStringProvider.format(
-                     'lint.messages.missingKwargType',
-                     name=node.args.kwarg.arg ) )
-            else:
-               cls.report_disallowed_homogeneous_collections(
-                  violations,
-                  path,
-                  node.args.kwarg.annotation )
-
-         if node.name == '__init__':
-            if node.returns is None:
-               cls.add_violation(
-                  violations,
-                  path,
-                  node.lineno,
-                  1,
-                  AppStringProvider.format( 'lint.messages.missingInitReturn' ) )
-            elif cls.annotation_uses_disallowed_object( node.returns ):
-               cls.add_violation(
-                  violations,
-                  path,
-                  node.returns.lineno or node.lineno,
-                  ( node.returns.col_offset or 0 ) + 1,
-                  AppStringProvider.format(
-                     'lint.messages.objectReturnType',
-                     name=node.name ) )
-            cls.report_disallowed_homogeneous_collections( violations, path, node.returns )
-         elif node.returns is None:
+      if node.name == '__init__':
+         if node.returns is None:
             cls.add_violation(
                violations,
                path,
                node.lineno,
                1,
+               AppStringProvider.format( 'lint.messages.missingInitReturn' ) )
+         elif cls.annotation_uses_disallowed_object( node.returns ):
+            cls.add_violation(
+               violations,
+               path,
+               node.returns.lineno or node.lineno,
+               ( node.returns.col_offset or 0 ) + 1,
                AppStringProvider.format(
-                  'lint.messages.missingReturnType',
+                  'lint.messages.objectReturnType',
                   name=node.name ) )
-         else:
-            if cls.annotation_uses_disallowed_object( node.returns ):
-               cls.add_violation(
-                  violations,
-                  path,
-                  node.returns.lineno or node.lineno,
-                  ( node.returns.col_offset or 0 ) + 1,
-                  AppStringProvider.format(
-                     'lint.messages.objectReturnType',
-                     name=node.name ) )
+         cls.report_disallowed_homogeneous_collections( violations, path, node.returns )
+      elif node.returns is None:
+         cls.add_violation(
+            violations,
+            path,
+            node.lineno,
+            1,
+            AppStringProvider.format(
+               'lint.messages.missingReturnType',
+               name=node.name ) )
+      else:
+         if cls.annotation_uses_disallowed_object( node.returns ):
+            cls.add_violation(
+               violations,
+               path,
+               node.returns.lineno or node.lineno,
+               ( node.returns.col_offset or 0 ) + 1,
+               AppStringProvider.format(
+                  'lint.messages.objectReturnType',
+                  name=node.name ) )
 
-            cls.report_disallowed_homogeneous_collections( violations, path, node.returns )
-
-      return violations
+         cls.report_disallowed_homogeneous_collections( violations, path, node.returns )
 
 
    @classmethod
    def check_module_level_class_assignments(
          cls,
          path: Path,
-         file_text: str ) -> list[ HouseStyleViolation ]:
-      try:
-         tree = ast.parse( file_text )
-      except SyntaxError:
-         return []
-
+         tree: ast.AST ) -> list[ HouseStyleViolation ]:
       class_names = {
          node.name
          for node in tree.body
@@ -629,12 +628,7 @@ class PythonHouseStyle():
    def check_class_field_assignments(
          cls,
          path: Path,
-         file_text: str ) -> list[ HouseStyleViolation ]:
-      try:
-         tree = ast.parse( file_text )
-      except SyntaxError:
-         return []
-
+         tree: ast.AST ) -> list[ HouseStyleViolation ]:
       class_map = {
          node.name: node
          for node in ast.walk( tree )
@@ -673,12 +667,8 @@ class PythonHouseStyle():
          cls,
          path: Path,
          file_text: str,
+         tree: ast.AST,
          blank_lines_between_methods: int ) -> list[ HouseStyleViolation ]:
-      try:
-         tree = ast.parse( file_text )
-      except SyntaxError:
-         return []
-
       lines = file_text.splitlines()
       violations: list[ HouseStyleViolation ] = []
 
@@ -972,12 +962,24 @@ class PythonHouseStyle():
          for token in tokenize.tokenize( BytesIO( file_text.encode() ).readline )
          if token.type != tokenize.ENDMARKER
       ]
-      violations = cls.check_method_spacing( path, file_text, blank_lines_between_methods )
-      violations.extend( cls.check_module_level_class_assignments( path, file_text ) )
-      violations.extend( cls.check_class_field_assignments( path, file_text ) )
+      violations: list[ HouseStyleViolation ] = []
 
-      if enforce_typing:
-         violations.extend( cls.check_typing_annotations( path, file_text ) )
+      try:
+         tree = ast.parse( file_text )
+      except SyntaxError:
+         tree = None
+
+      if tree is not None:
+         violations.extend( cls.check_method_spacing(
+            path,
+            file_text,
+            tree,
+            blank_lines_between_methods ) )
+         violations.extend( cls.check_module_level_class_assignments( path, tree ) )
+         violations.extend( cls.check_class_field_assignments( path, tree ) )
+
+         if enforce_typing:
+            violations.extend( cls.check_typing_annotations( path, tree ) )
 
       for index, token in enumerate( tokens ):
          if token.type == tokenize.STRING:
