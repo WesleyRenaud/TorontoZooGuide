@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 from typing import NamedTuple
 
@@ -33,12 +34,12 @@ DATE_2026_06_15 = '2026-06-15'
 STATION_A = 'Station A'
 STATION_B = 'Station B'
 STATION_C = 'Station C'
-TIME_11_45_AM = '11:45 AM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
-ZOOMOBILE_ATTRACTION_START = '11:00 AM'
+TIME_11_45_AM = DateValues.display_time_string( time( 11, 45 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
+ZOOMOBILE_ATTRACTION_START = DateValues.display_time_string( time( 11, 0 ) )
 ZOOMOBILE_ATTRACTION_END = DateValues.add_minutes_to_time( ZOOMOBILE_ATTRACTION_START, 30 )
-ZOOMOBILE_TRANSIT_END = '12:00 PM'
+ZOOMOBILE_TRANSIT_END = DateValues.display_time_string( time( 12, 0 ) )
 
 class TransitStations( NamedTuple ):
    from_station: str
@@ -321,8 +322,8 @@ def Test_RemoveTransitTransportationAndReschedule_TestStopsPresent_ExpectBulkRun
       ItineraryAnimalRecord(
          species=AFRICAN_LION,
          exhibit=AFRICA_SAVANNA,
-         start_time='10:00 AM',
-         end_time='10:08 AM',
+         start_time=DateValues.display_time_string( time( 10, 0 ) ),
+         end_time=DateValues.display_time_string( time( 10, 8 ) ),
       ),
    ]
    key = TransportationScheduleItemKey(
@@ -485,8 +486,8 @@ def Test_Apply_TestWildEncounterKey_ExpectDeleteEncounterCalled(
    calls: list[ str ] = []
    key = WildEncounterScheduleItemKey(
       name='Penguin Encounter',
-      start_time='2:00 PM',
-      end_time='2:20 PM' )
+      start_time=DateValues.display_time_string( time( 14, 0 ) ),
+      end_time=DateValues.display_time_string( time( 14, 20 ) ) )
    monkeypatch.setattr(
       RemoveItineraryItemProvider,
       'delete_itinerary_wild_encounter',

@@ -3,17 +3,19 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
+from datetime import time
 from datetime import timedelta
 
 from api_test_support.frozen_datetime import patch_database_today
 import pytest
 
 from api.models.scheduled_occurrence import ScheduledOccurrence
+from api.shared.date_values import DateValues
 from api.shared.scheduled_occurrence_builder import ScheduledOccurrenceBuilder
 from api.shared.weekday_flags import WeekdayFlags
 
 DATE_2026_06_10 = '2026-06-10'
-TIME_10_00_AM = '10:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 FROZEN_TODAY = date( 2026, 6, 15 )
 
@@ -120,7 +122,7 @@ def Test_Build_TestExtraOccurrences_ExpectMergedSortedUnique(
 ) -> None:
    freeze_database_today( FROZEN_TODAY )
    extra_occurrences = [
-      ScheduledOccurrence( date='2026-06-16', time='11:00 AM' ),
+      ScheduledOccurrence( date='2026-06-16', time=DateValues.display_time_string( time( 11, 0 ) ) ),
       ScheduledOccurrence( date=FROZEN_TODAY.isoformat(), time=TIME_10_00_AM ),
    ]
 

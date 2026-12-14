@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.guardians.scheduling.guardians_talk_schedule_builder import GuardiansTalkScheduleBuilder
+from api.shared.date_values import DateValues
 
 
 TALK_NAME = 'African Lion'
 TALK_LOCATION = 'Africa Savanna'
 START_DATE = '2026-06-01'
 END_DATE = '2026-09-30'
-TALK_TIME = '11:00 AM'
+TALK_TIME = DateValues.display_time_string( time( 11, 0 ) )
 CUSTOM_MESSAGE = 'No talk scheduled today.'
 
 

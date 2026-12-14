@@ -10,6 +10,7 @@ import { TransportationSelectorModel } from '../../../../../scripts/itinerary/se
 import { WildEncounterSelectorModel } from '../../../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterSelectorModel.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleItemKind.js';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AMUR_TIGER = 'Amur Tiger';
 const _EVENT_TYPES = ['lunch', 'break'];
@@ -27,13 +28,13 @@ const _ATTRACTION_ROW = {
 
 const _GUARDIANS_TALK_ROW = {
    name: AMUR_TIGER,
-   start_time: '1:30 PM',
+   start_time: ZooClockTimeHelper.displayString(13, 30),
    scheduleItemKind: ScheduleItemKind.GUARDIANS_TALK.itemType,
 };
 
 const _WILD_ENCOUNTER_ROW = {
    name: 'African Rainforest',
-   start_time: '2:00 PM',
+   start_time: ZooClockTimeHelper.displayString(14, 0),
    scheduleItemKind: ScheduleItemKind.WILD_ENCOUNTER.itemType,
 };
 

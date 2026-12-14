@@ -2,16 +2,18 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import date
+from datetime import time
 
 from api_test_support.frozen_datetime import patch_database_today
 import pytest
 
 from api.guardians.scheduling.guardians_talk_schedule_end_builder import GuardiansTalkScheduleEndBuilder
+from api.shared.date_values import DateValues
 
 
 TALK_NAME = 'African Lion'
 TALK_LOCATION = 'Africa Savanna'
-TALK_TIME = '10:00 AM'
+TALK_TIME = DateValues.display_time_string( time( 10, 0 ) )
 SCHEDULE_END_DATE = '2026-06-30'
 FROZEN_TODAY = date( 2026, 6, 15 )
 

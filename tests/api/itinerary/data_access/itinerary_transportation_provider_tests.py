@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -11,7 +12,7 @@ from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
-TIME_10_00_AM = '10:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 MAIN = 'Main Zoomobile Station'
 CANADA = 'Canadian Domain Zoomobile Station'
@@ -327,7 +328,7 @@ def Test_ClearAllItineraryTransportationScheduleTimes_TestScheduledRows_ExpectAl
    transportation = TransportationName.ZOOMOBILE
    attraction_start_time = TIME_10_00_AM
    attraction_duration_minutes = 75
-   transit_start_time = '11:30 AM'
+   transit_start_time = DateValues.display_time_string( time( 11, 30 ) )
    transit_duration_minutes = 30
    cur = transportation_provider_conn.cursor()
    ItineraryTransportationProvider.insert_itinerary_transportation(

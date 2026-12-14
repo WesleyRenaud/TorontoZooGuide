@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { DetailImageBuilder } from '../../../scripts/assets/detailImageBuilder.js';
 import { ScheduledOccurrencePresenter } from '../../../scripts/itinerary/scheduledOccurrencePresenter.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 const GUARDIANS = ' Guardians';
@@ -65,7 +66,7 @@ test('Test_FormatOccurrenceTitleSuffix_TestBlankName_ExpectEmpty', () => {
 
 test('Test_BuildOccurrenceSubtitle_TestParts_ExpectJoined', () => {
    const primaryValue = 'African Rainforest';
-   const timeRange = '11:00 AM - 12:00 PM';
+   const timeRange = `${ZooClockTimeHelper.displayString(11, 0)} - ${ZooClockTimeHelper.displayString(12, 0)}`;
 
    const subtitle = ScheduledOccurrencePresenter.buildOccurrenceSubtitle({
       primaryValue,

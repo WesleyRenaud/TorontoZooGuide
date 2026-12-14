@@ -5,6 +5,7 @@ import { VisitWindowOverflowKeepItems } from '../../../../scripts/itinerary/pane
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 
 const TALK_NAME = 'African Lion';
@@ -13,13 +14,13 @@ const ATTRACTION_NAME = 'Splash Island';
 const talkItem = {
    name: TALK_NAME,
    item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
-   start_time: '10:00 AM',
+   start_time: ZooClockTimeHelper.displayString(10, 0),
 };
 
 const attractionItem = {
    name: ATTRACTION_NAME,
    item_type: ItinerarySaveIssueItemType.ATTRACTION,
-   start_time: '12:30 PM',
+   start_time: ZooClockTimeHelper.displayString(12, 30),
 };
 
 

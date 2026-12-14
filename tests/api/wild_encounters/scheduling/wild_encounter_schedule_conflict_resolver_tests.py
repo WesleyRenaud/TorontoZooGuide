@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import time
 from typing import Any
 from typing import cast
 from typing import NamedTuple
 
 import pytest
 
+from api.shared.date_values import DateValues
 from api.shared.opening_schedule_conflict_saver import OpeningScheduleConflictSaver
 from api.shared.opening_schedule_conflict_trimmer import OpeningScheduleConflictTrimmer
 from api.types import Types
@@ -27,7 +29,7 @@ class TrimCall( NamedTuple ):
 
 
 WILD_ENCOUNTER_NAME = 'African Rainforest'
-ENCOUNTER_TIME = '2:00 PM'
+ENCOUNTER_TIME = DateValues.display_time_string( time( 14, 0 ) )
 START_DATE = '2026-06-01'
 END_DATE = '2026-06-30'
 MESSAGE = 'June schedule.'

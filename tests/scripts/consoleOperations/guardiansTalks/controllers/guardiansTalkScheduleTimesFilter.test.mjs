@@ -4,8 +4,9 @@ import test from 'node:test';
 import { GuardiansTalkScheduleTimesFilter } from '../../../../../scripts/consoleOperations/guardiansTalks/controllers/guardiansTalkScheduleTimesFilter.js';
 import { ScheduleTimesCheckboxField } from '../../../../../scripts/consoleOperations/forms/scheduleTimesCheckboxField.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_10_00_AM = '10:00 AM';
+const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
 
 test('Test_CreateGuardiansTalkScheduleTimesFilterController_TestRefreshAndClear_ExpectUpdates', async () => {
    const updates = [];
@@ -23,7 +24,7 @@ test('Test_CreateGuardiansTalkScheduleTimesFilterController_TestRefreshAndClear_
       talkNameEl: { value: 'Tiger' },
       locationEl: { value: 'Eurasia' },
       timesEl: {},
-      loadScheduleTimes: async () => ['11:00 AM', '2:00 PM'],
+      loadScheduleTimes: async () => [ZooClockTimeHelper.displayString(11, 0), ZooClockTimeHelper.displayString(14, 0)],
    });
 
    await controller.refresh();

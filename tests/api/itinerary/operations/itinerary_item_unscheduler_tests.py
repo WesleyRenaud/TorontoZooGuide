@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 from typing import NamedTuple
 
@@ -27,14 +28,14 @@ LION_TALK = 'African Lion'
 STATION_A = 'Station A'
 STATION_B = 'Station B'
 STATION_C = 'Station C'
-TIME_10_00_AM = '10:00 AM'
-TIME_11_45_AM = '11:45 AM'
-TIME_1_00_PM = '1:00 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
-ZOOMOBILE_ATTRACTION_START = '11:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_11_45_AM = DateValues.display_time_string( time( 11, 45 ) )
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
+ZOOMOBILE_ATTRACTION_START = DateValues.display_time_string( time( 11, 0 ) )
 ZOOMOBILE_ATTRACTION_END = DateValues.add_minutes_to_time( ZOOMOBILE_ATTRACTION_START, 30 )
-ZOOMOBILE_TRANSIT_END = '12:00 PM'
+ZOOMOBILE_TRANSIT_END = DateValues.display_time_string( time( 12, 0 ) )
 
 class TransitLeg( NamedTuple ):
    from_station: str
@@ -302,7 +303,7 @@ def unscheduler_conn() -> sqlite3.Connection:
             )
             VALUES ( ?, ?, NULL, ?, ? );
       """,
-      ( LION_KEY.species, LION_KEY.exhibit, TIME_10_00_AM, '10:08 AM' ) )
+      ( LION_KEY.species, LION_KEY.exhibit, TIME_10_00_AM, DateValues.display_time_string( time( 10, 8 ) ) ) )
    conn.execute(
       """   INSERT INTO ItineraryAttraction (
                ATTRACTION,
@@ -311,7 +312,7 @@ def unscheduler_conn() -> sqlite3.Connection:
             )
             VALUES ( ?, ?, ? );
       """,
-      ( CAROUSEL, ZOOMOBILE_ATTRACTION_START, '11:20 AM' ) )
+      ( CAROUSEL, ZOOMOBILE_ATTRACTION_START, DateValues.display_time_string( time( 11, 20 ) ) ) )
    conn.execute(
       """   INSERT INTO ItineraryEvent (
                EVENT_TYPE,
@@ -320,7 +321,7 @@ def unscheduler_conn() -> sqlite3.Connection:
             )
             VALUES ( ?, ?, ? );
       """,
-      ( ItineraryEventType.LUNCH.value, ZOOMOBILE_TRANSIT_END, '12:40 PM' ) )
+      ( ItineraryEventType.LUNCH.value, ZOOMOBILE_TRANSIT_END, DateValues.display_time_string( time( 12, 40 ) ) ) )
    conn.commit()
 
    yield conn
@@ -336,7 +337,7 @@ def guardians_talk_unscheduler_conn() -> sqlite3.Connection:
    conn.execute(
       """INSERT INTO ItineraryGuardiansTalk ( TALK_NAME, LOCATION, ENCLOSURE_NAME, START_TIME, END_TIME )
          VALUES ( ?, '', NULL, ?, ? );""",
-      ( LION_TALK, TIME_10_00_AM, '10:30 AM' ) )
+      ( LION_TALK, TIME_10_00_AM, DateValues.display_time_string( time( 10, 30 ) ) ) )
    conn.commit()
    yield conn
    conn.close()
@@ -350,7 +351,7 @@ def wild_encounter_unscheduler_conn() -> sqlite3.Connection:
    conn.execute(
       """INSERT INTO ItineraryWildEncounter ( WILD_ENCOUNTER, START_TIME, END_TIME )
          VALUES ( ?, ?, ? );""",
-      ( RHINO_ENCOUNTER, TIME_1_00_PM, '1:45 PM' ) )
+      ( RHINO_ENCOUNTER, TIME_1_00_PM, DateValues.display_time_string( time( 13, 45 ) ) ) )
    conn.commit()
    yield conn
    conn.close()

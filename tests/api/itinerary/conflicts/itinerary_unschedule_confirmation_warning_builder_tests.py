@@ -1,26 +1,29 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.conflicts.itinerary_unschedule_confirmation_warning_builder import ItineraryUnscheduleConfirmationWarningBuilder
 from api.itinerary.conflicts.itinerary_unschedule_requirements import ItineraryUnscheduleRequirements
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.models.wild_encounter_diff import WildEncounterDiff
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 
-TIME_12_00_PM = '12:00 PM'
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 
 ZEBRA_TALK = GuardiansTalkDiff(
    name="Grevy's Zebra",
    is_deleted=False,
    start_time=TIME_12_00_PM,
-   end_time='12:30 PM',
+   end_time=DateValues.display_time_string( time( 12, 30 ) ),
    location='Africa Savanna',
 )
 RAINFOREST = WildEncounterDiff(
    name='African Rainforest',
    is_deleted=False,
    start_time=TIME_12_00_PM,
-   end_time='12:45 PM',
+   end_time=DateValues.display_time_string( time( 12, 45 ) ),
 )
 
 

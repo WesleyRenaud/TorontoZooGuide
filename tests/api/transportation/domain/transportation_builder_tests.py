@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.opening_schedule_visit_context import OpeningScheduleVisitContext
 from api.transportation.data_access.transportation_record import TransportationRecord
@@ -10,10 +12,10 @@ from api.transportation.status.transportation_station_status_builder import Tran
 
 
 STATION_NAME = 'Africa Zoomobile Station'
-WEEKDAY_START_TIME = '10:00 AM'
-WEEKDAY_END_TIME = '4:00 PM'
-WEEKEND_START_TIME = '11:00 AM'
-WEEKEND_END_TIME = '5:00 PM'
+WEEKDAY_START_TIME = DateValues.display_time_string( time( 10, 0 ) )
+WEEKDAY_END_TIME = DateValues.display_time_string( time( 16, 0 ) )
+WEEKEND_START_TIME = DateValues.display_time_string( time( 11, 0 ) )
+WEEKEND_END_TIME = DateValues.display_time_string( time( 17, 0 ) )
 WEEKDAY_VISIT_DATE = date( 2026, 6, 15 )
 WEEKEND_VISIT_DATE = date( 2026, 6, 20 )
 DEFAULT_CLOSED_MESSAGE = 'The Africa Zoomobile Station is temporarily closed.'

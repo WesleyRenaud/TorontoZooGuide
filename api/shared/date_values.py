@@ -17,6 +17,8 @@ class DateValues:
    HOURS_PER_DAY = 24
    SECONDS_PER_HOUR = MINUTES_PER_HOUR * SECONDS_PER_MINUTE
    SECONDS_PER_DAY = HOURS_PER_DAY * SECONDS_PER_HOUR
+   DISPLAY_TIME_FORMAT = '%I:%M %p'
+   DISPLAY_TIME_WITH_SECONDS_FORMAT = '%I:%M:%S %p'
 
 
    @staticmethod
@@ -53,16 +55,23 @@ class DateValues:
 
 
    @staticmethod
+   def display_time_string( value: time ) -> str:
+      clock_format = (
+         DateValues.DISPLAY_TIME_FORMAT
+         if value.second == 0
+         else DateValues.DISPLAY_TIME_WITH_SECONDS_FORMAT )
+
+      return value.strftime( clock_format ).lstrip( '0' )
+
+
+   @staticmethod
    def format_display_time_value( value: Types.TimeInput ) -> str | None:
       parsed_time = DateValues.parse_time_value( value )
 
       if parsed_time == None:
          return None
 
-      if parsed_time.second == 0:
-         return parsed_time.strftime( '%I:%M %p' ).lstrip( '0' )
-
-      return parsed_time.strftime( '%I:%M:%S %p' ).lstrip( '0' )
+      return DateValues.display_time_string( parsed_time )
 
 
    @staticmethod

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.data_access.itinerary_provider import ItineraryProvider
@@ -10,10 +12,11 @@ from api.itinerary.routing.transportation_walk_node_resolver import Transportati
 from api.itinerary.transportation.transportation_day_loop_fetcher import TransportationDayLoopFetcher
 from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
 from api.request_connection_provider import RequestConnectionProvider
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
-TIME_10_20_AM = '10:20 AM'
+TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )
 
 MAIN_STATION = 'Main Zoomobile Station'
 CANADA_STATION = 'Canadian Domain Zoomobile Station'
@@ -27,7 +30,7 @@ TRANSPORTATION_LEGS = [
    ItineraryTransportationLeg(
       MAIN_STATION,
       CANADA_STATION,
-      '10:00 AM',
+      DateValues.display_time_string( time( 10, 0 ) ),
       TIME_10_20_AM,
       TransportationName.ZOOMOBILE,
       False ),
@@ -35,7 +38,7 @@ TRANSPORTATION_LEGS = [
       CANADA_STATION,
       EURASIA_STATION,
       TIME_10_20_AM,
-      '10:30 AM',
+      DateValues.display_time_string( time( 10, 30 ) ),
       TransportationName.ZOOMOBILE,
       False ),
 ]

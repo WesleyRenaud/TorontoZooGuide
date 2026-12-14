@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.guardians.itinerary.guardians_talk_itinerary_validator import GuardiansTalkItineraryValidator
 from api.itinerary.data_access.itinerary_guardians_talk_input import ItineraryGuardiansTalkInput
 from api.models.guardians_talk import GuardiansTalk
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
 AFRICAN_LION = 'African Lion'
@@ -19,15 +22,15 @@ DAY_SCHEDULE = [
       location='Africa Savanna',
       x_coord=0.0,
       y_coord=0.0,
-      start_time='10:00 AM',
-      end_time='10:30 AM' ),
+      start_time=DateValues.display_time_string( time( 10, 0 ) ),
+      end_time=DateValues.display_time_string( time( 10, 30 ) ) ),
    GuardiansTalk(
       name=AMUR_TIGER,
       location='Eurasia Wilds',
       x_coord=1.0,
       y_coord=1.0,
-      start_time='9:00 AM',
-      end_time='9:30 AM' ),
+      start_time=DateValues.display_time_string( time( 9, 0 ) ),
+      end_time=DateValues.display_time_string( time( 9, 30 ) ) ),
 ]
 
 

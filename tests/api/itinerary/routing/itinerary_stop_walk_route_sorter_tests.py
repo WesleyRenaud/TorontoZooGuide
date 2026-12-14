@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.routing.itinerary_stop import ENTRANCE_ITEM_KEY
 from api.itinerary.routing.itinerary_stop import ItineraryStop
 from api.itinerary.routing.itinerary_stop_walk_route_sorter import ItineraryStopWalkRouteSorter
+from api.shared.date_values import DateValues
 from api.shared.enums import ScheduleItemKind
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
@@ -30,8 +33,8 @@ SCHEDULED_LION_STOP = ItineraryStop(
       exhibit=AFRICA_SAVANNA ),
    walk_node_ids=[ 'n-2' ],
    is_fixed_time=True,
-   start_time='2:00 PM',
-   end_time='2:30 PM',
+   start_time=DateValues.display_time_string( time( 14, 0 ) ),
+   end_time=DateValues.display_time_string( time( 14, 30 ) ),
 )
 
 SCHEDULED_ENCOUNTER_STOP = ItineraryStop(
@@ -40,8 +43,8 @@ SCHEDULED_ENCOUNTER_STOP = ItineraryStop(
    walk_node_ids=[ 'n-3' ],
    meeting_spot='Wild Encounter - Penguin Meeting Spot',
    is_fixed_time=True,
-   start_time='11:00 AM',
-   end_time='11:45 AM',
+   start_time=DateValues.display_time_string( time( 11, 0 ) ),
+   end_time=DateValues.display_time_string( time( 11, 45 ) ),
 )
 
 

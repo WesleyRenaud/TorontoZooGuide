@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from api.itinerary.data_access.itinerary_event_record import ItineraryEventRecord
@@ -20,19 +22,19 @@ AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
 CONSERVATION_CAROUSEL = 'Conservation Carousel'
 DATE_2026_06_15 = '2026-06-15'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_08_AM = '10:08 AM'
-TIME_10_15_AM = '10:15 AM'
-TIME_10_30_AM = '10:30 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_12_00_PM = '12:00 PM'
-TIME_12_30_PM = '12:30 PM'
-TIME_1_00_PM = '1:00 PM'
-TIME_1_30_PM = '1:30 PM'
-TIME_2_45_PM = '2:45 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_00_AM = '9:00 AM'
-TIME_9_30_AM = '9:30 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
+TIME_10_15_AM = DateValues.display_time_string( time( 10, 15 ) )
+TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_1_30_PM = DateValues.display_time_string( time( 13, 30 ) )
+TIME_2_45_PM = DateValues.display_time_string( time( 14, 45 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 def Test_OverlapsAnyTimeBlock_TestOverlappingTimes_ExpectTrue() -> None:
    blocks = [
@@ -41,7 +43,7 @@ def Test_OverlapsAnyTimeBlock_TestOverlappingTimes_ExpectTrue() -> None:
 
    result = FixedTimeActivityUnschedulePreparer.overlaps_any_time_block(
       TIME_10_15_AM,
-      '10:45 AM',
+      DateValues.display_time_string( time( 10, 45 ) ),
       blocks )
 
    assert result
@@ -118,7 +120,7 @@ def Test_PrepareValidatedForReschedule_TestActivityBlocks_ExpectClearedGuestSche
             exhibit=AFRICA_SAVANNA,
             old_likelihood=100,
             new_likelihood=100,
-            start_time='2:30 PM',
+            start_time=DateValues.display_time_string( time( 14, 30 ) ),
             end_time=TIME_2_45_PM ),
       ],
       attractions=[],
@@ -132,7 +134,7 @@ def Test_PrepareValidatedForReschedule_TestActivityBlocks_ExpectClearedGuestSche
       ],
    )
    blocks = [
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( '2:00 PM' ), end_seconds=DateValues.time_value_in_seconds( TIME_2_45_PM ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( DateValues.display_time_string( time( 14, 0 ) ) ), end_seconds=DateValues.time_value_in_seconds( TIME_2_45_PM ) ),
    ]
 
    result = FixedTimeActivityUnschedulePreparer.prepare_validated_for_reschedule(
@@ -192,7 +194,7 @@ def Test_SavedItineraryHasOverlap_TestOverlappingTransportation_ExpectTrue() -> 
             new_likelihood=3,
             added_as_attraction=False,
             start_time=TIME_10_00_AM,
-            end_time='10:20 AM' ),
+            end_time=DateValues.display_time_string( time( 10, 20 ) ) ),
       ],
    )
    blocks = [
@@ -236,7 +238,7 @@ def Test_PrepareValidatedForReschedule_TestAttractionAndTransportation_ExpectCle
             old_likelihood=100,
             new_likelihood=100,
             start_time=TIME_11_00_AM,
-            end_time='11:15 AM' ),
+            end_time=DateValues.display_time_string( time( 11, 15 ) ) ),
       ],
       guardians_talks=[],
       wild_encounters=[],
@@ -288,11 +290,11 @@ def Test_RemoveOverlappingEvents_TestLunchOverlaps_ExpectLunchRemoved() -> None:
          ItineraryEvent(
             event_type=ItineraryEventType.ARRIVAL,
             start_time=TIME_9_00_AM,
-            end_time='9:15 AM' ),
+            end_time=DateValues.display_time_string( time( 9, 15 ) ) ),
       ],
    )
    blocks = [
-      TimeBlock( start_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ), end_seconds=DateValues.time_value_in_seconds( '12:45 PM' ) ),
+      TimeBlock( start_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ), end_seconds=DateValues.time_value_in_seconds( DateValues.display_time_string( time( 12, 45 ) ) ) ),
    ]
 
    FixedTimeActivityUnschedulePreparer.remove_overlapping_events( validated, blocks )

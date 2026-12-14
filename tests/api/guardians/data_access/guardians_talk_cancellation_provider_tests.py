@@ -1,17 +1,19 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
 
 from api.guardians.cancellations.guardians_talk_cancellation_input import GuardiansTalkCancellationInput
 from api.guardians.data_access.guardians_talk_cancellation_provider import GuardiansTalkCancellationProvider
+from api.shared.date_values import DateValues
 
 
 TALK_NAME = 'African Lion'
 LOCATION = 'Africa Savanna'
-TALK_TIME = '11:00 AM'
-SECOND_TALK_TIME = '2:00 PM'
+TALK_TIME = DateValues.display_time_string( time( 11, 0 ) )
+SECOND_TALK_TIME = DateValues.display_time_string( time( 14, 0 ) )
 CANCELLATION_DATE = '2026-06-15'
 OTHER_DATE = '2026-06-20'
 

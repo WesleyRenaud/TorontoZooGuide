@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { ScheduledOccurrenceSelectorFactory } from '../../../../scripts/itinerary/selectors/scheduledOccurrenceSelectorFactory.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_11_00_AM = '11:00 AM';
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
 
 test('Test_GetOccurrenceName_TestRow_ExpectName', () => {
    const name = 'Talk';
@@ -72,7 +73,7 @@ test('Test_CreateStoredOccurrenceFromObject_TestMissingId_ExpectNull', () => {
 test('Test_CreateStoredOccurrenceFromObject_TestFields_ExpectStored', () => {
    const name = 'Talk';
    const startTime = TIME_11_00_AM;
-   const endTime = '11:30 AM';
+   const endTime = ZooClockTimeHelper.displayString(11, 30);
    const maximumDuration = 30;
    const link = 'https://example.test';
    const location = 'Eurasia';
@@ -114,7 +115,7 @@ test('Test_CreateOccurrenceSelection_TestRow_ExpectSelection', () => {
    const meetingSpot = 'Savanna';
    const link = 'https://example.test';
    const startTime = TIME_11_00_AM;
-   const endTime = '12:00 PM';
+   const endTime = ZooClockTimeHelper.displayString(12, 0);
    const maximumDuration = 45;
    const row = {
       end_time: endTime,

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from api.itinerary.data_access.itinerary_event_record import ItineraryEventRecord
@@ -7,16 +9,17 @@ from api.itinerary.data_access.itinerary_guardians_talk_record import ItineraryG
 from api.itinerary.data_access.itinerary_transportation_record import ItineraryTransportationRecord
 from api.itinerary.data_access.saved_itinerary import SavedItinerary
 from api.itinerary.scheduling.unscheduling.guest_scheduled_itinerary_item_checker import GuestScheduledItineraryItemChecker
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryEventType
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
-TIME_11_00_AM = '11:00 AM'
-TIME_11_20_AM = '11:20 AM'
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_11_20_AM = DateValues.display_time_string( time( 11, 20 ) )
 
 VISIT_DATE = '2026-06-15'
-ARRIVAL_TIME = '9:30 AM'
-DEPARTURE_TIME = '5:00 PM'
+ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
+DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 
 
 def Test_HasItems_TestScheduledAnimal_ExpectTrue() -> None:
@@ -30,8 +33,8 @@ def Test_HasItems_TestScheduledAnimal_ExpectTrue() -> None:
             exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
-            start_time='10:00 AM',
-            end_time='10:08 AM' ),
+            start_time=DateValues.display_time_string( time( 10, 0 ) ),
+            end_time=DateValues.display_time_string( time( 10, 8 ) ) ),
       ],
    )
 
@@ -48,8 +51,8 @@ def Test_HasItems_TestEventRowsOnly_ExpectTrue() -> None:
       event_rows=[
          ItineraryEventRecord(
             event_type=ItineraryEventType.LUNCH,
-            start_time='12:00 PM',
-            end_time='12:30 PM' ),
+            start_time=DateValues.display_time_string( time( 12, 0 ) ),
+            end_time=DateValues.display_time_string( time( 12, 30 ) ) ),
       ],
    )
 
@@ -126,8 +129,8 @@ def Test_HasItems_TestGuardiansTalkOnly_ExpectFalse() -> None:
       guardians_talk_rows=[
          ItineraryGuardiansTalkRecord(
             talk_name=AFRICAN_LION,
-            start_time='2:00 PM',
-            end_time='2:30 PM',
+            start_time=DateValues.display_time_string( time( 14, 0 ) ),
+            end_time=DateValues.display_time_string( time( 14, 30 ) ),
             is_deleted=False ),
       ],
    )

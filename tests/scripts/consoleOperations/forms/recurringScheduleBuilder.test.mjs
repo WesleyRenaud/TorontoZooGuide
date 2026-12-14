@@ -3,9 +3,10 @@ import { test } from 'node:test';
 
 import { RecurringScheduleBuilder } from '../../../../scripts/consoleOperations/forms/recurringScheduleBuilder.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_11_00_AM = '11:00 AM';
-const TIME_2_30_PM = '2:30 PM';
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
+const TIME_2_30_PM = ZooClockTimeHelper.displayString(14, 30);
 
 test('Test_NormalizeRecurringScheduleRow_TestTimeAndDays_ExpectFormattedFlags', () => {
    const time = TIME_2_30_PM;

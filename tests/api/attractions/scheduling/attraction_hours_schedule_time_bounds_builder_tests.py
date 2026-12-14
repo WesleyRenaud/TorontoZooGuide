@@ -1,20 +1,23 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.attractions.scheduling.attraction_hours_schedule_time_bounds import AttractionHoursScheduleTimeBounds
 from api.attractions.scheduling.attraction_hours_schedule_time_bounds_builder import AttractionHoursScheduleTimeBoundsBuilder
 from api.attractions.scheduling.attraction_hours_time_bounds import AttractionHoursTimeBounds
+from api.shared.date_values import DateValues
 from api.zoo_hours.data_access.zoo_hours_provider import ZooHoursProvider
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
-TIME_10_00_AM = '10:00 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_4_00_PM = '4:00 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_6_00_PM = '6:00 PM'
-TIME_7_00_PM = '7:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_4_00_PM = DateValues.display_time_string( time( 16, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
+TIME_7_00_PM = DateValues.display_time_string( time( 19, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 WEEKDAY_OPERATING_DATE = '2026-06-15'
 WEEKEND_OPERATING_DATE = '2026-06-20'
@@ -29,7 +32,7 @@ def _zoo_hours_record(
       close_time: str ) -> ZooHoursRecord:
    return ZooHoursRecord(
       operating_date=operating_date,
-      early_admission_time='9:00 AM',
+      early_admission_time=DateValues.display_time_string( time( 9, 0 ) ),
       open_time=open_time,
       last_admission_time=TIME_6_00_PM,
       close_time=close_time )
@@ -102,7 +105,7 @@ def Test_TimesAreWithinBounds_TestOutOfRangeWeekdayEnd_ExpectFalse() -> None:
    result = AttractionHoursScheduleTimeBoundsBuilder.times_are_within_bounds(
       bounds,
       weekday_start_time=TIME_10_00_AM,
-      weekday_end_time='8:00 PM',
+      weekday_end_time=DateValues.display_time_string( time( 20, 0 ) ),
       weekend_holiday_start_time=TIME_11_00_AM,
       weekend_holiday_end_time=TIME_5_00_PM )
 

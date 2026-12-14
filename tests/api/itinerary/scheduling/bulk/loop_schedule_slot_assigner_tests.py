@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -20,11 +21,11 @@ AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
 INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
 SPLASH_ISLAND = 'Splash Island'
-TIME_10_00_AM = '10:00 AM'
-TIME_12_00_PM = '12:00 PM'
-TIME_1_00_PM = '1:00 PM'
-TIME_9_30_AM = '9:30 AM'
-TIME_9_35_AM = '9:35 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
+TIME_9_35_AM = DateValues.display_time_string( time( 9, 35 ) )
 
 class _RecordingSink:
    saved_calls: list[ object ] = []
@@ -95,8 +96,8 @@ def Test_AssignContiguous_TestInterStopTravel_ExpectGapsBetweenSlots() -> None:
       stops,
       start_seconds=start_seconds )
 
-   assert [ slot[ Position.SECOND ] for slot in slots ] == [ TIME_9_30_AM, '9:44 AM' ]
-   assert [ slot[ Position.THIRD ] for slot in slots ] == [ TIME_9_35_AM, '9:52 AM' ]
+   assert [ slot[ Position.SECOND ] for slot in slots ] == [ TIME_9_30_AM, DateValues.display_time_string( time( 9, 44 ) ) ]
+   assert [ slot[ Position.THIRD ] for slot in slots ] == [ TIME_9_35_AM, DateValues.display_time_string( time( 9, 52 ) ) ]
    assert end_seconds == start_seconds + 300 + 540 + 480
 
 
@@ -141,7 +142,7 @@ def Test_AssignContiguous_TestZeroTravel_ExpectFlushBehavior() -> None:
       stops,
       start_seconds=start_seconds )
 
-   assert slots[ Position.SECOND ][ Position.SECOND ] == '10:08 AM'
+   assert slots[ Position.SECOND ][ Position.SECOND ] == DateValues.display_time_string( time( 10, 8 ) )
    assert end_seconds == start_seconds + 480 + 420
 
 
@@ -158,7 +159,7 @@ def Test_AssignContiguousEndingBy_TestDeadline_ExpectBackwardPackedSlots() -> No
          duration_seconds=480,
          travel_before_seconds=540 ),
    ]
-   deadline_seconds = _seconds( '11:00 AM' )
+   deadline_seconds = _seconds( DateValues.display_time_string( time( 11, 0 ) ) )
    assignment = LoopScheduleSlotAssigner.assign_contiguous_ending_by(
       stops,
       end_seconds=deadline_seconds )
@@ -166,8 +167,8 @@ def Test_AssignContiguousEndingBy_TestDeadline_ExpectBackwardPackedSlots() -> No
    assert assignment is not None
    slots, end_seconds = assignment
    assert end_seconds == deadline_seconds
-   assert slots[ Position.FIRST ][ Position.SECOND ] == '10:38 AM'
-   assert slots[ Position.SECOND ][ Position.SECOND ] == '10:52 AM'
+   assert slots[ Position.FIRST ][ Position.SECOND ] == DateValues.display_time_string( time( 10, 38 ) )
+   assert slots[ Position.SECOND ][ Position.SECOND ] == DateValues.display_time_string( time( 10, 52 ) )
 
 
 def Test_AssignContiguousRespectingAttractionHours_TestBeforeOpen_ExpectHeldUntilOpen() -> None:
@@ -183,7 +184,7 @@ def Test_AssignContiguousRespectingAttractionHours_TestBeforeOpen_ExpectHeldUnti
    ]
    hours = OperatingHours(
       open_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ),
-      close_seconds=DateValues.time_value_in_seconds( '5:00 PM' ) )
+      close_seconds=DateValues.time_value_in_seconds( DateValues.display_time_string( time( 17, 0 ) ) ) )
 
    slots, end_seconds = LoopScheduleSlotAssigner.assign_contiguous_respecting_attraction_hours(
       stops,
@@ -207,7 +208,7 @@ def Test_AssignContiguousRespectingAttractionHours_TestCannotFit_ExpectEmpty() -
    ]
    hours = OperatingHours(
       open_seconds=DateValues.time_value_in_seconds( TIME_12_00_PM ),
-      close_seconds=DateValues.time_value_in_seconds( '12:05 PM' ) )
+      close_seconds=DateValues.time_value_in_seconds( DateValues.display_time_string( time( 12, 5 ) ) ) )
 
    slots, end_seconds = LoopScheduleSlotAssigner.assign_contiguous_respecting_attraction_hours(
       stops,
@@ -232,7 +233,7 @@ def Test_AssignContiguous_TestWarthogBeforeGiraffe_ExpectEndBeforeStart() -> Non
          duration_seconds=480,
          travel_before_seconds=120 ),
    ]
-   start_seconds = _seconds( '11:30 AM' )
+   start_seconds = _seconds( DateValues.display_time_string( time( 11, 30 ) ) )
    slots, end_seconds = LoopScheduleSlotAssigner.assign_contiguous(
       stops,
       start_seconds=start_seconds )
@@ -250,7 +251,7 @@ def Test_DurationSecondsForStop_TestStoredCustomTimes_ExpectElapsedSeconds() -> 
       old_likelihood=None,
       new_likelihood=100,
       start_time=TIME_10_00_AM,
-      end_time='10:20 AM',
+      end_time=DateValues.display_time_string( time( 10, 20 ) ),
    )
 
    duration_seconds = LoopScheduleSlotAssigner.duration_seconds_for_stop(

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -20,6 +21,7 @@ from api.itinerary.results.itinerary_save_issue_item import ItinerarySaveIssueIt
 from api.itinerary.results.itinerary_save_result import ItinerarySaveResult
 from api.models.attraction_diff import AttractionDiff
 from api.models.guardians_talk_diff import GuardiansTalkDiff
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
@@ -27,10 +29,10 @@ from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEnco
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
 DATE_2026_06_14 = '2026-06-14'
-TIME_2_00_PM = '2:00 PM'
-TIME_2_30_PM = '2:30 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_00_AM = '9:00 AM'
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 
 SAVE_INPUT = ItinerarySaveInput(
    date=date( 2026, 6, 15 ),
@@ -39,7 +41,7 @@ SAVE_INPUT = ItinerarySaveInput(
 )
 
 VALIDATED_ITINERARY = ValidatedItinerary(
-   arrival_time='8:30 AM',
+   arrival_time=DateValues.display_time_string( time( 8, 30 ) ),
    departure_time=TIME_5_00_PM,
    animals=[],
    attractions=[],
@@ -207,8 +209,8 @@ def Test_Check_TestOverflowConfirmedDropAll_ExpectNoWarning(
    talk = GuardiansTalkDiff(
       name=AFRICAN_LION,
       is_deleted=False,
-      start_time='10:00 AM',
-      end_time='10:30 AM' )
+      start_time=DateValues.display_time_string( time( 10, 0 ) ),
+      end_time=DateValues.display_time_string( time( 10, 30 ) ) )
    overflow_item = ItinerarySaveIssueItem(
       name=talk.name,
       start_time=talk.start_time,
@@ -230,8 +232,8 @@ def Test_Check_TestOverflowConfirmedDropAll_ExpectNoWarning(
    context = _save_context(
       warning_checker_conn,
       validated_itinerary=ValidatedItinerary(
-         arrival_time='11:00 AM',
-         departure_time='1:00 PM',
+         arrival_time=DateValues.display_time_string( time( 11, 0 ) ),
+         departure_time=DateValues.display_time_string( time( 13, 0 ) ),
          animals=[],
          attractions=[],
          guardians_talks=[ talk ],

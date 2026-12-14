@@ -7,6 +7,7 @@ import { OccurrenceFilterController } from '../../../../../scripts/consoleOperat
 import { WildEncounterOccurrenceFilter } from '../../../../../scripts/consoleOperations/wildEncounters/controllers/wildEncounterOccurrenceFilter.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const DATE_2026_06_15 = '2026-06-15';
 
@@ -66,7 +67,7 @@ test('Test_CreateWildEncounterOccurrenceFilterController_TestSelectionValues_Exp
 
 test('Test_CreateWildEncounterOccurrenceFilterController_TestLoadOccurrences_ExpectClientOccurrences', async () => {
    const wildEncounter = 'Giraffe';
-   const time = '1:00 PM';
+   const time = ZooClockTimeHelper.displayString(13, 0);
    const occurrences = [{ time }];
    const originalCreate = OccurrenceFilterController.createOccurrenceFilterController;
    const originalResolve = ScheduleTimesCheckboxField.resolveScheduleTimesListEl;
@@ -100,7 +101,7 @@ test('Test_CreateWildEncounterOccurrenceFilterController_TestLoadOccurrences_Exp
 
 
 test('Test_CreateWildEncounterOccurrenceFilterController_TestPopulateTimes_ExpectUpdate', () => {
-   const times = ['11:00 AM'];
+   const times = [ZooClockTimeHelper.displayString(11, 0)];
    const originalCreate = OccurrenceFilterController.createOccurrenceFilterController;
    const originalResolve = ScheduleTimesCheckboxField.resolveScheduleTimesListEl;
    const originalUpdate = ScheduleTimesCheckboxField.updateScheduleTimesCheckboxList;

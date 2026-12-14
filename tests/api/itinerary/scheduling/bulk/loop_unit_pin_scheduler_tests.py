@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -22,14 +23,14 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import ScheduleItemKind
 from api.walk_graph.data_access.walk_graph_provider import WalkGraphProvider
 
-TIME_10_00_AM = '10:00 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_11_30_AM = '11:30 AM'
-TIME_12_00_PM = '12:00 PM'
-TIME_12_30_PM = '12:30 PM'
-TIME_1_00_PM = '1:00 PM'
-TIME_8_00_AM = '8:00 AM'
-TIME_9_00_AM = '9:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_8_00_AM = DateValues.display_time_string( time( 8, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 
 LION = ItineraryAnimalRecord(
    species='African Lion',
@@ -51,7 +52,7 @@ PIN_START_SECONDS = DateValues.time_value_in_seconds( TIME_12_00_PM )
 PIN_END_SECONDS = DateValues.time_value_in_seconds( TIME_12_30_PM )
 ANIMAL_DURATION_SECONDS = 30 * 60
 WINDOW_START_SECONDS = DateValues.time_value_in_seconds( TIME_9_00_AM )
-WINDOW_END_SECONDS = DateValues.time_value_in_seconds( '5:00 PM' )
+WINDOW_END_SECONDS = DateValues.time_value_in_seconds( DateValues.display_time_string( time( 17, 0 ) ) )
 CURSOR_SECONDS = DateValues.time_value_in_seconds( TIME_10_00_AM )
 
 

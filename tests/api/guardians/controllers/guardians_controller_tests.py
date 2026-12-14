@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api_test_support.json_handler_test_double import JsonHandlerTestDouble
 from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
@@ -16,15 +18,16 @@ from api.models.guardians_talk import GuardiansTalk
 from api.models.scheduled_occurrence import ScheduledOccurrence
 import api.request_connection_provider as request_connection
 from api.shared.api_operation_failure import ApiOperationFailure
+from api.shared.date_values import DateValues
 from api.shared.enums.api_error_type import ApiErrorType
 from api.shared.enums.opening_schedule_overlap_error_type import OpeningScheduleOverlapErrorType
 from api.shared.enums.position import Position
 from api.types import Types
 
 TIME_10_00 = '10:00'
-TIME_10_00_AM = '10:00 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_3_00_PM = '3:00 PM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_3_00_PM = DateValues.display_time_string( time( 15, 0 ) )
 
 TALK_NAME = 'African Lion'
 TALK_LOCATION = 'Africa Savanna'

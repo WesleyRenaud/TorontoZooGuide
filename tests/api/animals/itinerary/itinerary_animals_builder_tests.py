@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.animals.itinerary.itinerary_animals_builder import ItineraryAnimalsBuilder
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.models.animal import Animal
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
 AFRICAN_LION = 'African Lion'
@@ -10,8 +13,8 @@ AFRICAN_PENGUIN = 'African Penguin'
 AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
 AFRICA_SAVANNA = 'Africa Savanna'
 INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_08_AM = '10:08 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
 WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla'
 
 def _animal(

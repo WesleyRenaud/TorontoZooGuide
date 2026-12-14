@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.domain.itinerary_adjustment import ItineraryAdjustment
 from api.itinerary.domain.itinerary_adjustment_reason import ItineraryAdjustmentReason
 from api.itinerary.results.itinerary_path_builder import ItineraryPathBuilder
@@ -7,6 +9,7 @@ from api.itinerary.results.itinerary_result_reason import ItineraryResultReason
 from api.itinerary.results.itinerary_save_result import ItinerarySaveResult
 from api.itinerary.results.itinerary_save_result_response_builder import ItinerarySaveResultResponseBuilder
 from api.models import Itinerary
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryAdjustmentType
 from api.shared.enums import ItineraryErrorType
 from api.shared.itinerary_config_builder import ItineraryConfigBuilder
@@ -17,7 +20,7 @@ VISIT_DATE = '2026-06-15'
 ARRIVAL_ADJUSTMENT = ItineraryAdjustment(
    type=ItineraryAdjustmentType.ARRIVAL_TIME_ADJUSTED,
    field='arrivalTime',
-   previous_value='9:15 AM',
+   previous_value=DateValues.display_time_string( time( 9, 15 ) ),
    value='09:30',
    reason=ItineraryAdjustmentReason.ARRIVAL_OUTSIDE_ADMISSION_HOURS,
 )
@@ -39,7 +42,7 @@ def Test_ToDict_TestMinimalResult_ExpectStatusAndItinerary() -> None:
 
 def Test_ToDict_TestResultWithAdjustment_ExpectAdjustments() -> None:
    date = '2026-06-22'
-   arrival_time = '9:30 AM'
+   arrival_time = DateValues.display_time_string( time( 9, 30 ) )
    result = ItinerarySaveResult(
       itinerary=Itinerary(
          date=date,

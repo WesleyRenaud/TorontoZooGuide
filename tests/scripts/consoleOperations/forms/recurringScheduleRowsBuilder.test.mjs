@@ -6,6 +6,7 @@ import { ConsoleDateFactory } from '../../../../scripts/datePickers/consoleDateF
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 installDomTestHooks();
 
@@ -32,7 +33,7 @@ test('Test_CreateDayCheckbox_TestChecked_ExpectOption', () => {
 test('Test_CreateScheduleRow_TestAllowRemove_ExpectRowParts', () => {
    const original = ConsoleDateFactory.initTimePicker;
    const inits = [];
-   const time = '11:00 AM';
+   const time = ZooClockTimeHelper.displayString(11, 0);
    ConsoleDateFactory.initTimePicker = (el) => {
       inits.push(el);
    };

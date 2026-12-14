@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_transportation_leg_mapper import ItineraryTransportationLegMapper
 from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
@@ -8,7 +10,7 @@ from api.shared.value_conversion import ValueConversion
 
 AFRICA_ZOOMOBILE_STATION = 'Africa Zoomobile Station'
 MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station'
-TIME_11_00_AM = '11:00 AM'
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 
 def Test_MapRecord_TestRow_ExpectLegWithBoolean() -> None:
    from_station = MAIN_ZOOMOBILE_STATION

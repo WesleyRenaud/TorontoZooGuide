@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -9,6 +10,7 @@ from api.attractions.coordinators.attraction_coordinator import AttractionCoordi
 from api.guardians.coordinators.guardians_coordinator import GuardiansCoordinator
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.itinerary.operations.itinerary_save_context_builder import ItinerarySaveContextBuilder
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
@@ -23,8 +25,8 @@ CURRENT_ITINERARY = ItineraryBuilder.build(
    guardians_talks=[],
    wild_encounters=[],
    events=[],
-   arrival_time='9:00 AM',
-   departure_time='5:00 PM',
+   arrival_time=DateValues.display_time_string( time( 9, 0 ) ),
+   departure_time=DateValues.display_time_string( time( 17, 0 ) ),
 )
 
 CONTROLLER_KWARGS = {

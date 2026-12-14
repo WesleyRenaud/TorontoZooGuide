@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
@@ -20,10 +22,10 @@ from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 AFRICAN_LION = 'African Lion'
 AFRICAN_RAINFOREST = 'African Rainforest'
 AFRICA_SAVANNA = 'Africa Savanna'
-TIME_12_00_PM = '12:00 PM'
-TIME_3_30_PM = '3:30 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 VISIT_DATE = '2026-06-15'
 
@@ -35,7 +37,7 @@ class _UnknownScheduleItemKey:
 def Test_FindSavedItineraryScheduleItemRow_TestAnimalKey_ExpectAnimalRow() -> None:
    species = 'Masai Giraffe'
    exhibit = AFRICA_SAVANNA
-   start_time = '10:15 AM'
+   start_time = DateValues.display_time_string( time( 10, 15 ) )
    duration_minutes = 15
    animal_row = ItineraryAnimalRecord(
       species=species,
@@ -255,7 +257,7 @@ def Test_FindSavedItineraryScheduleItemRow_TestWildEncounterDifferentStart_Expec
 def Test_SavedScheduleItemIsAlreadyScheduled_TestScheduledAnimal_ExpectTrue() -> None:
    species = AFRICAN_LION
    exhibit = AFRICA_SAVANNA
-   start_time = '10:00 AM'
+   start_time = DateValues.display_time_string( time( 10, 0 ) )
    duration_minutes = 8
    saved_itinerary = SavedItinerary(
       date_value=VISIT_DATE,
@@ -330,7 +332,7 @@ def Test_SavedScheduleItemIsAlreadyScheduled_TestScheduledLunch_ExpectTrue() -> 
 
 def Test_FindSavedItineraryScheduleItemRow_TestDeletedGuardiansTalk_ExpectNone() -> None:
    talk_name = AFRICAN_LION
-   start_time = '2:00 PM'
+   start_time = DateValues.display_time_string( time( 14, 0 ) )
    duration_minutes = 30
    saved_itinerary = SavedItinerary(
       date_value=VISIT_DATE,
@@ -358,7 +360,7 @@ def Test_FindSavedItineraryScheduleItemRow_TestDeletedGuardiansTalk_ExpectNone()
 
 def Test_FindSavedItineraryScheduleItemRow_TestDeletedWildEncounter_ExpectNone() -> None:
    encounter_name = 'Kangaroo'
-   start_time = '1:00 PM'
+   start_time = DateValues.display_time_string( time( 13, 0 ) )
    duration_minutes = 45
    saved_itinerary = SavedItinerary(
       date_value=VISIT_DATE,

@@ -1,17 +1,19 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
 
 from api.animals.data_access.animal_visibility_schedule_provider import AnimalVisibilityScheduleProvider
+from api.shared.date_values import DateValues
 
 DATE_2026_11_02 = '2026-11-02'
 DATE_2026_12_02 = '2026-12-02'
 LION_HOURS = 'Lion hours.'
 TIGER_HOURS = 'Tiger hours.'
-TIME_11_00_AM = '11:00 AM'
-TIME_9_00_AM = '9:00 AM'
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 
 LION = 'African Lion'
 TIGER = 'Amur Tiger'
@@ -92,8 +94,8 @@ def Test_FetchAnimalVisibilitySchedules_TestOpenAndDated_ExpectBothRows(
       EURASIA,
       DATE_2026_11_02,
       DATE_2026_12_02,
-      '10:00 AM',
-      '2:00 PM',
+      DateValues.display_time_string( time( 10, 0 ) ),
+      DateValues.display_time_string( time( 14, 0 ) ),
       TIGER_HOURS,
    )
    _insert_schedule(

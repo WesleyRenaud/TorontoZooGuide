@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 from typing import NamedTuple
 
 from api_test_support.recorded_closure import RecordedClosure
@@ -28,11 +29,12 @@ from api.attractions.search.attractions_matching_query_builder import Attraction
 from api.attractions.status.attraction_hours_schedule_status_builder import AttractionHoursScheduleStatusBuilder
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from api.models.attraction import Attraction
+from api.shared.date_values import DateValues
 
 ATTRACTION_NAME = 'Conservation Carousel'
 DATE_2026_11_02 = '2026-11-02'
 THE_CONSERVATION_CAROUSEL_IS_CLOSED_FOR_THE_SEASON = 'The Conservation Carousel is closed for the season.'
-TIME_9_00_AM = '9:00 AM'
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 
 class LikelihoodAndMessage( NamedTuple ):
    likelihood: int
@@ -50,10 +52,10 @@ QUERY = 'carousel'
 START_DATE = '2026-06-01'
 END_DATE = '2026-06-30'
 MESSAGE = 'Closed for maintenance.'
-WEEKDAY_START = '10:00 AM'
-WEEKDAY_END = '4:00 PM'
-WEEKEND_START = '9:30 AM'
-WEEKEND_END = '5:00 PM'
+WEEKDAY_START = DateValues.display_time_string( time( 10, 0 ) )
+WEEKDAY_END = DateValues.display_time_string( time( 16, 0 ) )
+WEEKEND_START = DateValues.display_time_string( time( 9, 30 ) )
+WEEKEND_END = DateValues.display_time_string( time( 17, 0 ) )
 
 ATTRACTION = Attraction(
    name=ATTRACTION_NAME,
@@ -71,11 +73,11 @@ HOURS_SCHEDULE = AttractionHoursSchedule(
 TIME_BOUNDS = AttractionHoursScheduleTimeBounds(
    weekday=AttractionHoursTimeBounds(
       open_time=TIME_9_00_AM,
-      close_time='6:00 PM',
+      close_time=DateValues.display_time_string( time( 18, 0 ) ),
       operating_date=START_DATE ),
    weekend_holiday=AttractionHoursTimeBounds(
       open_time=TIME_9_00_AM,
-      close_time='7:00 PM',
+      close_time=DateValues.display_time_string( time( 19, 0 ) ),
       operating_date=START_DATE ) )
 
 

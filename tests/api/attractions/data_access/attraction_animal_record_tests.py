@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -12,18 +13,19 @@ from api.itinerary.data_access.saved_itinerary import SavedItinerary
 from api.itinerary.scheduling.bulk.attraction_animal_coverer import AttractionAnimalCoverer
 from api.itinerary.scheduling.core.time_block import TimeBlock
 from api.models.animal_diff import AnimalDiff
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
 AMUR_TIGER = 'Amur Tiger'
 AUSTRALASIA_OUTDOOR = 'Australasia Outdoor'
 DATE_2026_06_20 = '2026-06-20'
 EURASIA_WILDS = 'Eurasia Wilds'
-TIME_11_00_AM = '11:00 AM'
-TIME_11_30_AM = '11:30 AM'
-TIME_12_00_PM = '12:00 PM'
-TIME_12_08_PM = '12:08 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_00_AM = '9:00 AM'
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_12_08_PM = DateValues.display_time_string( time( 12, 8 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo'
 
 
@@ -244,7 +246,7 @@ def Test_RestoreAfterRemoved_TestCoveredKangaroo_ExpectDefaultDurationSchedule(
    assert restored.replacement_end_seconds == 11 * 3600 + 5 * 60
    assert row is not None
    assert row[ 'START_TIME' ] == TIME_11_00_AM
-   assert row[ 'END_TIME' ] == '11:05 AM'
+   assert row[ 'END_TIME' ] == DateValues.display_time_string( time( 11, 5 ) )
    assert row[ 'COVERED_BY_TALK' ] == 0
 
 
@@ -432,7 +434,7 @@ def Test_UncoverForRemoved_TestCoveredAnimal_ExpectDefaultDuration(
 
    assert result[ Position.FIRST ].covered_by_talk is False
    assert result[ Position.FIRST ].start_time == TIME_11_00_AM
-   assert result[ Position.FIRST ].end_time == '11:08 AM'
+   assert result[ Position.FIRST ].end_time == DateValues.display_time_string( time( 11, 8 ) )
 
 
 def Test_UncoverForRemoved_TestMissingDuration_ExpectClearedTimes(

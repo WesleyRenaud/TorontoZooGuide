@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -8,6 +9,7 @@ from api.guardians.data_access.guardians_talk_schedule_provider import Guardians
 from api.guardians.data_access.guardians_talk_schedule_record import GuardiansTalkScheduleRecord
 from api.guardians.scheduling.guardians_talk_schedule_end_input import GuardiansTalkScheduleEndInput
 from api.guardians.scheduling.guardians_talk_schedule_input import GuardiansTalkScheduleInput
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
 DATE_2026_06_20 = '2026-06-20'
@@ -24,8 +26,8 @@ LOCATION = 'Africa Savanna'
 X_COORD = 1.5
 Y_COORD = 2.5
 MAXIMUM_DURATION = 20
-TALK_TIME = '11:00 AM'
-SECOND_TALK_TIME = '2:00 PM'
+TALK_TIME = DateValues.display_time_string( time( 11, 0 ) )
+SECOND_TALK_TIME = DateValues.display_time_string( time( 14, 0 ) )
 START_DATE = '2026-06-01'
 END_DATE = '2026-06-30'
 VISIT_DATE = '2026-06-15'

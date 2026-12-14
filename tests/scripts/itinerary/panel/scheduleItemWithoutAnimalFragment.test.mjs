@@ -5,12 +5,13 @@ import { ScheduleItemWithoutAnimalFragment } from '../../../../scripts/itinerary
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru';
 const SHOULD_NOT_CONFIRM = 'should not confirm';
 const SPLASH_ISLAND = 'Splash Island';
-const TIME_2_00_PM = '2:00 PM';
+const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
 const WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo';
 
 installDomTestHooks();
@@ -50,7 +51,7 @@ const attractionConfig = Object.freeze({
 
 test('Test_GetItemsFromWithoutAnimalIssues_TestNamedItems_ExpectAll', () => {
    const kangaroo = WESTERN_GREY_KANGAROO;
-   const kangarooTime = '11:00 AM';
+   const kangarooTime = ZooClockTimeHelper.displayString(11, 0);
    const lion = AFRICAN_LION;
    const lionTime = TIME_2_00_PM;
    const issues = [{

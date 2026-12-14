@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
 import { SearchResultsRenderer } from '../../../scripts/search/searchResultsRenderer.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 import { ResultsStatus } from '../../../scripts/shared/resultsStatus.js';
 import { SearchResultPresenter } from '../../../scripts/search/searchResultPresenter.js';
 import { AssetKeyNormalizer } from '../../../scripts/assets/assetKeyNormalizer.js';
@@ -164,7 +165,10 @@ test('Test_ResultsView_TestResultsViewRenderSearchResultsFormatsWildEncounterSub
       'animal-result-exhibit'
    );
 
-   assert.equal(subtitle?.textContent, `${meetingSpot}  •  1:00 PM - 1:30 PM`);
+   assert.equal(
+      subtitle?.textContent,
+      `${meetingSpot}  •  ${ZooClockTimeHelper.displayString(13, 0)} - ${ZooClockTimeHelper.displayString(13, 30)}`
+   );
 });
 
 

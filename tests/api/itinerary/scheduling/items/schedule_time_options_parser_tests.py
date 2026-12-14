@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.scheduling.items.parsed_schedule_time_options import ParsedScheduleTimeOptions
 from api.itinerary.scheduling.items.schedule_time_options_parser import ScheduleTimeOptionsParser
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 
 
@@ -32,7 +35,7 @@ def Test_Parse_TestInvalidStartTime_ExpectSaveFailed() -> None:
 
 
 def Test_Parse_TestInvalidDuration_ExpectSaveFailed() -> None:
-   start_time = '10:00 AM'
+   start_time = DateValues.display_time_string( time( 10, 0 ) )
    duration_minutes = 0
 
    options = ScheduleTimeOptionsParser.parse( start_time, duration_minutes )

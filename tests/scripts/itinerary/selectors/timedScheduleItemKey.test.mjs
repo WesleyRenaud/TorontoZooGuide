@@ -4,11 +4,12 @@ import test from 'node:test';
 import { GuardiansTalkScheduleItemKey } from '../../../../scripts/itinerary/selectors/guardiansTalkSelector/guardiansTalkScheduleItemKey.js';
 import { TimedScheduleItemKey } from '../../../../scripts/itinerary/selectors/timedScheduleItemKey.js';
 import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const OTTER_FEED = 'Otter Feed';
 const TIME_11_30 = '11:30';
-const TIME_1_00_PM = '1:00 PM';
-const TIME_1_30_PM = '1:30 PM';
+const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
+const TIME_1_30_PM = ZooClockTimeHelper.displayString(13, 30);
 
 test('Test_Constructor_TestUntrimmedValues_ExpectFrozenTrimmedKey', () => {
    const name = OTTER_FEED;

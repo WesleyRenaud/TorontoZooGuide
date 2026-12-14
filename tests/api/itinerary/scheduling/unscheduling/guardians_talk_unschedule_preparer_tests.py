@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_guardians_talk_record import ItineraryGuardiansTalkRecord
 from api.itinerary.data_access.saved_itinerary import SavedItinerary
@@ -9,10 +11,10 @@ from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.shared.calendar_dates import DateValues
 
 DATE_2026_06_15 = '2026-06-15'
-TIME_12_00_PM = '12:00 PM'
-TIME_12_30_PM = '12:30 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 ZEBRA_TALK = "Grevy's Zebra"
 LION_TALK = 'African Lion'
@@ -84,8 +86,8 @@ def Test_NewlyAddedActive_TestDeletedTalk_ExpectEmpty() -> None:
    talk = GuardiansTalkDiff(
       name=LION_TALK,
       is_deleted=True,
-      start_time='1:00 PM',
-      end_time='1:30 PM' )
+      start_time=DateValues.display_time_string( time( 13, 0 ) ),
+      end_time=DateValues.display_time_string( time( 13, 30 ) ) )
 
    result = GuardiansTalkUnschedulePreparer.newly_added_active(
       _empty_saved(),
@@ -120,7 +122,7 @@ def Test_SavedItineraryHasOverlap_TestOverlappingAnimal_ExpectTrue() -> None:
             old_likelihood=None,
             new_likelihood=100,
             start_time=TIME_12_00_PM,
-            end_time='12:08 PM' ),
+            end_time=DateValues.display_time_string( time( 12, 8 ) ) ),
       ],
    )
    talk = GuardiansTalkDiff(

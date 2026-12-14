@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.conflicts.visit_window_overflow_time_expander import VisitWindowOverflowTimeExpander
@@ -11,13 +13,13 @@ from api.shared.enums import ItineraryVisitWindowOverflowEnd
 
 AFRICAN_LION = 'African Lion'
 SPLASH_ISLAND = 'Splash Island'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_30_AM = '10:30 AM'
-TIME_12_30_PM = '12:30 PM'
-TIME_2_00_PM = '2:00 PM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
+TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 
-ARRIVAL_TIME = '11:00 AM'
-DEPARTURE_TIME = '1:00 PM'
+ARRIVAL_TIME = DateValues.display_time_string( time( 11, 0 ) )
+DEPARTURE_TIME = DateValues.display_time_string( time( 13, 0 ) )
 TRAVEL_SECONDS = 600
 
 
@@ -136,7 +138,7 @@ def Test_Expand_TestKeepOneOfTwoPinching_ExpectOnlyThatEndMoved(
    arrival_item = _issue_item(
       name='Morning Ride',
       start_time=TIME_10_00_AM,
-      end_time='10:20 AM',
+      end_time=DateValues.display_time_string( time( 10, 20 ) ),
       overflow_end=ItineraryVisitWindowOverflowEnd.ARRIVAL )
 
    arrival_time, departure_time = VisitWindowOverflowTimeExpander.expand(

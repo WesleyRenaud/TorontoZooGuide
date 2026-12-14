@@ -1,16 +1,19 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.conflicts.itinerary_unschedule_requirements_finder import ItineraryUnscheduleRequirementsFinder
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.saved_itinerary import SavedItinerary
 from api.itinerary.data_access.validated_itinerary import ValidatedItinerary
 from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.models.wild_encounter_diff import WildEncounterDiff
+from api.shared.date_values import DateValues
 
 GREVY_S_ZEBRA = "Grevy's Zebra"
-TIME_12_00_PM = '12:00 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 def _saved() -> SavedItinerary:
    return SavedItinerary(
@@ -24,7 +27,7 @@ def _saved() -> SavedItinerary:
             old_likelihood=None,
             new_likelihood=100,
             start_time=TIME_12_00_PM,
-            end_time='12:08 PM' ),
+            end_time=DateValues.display_time_string( time( 12, 8 ) ) ),
       ],
    )
 
@@ -34,12 +37,12 @@ def Test_Find_TestOverlappingTalkAndEncounter_ExpectRequirements() -> None:
       name=GREVY_S_ZEBRA,
       is_deleted=False,
       start_time=TIME_12_00_PM,
-      end_time='12:30 PM' )
+      end_time=DateValues.display_time_string( time( 12, 30 ) ) )
    encounter = WildEncounterDiff(
       name='African Rainforest',
       is_deleted=False,
       start_time=TIME_12_00_PM,
-      end_time='12:45 PM' )
+      end_time=DateValues.display_time_string( time( 12, 45 ) ) )
    validated = ValidatedItinerary(
       arrival_time=TIME_9_30_AM,
       departure_time=TIME_5_00_PM,
@@ -60,8 +63,8 @@ def Test_Find_TestNoOverlaps_ExpectEmptyRequirements() -> None:
    talk = GuardiansTalkDiff(
       name=GREVY_S_ZEBRA,
       is_deleted=False,
-      start_time='2:00 PM',
-      end_time='2:30 PM' )
+      start_time=DateValues.display_time_string( time( 14, 0 ) ),
+      end_time=DateValues.display_time_string( time( 14, 30 ) ) )
    validated = ValidatedItinerary(
       arrival_time=TIME_9_30_AM,
       departure_time=TIME_5_00_PM,

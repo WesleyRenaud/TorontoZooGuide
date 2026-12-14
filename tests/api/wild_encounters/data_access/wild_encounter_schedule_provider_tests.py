@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
 
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.wild_encounters.data_access.wild_encounter_schedule_conflict_record import WildEncounterScheduleConflictRecord
 from api.wild_encounters.data_access.wild_encounter_schedule_listing_record import WildEncounterScheduleListingRecord
@@ -28,8 +30,8 @@ MAXIMUM_DURATION = 45
 X_COORD = 0.0
 Y_COORD = 0.0
 REGION = 'Eurasia Wilds'
-KANGAROO_ENCOUNTER_TIME = '3:30 PM'
-SECOND_ENCOUNTER_TIME = '11:00 AM'
+KANGAROO_ENCOUNTER_TIME = DateValues.display_time_string( time( 15, 30 ) )
+SECOND_ENCOUNTER_TIME = DateValues.display_time_string( time( 11, 0 ) )
 START_DATE = '2026-06-01'
 END_DATE = '2026-06-30'
 VISIT_DATE = '2026-07-09'
@@ -314,7 +316,7 @@ def Test_FetchScheduleTimes_TestCoveringDate_ExpectDistinctOrderedTimes(
       schedule_provider_conn,
       start_date=DATE_2026_07_01,
       end_date=DATE_2026_07_31,
-      encounter_time='4:00 PM' )
+      encounter_time=DateValues.display_time_string( time( 16, 0 ) ) )
    schedule_provider_conn.commit()
 
    times = WildEncounterScheduleProvider.fetch_schedule_times(

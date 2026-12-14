@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.validation.itinerary_arrival_time_validator import ItineraryArrivalTimeValidator
@@ -50,7 +52,7 @@ def Test_EarliestArrivalTime_TestStandardHours_ExpectOpenTime() -> None:
 
 def Test_EarliestAllowedArrivalMinutes_TestFixedZooStartTimes_ExpectEarliestStart() -> None:
    zoo_hours = ZOO_HOURS
-   fixed_start = '09:00 AM'
+   fixed_start = DateValues.display_time_string( time( 9, 0 ) )
 
    earliest_minutes = ItineraryArrivalTimeValidator.earliest_allowed_arrival_minutes(
       zoo_hours,

@@ -7,6 +7,7 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { TimelineLayoutConstants } from '../../../../scripts/shared/timelineLayoutConstants.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const TIME_08_45 = '08:45';
 const TIME_09_00 = '09:00';
@@ -17,7 +18,7 @@ const TIME_11_00 = '11:00';
 const TIME_15_30 = '15:30';
 const TIME_16_00 = '16:00';
 const TIME_19_00 = '19:00';
-const TIME_1_00_PM = '1:00 PM';
+const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
 
 installDomTestHooks();
 
@@ -55,7 +56,7 @@ test('Test_ParseClockTimeMinutes_TestAfternoon_ExpectMinutes', () => {
 
 
 test('Test_ParseClockTimeMinutes_TestMidnightMinutes_ExpectMinutes', () => {
-   const clockTime = '12:15 AM';
+   const clockTime = ZooClockTimeHelper.displayString(0, 15);
 
    const minutes = DayPlannerScheduleController.parseClockTimeMinutes(clockTime);
 
@@ -91,7 +92,7 @@ test('Test_ParseClockTimeMinutes_TestEmpty_ExpectNull', () => {
 
 
 test('Test_ParseClockTimeMinutes_TestInvalidMinute_ExpectNull', () => {
-   const clockTime = '1:99 PM';
+   const clockTime = ZooClockTimeHelper.displayString(13, 99);
 
    const minutes = DayPlannerScheduleController.parseClockTimeMinutes(clockTime);
 
@@ -109,7 +110,7 @@ test('Test_ParseClockTimeMinutes_TestZeroHourAm_ExpectNull', () => {
 
 
 test('Test_ParseClockTimeMinutes_TestInvalidSecond_ExpectNull', () => {
-   const clockTime = '1:00:99 PM';
+   const clockTime = ZooClockTimeHelper.displayString(13, 0, 99);
 
    const minutes = DayPlannerScheduleController.parseClockTimeMinutes(clockTime);
 

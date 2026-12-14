@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.domain.itinerary_adjustment import ItineraryAdjustment
 from api.itinerary.domain.itinerary_adjustment_reason import ItineraryAdjustmentReason
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryAdjustmentType
 
 
 def Test_ToDict_TestArrivalAdjustment_ExpectWireShape() -> None:
-   previous_value = '9:15 AM'
+   previous_value = DateValues.display_time_string( time( 9, 15 ) )
    value = '09:30'
    adjustment = ItineraryAdjustment(
       type=ItineraryAdjustmentType.ARRIVAL_TIME_ADJUSTED,

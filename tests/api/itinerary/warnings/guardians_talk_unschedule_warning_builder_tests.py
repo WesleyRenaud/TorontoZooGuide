@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.saved_itinerary import SavedItinerary
 from api.itinerary.data_access.validated_itinerary import ValidatedItinerary
@@ -9,9 +11,9 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType
 
 AFRICA_SAVANNA = 'Africa Savanna'
-TIME_10_00_AM = '10:00 AM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 ZEBRA_TALK = "Grevy's Zebra"
 
@@ -19,7 +21,7 @@ ZEBRA_TALK = "Grevy's Zebra"
 def _saved(
       *,
       animal_start: str | None = TIME_10_00_AM,
-      animal_end: str | None = '10:08 AM' ) -> SavedItinerary:
+      animal_end: str | None = DateValues.display_time_string( time( 10, 8 ) ) ) -> SavedItinerary:
    return SavedItinerary(
       date_value='2026-06-15',
       arrival_time=TIME_9_30_AM,

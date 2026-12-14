@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 from typing import NamedTuple
 
@@ -32,13 +33,13 @@ AFRICA_SAVANNA = 'Africa Savanna'
 DATE_2026_06_15 = '2026-06-15'
 DATE_2026_06_20 = '2026-06-20'
 TIME_10_00 = '10:00'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_08_AM = '10:08 AM'
-TIME_12_00_PM = '12:00 PM'
-TIME_1_00_PM = '1:00 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_00_AM = '9:00 AM'
-TIME_9_30_AM = '9:30 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 class TimeWindow( NamedTuple ):
    start_seconds: int
@@ -233,7 +234,7 @@ def Test_Schedule_TestHonorsRequestedDuration_ExpectExplicitEnd(
       confirming_schedule_item_not_on_itinerary=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ CommittedTime( TIME_10_00_AM, '10:20 AM' ) ]
+   assert committed_times == [ CommittedTime( TIME_10_00_AM, DateValues.display_time_string( time( 10, 20 ) ) ) ]
 
 
 def Test_Schedule_TestRejectedEarlyAdmissionStart_ExpectRequestedTimeNotAvailable(
@@ -368,7 +369,7 @@ def Test_Schedule_TestSuppressedItemNotOnItinerary_ExpectSuccess(
 
    assert result.status == ItineraryErrorType.SUCCESS
    assert result.suppressed_warnings == [ ItineraryErrorType.ITEM_NOT_ON_ITINERARY ]
-   assert committed_times == [ CommittedTime( TIME_9_30_AM, '9:38 AM' ) ]
+   assert committed_times == [ CommittedTime( TIME_9_30_AM, DateValues.display_time_string( time( 9, 38 ) ) ) ]
 
 
 def Test_Schedule_TestHonorsDurationWithoutTime_ExpectAutoStart(
@@ -386,7 +387,7 @@ def Test_Schedule_TestHonorsDurationWithoutTime_ExpectAutoStart(
       confirming_schedule_item_not_on_itinerary=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ CommittedTime( TIME_9_30_AM, '9:50 AM' ) ]
+   assert committed_times == [ CommittedTime( TIME_9_30_AM, DateValues.display_time_string( time( 9, 50 ) ) ) ]
 
 
 def Test_Schedule_TestRequestedStartAfterDeparture_ExpectExplicitStart(
@@ -415,7 +416,7 @@ def Test_Schedule_TestRequestedStartAfterDeparture_ExpectExplicitStart(
       confirming_schedule_item_not_on_itinerary=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ CommittedTime( TIME_1_00_PM, '1:08 PM' ) ]
+   assert committed_times == [ CommittedTime( TIME_1_00_PM, DateValues.display_time_string( time( 13, 8 ) ) ) ]
 
 
 def Test_Schedule_TestEarlyAdmissionWindow_ExpectNineAmStart(
@@ -490,7 +491,7 @@ def Test_Schedule_TestEarlyAdmissionWindow_ExpectNineAmStart(
       confirming_schedule_item_not_on_itinerary=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ CommittedTime( TIME_9_00_AM, '9:08 AM' ) ]
+   assert committed_times == [ CommittedTime( TIME_9_00_AM, DateValues.display_time_string( time( 9, 8 ) ) ) ]
 
 
 def Test_Schedule_TestPrepareWindowFailed_ExpectPropagatedResult(
@@ -581,7 +582,7 @@ def Test_WalkNodeIdForListedItem_TestUnknownKey_ExpectNone(
       scheduler_conn,
       GuardiansTalkScheduleItemKey(
          name=AFRICAN_LION,
-         start_time='2:00 PM',
+         start_time=DateValues.display_time_string( time( 14, 0 ) ),
       ),
    )
 

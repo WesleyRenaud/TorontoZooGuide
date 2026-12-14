@@ -10,6 +10,7 @@ import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemK
 import { Strings } from '../../../../scripts/strings.js';
 import { TransportationScheduleItemKey } from '../../../../scripts/itinerary/selectors/transportationSelector/transportationScheduleItemKey.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 import {
    ScheduleItemKeySeparator,
 } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
@@ -23,9 +24,9 @@ const KIDS_ZOO = 'Kids Zoo';
 const POLAR_BEAR = 'Polar Bear';
 const TIGER_TALK = 'Tiger Talk';
 const TIME_14_00 = '14:00';
-const TIME_1_00_PM = '1:00 PM';
-const TIME_1_30_PM = '1:30 PM';
-const TIME_2_00_PM = '2:00 PM';
+const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
+const TIME_1_30_PM = ZooClockTimeHelper.displayString(13, 30);
+const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
 const ZOO_SHUTTLE = 'Zoo Shuttle';
 
 test('Test_BuildScheduleItemSearchPayload_TestAnimalModule_ExpectAnimalsOnly', () => {
@@ -605,7 +606,7 @@ test('Test_FilterScheduleItemRowsExcludingScheduledOccurrences_TestScheduledItem
    assert.deepEqual(
       ScheduleItemSearcher.filterScheduleItemRowsExcludingScheduledOccurrences(rows, {
          animals: [{ species: 'Tiger', exhibit: 'Savanna', start_time: TIME_1_00_PM }],
-         attractions: [{ name: CONSERVATION_CAROUSEL, start_time: '11:00 AM' }],
+         attractions: [{ name: CONSERVATION_CAROUSEL, start_time: ZooClockTimeHelper.displayString(11, 0) }],
          guardiansTalks: [{ name: AMUR_TIGER, start_time: TIME_1_30_PM }],
          wildEncounters: [{ name: AFRICAN_RAINFOREST, start_time: TIME_2_00_PM }],
       }),
@@ -788,7 +789,7 @@ test('Test_FilterScheduleItemRowsToItinerary_TestAddedAsAttraction_ExpectAttract
          {
             name: 'Zoomobile',
             added_as_attraction: true,
-            start_time: '10:00 AM',
+            start_time: ZooClockTimeHelper.displayString(10, 0),
          },
       ],
    };

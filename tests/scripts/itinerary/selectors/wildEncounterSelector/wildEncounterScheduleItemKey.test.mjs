@@ -4,12 +4,13 @@ import test from 'node:test';
 import { GuardiansTalkScheduleItemKey } from '../../../../../scripts/itinerary/selectors/guardiansTalkSelector/guardiansTalkScheduleItemKey.js';
 import { WildEncounterScheduleItemKey } from '../../../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterScheduleItemKey.js';
 import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/scheduleItemKeySeparator.js';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AMUR_TIGER = 'Amur Tiger';
 const TIME_11_30 = '11:30';
 const TIME_12_00 = '12:00';
-const TIME_1_00_PM = '1:00 PM';
-const TIME_1_30_PM = '1:30 PM';
+const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
+const TIME_1_30_PM = ZooClockTimeHelper.displayString(13, 30);
 
 test('Test_FromWire_TestNameStartAndEnd_ExpectKey', () => {
    const name = 'Giraffe';
@@ -82,7 +83,7 @@ test('Test_FromRow_TestNameFields_ExpectKey', () => {
 
 test('Test_FromRow_TestWildEncounterAlias_ExpectKey', () => {
    const encounterName = 'Otter Feed';
-   const startTime = '2:00 PM';
+   const startTime = ZooClockTimeHelper.displayString(14, 0);
    const row = {
       wild_encounter: encounterName,
       start_time: startTime,

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -23,20 +24,20 @@ from api.shared.enums.transportation_name import TransportationName
 MASAI_GIRAFFE = 'Masai Giraffe'
 TIME_10_00 = '10:00'
 TIME_11_00 = '11:00'
-TIME_11_30_AM = '11:30 AM'
-TIME_11_45_AM = '11:45 AM'
+TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
+TIME_11_45_AM = DateValues.display_time_string( time( 11, 45 ) )
 TIME_12_00 = '12:00'
-TIME_12_00_PM = '12:00 PM'
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 
 KANGAROO = 'Kangaroo'
-KANGAROO_ENCOUNTER_TIME = '3:30 PM'
+KANGAROO_ENCOUNTER_TIME = DateValues.display_time_string( time( 15, 30 ) )
 KANGAROO_DURATION_MINUTES = 45
 KANGAROO_END_TIME = DateValues.add_minutes_to_time(
    KANGAROO_ENCOUNTER_TIME,
    KANGAROO_DURATION_MINUTES )
 VISIT_DATE = date( 2026, 6, 15 )
-ARRIVAL_TIME = '9:30 AM'
-DEPARTURE_TIME = '5:00 PM'
+ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
+DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 AFRICA = 'Africa'
 AMERICAS = 'Americas'
 CAROUSEL = 'Conservation Carousel'
@@ -905,6 +906,8 @@ def Test_SaveValidatedItinerary_TestMatchingRideLeg_ExpectTransportationAnimalCo
                'Outdoor'
             );
       """ )
+   start_time = DateValues.display_time_string( time( 10, 20 ) )
+   end_time = DateValues.display_time_string( time( 10, 30 ) )
    save_provider_conn.execute(
       """   INSERT INTO ItineraryTransportationLeg (
                TRANSPORTATION,
@@ -919,10 +922,11 @@ def Test_SaveValidatedItinerary_TestMatchingRideLeg_ExpectTransportationAnimalCo
                0,
                'Canadian Domain Zoomobile Station',
                'Africa Zoomobile Station',
-               '10:20 AM',
-               '10:30 AM'
+               ?,
+               ?
             );
-      """ )
+      """,
+      ( start_time, end_time ) )
    save_provider_conn.commit()
 
    result = SaveItineraryProvider.save_validated_itinerary(

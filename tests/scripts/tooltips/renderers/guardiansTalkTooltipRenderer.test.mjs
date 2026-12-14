@@ -6,6 +6,7 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { GuardiansTalkTooltipRenderer } from '../../../../scripts/tooltips/renderers/guardiansTalkTooltipRenderer.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AMUR_TIGER_TALK = 'Amur Tiger Talk';
 
@@ -19,8 +20,8 @@ test('Test_CreateCard_TestGuardiansTalk_ExpectNamedCard', () => {
    const card = GuardiansTalkTooltipRenderer.createCard({
       name,
       location,
-      start_time: '11:30 AM',
-      end_time: '12:00 PM',
+      start_time: ZooClockTimeHelper.displayString(11, 30),
+      end_time: ZooClockTimeHelper.displayString(12, 0),
    }, Position.FIRST);
 
    assert.equal(GuardiansTalkTooltipRenderer.key, 'guardiansTalk');

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 from typing import NamedTuple
 
@@ -36,34 +37,34 @@ MASAI_GIRAFFE = 'Masai Giraffe'
 STATION_A = 'Station A'
 STATION_B = 'Station B'
 STATION_C = 'Station C'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_15_AM = '10:15 AM'
-TIME_10_17_AM = '10:17 AM'
-TIME_10_30_AM = '10:30 AM'
-TIME_10_32_AM = '10:32 AM'
-TIME_10_45_AM = '10:45 AM'
-TIME_10_47_AM = '10:47 AM'
-TIME_10_52_AM = '10:52 AM'
-TIME_11_08_AM = '11:08 AM'
-TIME_11_15_AM = '11:15 AM'
-TIME_11_38_AM = '11:38 AM'
-TIME_11_45_AM = '11:45 AM'
-TIME_12_30_PM = '12:30 PM'
-TIME_12_38_PM = '12:38 PM'
-TIME_12_40_PM = '12:40 PM'
-TIME_1_00_PM = '1:00 PM'
-TIME_1_08_PM = '1:08 PM'
-TIME_1_10_PM = '1:10 PM'
-TIME_1_15_PM = '1:15 PM'
-TIME_2_00_PM = '2:00 PM'
-TIME_2_20_PM = '2:20 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_00_AM = '9:00 AM'
-TIME_9_15_AM = '9:15 AM'
-TIME_9_30_AM = '9:30 AM'
-ZOOMOBILE_ATTRACTION_START = '11:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_15_AM = DateValues.display_time_string( time( 10, 15 ) )
+TIME_10_17_AM = DateValues.display_time_string( time( 10, 17 ) )
+TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
+TIME_10_32_AM = DateValues.display_time_string( time( 10, 32 ) )
+TIME_10_45_AM = DateValues.display_time_string( time( 10, 45 ) )
+TIME_10_47_AM = DateValues.display_time_string( time( 10, 47 ) )
+TIME_10_52_AM = DateValues.display_time_string( time( 10, 52 ) )
+TIME_11_08_AM = DateValues.display_time_string( time( 11, 8 ) )
+TIME_11_15_AM = DateValues.display_time_string( time( 11, 15 ) )
+TIME_11_38_AM = DateValues.display_time_string( time( 11, 38 ) )
+TIME_11_45_AM = DateValues.display_time_string( time( 11, 45 ) )
+TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
+TIME_12_38_PM = DateValues.display_time_string( time( 12, 38 ) )
+TIME_12_40_PM = DateValues.display_time_string( time( 12, 40 ) )
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_1_08_PM = DateValues.display_time_string( time( 13, 8 ) )
+TIME_1_10_PM = DateValues.display_time_string( time( 13, 10 ) )
+TIME_1_15_PM = DateValues.display_time_string( time( 13, 15 ) )
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_2_20_PM = DateValues.display_time_string( time( 14, 20 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
+TIME_9_15_AM = DateValues.display_time_string( time( 9, 15 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
+ZOOMOBILE_ATTRACTION_START = DateValues.display_time_string( time( 11, 0 ) )
 ZOOMOBILE_ATTRACTION_END = DateValues.add_minutes_to_time( ZOOMOBILE_ATTRACTION_START, 30 )
-ZOOMOBILE_TRANSIT_END = '12:00 PM'
+ZOOMOBILE_TRANSIT_END = DateValues.display_time_string( time( 12, 0 ) )
 
 class ShiftedTimes( NamedTuple ):
    start_time: str
@@ -539,7 +540,7 @@ def Test_ApplyForUnschedule_TestMiddleAnimal_ExpectLaterItemsShiftedEarlier(
    saved_itinerary = _insert_three_animal_schedule(
       shift_applier_conn,
       penguin_start=TIME_10_47_AM,
-      penguin_end='11:02 AM' )
+      penguin_end=DateValues.display_time_string( time( 11, 2 ) ) )
    cur = shift_applier_conn.cursor()
 
    GuestScheduleShiftApplier.apply_for_unschedule(
@@ -570,7 +571,7 @@ def Test_ApplyForUnschedule_TestMiddleAnimalWithDeliberateGap_ExpectGapPreserved
    saved_itinerary = _insert_three_animal_schedule(
       shift_applier_conn,
       penguin_start=TIME_10_52_AM,
-      penguin_end='11:07 AM' )
+      penguin_end=DateValues.display_time_string( time( 11, 7 ) ) )
    cur = shift_applier_conn.cursor()
 
    GuestScheduleShiftApplier.apply_for_unschedule(
@@ -592,7 +593,7 @@ def Test_ApplyForUnschedule_TestMiddleAnimalWithDeliberateGap_ExpectGapPreserved
    ).fetchone()
 
    assert penguin is not None
-   assert penguin[ 'START_TIME' ] == '10:37 AM'
+   assert penguin[ 'START_TIME' ] == DateValues.display_time_string( time( 10, 37 ) )
    assert penguin[ 'END_TIME' ] == TIME_10_52_AM
 
 
@@ -691,7 +692,7 @@ def Test_ShiftItemsAfterUnschedule_TestWovenTalkRemoved_ExpectLaterAnimalShifted
 
    assert cheetah is not None
    assert cheetah[ 'START_TIME' ] == TIME_11_08_AM
-   assert cheetah[ 'END_TIME' ] == '11:16 AM'
+   assert cheetah[ 'END_TIME' ] == DateValues.display_time_string( time( 11, 16 ) )
 
 
 def Test_ApplyForUnschedule_TestZebraRemovedWithAdjacentCamel_ExpectGiraffeUnshifted(
@@ -890,7 +891,7 @@ def Test_ShiftItemsAfterUnschedule_TestOverlapWithTalk_ExpectNoShift(
       shift_seconds=-20 * 60,
       freed_block=TimeBlock(
          start_seconds=DateValues.time_value_in_seconds( ZOOMOBILE_TRANSIT_END ),
-         end_seconds=DateValues.time_value_in_seconds( '12:20 PM' ),
+         end_seconds=DateValues.time_value_in_seconds( DateValues.display_time_string( time( 12, 20 ) ) ),
       ) )
    shift_applier_conn.commit()
    cur.close()
@@ -995,7 +996,7 @@ def Test_ShiftItemsAfterUnschedule_TestLunchShiftedArrivalDepartureUntouched_Exp
    }
 
    assert events[ ItineraryEventType.ARRIVAL.value ] == ( TIME_9_30_AM, TIME_9_30_AM )
-   assert events[ ItineraryEventType.LUNCH.value ] == ( '12:10 PM', TIME_12_40_PM )
+   assert events[ ItineraryEventType.LUNCH.value ] == ( DateValues.display_time_string( time( 12, 10 ) ), TIME_12_40_PM )
    assert events[ ItineraryEventType.DEPARTURE.value ] == ( TIME_5_00_PM, TIME_5_00_PM )
 
 
@@ -1075,7 +1076,7 @@ def Test_ShiftItemsAfterUnschedule_TestCoveredByTalk_ExpectNotShifted(
             )
             VALUES ( ?, ?, NULL, 0, ?, ? );
       """,
-      ( 'Cheetah', AFRICA_SAVANNA, '11:40 AM', '11:48 AM' ) )
+      ( 'Cheetah', AFRICA_SAVANNA, DateValues.display_time_string( time( 11, 40 ) ), DateValues.display_time_string( time( 11, 48 ) ) ) )
    shift_applier_conn.commit()
    cur = shift_applier_conn.cursor()
 
@@ -1141,7 +1142,7 @@ def Test_CollectFixedActivityBlocks_TestDeletedRows_ExpectSkipped(
          ItineraryWildEncounterRecord(
             wild_encounter='Deleted Encounter',
             start_time=TIME_1_00_PM,
-            end_time='1:20 PM',
+            end_time=DateValues.display_time_string( time( 13, 20 ) ),
             is_deleted=True ),
          ItineraryWildEncounterRecord(
             wild_encounter='Live Encounter',
@@ -1372,7 +1373,7 @@ def Test_ShiftGuestScheduledTransportationRows_TestNoRouteOrBadLeg_ExpectSkip(
       call_count[ 'n' ] += 1
 
       if call_count[ 'n' ] == 1:
-         return ShiftedTimes( TIME_11_45_AM, '12:15 PM' )
+         return ShiftedTimes( TIME_11_45_AM, DateValues.display_time_string( time( 12, 15 ) ) )
 
       return None
 

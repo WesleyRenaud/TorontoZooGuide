@@ -9,21 +9,22 @@ import { Strings } from '../../../../../scripts/strings.js';
 import apiErrorTypeValues from '../../../../../shared/enums/apiErrorType.json' with { type: 'json' };
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const CONSERVATION_CAROUSEL = 'Conservation Carousel';
 const DATE_2026_07_29 = '2026-07-29';
 const DATE_2026_09_07 = '2026-09-07';
 const DATE_2026_10_25 = '2026-10-25';
 const FACE_PAINTING_CARICATURES_AND_HENNA_FRONT_GATES = 'Face Painting, Caricatures and Henna! - Front Gates';
-const TIME_10_00_AM = '10:00 AM';
-const TIME_11_00_AM = '11:00 AM';
-const TIME_4_00_PM = '4:00 PM';
-const TIME_4_30_PM = '4:30 PM';
-const TIME_5_00_PM = '5:00 PM';
-const TIME_6_00_PM = '6:00 PM';
-const TIME_8_00_AM = '8:00 AM';
-const TIME_8_00_PM = '8:00 PM';
-const TIME_9_30_AM = '9:30 AM';
+const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
+const TIME_4_00_PM = ZooClockTimeHelper.displayString(16, 0);
+const TIME_4_30_PM = ZooClockTimeHelper.displayString(16, 30);
+const TIME_5_00_PM = ZooClockTimeHelper.displayString(17, 0);
+const TIME_6_00_PM = ZooClockTimeHelper.displayString(18, 0);
+const TIME_8_00_AM = ZooClockTimeHelper.displayString(8, 0);
+const TIME_8_00_PM = ZooClockTimeHelper.displayString(20, 0);
+const TIME_9_30_AM = ZooClockTimeHelper.displayString(9, 30);
 
 installDomTestHooks();
 
@@ -34,7 +35,7 @@ const WEEKDAY_BOUNDS = {
 
 const WEEKEND_BOUNDS = {
    openTime: TIME_9_30_AM,
-   closeTime: '7:00 PM',
+   closeTime: ZooClockTimeHelper.displayString(19, 0),
 };
 
 function _createFlatpickrSpy() {

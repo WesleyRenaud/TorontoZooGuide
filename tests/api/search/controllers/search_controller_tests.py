@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
 from api_test_support.post_handler import response_json
@@ -18,6 +20,7 @@ from api.models.transportation import Transportation
 from api.models.transportation_station import TransportationStation
 from api.models.wild_encounter import WildEncounter
 from api.search.coordinators.search_coordinator import SearchCoordinator
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
 AFRICAN_LION = 'African Lion'
@@ -65,7 +68,7 @@ def _sample_search_results() -> dict[ str, list ]:
          Attraction( name='Conservation Carousel', free_with_admission=0 )
       ],
       'transportations': [
-         Transportation( name='Zoomobile', open_time='10:00 AM', close_time='4:00 PM' )
+         Transportation( name='Zoomobile', open_time=DateValues.display_time_string( time( 10, 0 ) ), close_time=DateValues.display_time_string( time( 16, 0 ) ) )
       ],
       'transportation_stations': [
          TransportationStation(

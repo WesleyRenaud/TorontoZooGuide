@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -83,8 +84,8 @@ CREATE TABLE TransportationAnimal (
 );
 """
 
-ARRIVAL_TIME = '09:30 AM'
-DEPARTURE_TIME = '05:00 PM'
+ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
+DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 LION_SPECIES = 'African Lion'
 LION_EXHIBIT = 'Africa Savanna'
 INDOOR_ENCLOSURE = 'Indoor'
@@ -94,43 +95,43 @@ RAINFOREST_NAME = 'African Rainforest'
 ZOOMOBILE_NAME = 'Zoomobile'
 SPLASH_NAME = 'Splash Island'
 
-OUTSIDE_LION_START = '08:30 AM'
-OUTSIDE_LION_END = '08:45 AM'
+OUTSIDE_LION_START = DateValues.display_time_string( time( 8, 30 ) )
+OUTSIDE_LION_END = DateValues.display_time_string( time( 8, 45 ) )
 IN_WINDOW_ENCOUNTER_START = OUTSIDE_LION_END
 IN_WINDOW_ENCOUNTER_END = ARRIVAL_TIME
 
-DEPARTURE_LION_START = '3:45 PM'
+DEPARTURE_LION_START = DateValues.display_time_string( time( 15, 45 ) )
 DEPARTURE_LION_END = DateValues.add_minutes_to_time( DEPARTURE_LION_START, 8 )
-AFTER_DEPARTURE_CHEETAH_START = '4:30 PM'
+AFTER_DEPARTURE_CHEETAH_START = DateValues.display_time_string( time( 16, 30 ) )
 AFTER_DEPARTURE_CHEETAH_END = DateValues.add_minutes_to_time( AFTER_DEPARTURE_CHEETAH_START, 8 )
-DEPARTURE_CAROUSEL_START = '4:00 PM'
+DEPARTURE_CAROUSEL_START = DateValues.display_time_string( time( 16, 0 ) )
 DEPARTURE_CAROUSEL_END = DateValues.add_minutes_to_time( DEPARTURE_CAROUSEL_START, 8 )
 AFTER_DEPARTURE_LUNCH_START = AFTER_DEPARTURE_CHEETAH_START
 AFTER_DEPARTURE_LUNCH_END = DateValues.add_minutes_to_time( AFTER_DEPARTURE_LUNCH_START, 30 )
-EARLY_DEPARTURE_TIME = '04:15 PM'
+EARLY_DEPARTURE_TIME = DateValues.display_time_string( time( 16, 15 ) )
 
-BEFORE_ARRIVAL_LUNCH_START = '9:00 AM'
+BEFORE_ARRIVAL_LUNCH_START = DateValues.display_time_string( time( 9, 0 ) )
 BEFORE_ARRIVAL_LUNCH_END = DateValues.add_minutes_to_time( BEFORE_ARRIVAL_LUNCH_START, 30 )
-LATER_ARRIVAL_TIME = '10:15 AM'
+LATER_ARRIVAL_TIME = DateValues.display_time_string( time( 10, 15 ) )
 
-LATER_LION_START = '10:00 AM'
+LATER_LION_START = DateValues.display_time_string( time( 10, 0 ) )
 LATER_LION_END = DateValues.add_minutes_to_time( LATER_LION_START, 8 )
-LATER_CHEETAH_START = '10:30 AM'
+LATER_CHEETAH_START = DateValues.display_time_string( time( 10, 30 ) )
 LATER_CHEETAH_END = DateValues.add_minutes_to_time( LATER_CHEETAH_START, 8 )
-LATER_CAROUSEL_START = '11:00 AM'
+LATER_CAROUSEL_START = DateValues.display_time_string( time( 11, 0 ) )
 LATER_CAROUSEL_END = DateValues.add_minutes_to_time( LATER_CAROUSEL_START, 15 )
-LATER_ENCOUNTER_START = '9:45 AM'
+LATER_ENCOUNTER_START = DateValues.display_time_string( time( 9, 45 ) )
 LATER_ENCOUNTER_END = LATER_CHEETAH_START
 
-OUTSIDE_SPLASH_START = '8:00 AM'
+OUTSIDE_SPLASH_START = DateValues.display_time_string( time( 8, 0 ) )
 OUTSIDE_SPLASH_END = DateValues.add_minutes_to_time( OUTSIDE_SPLASH_START, 30 )
-OUTSIDE_ZOOMOBILE_START = '7:30 AM'
+OUTSIDE_ZOOMOBILE_START = DateValues.display_time_string( time( 7, 30 ) )
 OUTSIDE_ZOOMOBILE_END = OUTSIDE_SPLASH_START
-EVENT_ARRIVAL_START = '7:00 AM'
+EVENT_ARRIVAL_START = DateValues.display_time_string( time( 7, 0 ) )
 EVENT_ARRIVAL_END = DateValues.add_minutes_to_time( EVENT_ARRIVAL_START, 15 )
-EVENT_DEPARTURE_START = '6:00 PM'
+EVENT_DEPARTURE_START = DateValues.display_time_string( time( 18, 0 ) )
 EVENT_DEPARTURE_END = DateValues.add_minutes_to_time( EVENT_DEPARTURE_START, 15 )
-IN_WINDOW_LUNCH_START = '12:00 PM'
+IN_WINDOW_LUNCH_START = DateValues.display_time_string( time( 12, 0 ) )
 IN_WINDOW_LUNCH_END = DateValues.add_minutes_to_time( IN_WINDOW_LUNCH_START, 30 )
 
 IN_WINDOW_ZOOMOBILE_START = LATER_CAROUSEL_START
@@ -443,7 +444,7 @@ def Test_ScheduleTimeOccursOutside_TestBeforeArrival_ExpectTrue() -> None:
 
 def Test_ScheduleTimeOccursOutside_TestAfterDeparture_ExpectTrue() -> None:
    start_time = AFTER_DEPARTURE_CHEETAH_START
-   end_time = '5:30 PM'
+   end_time = DateValues.display_time_string( time( 17, 30 ) )
    arrival_time = LATER_LION_START
    departure_time = AFTER_DEPARTURE_LUNCH_END
 

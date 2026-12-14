@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -25,7 +26,7 @@ LION_ITEM_KEY = ViewingSpotNameKey.wire(
    species=LION_SPECIES,
    exhibit=LION_EXHIBIT,
    enclosure_name=LION_ENCLOSURE )
-LION_START_TIME = '10:00 AM'
+LION_START_TIME = DateValues.display_time_string( time( 10, 0 ) )
 LION_DURATION_MINUTES = 30
 LION_END_TIME = DateValues.add_minutes_to_time(
    LION_START_TIME,

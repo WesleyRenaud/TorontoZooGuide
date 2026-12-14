@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import time
 import sqlite3
 from typing import NamedTuple
 
@@ -30,14 +31,14 @@ AUSTRALASIA_OUTDOOR = 'Australasia Outdoor'
 DATE_2026_06_15 = '2026-06-15'
 DATE_2026_06_20 = '2026-06-20'
 KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_15_AM = '10:15 AM'
-TIME_10_30_AM = '10:30 AM'
-TIME_10_45_AM = '10:45 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_11_30_AM = '11:30 AM'
-TIME_12_00_PM = '12:00 PM'
-TIME_9_50_AM = '9:50 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_15_AM = DateValues.display_time_string( time( 10, 15 ) )
+TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
+TIME_10_45_AM = DateValues.display_time_string( time( 10, 45 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_9_50_AM = DateValues.display_time_string( time( 9, 50 ) )
 WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo'
 
 class ClearedLabels( NamedTuple ):
@@ -62,7 +63,7 @@ KANGAROO_WALK_THRU_KEY = AttractionScheduleItemKey(
 
 ZEBRA_TALK_KEY = GuardiansTalkScheduleItemKey(
    name="Grevy's Zebra",
-   start_time='2:00 PM',
+   start_time=DateValues.display_time_string( time( 14, 0 ) ),
 )
 
 FULLY_SCHEDULED_ITINERARY = ItineraryBuilder.build(
@@ -145,7 +146,7 @@ COVERING_ATTRACTION_INCOMPLETE_ITINERARY = ItineraryBuilder.build(
          species=WESTERN_GREY_KANGAROO,
          exhibit=AUSTRALASIA_OUTDOOR,
          start_time=TIME_11_00_AM,
-         end_time='11:05 AM' ),
+         end_time=DateValues.display_time_string( time( 11, 5 ) ) ),
    ],
    attractions=[
       Attraction(
@@ -309,13 +310,13 @@ def Test_Commit_TestUnscheduleGuardiansTalk_ExpectCoveredAnimalsRestored(
       species=ZEBRA_TALK_KEY.name,
       exhibit=AFRICA_SAVANNA,
       start_time=ZEBRA_TALK_KEY.start_time,
-      end_time='2:30 PM',
+      end_time=DateValues.display_time_string( time( 14, 30 ) ),
       covered_by_talk=True,
    )
    saved_itinerary = SavedItinerary(
       date_value=DATE_2026_06_15,
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=DateValues.display_time_string( time( 9, 30 ) ),
+      departure_time=DateValues.display_time_string( time( 17, 0 ) ),
       guardians_talk_rows=[],
       animal_rows=[ zebra_row ],
    )

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -35,11 +36,11 @@ AFRICA_SAVANNA = 'Africa Savanna'
 DATE_2026_06_15 = '2026-06-15'
 DATE_2026_06_20 = '2026-06-20'
 GREVY_S_ZEBRA = "Grevy's Zebra"
-TIME_2_00_PM = '2:00 PM'
-TIME_2_30_PM = '2:30 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
-TIME_9_38_AM = '9:38 AM'
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
+TIME_9_38_AM = DateValues.display_time_string( time( 9, 38 ) )
 
 EMPTY_SAVED_ITINERARY = SavedItinerary(
    date_value=None,
@@ -181,7 +182,7 @@ def Test_Run_TestTalkOnlyItinerary_ExpectSuccess(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    prepared_window = PreparedScheduleWindow(
       saved_itinerary=TALK_ONLY_SAVED_ITINERARY,
-      window=( DateValues.time_value_in_seconds( '9:00 AM' ), DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
+      window=( DateValues.time_value_in_seconds( DateValues.display_time_string( time( 9, 0 ) ) ), DateValues.time_value_in_seconds( TIME_5_00_PM ) ),
       visit_date=date( 2026, 6, 15 ),
    )
    prep = _TalkOnlyPrep()
@@ -264,7 +265,7 @@ def Test_Run_TestRemainingStopsFromPacker_ExpectSuccessWithNotEnoughTimeIssue(
    )
    prepared_window = PreparedScheduleWindow(
       saved_itinerary=saved_itinerary,
-      window=( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( '9:41 AM' ) ),
+      window=( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( DateValues.display_time_string( time( 9, 41 ) ) ) ),
       visit_date=date( 2026, 6, 20 ),
    )
    prep = _TalkOnlyPrep()

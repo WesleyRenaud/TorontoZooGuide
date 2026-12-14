@@ -3,13 +3,14 @@ import { test } from 'node:test';
 
 import { GroupConsecutiveTransportationLegGrouper } from '../../../../../scripts/itinerary/selectors/transportationSelector/groupConsecutiveTransportationLegGrouper.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICA_ZOOMOBILE_STATION = 'Africa Zoomobile Station';
 const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
-const TIME_10_34_AM = '10:34 AM';
-const TIME_9_00_AM = '9:00 AM';
-const TIME_9_20_AM = '9:20 AM';
-const TIME_9_30_AM = '9:30 AM';
+const TIME_10_34_AM = ZooClockTimeHelper.displayString(10, 34);
+const TIME_9_00_AM = ZooClockTimeHelper.displayString(9, 0);
+const TIME_9_20_AM = ZooClockTimeHelper.displayString(9, 20);
+const TIME_9_30_AM = ZooClockTimeHelper.displayString(9, 30);
 const TUNDRA_ZOOMOBILE_STATION = 'Tundra Zoomobile Station';
 
 test('Test_GroupConsecutiveTransportationLegSequences_TestTimeGaps_ExpectSplit', () => {
@@ -32,14 +33,14 @@ test('Test_GroupConsecutiveTransportationLegSequences_TestTimeGaps_ExpectSplit',
    const thirdLeg = {
       from_station: canadianDomain,
       to_station: africaStation,
-      start_time: '10:24 AM',
+      start_time: ZooClockTimeHelper.displayString(10, 24),
       end_time: TIME_10_34_AM,
    };
    const fourthLeg = {
       from_station: africaStation,
       to_station: tundraStation,
       start_time: TIME_10_34_AM,
-      end_time: '10:49 AM',
+      end_time: ZooClockTimeHelper.displayString(10, 49),
    };
 
    const sequences = GroupConsecutiveTransportationLegGrouper.groupConsecutiveTransportationLegSequences([
@@ -70,7 +71,7 @@ test('Test_GroupConsecutiveTransportationLegSequences_TestStationGaps_ExpectSpli
       from_station: tundraStation,
       to_station: mainStation,
       start_time: TIME_9_30_AM,
-      end_time: '10:00 AM',
+      end_time: ZooClockTimeHelper.displayString(10, 0),
    };
 
    const sequences = GroupConsecutiveTransportationLegGrouper.groupConsecutiveTransportationLegSequences([

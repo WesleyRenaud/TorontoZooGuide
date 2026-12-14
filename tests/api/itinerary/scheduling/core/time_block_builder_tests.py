@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.scheduling.core.time_block import TimeBlock
 from api.itinerary.scheduling.core.time_block_builder import TimeBlockBuilder
 from api.models import Itinerary
 from api.models import WildEncounter
+from api.shared.date_values import DateValues
 from api.shared.duration_values import DurationValues
 
 
@@ -90,8 +93,8 @@ def Test_CollectFromItinerary_TestDeletedWildEncounter_ExpectSkipped() -> None:
       link='kangaroo',
       x_coord=0.0,
       y_coord=0.0,
-      start_time='1:00 PM',
-      end_time='1:45 PM',
+      start_time=DateValues.display_time_string( time( 13, 0 ) ),
+      end_time=DateValues.display_time_string( time( 13, 45 ) ),
       is_deleted=True )
    itinerary = Itinerary(
       date='2026-06-15',

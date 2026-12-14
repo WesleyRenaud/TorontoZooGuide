@@ -21,11 +21,12 @@ import {
 } from '../../../../scripts/itinerary/selectors/guardiansTalkSelector/guardiansTalkSelectorModel.js';
 import { StorageKeys } from '../../../../scripts/itinerary/storageKeys.js';
 import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AMERICAS_PAVILION = 'Americas Pavilion';
 const NEW_WORLD_PRIMATES = 'New World Primates';
-const TIME_11_30_AM = '11:30 AM';
-const TIME_12_00_PM = '12:00 PM';
+const TIME_11_30_AM = ZooClockTimeHelper.displayString(11, 30);
+const TIME_12_00_PM = ZooClockTimeHelper.displayString(12, 0);
 
 installDomTestHooks();
 
@@ -136,7 +137,7 @@ test('Test_CreateScheduledOccurrenceSelectorController_TestConfig_ExpectFactoryA
    const query = 'tiger';
    const talkName = 'Amur Tiger';
    const region = 'Asia';
-   const startTime = '11:00 AM';
+   const startTime = ZooClockTimeHelper.displayString(11, 0);
    const href = 'https://zoo.example/talk';
    SelectorControllerFactory.createItinerarySelectorController = (options) => {
       captured = options;
@@ -182,7 +183,7 @@ test('Test_CreateScheduledOccurrenceSelectorController_TestConfig_ExpectFactoryA
       query,
       [searchFlag]: true,
    });
-   const rows = [{ name: 'A', start_time: '10:00 AM' }];
+   const rows = [{ name: 'A', start_time: ZooClockTimeHelper.displayString(10, 0) }];
    assert.deepEqual(captured.extractRows({ guardiansTalks: rows }), rows);
    assert.equal(captured.getTitle({ name: talkName }), talkName);
    assert.equal(captured.getTitle({}), defaultTitle);

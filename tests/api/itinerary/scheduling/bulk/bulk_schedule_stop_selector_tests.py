@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from api.itinerary.data_access.itinerary_transportation_record import ItineraryTransportationRecord
 from api.itinerary.data_access.saved_itinerary import SavedItinerary
 from api.itinerary.scheduling.bulk.bulk_schedule_stop_selector import BulkScheduleStopSelector
+from api.shared.date_values import DateValues
 from api.shared.enums.transportation_name import TransportationName
 
 AFRICAN_LION = 'African Lion'
@@ -13,12 +16,12 @@ AFRICA_SAVANNA = 'Africa Savanna'
 ALDABRA_TORTOISE = 'Aldabra Tortoise'
 AUSTRALASIA_PAVILION = 'Australasia Pavilion'
 DATE_2026_06_20 = '2026-06-20'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_08_AM = '10:08 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_00_AM = '9:00 AM'
-TIME_9_30_AM = '9:30 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 CAROUSEL = 'Conservation Carousel'
 AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
@@ -64,7 +67,7 @@ def _saved() -> SavedItinerary:
             new_likelihood=100,
             added_as_attraction=True,
             start_time=TIME_11_00_AM,
-            end_time='11:20 AM' ),
+            end_time=DateValues.display_time_string( time( 11, 20 ) ) ),
          ItineraryTransportationRecord(
             transportation=TransportationName.ZOOMOBILE,
             old_likelihood=None,

@@ -5,6 +5,7 @@ import { FixedTimeItemLongWaitMessageBuilder } from '../../../../scripts/itinera
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AMUR_TIGER = 'Amur Tiger';
 
@@ -82,7 +83,7 @@ test('Test_LongWaitItems_TestIssues_ExpectFlattened', () => {
 
 test('Test_LongWaitConfirmMessage_TestWithTime_ExpectString', () => {
    const itemName = AMUR_TIGER;
-   const itemTime = '11:00 AM';
+   const itemTime = ZooClockTimeHelper.displayString(11, 0);
    const typePhrase = 'talk';
    const strings = {
       fixedTimeItemLongWaitMessage: (name, time, type) => `${name}@${time}:${type}`,

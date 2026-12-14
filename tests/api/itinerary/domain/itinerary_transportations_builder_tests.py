@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
 import pytest
@@ -10,13 +11,14 @@ from api.itinerary.domain.itinerary_transportations_builder import ItineraryTran
 from api.itinerary.transportation.transportation_route_duration_resolver import TransportationRouteDurationResolver
 from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
 from api.request_connection_provider import RequestConnectionProvider
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.transportation_provider import TransportationProvider
 from api.transportation.data_access.transportation_station_provider import TransportationStationProvider
 from api.transportation.data_access.transportation_station_record import TransportationStationRecord
 
-TIME_10_00_AM = '10:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 VISIT_DATE = date( 2026, 6, 15 )
 MAIN_STATION = 'Main Zoomobile Station'
@@ -37,7 +39,7 @@ TRANSPORTATION_LEGS = [
       from_station=MAIN_STATION,
       to_station=CANADA_STATION,
       start_time=TIME_10_00_AM,
-      end_time='10:20 AM',
+      end_time=DateValues.display_time_string( time( 10, 20 ) ),
       transportation=TransportationName.ZOOMOBILE,
       added_as_attraction=False ),
 ]
@@ -48,7 +50,7 @@ SAVED_TRANSPORTATION = ItineraryTransportationRecord(
    new_likelihood=3,
    added_as_attraction=False,
    start_time=TIME_10_00_AM,
-   end_time='11:15 AM',
+   end_time=DateValues.display_time_string( time( 11, 15 ) ),
    route='summer',
    bulk_transit_evaluated=True,
    legs=TRANSPORTATION_LEGS,

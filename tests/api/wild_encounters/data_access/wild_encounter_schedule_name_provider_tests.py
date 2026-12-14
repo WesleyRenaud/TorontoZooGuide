@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
 
+from api.shared.date_values import DateValues
 from api.wild_encounters.data_access.wild_encounter_schedule_name_provider import WildEncounterScheduleNameProvider
 
 DATE_2026_09_01 = '2026-09-01'
@@ -42,7 +44,7 @@ def _insert_schedule(
       wild_encounter: str,
       start_date: str,
       end_date: str | None,
-      encounter_time: str = '11:00 AM' ) -> None:
+      encounter_time: str = DateValues.display_time_string( time( 11, 0 ) ) ) -> None:
    conn.execute(
       """   INSERT INTO WildEncounterSchedule (
                WILD_ENCOUNTER,
@@ -87,13 +89,13 @@ def Test_FetchScheduledWildEncounterNames_TestCurrentAndFuture_ExpectDistinctSor
       wild_encounter=GIRAFFE,
       start_date=DATE_2026_09_01,
       end_date=DATE_2026_09_30,
-      encounter_time='2:00 PM' )
+      encounter_time=DateValues.display_time_string( time( 14, 0 ) ) )
    _insert_schedule(
       wild_encounter_schedule_name_conn,
       wild_encounter=KANGAROO,
       start_date=DATE_2026_10_01,
       end_date=None,
-      encounter_time='3:30 PM' )
+      encounter_time=DateValues.display_time_string( time( 15, 30 ) ) )
 
    scheduled_wild_encounter_names = WildEncounterScheduleNameProvider.fetch_scheduled_wild_encounter_names(
       wild_encounter_schedule_name_conn,

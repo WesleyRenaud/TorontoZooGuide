@@ -1,22 +1,24 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 from typing import NamedTuple
 
 from api.animals.domain.animal_visibility_schedule import AnimalVisibilitySchedule
 from api.shared.calendar_dates import CalendarDates
+from api.shared.date_values import DateValues
 from tools.checks.viewing_hours import ViewingHours
 from tools.checks.viewing_hours_plan import ViewingHoursPlan
 
 DATE_2026_10_20 = '2026-10-20'
 DATE_2026_11_01 = '2026-11-01'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_30_AM = '10:30 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_1_00_PM = '1:00 PM'
-TIME_2_00_PM = '2:00 PM'
-TIME_2_30_PM = '2:30 PM'
-TIME_9_00_AM = '9:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 
 class HoursLabel( NamedTuple ):
    species: str
@@ -91,7 +93,7 @@ def Test_Build_TestNewTrimExtendAndRemove_ExpectMonthWindow() -> None:
    stored = [
       _stored( HIPPO, PAVILION, DATE_2026_10_20, None, TIME_10_30_AM, TIME_2_30_PM ),
       _stored( CAMEL, EURASIA, DATE_2026_11_01, '2026-11-20', TIME_10_00_AM, TIME_2_00_PM ),
-      _stored( WOMBAT, AUSTRALASIA, None, '2027-01-01', '8:00 AM', TIME_10_00_AM ),
+      _stored( WOMBAT, AUSTRALASIA, None, '2027-01-01', DateValues.display_time_string( time( 8, 0 ) ), TIME_10_00_AM ),
       _stored( GIRAFFE, SAVANNA, DATE_2026_11_01, '2026-12-01', TIME_11_00_AM, TIME_1_00_PM ),
    ]
 

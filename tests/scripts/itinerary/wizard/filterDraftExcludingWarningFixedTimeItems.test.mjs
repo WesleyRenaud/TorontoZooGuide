@@ -4,10 +4,11 @@ import { test } from 'node:test';
 import { FilterDraftExcludingWarningFixedTimeItems } from '../../../../scripts/itinerary/wizard/filterDraftExcludingWarningFixedTimeItems.js';
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AMUR_TIGER = 'Amur Tiger';
-const TIME_11_00_AM = '11:00 AM';
-const TIME_2_00_PM = '2:00 PM';
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
+const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
 
 test('Test_FilterDraftExcludingWarningFixedTimeItems_TestMatchingItems_ExpectRemoved', () => {
    const tiger = AMUR_TIGER;
@@ -15,7 +16,7 @@ test('Test_FilterDraftExcludingWarningFixedTimeItems_TestMatchingItems_ExpectRem
    const capybara = 'Capybara';
    const tigerTime = TIME_11_00_AM;
    const lionTime = TIME_2_00_PM;
-   const capybaraTime = '3:00 PM';
+   const capybaraTime = ZooClockTimeHelper.displayString(15, 0);
    const draft = {
       guardiansTalks: [
          { name: tiger, start_time: tigerTime },
@@ -58,7 +59,7 @@ test('Test_FilterDraftExcludingWarningFixedTimeItems_TestEndTimeOnly_ExpectMatch
    const tortoise = 'Aldabra Tortoise';
    const kangarooTime = TIME_11_00_AM;
    const tortoiseTime = TIME_2_00_PM;
-   const kangarooEndTime = '11:30 AM';
+   const kangarooEndTime = ZooClockTimeHelper.displayString(11, 30);
    const draft = {
       guardiansTalks: [
          {

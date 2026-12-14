@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.models.attraction_diff import AttractionDiff
+from api.shared.date_values import DateValues
 
 
 def Test_ToDict_TestFields_ExpectFrontendShape() -> None:
@@ -8,8 +11,8 @@ def Test_ToDict_TestFields_ExpectFrontendShape() -> None:
       name='Conservation Carousel',
       old_likelihood=70,
       new_likelihood=50,
-      start_time='11:00 AM',
-      end_time='11:20 AM' )
+      start_time=DateValues.display_time_string( time( 11, 0 ) ),
+      end_time=DateValues.display_time_string( time( 11, 20 ) ) )
 
    result = diff.to_dict()
 

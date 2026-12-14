@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
@@ -27,19 +29,19 @@ AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
 
 VISIT_DATE = '2026-06-20'
-ARRIVAL_TIME = '9:30 AM'
-DEPARTURE_TIME = '5:00 PM'
+ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
+DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 
 ENTRANCE_NODE_ID = 'n-1'
 LION_WALK_NODE_ID = 'n-2'
 MULTI_NODE_FIRST_ID = 'n-a'
 MULTI_NODE_SECOND_ID = 'n-b'
 MISSING_NODE_ID = 'missing'
-ONBOARD_TIME = '10:00 AM'
-OFFBOARD_TIME = '10:20 AM'
-ANIMAL_START_TIME = '10:30 AM'
+ONBOARD_TIME = DateValues.display_time_string( time( 10, 0 ) )
+OFFBOARD_TIME = DateValues.display_time_string( time( 10, 20 ) )
+ANIMAL_START_TIME = DateValues.display_time_string( time( 10, 30 ) )
 ANIMAL_END_TIME = DateValues.add_minutes_to_time( ANIMAL_START_TIME, 30 )
-UNRESOLVED_ANIMAL_END_TIME = '11:30 AM'
+UNRESOLVED_ANIMAL_END_TIME = DateValues.display_time_string( time( 11, 30 ) )
 ZOOMOBILE_TRANSIT_RIDE_KEY = TransportationScheduleItemKey(
    name=TransportationName.ZOOMOBILE,
    added_as_attraction=False ).to_wire()

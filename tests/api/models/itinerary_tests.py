@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.models import Animal
 from api.models import GuardiansTalk
 from api.models import Itinerary
 from api.models import WildEncounter
 from api.models.guardians_talk_linked_animal import GuardiansTalkLinkedAnimal
+from api.shared.date_values import DateValues
 from api.shared.enums.item_type import ItemType
 from api.shared.typed_dict_mapper import TypedDictMapper
 
@@ -32,7 +35,7 @@ def Test_ToDict_TestMixedObjectsAndDicts_ExpectSerializedItinerary() -> None:
       x_coord=12,
       y_coord=34,
       has_limited_viewing_schedule=1,
-      limited_viewing_message='Visible from 10:00 AM to 2:00 PM.',
+      limited_viewing_message=f'Visible from { DateValues.display_time_string( time( 10, 0 ) ) } to { DateValues.display_time_string( time( 14, 0 ) ) }.',
       viewing_alert_messages=[ 'May be difficult to spot.' ],
       likelihood=85 )
    attraction = {
@@ -46,7 +49,7 @@ def Test_ToDict_TestMixedObjectsAndDicts_ExpectSerializedItinerary() -> None:
       location=EURASIA_WILDS,
       x_coord=1,
       y_coord=2,
-      start_time='10:00 AM',
+      start_time=DateValues.display_time_string( time( 10, 0 ) ),
       maximum_duration=30,
       is_available=1,
       linked_animals=[
@@ -58,7 +61,7 @@ def Test_ToDict_TestMixedObjectsAndDicts_ExpectSerializedItinerary() -> None:
       name='Encounter',
       meeting_spot='Spot',
       link='link',
-      start_time='2:00 PM',
+      start_time=DateValues.display_time_string( time( 14, 0 ) ),
       maximum_duration=30,
       is_available=0,
       unavailable_message='Unavailable.' )

@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import replace
 from datetime import date
+from datetime import time
 
 from api_test_support.frozen_datetime import patch_database_today
 import pytest
@@ -11,6 +12,7 @@ from api.guardians.data_access.guardians_talk_cancellation_record import Guardia
 from api.guardians.data_access.guardians_talk_occurrence_record import GuardiansTalkOccurrenceRecord
 from api.guardians.data_access.guardians_talk_schedule_record import GuardiansTalkScheduleRecord
 from api.guardians.scheduling.guardians_talk_occurrences_builder import GuardiansTalkOccurrencesBuilder
+from api.shared.date_values import DateValues
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
@@ -18,10 +20,10 @@ DATE_2026_06_15 = '2026-06-15'
 DATE_2026_06_16 = '2026-06-16'
 DATE_2026_06_21 = '2026-06-21'
 DATE_2026_06_22 = '2026-06-22'
-TIME_11_00_AM = '11:00 AM'
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 
 FROZEN_TODAY = date( 2026, 6, 15 )
-TALK_TIME = '10:00 AM'
+TALK_TIME = DateValues.display_time_string( time( 10, 0 ) )
 STATION_COORD = 0.0
 
 

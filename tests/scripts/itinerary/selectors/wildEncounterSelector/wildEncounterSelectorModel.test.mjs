@@ -6,13 +6,14 @@ import { ScheduledOccurrenceTimeModel } from '../../../../../scripts/itinerary/s
 import { WildEncounterScheduleItemKey } from '../../../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterScheduleItemKey.js';
 import { WildEncounterSelectorModel } from '../../../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterSelectorModel.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 
 const encounterRow = {
    name: 'Giraffe Encounter',
    meeting_spot: 'African Savanna',
-   start_time: '1:00 PM',
-   end_time: '1:30 PM',
+   start_time: ZooClockTimeHelper.displayString(13, 0),
+   end_time: ZooClockTimeHelper.displayString(13, 30),
    link: 'https://example.com/giraffe',
 };
 

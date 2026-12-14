@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 from api.attractions.data_access.attraction_closure_record import AttractionClosureRecord
 from api.attractions.data_access.attraction_record import AttractionRecord
 from api.attractions.data_access.attraction_schedule_override_record import AttractionScheduleOverrideRecord
 from api.attractions.data_access.attraction_schedule_record import AttractionScheduleRecord
 from api.attractions.domain.attraction_builder import AttractionBuilder
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.schedule_status import ScheduleStatus
 from api.shared.opening_schedule_visit_context import OpeningScheduleVisitContext
@@ -17,10 +19,10 @@ THE_CONSERVATION_CAROUSEL_IS_CLOSED_FOR_THE_SEASON = 'The Conservation Carousel 
 
 ATTRACTION_NAME = 'Conservation Carousel'
 TRANSPORTATION_ATTRACTION_NAME = 'Zoomobile'
-WEEKDAY_START_TIME = '10:00 AM'
-WEEKDAY_END_TIME = '4:00 PM'
-WEEKEND_START_TIME = '11:00 AM'
-WEEKEND_END_TIME = '5:00 PM'
+WEEKDAY_START_TIME = DateValues.display_time_string( time( 10, 0 ) )
+WEEKDAY_END_TIME = DateValues.display_time_string( time( 16, 0 ) )
+WEEKEND_START_TIME = DateValues.display_time_string( time( 11, 0 ) )
+WEEKEND_END_TIME = DateValues.display_time_string( time( 17, 0 ) )
 CUSTOM_SCHEDULE_MESSAGE = 'Closed for testing.'
 WEEKENDS_ONLY_MESSAGE = (
    'The Conservation Carousel is open on weekends and holidays only.'

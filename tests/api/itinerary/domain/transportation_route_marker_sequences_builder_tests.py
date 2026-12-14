@@ -1,14 +1,17 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.domain.transportation_route_marker_sequences_builder import TransportationRouteMarkerSequencesBuilder
 from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
+from api.shared.date_values import DateValues
 from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.transportation_route_leg_marker_provider import TransportationRouteLegMarkerProvider
 
-TIME_10_00_AM = '10:00 AM'
-TIME_10_20_AM = '10:20 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )
 
 MAIN = 'Main Zoomobile Station'
 CANADA = 'Canadian Domain Zoomobile Station'
@@ -56,8 +59,8 @@ def Test_Build_TestDiscontinuousLegs_ExpectSplitSequences(
    second_leg = _leg(
       from_station=TUNDRA,
       to_station=EURASIA,
-      start_time='2:00 PM',
-      end_time='2:15 PM' )
+      start_time=DateValues.display_time_string( time( 14, 0 ) ),
+      end_time=DateValues.display_time_string( time( 14, 15 ) ) )
 
    sequences = TransportationRouteMarkerSequencesBuilder.build(
       None,
@@ -82,7 +85,7 @@ def Test_Build_TestConsecutiveLegs_ExpectConcatenatedSequence(
       from_station=CANADA,
       to_station=AFRICA,
       start_time=first_leg.end_time,
-      end_time='10:30 AM' )
+      end_time=DateValues.display_time_string( time( 10, 30 ) ) )
 
    sequences = TransportationRouteMarkerSequencesBuilder.build(
       None,

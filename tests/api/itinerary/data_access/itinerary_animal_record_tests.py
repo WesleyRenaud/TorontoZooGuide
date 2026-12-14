@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.animals.search.species_exhibit_key_builder import SpeciesExhibitKeyBuilder
 from api.animals.search.viewing_spot_key_builder import ViewingSpotKeyBuilder
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -8,7 +10,7 @@ from api.walk_graph.domain.master_route_stop_key_builder import MasterRouteStopK
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
-TIME_10_00_AM = '10:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 def Test_SpeciesExhibitKey_TestRecord_ExpectNormalizedKey() -> None:
    species = AFRICAN_LION

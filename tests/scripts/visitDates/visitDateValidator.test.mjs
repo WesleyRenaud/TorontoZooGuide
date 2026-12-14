@@ -344,7 +344,7 @@ test('Test_ParseZooClockTimeMinutes_TestTwentyFourHour_ExpectMinutes', () => {
 
 
 test('Test_ParseZooClockTimeMinutes_TestEveningDisplay_ExpectMinutes', () => {
-   const time = '7:00 PM';
+   const time = ZooClockTimeHelper.displayString(19, 0);
 
    const minutes = VisitDateValidator.parseZooClockTimeMinutes(time);
 
@@ -353,7 +353,7 @@ test('Test_ParseZooClockTimeMinutes_TestEveningDisplay_ExpectMinutes', () => {
 
 
 test('Test_ParseZooClockTimeMinutes_TestMidnight_ExpectZero', () => {
-   const time = '12:00 AM';
+   const time = ZooClockTimeHelper.displayString(0, 0);
 
    const minutes = VisitDateValidator.parseZooClockTimeMinutes(time);
 
@@ -362,7 +362,7 @@ test('Test_ParseZooClockTimeMinutes_TestMidnight_ExpectZero', () => {
 
 
 test('Test_ParseZooClockTimeMinutes_TestNoon_ExpectMinutes', () => {
-   const time = '12:00 PM';
+   const time = ZooClockTimeHelper.displayString(12, 0);
 
    const minutes = VisitDateValidator.parseZooClockTimeMinutes(time);
 

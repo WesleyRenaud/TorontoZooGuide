@@ -8,6 +8,7 @@ import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { allTextFor, installPanelRowsTestHooks } from '../../../helpers/panelRowsTestSetup.mjs';
 import { Strings } from '../../../../../scripts/strings.js';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICA_SAVANNA = 'Africa Savanna';
@@ -276,7 +277,9 @@ test('Test_RemovedItemsPopup_TestArrivalAdjustments_ExpectRendered', () => {
    const text = allTextFor(mount);
 
    assert.match(text, /Times Updated/);
-   assert.match(text, /Arrival changed from 9:00 AM to 9:30 AM/);
+   assert.match(text, new RegExp(
+      `Arrival changed from ${ZooClockTimeHelper.displayString(9, 0)} to ${ZooClockTimeHelper.displayString(9, 30)}`
+   ));
    assert.match(text, /different admission hours/);
    assert.ok(
       mount.querySelector('.itin-panel-item'),
@@ -309,7 +312,9 @@ test('Test_RemovedItemsPopup_TestDepartureAdjustments_ExpectRendered', () => {
    const text = allTextFor(mount);
 
    assert.match(text, /Times Updated/);
-   assert.match(text, /Departure changed from 6:30 PM to 6:00 PM/);
+   assert.match(text, new RegExp(
+      `Departure changed from ${ZooClockTimeHelper.displayString(18, 30)} to ${ZooClockTimeHelper.displayString(18, 0)}`
+   ));
    assert.match(text, /different operating hours/);
    assert.ok(
       mount.querySelector('.itin-panel-item'),

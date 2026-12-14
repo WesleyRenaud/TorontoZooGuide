@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 import pytest
 
 from api.attractions.data_access.attraction_provider import AttractionProvider
 from api.attractions.data_access.attraction_record import AttractionRecord
 from api.attractions.scheduling.attraction_operating_hours_resolver import AttractionOperatingHoursResolver
+from api.shared.date_values import DateValues
 from api.shared.operating_hours import OperatingHours
 
 CONSERVATION_CAROUSEL = 'Conservation Carousel'
@@ -14,10 +16,10 @@ LEARN_MORE = 'Learn more'
 
 WEEKDAY_VISIT_DATE = date( 2026, 6, 15 )
 WEEKEND_VISIT_DATE = date( 2026, 6, 20 )
-WEEKDAY_START_TIME = '10:00 AM'
-WEEKDAY_END_TIME = '4:00 PM'
-WEEKEND_START_TIME = '11:00 AM'
-WEEKEND_END_TIME = '5:00 PM'
+WEEKDAY_START_TIME = DateValues.display_time_string( time( 10, 0 ) )
+WEEKDAY_END_TIME = DateValues.display_time_string( time( 16, 0 ) )
+WEEKEND_START_TIME = DateValues.display_time_string( time( 11, 0 ) )
+WEEKEND_END_TIME = DateValues.display_time_string( time( 17, 0 ) )
 ZOO_OPEN_SECONDS = 9 * 3600
 ZOO_CLOSE_SECONDS = 18 * 3600
 

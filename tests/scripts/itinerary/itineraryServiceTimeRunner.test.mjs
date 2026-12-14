@@ -12,9 +12,10 @@ import { VisitWindowOverflowFragment } from '../../../scripts/itinerary/panel/vi
 import { PersistItineraryWarningSuppressor } from '../../../scripts/itinerary/persistItineraryWarningSuppressor.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_09_00_AM = '09:00 AM';
-const TIME_10_00_AM = '10:00 AM';
+const TIME_09_00_AM = ZooClockTimeHelper.displayString(9, 0);
+const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
 
 test('Test_CreateItineraryTimeChangeCancelledError_TestDefault_ExpectNamedError', () => {
    const error = ItineraryServiceTimeRunner.createItineraryTimeChangeCancelledError();
@@ -175,7 +176,7 @@ test('Test_SetItineraryTimeWithConfirmation_TestEarlyAdmission_ExpectConfirmed',
    const originalEarly = ItineraryErrorTypes.requiresEarlyAdmissionConfirmation;
    const originalRequest = ItineraryServiceTimeRunner.requestConfirmedItineraryTimeChange;
    const requests = [];
-   const timeValue = '8:00 AM';
+   const timeValue = ZooClockTimeHelper.displayString(8, 0);
    const suppressionType = ItineraryErrorType.EARLY_ADMISSION_REQUIRES_MEMBERSHIP;
    ItineraryErrorTypes.isItinerarySuccess = () => false;
    ItineraryErrorTypes.requiresEarlyAdmissionConfirmation = () => true;
@@ -209,7 +210,7 @@ test('Test_SetItineraryTimeWithConfirmation_TestOverflow_ExpectConfirmed', async
    const originalOverflow = ItineraryErrorTypes.requiresVisitWindowOverflowConfirmation;
    const originalRequest = ItineraryServiceTimeRunner.requestConfirmedItineraryTimeChange;
    const requests = [];
-   const timeValue = '11:00 AM';
+   const timeValue = ZooClockTimeHelper.displayString(11, 0);
    const issues = [{ type: ItineraryErrorType.SCHEDULED_ITEM_OUTSIDE_VISIT_HOURS }];
    ItineraryErrorTypes.isItinerarySuccess = () => false;
    ItineraryErrorTypes.requiresVisitWindowOverflowConfirmation = () => true;
@@ -244,7 +245,7 @@ test('Test_SetItineraryTimeWithConfirmation_TestShortVisit_ExpectConfirmed', asy
    const originalShort = ItineraryErrorTypes.requiresShortVisitConfirmation;
    const originalRequest = ItineraryServiceTimeRunner.requestConfirmedItineraryTimeChange;
    const requests = [];
-   const timeValue = '3:00 PM';
+   const timeValue = ZooClockTimeHelper.displayString(15, 0);
    const suppressionType = ItineraryErrorType.ARRIVAL_DEPARTURE_TOO_CLOSE;
    ItineraryErrorTypes.isItinerarySuccess = () => false;
    ItineraryErrorTypes.requiresEarlyAdmissionConfirmation = () => false;
@@ -281,7 +282,7 @@ test('Test_SetItineraryTimeWithConfirmation_TestHardFail_ExpectRejected', async 
    const originalShort = ItineraryErrorTypes.requiresShortVisitConfirmation;
    const originalResolve = ItineraryErrorTypes.resolveItineraryErrorMessage;
    const message = 'hard fail';
-   const timeValue = '1:00 PM';
+   const timeValue = ZooClockTimeHelper.displayString(13, 0);
    ItineraryErrorTypes.isItinerarySuccess = () => false;
    ItineraryErrorTypes.requiresEarlyAdmissionConfirmation = () => false;
    ItineraryErrorTypes.requiresShortVisitConfirmation = () => false;

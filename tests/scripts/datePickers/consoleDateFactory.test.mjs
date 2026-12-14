@@ -4,9 +4,10 @@ import { test } from 'node:test';
 import { ConsoleDateFactory } from '../../../scripts/datePickers/consoleDateFactory.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { createDomNode } from '../helpers/domNodeMock.mjs';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_05_00_PM = '05:00 PM';
-const TIME_09_00_AM = '09:00 AM';
+const TIME_05_00_PM = ZooClockTimeHelper.displayString(17, 0);
+const TIME_09_00_AM = ZooClockTimeHelper.displayString(9, 0);
 
 function _createMockPickerInstance(inputEl, overrides = {}) {
    return {
@@ -111,7 +112,7 @@ test('Test_InitTimePicker_TestCalendarEnterEmpty_ExpectPopulated', () => {
 test('Test_InitTimePicker_TestEnterTyped_ExpectKept', () => {
    const inputEl = createDomNode('input');
    const { initFlatpickrFn } = _createFlatpickrSpy();
-   const time = '2:30 PM';
+   const time = ZooClockTimeHelper.displayString(14, 30);
    ConsoleDateFactory.initTimePicker(inputEl, {}, initFlatpickrFn);
    inputEl.value = time;
 

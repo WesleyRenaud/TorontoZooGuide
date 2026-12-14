@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_walk_route_stop_mapper import ItineraryWalkRouteStopMapper
 from api.itinerary.data_access.itinerary_walk_route_stop_record import ItineraryWalkRouteStopRecord
 from api.itinerary.routing.itinerary_walk_route_stop import ItineraryWalkRouteStop
@@ -9,7 +11,7 @@ from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
-TIME_10_00_AM = '10:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 def Test_MapRecord_TestRow_ExpectStopRecord() -> None:
    stop_sequence = 1

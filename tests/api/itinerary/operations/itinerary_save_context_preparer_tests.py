@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -18,13 +19,14 @@ from api.itinerary.domain.itinerary_adjustment_reason import ItineraryAdjustment
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.itinerary.operations.itinerary_save_context_preparer import ItinerarySaveContextPreparer
 from api.models.animal_diff import AnimalDiff
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryAdjustmentType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 SAVE_INPUT = ItinerarySaveInput(
    date=date( 2026, 6, 22 ),
@@ -64,7 +66,7 @@ ADJUSTMENTS = [
    ItineraryAdjustment(
       type=ItineraryAdjustmentType.ARRIVAL_TIME_ADJUSTED,
       field='arrivalTime',
-      previous_value='9:00 AM',
+      previous_value=DateValues.display_time_string( time( 9, 0 ) ),
       value=TIME_9_30_AM,
       reason=ItineraryAdjustmentReason.ARRIVAL_OUTSIDE_ADMISSION_HOURS ),
 ]

@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.models.guardians_talk_diff import GuardiansTalkDiff
+from api.shared.date_values import DateValues
 from api.shared.value_conversion import ValueConversion
 
 
@@ -8,8 +11,8 @@ def Test_ToDict_TestBooleanFlag_ExpectFrontendShape() -> None:
    diff = GuardiansTalkDiff(
       name='Gorilla Talk',
       is_deleted=1,
-      start_time='1:00 PM',
-      end_time='1:20 PM',
+      start_time=DateValues.display_time_string( time( 13, 0 ) ),
+      end_time=DateValues.display_time_string( time( 13, 20 ) ),
       location='African Rainforest' )
 
    result = diff.to_dict()

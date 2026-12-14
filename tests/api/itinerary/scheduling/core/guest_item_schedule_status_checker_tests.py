@@ -1,24 +1,27 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.itinerary.scheduling.core.guest_item_schedule_status_checker import GuestItemScheduleStatusChecker
 from api.models import Animal
 from api.models import Attraction
 from api.models import Itinerary
 from api.models import ItineraryTransportation
+from api.shared.date_values import DateValues
 
 AFRICA_SAVANNA = 'Africa Savanna'
 CONSERVATION_CAROUSEL = 'Conservation Carousel'
-TIME_10_30_AM = '10:30 AM'
+TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
 
 VISIT_DATE = '2026-06-20'
-ARRIVAL_TIME = '9:30 AM'
-DEPARTURE_TIME = '5:00 PM'
+ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
+DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 
 SCHEDULED_LION = Animal(
    species='African Lion',
    exhibit=AFRICA_SAVANNA,
-   start_time='10:00 AM',
+   start_time=DateValues.display_time_string( time( 10, 0 ) ),
    end_time=TIME_10_30_AM,
 )
 
@@ -35,8 +38,8 @@ UNSCHEDULED_CAROUSEL = Attraction(
 SCHEDULED_CAROUSEL = Attraction(
    name=CONSERVATION_CAROUSEL,
    free_with_admission=True,
-   start_time='11:00 AM',
-   end_time='11:20 AM',
+   start_time=DateValues.display_time_string( time( 11, 0 ) ),
+   end_time=DateValues.display_time_string( time( 11, 20 ) ),
 )
 
 UNSCHEDULED_ZOOMOBILE = ItineraryTransportation(
@@ -53,8 +56,8 @@ BULK_EVALUATED_ZOOMOBILE = ItineraryTransportation(
 SCHEDULED_ZOOMOBILE = ItineraryTransportation(
    name='Zoomobile',
    added_as_attraction=True,
-   start_time='11:30 AM',
-   end_time='12:45 PM',
+   start_time=DateValues.display_time_string( time( 11, 30 ) ),
+   end_time=DateValues.display_time_string( time( 12, 45 ) ),
 )
 
 SCHEDULED_PENGUIN = Animal(
@@ -62,7 +65,7 @@ SCHEDULED_PENGUIN = Animal(
    exhibit=AFRICA_SAVANNA,
    enclosure_name='Outdoor',
    start_time=TIME_10_30_AM,
-   end_time='10:35 AM',
+   end_time=DateValues.display_time_string( time( 10, 35 ) ),
 )
 
 

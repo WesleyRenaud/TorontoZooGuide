@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.models.wild_encounter_diff import WildEncounterDiff
+from api.shared.date_values import DateValues
 from api.shared.value_conversion import ValueConversion
 
 
@@ -8,8 +11,8 @@ def Test_ToDict_TestBooleanFlag_ExpectFrontendShape() -> None:
    diff = WildEncounterDiff(
       name='Kangaroo',
       is_deleted=0,
-      start_time='2:00 PM',
-      end_time='2:30 PM',
+      start_time=DateValues.display_time_string( time( 14, 0 ) ),
+      end_time=DateValues.display_time_string( time( 14, 30 ) ),
       meeting_spot='Wild Encounter - Eurasia Meeting Spot',
       link='https://example.test/kangaroo' )
 

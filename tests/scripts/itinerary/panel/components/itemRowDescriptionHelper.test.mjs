@@ -9,9 +9,10 @@ import { NewTabLink } from '../../../../../scripts/shared/newTabLink.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_RAINFOREST = 'African Rainforest';
-const TIME_2_00_PM = '2:00 PM';
+const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
 
 installDomTestHooks();
 

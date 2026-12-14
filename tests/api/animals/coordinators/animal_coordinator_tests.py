@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from datetime import time
 import sqlite3
 from typing import Any, cast
 
@@ -84,23 +85,23 @@ FEMALE_HERD = 'Female Herd'
 INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
 MALE_HERD = 'Male Herd'
 SAVANNA_RENO = 'Savanna reno'
-TIME_10_30_AM = '10:30 AM'
-TIME_10_38_AM = '10:38 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_12_00_PM = '12:00 PM'
+TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
+TIME_10_38_AM = DateValues.display_time_string( time( 10, 38 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 
 VISIT_DATE = date( 2026, 6, 15 )
 LION_SPECIES = 'African Lion'
 LION_EXHIBIT = 'Africa Savanna'
 SPLASH_ISLAND = 'Splash Island'
 MEERKAT_TALK = 'Slender-Tailed Meerkat'
-ARRIVAL_TIME = '9:30 AM'
-DEPARTURE_TIME = '5:00 PM'
-ANIMAL_START = '10:00 AM'
+ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
+DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
+ANIMAL_START = DateValues.display_time_string( time( 10, 0 ) )
 ANIMAL_END = DateValues.add_minutes_to_time( ANIMAL_START, 8 )
-TALK_START = '1:00 PM'
+TALK_START = DateValues.display_time_string( time( 13, 0 ) )
 TALK_END = DateValues.add_minutes_to_time( TALK_START, 30 )
-ATTRACTION_START = '2:00 PM'
+ATTRACTION_START = DateValues.display_time_string( time( 14, 0 ) )
 ATTRACTION_END = DateValues.add_minutes_to_time( ATTRACTION_START, 60 )
 WINDOW_ANCHOR_SECONDS = 9 * 3600 + 30 * 60
 WINDOW_END_SECONDS = 17 * 3600
@@ -153,7 +154,7 @@ START_DATE = '2026-06-01'
 END_DATE = '2026-06-30'
 MESSAGE = 'Behind the scenes.'
 DAILY_START = ANIMAL_START
-DAILY_END = '4:00 PM'
+DAILY_END = DateValues.display_time_string( time( 16, 0 ) )
 SPECIES = LION_SPECIES
 EXHIBIT = LION_EXHIBIT
 VISIT_DAY = 15
@@ -660,7 +661,7 @@ def Test_BuildItineraryFromProposedItems_TestCoordinatorStubs_ExpectBuiltItinera
             name='Giraffe Encounter',
             is_deleted=False,
             start_time=ATTRACTION_END,
-            end_time='3:15 PM' ),
+            end_time=DateValues.display_time_string( time( 15, 15 ) ) ),
       ],
       events=[],
    )
@@ -743,7 +744,7 @@ def Test_PackAnimalsInMemory_TestHappyPathWithStubs_ExpectSlotsAndCoverageApplie
       exhibit=LION_EXHIBIT,
       old_likelihood=None,
       new_likelihood=100 )
-   slot = LoopScheduleSlot( animal_row, '10:15 AM', '10:23 AM' )
+   slot = LoopScheduleSlot( animal_row, DateValues.display_time_string( time( 10, 15 ) ), DateValues.display_time_string( time( 10, 23 ) ) )
    _PreparedSlotSink.slots = [ slot ]
 
    monkeypatch.setattr(
@@ -996,7 +997,7 @@ def Test_NewlyAddedLongWaitItems_TestPackedItineraryFilters_ExpectMatchingNames(
             name=LION_SPECIES,
             is_deleted=False,
             start_time=ATTRACTION_START,
-            end_time='2:30 PM',
+            end_time=DateValues.display_time_string( time( 14, 30 ) ),
             location=LION_EXHIBIT ),
       ],
       wild_encounters=[],

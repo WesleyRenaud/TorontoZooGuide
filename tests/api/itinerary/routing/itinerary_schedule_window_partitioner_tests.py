@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.routing.itinerary_schedule_window import ItineraryScheduleWindow
 from api.itinerary.routing.itinerary_schedule_window_partitioner import ItineraryScheduleWindowPartitioner
 from api.itinerary.routing.itinerary_stop import ItineraryStop
@@ -9,15 +11,15 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import ScheduleItemKind
 
 GUARDIANS_OF_WHITE_RHINOS = 'Guardians of White Rhinos'
-TIME_11_30_AM = '11:30 AM'
-TIME_12_30_PM = '12:30 PM'
-TIME_2_00_PM = '2:00 PM'
-TIME_2_30_PM = '2:30 PM'
+TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
+TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
 WILD_ENCOUNTER_PENGUIN_MEETING_SPOT = 'Wild Encounter - Penguin Meeting Spot'
 
-ANCHOR_TIME = '9:00 AM'
-DAY_END_TIME = '5:00 PM'
-ARRIVAL_TIME = '11:00 AM'
+ANCHOR_TIME = DateValues.display_time_string( time( 9, 0 ) )
+DAY_END_TIME = DateValues.display_time_string( time( 17, 0 ) )
+ARRIVAL_TIME = DateValues.display_time_string( time( 11, 0 ) )
 
 
 def _seconds( schedule_time: str ) -> int:
@@ -43,7 +45,7 @@ FIXED_ENCOUNTER_STOP = ItineraryStop(
    meeting_spot=WILD_ENCOUNTER_PENGUIN_MEETING_SPOT,
    is_fixed_time=True,
    start_time=ARRIVAL_TIME,
-   end_time='11:45 AM',
+   end_time=DateValues.display_time_string( time( 11, 45 ) ),
 )
 
 MIDMORNING_RHINO_ENCOUNTER_STOP = ItineraryStop(
@@ -52,8 +54,8 @@ MIDMORNING_RHINO_ENCOUNTER_STOP = ItineraryStop(
    walk_node_ids=[ 'n-3001' ],
    meeting_spot=WILD_ENCOUNTER_PENGUIN_MEETING_SPOT,
    is_fixed_time=True,
-   start_time='9:52 AM',
-   end_time='10:37 AM',
+   start_time=DateValues.display_time_string( time( 9, 52 ) ),
+   end_time=DateValues.display_time_string( time( 10, 37 ) ),
 )
 
 AFRICAN_LION_TALK_STOP = ItineraryStop(
@@ -70,7 +72,7 @@ ZEBRA_TALK_STOP = ItineraryStop(
    item_key="Grevy's Zebra",
    walk_node_ids=[ 'v-0018' ],
    is_fixed_time=True,
-   start_time='12:00 PM',
+   start_time=DateValues.display_time_string( time( 12, 0 ) ),
    end_time=TIME_12_30_PM,
 )
 
@@ -80,7 +82,7 @@ CAMEL_TALK_STOP = ItineraryStop(
    walk_node_ids=[ 'v-0044' ],
    is_fixed_time=True,
    start_time=TIME_12_30_PM,
-   end_time='1:00 PM',
+   end_time=DateValues.display_time_string( time( 13, 0 ) ),
 )
 
 BACTRIAN_CAMELS_ENCOUNTER_STOP = ItineraryStop(
@@ -89,8 +91,8 @@ BACTRIAN_CAMELS_ENCOUNTER_STOP = ItineraryStop(
    walk_node_ids=[ 'v-0100' ],
    meeting_spot='Wild Encounter - Eurasia Meeting Spot',
    is_fixed_time=True,
-   start_time='3:30 PM',
-   end_time='4:00 PM',
+   start_time=DateValues.display_time_string( time( 15, 30 ) ),
+   end_time=DateValues.display_time_string( time( 16, 0 ) ),
 )
 
 OTTER_TALK_STOP = ItineraryStop(

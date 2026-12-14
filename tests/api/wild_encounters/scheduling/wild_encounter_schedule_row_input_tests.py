@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from datetime import time
+
+from api.shared.date_values import DateValues
 from api.wild_encounters.scheduling.wild_encounter_schedule_row_input import WildEncounterScheduleRowInput
 
 TIME_14_00 = '14:00'
-TIME_2_00_PM = '2:00 PM'
-TIME_3_30_PM = '3:30 PM'
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
 
 WIRE_ROW = {
    'time': TIME_14_00,

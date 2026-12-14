@@ -6,15 +6,16 @@ import { DayPlannerScheduleController } from '../../../../scripts/itinerary/pane
 import { ScheduleConflictChecker } from '../../../../scripts/itinerary/wizard/scheduleConflictChecker.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_10_15_AM = '10:15 AM';
-const TIME_11_30_AM = '11:30 AM';
-const TIME_9_00_AM = '9:00 AM';
-const TIME_9_30_AM = '9:30 AM';
-const _tenAm = '10:00 AM';
-const _elevenAm = '11:00 AM';
-const _tenThirtyAm = '10:30 AM';
-const _tenFortyFiveAm = '10:45 AM';
+const TIME_10_15_AM = ZooClockTimeHelper.displayString(10, 15);
+const TIME_11_30_AM = ZooClockTimeHelper.displayString(11, 30);
+const TIME_9_00_AM = ZooClockTimeHelper.displayString(9, 0);
+const TIME_9_30_AM = ZooClockTimeHelper.displayString(9, 30);
+const _tenAm = ZooClockTimeHelper.displayString(10, 0);
+const _elevenAm = ZooClockTimeHelper.displayString(11, 0);
+const _tenThirtyAm = ZooClockTimeHelper.displayString(10, 30);
+const _tenFortyFiveAm = ZooClockTimeHelper.displayString(10, 45);
 const _tenAmMinutes = 600;
 const _elevenAmMinutes = 660;
 const _tenThirtyAmMinutes = 630;

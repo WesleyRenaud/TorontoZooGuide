@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
+from api.shared.date_values import DateValues
 from tools.checks.attraction_hours_reader import AttractionHoursReader
 
 OPEN_DAILY = 'Open Daily'
@@ -11,13 +14,13 @@ STRONG_10_00AM_4_30PM_STRONG_STRONG_WEATHER_PERMIT = '<strong>10:00am - 4:30pm</
 STRONG_10_30AM_6_00PM_STRONG = '<strong>10:30am - 6:00pm</strong>'
 STRONG_DURING_ZOO_HOURS_STRONG = '<strong>During Zoo Hours</strong>'
 STRONG_WEATHER_PERMITTING_STRONG = '<strong>Weather Permitting</strong>'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_30_AM = '10:30 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_4_00_PM = '4:00 PM'
-TIME_4_30_PM = '4:30 PM'
-TIME_6_00_PM = '6:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_4_00_PM = DateValues.display_time_string( time( 16, 0 ) )
+TIME_4_30_PM = DateValues.display_time_string( time( 16, 30 ) )
+TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 TUNDRAAIR_RIDE = 'TundraAir Ride'
 
 def _card( title: str, status: str, extra: str = '' ) -> str:
@@ -40,7 +43,7 @@ def Test_Parse_TestLabeledWeekdayAndWeekend_ExpectBothPairs() -> None:
    assert hours.weekday_opens == TIME_10_00_AM
    assert hours.weekday_closes == TIME_4_00_PM
    assert hours.weekend_opens == TIME_10_00_AM
-   assert hours.weekend_closes == '5:30 PM'
+   assert hours.weekend_closes == DateValues.display_time_string( time( 17, 30 ) )
 
 
 def Test_Parse_TestFridayAndWeekend_ExpectFridayOnWeekdays() -> None:
@@ -82,7 +85,7 @@ def Test_Parse_TestSingleWeekendSpan_ExpectWeekendOnly() -> None:
    assert hours != None
    assert hours.weekday_opens == None
    assert hours.weekend_opens == TIME_11_00_AM
-   assert hours.weekend_closes == '5:00 PM'
+   assert hours.weekend_closes == DateValues.display_time_string( time( 17, 0 ) )
 
 
 def Test_Parse_TestSingleDailySpan_ExpectBothPairs() -> None:

@@ -7,9 +7,10 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_2_00_PM = '2:00 PM';
-const TIME_3_30_PM = '3:30 PM';
+const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
+const TIME_3_30_PM = ZooClockTimeHelper.displayString(15, 30);
 
 function _getCheckboxEls(listEl) {
    return [
@@ -223,7 +224,7 @@ test('Test_ScheduleTimesCheckboxField_TestMissingListEl_ExpectNoOps', () => {
    const originalGet = document.getElementById;
    document.getElementById = () => null;
    const message = 'msg';
-   const time = '1:00 PM';
+   const time = ZooClockTimeHelper.displayString(13, 0);
 
    using cleanup = deferCleanup(() => {
       document.getElementById = originalGet;

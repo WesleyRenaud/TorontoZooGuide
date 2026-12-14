@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 from datetime import timedelta
 from pathlib import Path
 import sqlite3
@@ -8,6 +9,7 @@ from typing import NamedTuple
 
 import pytest
 
+from api.shared.date_values import DateValues
 from tools.checks.attraction_hours_reader import AttractionHoursReader
 from tools.checks.attraction_window_checker import AttractionWindowChecker as CHECKER
 from tools.checks.check_report import CheckReport
@@ -32,14 +34,15 @@ STRONG_10_00AM_4_30PM_STRONG = '<strong>10:00am - 4:30pm</strong>'
 STRONG_WEATHER_PERMITTING_STRONG = '<strong>Weather Permitting</strong>'
 STRONG_WEEKDAYS_10_00AM_4_00PM_WEEKENDS_HOLIDAYS_1 = '<strong>Weekdays: 10:00am - 4:00pm Weekends/Holidays: 10:00am - 5:30pm</strong>'
 TIME_09_00 = '09:00'
-TIME_10_00_AM = '10:00 AM'
-TIME_11_00_AM = '11:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_19_00 = '19:00'
-TIME_4_00_PM = '4:00 PM'
-TIME_4_30_PM = '4:30 PM'
-TIME_5_30_PM = '5:30 PM'
-TIME_6_00_PM = '6:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_4_00_PM = DateValues.display_time_string( time( 16, 0 ) )
+TIME_4_30_PM = DateValues.display_time_string( time( 16, 30 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_5_30_PM = DateValues.display_time_string( time( 17, 30 ) )
+TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 class WindowSchedule( NamedTuple ):
    name: str
@@ -501,7 +504,7 @@ def Test_CheckSchedules_TestBothPairs_ExpectWrittenHours(
 
    assert result == 0
    assert CheckReport.fixed_count == 1
-   assert '10:00 AM to 4:00 PM on weekdays and 10:00 AM to 5:30 PM on weekends and holidays' in output
+   assert f'{ TIME_10_00_AM } to { TIME_4_00_PM } on weekdays and { TIME_10_00_AM } to { TIME_5_30_PM } on weekends and holidays' in output
    assert len( rows ) == 1
    assert rows[ 0 ][ 'SCHEDULE_START_DATE' ] == HOURS_DAY.isoformat()
    assert rows[ 0 ][ 'SCHEDULE_END_DATE' ] == SEASON_END
@@ -622,11 +625,11 @@ def Test_CheckSchedules_TestWeekendSpan_ExpectStoredWeekdays(
    current = _hour_rows( database, SPLASH )[ -1 ]
 
    assert result == 0
-   assert '10:00 AM to 4:00 PM on weekdays and 11:00 AM to 5:00 PM on weekends and holidays' in output
+   assert f'{ TIME_10_00_AM } to { TIME_4_00_PM } on weekdays and { TIME_11_00_AM } to { TIME_5_00_PM } on weekends and holidays' in output
    assert current[ 'WEEKDAY_START_TIME' ] == TIME_10_00_AM
    assert current[ 'WEEKDAY_END_TIME' ] == TIME_4_00_PM
    assert current[ 'WEEKEND_HOLIDAY_START_TIME' ] == TIME_11_00_AM
-   assert current[ 'WEEKEND_HOLIDAY_END_TIME' ] == '5:00 PM'
+   assert current[ 'WEEKEND_HOLIDAY_END_TIME' ] == TIME_5_00_PM
 
 
 def Test_CheckSchedules_TestDuringZooHours_ExpectHeaderHours(
@@ -645,7 +648,7 @@ def Test_CheckSchedules_TestDuringZooHours_ExpectHeaderHours(
    rows = _hour_rows( database, GREENHOUSE )
 
    assert result == 0
-   assert '9:30 AM to 4:30 PM on weekdays and 9:30 AM to 6:00 PM on weekends and holidays' in output
+   assert f'{ TIME_9_30_AM } to { TIME_4_30_PM } on weekdays and { TIME_9_30_AM } to { TIME_6_00_PM } on weekends and holidays' in output
    assert len( rows ) == 1
    assert rows[ 0 ][ 'WEEKDAY_END_TIME' ] == TIME_4_30_PM
    assert rows[ 0 ][ 'WEEKEND_HOLIDAY_END_TIME' ] == TIME_6_00_PM
@@ -694,7 +697,7 @@ def Test_CheckSchedules_TestTourDescription_ExpectWeekendHours(
    _write_hours(
       database,
       [ carousel ],
-      [ AttractionHours( carousel, DATE_2026_07_29, SEASON_END, TIME_9_30_AM, TIME_6_00_PM, TIME_9_30_AM, '7:00 PM' ) ],
+      [ AttractionHours( carousel, DATE_2026_07_29, SEASON_END, TIME_9_30_AM, TIME_6_00_PM, TIME_9_30_AM, DateValues.display_time_string( time( 19, 0 ) ) ) ],
       [ HoursOpening( carousel, WEEKEND, 1 ) ],
    )
    _install_page(
@@ -716,7 +719,7 @@ def Test_CheckSchedules_TestTourDescription_ExpectWeekendHours(
 
    assert result == 0
    assert CheckReport.fixed_count == 1
-   assert '9:30 AM to 6:00 PM on weekdays and 10:00 AM to 4:30 PM on weekends and holidays' in output
+   assert f'{ TIME_9_30_AM } to { TIME_6_00_PM } on weekdays and { TIME_10_00_AM } to { TIME_4_30_PM } on weekends and holidays' in output
    assert current[ 'WEEKDAY_START_TIME' ] == TIME_9_30_AM
    assert current[ 'WEEKDAY_END_TIME' ] == TIME_6_00_PM
    assert current[ 'WEEKEND_HOLIDAY_START_TIME' ] == TIME_10_00_AM
@@ -778,14 +781,14 @@ def Test_CheckSchedules_TestScheduleAndHours_ExpectOneFix(
 
    result, output = _check_hours( database, capsys )
    day_line = next(
-      line for line in output.splitlines() if '10:00 AM to 4:30 PM' in line
+      line for line in output.splitlines() if f'{ TIME_10_00_AM } to { TIME_4_30_PM }' in line
    )
 
    assert result == 0
    assert CheckReport.fixed_count == 1
    assert 'Extended the schedule through October 31, 2026.' in output
    assert CheckReport.text( 'format.bulletItem' ) in day_line
-   assert 'from 10:00 AM to 4:30 PM' in day_line
+   assert f'from { TIME_10_00_AM } to { TIME_4_30_PM }' in day_line
    assert SET_THE_ATTRACTION_HOURS not in output
 
 
@@ -815,7 +818,7 @@ def Test_CheckSchedules_TestChristmasZooHours_ExpectHoursResumeAfterChristmas(
    assert output.count( ZOOM ) == 1
    assert output.count( 'Set the attraction hours from' ) == 1
    bullet = CheckReport.text( 'format.bulletItem' )
-   assert 'Set the attraction hours from 10:00 AM to 4:30 PM:' in output
+   assert f'Set the attraction hours from { TIME_10_00_AM } to { TIME_4_30_PM }:' in output
    assert bullet + 'through December 24, 2026.' in output
    assert bullet + 'from December 26, 2026 through December 31, 2026.' in output
 

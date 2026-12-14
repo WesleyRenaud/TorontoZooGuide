@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.conflicts.itinerary_unschedule_change_applier import ItineraryUnscheduleChangeApplier
 from api.itinerary.conflicts.itinerary_unschedule_requirements import ItineraryUnscheduleRequirements
 from api.itinerary.data_access.validated_itinerary import ValidatedItinerary
@@ -8,23 +10,24 @@ from api.models.attraction_diff import AttractionDiff
 from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.models.itinerary_event import ItineraryEvent
 from api.models.wild_encounter_diff import WildEncounterDiff
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryEventType, Position
 
-TIME_12_00_PM = '12:00 PM'
-TIME_12_30_PM = '12:30 PM'
-TIME_2_45_PM = '2:45 PM'
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
+TIME_2_45_PM = DateValues.display_time_string( time( 14, 45 ) )
 
 def _validated_with_scheduled_guest_items() -> ValidatedItinerary:
    return ValidatedItinerary(
-      arrival_time='9:00 AM',
-      departure_time='5:00 PM',
+      arrival_time=DateValues.display_time_string( time( 9, 0 ) ),
+      departure_time=DateValues.display_time_string( time( 17, 0 ) ),
       animals=[
          AnimalDiff(
             species='African Lion',
             exhibit='Africa Savanna',
             old_likelihood=100,
             new_likelihood=100,
-            start_time='2:30 PM',
+            start_time=DateValues.display_time_string( time( 14, 30 ) ),
             end_time=TIME_2_45_PM ),
       ],
       attractions=[
@@ -32,8 +35,8 @@ def _validated_with_scheduled_guest_items() -> ValidatedItinerary:
             name='Conservation Carousel',
             old_likelihood=100,
             new_likelihood=100,
-            start_time='11:00 AM',
-            end_time='11:15 AM' ),
+            start_time=DateValues.display_time_string( time( 11, 0 ) ),
+            end_time=DateValues.display_time_string( time( 11, 15 ) ) ),
       ],
       guardians_talks=[],
       wild_encounters=[],
@@ -70,7 +73,7 @@ def Test_Apply_TestEncounterOverlap_ExpectGuestSchedulesCleared() -> None:
          WildEncounterDiff(
             name='Guardians of White Rhinos',
             is_deleted=False,
-            start_time='2:00 PM',
+            start_time=DateValues.display_time_string( time( 14, 0 ) ),
             end_time=TIME_2_45_PM,
             meeting_spot='Wild Encounter - Africa Meeting Spot',
             link='https://example.com/rhino' ),

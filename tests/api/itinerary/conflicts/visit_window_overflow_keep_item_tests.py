@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.conflicts.visit_window_overflow_keep_item import VisitWindowOverflowKeepItem
+from api.shared.date_values import DateValues
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums.position import Position
 
 AFRICAN_LION = 'African Lion'
 SPLASH_ISLAND = 'Splash Island'
-TIME_10_00_AM = '10:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 def Test_FromWire_TestTalk_ExpectKeepItem() -> None:
    keep_item = VisitWindowOverflowKeepItem.from_wire(

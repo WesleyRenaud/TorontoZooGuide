@@ -7,6 +7,7 @@ import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryEr
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const DATE_2026_06_01 = '2026-06-01';
 
@@ -21,7 +22,7 @@ function _appendDayPlanner(deps) {
 
    ItineraryPanelContentHelper.appendDayPlannerViewWithHours(
       dayPlannerView,
-      { open: '9:00 AM', close: '6:00 PM' },
+      { open: ZooClockTimeHelper.displayString(9, 0), close: ZooClockTimeHelper.displayString(18, 0) },
       { animals: [], itineraryConfig: {} },
       {},
       {

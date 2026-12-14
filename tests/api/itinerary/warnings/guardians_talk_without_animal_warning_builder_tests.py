@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.animals.search.species_exhibit_key import SpeciesExhibitKey
@@ -14,8 +16,8 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType, Position
 
 AFRICA_SAVANNA = 'Africa Savanna'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 LION_TALK = 'African Lion'
 ZEBRA_TALK = "Grevy's Zebra"
@@ -94,7 +96,7 @@ def Test_NewlyAddedWithoutMatchingAnimal_TestSavedTalk_ExpectEmpty(
       name=LION_TALK,
       is_deleted=False,
       location=AFRICA_SAVANNA )
-   start_time = '10:00 AM'
+   start_time = DateValues.display_time_string( time( 10, 0 ) )
    duration_minutes = 30
    validated = _validated_itinerary( guardians_talks=[ talk ] )
    saved_itinerary = SavedItinerary(
@@ -135,7 +137,7 @@ def Test_IsRequired_TestConfirmingFlag_ExpectFalse(
 
 
 def Test_BuildIssueFromTalks_TestTalkWithoutAnimal_ExpectWithoutAnimalIssue() -> None:
-   start_time = '12:00 PM'
+   start_time = DateValues.display_time_string( time( 12, 0 ) )
    duration_minutes = 30
    talk = GuardiansTalkDiff(
       name=ZEBRA_TALK,

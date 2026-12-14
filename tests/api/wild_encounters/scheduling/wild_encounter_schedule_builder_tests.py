@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+from datetime import time
+
+from api.shared.date_values import DateValues
 from api.wild_encounters.scheduling.wild_encounter_schedule_builder import WildEncounterScheduleBuilder
 
 
 ENCOUNTER_NAME = 'Giraffe Feeding'
 START_DATE = '2026-06-01'
 END_DATE = '2026-08-31'
-ENCOUNTER_TIME = '2:00 PM'
+ENCOUNTER_TIME = DateValues.display_time_string( time( 14, 0 ) )
 CUSTOM_MESSAGE = 'Encounter not offered today.'
 
 

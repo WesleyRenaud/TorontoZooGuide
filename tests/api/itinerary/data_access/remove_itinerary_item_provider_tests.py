@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -61,7 +62,7 @@ LION_EXHIBIT = 'Africa Savanna'
 CAROUSEL = 'Conservation Carousel'
 GUARDIANS_TALK = LION_SPECIES
 WILD_ENCOUNTER = 'African Rainforest'
-LUNCH_START_TIME = '12:00 PM'
+LUNCH_START_TIME = DateValues.display_time_string( time( 12, 0 ) )
 LUNCH_DURATION_MINUTES = 30
 LUNCH_END_TIME = DateValues.add_minutes_to_time(
    LUNCH_START_TIME,

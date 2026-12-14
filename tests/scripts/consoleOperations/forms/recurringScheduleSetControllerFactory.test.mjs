@@ -7,10 +7,11 @@ import { RecurringScheduleRowsController } from '../../../../scripts/consoleOper
 import { OpeningScheduleOverlapFragment } from '../../../../scripts/consoleOperations/forms/openingScheduleOverlapFragment.js';
 import { OpeningScheduleChecker } from '../../../../scripts/consoleOperations/forms/openingScheduleChecker.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const DATE_2026_01_01 = '2026-01-01';
 const LOAD_FAILED = 'load failed';
-const TIME_11_00_AM = '11:00 AM';
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
 
 test('Test_CreateRecurringScheduleSetController_TestWiring_ExpectRowsFormAndOverlap', async () => {
    const originalForm = RecurringScheduleFormController.createRecurringScheduleFormController;

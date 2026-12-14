@@ -1,5 +1,6 @@
 import { ScheduleItemKeySeparator } from '../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { ScheduleItemKind } from '../../../scripts/shared/enums/scheduleItemKind.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 export function makeScheduledItem(
       label,
@@ -16,8 +17,8 @@ export function makeScheduledItem(
       anchorSlotMinutes,
       item: {
          species: label,
-         start_time: '10:00 AM',
-         end_time: '10:30 AM',
+         start_time: ZooClockTimeHelper.displayString(10, 0),
+         end_time: ZooClockTimeHelper.displayString(10, 30),
          viewing_walk_node_id: viewingWalkNodeId,
       },
       scheduleItemKind: ScheduleItemKind.ANIMAL.itemType,

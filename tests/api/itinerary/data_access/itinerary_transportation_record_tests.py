@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_name_key_builder import ItineraryNameKeyBuilder
 from api.itinerary.data_access.itinerary_transportation_record import ItineraryTransportationRecord
 from api.shared.date_values import DateValues
@@ -7,7 +9,7 @@ from api.shared.enums import ScheduleItemKind
 from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.domain.master_route_stop_key_builder import MasterRouteStopKeyBuilder
 
-TIME_10_00_AM = '10:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 def Test_NameKey_TestRecord_ExpectNormalizedName() -> None:
    transportation = TransportationName.ZOOMOBILE

@@ -1,20 +1,23 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.results.itinerary_save_issue_item import ItinerarySaveIssueItem
 from api.models.attraction_diff import AttractionDiff
 from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.models.wild_encounter_diff import WildEncounterDiff
+from api.shared.date_values import DateValues
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums import ItineraryVisitWindowOverflowEnd
 
-TIME_2_00_PM = '2:00 PM'
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 
 def Test_FromGuardiansTalkDiff_TestTalk_ExpectIssueItemDict() -> None:
    talk = GuardiansTalkDiff(
       name='African Lion',
       is_deleted=False,
       start_time=TIME_2_00_PM,
-      end_time='2:30 PM',
+      end_time=DateValues.display_time_string( time( 14, 30 ) ),
       location='Africa Savanna' )
 
    issue_item = ItinerarySaveIssueItem.from_guardians_talk_diff( talk )
@@ -35,8 +38,8 @@ def Test_FromAttractionDiff_TestAttraction_ExpectIssueItemDict() -> None:
       name='Splash Island',
       old_likelihood=None,
       new_likelihood=100,
-      start_time='12:00 PM',
-      end_time='12:30 PM' )
+      start_time=DateValues.display_time_string( time( 12, 0 ) ),
+      end_time=DateValues.display_time_string( time( 12, 30 ) ) )
    overflow_end = ItineraryVisitWindowOverflowEnd.DEPARTURE
 
    issue_item = ItinerarySaveIssueItem.from_attraction_diff(
@@ -56,7 +59,7 @@ def Test_FromWildEncounterDiff_TestEncounter_ExpectIssueItemDict() -> None:
       name='African Rainforest',
       is_deleted=False,
       start_time=TIME_2_00_PM,
-      end_time='2:45 PM',
+      end_time=DateValues.display_time_string( time( 14, 45 ) ),
       meeting_spot='Wild Encounter - Africa Meeting Spot',
       link='https://www.torontozoo.com/tickets/weafricarainforest' )
 

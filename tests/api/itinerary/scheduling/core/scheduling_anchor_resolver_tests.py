@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.scheduling.core.scheduling_anchor_resolver import SchedulingAnchorResolver
 from api.shared.calendar_dates import DateValues
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
 TIME_09_00 = '09:00'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_00_AM = '9:00 AM'
-TIME_9_30_AM = '9:30 AM'
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 ZOO_HOURS = ZooHoursRecord(
    operating_date='2026-06-20',
@@ -94,7 +96,7 @@ def Test_DayEndSeconds_TestDepartureBeforeClose_ExpectDepartureSeconds() -> None
 
 
 def Test_DayEndSeconds_TestDepartureAfterClose_ExpectCloseSeconds() -> None:
-   departure_time = '8:00 PM'
+   departure_time = DateValues.display_time_string( time( 20, 0 ) )
 
    seconds = SchedulingAnchorResolver.day_end_seconds( ZOO_HOURS, departure_time )
 

@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 from typing import NamedTuple
 
 import pytest
 
 from api.itinerary.scheduling.unscheduling.itinerary_schedule_clearer import ItineraryScheduleClearer
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryEventType
 
 AFRICAN_LION = 'African Lion'
@@ -134,7 +136,7 @@ def schedule_clearer_conn() -> sqlite3.Connection:
             )
             VALUES ( ?, ?, NULL, ?, ?, 1 );
       """,
-      ( AFRICAN_LION, AFRICA_SAVANNA, '10:00 AM', '10:08 AM' ) )
+      ( AFRICAN_LION, AFRICA_SAVANNA, DateValues.display_time_string( time( 10, 0 ) ), DateValues.display_time_string( time( 10, 8 ) ) ) )
    conn.execute(
       """   INSERT INTO ItineraryAttraction (
                ATTRACTION,
@@ -143,7 +145,7 @@ def schedule_clearer_conn() -> sqlite3.Connection:
             )
             VALUES ( ?, ?, ? );
       """,
-      ( CAROUSEL, '11:00 AM', '11:20 AM' ) )
+      ( CAROUSEL, DateValues.display_time_string( time( 11, 0 ) ), DateValues.display_time_string( time( 11, 20 ) ) ) )
    conn.execute(
       """   INSERT INTO ItineraryEvent (
                EVENT_TYPE,
@@ -152,7 +154,7 @@ def schedule_clearer_conn() -> sqlite3.Connection:
             )
             VALUES ( ?, ?, ? );
       """,
-      ( ItineraryEventType.LUNCH.value, '12:00 PM', '12:30 PM' ) )
+      ( ItineraryEventType.LUNCH.value, DateValues.display_time_string( time( 12, 0 ) ), DateValues.display_time_string( time( 12, 30 ) ) ) )
    conn.execute(
       """   INSERT INTO ItineraryWalkRouteStop (
                STOP_SEQUENCE,

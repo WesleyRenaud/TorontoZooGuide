@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 from typing import NamedTuple
 
@@ -35,15 +36,15 @@ CANADIAN_DOMAIN = 'Canadian Domain'
 DATE_2026_07_11 = '2026-07-11'
 EURASIA_WILDS = 'Eurasia Wilds'
 POLAR_BEAR = 'Polar Bear'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_20_AM = '10:20 AM'
-TIME_10_40_AM = '10:40 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_11_08_AM = '11:08 AM'
-TIME_11_15_AM = '11:15 AM'
-TIME_6_00_PM = '6:00 PM'
-TIME_9_00_AM = '9:00 AM'
-TIME_9_30_AM = '9:30 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )
+TIME_10_40_AM = DateValues.display_time_string( time( 10, 40 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_11_08_AM = DateValues.display_time_string( time( 11, 8 ) )
+TIME_11_15_AM = DateValues.display_time_string( time( 11, 15 ) )
+TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 TUNDRA_TREK = 'Tundra Trek'
 WOOD_BISON = 'Wood Bison'
 
@@ -258,7 +259,7 @@ def Test_TransitTimelineStart_TestCompanionEndsBeforeAnchor_ExpectAnchorSeconds(
       new_likelihood=100,
       added_as_attraction=True,
       start_time=TIME_9_00_AM,
-      end_time='9:15 AM',
+      end_time=DateValues.display_time_string( time( 9, 15 ) ),
       legs=[],
    )
 
@@ -278,7 +279,7 @@ def Test_RideWindowWithinOperatingHours_TestBeforeOpen_ExpectShiftedToOpen() -> 
       close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
 
    window = TransportationTransitRideApplier._ride_window_within_operating_hours(
-      DateValues.time_value_in_seconds( '9:45 AM' ),
+      DateValues.time_value_in_seconds( DateValues.display_time_string( time( 9, 45 ) ) ),
       20 * 60,
       operating_hours )
 
@@ -291,7 +292,7 @@ def Test_RideWindowWithinOperatingHours_TestEndsAfterClose_ExpectNone() -> None:
       close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
 
    result = TransportationTransitRideApplier._ride_window_within_operating_hours(
-      DateValues.time_value_in_seconds( '5:45 PM' ),
+      DateValues.time_value_in_seconds( DateValues.display_time_string( time( 17, 45 ) ) ),
       20 * 60,
       operating_hours )
 
@@ -472,8 +473,8 @@ def Test_AnimalAnchors_TestTimedAnimalsSorted_ExpectAnchorsWithDurations(
       exhibit=TUNDRA_TREK,
       old_likelihood=None,
       new_likelihood=100,
-      start_time='1:00 PM',
-      end_time='1:20 PM' )
+      start_time=DateValues.display_time_string( time( 13, 0 ) ),
+      end_time=DateValues.display_time_string( time( 13, 20 ) ) )
    untimed = ItineraryAnimalRecord(
       species=AMUR_TIGER,
       exhibit=EURASIA_WILDS,
@@ -639,7 +640,7 @@ def Test_ApplyTimeline_TestRidePastAnimalStart_ExpectShiftBumpAndPersisted(
       station_walk_nodes=_station_walk_nodes( walk_graph ),
       operating_hours=None )
 
-   assert animal_updates == [ AnimalTimeUpdate( WOOD_BISON, '11:10 AM', '11:18 AM' ) ]
+   assert animal_updates == [ AnimalTimeUpdate( WOOD_BISON, DateValues.display_time_string( time( 11, 10 ) ), DateValues.display_time_string( time( 11, 18 ) ) ) ]
    assert len( ride_segments ) == 1
    assert ride_segments[ Position.FIRST ][ Position.FIRST ] == TIME_10_40_AM
    assert ride_segments[ Position.FIRST ][ Position.SECOND ] == list( ride.legs )

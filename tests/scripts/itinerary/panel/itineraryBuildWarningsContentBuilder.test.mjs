@@ -12,9 +12,10 @@ import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryEr
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AMUR_TIGER = 'Amur Tiger';
-const TIME_11_00_AM = '11:00 AM';
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
 
 ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
    suppressedErrorTypes: [],
@@ -166,7 +167,7 @@ test('Test_BuildGuardiansTalkUnscheduleSection_TestMissingTalk_ExpectNull', () =
 
 test('Test_BuildWildEncounterUnscheduleSection_TestWithTime_ExpectMessage', () => {
    const encounterName = 'From Howls to Honks';
-   const encounterTime = '1:00 PM';
+   const encounterTime = ZooClockTimeHelper.displayString(13, 0);
    const original = WildEncounterUnscheduleFragment.getPrimaryWildEncounterFromUnscheduleIssues;
    WildEncounterUnscheduleFragment.getPrimaryWildEncounterFromUnscheduleIssues = () => ({
       encounterName,
@@ -252,7 +253,7 @@ test('Test_BuildAttractionWithoutAnimalSections_TestAttraction_ExpectMessage', (
 
 test('Test_BuildFixedTimeItemLongWaitSections_TestItems_ExpectMessages', () => {
    const talkName = 'Mornings in Malaysia';
-   const talkTime = '2:00 PM';
+   const talkTime = ZooClockTimeHelper.displayString(14, 0);
    const talkPhrase = 'talk';
    const encounterName = 'From Howls to Honks';
    const encounterPhrase = 'encounter';

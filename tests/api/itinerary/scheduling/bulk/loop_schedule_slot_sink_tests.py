@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -15,10 +16,10 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums.position import Position
 
 DATE_2026_06_20 = '2026-06-20'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_08_AM = '10:08 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_11_20_AM = '11:20 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_11_20_AM = DateValues.display_time_string( time( 11, 20 ) )
 
 LION = ItineraryAnimalRecord(
    species='African Lion',

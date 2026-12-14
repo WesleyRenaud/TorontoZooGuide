@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.models.wild_encounter import WildEncounter
+from api.shared.date_values import DateValues
 from api.wild_encounters.domain.wild_encounter_sort_builder import WildEncounterSortBuilder
 
 GIRAFFE_FEEDING = 'Giraffe Feeding'
-TIME_2_00_PM = '2:00 PM'
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 
 def Test_SortByNameAndStartTime_TestMixedNamesAndTimes_ExpectSortedList() -> None:
    afternoon_zebra = WildEncounter(
@@ -21,7 +24,7 @@ def Test_SortByNameAndStartTime_TestMixedNamesAndTimes_ExpectSortedList() -> Non
       name=GIRAFFE_FEEDING,
       meeting_spot='Africa',
       link='',
-      start_time='10:00 AM' )
+      start_time=DateValues.display_time_string( time( 10, 0 ) ) )
    wild_encounters = [ afternoon_zebra, afternoon_giraffe, morning_giraffe ]
 
    WildEncounterSortBuilder.sort_by_name_and_start_time( wild_encounters )

@@ -8,12 +8,13 @@ import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/schedule
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const GIANT_PANDA = 'Giant Panda';
-const TIME_1_00_PM = '1:00 PM';
-const TIME_1_30_PM = '1:30 PM';
-const TIME_2_30_PM = '2:30 PM';
-const TIME_3_00_PM = '3:00 PM';
+const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
+const TIME_1_30_PM = ZooClockTimeHelper.displayString(13, 30);
+const TIME_2_30_PM = ZooClockTimeHelper.displayString(14, 30);
+const TIME_3_00_PM = ZooClockTimeHelper.displayString(15, 0);
 
 test('Test_CanShowItineraryItemScheduleControls_TestPureTransportation_ExpectFalse', () => {
    const itemType = ScheduleItemKind.TRANSPORTATION.itemType;

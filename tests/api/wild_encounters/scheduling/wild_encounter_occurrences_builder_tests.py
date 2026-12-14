@@ -2,10 +2,12 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import date
+from datetime import time
 
 from api_test_support.frozen_datetime import patch_database_today
 import pytest
 
+from api.shared.date_values import DateValues
 from api.wild_encounters.data_access.wild_encounter_cancellation_record import WildEncounterCancellationRecord
 from api.wild_encounters.data_access.wild_encounter_schedule_record import WildEncounterScheduleRecord
 from api.wild_encounters.scheduling.wild_encounter_occurrences_builder import WildEncounterOccurrencesBuilder
@@ -17,7 +19,7 @@ DATE_2026_06_22 = '2026-06-22'
 GIRAFFE_FEEDING = 'Giraffe Feeding'
 
 FROZEN_TODAY = date( 2026, 6, 15 )
-ENCOUNTER_TIME = '2:00 PM'
+ENCOUNTER_TIME = DateValues.display_time_string( time( 14, 0 ) )
 STATION_COORD = 0.0
 
 

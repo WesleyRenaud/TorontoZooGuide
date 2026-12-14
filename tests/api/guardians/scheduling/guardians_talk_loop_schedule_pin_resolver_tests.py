@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.guardians.data_access.guardians_talk_animal_provider import GuardiansTalkAnimalProvider
@@ -7,6 +9,7 @@ from api.guardians.data_access.guardians_talk_animal_record import GuardiansTalk
 from api.guardians.scheduling.guardians_talk_loop_schedule_pin_resolver import GuardiansTalkLoopSchedulePinResolver
 from api.itinerary.routing.itinerary_stop import ItineraryStop
 from api.models import GuardiansTalk
+from api.shared.date_values import DateValues
 from api.shared.enums import ScheduleItemKind
 from api.walk_graph.domain.master_route_loop import MasterRouteLoop
 from api.walk_graph.domain.master_route_loop import ONE_WAY_LOOP_TRAVERSAL
@@ -20,12 +23,12 @@ AFRICA_SAVANNA = 'Africa Savanna'
 AMERICAS_PAVILION = 'Americas Pavilion'
 NORTH_AMERICAN_RIVER_OTTER = 'North American River Otter'
 NOT_ON_MASTER_ROUTE = 'Not On Master Route'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_30_AM = '10:30 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_11_30_AM = '11:30 AM'
-TIME_2_00_PM = '2:00 PM'
-TIME_2_30_PM = '2:30 PM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
 WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla'
 
 AFRICA_LOOP = MasterRouteLoop(

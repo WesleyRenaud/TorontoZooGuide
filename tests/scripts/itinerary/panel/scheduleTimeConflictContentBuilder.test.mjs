@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { ScheduleTimeConflictButtonStore } from '../../../../scripts/itinerary/panel/scheduleTimeConflictButtonStore.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 import { ScheduleTimeConflictContentBuilder } from '../../../../scripts/itinerary/panel/scheduleTimeConflictContentBuilder.js';
 import { RowPresenter } from '../../../../scripts/itinerary/panel/rowPresenter.js';
 import { ScheduledOccurrenceSorter } from '../../../../scripts/itinerary/scheduledOccurrenceSorter.js';
@@ -15,7 +16,7 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
-const TEXT_1_00_PM_1_30_PM = '1:00 PM – 1:30 PM';
+const TEXT_1_00_PM_1_30_PM = `${ZooClockTimeHelper.displayString(13, 0)} – ${ZooClockTimeHelper.displayString(13, 30)}`;
 const wildItem = {
    name: 'From Howls to Honks',
    start_time: '13:00',

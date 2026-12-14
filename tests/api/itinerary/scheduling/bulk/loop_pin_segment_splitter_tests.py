@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -28,10 +30,10 @@ EURASIA_WILDS = 'Eurasia Wilds'
 KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
 NORTH_AMERICAN_RIVER_OTTER = 'North American River Otter'
 SPOTTED_HYENA = 'Spotted Hyena'
-TIME_1_00_PM = '1:00 PM'
-TIME_1_30_PM = '1:30 PM'
-TIME_2_00_PM = '2:00 PM'
-TIME_2_30_PM = '2:30 PM'
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_1_30_PM = DateValues.display_time_string( time( 13, 30 ) )
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
 WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo'
 
 AFRICA_LOOP_ID = 'africa_savanna_canadian_domain'
@@ -106,7 +108,7 @@ def _grizzly_encounter_loop_pin() -> LoopSchedulePin:
          walk_node_ids=( 'v-0000', ),
          is_fixed_time=True,
          start_time=TIME_1_00_PM,
-         end_time='1:45 PM' ),
+         end_time=DateValues.display_time_string( time( 13, 45 ) ) ),
       start_seconds=46800,
       end_seconds=49500,
    )
@@ -366,7 +368,7 @@ def Test_ScheduleSteps_TestOtterTalkPin_ExpectSegmentsAndGap(
       species=AMERICAN_ALLIGATOR,
       exhibit=AMERICAS_PAVILION,
    )
-   window_end_seconds = DateValues.time_value_in_seconds( '5:00 PM' )
+   window_end_seconds = DateValues.time_value_in_seconds( DateValues.display_time_string( time( 17, 0 ) ) )
 
    steps = LoopPinSegmentSplitter.schedule_steps(
       [ outdoor_otter, alligator ],

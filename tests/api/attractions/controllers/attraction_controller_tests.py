@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api_test_support.json_handler_test_double import JsonHandlerTestDouble
 from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
@@ -15,13 +17,14 @@ from api.attractions.scheduling.attraction_hours_time_bounds import AttractionHo
 import api.http_request_handler as server
 from api.models.attraction import Attraction
 import api.request_connection_provider as request_connection
+from api.shared.date_values import DateValues
 from api.shared.enums.api_error_type import ApiErrorType
 from api.shared.enums.opening_schedule_overlap_error_type import OpeningScheduleOverlapErrorType
 from api.shared.enums.position import Position
 from api.types import Types
 
 TIME_09_30 = '09:30'
-TIME_9_30_AM = '9:30 AM'
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 ATTRACTION_NAME = 'Conservation Carousel'
 OTHER_ATTRACTION_NAME = 'Zoomobile'
@@ -34,10 +37,10 @@ CLOSURE_MESSAGE = 'Closed.'
 SCHEDULE_START_DATE = CLOSURE_START_DATE
 SCHEDULE_END_DATE = CLOSURE_END_DATE
 SCHEDULE_MESSAGE = 'Schedule.'
-WEEKDAY_START_TIME = '10:00 AM'
-WEEKDAY_END_TIME = '4:00 PM'
-WEEKEND_START_TIME = '11:00 AM'
-WEEKEND_END_TIME = '5:00 PM'
+WEEKDAY_START_TIME = DateValues.display_time_string( time( 10, 0 ) )
+WEEKDAY_END_TIME = DateValues.display_time_string( time( 16, 0 ) )
+WEEKEND_START_TIME = DateValues.display_time_string( time( 11, 0 ) )
+WEEKEND_END_TIME = DateValues.display_time_string( time( 17, 0 ) )
 WEEKDAY_OPERATING_DATE = '2026-06-15'
 WEEKEND_OPERATING_DATE = '2026-06-20'
 
@@ -510,12 +513,12 @@ def Test_GetAttractionHoursScheduleTimeBounds_TestHttpRequest_ExpectNormalizedBo
    assert result[ 'success' ] is True
    assert result[ 'weekday' ] == {
       'openTime': TIME_9_30_AM,
-      'closeTime': '6:00 PM',
+      'closeTime': DateValues.display_time_string( time( 18, 0 ) ),
       'operatingDate': WEEKDAY_OPERATING_DATE,
    }
    assert result[ 'weekendHoliday' ] == {
       'openTime': TIME_9_30_AM,
-      'closeTime': '7:00 PM',
+      'closeTime': DateValues.display_time_string( time( 19, 0 ) ),
       'operatingDate': WEEKEND_OPERATING_DATE,
    }
 

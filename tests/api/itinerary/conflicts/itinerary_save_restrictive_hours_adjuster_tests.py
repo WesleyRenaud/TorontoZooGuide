@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -11,6 +12,7 @@ from api.itinerary.data_access.saved_itinerary import SavedItinerary
 from api.itinerary.domain.itinerary_adjustment import ItineraryAdjustment
 from api.itinerary.domain.itinerary_adjustment_reason import ItineraryAdjustmentReason
 from api.itinerary.validation.itinerary_arrival_time_validator import ItineraryArrivalTimeValidator
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryAdjustmentType
 from api.shared.enums.position import Position
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
@@ -20,11 +22,11 @@ TIME_09_30 = '09:30'
 TIME_17_00 = '17:00'
 TIME_18_00 = '18:00'
 TIME_19_00 = '19:00'
-TIME_5_00_PM = '5:00 PM'
-TIME_6_30_PM = '6:30 PM'
-TIME_9_00_AM = '9:00 AM'
-TIME_9_15_AM = '9:15 AM'
-TIME_9_30_AM = '9:30 AM'
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_6_30_PM = DateValues.display_time_string( time( 18, 30 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
+TIME_9_15_AM = DateValues.display_time_string( time( 9, 15 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 ADJUSTER_SCHEMA = """
 CREATE TABLE Itinerary (
@@ -246,7 +248,7 @@ def Test_Adjust_TestDateChangeFromEarlyAdmissionDay_ExpectArrivalMovedToOpen(
 def Test_Adjust_TestDateChangeWithLateDeparture_ExpectDepartureMovedToClose(
       adjuster_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   departure_time = '8:00 PM'
+   departure_time = DateValues.display_time_string( time( 20, 0 ) )
    _stub_saved_itinerary(
       monkeypatch,
       arrival_time=TIME_9_30_AM,
@@ -364,7 +366,7 @@ def Test_Adjust_TestShortVisitDateChange_ExpectArrivalOnlyAdjusted(
       adjuster_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    arrival_time = TIME_9_15_AM
-   departure_time = '9:35 AM'
+   departure_time = DateValues.display_time_string( time( 9, 35 ) )
    _stub_saved_itinerary(
       monkeypatch,
       arrival_time=arrival_time,

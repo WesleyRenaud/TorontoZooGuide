@@ -1,17 +1,19 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.scheduling.core.available_schedule_slot_finder import AvailableScheduleSlotFinder
 from api.itinerary.scheduling.core.time_block import TimeBlock
 from api.shared.calendar_dates import DateValues
 from api.shared.duration_values import DurationValues
 from api.shared.enums.position import Position
 
-TIME_5_00_PM = '5:00 PM'
-TIME_7_00_PM = '7:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_7_00_PM = DateValues.display_time_string( time( 19, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 def Test_FindBeforeOrAfterBounds_TestOpenBeforeWindow_ExpectBeforeSlot() -> None:
-   blocker_start = '10:00 AM'
+   blocker_start = DateValues.display_time_string( time( 10, 0 ) )
    blocker_duration_minutes = 30
    duration_minutes = 8
    day_start = TIME_9_30_AM
@@ -67,7 +69,7 @@ def Test_FindBeforeOrAfterBounds_TestNoBlockers_ExpectVisitBoundSlot() -> None:
    duration_minutes = 8
    day_start = TIME_9_30_AM
    day_end = TIME_7_00_PM
-   visit_end = '4:00 PM'
+   visit_end = DateValues.display_time_string( time( 16, 0 ) )
    visit_gap_minutes = 5
 
    slot = AvailableScheduleSlotFinder.find_before_or_after_bounds(
@@ -139,7 +141,7 @@ def Test_FindNext_TestAnchorAtDayEnd_ExpectNone() -> None:
 
 def Test_FindPrevious_TestFullyBlockedWindow_ExpectNone() -> None:
    day_start = TIME_9_30_AM
-   blocked_until = '12:00 PM'
+   blocked_until = DateValues.display_time_string( time( 12, 0 ) )
    duration_minutes = 8
    blockers = [
       TimeBlock(

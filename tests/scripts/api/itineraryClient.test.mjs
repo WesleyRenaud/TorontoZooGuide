@@ -9,6 +9,7 @@ import { ItineraryPathModel } from '../../../scripts/itinerary/itineraryPathMode
 import { ItinerarySaveIssueItemType } from '../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../scripts/shared/enums/scheduleItemKind.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICAN_LION_AFRICA_SAVANNA = 'African Lion||Africa Savanna';
@@ -20,8 +21,8 @@ const TIME_09_00 = '09:00';
 const TIME_09_30 = '09:30';
 const TIME_09_45 = '09:45';
 const TIME_17_00 = '17:00';
-const TIME_5_00_PM = '5:00 PM';
-const TIME_9_30_AM = '9:30 AM';
+const TIME_5_00_PM = ZooClockTimeHelper.displayString(17, 0);
+const TIME_9_30_AM = ZooClockTimeHelper.displayString(9, 30);
 
 function _normalizedItineraryConfig(overrides = {}) {
    return {
@@ -56,8 +57,8 @@ function _mockItineraryPathResponse(overrides = {}) {
                schedule_item_kind: ScheduleItemKind.ANIMAL.itemType,
                item_key: AFRICAN_LION_AFRICA_SAVANNA,
                walk_node_id: 'v-0255',
-               start_time: '10:00 AM',
-               end_time: '10:30 AM',
+               start_time: ZooClockTimeHelper.displayString(10, 0),
+               end_time: ZooClockTimeHelper.displayString(10, 30),
             },
          ],
          legs: overrides.legs ?? [
@@ -143,7 +144,7 @@ test('Test_GetItineraryRequest_TestSnakeCaseKeys_ExpectNormalized', async () => 
    const attraction = { name: CONSERVATION_CAROUSEL };
    const guardiansTalk = { name: 'Amur Tiger' };
    const wildEncounter = { name: AFRICAN_RAINFOREST };
-   const lunchEvent = { event_type: 'lunch', start_time: '12:00 PM', end_time: '12:40 PM' };
+   const lunchEvent = { event_type: 'lunch', start_time: ZooClockTimeHelper.displayString(12, 0), end_time: ZooClockTimeHelper.displayString(12, 40) };
    const url = '/get-itinerary';
    const pathResponse = _mockItineraryPathResponse();
    globalThis.fetch = async (requestedUrl, options) => {

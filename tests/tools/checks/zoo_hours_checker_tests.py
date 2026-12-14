@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 from pathlib import Path
 import sqlite3
 from typing import NamedTuple
@@ -8,6 +9,7 @@ from typing import NamedTuple
 import pytest
 
 from api.models import ZooHours
+from api.shared.date_values import DateValues
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
@@ -17,6 +19,12 @@ from tools.checks.zoo_hours_page import ZooHoursPage
 NOW_THROUGH_TUESDAY_NOVEMBER_3_2026 = 'Now Through - Tuesday, November 3, 2026'
 TIME_09_30 = '09:30'
 TIME_11_00 = '11:00'
+TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
+TIME_4_30_PM = DateValues.display_time_string( time( 16, 30 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 TIME_14_00 = '14:00'
 TIME_15_00 = '15:00'
 TIME_15_30 = '15:30'
@@ -215,7 +223,7 @@ def Test_CheckLists_TestWebsiteOnly_ExpectWebsiteMiss(
 
    assert result == 0
    assert CheckReport.category_line( 'checks.websiteOnly', 1 ) in output
-   assert '  2026-11-04 to 2026-11-06 (3 days): open 9:30 AM, last admission 3:30 PM, close 4:30 PM' in output
+   assert f'  2026-11-04 to 2026-11-06 (3 days): open { TIME_9_30_AM }, last admission { TIME_3_30_PM }, close { TIME_4_30_PM }' in output
    assert CheckReport.text( 'checks.setHours' ) in output
    assert CheckReport.category_line( 'checks.differentHours', 0 ) in output
    assert CheckReport.category_line( 'checks.appOnly', 0 ) in output
@@ -245,7 +253,7 @@ def Test_CheckLists_TestAppOnly_ExpectAppMiss(
 
    assert result == 0
    assert CheckReport.category_line( 'checks.appOnly', 1 ) in output
-   assert '  2026-11-04: open 9:30 AM, last admission 5:00 PM, close 6:00 PM' in output
+   assert f'  2026-11-04: open { TIME_9_30_AM }, last admission { TIME_5_00_PM }, close { TIME_6_00_PM }' in output
    assert CheckReport.text( 'checks.removedHours' ) in output
    assert CheckReport.category_line( 'checks.websiteOnly', 0 ) in output
    assert CheckReport.category_line( 'checks.differentHours', 0 ) in output
@@ -267,11 +275,11 @@ def Test_CheckLists_TestDifferentHours_ExpectUpdated(
    assert '  2026-11-03\n' in output
    assert (
       CheckReport.text( 'checks.appSchedule' )
-      + 'early admission 9:00 AM, open 9:30 AM, last admission 3:30 PM, close 4:30 PM'
+      + f'early admission { TIME_9_00_AM }, open { TIME_9_30_AM }, last admission { TIME_3_30_PM }, close { TIME_4_30_PM }'
    ) in output
    assert (
       CheckReport.text( 'checks.websiteSchedule' )
-      + 'open 9:30 AM, last admission 3:30 PM, close 4:30 PM'
+      + f'open { TIME_9_30_AM }, last admission { TIME_3_30_PM }, close { TIME_4_30_PM }'
    ) in output
    assert CheckReport.text( 'checks.updatedHours' ) in output
    assert CheckReport.category_line( 'checks.websiteOnly', 0 ) in output

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.schedule_item_key_separator import ScheduleItemKeySeparator
@@ -12,7 +14,7 @@ TIME_13_45 = '13:45'
 TIME_14_00 = '14:00'
 TIME_15_30 = '15:30'
 TIME_16_15 = '16:15'
-TIME_1_00_PM = '1:00 PM'
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
 
 def Test_FromWire_TestMissingTime_ExpectNone() -> None:
    wire = AFRICAN_RAINFOREST
@@ -208,7 +210,7 @@ def Test_Equality_TestNonKey_ExpectNotImplemented() -> None:
 def Test_ToWire_TestWithEndTime_ExpectEndIncluded() -> None:
    name = 'Kangaroo'
    start_time = TIME_1_00_PM
-   end_time = '1:45 PM'
+   end_time = DateValues.display_time_string( time( 13, 45 ) )
    key = WildEncounterScheduleItemKey(
       name=name,
       start_time=start_time,

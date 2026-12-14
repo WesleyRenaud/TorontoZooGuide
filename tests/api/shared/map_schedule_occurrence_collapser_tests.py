@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import time
 
+from api.shared.date_values import DateValues
 from api.shared.map_schedule_occurrence_collapser import MapScheduleOccurrenceCollapser
 from api.shared.map_schedule_time_sorter import MapScheduleTimeSorter
 
@@ -25,15 +27,15 @@ def Test_Collapse_TestSameGroup_ExpectMergesTimesAndClearsEndTime() -> None:
    later_polar_bear = SampleOccurrence(
       name='Polar Bear',
       location='Tundra Trek',
-      start_time='2:00 PM' )
+      start_time=DateValues.display_time_string( time( 14, 0 ) ) )
    earlier_polar_bear = SampleOccurrence(
       name=later_polar_bear.name,
       location=later_polar_bear.location,
-      start_time='11:00 AM' )
+      start_time=DateValues.display_time_string( time( 11, 0 ) ) )
    lion = SampleOccurrence(
       name='African Lion',
       location='Africa Savanna',
-      start_time='10:00 AM' )
+      start_time=DateValues.display_time_string( time( 10, 0 ) ) )
    occurrences = [ later_polar_bear, earlier_polar_bear, lion ]
 
    collapsed = MapScheduleOccurrenceCollapser.collapse(

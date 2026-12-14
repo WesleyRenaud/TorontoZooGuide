@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.guardians.scheduling.guardians_talk_schedule_row_input import GuardiansTalkScheduleRowInput
+from api.shared.date_values import DateValues
 
 
 WIRE_ROW = {
@@ -25,7 +28,7 @@ def Test_FromWire_TestValidRow_ExpectMapsTalkTimeField() -> None:
    row = GuardiansTalkScheduleRowInput.from_wire( WIRE_ROW )
 
    assert row == GuardiansTalkScheduleRowInput(
-      talk_time='10:00 AM',
+      talk_time=DateValues.display_time_string( time( 10, 0 ) ),
       monday=True,
       tuesday=False,
       wednesday=True,
@@ -60,4 +63,4 @@ def Test_ParseRows_TestMultipleTimes_ExpectDistinctTalkTimes() -> None:
       },
    ] )
 
-   assert [ row.talk_time for row in rows ] == [ '2:00 PM', '3:30 PM' ]
+   assert [ row.talk_time for row in rows ] == [ DateValues.display_time_string( time( 14, 0 ) ), DateValues.display_time_string( time( 15, 30 ) ) ]

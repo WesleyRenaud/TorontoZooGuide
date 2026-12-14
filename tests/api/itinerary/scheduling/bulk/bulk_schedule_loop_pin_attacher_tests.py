@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
@@ -21,19 +23,19 @@ OTTER_TALK = 'North American River Otter'
 BACTRIAN_CAMELS_ENCOUNTER = 'Bactrian Camels'
 EURASIA_MEETING_SPOT = 'Wild Encounter - Eurasia Meeting Spot'
 
-DAY_START_TIME = '9:00 AM'
-DAY_END_TIME = '5:00 PM'
-ARRIVAL_TIME = '9:30 AM'
-NOON_TIME = '12:00 PM'
+DAY_START_TIME = DateValues.display_time_string( time( 9, 0 ) )
+DAY_END_TIME = DateValues.display_time_string( time( 17, 0 ) )
+ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
+NOON_TIME = DateValues.display_time_string( time( 12, 0 ) )
 ZEBRA_START_TIME = NOON_TIME
 ZEBRA_END_TIME = DateValues.add_minutes_to_time( ZEBRA_START_TIME, 30 )
 CAMEL_START_TIME = ZEBRA_END_TIME
 CAMEL_END_TIME = DateValues.add_minutes_to_time( CAMEL_START_TIME, 30 )
-LION_START_TIME = '11:00 AM'
+LION_START_TIME = DateValues.display_time_string( time( 11, 0 ) )
 LION_END_TIME = DateValues.add_minutes_to_time( LION_START_TIME, 30 )
-OTTER_START_TIME = '2:00 PM'
+OTTER_START_TIME = DateValues.display_time_string( time( 14, 0 ) )
 OTTER_END_TIME = DateValues.add_minutes_to_time( OTTER_START_TIME, 30 )
-ENCOUNTER_START_TIME = '3:30 PM'
+ENCOUNTER_START_TIME = DateValues.display_time_string( time( 15, 30 ) )
 ENCOUNTER_END_TIME = DateValues.add_minutes_to_time( ENCOUNTER_START_TIME, 30 )
 
 

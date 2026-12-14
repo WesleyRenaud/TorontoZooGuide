@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -9,13 +10,14 @@ from api.itinerary.domain.itinerary_transportation_animal_likelihood_lookup impo
 from api.itinerary.domain.itinerary_transportation_animal_syncer import ItineraryTransportationAnimalSyncer
 from api.models.animal import Animal
 from api.models.animal_diff import AnimalDiff
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.transportation.data_access.transportation_animal_provider import TransportationAnimalProvider
 from api.transportation.data_access.transportation_animal_record import TransportationAnimalRecord
 
 CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_10_AM = '10:10 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_10_AM = DateValues.display_time_string( time( 10, 10 ) )
 
 SYNC_SCHEMA = """
 CREATE TABLE ItineraryDate (
@@ -181,8 +183,8 @@ def _insert_giraffe_leg( conn: sqlite3.Connection ) -> None:
       conn,
       from_station=GIRAFFE.from_station,
       to_station=GIRAFFE.to_station,
-      start_time='11:00 AM',
-      end_time='11:10 AM' )
+      start_time=DateValues.display_time_string( time( 11, 0 ) ),
+      end_time=DateValues.display_time_string( time( 11, 10 ) ) )
 
 
 def _stub_likelihood(

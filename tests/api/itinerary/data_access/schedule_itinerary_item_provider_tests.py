@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -93,7 +94,7 @@ def Test_InsertItineraryAnimalSchedule_TestNewAnimal_ExpectInserted(
       schedule_item_conn: sqlite3.Connection ) -> None:
    species = 'Cheetah'
    exhibit = LION_EXHIBIT
-   start_time = '10:00 AM'
+   start_time = DateValues.display_time_string( time( 10, 0 ) )
    duration_minutes = 8
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    cur = schedule_item_conn.cursor()
@@ -122,7 +123,7 @@ def Test_InsertItineraryAnimalSchedule_TestNewAnimal_ExpectInserted(
 
 def Test_UpdateItineraryAnimalSchedule_TestExistingAnimal_ExpectUpdatedTimes(
       schedule_item_conn: sqlite3.Connection ) -> None:
-   start_time = '11:00 AM'
+   start_time = DateValues.display_time_string( time( 11, 0 ) )
    duration_minutes = 8
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    cur = schedule_item_conn.cursor()
@@ -152,7 +153,7 @@ def Test_UpdateItineraryAnimalSchedule_TestExistingAnimal_ExpectUpdatedTimes(
 def Test_UpdateItineraryAnimalCoverAndSchedule_TestExistingAnimal_ExpectCoveredFlag(
       schedule_item_conn: sqlite3.Connection ) -> None:
    covered_by_talk = True
-   start_time = '3:00 PM'
+   start_time = DateValues.display_time_string( time( 15, 0 ) )
    duration_minutes = 30
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    cur = schedule_item_conn.cursor()
@@ -182,7 +183,7 @@ def Test_UpdateItineraryAnimalCoverAndSchedule_TestExistingAnimal_ExpectCoveredF
 
 def Test_UpdateItineraryAttractionSchedule_TestExistingAttraction_ExpectUpdatedTimes(
       schedule_item_conn: sqlite3.Connection ) -> None:
-   start_time = '12:00 PM'
+   start_time = DateValues.display_time_string( time( 12, 0 ) )
    duration_minutes = 20
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    cur = schedule_item_conn.cursor()
@@ -210,7 +211,7 @@ def Test_UpdateItineraryAttractionSchedule_TestExistingAttraction_ExpectUpdatedT
 
 def Test_InsertItineraryEventSchedule_TestLunchEvent_ExpectInserted(
       schedule_item_conn: sqlite3.Connection ) -> None:
-   start_time = '5:00 PM'
+   start_time = DateValues.display_time_string( time( 17, 0 ) )
    duration_minutes = 40
    event = ItineraryEvent(
       event_type=ItineraryEventType.DINNER,
@@ -237,7 +238,7 @@ def Test_InsertItineraryEventSchedule_TestLunchEvent_ExpectInserted(
 def Test_InsertItineraryGuardiansTalk_TestTalk_ExpectInserted(
       schedule_item_conn: sqlite3.Connection ) -> None:
    talk_name = LION_SPECIES
-   start_time = '2:00 PM'
+   start_time = DateValues.display_time_string( time( 14, 0 ) )
    duration_minutes = 30
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    cur = schedule_item_conn.cursor()
@@ -267,7 +268,7 @@ def Test_InsertItineraryGuardiansTalk_TestTalk_ExpectInserted(
 def Test_InsertItineraryWildEncounter_TestEncounter_ExpectInserted(
       schedule_item_conn: sqlite3.Connection ) -> None:
    wild_encounter_name = 'Giraffe'
-   start_time = '1:00 PM'
+   start_time = DateValues.display_time_string( time( 13, 0 ) )
    duration_minutes = 30
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    cur = schedule_item_conn.cursor()

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -25,9 +26,9 @@ from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEnco
 TIME_09_30 = '09:30'
 TIME_15_00 = '15:00'
 TIME_17_00 = '17:00'
-TIME_3_00_PM = '3:00 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_3_00_PM = DateValues.display_time_string( time( 15, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 AFRICA_SAVANNA = 'Africa Savanna'
 TUNDRA_TREK = 'Tundra Trek'
@@ -121,7 +122,7 @@ def Test_ValidateForSave_TestDateChangeAdjustedArrivalCutsOffAnimal_ExpectNeedsR
       save_validator_conn: sqlite3.Connection,
       stub_save_validator_coordinators: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   early_arrival = '9:00 AM'
+   early_arrival = DateValues.display_time_string( time( 9, 0 ) )
    animal_start = DateValues.add_minutes_to_time(
       early_arrival,
       ANIMAL_DURATION_MINUTES )
@@ -168,11 +169,11 @@ def Test_ValidateForSave_TestDateChangeShorterDepartureCutsOffAnimal_ExpectNeeds
       save_validator_conn: sqlite3.Connection,
       stub_save_validator_coordinators: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   animal_start = '6:30 PM'
+   animal_start = DateValues.display_time_string( time( 18, 30 ) )
    saved = SavedItinerary(
       date_value=SAVED_VISIT_DATE.isoformat(),
       arrival_time=TIME_9_30_AM,
-      departure_time='8:00 PM',
+      departure_time=DateValues.display_time_string( time( 20, 0 ) ),
       animal_rows=[
          ItineraryAnimalRecord(
             species=LION_INPUT.species,
@@ -292,18 +293,18 @@ def Test_ValidateForSave_TestDateChangeGuestAnimalTimes_ExpectCarryoverPreserved
       exhibit=LION_INPUT.exhibit,
       old_likelihood=None,
       new_likelihood=LION_ANIMAL.likelihood,
-      start_time='9:23 AM',
-      end_time='9:31 AM' )
+      start_time=DateValues.display_time_string( time( 9, 23 ) ),
+      end_time=DateValues.display_time_string( time( 9, 31 ) ) )
    cheetah_row = ItineraryAnimalRecord(
       species=CHEETAH_INPUT.species,
       exhibit=CHEETAH_INPUT.exhibit,
       old_likelihood=None,
       new_likelihood=CHEETAH_ANIMAL.likelihood,
-      start_time='10:30 AM',
-      end_time='10:35 AM' )
+      start_time=DateValues.display_time_string( time( 10, 30 ) ),
+      end_time=DateValues.display_time_string( time( 10, 35 ) ) )
    saved = SavedItinerary(
       date_value=SAVED_VISIT_DATE.isoformat(),
-      arrival_time='9:15 AM',
+      arrival_time=DateValues.display_time_string( time( 9, 15 ) ),
       departure_time=TIME_5_00_PM,
       animal_rows=[ lion_row, cheetah_row ],
    )
@@ -355,7 +356,7 @@ def Test_ValidateForSave_TestSameDateFixedTimeTalk_ExpectArrivalAndDepartureAdju
    talk_end = '10:30'
    saved = SavedItinerary(
       date_value=SAVED_VISIT_DATE.isoformat(),
-      arrival_time='11:00 AM',
+      arrival_time=DateValues.display_time_string( time( 11, 0 ) ),
       departure_time=TIME_3_00_PM,
       selected_exhibits=[ AFRICA_SAVANNA ],
    )

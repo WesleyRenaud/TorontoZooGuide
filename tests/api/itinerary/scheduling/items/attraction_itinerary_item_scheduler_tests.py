@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 from typing import NamedTuple
 
@@ -27,16 +28,16 @@ from api.shared.operating_hours import OperatingHours
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
 DATE_2026_06_20 = '2026-06-20'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_08_AM = '10:08 AM'
-TIME_12_00_PM = '12:00 PM'
-TIME_12_08_PM = '12:08 PM'
-TIME_12_30_PM = '12:30 PM'
-TIME_1_00_PM = '1:00 PM'
-TIME_4_00_PM = '4:00 PM'
-TIME_4_15_PM = '4:15 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_12_08_PM = DateValues.display_time_string( time( 12, 8 ) )
+TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_4_00_PM = DateValues.display_time_string( time( 16, 0 ) )
+TIME_4_15_PM = DateValues.display_time_string( time( 16, 15 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 class CommittedTime( NamedTuple ):
    start_time: str
@@ -100,7 +101,7 @@ def Test_AttractionHoursAdjustmentForRequestedTime_TestBeforeOpen_ExpectBeforeOp
 
 def Test_AttractionHoursAdjustmentForRequestedTime_TestAfterClose_ExpectAfterClose() -> None:
    result = AttractionItineraryItemScheduler._attraction_hours_adjustment_for_requested_time(
-      '5:30 PM',
+      DateValues.display_time_string( time( 17, 30 ) ),
       duration_seconds=60 * 60,
       attraction_hours=WEEKEND_HOURS )
 
@@ -109,7 +110,7 @@ def Test_AttractionHoursAdjustmentForRequestedTime_TestAfterClose_ExpectAfterClo
 
 def Test_AttractionHoursAdjustmentForRequestedTime_TestOverrunClose_ExpectAfterClose() -> None:
    result = AttractionItineraryItemScheduler._attraction_hours_adjustment_for_requested_time(
-      '4:30 PM',
+      DateValues.display_time_string( time( 16, 30 ) ),
       duration_seconds=60 * 60,
       attraction_hours=WEEKEND_HOURS )
 
@@ -192,7 +193,7 @@ def Test_Schedule_TestCollapsedAttractionWindow_ExpectNoAvailableSlot(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    prepared_window = PreparedScheduleWindow(
       saved_itinerary=SAVED_ITINERARY,
-      window=( DateValues.time_value_in_seconds( '4:20 PM' ), DateValues.time_value_in_seconds( '4:25 PM' ) ),
+      window=( DateValues.time_value_in_seconds( DateValues.display_time_string( time( 16, 20 ) ) ), DateValues.time_value_in_seconds( DateValues.display_time_string( time( 16, 25 ) ) ) ),
       visit_date=VISIT_DATE,
       zoo_operating_hours=OperatingHours.from_schedule_times( TIME_4_00_PM, TIME_4_15_PM ) )
 
@@ -491,7 +492,7 @@ def Test_Schedule_TestShortVisitWindow_ExpectSlotAfterPriorAnimal(
       confirming_attraction_outside_operating_hours=False )
 
    assert result.status == ItineraryErrorType.SUCCESS
-   assert committed_times == [ CommittedTime( TIME_12_30_PM, '1:30 PM' ) ]
+   assert committed_times == [ CommittedTime( TIME_12_30_PM, DateValues.display_time_string( time( 13, 30 ) ) ) ]
 
 
 def Test_Schedule_TestPrepareWindowFailed_ExpectPropagatedResult(

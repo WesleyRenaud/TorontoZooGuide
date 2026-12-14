@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 from typing import Any
 
@@ -24,9 +25,9 @@ from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 AFRICA_SAVANNA = 'Africa Savanna'
 DATE_2026_06_15 = '2026-06-15'
 MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_20_AM = '10:20 AM'
-TIME_9_00_AM = '9:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 
 TARGET_SCHEMA = """
 CREATE TABLE EnclosureViewing (
@@ -188,7 +189,7 @@ def Test_Apply_TestExistingAnimal_ExpectScheduleUpdated(
 
 def Test_Apply_TestMissingAnimalInsertIfMissing_ExpectInserted(
       target_conn: sqlite3.Connection ) -> None:
-   start_time = '11:00 AM'
+   start_time = DateValues.display_time_string( time( 11, 0 ) )
    end_time = DateValues.add_minutes_to_time( start_time, PENGUIN_DURATION_MINUTES )
 
    inserted = ListedScheduleTargetResolver.apply(
@@ -222,7 +223,7 @@ def Test_Apply_TestExistingAnimalInsertIfMissing_ExpectUpdated(
       'insert_itinerary_animal_schedule',
       lambda *_args, **_kwargs: False )
 
-   start_time = '11:30 AM'
+   start_time = DateValues.display_time_string( time( 11, 30 ) )
    end_time = DateValues.add_minutes_to_time( start_time, LION_DURATION_MINUTES )
 
    updated = ListedScheduleTargetResolver.apply(
@@ -260,7 +261,7 @@ def Test_Apply_TestAttractionInsertIfMissing_ExpectInserted(
       'find_saved_itinerary_schedule_item_row',
       lambda _saved, _key: None )
 
-   start_time = '12:00 PM'
+   start_time = DateValues.display_time_string( time( 12, 0 ) )
    end_time = DateValues.add_minutes_to_time( start_time, CAROUSEL_DURATION_MINUTES )
 
    inserted = ListedScheduleTargetResolver.apply(
@@ -307,7 +308,7 @@ def Test_Apply_TestExistingAttraction_ExpectUpdated(
       'find_saved_itinerary_schedule_item_row',
       lambda _saved, _key: None )
 
-   start_time = '1:00 PM'
+   start_time = DateValues.display_time_string( time( 13, 0 ) )
    end_time = DateValues.add_minutes_to_time( start_time, CAROUSEL_DURATION_MINUTES )
 
    updated = ListedScheduleTargetResolver.apply(
@@ -476,7 +477,7 @@ def Test_Apply_TestAttractionInsertIfMissingAlreadyPresent_ExpectUpdated(
       'insert_itinerary_attraction_schedule',
       lambda *_args, **_kwargs: False )
 
-   start_time = '2:00 PM'
+   start_time = DateValues.display_time_string( time( 14, 0 ) )
    end_time = DateValues.add_minutes_to_time( start_time, CAROUSEL_DURATION_MINUTES )
 
    updated = ListedScheduleTargetResolver.apply(

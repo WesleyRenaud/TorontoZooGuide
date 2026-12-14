@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
@@ -25,11 +27,11 @@ from api.walk_graph.viewing_walk_node_id_resolver import ViewingWalkNodeIdResolv
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
-TIME_10_00_AM = '10:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 VISIT_DATE = '2026-06-20'
-ARRIVAL_TIME = '9:30 AM'
-DEPARTURE_TIME = '5:00 PM'
+ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
+DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 
 MAIN_STATION = 'Main Zoomobile Station'
 CANADA_STATION = 'Canadian Domain Zoomobile Station'
@@ -37,7 +39,7 @@ ENTRANCE_NODE_ID = 'n-1'
 LION_WALK_NODE_ID = 'n-2001'
 ONBOARD_NODE_ID = 'n-onboard'
 OFFBOARD_NODE_ID = 'n-offboard'
-ATTRACTION_MODE_START_TIME = '11:00 AM'
+ATTRACTION_MODE_START_TIME = DateValues.display_time_string( time( 11, 0 ) )
 ATTRACTION_MODE_END_TIME = DateValues.add_minutes_to_time( ATTRACTION_MODE_START_TIME, 30 )
 
 UNSCHEDULED_LION = Animal(
@@ -57,7 +59,7 @@ SCHEDULED_LION = Animal(
    x_coord=50.0,
    y_coord=60.0,
    start_time=TIME_10_00_AM,
-   end_time='10:30 AM',
+   end_time=DateValues.display_time_string( time( 10, 30 ) ),
 )
 
 ZOOMOBILE_LEGS = [
@@ -65,7 +67,7 @@ ZOOMOBILE_LEGS = [
       MAIN_STATION,
       CANADA_STATION,
       TIME_10_00_AM,
-      '10:20 AM',
+      DateValues.display_time_string( time( 10, 20 ) ),
       TransportationName.ZOOMOBILE,
       False ),
 ]

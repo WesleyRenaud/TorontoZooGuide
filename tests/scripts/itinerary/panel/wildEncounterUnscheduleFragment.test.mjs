@@ -8,9 +8,10 @@ import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryEr
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const GIRAFFE_ENCOUNTER = 'Giraffe Encounter';
-const TIME_1_00_PM = '1:00 PM';
+const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
 const issueType = ItineraryErrorType.WILD_ENCOUNTER_WILL_UNSCHEDULE_ITEMS;
 
 

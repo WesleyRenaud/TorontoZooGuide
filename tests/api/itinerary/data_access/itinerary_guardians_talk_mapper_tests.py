@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_guardians_talk_mapper import ItineraryGuardiansTalkMapper
 from api.itinerary.data_access.itinerary_guardians_talk_record import ItineraryGuardiansTalkRecord
 from api.shared.date_values import DateValues
@@ -7,7 +9,7 @@ from api.shared.enums.position import Position
 from api.shared.value_conversion import ValueConversion
 
 AFRICAN_LION = 'African Lion'
-TIME_2_00_PM = '2:00 PM'
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 
 def Test_MapRecord_TestRow_ExpectGuardiansTalkRecord() -> None:
    talk_name = AFRICAN_LION

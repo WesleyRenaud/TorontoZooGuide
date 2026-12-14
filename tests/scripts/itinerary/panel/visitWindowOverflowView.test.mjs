@@ -9,14 +9,15 @@ import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/iti
 import { ItineraryVisitWindowOverflowEnd } from '../../../../scripts/shared/enums/itineraryVisitWindowOverflowEnd.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 
 const talkItem = {
    name: 'African Lion',
    location: 'Africa Savanna',
    item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
-   start_time: '10:00 AM',
-   end_time: '10:30 AM',
+   start_time: ZooClockTimeHelper.displayString(10, 0),
+   end_time: ZooClockTimeHelper.displayString(10, 30),
    overflow_end: ItineraryVisitWindowOverflowEnd.ARRIVAL,
 };
 

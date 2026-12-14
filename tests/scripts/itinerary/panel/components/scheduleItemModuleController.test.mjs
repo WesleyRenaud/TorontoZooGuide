@@ -15,6 +15,7 @@ import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineL
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AMUR_TIGER = 'Amur Tiger';
 const GIANT_PANDA = 'Giant Panda';
@@ -307,7 +308,7 @@ test('Test_HandleSchedule_TestSuccess_ExpectDismissed', async () => {
       },
       scheduleTimeFields: {
          getScheduleTimeOptions: () => ({
-            startTime: '12:00 PM',
+            startTime: ZooClockTimeHelper.displayString(12, 0),
             durationMinutes: TimelineLayoutConstants.TIMELINE_SLOT_MINUTES,
          }),
       },

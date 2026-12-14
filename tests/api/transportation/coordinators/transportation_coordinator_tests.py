@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from datetime import time
 from typing import cast
 
 import pytest
@@ -51,8 +52,8 @@ MESSAGE = 'Station closed for maintenance.'
 
 TRANSPORTATION_MODEL = Transportation(
    name=TransportationName.ZOOMOBILE,
-   open_time='10:00 AM',
-   close_time='4:00 PM' )
+   open_time=DateValues.display_time_string( time( 10, 0 ) ),
+   close_time=DateValues.display_time_string( time( 16, 0 ) ) )
 STATION = TransportationStation(
    name=STATION_NAME,
    description='Station',

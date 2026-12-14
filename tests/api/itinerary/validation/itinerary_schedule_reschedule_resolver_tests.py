@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from api.itinerary.data_access.itinerary_event_record import ItineraryEventRecord
@@ -16,11 +18,11 @@ from api.shared.enums import ItineraryEventType
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
-TIME_10_00_AM = '10:00 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_12_00_PM = '12:00 PM'
-TIME_4_15_PM = '4:15 PM'
-TIME_4_30_PM = '4:30 PM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_4_15_PM = DateValues.display_time_string( time( 16, 15 ) )
+TIME_4_30_PM = DateValues.display_time_string( time( 16, 30 ) )
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
@@ -28,8 +30,8 @@ GREVYS_ZEBRA = "Grevy's Zebra"
 CONSERVATION_CAROUSEL = 'Conservation Carousel'
 GRIZZLY_BEAR = 'Grizzly Bear'
 VISIT_DATE = '2026-06-15'
-DEFAULT_ARRIVAL_TIME = '9:30 AM'
-DEFAULT_DEPARTURE_TIME = '5:00 PM'
+DEFAULT_ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
+DEFAULT_DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 ANIMAL_DURATION_MINUTES = 8
 TALK_DURATION_MINUTES = 30
 ENCOUNTER_DURATION_MINUTES = 45
@@ -211,7 +213,7 @@ def Test_NeedsReschedule_TestDepartureCutsOffAttraction_ExpectTrue() -> None:
 
 def Test_NeedsReschedule_TestRemovedWildEncounter_ExpectFalse() -> None:
    animal_start = TIME_10_00_AM
-   encounter_start = '3:30 PM'
+   encounter_start = DateValues.display_time_string( time( 15, 30 ) )
    saved = SavedItinerary(
       date_value=VISIT_DATE,
       arrival_time=DEFAULT_ARRIVAL_TIME,
@@ -303,7 +305,7 @@ def Test_NeedsReschedule_TestLaterArrivalWithoutCutoff_ExpectFalse() -> None:
 
 def Test_NeedsReschedule_TestLaterArrivalCutsOffAnimal_ExpectTrue() -> None:
    saved = _saved( animal_start=TIME_10_00_AM )
-   later_arrival = '10:30 AM'
+   later_arrival = DateValues.display_time_string( time( 10, 30 ) )
    validated = _validated( arrival_time=later_arrival )
    requested_departure_time = saved.departure_time
 
@@ -316,7 +318,7 @@ def Test_NeedsReschedule_TestLaterArrivalCutsOffAnimal_ExpectTrue() -> None:
 
 
 def Test_NeedsReschedule_TestDateChangeEarlyAdmissionToStandardOpen_ExpectTrue() -> None:
-   early_arrival = '9:00 AM'
+   early_arrival = DateValues.display_time_string( time( 9, 0 ) )
    animal_start = DateValues.add_minutes_to_time(
       early_arrival,
       ANIMAL_DURATION_MINUTES )
@@ -337,8 +339,8 @@ def Test_NeedsReschedule_TestDateChangeEarlyAdmissionToStandardOpen_ExpectTrue()
 
 def Test_NeedsReschedule_TestDateChangeShorterCloseCutsOffEveningAnimal_ExpectTrue() -> None:
    saved = _saved(
-      departure_time='8:00 PM',
-      animal_start='6:30 PM' )
+      departure_time=DateValues.display_time_string( time( 20, 0 ) ),
+      animal_start=DateValues.display_time_string( time( 18, 30 ) ) )
    validated = _validated()
    requested_departure_time = '18:00'
 

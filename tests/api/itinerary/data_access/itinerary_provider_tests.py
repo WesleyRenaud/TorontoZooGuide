@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -15,9 +16,9 @@ AFRICA_SAVANNA = 'Africa Savanna'
 AFRICA_ZOOMOBILE_STATION = 'Africa Zoomobile Station'
 CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station'
 DATE_2026_06_15 = '2026-06-15'
-TIME_10_00_AM = '10:00 AM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 ITINERARY_PROVIDER_SCHEMA = """
 CREATE TABLE ItineraryDate (
@@ -179,7 +180,7 @@ def Test_FetchSavedItinerary_TestSavedRows_ExpectPersistedContent(
       talk_start_time,
       talk_duration_minutes )
    encounter_name = 'African Rainforest'
-   encounter_start_time = '2:00 PM'
+   encounter_start_time = DateValues.display_time_string( time( 14, 0 ) )
    encounter_duration_minutes = 45
    encounter_end_time = DateValues.add_minutes_to_time(
       encounter_start_time,

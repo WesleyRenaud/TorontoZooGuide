@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
 
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.wild_encounters.cancellations.wild_encounter_cancellation_input import WildEncounterCancellationInput
 from api.wild_encounters.data_access.wild_encounter_cancellation_provider import WildEncounterCancellationProvider
@@ -11,8 +13,8 @@ from api.wild_encounters.data_access.wild_encounter_cancellation_provider import
 
 KANGAROO = 'Kangaroo'
 OTTER = 'Otter'
-ENCOUNTER_TIME = '3:30 PM'
-SECOND_ENCOUNTER_TIME = '11:00 AM'
+ENCOUNTER_TIME = DateValues.display_time_string( time( 15, 30 ) )
+SECOND_ENCOUNTER_TIME = DateValues.display_time_string( time( 11, 0 ) )
 CANCELLATION_DATE = '2026-06-15'
 OTHER_DATE = '2026-06-20'
 

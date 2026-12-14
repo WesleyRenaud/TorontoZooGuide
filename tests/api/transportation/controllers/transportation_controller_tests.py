@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api_test_support.json_handler_test_double import JsonHandlerTestDouble
 from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
@@ -13,6 +15,7 @@ from api.models.active_transportation_route import ActiveTransportationRoute
 from api.models.transportation import Transportation
 from api.models.transportation_station import TransportationStation
 import api.request_connection_provider as request_connection
+from api.shared.date_values import DateValues
 from api.shared.enums.api_error_type import ApiErrorType
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
@@ -34,8 +37,8 @@ CLOSURE_MESSAGE = 'Closed.'
 def _sample_transportation() -> Transportation:
    return Transportation(
       name=TransportationName.ZOOMOBILE,
-      open_time='10:00 AM',
-      close_time='4:00 PM' )
+      open_time=DateValues.display_time_string( time( 10, 0 ) ),
+      close_time=DateValues.display_time_string( time( 16, 0 ) ) )
 
 
 def _sample_route() -> ActiveTransportationRoute:

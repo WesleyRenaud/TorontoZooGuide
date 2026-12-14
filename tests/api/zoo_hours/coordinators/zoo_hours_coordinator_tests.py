@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 import pytest
 
 from api.models.zoo_hours import ZooHours
 from api.shared.calendar_dates import CalendarDates
+from api.shared.date_values import DateValues
 from api.zoo_hours.coordinators.zoo_hours_coordinator import ZooHoursCoordinator
 from api.zoo_hours.data_access.zoo_hours_provider import ZooHoursProvider
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
@@ -16,10 +18,10 @@ VISIT_MONTH = 'June'
 VISIT_YEAR = 2026
 VISIT_DATE = date( 2026, 6, 15 )
 DATE_KEY = '2026-06-15'
-EARLY_ADMISSION = '9:00 AM'
-OPEN_TIME = '9:30 AM'
-LAST_ADMISSION = '6:00 PM'
-CLOSE_TIME = '6:30 PM'
+EARLY_ADMISSION = DateValues.display_time_string( time( 9, 0 ) )
+OPEN_TIME = DateValues.display_time_string( time( 9, 30 ) )
+LAST_ADMISSION = DateValues.display_time_string( time( 18, 0 ) )
+CLOSE_TIME = DateValues.display_time_string( time( 18, 30 ) )
 
 ZOO_HOURS = ZooHours(
    date=DATE_KEY,

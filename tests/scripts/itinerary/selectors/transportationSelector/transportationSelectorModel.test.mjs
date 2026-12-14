@@ -6,10 +6,11 @@ import { TransportationStationNameResolver } from '../../../../../scripts/itiner
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleItemKind.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
-const TIME_10_00_AM = '10:00 AM';
-const TIME_4_00_PM = '4:00 PM';
+const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
+const TIME_4_00_PM = ZooClockTimeHelper.displayString(16, 0);
 
 test('Test_IsTransitTransportationHandledForDayPlanner_TestBulkEvaluated_ExpectTrue', () => {
    const row = {
@@ -270,7 +271,7 @@ test('Test_IsTransitTransportationHandledForDayPlanner_TestAttractionWindow_Expe
       name: 'Zoomobile',
       added_as_attraction: true,
       start_time: TIME_10_00_AM,
-      end_time: '10:30 AM',
+      end_time: ZooClockTimeHelper.displayString(10, 30),
    };
 
    const handled = TransportationSelectorModel.isTransitTransportationHandledForDayPlanner(row);

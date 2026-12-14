@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -17,8 +18,8 @@ from api.shared.enums.position import Position
 from api.walk_graph.domain.walk_graph import WalkGraph
 
 DATE_2026_07_11 = '2026-07-11'
-TIME_6_00_PM = '6:00 PM'
-TIME_9_00_AM = '9:00 AM'
+TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 
 EMPTY_GRAPH: WalkGraph = {
    'map_width_px': 100,
@@ -54,8 +55,8 @@ WINDOW_PREP = BulkScheduleWindowPrep(
             exhibit='Canadian Domain',
             old_likelihood=None,
             new_likelihood=100,
-            start_time='11:00 AM',
-            end_time='11:08 AM',
+            start_time=DateValues.display_time_string( time( 11, 0 ) ),
+            end_time=DateValues.display_time_string( time( 11, 8 ) ),
          ),
       ],
    ),

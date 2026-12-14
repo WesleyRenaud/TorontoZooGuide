@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -16,14 +17,15 @@ from api.itinerary.operations.all_itinerary_items_unscheduler import AllItinerar
 from api.itinerary.results.itinerary_save_result import ItinerarySaveResult
 from api.itinerary.scheduling.items.itinerary_save_result_builder import ItinerarySaveResultBuilder
 from api.models import Animal, Attraction
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType, ItineraryEventType, Position
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
 DATE_2026_06_15 = '2026-06-15'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 CAROUSEL = 'Conservation Carousel'
 ITINERARY_CONTEXT = { 'visit_date_temp': 20.0 }
@@ -36,8 +38,8 @@ SCHEDULED_SAVED_ITINERARY = SavedItinerary(
       ItineraryAnimalRecord(
          species=AFRICAN_LION,
          exhibit=AFRICA_SAVANNA,
-         start_time='10:00 AM',
-         end_time='10:08 AM',
+         start_time=DateValues.display_time_string( time( 10, 0 ) ),
+         end_time=DateValues.display_time_string( time( 10, 8 ) ),
       ),
    ],
    attraction_rows=[
@@ -45,15 +47,15 @@ SCHEDULED_SAVED_ITINERARY = SavedItinerary(
          attraction=CAROUSEL,
          old_likelihood=None,
          new_likelihood=None,
-         start_time='11:00 AM',
-         end_time='11:20 AM',
+         start_time=DateValues.display_time_string( time( 11, 0 ) ),
+         end_time=DateValues.display_time_string( time( 11, 20 ) ),
       ),
    ],
    event_rows=[
       ItineraryEventRecord(
          event_type=ItineraryEventType.LUNCH,
-         start_time='12:00 PM',
-         end_time='12:30 PM',
+         start_time=DateValues.display_time_string( time( 12, 0 ) ),
+         end_time=DateValues.display_time_string( time( 12, 30 ) ),
       ),
    ],
 )

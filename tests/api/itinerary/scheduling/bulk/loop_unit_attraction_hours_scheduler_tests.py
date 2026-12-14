@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 from typing import NamedTuple
 
@@ -29,21 +30,21 @@ AUSTRALASIA_PAVILION = 'Australasia Pavilion'
 CONSERVATION_CAROUSEL = 'Conservation Carousel'
 EURASIA_WILDS = 'Eurasia Wilds'
 SOUTHERN_HAIRY_NOSED_WOMBAT = 'Southern Hairy-Nosed Wombat'
-TIME_10_00_AM = '10:00 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_11_30_AM = '11:30 AM'
-TIME_12_00_PM = '12:00 PM'
-TIME_12_30_PM = '12:30 PM'
-TIME_1_00_PM = '1:00 PM'
-TIME_1_08_PM = '1:08 PM'
-TIME_3_00_PM = '3:00 PM'
-TIME_4_00_PM = '4:00 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_5_30_PM = '5:30 PM'
-TIME_6_00_PM = '6:00 PM'
-TIME_6_30_PM = '6:30 PM'
-TIME_9_00_AM = '9:00 AM'
-TIME_9_30_AM = '9:30 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_1_08_PM = DateValues.display_time_string( time( 13, 8 ) )
+TIME_3_00_PM = DateValues.display_time_string( time( 15, 0 ) )
+TIME_4_00_PM = DateValues.display_time_string( time( 16, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_5_30_PM = DateValues.display_time_string( time( 17, 30 ) )
+TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
+TIME_6_30_PM = DateValues.display_time_string( time( 18, 30 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 class ViewingSpotKey( NamedTuple ):
    species: str
@@ -55,13 +56,13 @@ SPLASH_ISLAND = 'Splash Island'
 KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
 SPLASH_OPEN_SECONDS = DateValues.time_value_in_seconds( TIME_12_00_PM )
 SPLASH_CLOSE_SECONDS = DateValues.time_value_in_seconds( TIME_5_00_PM )
-ZOO_CLOSE_SECONDS = DateValues.time_value_in_seconds( '7:00 PM' )
+ZOO_CLOSE_SECONDS = DateValues.time_value_in_seconds( DateValues.display_time_string( time( 19, 0 ) ) )
 TINY_TOUR_END_SECONDS = DateValues.time_value_in_seconds( TIME_11_30_AM )
-HYENA_TALK_START_SECONDS = DateValues.time_value_in_seconds( '2:00 PM' )
+HYENA_TALK_START_SECONDS = DateValues.time_value_in_seconds( DateValues.display_time_string( time( 14, 0 ) ) )
 KANGAROO_CLOSE_TIGHT_SECONDS = DateValues.time_value_in_seconds( TIME_12_30_PM )
 CAMEL_TALK_START_SECONDS = DateValues.time_value_in_seconds( TIME_12_30_PM )
 CAMEL_TALK_END_SECONDS = DateValues.time_value_in_seconds( TIME_1_00_PM )
-CAMEL_ENCOUNTER_START_SECONDS = DateValues.time_value_in_seconds( '3:30 PM' )
+CAMEL_ENCOUNTER_START_SECONDS = DateValues.time_value_in_seconds( DateValues.display_time_string( time( 15, 30 ) ) )
 GREENHOUSE = 'Greenhouse'
 
 DURATION_SECONDS_BY_STOP: dict[ int, int ] = {}
@@ -457,7 +458,7 @@ def Test_Schedule_TestLatePlaceZoomobile_ExpectRightAlignedBeforeDeadline(
 
    assert unscheduled == []
    assert cursor == SPLASH_OPEN_SECONDS
-   assert slot_sink.slots == [ ( zoomobile, '10:45 AM', TIME_12_00_PM ) ]
+   assert slot_sink.slots == [ ( zoomobile, DateValues.display_time_string( time( 10, 45 ) ), TIME_12_00_PM ) ]
 
 
 def Test_Schedule_TestWeaveAnimalsAroundWalkThru_ExpectBeforeAfterOrdering(

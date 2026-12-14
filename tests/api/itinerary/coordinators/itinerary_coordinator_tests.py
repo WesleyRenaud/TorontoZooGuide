@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
 import pytest
 
@@ -34,16 +36,17 @@ from api.itinerary.validation.itinerary_departure_time_validator import Itinerar
 from api.itinerary.warnings.early_admission_warning_builder import EarlyAdmissionWarningBuilder
 from api.itinerary.warnings.short_visit_warning_builder import ShortVisitWarningBuilder
 from api.models import Itinerary
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.types import Types
 from api.zoo_hours.data_access.zoo_hours_provider import ZooHoursProvider
 
-TIME_2_10_PM = '2:10 PM'
-TIME_9_50_AM = '9:50 AM'
+TIME_2_10_PM = DateValues.display_time_string( time( 14, 10 ) )
+TIME_9_50_AM = DateValues.display_time_string( time( 9, 50 ) )
 
 ITINERARY_DATE = '2026-06-15'
-ARRIVAL_TIME = '10:00 AM'
-DEPARTURE_TIME = '4:00 PM'
+ARRIVAL_TIME = DateValues.display_time_string( time( 10, 0 ) )
+DEPARTURE_TIME = DateValues.display_time_string( time( 16, 0 ) )
 WARNING_TYPE = 'arrivalDepartureTooClose'
 VISIT_DATE_TEMP = 22.0
 LION_SPECIES = 'African Lion'
@@ -822,7 +825,7 @@ def Test_SetArrivalTime_TestOverflowConfirmedThenShortVisit_ExpectTooCloseWithou
       lambda items, kept, arrival, departure: VisitWindowOverflowResolution(
          kept_items=[],
          dropped_items=[],
-         arrival_time='3:30 PM',
+         arrival_time=DateValues.display_time_string( time( 15, 30 ) ),
          departure_time=departure ) )
    monkeypatch.setattr(
       VisitWindowOverflowChangeApplier,

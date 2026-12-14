@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -7,6 +8,7 @@ import pytest
 from api.itinerary.data_access.clear_itinerary_provider import ClearItineraryProvider
 from api.itinerary.data_access.itinerary_provider import ItineraryProvider
 from api.itinerary.data_access.itinerary_status_provider import ItineraryStatusProvider
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 
 
@@ -135,8 +137,8 @@ CREATE TABLE TransportationAnimal (
 """
 
 ITINERARY_DATE = '2026-06-15'
-ARRIVAL_TIME = '9:30 AM'
-DEPARTURE_TIME = '5:00 PM'
+ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
+DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 LION_SPECIES = 'African Lion'
 LION_EXHIBIT = 'Africa Savanna'
 SUPPRESSABLE_STATUS = ItineraryErrorType.ARRIVAL_DEPARTURE_TOO_CLOSE
