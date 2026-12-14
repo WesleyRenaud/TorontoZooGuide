@@ -24,7 +24,7 @@ AMUR_TIGER = 'Amur Tiger'
 DOMESTIC_GOAT = 'Domestic Goat'
 GIRAFFE_HOUSE = 'Giraffe House'
 OTHER_CLOCK = DateValues.display_time_string( time( 11, 0 ) )
-SET_THE_SCHEDULE_FOR_NOVEMBER_5_2026 = 'Set the schedule for November 5, 2026.'
+SET_THE_SCHEDULE_FOR_NOVEMBER_5_2026 = f'Set the schedule for { DateValues.display_date_string( date( 2026, 11, 5 ) ) }.'
 WEST_CAUCASIAN_TUR = 'West Caucasian tur'
 
 class WeekdayFlags( NamedTuple ):
@@ -721,7 +721,7 @@ def Test_CheckSchedules_TestWebsiteWindowLonger_ExpectWindowFixed(
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 1 ) in output
    assert photo in output
    assert CheckReport.text( 'checks.setScheduleFrom' ) in output
-   assert 'November 5, 2026 through November 12, 2026.' in output
+   assert f'{ DateValues.display_date_string( date( 2026, 11, 5 ) ) } through { DateValues.display_date_string( date( 2026, 11, 12 ) ) }.' in output
    assert f'{ CheckReport.text( "format.bulletItem" ) }{ CLOCK } Thu' in output
    assert CheckReport.text( 'checks.websiteDatesNotInApp' ) not in output
    assert CheckReport.text( 'checks.appDatesNotOnWebsite' ) not in output

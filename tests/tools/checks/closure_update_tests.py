@@ -4,6 +4,7 @@ from datetime import date
 from typing import NamedTuple
 
 from api.models.update import Update
+from api.shared.date_values import DateValues
 from api.updates.domain.update_type import UpdateType
 from tools.checks.closure_update import ClosureUpdate
 from tools.checks.closure_update_builder import ClosureUpdateBuilder
@@ -76,7 +77,7 @@ def Test_Build_TestSoonerEnd_ExpectExtension() -> None:
    assert dates( plan.extended ) == [
       ClosureUpdateDates( PATHWAY_IS_CLOSED, date( 2026, 5, 3 ), HORIZON ),
    ]
-   assert 'Extended the update through December 11, 2026.' in plan.extended[ 0 ].extended_line()
+   assert f'Extended the update through { DateValues.display_date_string( date( 2026, 12, 11 ) ) }.' in plan.extended[ 0 ].extended_line()
    assert plan.added == []
    assert plan.ended == []
 
@@ -202,7 +203,7 @@ def Test_Build_TestMonthEndOnANamedDay_ExpectTrimmed() -> None:
 
 
 def Test_Build_TestNamedEndBeforeToday_ExpectNoAddition() -> None:
-   title = 'The VR station is closed through November 10, 2026.'
+   title = f'The VR station is closed through { DateValues.display_date_string( date( 2026, 11, 10 ) ) }.'
 
    plan = ClosureUpdateBuilder.build(
       [ notice( title ) ],
@@ -225,7 +226,7 @@ def Test_AddedLine_TestDescription_ExpectNoticeText() -> None:
 
    assert TUESDAY_NOVEMBER_17 in line
    assert THE_INDO_MALAYA_PAVILION_WILL_OPEN_LATE in line
-   assert 'Set the update for November 17, 2026.' in line
+   assert f'Set the update for { DateValues.display_date_string( date( 2026, 11, 17 ) ) }.' in line
    assert 'through' not in line
 
 
@@ -240,7 +241,7 @@ def Test_ExtendedLine_TestDescription_ExpectTitleAndEnd() -> None:
 
    assert line.startswith( EURASIA_WILDS_LOOP_PATHWAY_CLOSURE )
    assert A_PORTION_OF_THE_PATHWAY_IS_CLOSED not in line
-   assert 'Extended the update through December 17, 2026.' in line
+   assert f'Extended the update through { DateValues.display_date_string( date( 2026, 12, 17 ) ) }.' in line
 
 
 def Test_AddedLine_TestSeveralDays_ExpectThrough() -> None:
@@ -252,5 +253,5 @@ def Test_AddedLine_TestSeveralDays_ExpectThrough() -> None:
    )
    line = update.added_line()
 
-   assert 'Set the update from June 2, 2026 through June 4, 2026.' in line
+   assert f'Set the update from { DateValues.display_date_string( date( 2026, 6, 2 ) ) } through { DateValues.display_date_string( date( 2026, 6, 4 ) ) }.' in line
 

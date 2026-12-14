@@ -8,6 +8,7 @@ from typing import NamedTuple
 
 import pytest
 
+from api.shared.date_values import DateValues
 from tools.checks.check_report import CheckReport
 from tools.checks.seasonal_restaurant_closure_checker import SeasonalRestaurantClosureChecker as CHECKER
 from tools.checks.seasonal_restaurant_comparison import SeasonalRestaurantComparison
@@ -210,7 +211,7 @@ def Test_CheckSchedules_TestWebsiteOnly_ExpectClosedForSeason(
    assert f'  { SAVANNA }' in output
    assert 'images/details/restaurants/savanna-snack-bar.png' in output
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) in output
-   assert 'April 30, 2027' in output
+   assert DateValues.display_date_string( date( 2027, 4, 30 ) ) in output
    assert _season_row( database, SAVANNA ) == SeasonClosure( 1, TODAY.isoformat(), DATE_2027_04_30, 1 )
    assert AFRICA not in output
    assert CheckReport.category_line( 'checks.closedForSeasonWebsiteOnly', 1 ) in output
@@ -499,7 +500,7 @@ def Test_CheckSchedules_TestDifferentRestaurantsClosed_ExpectBothCorrected(
    assert f'  { AFRICA }' in output
    assert CheckReport.text( 'checks.setOpenForSeason' ) in output
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) in output
-   assert 'March 22, 2026' in output
+   assert DateValues.display_date_string( date( 2026, 3, 22 ) ) in output
    assert _season_row( database, SAVANNA ) == None
    assert _season_row( database, AFRICA ) == SeasonClosure( 1, RAMP_UP.isoformat(), '2026-03-22', 1 )
    assert CheckReport.category_line( 'checks.closedForSeasonAppOnly', 1 ) in output
@@ -563,7 +564,7 @@ def Test_CheckSchedules_TestCocoaFlowWebsiteOnly_ExpectDetailImage(
    assert 'images/details/restaurants/cocoa-flow.png' in output
    assert '  Cocoa Flow · Front Courtyard' in output
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) in output
-   assert 'February 28, 2027' in output
+   assert DateValues.display_date_string( date( 2027, 2, 28 ) ) in output
    assert _season_row( database, COCOA ) == SeasonClosure( 1, TODAY.isoformat(), '2027-02-28', 1 )
 
 
@@ -587,7 +588,7 @@ def Test_CheckSchedules_TestSeasonEndToday_ExpectExtendedOneWeek(
 
    assert result == 0
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) in output
-   assert 'May 8, 2027' in output
+   assert DateValues.display_date_string( date( 2027, 5, 8 ) ) in output
    assert _season_row( database, SAVANNA ) == SeasonClosure( 1, start, '2027-05-08', 1 )
    assert CheckReport.category_line( 'checks.closedForSeasonReturningSoon', 1 ) in output
 

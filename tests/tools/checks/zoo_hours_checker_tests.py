@@ -16,7 +16,7 @@ from tools.checks.website_page import WebsitePage
 from tools.checks.zoo_hours_checker import ZooHoursChecker as zoo_hours_checker
 from tools.checks.zoo_hours_page import ZooHoursPage
 
-NOW_THROUGH_TUESDAY_NOVEMBER_3_2026 = 'Now Through - Tuesday, November 3, 2026'
+NOW_THROUGH_TUESDAY_NOVEMBER_3_2026 = f'Now Through - { DateValues.format_display_weekday( date( 2026, 11, 3 ) ) }'
 TIME_09_30 = '09:30'
 TIME_11_00 = '11:00'
 TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
@@ -159,7 +159,7 @@ def _row(
 def Test_Parse_TestPublishedParagraph_ExpectChristmasOverride() -> None:
    page = (
       '<div id="currenthours"></div>'
-      '<p class="centered"><strong style="font-weight:900;">Now Through - Friday, March 12, 2027</strong><br />'
+      f'<p class="centered"><strong style="font-weight:900;">Now Through - { DateValues.format_display_weekday( date( 2027, 3, 12 ) ) }</strong><br />'
       'Daily&nbsp;9:30am - 4:30pm*<br />'
       '*Last admission 1 hour before closing.<br />'
       '🎅Friday, December 25 11:00am - 4:00pm*</p>'
@@ -196,7 +196,7 @@ def Test_CheckLists_TestMatchingHours_ExpectNoIssues(
          ZooHoursRow( date( 2026, 11, 2 ), None, TIME_11_00, TIME_14_00, TIME_15_00 ),
       ],
    )
-   _install_page( monkeypatch, _page( 'Now Through - Wednesday, November 4, 2026' ) )
+   _install_page( monkeypatch, _page( f'Now Through - { DateValues.format_display_weekday( date( 2026, 11, 4 ) ) }' ) )
 
    result, output = _check( database, TODAY, capsys )
 
@@ -217,7 +217,7 @@ def Test_CheckLists_TestWebsiteOnly_ExpectWebsiteMiss(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
    _write_database( database, [ ZooHoursRow( TODAY, *WINTER ) ] )
-   _install_page( monkeypatch, _page( 'Now Through - Friday, November 6, 2026' ) )
+   _install_page( monkeypatch, _page( f'Now Through - { DateValues.format_display_weekday( date( 2026, 11, 6 ) ) }' ) )
 
    result, output = _check( database, TODAY, capsys )
 
@@ -303,7 +303,7 @@ def Test_CheckLists_TestChristmasException_ExpectMatched(
    _install_page(
       monkeypatch,
       _page(
-         'Thursday, December 24, 2026 Through Saturday, December 26, 2026',
+         f'{ DateValues.format_display_weekday( date( 2026, 12, 24 ) ) } Through { DateValues.format_display_weekday( date( 2026, 12, 26 ) ) }',
          exceptions=[ '🎅Friday, December 25 11:00am - 4:00pm*' ],
       ),
    )

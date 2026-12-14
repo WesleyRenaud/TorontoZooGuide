@@ -33,6 +33,12 @@ class PythonUnitTestStyle():
    DISPLAY_CLOCK_ORACLES = frozenset( {
       'tests/api/shared/date_values_tests.py',
    } )
+   DISPLAY_DATE_RE = re.compile(
+      r'(?<![A-Za-z])(?:January|February|March|April|May|June|July|August|'
+      r'September|October|November|December) \d{1,2}, \d{4}' )
+   DISPLAY_DATE_ORACLES = frozenset( {
+      'tests/api/shared/date_values_tests.py',
+   } )
    FIXTURE_DATE_RE = re.compile( r'^\d{4}-\d{2}-\d{2}$' )
    FIXTURE_SQL_RE = re.compile(
       r'\b(?:SELECT|INSERT|UPDATE|DELETE|FROM|VALUES)\b',
@@ -681,6 +687,35 @@ class PythonUnitTestStyle():
 
 
    @classmethod
+   def check_display_dates( cls, test_path: Path, tree: ast.AST ) -> list[ str ]:
+      display_path = cls.get_display_path( test_path )
+
+      if display_path in cls.DISPLAY_DATE_ORACLES:
+         return []
+
+      skipped = cls.docstring_constant_ids( tree )
+      violations: list[ str ] = []
+
+      for node in ast.walk( tree ):
+         if (
+               not isinstance( node, ast.Constant )
+               or not isinstance( node.value, str )
+               or id( node ) in skipped ):
+            continue
+
+         for match in cls.DISPLAY_DATE_RE.finditer( node.value ):
+            line = node.lineno + node.value.count( '\n', 0, match.start() )
+            violations.append( AppStringProvider.format(
+               'lint.messages.handwrittenDisplayDate',
+               path=display_path,
+               line=line,
+               value=repr( match.group( 0 ) ),
+               helper='DateValues.display_date_string' ) )
+
+      return violations
+
+
+   @classmethod
    def check_repeated_fixture_literals( cls, test_path: Path, tree: ast.AST ) -> list[ str ]:
       display_path = cls.get_display_path( test_path )
       grouped: dict[ str, list[ ast.Constant ] ] = {}
@@ -860,6 +895,7 @@ class PythonUnitTestStyle():
             continue
 
          violations.extend( cls.check_display_clocks( path, tree ) )
+         violations.extend( cls.check_display_dates( path, tree ) )
          violations.extend( cls.check_repeated_fixture_literals( path, tree ) )
          violations.extend( cls.check_test_function_names( path, tree ) )
          violations.extend( cls.check_test_spacing( path, file_texts[ path ], tree ) )

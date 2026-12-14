@@ -11,6 +11,7 @@ from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
 from api.animals.domain.temporary_off_display_animal import TemporaryOffDisplayAnimal
 from api.animals.status.animal_viewing_alert import AnimalViewingAlert
 from api.models import Update
+from api.shared.date_values import DateValues
 from api.updates.domain.update_type import UpdateType
 from tools.checks.animal_detail_image import AnimalDetailImage
 from tools.checks.check_report import CheckReport
@@ -535,7 +536,7 @@ def Test_CheckSchedules_TestLaterEnd_ExpectExtendedAlert(
 
    output = capsys.readouterr().out
    assert result == 0
-   assert 'Extended the viewing alert through December 14, 2026.' in output
+   assert f'Extended the viewing alert through { DateValues.display_date_string( date( 2026, 12, 14 ) ) }.' in output
    assert UPDATED_THE_VIEWING_ALERT not in output
    assert SENTENCE not in output
    assert stored_alerts( database_path ) == [

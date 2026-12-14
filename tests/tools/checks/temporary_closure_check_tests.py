@@ -7,6 +7,7 @@ from typing import NamedTuple
 
 import pytest
 
+from api.shared.date_values import DateValues
 from api.shared.enums.item_type import ItemType
 from tools.checks.attraction_temporary_closure_checker import AttractionTemporaryClosureChecker
 from tools.checks.check_report import CheckReport
@@ -386,7 +387,7 @@ def Test_CheckSchedules_TestNamedDay_ExpectThatDayOnly(
    message = notice( html, WILDLIFE_HEALTH_SCIENCE_CENTRE )
 
    assert result == 0
-   assert 'December 9, 2026' in output
+   assert DateValues.display_date_string( date( 2026, 12, 9 ) ) in output
    assert overrides( database_path ) == [
       ScheduleOverride( WILDLIFE_HEALTH_SCIENCE_CENTRE, DATE_2026_12_09, DATE_2026_12_09, 1, message ),
    ]

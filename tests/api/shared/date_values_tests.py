@@ -216,6 +216,12 @@ def Test_DisplayTimeString_TestOnTheHour_ExpectDisplayClock() -> None:
    assert display == TIME_10_00_AM
 
 
+def Test_DisplayDateString_TestMonthDayYear_ExpectDisplayDate() -> None:
+   display = DateValues.display_date_string( date( 2026, 6, 15 ) )
+
+   assert display == JUNE_15_2026
+
+
 def Test_DisplayTimeString_TestWithSeconds_ExpectSecondsKept() -> None:
    parsed = DateValues.parse_time_value( TEXT_1_45_30_PM )
 

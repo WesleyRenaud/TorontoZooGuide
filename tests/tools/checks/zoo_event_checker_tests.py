@@ -12,6 +12,7 @@ import pytest
 from api.events.operations.event_image_writer import EventImageWriter
 from api.models import Event
 from api.shared.date_span import DateSpan
+from api.shared.date_values import DateValues
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 from tools.checks.website_zoo_event import WebsiteZooEvent
@@ -145,8 +146,8 @@ def Test_Window_TestPageSeason_ExpectRolledEnd() -> None:
 
 def Test_Window_TestCurrentPageRange_ExpectRangeContainingToday() -> None:
    found = WebsiteZooEvent.choose_range(
-      'Display Period: April 1, 2027 – April 25, 2027. '
-      'Entry Period: October 6, 2026 – December 7, 2026.',
+      f'Display Period: { DateValues.display_date_string( date( 2027, 4, 1 ) ) } – { DateValues.display_date_string( date( 2027, 4, 25 ) ) }. '
+      f'Entry Period: { DateValues.display_date_string( date( 2026, 10, 6 ) ) } – { DateValues.display_date_string( date( 2026, 12, 7 ) ) }.',
       TODAY,
    )
 

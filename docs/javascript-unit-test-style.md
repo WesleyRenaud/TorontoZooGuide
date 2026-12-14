@@ -96,7 +96,12 @@ that method keep the literal they assert. A clock that method cannot produce
 (`0:00 AM`, `13:00 PM`) stays written out, as does website text such as
 `9:30am`.
 
-An ISO date (`2026-06-15`) or any other single-line phrase may appear as a
+A display date (`June 15, 2026`, including one inside a longer phrase) is
+built with `VisitDateFormatter.displayMonthDayYear`. The tests for that
+method keep the literal they assert. An ISO date (`2026-06-15`) stays the
+date key.
+
+A date key (`2026-06-15`) or any other single-line phrase may appear as a
 literal only once in a test file. That one occurrence is a module-level
 constant, placed with the other file constants before helpers and tests. Every
 later use refers to the name. A string used once may stay inline. SQL and

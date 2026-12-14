@@ -8,6 +8,7 @@ from typing import NamedTuple
 
 import pytest
 
+from api.shared.date_values import DateValues
 from tools.checks.check_report import CheckReport
 from tools.checks.seasonal_gift_shop_closure_checker import SeasonalGiftShopClosureChecker as CHECKER
 from tools.checks.website_page import WebsitePage
@@ -228,7 +229,7 @@ def Test_CheckSchedules_TestRampDownWebsiteOnly_ExpectClosedForSeason(
    assert f'  { KIOSK }' in output
    assert 'images/details/gift-shops/savanna-shop.png' in output
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) in output
-   assert 'March 31, 2027' in output
+   assert DateValues.display_date_string( date( 2027, 3, 31 ) ) in output
    assert _season_row( database, KIOSK ) == SeasonClosure( 1, TODAY.isoformat(), DATE_2027_03_31, 1 )
    assert ZOOTIQUE not in output
    assert CheckReport.category_line( 'checks.closedForSeasonWebsiteOnly', 1 ) in output
@@ -457,7 +458,7 @@ def Test_CheckSchedules_TestDifferentGiftShopsClosed_ExpectBothCorrected(
    assert f'  { ZOOTIQUE } · Front Courtyard' in output
    assert CheckReport.text( 'checks.setOpenForSeason' ) in output
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) in output
-   assert 'March 22, 2026' in output
+   assert DateValues.display_date_string( date( 2026, 3, 22 ) ) in output
    assert _season_row( database, KIOSK ) == None
    assert _season_row( database, ZOOTIQUE ) == SeasonClosure( 1, RAMP_UP.isoformat(), '2026-03-22', 1 )
    assert CheckReport.category_line( 'checks.closedForSeasonReturningSoon', 1 ) in output
@@ -509,7 +510,7 @@ def Test_CheckSchedules_TestSeasonEndToday_ExpectExtendedOneWeek(
 
    assert result == 0
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) in output
-   assert 'May 8, 2027' in output
+   assert DateValues.display_date_string( date( 2027, 5, 8 ) ) in output
    assert _season_row( database, KIOSK ) == SeasonClosure( 1, start, '2027-05-08', 1 )
 
 

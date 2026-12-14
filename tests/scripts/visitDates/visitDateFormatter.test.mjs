@@ -46,6 +46,13 @@ test('Test_FormatLong_TestInvalid_ExpectEmpty', () => {
 });
 
 
+test('Test_DisplayMonthDayYear_TestParts_ExpectMonthDayYear', () => {
+   const display = VisitDateFormatter.displayMonthDayYear(2026, 6, 15);
+
+   assert.equal(display, JUNE_15_2026);
+});
+
+
 test('Test_FormatMonthDayYear_TestIso_ExpectMonthDayYear', () => {
    const formatted = VisitDateFormatter.formatMonthDayYear(_ISO);
 

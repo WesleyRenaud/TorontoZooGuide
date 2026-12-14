@@ -266,17 +266,22 @@ class DateValues:
 
 
    @staticmethod
+   def display_date_string( value: date ) -> str:
+      return AppStringProvider.format(
+         'format.pair',
+         first=f'{ value.strftime( "%B" ) } { value.day }',
+         second=value.year,
+      )
+
+
+   @staticmethod
    def format_display_date_value( value: Types.DateInput ) -> str | None:
       parsed_date = DateValues.parse_date_value( value )
 
       if parsed_date == None:
          return None
 
-      return AppStringProvider.format(
-         'format.pair',
-         first=f'{ parsed_date.strftime( "%B" ) } { parsed_date.day }',
-         second=parsed_date.year,
-      )
+      return DateValues.display_date_string( parsed_date )
 
 
    @staticmethod
@@ -289,7 +294,7 @@ class DateValues:
       return AppStringProvider.format(
          'format.pair',
          first=calendar.day_name[ parsed_date.weekday() ],
-         second=DateValues.format_display_date_value( parsed_date ),
+         second=DateValues.display_date_string( parsed_date ),
       )
 
 

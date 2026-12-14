@@ -10,6 +10,7 @@ from typing import NamedTuple
 import pytest
 
 from api.app_string_provider import AppStringProvider
+from api.shared.date_values import DateValues
 from tools.checks.animal_detail_image import AnimalDetailImage
 from tools.checks.attraction_detail_image import AttractionDetailImage
 from tools.checks.check_email_renderer import CheckEmailRenderer
@@ -230,7 +231,7 @@ def Test_RenderHtml_TestClosureUpdate_ExpectOwnTab() -> None:
 
       { CheckReport.category_line( 'checks.windowsDoNotAlign', 1 ) }
         Indo-Malaya Pavilion Construction
-          Extended the update through December 14, 2026.
+          Extended the update through { DateValues.display_date_string( date( 2026, 12, 14 ) ) }.
 
       { CheckReportParser.format_counts( closure_updates=1 ) }
 
@@ -322,7 +323,7 @@ def Test_RenderHtml_TestCorrectedOffDisplay_ExpectPhotoExhibitAndCorrection() ->
       { CheckReport.category_line( 'checks.offForSeasonWebsiteOnly', 1 ) }
         { AppStringProvider.format( 'format.middleDotPair', first="Harris's Hawk", second='Kids Zoo' ) }
           { CheckReport.text( 'checks.photo' ) }{ photo }
-          { CheckReport.text( 'checks.setOffDisplayForSeasonFrom' ) }November 7, 2026{ CheckReport.text( 'checks.dateThrough' ) }March 31, 2027{ CheckReport.text( 'checks.period' ) }
+          { CheckReport.text( 'checks.setOffDisplayForSeasonFrom' ) }{ DateValues.display_date_string( date( 2026, 11, 7 ) ) }{ CheckReport.text( 'checks.dateThrough' ) }{ DateValues.display_date_string( date( 2027, 3, 31 ) ) }{ CheckReport.text( 'checks.period' ) }
 
       { CheckReport.category_line( 'checks.offForSeasonAppOnly', 0 ) }
 
@@ -349,9 +350,9 @@ def Test_RenderHtml_TestCorrectedOffDisplay_ExpectPhotoExhibitAndCorrection() ->
    assert 'white-space:nowrap' in html
    assert (
       CheckReport.text( 'checks.setOffDisplayForSeasonFrom' )
-      + 'November 7, 2026'
+      + DateValues.display_date_string( date( 2026, 11, 7 ) )
       + CheckReport.text( 'checks.dateThrough' )
-      + 'March 31, 2027'
+      + DateValues.display_date_string( date( 2027, 3, 31 ) )
       + CheckReport.text( 'checks.period' )
    ) in html
    assert CheckReport.text( 'checks.photo' ) not in html
@@ -396,7 +397,7 @@ def Test_RenderHtml_TestAttractionChecks_ExpectSecondTabAndOneSection() -> None:
       { CheckReport.category_line( 'checks.closedForSeasonWebsiteOnly', 1 ) }
         { AppStringProvider.format( 'format.middleDotPair', first='Splash Island', second='Discovery Zone' ) }
           { CheckReport.text( 'checks.photo' ) }{ AttractionDetailImage.source( 'Splash Island' ) }
-          { CheckReport.text( 'checks.setClosedForSeasonFrom' ) }November 8, 2026 through April 30, 2027.
+          { CheckReport.text( 'checks.setClosedForSeasonFrom' ) }{ DateValues.display_date_string( date( 2026, 11, 8 ) ) } through { DateValues.display_date_string( date( 2027, 4, 30 ) ) }.
 
       { CheckReport.heading( 'attractionList', date( 2026, 11, 8 ) ) }
 
@@ -447,7 +448,7 @@ def Test_RenderHtml_TestRestaurantAndGiftShopChecks_ExpectOneSectionEach() -> No
 
       { CheckReport.category_line( 'checks.closedForSeasonWebsiteOnly', 1 ) }
         Cocoa Flow
-          { CheckReport.text( 'checks.setClosedForSeasonFrom' ) }November 9, 2026 through February 28, 2027.
+          { CheckReport.text( 'checks.setClosedForSeasonFrom' ) }{ DateValues.display_date_string( date( 2026, 11, 9 ) ) } through { DateValues.display_date_string( date( 2027, 2, 28 ) ) }.
 
       { CheckReport.heading( 'seasonalRestaurant', date( 2026, 11, 9 ) ) }
 
@@ -716,7 +717,7 @@ def Test_RenderHtml_TestIssues_ExpectStyledDetails() -> None:
    assert CheckReport.text( 'checks.appOnly' ) not in html
    assert CheckReportParser.format_detected( 1, 0 ) in html
    assert CheckReportParser.format_fixed_count( 0 ) not in html
-   assert 'Wednesday, November 4, 2026' in html
+   assert DateValues.format_display_weekday( date( 2026, 11, 4 ) ) in html
    assert ZOO_HOURS in html
    assert '2027-01-01 to 2027-03-12' in html
    assert 'The seasonal curves are not ramping down' not in html
