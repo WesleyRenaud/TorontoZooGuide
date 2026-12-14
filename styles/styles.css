@@ -3914,6 +3914,7 @@ html.animals-page body {
    font-size: inherit;
    font-weight: inherit;
    line-height: 1.1;
+   margin-block: calc((1.1em - 1lh) / 2);
    overflow: hidden;
    text-overflow: ellipsis;
    white-space: normal;
