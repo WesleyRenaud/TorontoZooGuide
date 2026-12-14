@@ -84,8 +84,9 @@ def Test_EarliestAllowedArrivalMinutes_TestInvalidFixedStart_ExpectSkipped(
 
 def Test_ValidateForZooHours_TestBeforeOpen_ExpectOutOfBounds() -> None:
    minutes_before_open = DateValues.time_value_in_minutes( '00:30' )
-   arrival_time = DateValues.schedule_time_key_from_minutes(
-      DateValues.time_value_in_minutes( ZOO_HOURS.open_time ) - minutes_before_open )
+   arrival_time = DateValues.subtract_minutes_from_time(
+      ZOO_HOURS.open_time,
+      minutes_before_open )
    departure_time = TIME_17_00
 
    error_type = ItineraryArrivalTimeValidator.validate_for_zoo_hours(
@@ -161,9 +162,9 @@ def Test_ValidateForZooHours_TestEarlyAdmissionArrival_ExpectSuccess() -> None:
 
 def Test_ValidateForZooHours_TestBeforeEarlyAdmission_ExpectOutOfBounds() -> None:
    minutes_before_early_admission = DateValues.time_value_in_minutes( TIME_00_15 )
-   arrival_time = DateValues.schedule_time_key_from_minutes(
-      DateValues.time_value_in_minutes( EARLY_ADMISSION_ZOO_HOURS.early_admission_time )
-      - minutes_before_early_admission )
+   arrival_time = DateValues.subtract_minutes_from_time(
+      EARLY_ADMISSION_ZOO_HOURS.early_admission_time,
+      minutes_before_early_admission )
    departure_time = TIME_17_00
 
    error_type = ItineraryArrivalTimeValidator.validate_for_zoo_hours(

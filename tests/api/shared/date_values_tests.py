@@ -408,6 +408,51 @@ def Test_AddMinutesToTime_TestNegativeDuration_ExpectNone() -> None:
    assert result is None
 
 
+def Test_SubtractMinutesFromTime_TestBeforeAnchor_ExpectEarlierClock() -> None:
+   anchor = TIME_10_00_AM
+   minutes = 30
+   expected = DateValues.schedule_time_key_from_minutes(
+      DateValues.time_value_in_minutes( anchor ) - minutes )
+
+   result = DateValues.subtract_minutes_from_time( anchor, minutes )
+
+   assert result == expected
+
+
+def Test_SubtractMinutesFromTime_TestMissingTime_ExpectNone() -> None:
+   minutes = 30
+
+   result = DateValues.subtract_minutes_from_time( None, minutes )
+
+   assert result is None
+
+
+def Test_SubtractMinutesFromTime_TestMissingMinutes_ExpectNone() -> None:
+   anchor = TIME_10_00_AM
+
+   result = DateValues.subtract_minutes_from_time( anchor, None )
+
+   assert result is None
+
+
+def Test_SubtractMinutesFromTime_TestZeroDuration_ExpectNone() -> None:
+   anchor = TIME_10_00_AM
+   minutes = 0
+
+   result = DateValues.subtract_minutes_from_time( anchor, minutes )
+
+   assert result is None
+
+
+def Test_SubtractMinutesFromTime_TestNegativeDuration_ExpectNone() -> None:
+   anchor = TIME_10_00_AM
+   minutes = -5
+
+   result = DateValues.subtract_minutes_from_time( anchor, minutes )
+
+   assert result is None
+
+
 def Test_NormalizeDateKey_TestInvalidDate_ExpectNone() -> None:
    value = 'not-a-date'
 

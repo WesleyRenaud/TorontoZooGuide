@@ -10,6 +10,7 @@ from api.app_string_provider import AppStringProvider
 from api.models import ZooHours
 from api.shared.calendar_dates import CalendarDates
 from api.shared.date_span import DateSpan
+from api.shared.date_values import DateValues
 from .date_patterns import DatePatterns
 
 
@@ -48,13 +49,18 @@ class ZooHoursPage():
 
    @classmethod
    def subtract_hours( cls, clock: str, hours: int ) -> str:
-      hour, minute = ( int( part ) for part in clock.split( ':' ) )
-      total = hour * 60 + minute - hours * 60
+      minutes = hours * 60
+      remaining = DateValues.time_value_in_minutes( clock ) - minutes
 
-      if total < 0:
+      if remaining < 0:
          raise RuntimeError( AppStringProvider.format( 'checks.planPageLastAdmissionBeforeMidnight' ) )
 
-      return f'{ str( total // 60 ).zfill( 2 ) }:{ str( total % 60 ).zfill( 2 ) }'
+      if minutes == 0:
+         return clock
+
+      shifted = DateValues.subtract_minutes_from_time( clock, minutes )
+      parsed = DateValues.parse_time_value( shifted )
+      return f'{ str( parsed.hour ).zfill( 2 ) }:{ str( parsed.minute ).zfill( 2 ) }'
 
 
    @classmethod
