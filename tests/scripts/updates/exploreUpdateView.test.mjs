@@ -30,10 +30,20 @@ test('Test_CreateUpdateCard_TestUpdate_ExpectCard', () => {
 test('Test_CreateUpdateCard_TestUpdate_ExpectImageAfterTitle', () => {
    const title = 'Lion exhibit closed';
 
-   const card = ExploreUpdateView.createUpdateCard({ title }, true);
+   const card = ExploreUpdateView.createUpdateCard({ title, has_image: true }, true);
    const imageEl = card.querySelector('img');
 
    assert.equal(imageEl.className, 'explore-event-image');
    assert.equal(imageEl.src, '../images/details/updates/lion-exhibit-closed.png');
    assert.deepEqual(card.children.map((child) => child.tagName), ['div', 'h3', 'img', 'p']);
+});
+
+
+test('Test_CreateUpdateCard_TestUpdateWithoutImage_ExpectNoImage', () => {
+   const title = 'Lion exhibit closed';
+
+   const card = ExploreUpdateView.createUpdateCard({ title, has_image: false }, true);
+
+   assert.equal(card.querySelector('img'), null);
+   assert.deepEqual(card.children.map((child) => child.tagName), ['div', 'h3', 'p']);
 });

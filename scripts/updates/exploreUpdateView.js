@@ -20,9 +20,13 @@ export class ExploreUpdateView {
       descriptionEl.className = 'explore-update-description';
       descriptionEl.textContent = update.description || '';
 
-      const imageEl = ExploreCardImageHelper.createImageEl('updates', update.title);
+      cardEl.append(metaEl, titleEl);
 
-      cardEl.append(metaEl, titleEl, imageEl, descriptionEl);
+      if (update.has_image === true) {
+         cardEl.appendChild(ExploreCardImageHelper.createImageEl('updates', update.title));
+      }
+
+      cardEl.appendChild(descriptionEl);
       return cardEl;
    }
 }
