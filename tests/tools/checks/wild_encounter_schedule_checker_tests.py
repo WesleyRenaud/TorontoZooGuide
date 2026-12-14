@@ -24,8 +24,8 @@ DATE_2026_11_04 = '2026-11-04'
 DATE_2026_11_06 = '2026-11-06'
 DATE_2026_11_07 = '2026-11-07'
 MASAI_GIRAFFE = 'Masai Giraffe'
-NOVEMBER_2_2026_THROUGH_NOVEMBER_4_2026 = 'November 2, 2026 through November 4, 2026.'
-NOVEMBER_2_2026_THROUGH_NOVEMBER_6_2026 = 'November 2, 2026 through November 6, 2026.'
+NOVEMBER_2_2026_THROUGH_NOVEMBER_4_2026 = f'{ DateValues.display_date_string( date( 2026, 11, 2 ) ) } through { DateValues.display_date_string( date( 2026, 11, 4 ) ) }.'
+NOVEMBER_2_2026_THROUGH_NOVEMBER_6_2026 = f'{ DateValues.display_date_string( date( 2026, 11, 2 ) ) } through { DateValues.display_date_string( date( 2026, 11, 6 ) ) }.'
 PENGUIN_SPLASH = 'Penguin Splash'
 
 class EncounterListing( NamedTuple ):
@@ -542,7 +542,7 @@ def Test_CheckSchedules_TestAppWindowLonger_ExpectWindowViolation(
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 1 ) in output
    assert f'  { _encounter_label( GIRAFFE ) }' in output
    assert CheckReport.text( 'checks.setScheduleFor' ) in output
-   assert 'Set the schedule for November 2, 2026.' in output
+   assert f'Set the schedule for { DateValues.display_date_string( date( 2026, 11, 2 ) ) }.' in output
    assert f'{ CheckReport.text( "format.bulletItem" ) }{ CLOCK } Sun, Mon, Tue, Wed, Thu, Fri, Sat' in output
    assert CheckReport.text( 'checks.appDatesNotBookable' ) not in output
    assert _schedule_end( database, GIRAFFE ) == '2026-11-02'
@@ -729,7 +729,7 @@ def Test_CheckSchedules_TestTrailingBookableDayOutsideWeekdays_ExpectEndOnLastSc
    output = capsys.readouterr().out
    assert result == 0
    assert CheckReport.fixed_count == 1
-   assert 'November 2, 2026 through November 7, 2026.' in output
+   assert f'{ DateValues.display_date_string( date( 2026, 11, 2 ) ) } through { DateValues.display_date_string( date( 2026, 11, 7 ) ) }.' in output
    assert _schedule_end( database, GIRAFFE ) == DATE_2026_11_07
    CheckReport.reset_fixed_count()
 

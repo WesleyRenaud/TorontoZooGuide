@@ -7,6 +7,7 @@ from typing import NamedTuple
 
 import pytest
 
+from api.shared.date_values import DateValues
 from tools.checks.check_report import CheckReport
 from tools.checks.zoomobile_route import ZoomobileRoute
 from tools.checks.zoomobile_route_checker import ZoomobileRouteChecker
@@ -96,7 +97,7 @@ def Test_CheckSchedules_TestSummerInNovember_ExpectTwoWeeks(
 
    assert result == 0
    assert rows( database_path ) == [ RouteSchedule( 'summer', DATE_2026_11_14, DATE_2026_11_28 ) ]
-   assert 'Set the route to Summer until November 28, 2026.' in output
+   assert f'Set the route to Summer until { DateValues.display_date_string( date( 2026, 11, 28 ) ) }.' in output
 
 
 def Test_CheckSchedules_TestLongerSummer_ExpectTrimmed(

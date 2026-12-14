@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { FlatpickrActivationBinder } from '../../../../scripts/datePickers/flatpickrActivationBinder.js';
 import { DateSelectorPickerBinder } from '../../../../scripts/itinerary/selectors/dateSelectorPickerBinder.js';
+import { VisitDateFormatter } from '../../../../scripts/visitDates/visitDateFormatter.js';
 import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { makeNoonDate } from '../../helpers/visitDateMock.mjs';
 
@@ -73,7 +74,7 @@ test('Test_CreateDatePickerBinding_TestCallbacks_ExpectModelWired', () => {
    assert.equal(inputEl.getAttribute('aria-haspopup'), 'dialog');
    assert.equal(inputEl.getAttribute('aria-expanded'), 'false');
    assert.equal(currentDate, selectedDate);
-   assert.match(inputEl.value, /June 16, 2026/);
+   assert.match(inputEl.value, new RegExp(VisitDateFormatter.displayMonthDayYear(2026, 6, 16)));
    assert.equal(syncedDates.length, 3);
    assert.equal(syncedMaxDate, maxDate);
    assert.ok(flatpickrCalls.includes('close'));

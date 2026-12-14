@@ -7,6 +7,7 @@ from typing import NamedTuple
 
 import pytest
 
+from api.shared.date_values import DateValues
 from tools.checks.check_report import CheckReport
 from tools.checks.station_closure_checker import StationClosureChecker
 from tools.checks.website_page import WebsitePage
@@ -121,7 +122,7 @@ def Test_CheckSchedules_TestUndatedNotice_ExpectTwoWeekClosure(
       DATE_2026_11_28,
    )
    assert MESSAGE in output
-   assert 'Set the station from November 14, 2026 through November 28, 2026.' in output
+   assert f'Set the station from { DateValues.display_date_string( date( 2026, 11, 14 ) ) } through { DateValues.display_date_string( date( 2026, 11, 28 ) ) }.' in output
 
 
 def Test_CheckSchedules_TestStaleClosure_ExpectDeleted(

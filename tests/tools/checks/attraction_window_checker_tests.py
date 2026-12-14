@@ -786,7 +786,7 @@ def Test_CheckSchedules_TestScheduleAndHours_ExpectOneFix(
 
    assert result == 0
    assert CheckReport.fixed_count == 1
-   assert 'Extended the schedule through October 31, 2026.' in output
+   assert f'Extended the schedule through { DateValues.display_date_string( date( 2026, 10, 31 ) ) }.' in output
    assert CheckReport.text( 'format.bulletItem' ) in day_line
    assert f'from { TIME_10_00_AM } to { TIME_4_30_PM }' in day_line
    assert SET_THE_ATTRACTION_HOURS not in output
@@ -819,8 +819,8 @@ def Test_CheckSchedules_TestChristmasZooHours_ExpectHoursResumeAfterChristmas(
    assert output.count( 'Set the attraction hours from' ) == 1
    bullet = CheckReport.text( 'format.bulletItem' )
    assert f'Set the attraction hours from { TIME_10_00_AM } to { TIME_4_30_PM }:' in output
-   assert bullet + 'through December 24, 2026.' in output
-   assert bullet + 'from December 26, 2026 through December 31, 2026.' in output
+   assert bullet + f'through { DateValues.display_date_string( date( 2026, 12, 24 ) ) }.' in output
+   assert bullet + f'from { DateValues.display_date_string( date( 2026, 12, 26 ) ) } through { DateValues.display_date_string( date( 2026, 12, 31 ) ) }.' in output
 
 
 def Test_CheckSchedules_TestChristmasInsideStoredHours_ExpectSplitAroundChristmas(

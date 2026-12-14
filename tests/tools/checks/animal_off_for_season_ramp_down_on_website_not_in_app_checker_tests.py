@@ -9,17 +9,18 @@ from typing import NamedTuple
 import pytest
 
 from api.app_string_provider import AppStringProvider
+from api.shared.date_values import DateValues
 from tools.checks.animal_detail_image import AnimalDetailImage
 from tools.checks.animal_off_for_season_ramp_down_on_website_not_in_app_checker import AnimalOffForSeasonRampDownOnWebsiteNotInAppChecker as CHECKER
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
 AFRICA_SAVANNA = 'Africa Savanna'
-APRIL_30_2027 = 'April 30, 2027'
+APRIL_30_2027 = DateValues.display_date_string( date( 2027, 4, 30 ) )
 HARRIS_S_HAWK = "Harris's hawk"
 KIDS_ZOO = 'Kids Zoo'
 MARABOU_STORK = 'Marabou stork'
-NOVEMBER_2_2026 = 'November 2, 2026'
+NOVEMBER_2_2026 = DateValues.display_date_string( date( 2026, 11, 2 ) )
 
 class OffSeasonAnimal( NamedTuple ):
    species: str
@@ -315,7 +316,7 @@ def Test_CheckSchedules_TestMayanTempleWebsiteSection_ExpectVultureOffDisplay(
    result, output = _check( database, TODAY, capsys )
 
    assert result == 0
-   assert _corrected( vulture, exhibit, NOVEMBER_2_2026, 'March 31, 2027' ) in output
+   assert _corrected( vulture, exhibit, NOVEMBER_2_2026, DateValues.display_date_string( date( 2027, 3, 31 ) ) ) in output
    assert CheckReport.category_line( 'checks.offForSeasonWebsiteOnly', 1 ) in output
 
 
@@ -446,7 +447,7 @@ def Test_CheckSchedules_TestAugust_ExpectWebsiteMiss(
    result, output = _check( database, today, capsys )
 
    assert result == 0
-   assert _corrected( 'Zebra', AFRICA_SAVANNA, 'August 1, 2026', APRIL_30_2027 ) in output
+   assert _corrected( 'Zebra', AFRICA_SAVANNA, DateValues.display_date_string( date( 2026, 8, 1 ) ), APRIL_30_2027 ) in output
 
 
 def Test_CheckSchedules_TestJanuary_ExpectWebsiteMiss(
@@ -461,7 +462,7 @@ def Test_CheckSchedules_TestJanuary_ExpectWebsiteMiss(
    result, output = _check( database, today, capsys )
 
    assert result == 0
-   assert _corrected( 'Zebra', AFRICA_SAVANNA, 'January 31, 2026', 'April 30, 2026' ) in output
+   assert _corrected( 'Zebra', AFRICA_SAVANNA, DateValues.display_date_string( date( 2026, 1, 31 ) ), DateValues.display_date_string( date( 2026, 4, 30 ) ) ) in output
 
 
 def Test_CheckSchedules_TestMarchZebraComingOnDisplay_ExpectNotCompared(

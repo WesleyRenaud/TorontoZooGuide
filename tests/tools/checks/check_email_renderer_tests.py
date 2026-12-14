@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+from datetime import date
+
 from api.app_string_provider import AppStringProvider
+from api.shared.date_values import DateValues
 from tools.checks.category import Category
 from tools.checks.check_email_renderer import CheckEmailRenderer
 from tools.checks.color_token import ColorToken
 from tools.checks.color_tokens import ColorTokens
 from tools.checks.detail_item import DetailItem
 
-DECEMBER_14_2026 = 'December 14, 2026'
+DECEMBER_14_2026 = DateValues.display_date_string( date( 2026, 12, 14 ) )
 WINDOWS_WHICH_DO_NOT_ALIGN = 'Windows which do not align'
 
 def Test_CategoryIsFixed_TestExtendedViewingAlert_ExpectFixed() -> None:

@@ -8,6 +8,7 @@ from typing import NamedTuple
 
 import pytest
 
+from api.shared.date_values import DateValues
 from tools.checks.check_report import CheckReport
 from tools.checks.seasonal_attraction_closure_checker import SeasonalAttractionClosureChecker as CHECKER
 from tools.checks.website_page import WebsitePage
@@ -20,7 +21,7 @@ DATE_2027_05_08 = '2027-05-08'
 DATE_2027_05_20 = '2027-05-20'
 DISCOVERY_ZONE = 'Discovery Zone'
 FACE_PAINTING_BODY_ART_AND_HENNA = 'Face Painting, Body Art, and Henna!'
-MAY_8_2027 = 'May 8, 2027'
+MAY_8_2027 = DateValues.display_date_string( date( 2027, 5, 8 ) )
 OPEN_DAILY = 'Open Daily'
 SPLASH_ISLAND = 'Splash island'
 
@@ -345,7 +346,7 @@ def Test_CheckSchedules_TestClosedWithinAWeek_ExpectExtendedOneWeek(
 
    assert result == 0
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) in output
-   assert 'May 12, 2027' in output
+   assert DateValues.display_date_string( date( 2027, 5, 12 ) ) in output
    assert _season_row( database, SPLASH ) == SeasonClosure( 1, start, '2027-05-12', 1 )
    assert CheckReport.category_line( 'checks.closedForSeasonReturningSoon', 1 ) in output
 

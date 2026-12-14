@@ -123,7 +123,7 @@ function _stubPreviewDeps({
       buildUnscheduledItinerary: DayPlannerScheduledItems.buildUnscheduledItinerary,
    };
 
-   VisitDateFormatter.formatLong = () => 'June 15, 2026';
+   VisitDateFormatter.formatLong = () => VisitDateFormatter.displayMonthDayYear(2026, 6, 15);
    DayPlannerController.makeDayPlannerControls = () => {
       const el = document.createElement('div');
       el.className = 'controls';

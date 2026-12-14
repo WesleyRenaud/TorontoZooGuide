@@ -32,12 +32,26 @@ export class VisitDateFormatter {
       }, locale);
    }
 
-   static formatMonthDayYear(value) {
-      return VisitDateFormatter.format(value, {
+   static displayMonthDayYear(year, month, day) {
+      return new Date(year, month - 1, day).toLocaleDateString(undefined, {
          month: 'long',
          day: 'numeric',
          year: 'numeric',
       });
+   }
+
+   static formatMonthDayYear(value) {
+      const date = VisitDateFormatter.toDate(value);
+
+      if (!VisitDateRuleHelper.isValidDate(date)) {
+         return '';
+      }
+
+      return VisitDateFormatter.displayMonthDayYear(
+         date.getFullYear(),
+         date.getMonth() + 1,
+         date.getDate(),
+      );
    }
 
    static formatRange(startValue, endValue) {
