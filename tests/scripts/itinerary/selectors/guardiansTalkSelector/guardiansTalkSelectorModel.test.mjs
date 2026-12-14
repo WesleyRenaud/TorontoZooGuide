@@ -6,13 +6,14 @@ import { ScheduledOccurrencePresenter } from '../../../../../scripts/itinerary/s
 import { ScheduledOccurrenceTimeModel } from '../../../../../scripts/itinerary/scheduledOccurrenceTimeModel.js';
 import { GuardiansTalkScheduleItemKey } from '../../../../../scripts/itinerary/selectors/guardiansTalkSelector/guardiansTalkScheduleItemKey.js';
 import { GuardiansTalkSelectorModel } from '../../../../../scripts/itinerary/selectors/guardiansTalkSelector/guardiansTalkSelectorModel.js';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 
 const talkRow = {
    name: 'Amur Tiger',
    location: 'Eurasia',
-   start_time: '11:00 AM',
-   end_time: '11:20 AM',
+   start_time: ZooClockTimeHelper.displayString(11, 0),
+   end_time: ZooClockTimeHelper.displayString(11, 20),
 };
 
 

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api_test_support.json_handler_test_double import JsonHandlerTestDouble
 from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
@@ -12,6 +14,7 @@ import api.http_request_handler as server
 from api.models.scheduled_occurrence import ScheduledOccurrence
 from api.models.wild_encounter import WildEncounter
 import api.request_connection_provider as request_connection
+from api.shared.date_values import DateValues
 from api.shared.enums.api_error_type import ApiErrorType
 from api.shared.enums.opening_schedule_overlap_error_type import OpeningScheduleOverlapErrorType
 from api.shared.enums.position import Position
@@ -20,8 +23,8 @@ from api.wild_encounters.controllers.wild_encounter_controller import WildEncoun
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
 TIME_14_00 = '14:00'
-TIME_2_00_PM = '2:00 PM'
-TIME_3_30_PM = '3:30 PM'
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
 
 WILD_ENCOUNTER_NAME = 'African Rainforest'
 VISIT_MONTH = 'June'

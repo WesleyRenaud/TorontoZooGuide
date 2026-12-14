@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -214,15 +215,15 @@ def Test_AcceptItinerary_TestZeroLikelihoodAndDeletedItems_ExpectDeclinedRemoved
    greenhouse = 'Greenhouse'
    deleted_talk = AFRICAN_LION
    kept_talk = 'Amur Tiger'
-   talk_start_time = '10:00 AM'
+   talk_start_time = DateValues.display_time_string( time( 10, 0 ) )
    talk_duration_minutes = 30
    kept_talk_start_time = '11:00'
    kept_talk_duration_minutes = 30
    deleted_encounter = 'African Rainforest'
    kept_encounter = 'Kangaroo'
-   encounter_start_time = '2:00 PM'
+   encounter_start_time = DateValues.display_time_string( time( 14, 0 ) )
    encounter_duration_minutes = 45
-   kept_encounter_start_time = '1:00 PM'
+   kept_encounter_start_time = DateValues.display_time_string( time( 13, 0 ) )
    kept_encounter_duration_minutes = 45
    _insert_animal(
       accept_itinerary_conn,

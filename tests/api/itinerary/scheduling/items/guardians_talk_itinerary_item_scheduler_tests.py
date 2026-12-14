@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -15,16 +16,17 @@ from api.itinerary.scheduling.fixed_time_activity_rescheduler import FixedTimeAc
 from api.itinerary.scheduling.items.guardians_talk_itinerary_item_scheduler import GuardiansTalkItineraryItemScheduler
 from api.itinerary.scheduling.items.itinerary_save_result_builder import ItinerarySaveResultBuilder
 from api.models.guardians_talk_diff import GuardiansTalkDiff
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 
 AMERICAS_PAVILION = 'Americas Pavilion'
 DATE_2026_06_20 = '2026-06-20'
 NORTH_AMERICAN_RIVER_OTTER = 'North American River Otter'
 TIME_14_00 = '14:00'
-TIME_2_00_PM = '2:00 PM'
-TIME_2_15_PM = '2:15 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_2_15_PM = DateValues.display_time_string( time( 14, 15 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 TURTLE_TALK = 'Turtle Talk'
 
 SAVED_ITINERARY = SavedItinerary(
@@ -55,7 +57,7 @@ OTTER_TALK_DIFF = GuardiansTalkDiff(
    name=NORTH_AMERICAN_RIVER_OTTER,
    is_deleted=False,
    start_time=TIME_2_00_PM,
-   end_time='2:30 PM',
+   end_time=DateValues.display_time_string( time( 14, 30 ) ),
    location=AMERICAS_PAVILION,
 )
 
@@ -204,7 +206,7 @@ def Test_Schedule_TestOverlapWithConfirmation_ExpectBulkReschedule(
    reschedule_called = False
    saved_itinerary = SavedItinerary(
       date_value=DATE_2026_06_20,
-      arrival_time='9:00 AM',
+      arrival_time=DateValues.display_time_string( time( 9, 0 ) ),
       departure_time=TIME_5_00_PM,
    )
 

@@ -6,10 +6,11 @@ import { ConsoleDateFactory } from '../../../../../scripts/datePickers/consoleDa
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const SCHEDULE_TIME = 'Schedule time';
-const TIME_12_00_PM = '12:00 PM';
-const TIME_1_15_PM = '1:15 PM';
+const TIME_12_00_PM = ZooClockTimeHelper.displayString(12, 0);
+const TIME_1_15_PM = ZooClockTimeHelper.displayString(13, 15);
 
 function _getTimeInput(fields) {
    const timeField = fields.fields[Position.FIRST];
@@ -147,7 +148,7 @@ test('Test_MakeScheduleItemTimeFields_TestDurationOnly_ExpectAllowed', () => {
 
 
 test('Test_MakeScheduleItemTimeFields_TestFixedDuration_ExpectEditableStart', () => {
-   const startTime = '10:00 AM';
+   const startTime = ZooClockTimeHelper.displayString(10, 0);
    const durationMinutes = 75;
 
    const fields = ScheduleItemTimeFields.makeScheduleItemTimeFields({
@@ -179,7 +180,7 @@ test('Test_MakeScheduleItemTimeFields_TestFixedDuration_ExpectEditableStart', ()
 
 test('Test_MakeScheduleItemTimeFields_TestPickerChange_ExpectSynced', () => {
    const originalInit = ConsoleDateFactory.initTimePicker;
-   const changedTime = '2:30 PM';
+   const changedTime = ZooClockTimeHelper.displayString(14, 30);
    let capturedOptions = null;
    const calendarContainer = document.createElement('div');
    const instance = {
@@ -243,7 +244,7 @@ test('Test_MakeScheduleItemTimeFields_TestPickerChangeWhileLocked_ExpectEmpty', 
       durationLabel: 'Duration',
    });
    fields.setFixedTimeScheduleMode({ lockTimes: true });
-   capturedOptions.onChange([], '3:00 PM', instance);
+   capturedOptions.onChange([], ZooClockTimeHelper.displayString(15, 0), instance);
    const options = fields.getScheduleTimeOptions();
 
    assert.deepEqual(options, {

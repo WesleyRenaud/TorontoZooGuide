@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -10,6 +11,7 @@ from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.itinerary.scheduling.bulk.bulk_schedule_finalize_builder import BulkScheduleFinalizeBuilder
 from api.itinerary.scheduling.scheduled_endpoint_visit_times_syncer import ScheduledEndpointVisitTimesSyncer
 from api.models import Animal
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType, Position
 from api.shared.enums import ItinerarySaveIssueItemType
 
@@ -17,8 +19,8 @@ AFRICAN_LION = 'African Lion'
 AFRICAN_PENGUIN = 'African Penguin'
 AFRICA_SAVANNA = 'Africa Savanna'
 DATE_2026_06_20 = '2026-06-20'
-TIME_9_30_AM = '9:30 AM'
-TIME_9_38_AM = '9:38 AM'
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
+TIME_9_38_AM = DateValues.display_time_string( time( 9, 38 ) )
 
 CHEETAH = ItineraryAnimalRecord(
    species='Cheetah',
@@ -76,14 +78,14 @@ FULLY_SCHEDULED_PREVIOUS_ITINERARY = ItineraryBuilder.build(
       Animal(
          species=AFRICAN_LION,
          exhibit=AFRICA_SAVANNA,
-         start_time='9:40 AM',
-         end_time='9:48 AM' ),
+         start_time=DateValues.display_time_string( time( 9, 40 ) ),
+         end_time=DateValues.display_time_string( time( 9, 48 ) ) ),
       Animal(
          species=AFRICAN_PENGUIN,
          exhibit=AFRICA_SAVANNA,
          enclosure_name='Outdoor',
-         start_time='9:50 AM',
-         end_time='10:05 AM' ),
+         start_time=DateValues.display_time_string( time( 9, 50 ) ),
+         end_time=DateValues.display_time_string( time( 10, 5 ) ) ),
    ],
    attractions=[],
    transportations=[],
@@ -91,8 +93,8 @@ FULLY_SCHEDULED_PREVIOUS_ITINERARY = ItineraryBuilder.build(
    guardians_talks=[],
    wild_encounters=[],
    events=[],
-   arrival_time='9:20 AM',
-   departure_time='10:15 AM' )
+   arrival_time=DateValues.display_time_string( time( 9, 20 ) ),
+   departure_time=DateValues.display_time_string( time( 10, 15 ) ) )
 
 PARTIAL_CURRENT_ITINERARY = ItineraryBuilder.build(
    date=DATE_2026_06_20,

@@ -4,6 +4,7 @@ import test from 'node:test';
 import { GuardiansTalkScheduleItemKey } from '../../../../../scripts/itinerary/selectors/guardiansTalkSelector/guardiansTalkScheduleItemKey.js';
 import { WildEncounterScheduleItemKey } from '../../../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterScheduleItemKey.js';
 import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/scheduleItemKeySeparator.js';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AMUR_TIGER = 'Amur Tiger';
 const MASAI_GIRAFFE = 'Masai Giraffe';
@@ -121,7 +122,7 @@ test('Test_FromRow_TestNameFields_ExpectKey', () => {
 
 test('Test_FromRow_TestTalkNameAlias_ExpectKey', () => {
    const talkName = 'Lion Talk';
-   const startTime = '1:00 PM';
+   const startTime = ZooClockTimeHelper.displayString(13, 0);
    const row = {
       talk_name: talkName,
       start_time: startTime,

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.scheduling.bulk.bulk_reschedule_long_wait_simulator import BulkRescheduleLongWaitSimulator
@@ -36,7 +38,7 @@ def Test_ReasonAfterAddingWithSimulatedBulk_TestIsolated_ExpectIssue(
       BulkRescheduleLongWaitSimulator,
       'is_isolated_after_adding',
       lambda *args, **kwargs: True )
-   start_time = '1:00 PM'
+   start_time = DateValues.display_time_string( time( 13, 0 ) )
    duration_minutes = 30
    talk = GuardiansTalkDiff(
       name=ZEBRA_TALK,

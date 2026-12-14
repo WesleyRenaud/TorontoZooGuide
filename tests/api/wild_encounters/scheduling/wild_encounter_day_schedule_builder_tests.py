@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 from api.models.wild_encounter import WildEncounter
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.wild_encounters.data_access.wild_encounter_schedule_record import WildEncounterScheduleRecord
 from api.wild_encounters.scheduling.wild_encounter_day_schedule_builder import WildEncounterDayScheduleBuilder
@@ -16,8 +18,8 @@ STATION_COORD = 0.0
 MONDAY_VISIT_DATE = date( 2026, 6, 15 )
 TUESDAY_VISIT_DATE = date( 2026, 6, 16 )
 OUTSIDE_SCHEDULE_VISIT_DATE = date( 2026, 7, 9 )
-ENCOUNTER_TIME = '2:00 PM'
-KANGAROO_ENCOUNTER_TIME = '3:30 PM'
+ENCOUNTER_TIME = DateValues.display_time_string( time( 14, 0 ) )
+KANGAROO_ENCOUNTER_TIME = DateValues.display_time_string( time( 15, 30 ) )
 MAXIMUM_DURATION = 45
 
 
@@ -128,7 +130,7 @@ def Test_BuildForTargetDate_TestMatchingWeekday_ExpectAvailableEncounter() -> No
    assert encounters[ Position.FIRST ].name == GIRAFFE_FEEDING
    assert encounters[ Position.FIRST ].is_available is True
    assert encounters[ Position.FIRST ].unavailable_message is None
-   assert encounters[ Position.FIRST ].end_time == '2:45 PM'
+   assert encounters[ Position.FIRST ].end_time == DateValues.display_time_string( time( 14, 45 ) )
 
 
 def Test_BuildForTargetDate_TestWrongWeekday_ExpectUnavailableEncounter() -> None:
@@ -168,7 +170,7 @@ def Test_BuildForTargetDate_TestActiveKangarooThursday_ExpectAvailableEncounter(
    assert encounters[ Position.FIRST ].name == 'Kangaroo'
    assert encounters[ Position.FIRST ].is_available is True
    assert encounters[ Position.FIRST ].start_time == KANGAROO_ENCOUNTER_TIME
-   assert encounters[ Position.FIRST ].end_time == '4:15 PM'
+   assert encounters[ Position.FIRST ].end_time == DateValues.display_time_string( time( 16, 15 ) )
 
 
 def Test_FilterAvailable_TestMixedAvailability_ExpectAvailableOnly() -> None:

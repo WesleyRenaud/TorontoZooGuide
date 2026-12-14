@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.data_access.itinerary_guardians_talk_record import ItineraryGuardiansTalkRecord
@@ -27,12 +29,12 @@ AFRICAN_LION = 'African Lion'
 AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
 AFRICA_SAVANNA = 'Africa Savanna'
 DATE_2026_06_15 = '2026-06-15'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_15_AM = '10:15 AM'
-TIME_12_00_PM = '12:00 PM'
-TIME_1_00_PM = '1:00 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_15_AM = DateValues.display_time_string( time( 10, 15 ) )
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 ZEBRA_TALK = "Grevy's Zebra"
 MEERKAT_TALK = 'Slender-Tailed Meerkat'

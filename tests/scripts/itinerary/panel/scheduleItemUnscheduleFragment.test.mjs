@@ -8,10 +8,11 @@ import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryEr
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AMUR_TIGER = 'Amur Tiger';
 const GIRAFFE_ENCOUNTER = 'Giraffe Encounter';
-const TIME_1_00_PM = '1:00 PM';
+const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
 const guardiansTalkConfig = Object.freeze({
    issueType: ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS,
    nameKey: 'talkName',
@@ -47,7 +48,7 @@ test('Test_GetNamesFromUnscheduleIssues_TestIssues_ExpectNames', () => {
 test('Test_GetPrimaryFromUnscheduleIssues_TestWithTime_ExpectItem', () => {
    const original = ItineraryItemFormatter.formatClockTime;
    const talkName = AMUR_TIGER;
-   const talkTime = '11:00 AM';
+   const talkTime = ZooClockTimeHelper.displayString(11, 0);
    ItineraryItemFormatter.formatClockTime = () => talkTime;
 
    using cleanup = deferCleanup(() => {

@@ -1,16 +1,19 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.validated_itinerary import ValidatedItinerary
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.itinerary.warnings.visit_window_overflow_warning_builder import VisitWindowOverflowWarningBuilder
 from api.models.guardians_talk_diff import GuardiansTalkDiff
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.shared.enums.position import Position
 
 AFRICAN_LION = 'African Lion'
 
-ARRIVAL_TIME = '11:00 AM'
-DEPARTURE_TIME = '1:00 PM'
+ARRIVAL_TIME = DateValues.display_time_string( time( 11, 0 ) )
+DEPARTURE_TIME = DateValues.display_time_string( time( 13, 0 ) )
 
 
 def _validated_itinerary(
@@ -29,8 +32,8 @@ def Test_Build_TestOverflowTalk_ExpectWarningResult() -> None:
    talk = GuardiansTalkDiff(
       name=AFRICAN_LION,
       is_deleted=False,
-      start_time='10:00 AM',
-      end_time='10:30 AM' )
+      start_time=DateValues.display_time_string( time( 10, 0 ) ),
+      end_time=DateValues.display_time_string( time( 10, 30 ) ) )
    itinerary = ItineraryBuilder.empty()
 
    warning = VisitWindowOverflowWarningBuilder.build(

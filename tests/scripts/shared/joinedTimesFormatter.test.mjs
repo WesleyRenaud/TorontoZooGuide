@@ -3,9 +3,10 @@ import test from 'node:test';
 
 import { JoinedTimesFormatter } from '../../../scripts/shared/joinedTimesFormatter.js';
 import { Strings } from '../../../scripts/strings.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_11_00_AM = '11:00 AM';
-const TIME_2_00_PM = '2:00 PM';
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
+const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
 
 test('Test_Format_TestTrimmedTimes_ExpectJoined', () => {
    const morning = TIME_11_00_AM;

@@ -208,6 +208,22 @@ def Test_normalize_schedule_time_key(
    assert time_key == expected
 
 
+def Test_DisplayTimeString_TestOnTheHour_ExpectDisplayClock() -> None:
+   parsed = DateValues.parse_time_value( TIME_10_00_AM )
+
+   display = DateValues.display_time_string( parsed )
+
+   assert display == TIME_10_00_AM
+
+
+def Test_DisplayTimeString_TestWithSeconds_ExpectSecondsKept() -> None:
+   parsed = DateValues.parse_time_value( TEXT_1_45_30_PM )
+
+   display = DateValues.display_time_string( parsed )
+
+   assert display == TEXT_1_45_30_PM
+
+
 def Test_TimeValueInSeconds_TestNone_ExpectNone() -> None:
    value = None
 

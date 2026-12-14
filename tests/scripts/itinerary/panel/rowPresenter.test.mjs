@@ -11,6 +11,7 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 
@@ -64,14 +65,14 @@ test('Test_BuildFieldLine_TestBlank_ExpectEmpty', () => {
 
 test('Test_BuildScheduledTimeFieldLine_TestItem_ExpectTimeLine', () => {
    const original = ScheduledOccurrenceTimeModel.buildScheduledOccurrenceTimeRange;
-   const timeRange = '11:00 AM - 12:00 PM';
+   const timeRange = `${ZooClockTimeHelper.displayString(11, 0)} - ${ZooClockTimeHelper.displayString(12, 0)}`;
    ScheduledOccurrenceTimeModel.buildScheduledOccurrenceTimeRange = () => timeRange;
 
    using cleanup = deferCleanup(() => {
       ScheduledOccurrenceTimeModel.buildScheduledOccurrenceTimeRange = original;
    });
 
-   const line = RowPresenter.buildScheduledTimeFieldLine({ start_time: '11:00 AM' });
+   const line = RowPresenter.buildScheduledTimeFieldLine({ start_time: ZooClockTimeHelper.displayString(11, 0) });
 
    assert.equal(line, RowPresentationHelper.buildTimeFieldLine(timeRange));
 });
@@ -92,7 +93,7 @@ test('Test_BuildApproximateStartTimeFieldLine_TestStartTime_ExpectRounded', () =
       DayPlannerScheduleController.formatMinutesAsClockTime = originalFormat;
    });
 
-   const line = RowPresenter.buildApproximateStartTimeFieldLine({ start_time: '10:02 AM' });
+   const line = RowPresenter.buildApproximateStartTimeFieldLine({ start_time: ZooClockTimeHelper.displayString(10, 2) });
 
    assert.equal(
       line,

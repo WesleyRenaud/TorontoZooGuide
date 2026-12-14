@@ -6,12 +6,13 @@ import { ItineraryServiceFormatter } from '../../../scripts/itinerary/itineraryS
 import { ItineraryServiceTimeRunner } from '../../../scripts/itinerary/itineraryServiceTimeRunner.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 
 test('Test_SetItineraryArrivalTime_TestValue_ExpectTimeRunner', async () => {
    const calls = [];
    const original = ItineraryServiceTimeRunner.setItineraryTimeAndDispatch;
-   const time = '10:00 AM';
+   const time = ZooClockTimeHelper.displayString(10, 0);
    const dispatched = { ok: true };
    ItineraryServiceTimeRunner.setItineraryTimeAndDispatch = async (requestFn, nextTime) => {
       calls.push({ requestFn, time: nextTime });
@@ -34,7 +35,7 @@ test('Test_SetItineraryArrivalTime_TestValue_ExpectTimeRunner', async () => {
 test('Test_SetItineraryDepartureTime_TestValue_ExpectTimeRunner', async () => {
    const calls = [];
    const original = ItineraryServiceTimeRunner.setItineraryTimeAndDispatch;
-   const time = '4:00 PM';
+   const time = ZooClockTimeHelper.displayString(16, 0);
    const dispatched = { ok: true };
    ItineraryServiceTimeRunner.setItineraryTimeAndDispatch = async (requestFn, nextTime) => {
       calls.push({ requestFn, time: nextTime });

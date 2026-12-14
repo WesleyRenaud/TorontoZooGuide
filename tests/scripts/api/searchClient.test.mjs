@@ -4,6 +4,7 @@ import { afterEach, test } from 'node:test';
 import { SearchApiNormalizer } from '../../../scripts/api/searchApiNormalizer.js';
 import { SearchClient } from '../../../scripts/api/searchClient.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const CONSERVATION_CAROUSEL = 'Conservation Carousel';
@@ -31,8 +32,8 @@ test('Test_SearchZoo_TestAttractionPayload_ExpectNormalizedResponse', async () =
    const partOfSeasonalAttraction = false;
    const isClosed = false;
    const infoLink = null;
-   const openTime = '10:00 AM';
-   const closeTime = '4:00 PM';
+   const openTime = ZooClockTimeHelper.displayString(10, 0);
+   const closeTime = ZooClockTimeHelper.displayString(16, 0);
    const url = '/search';
    const payload = {
       query,

@@ -13,10 +13,11 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const DATE_2026_01_01 = '2026-01-01';
 const KEEPER_TALK = 'Keeper Talk';
-const TIME_11_00_AM = '11:00 AM';
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
 
 installDomTestHooks();
 

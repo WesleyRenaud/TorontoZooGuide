@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -15,9 +16,9 @@ from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 TIME_09_30 = '09:30'
 TIME_18_00 = '18:00'
 TIME_19_00 = '19:00'
-TIME_3_00_PM = '3:00 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_3_00_PM = DateValues.display_time_string( time( 15, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 ZOO_HOURS = ZooHoursRecord(
    operating_date='2026-06-15',
@@ -57,7 +58,7 @@ def Test_ZooHoursWindowSeconds_TestEarlyAdmission_ExpectEarlierAnchor() -> None:
 
 
 def Test_ZooHoursWindowSeconds_TestFixedZooStartTimes_ExpectEarlierAnchor() -> None:
-   earlier_fixed_start = '09:00 AM'
+   earlier_fixed_start = DateValues.display_time_string( time( 9, 0 ) )
 
    window = ScheduleWindowPreparer.zoo_hours_window_seconds(
       ZOO_HOURS,
@@ -94,7 +95,7 @@ def Test_PrepareZooHours_TestGuestDepartureBeforeClose_ExpectZooCloseWindow(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    saved_itinerary = SavedItinerary(
       date_value=EARLY_ADMISSION_ZOO_HOURS.operating_date,
-      arrival_time='12:20 PM',
+      arrival_time=DateValues.display_time_string( time( 12, 20 ) ),
       departure_time=TIME_3_00_PM,
    )
 

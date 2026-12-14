@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -24,6 +25,7 @@ from api.models import Itinerary
 from api.models.animal_diff import AnimalDiff
 from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.models.wild_encounter_diff import WildEncounterDiff
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryAdjustmentType
 from api.shared.enums import ItineraryErrorType, Position
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
@@ -34,20 +36,20 @@ AFRICA_SAVANNA = 'Africa Savanna'
 DATE_2026_06_15 = '2026-06-15'
 TIME_09_30 = '09:30'
 TIME_17_00 = '17:00'
-TIME_2_00_PM = '2:00 PM'
-TIME_2_30_PM = '2:30 PM'
-TIME_2_45_PM = '2:45 PM'
-TIME_3_00_PM = '3:00 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_00_AM = '9:00 AM'
-TIME_9_30_AM = '9:30 AM'
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
+TIME_2_45_PM = DateValues.display_time_string( time( 14, 45 ) )
+TIME_3_00_PM = DateValues.display_time_string( time( 15, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 TUNDRA_TREK = 'Tundra Trek'
 WILD_ENCOUNTER_AFRICA_MEETING_SPOT = 'Wild Encounter - Africa Meeting Spot'
 
 TURTLE_TALK = 'Nile Soft-Shelled Turtle'
 RHINO_ENCOUNTER = 'Guardians of White Rhinos'
 PRE_OPEN_ENCOUNTER = 'African Rainforest'
-PRE_OPEN_ENCOUNTER_TIME = '8:45 AM'
+PRE_OPEN_ENCOUNTER_TIME = DateValues.display_time_string( time( 8, 45 ) )
 
 CONTROLLER_KWARGS = {
    'animal_coordinator': AnimalCoordinator,
@@ -180,7 +182,7 @@ def Test_Commit_TestOverrideTrimsTalk_ExpectSavedWithTrimmedTalk(
          GuardiansTalkDiff(
             name=AFRICAN_LION,
             is_deleted=False,
-            start_time='1:30 PM',
+            start_time=DateValues.display_time_string( time( 13, 30 ) ),
             end_time=TIME_2_00_PM,
             location=AFRICA_SAVANNA ),
       ],
@@ -188,8 +190,8 @@ def Test_Commit_TestOverrideTrimsTalk_ExpectSavedWithTrimmedTalk(
          WildEncounterDiff(
             name='Grizzly Bear',
             is_deleted=False,
-            start_time='1:00 PM',
-            end_time='1:45 PM',
+            start_time=DateValues.display_time_string( time( 13, 0 ) ),
+            end_time=DateValues.display_time_string( time( 13, 45 ) ),
             meeting_spot='Wild Encounter - Americas Meeting Spot',
             link='https://example.com/grizzly' ),
       ],
@@ -347,7 +349,7 @@ def Test_Commit_TestDateChangeNeedsReschedule_ExpectEndpointSync(
       departure_time=TIME_5_00_PM )
    saved_itinerary = SavedItinerary(
       date_value=old_visit_date,
-      arrival_time='9:15 AM',
+      arrival_time=DateValues.display_time_string( time( 9, 15 ) ),
       departure_time=TIME_5_00_PM,
    )
    validated = ValidatedItinerary(
@@ -440,7 +442,7 @@ def Test_Commit_TestDateChangeDeletedTalk_ExpectSavedAsDeleted(
             new_likelihood=100,
             covered_by_talk=False,
             start_time=TIME_3_00_PM,
-            end_time='3:03 PM',
+            end_time=DateValues.display_time_string( time( 15, 3 ) ),
          ),
       ],
       attractions=[],
@@ -449,7 +451,7 @@ def Test_Commit_TestDateChangeDeletedTalk_ExpectSavedAsDeleted(
             name='Caribou',
             is_deleted=True,
             start_time=TIME_3_00_PM,
-            end_time='3:30 PM',
+            end_time=DateValues.display_time_string( time( 15, 30 ) ),
             location=TUNDRA_TREK,
          ),
       ],
@@ -457,8 +459,8 @@ def Test_Commit_TestDateChangeDeletedTalk_ExpectSavedAsDeleted(
          WildEncounterDiff(
             name=RHINO_ENCOUNTER,
             is_deleted=True,
-            start_time='6:00 PM',
-            end_time='6:30 PM',
+            start_time=DateValues.display_time_string( time( 18, 0 ) ),
+            end_time=DateValues.display_time_string( time( 18, 30 ) ),
             meeting_spot=WILD_ENCOUNTER_AFRICA_MEETING_SPOT,
             link='https://example.com/rhino',
          ),

@@ -30,6 +30,7 @@ import { SectionConfigs } from '../../../../scripts/itinerary/panel/sectionConfi
 import {
    TransportationScheduleItemKey,
 } from '../../../../scripts/itinerary/selectors/transportationSelector/transportationScheduleItemKey.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 import {
    allTextFor,
    imageSrcFor,
@@ -55,14 +56,14 @@ const INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor';
 const LATE_ANIMAL = 'Late Animal';
 const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
 const MORNING_ATTRACTION = 'Morning Attraction';
-const TIME_10_00_AM = '10:00 AM';
+const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
 const TIME_11_00 = '11:00';
 const TIME_14_00 = '14:00';
-const TIME_1_00_PM = '1:00 PM';
-const TIME_1_30_PM = '1:30 PM';
-const TIME_2_00_PM = '2:00 PM';
-const TIME_9_40_AM = '9:40 AM';
-const TIME_9_45_AM = '9:45 AM';
+const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
+const TIME_1_30_PM = ZooClockTimeHelper.displayString(13, 30);
+const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
+const TIME_9_40_AM = ZooClockTimeHelper.displayString(9, 40);
+const TIME_9_45_AM = ZooClockTimeHelper.displayString(9, 45);
 const WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla';
 const WILD_ENCOUNTER_AFRICA_MEETING_SPOT = 'Wild Encounter - Africa Meeting Spot';
 const ZOO_SHUTTLE = 'Zoo Shuttle';
@@ -535,8 +536,8 @@ test('Test_UnscheduledListRows_TestAnimalsAndAttractions_ExpectScheduleAndRemove
             {
                name: 'Zoomobile',
                subtitle: 'Ride the rails',
-               start_time: '2:30 PM',
-               end_time: '3:00 PM',
+               start_time: ZooClockTimeHelper.displayString(14, 30),
+               end_time: ZooClockTimeHelper.displayString(15, 0),
             },
          ],
       },
@@ -893,8 +894,8 @@ test('Test_AnimalRows_TestScheduledStartTimes_ExpectOmitted', () => {
    const [attractionRow] = ItineraryPanelRowsBuilder.buildAttractionRows([
       {
          name: 'Zoomobile',
-         start_time: '2:23 PM',
-         end_time: '2:35 PM',
+         start_time: ZooClockTimeHelper.displayString(14, 23),
+         end_time: ZooClockTimeHelper.displayString(14, 35),
       },
    ]);
 
@@ -905,7 +906,7 @@ test('Test_AnimalRows_TestScheduledStartTimes_ExpectOmitted', () => {
    );
    assert.equal(
       attractionRow.querySelectorAll('.itin-panel-meta')[0].textContent,
-      'Time: ~2:25 PM'
+      `Time: ~${ZooClockTimeHelper.displayString(14, 25)}`
    );
 });
 
@@ -969,7 +970,7 @@ test('Test_BuildGuardiansAndWildRows_TestScheduleMetadata_ExpectRendered', () =>
    assert.equal(textFor(talkRow, '.itin-panel-meta'), 'Location: Eurasia Wilds');
    assert.equal(
       talkRow.querySelectorAll('.itin-panel-meta')[1].textContent,
-      'Time: 1:30 PM - 2:00 PM'
+      `Time: ${ZooClockTimeHelper.displayString(13, 30)} - ${ZooClockTimeHelper.displayString(14, 0)}`
    );
    assert.equal(textFor(wildRow, '.itin-panel-name'), AFRICAN_RAINFOREST_WILD_ENCOUNTER);
    assert.equal(
@@ -986,7 +987,7 @@ test('Test_BuildGuardiansAndWildRows_TestScheduleMetadata_ExpectRendered', () =>
    );
    assert.equal(
       wildRow.querySelectorAll('.itin-panel-meta')[1].textContent,
-      'Time: 2:00 PM - 2:45 PM'
+      `Time: ${ZooClockTimeHelper.displayString(14, 0)} - ${ZooClockTimeHelper.displayString(14, 45)}`
    );
 });
 
@@ -1028,7 +1029,7 @@ test('Test_ScheduledItemRowBuilders_TestStartTime_ExpectSorted', () => {
          species: EARLY_ANIMAL,
          exhibit: AFRICA_SAVANNA,
          start_time: TIME_10_00_AM,
-         end_time: '10:30 AM',
+         end_time: ZooClockTimeHelper.displayString(10, 30),
       },
    ]);
    const attractionRows = ItineraryPanelRowsBuilder.buildAttractionRows([

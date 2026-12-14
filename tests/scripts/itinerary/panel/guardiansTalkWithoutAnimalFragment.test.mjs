@@ -5,6 +5,7 @@ import { GuardiansTalkWithoutAnimalFragment } from '../../../../scripts/itinerar
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const SHOULD_NOT_CONFIRM = 'should not confirm';
@@ -15,9 +16,9 @@ installDomTestHooks();
 
 test('Test_GetGuardiansTalksFromWithoutAnimalIssues_TestNamedTalks_ExpectAll', () => {
    const kangaroo = WESTERN_GREY_KANGAROO;
-   const kangarooTime = '11:00 AM';
+   const kangarooTime = ZooClockTimeHelper.displayString(11, 0);
    const lion = AFRICAN_LION;
-   const lionTime = '2:00 PM';
+   const lionTime = ZooClockTimeHelper.displayString(14, 0);
    const issues = [{
       type: ItineraryErrorType.GUARDIANS_TALK_WITHOUT_ANIMAL,
       items: [

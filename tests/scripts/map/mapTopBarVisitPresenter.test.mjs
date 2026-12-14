@@ -7,15 +7,15 @@ import { VisitDateFormatter } from '../../../scripts/visitDates/visitDateFormatt
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
-const TIME_10_00_AM = '10:00 AM';
-const TIME_5_00_PM = '5:00 PM';
+const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
+const TIME_5_00_PM = ZooClockTimeHelper.displayString(17, 0);
 
 installDomTestHooks();
 
 const _TODAY_ISO = '2026-10-25';
 const _LATER_ISO = '2026-10-27';
-const _OPEN = '9:30 AM';
-const _CLOSE = '6:00 PM';
+const _OPEN = ZooClockTimeHelper.displayString(9, 30);
+const _CLOSE = ZooClockTimeHelper.displayString(18, 0);
 
 
 function _hoursLabel(openTime, closeTime) {

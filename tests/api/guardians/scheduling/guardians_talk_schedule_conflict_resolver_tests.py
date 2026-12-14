@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 from typing import Any
 from typing import NamedTuple
 
@@ -10,6 +11,7 @@ from api.guardians.data_access.guardians_talk_schedule_provider import Guardians
 from api.guardians.data_access.guardians_talk_schedule_record import GuardiansTalkScheduleRecord
 from api.guardians.scheduling.guardians_talk_schedule_conflict_resolver import GuardiansTalkScheduleConflictResolver
 from api.guardians.scheduling.guardians_talk_schedule_input import GuardiansTalkScheduleInput
+from api.shared.date_values import DateValues
 from api.shared.opening_schedule_conflict_saver import OpeningScheduleConflictSaver
 from api.shared.opening_schedule_conflict_trimmer import OpeningScheduleConflictTrimmer
 from api.types import Types
@@ -27,7 +29,7 @@ class TrimCall( NamedTuple ):
 
 TALK_NAME = 'African Lion'
 TALK_LOCATION = 'Africa Savanna'
-TALK_TIME = '10:00 AM'
+TALK_TIME = DateValues.display_time_string( time( 10, 0 ) )
 START_DATE = '2026-06-01'
 END_DATE = '2026-06-30'
 MESSAGE = 'June schedule.'

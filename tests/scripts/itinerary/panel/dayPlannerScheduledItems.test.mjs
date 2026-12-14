@@ -11,6 +11,7 @@ import { makeScheduledItem } from '../../helpers/scheduledPillTestSetup.mjs';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
 import { TransportationScheduleItemKey } from '../../../../scripts/itinerary/selectors/transportationSelector/transportationScheduleItemKey.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICAN_LION_AFRICA_SAVANNA = 'African Lion||Africa Savanna';
@@ -23,20 +24,20 @@ const CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station';
 const EURASIA_ZOOMOBILE_STATION = 'Eurasia Zoomobile Station';
 const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
 const MASAI_GIRAFFE = 'Masai Giraffe';
-const TIME_10_34_AM = '10:34 AM';
-const TIME_10_49_AM = '10:49 AM';
-const TIME_11_00_AM = '11:00 AM';
-const TIME_11_04_AM = '11:04 AM';
-const TIME_11_19_AM = '11:19 AM';
-const TIME_11_30_AM = '11:30 AM';
-const TIME_12_15_PM = '12:15 PM';
-const TIME_2_00_PM = '2:00 PM';
-const TIME_2_30_PM = '2:30 PM';
-const TIME_2_40_PM = '2:40 PM';
-const TIME_3_00_PM = '3:00 PM';
-const TIME_9_00_AM = '9:00 AM';
-const TIME_9_20_AM = '9:20 AM';
-const TIME_9_30_AM = '9:30 AM';
+const TIME_10_34_AM = ZooClockTimeHelper.displayString(10, 34);
+const TIME_10_49_AM = ZooClockTimeHelper.displayString(10, 49);
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
+const TIME_11_04_AM = ZooClockTimeHelper.displayString(11, 4);
+const TIME_11_19_AM = ZooClockTimeHelper.displayString(11, 19);
+const TIME_11_30_AM = ZooClockTimeHelper.displayString(11, 30);
+const TIME_12_15_PM = ZooClockTimeHelper.displayString(12, 15);
+const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
+const TIME_2_30_PM = ZooClockTimeHelper.displayString(14, 30);
+const TIME_2_40_PM = ZooClockTimeHelper.displayString(14, 40);
+const TIME_3_00_PM = ZooClockTimeHelper.displayString(15, 0);
+const TIME_9_00_AM = ZooClockTimeHelper.displayString(9, 0);
+const TIME_9_20_AM = ZooClockTimeHelper.displayString(9, 20);
+const TIME_9_30_AM = ZooClockTimeHelper.displayString(9, 30);
 const TUNDRA_ZOOMOBILE_STATION = 'Tundra Zoomobile Station';
 const WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla';
 
@@ -123,8 +124,8 @@ test('Test_BuildScheduledItemRowsContext_TestGenericEvents_ExpectOnTimeline', ()
          events: [
             {
                event_type: 'lunch',
-               start_time: '12:00 PM',
-               end_time: '12:40 PM',
+               start_time: ZooClockTimeHelper.displayString(12, 0),
+               end_time: ZooClockTimeHelper.displayString(12, 40),
             },
          ],
       },
@@ -199,7 +200,7 @@ test('Test_ResolveScheduledPillOptions_TestAnimalsAndTalks_ExpectRemove', () => 
 
    const amurTigerTalkKey = new GuardiansTalkScheduleItemKey(
       'Amur Tiger',
-      '1:30 PM',
+      ZooClockTimeHelper.displayString(13, 30),
       TIME_2_00_PM
    ).toWire();
    const talkOptions = DayPlannerScheduledPillOptions.resolveScheduledPillOptions(
@@ -236,14 +237,14 @@ test('Test_BuildScheduledItemRowsContext_TestSeparateViewingSpots_ExpectDistinct
                exhibit: AFRICAN_RAINFOREST_PAVILION,
                enclosure_name: 'Indoor',
                start_time: TIME_9_30_AM,
-               end_time: '9:35 AM',
+               end_time: ZooClockTimeHelper.displayString(9, 35),
             },
             {
                species: WESTERN_LOWLAND_GORILLA,
                exhibit: AFRICAN_RAINFOREST_PAVILION,
                enclosure_name: 'Outdoor',
-               start_time: '9:40 AM',
-               end_time: '9:45 AM',
+               start_time: ZooClockTimeHelper.displayString(9, 40),
+               end_time: ZooClockTimeHelper.displayString(9, 45),
             },
          ],
          attractions: [],
@@ -285,8 +286,8 @@ test('Test_BuildScheduledItemRowsContext_TestCoveredByTalk_ExpectOmitPillKeepSch
                species: 'Cheetah',
                exhibit: AFRICA_SAVANNA,
                enclosure_name: null,
-               start_time: '11:40 AM',
-               end_time: '11:45 AM',
+               start_time: ZooClockTimeHelper.displayString(11, 40),
+               end_time: ZooClockTimeHelper.displayString(11, 45),
                covered_by_talk: false,
             },
          ],
@@ -400,7 +401,7 @@ test('Test_BuildScheduledItemRowsContext_TestDiscontinuousRides_ExpectSplitPills
                   {
                      from_station: CANADIAN_DOMAIN_ZOOMOBILE_STATION,
                      to_station: AFRICA_ZOOMOBILE_STATION,
-                     start_time: '10:24 AM',
+                     start_time: ZooClockTimeHelper.displayString(10, 24),
                      end_time: TIME_10_34_AM,
                   },
                   {
@@ -461,7 +462,7 @@ test('Test_BuildScheduledItemRowsContext_TestTrimmedGuardiansTalk_ExpectSchedule
                name: AFRICAN_PENGUIN,
                location: AFRICA_SAVANNA,
                start_time: TIME_12_15_PM,
-               end_time: '12:30 PM',
+               end_time: ZooClockTimeHelper.displayString(12, 30),
                maximum_duration: 30,
             },
          ],
@@ -527,8 +528,8 @@ test('Test_BuildScheduledItemRowsContext_TestDeletedWildEncounters_ExpectOmitted
             {
                name: 'Kangaroo',
                meeting_spot: 'Wild Encounter - Eurasia Meeting Spot',
-               start_time: '3:30 PM',
-               end_time: '4:15 PM',
+               start_time: ZooClockTimeHelper.displayString(15, 30),
+               end_time: ZooClockTimeHelper.displayString(16, 15),
                maximum_duration: 45,
                is_deleted: true,
             },
@@ -554,7 +555,7 @@ test('Test_BuildScheduledItemRowsContext_TestDeletedGuardiansTalks_ExpectOmitted
                name: 'North American River Otter',
                location: 'Americas Pavilion',
                start_time: TIME_2_00_PM,
-               end_time: '2:15 PM',
+               end_time: ZooClockTimeHelper.displayString(14, 15),
                maximum_duration: 15,
                is_deleted: true,
             },
@@ -581,15 +582,15 @@ test('Test_BuildScheduledItemRowsContext_TestTalksAttractionsAndFilters_ExpectRo
             {
                name: 'Conservation Carousel',
                start_time: TIME_11_00_AM,
-               end_time: '11:20 AM',
+               end_time: ZooClockTimeHelper.displayString(11, 20),
             },
          ],
          guardiansTalks: [
             {
                name: AFRICAN_LION,
                location: AFRICA_SAVANNA,
-               start_time: '1:00 PM',
-               end_time: '1:15 PM',
+               start_time: ZooClockTimeHelper.displayString(13, 0),
+               end_time: ZooClockTimeHelper.displayString(13, 15),
                maximum_duration: 15,
             },
          ],
@@ -598,7 +599,7 @@ test('Test_BuildScheduledItemRowsContext_TestTalksAttractionsAndFilters_ExpectRo
                name: 'Kangaroo',
                meeting_spot: 'Eurasia',
                start_time: TIME_3_00_PM,
-               end_time: '3:45 PM',
+               end_time: ZooClockTimeHelper.displayString(15, 45),
                maximum_duration: 45,
             },
          ],

@@ -1,15 +1,18 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.attractions.itinerary.itinerary_attractions_builder import ItineraryAttractionsBuilder
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from api.itinerary.data_access.itinerary_name_key_builder import ItineraryNameKeyBuilder
 from api.models.attraction import Attraction
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
-TIME_11_00_AM = '11:00 AM'
-TIME_11_15_AM = '11:15 AM'
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_11_15_AM = DateValues.display_time_string( time( 11, 15 ) )
 
 CAROUSEL = 'Conservation Carousel'
 GREENHOUSE = 'Greenhouse'

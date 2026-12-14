@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 import pytest
 
@@ -13,7 +14,7 @@ from api.shared.calendar_dates import DateValues
 from api.shared.constants import Constants
 from api.shared.enums.position import Position
 
-TIME_10_00_AM = '10:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 VISIT_DATE = date( 2026, 6, 15 )
 COLD_VISIT_DATE = date( 2026, 1, 15 )
@@ -423,7 +424,7 @@ def Test_ValidateOnDateChange_TestDuplicatePreferredHabitat_ExpectSingleSwap(
       exhibit=ALDABRA_OUTDOOR.exhibit,
       enclosure_name=ALDABRA_OUTDOOR.enclosure_name )
    first_start = TIME_10_00_AM
-   second_start = '11:00 AM'
+   second_start = DateValues.display_time_string( time( 11, 0 ) )
    saved_rows = [
       ItineraryAnimalRecord(
          species=ALDABRA_OUTDOOR.species,

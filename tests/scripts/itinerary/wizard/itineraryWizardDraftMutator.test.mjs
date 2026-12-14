@@ -6,6 +6,7 @@ import { ItineraryShape } from '../../../../scripts/itinerary/itineraryShape.js'
 import { ItineraryWizardDraftMutator } from '../../../../scripts/itinerary/wizard/itineraryWizardDraftMutator.js';
 import { WizardDiffPresenter } from '../../../../scripts/itinerary/wizard/diff/wizardDiffPresenter.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const DATE_2026_06_15 = '2026-06-15';
 const _animalsKey = 'animals';
@@ -68,8 +69,8 @@ test('Test_AssignWizardDraft_TestNormalized_ExpectCopiedArrays', () => {
    const station = { name: 'Station' };
    const normalized = {
       date,
-      arrivalTime: '10:00 AM',
-      departureTime: '4:00 PM',
+      arrivalTime: ZooClockTimeHelper.displayString(10, 0),
+      departureTime: ZooClockTimeHelper.displayString(16, 0),
       animals: [animal],
       attractions: [attraction],
       guardiansTalks: [talk],

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 from unittest.mock import Mock
 
 from api.itinerary.data_access.itinerary_guardians_talk_input import ItineraryGuardiansTalkInput
@@ -14,12 +15,12 @@ from api.shared.calendar_dates import DateValues
 
 TIME_09_30 = '09:30'
 TIME_12_00 = '12:00'
-TIME_12_00_PM = '12:00 PM'
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 TIME_14_00 = '14:00'
 TIME_17_00 = '17:00'
-TIME_1_00_PM = '1:00 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 VISIT_DATE = date( 2026, 6, 15 )
 GREVYS_ZEBRA = "Grevy's Zebra"
@@ -30,7 +31,7 @@ ENCOUNTER_DURATION_MINUTES = 45
 
 def Test_FromSavedItinerary_TestActiveTalksAndEncounters_ExpectStartTimes() -> None:
    talk_start_time = TIME_12_00_PM
-   encounter_start_time = '2:00 PM'
+   encounter_start_time = DateValues.display_time_string( time( 14, 0 ) )
    active_talk = ItineraryGuardiansTalkRecord(
       talk_name=GREVYS_ZEBRA,
       start_time=talk_start_time,

@@ -9,6 +9,7 @@ import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/iti
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const SHOULD_NOT_CONFIRM = 'should not confirm';
 
@@ -19,7 +20,7 @@ ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
 });
 
 const talkName = 'Amur Tiger';
-const talkTime = '11:00 AM';
+const talkTime = ZooClockTimeHelper.displayString(11, 0);
 const talkLongWaitIssue = {
    type: ItineraryErrorType.FIXED_TIME_ITEM_LONG_WAIT,
    items: [{

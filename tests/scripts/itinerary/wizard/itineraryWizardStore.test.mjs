@@ -5,6 +5,7 @@ import { ItineraryWizardStore } from '../../../../scripts/itinerary/wizard/itine
 import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { StorageKeys } from '../../../../scripts/itinerary/storageKeys.js';
 import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICA_SAVANNA = 'Africa Savanna';
@@ -249,8 +250,8 @@ test('Test_DiscardChanges_TestRestoresInitialDraft_ExpectOk', () => {
 
 test('Test_UpdateVisitTimes_TestChangedTimes_ExpectUnsaved', () => {
    const visitDate = DATE_2026_06_15;
-   const arrivalTime = '10:00 AM';
-   const departureTime = '4:00 PM';
+   const arrivalTime = ZooClockTimeHelper.displayString(10, 0);
+   const departureTime = ZooClockTimeHelper.displayString(16, 0);
    const wizard = ItineraryWizardStore.createItineraryWizardState({
       date: visitDate,
       animals: [],

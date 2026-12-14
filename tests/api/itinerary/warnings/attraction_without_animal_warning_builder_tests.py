@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.animals.search.species_exhibit_key import SpeciesExhibitKey
@@ -10,10 +12,11 @@ from api.itinerary.data_access.validated_itinerary import ValidatedItinerary
 from api.itinerary.warnings.attraction_without_animal_warning_builder import AttractionWithoutAnimalWarningBuilder
 from api.models.animal_diff import AnimalDiff
 from api.models.attraction_diff import AttractionDiff
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
 CAROUSEL = 'Conservation Carousel'

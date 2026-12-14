@@ -1,15 +1,18 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.attractions.status.attraction_hours_schedule_status_builder import AttractionHoursScheduleStatusBuilder
+from api.shared.date_values import DateValues
 
 
 ATTRACTION_NAME = 'Conservation Carousel'
 SCHEDULE_START_DATE = '2026-06-01'
 SCHEDULE_END_DATE = '2026-06-30'
-WEEKDAY_START_TIME = '10:00 AM'
-WEEKDAY_END_TIME = '4:00 PM'
-WEEKEND_START_TIME = '11:00 AM'
-WEEKEND_END_TIME = '5:00 PM'
+WEEKDAY_START_TIME = DateValues.display_time_string( time( 10, 0 ) )
+WEEKDAY_END_TIME = DateValues.display_time_string( time( 16, 0 ) )
+WEEKEND_START_TIME = DateValues.display_time_string( time( 11, 0 ) )
+WEEKEND_END_TIME = DateValues.display_time_string( time( 17, 0 ) )
 
 
 def Test_BuildHoursSchedule_TestExplicitDates_ExpectScheduleFieldsRetained() -> None:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -14,18 +15,19 @@ from api.itinerary.scheduling.items.itinerary_save_result_builder import Itinera
 from api.itinerary.scheduling.items.wild_encounter_itinerary_item_scheduler import WildEncounterItineraryItemScheduler
 from api.itinerary.wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
 from api.models.wild_encounter_diff import WildEncounterDiff
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
 AFRICAN_RAINFOREST = 'African Rainforest'
 BACTRIAN_CAMELS = 'Bactrian Camels'
 DATE_2026_06_20 = '2026-06-20'
-TIME_12_00_PM = '12:00 PM'
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 TIME_15_30 = '15:30'
-TIME_3_30_PM = '3:30 PM'
-TIME_4_15_PM = '4:15 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
+TIME_4_15_PM = DateValues.display_time_string( time( 16, 15 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 SAVED_ITINERARY = SavedItinerary(
    date_value=DATE_2026_06_20,
@@ -48,7 +50,7 @@ BACTRIAN_CAMELS_DIFF = WildEncounterDiff(
    name=BACTRIAN_CAMELS,
    is_deleted=False,
    start_time=TIME_3_30_PM,
-   end_time='4:00 PM',
+   end_time=DateValues.display_time_string( time( 16, 0 ) ),
    meeting_spot='Wild Encounter - Eurasia Meeting Spot',
 )
 

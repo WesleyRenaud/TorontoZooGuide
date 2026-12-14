@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 from typing import NamedTuple
 
 import pytest
 
 from api.itinerary.data_access.itinerary_time_provider import ItineraryTimeProvider
+from api.shared.date_values import DateValues
 
 
 class ItineraryTimes( NamedTuple ):
@@ -22,8 +24,8 @@ CREATE TABLE ItineraryDate (
 """
 
 ITINERARY_DATE = '2026-06-15'
-SEEDED_ARRIVAL_TIME = '9:30 AM'
-SEEDED_DEPARTURE_TIME = '5:00 PM'
+SEEDED_ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
+SEEDED_DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 
 
 @pytest.fixture
@@ -61,7 +63,7 @@ def _fetch_times( conn: sqlite3.Connection ) -> ItineraryTimes:
 
 def Test_SetItineraryArrivalTime_TestNewTime_ExpectUpdatedArrivalOnly(
       time_provider_conn: sqlite3.Connection ) -> None:
-   arrival_time = '10:15 AM'
+   arrival_time = DateValues.display_time_string( time( 10, 15 ) )
 
    updated = ItineraryTimeProvider.set_itinerary_arrival_time(
       time_provider_conn,
@@ -76,7 +78,7 @@ def Test_SetItineraryArrivalTime_TestNewTime_ExpectUpdatedArrivalOnly(
 
 def Test_SetItineraryDepartureTime_TestNewTime_ExpectUpdatedDepartureOnly(
       time_provider_conn: sqlite3.Connection ) -> None:
-   departure_time = '4:15 PM'
+   departure_time = DateValues.display_time_string( time( 16, 15 ) )
 
    updated = ItineraryTimeProvider.set_itinerary_departure_time(
       time_provider_conn,

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.scheduling.core.schedule_slot_resolver import ScheduleSlotResolver
 from api.itinerary.scheduling.core.time_block import TimeBlock
 from api.shared.calendar_dates import DateValues
@@ -7,8 +9,8 @@ from api.shared.duration_values import DurationValues
 
 TIME_10_00 = '10:00'
 
-ANCHOR_TIME = '9:30 AM'
-DAY_END_TIME = '5:00 PM'
+ANCHOR_TIME = DateValues.display_time_string( time( 9, 30 ) )
+DAY_END_TIME = DateValues.display_time_string( time( 17, 0 ) )
 DURATION_MINUTES = 8
 ANCHOR_SECONDS = DateValues.time_value_in_seconds( ANCHOR_TIME )
 DAY_END_SECONDS = DateValues.time_value_in_seconds( DAY_END_TIME )

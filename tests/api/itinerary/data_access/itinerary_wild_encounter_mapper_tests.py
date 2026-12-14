@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_wild_encounter_mapper import ItineraryWildEncounterMapper
 from api.itinerary.data_access.itinerary_wild_encounter_record import ItineraryWildEncounterRecord
 from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.value_conversion import ValueConversion
 
-TIME_1_00_PM = '1:00 PM'
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
 
 def Test_MapRecord_TestRow_ExpectWildEncounterRecord() -> None:
    wild_encounter = 'Kangaroo'

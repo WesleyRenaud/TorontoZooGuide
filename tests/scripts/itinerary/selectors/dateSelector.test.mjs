@@ -13,19 +13,20 @@ import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
 import { makeNoonDate } from '../../helpers/visitDateMock.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_10_00_AM = '10:00 AM';
-const TIME_4_00_PM = '4:00 PM';
+const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
+const TIME_4_00_PM = ZooClockTimeHelper.displayString(16, 0);
 const floor = makeNoonDate(2026, 5, 15);
-const _openTime = '9:30 AM';
-const _closeTime = '6:00 PM';
-const _lastAdmissionTime = '5:00 PM';
+const _openTime = ZooClockTimeHelper.displayString(9, 30);
+const _closeTime = ZooClockTimeHelper.displayString(18, 0);
+const _lastAdmissionTime = ZooClockTimeHelper.displayString(17, 0);
 const _zooHours = {
    openTime: _openTime,
    closeTime: _closeTime,
    lastAdmissionTime: _lastAdmissionTime,
 };
-const _earlyArrivalTime = '8:44 AM';
+const _earlyArrivalTime = ZooClockTimeHelper.displayString(8, 44);
 const _earlyEncounterItinerary = {
    arrivalTime: _earlyArrivalTime,
    wildEncounters: [{ start_time: '08:45' }],
@@ -307,8 +308,8 @@ test('Test_CreateItineraryDateSelectorController_TestTimeFields_ExpectMountedAnd
 
 test('Test_CreateItineraryDateSelectorController_TestTimeChange_ExpectGettersUpdated', async () => {
    const mountEl = createDomNode('div', 'wizard-mount');
-   const nextArrivalTime = '11:00 AM';
-   const nextDepartureTime = '3:00 PM';
+   const nextArrivalTime = ZooClockTimeHelper.displayString(11, 0);
+   const nextDepartureTime = ZooClockTimeHelper.displayString(15, 0);
    const timeChanges = [];
    const controller = _createController({
       mountEl,

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -13,11 +14,12 @@ from api.itinerary.data_access.saved_itinerary import SavedItinerary
 from api.itinerary.domain.itinerary_transportation_stations_builder import ItineraryTransportationStationsBuilder
 from api.itinerary.domain.itinerary_transportations_builder import ItineraryTransportationsBuilder
 from api.itinerary.operations.itinerary_save_zoo_hours_validator import ItinerarySaveZooHoursValidator
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 ZOO_HOURS_VALIDATOR_SCHEMA = """
 CREATE TABLE ZooHours (
@@ -87,7 +89,7 @@ def Test_Validate_TestDepartureAfterClose_ExpectOutOfBounds(
    saved_itinerary = SavedItinerary(
       date_value='2026-06-20',
       arrival_time=TIME_9_30_AM,
-      departure_time='6:30 PM',
+      departure_time=DateValues.display_time_string( time( 18, 30 ) ),
    )
    save_input = ItinerarySaveInput(
       date=VISIT_DATE,
@@ -151,7 +153,7 @@ def Test_Validate_TestArrivalBeforeOpen_ExpectOutOfBounds(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    saved_itinerary = SavedItinerary(
       date_value=VISIT_DATE.isoformat(),
-      arrival_time='8:00 AM',
+      arrival_time=DateValues.display_time_string( time( 8, 0 ) ),
       departure_time=TIME_5_00_PM,
    )
    save_input = ItinerarySaveInput(

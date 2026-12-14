@@ -1,15 +1,17 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.shared.calendar_dates import DateValues
 from api.shared.map_schedule_time_sorter import MapScheduleTimeSorter
 
-TIME_10_00_AM = '10:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 def Test_UniqueSorted_TestDuplicateAndMixedFormats_ExpectNormalizedAscendingTimes() -> None:
-   earlier = '2:00 PM'
-   later = '3:30 PM'
+   earlier = DateValues.display_time_string( time( 14, 0 ) )
+   later = DateValues.display_time_string( time( 15, 30 ) )
    times = [ later, '15:30', earlier, '14:00', 'not-a-time' ]
    canonical_times = [
       DateValues.normalize_schedule_time( earlier ),

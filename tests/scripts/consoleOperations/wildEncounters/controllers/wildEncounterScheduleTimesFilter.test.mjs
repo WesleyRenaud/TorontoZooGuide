@@ -7,13 +7,14 @@ import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { ConsoleScheduleTimesCheckboxFieldBuilder } from '../../../../../scripts/consoleOperations/templates/consoleScheduleTimesCheckboxFieldBuilder.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_RAINFOREST = 'African Rainforest';
 const ENCOUNTER_TIMES = 'Encounter times';
-const TIME_1_30_AM = '1:30 AM';
-const TIME_2_00_PM = '2:00 PM';
-const TIME_3_30_PM = '3:30 PM';
-const TIME_4_00_PM = '4:00 PM';
+const TIME_1_30_AM = ZooClockTimeHelper.displayString(1, 30);
+const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
+const TIME_3_30_PM = ZooClockTimeHelper.displayString(15, 30);
+const TIME_4_00_PM = ZooClockTimeHelper.displayString(16, 0);
 
 installDomTestHooks();
 

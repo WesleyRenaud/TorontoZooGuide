@@ -8,6 +8,7 @@ import { ApiErrorMessageResolver } from '../../../../scripts/consoleOperations/a
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const COULD_NOT_LOAD = 'could not load';
 const MUTATION_FAILED = 'mutation failed';
@@ -37,7 +38,7 @@ test('Test_CreateAddOccurrenceController_TestShowAndSubmitSuccess_ExpectStatus',
    const talk = 'Keeper Talk';
    const location = 'Africa';
    const date = '2026-07-01';
-   const times = ['11:00 AM'];
+   const times = [ZooClockTimeHelper.displayString(11, 0)];
    const panelEl = { id: 'add-occurrence' };
    const showButtonEl = document.createElement('button');
    const submitButtonEl = document.createElement('button');

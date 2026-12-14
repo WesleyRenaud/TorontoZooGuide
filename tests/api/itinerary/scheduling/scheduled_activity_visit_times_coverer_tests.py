@@ -1,21 +1,23 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
 
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.itinerary.scheduling.scheduled_activity_visit_times_coverer import ScheduledActivityVisitTimesCoverer
+from api.shared.date_values import DateValues
 
 TIME_09_00 = '09:00'
 TIME_10_00 = '10:00'
 TIME_11_00 = '11:00'
 TIME_11_30 = '11:30'
-TIME_12_00_PM = '12:00 PM'
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 TIME_17_00 = '17:00'
-TIME_3_30_PM = '3:30 PM'
-TIME_4_15_PM = '4:15 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
+TIME_4_15_PM = DateValues.display_time_string( time( 16, 15 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 def Test_ArrivalCoveringStarts_TestUnsetArrival_ExpectNone() -> None:
    starts = [ TIME_11_00, TIME_10_00 ]
@@ -104,7 +106,7 @@ def Test_DepartureCoveringEnds_TestNoEnds_ExpectExistingDeparture() -> None:
 def Test_EnsureArrivalCoversStart_TestEarlierStart_ExpectArrivalUpdated(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    conn = sqlite3.connect( ':memory:' )
-   start_time = '9:00 AM'
+   start_time = DateValues.display_time_string( time( 9, 0 ) )
    current_arrival_time = TIME_9_30_AM
    updated_times: list[ str ] = []
 
@@ -124,7 +126,7 @@ def Test_EnsureArrivalCoversStart_TestEarlierStart_ExpectArrivalUpdated(
 def Test_EnsureArrivalCoversStart_TestLaterStart_ExpectUnchanged(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    conn = sqlite3.connect( ':memory:' )
-   start_time = '10:00 AM'
+   start_time = DateValues.display_time_string( time( 10, 0 ) )
    current_arrival_time = TIME_9_30_AM
 
    monkeypatch.setattr(
@@ -142,7 +144,7 @@ def Test_EnsureArrivalCoversStart_TestLaterStart_ExpectUnchanged(
 def Test_EnsureDepartureCoversEnd_TestLaterEnd_ExpectDepartureUpdated(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    conn = sqlite3.connect( ':memory:' )
-   end_time = '4:10 PM'
+   end_time = DateValues.display_time_string( time( 16, 10 ) )
    current_departure_time = TIME_12_00_PM
    updated_times: list[ str ] = []
 
@@ -162,7 +164,7 @@ def Test_EnsureDepartureCoversEnd_TestLaterEnd_ExpectDepartureUpdated(
 def Test_EnsureDepartureCoversEnd_TestEarlierEnd_ExpectUnchanged(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    conn = sqlite3.connect( ':memory:' )
-   end_time = '11:00 AM'
+   end_time = DateValues.display_time_string( time( 11, 0 ) )
    current_departure_time = TIME_12_00_PM
 
    monkeypatch.setattr(

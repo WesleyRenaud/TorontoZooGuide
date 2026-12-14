@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_transportation_record import ItineraryTransportationRecord
 from api.itinerary.data_access.saved_itinerary import SavedItinerary
+from api.shared.date_values import DateValues
 from api.shared.enums.transportation_name import TransportationName
 
 
@@ -20,8 +23,8 @@ def Test_TransportationNames_TestTransportationRows_ExpectNames() -> None:
    ]
    saved = SavedItinerary(
       date_value='2026-06-15',
-      arrival_time='9:30 AM',
-      departure_time='5:00 PM',
+      arrival_time=DateValues.display_time_string( time( 9, 30 ) ),
+      departure_time=DateValues.display_time_string( time( 17, 0 ) ),
       transportation_rows=transportation_rows )
 
    names = saved.transportation_names()

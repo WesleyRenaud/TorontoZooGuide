@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.guardians.data_access.guardians_talk_schedule_record import GuardiansTalkScheduleRecord
 from api.guardians.scheduling.guardians_talk_weekday_time_resolver import GuardiansTalkWeekdayTimeResolver
+from api.shared.date_values import DateValues
 
 
 STATION_COORD = 0.0
-TALK_TIME = '10:00 AM'
+TALK_TIME = DateValues.display_time_string( time( 10, 0 ) )
 
 
 def _schedule_record(

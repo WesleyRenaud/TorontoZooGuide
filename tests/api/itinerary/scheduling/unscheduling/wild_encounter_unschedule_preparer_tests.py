@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_wild_encounter_record import ItineraryWildEncounterRecord
 from api.itinerary.data_access.saved_itinerary import SavedItinerary
@@ -9,10 +11,10 @@ from api.models.wild_encounter_diff import WildEncounterDiff
 from api.shared.calendar_dates import DateValues
 
 DATE_2026_06_15 = '2026-06-15'
-TIME_2_00_PM = '2:00 PM'
-TIME_2_45_PM = '2:45 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_2_45_PM = DateValues.display_time_string( time( 14, 45 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 RAINFOREST = 'African Rainforest'
 KANGAROO = 'Kangaroo'
@@ -86,8 +88,8 @@ def Test_NewlyAddedActive_TestDeletedEncounter_ExpectEmpty() -> None:
    encounter = WildEncounterDiff(
       name=KANGAROO,
       is_deleted=True,
-      start_time='1:00 PM',
-      end_time='1:45 PM' )
+      start_time=DateValues.display_time_string( time( 13, 0 ) ),
+      end_time=DateValues.display_time_string( time( 13, 45 ) ) )
 
    result = WildEncounterUnschedulePreparer.newly_added_active(
       _empty_saved(),
@@ -122,7 +124,7 @@ def Test_SavedItineraryHasOverlap_TestOverlappingAnimal_ExpectTrue() -> None:
             old_likelihood=None,
             new_likelihood=100,
             start_time=TIME_2_00_PM,
-            end_time='2:08 PM' ),
+            end_time=DateValues.display_time_string( time( 14, 8 ) ) ),
       ],
    )
    encounter = WildEncounterDiff(

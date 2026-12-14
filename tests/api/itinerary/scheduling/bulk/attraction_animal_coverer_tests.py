@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -17,12 +18,12 @@ AMUR_TIGER = 'Amur Tiger'
 AUSTRALASIA_OUTDOOR = 'Australasia Outdoor'
 DATE_2026_06_20 = '2026-06-20'
 EURASIA_WILDS = 'Eurasia Wilds'
-TIME_11_00_AM = '11:00 AM'
-TIME_11_30_AM = '11:30 AM'
-TIME_12_00_PM = '12:00 PM'
-TIME_12_08_PM = '12:08 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_00_AM = '9:00 AM'
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_12_08_PM = DateValues.display_time_string( time( 12, 8 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo'
 
 KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
@@ -433,7 +434,7 @@ def Test_UncoverForRemoved_TestCoveredAnimal_ExpectDefaultDuration(
 
    assert result[ Position.FIRST ].covered_by_talk is False
    assert result[ Position.FIRST ].start_time == TIME_11_00_AM
-   assert result[ Position.FIRST ].end_time == '11:08 AM'
+   assert result[ Position.FIRST ].end_time == DateValues.display_time_string( time( 11, 8 ) )
 
 
 def Test_UncoverForRemoved_TestMissingDuration_ExpectClearedTimes(

@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
 from api.models.transportation_diff import TransportationDiff
+from api.shared.date_values import DateValues
 
-TIME_10_00_AM = '10:00 AM'
-TIME_10_20_AM = '10:20 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )
 
 def Test_ToDict_TestLegsAndFlags_ExpectFrontendShape() -> None:
    leg = ItineraryTransportationLeg(

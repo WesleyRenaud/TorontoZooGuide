@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 from typing import Any
 
 from api_test_support.patch_coordinator import patch_coordinator_with_stub
@@ -28,6 +29,7 @@ from api.itinerary.wild_encounter_schedule_item_key import WildEncounterSchedule
 from api.models import Itinerary
 import api.request_connection_provider as request_connection
 from api.shared.api_error_response_applier import ApiErrorResponseApplier
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryAdjustmentType
 from api.shared.enums import ItineraryErrorType, Position
 from api.shared.enums.api_error_type import ApiErrorType
@@ -37,7 +39,7 @@ from api.types import Types
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 TIME_09_30 = '09:30'
-TIME_10_00_AM = '10:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_17_00 = '17:00'
 
 ANIMAL_EXHIBIT = 'Africa Savanna'
@@ -77,7 +79,7 @@ def stub_itinerary_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubItinera
 
 def Test_SetItineraryArrivalTime_TestHttpRequest_ExpectOnlyArrivalUpdated(
       stub_itinerary_coordinator: StubItineraryCoordinator ) -> None:
-   arrival_time = '9:45 AM'
+   arrival_time = DateValues.display_time_string( time( 9, 45 ) )
    confirming_short_visit = False
    confirming_early_admission = False
    expected_result = ItineraryTimeSetResult(
@@ -107,7 +109,7 @@ def Test_SetItineraryArrivalTime_TestHttpRequest_ExpectOnlyArrivalUpdated(
 
 def Test_SetItineraryArrivalTime_TestOverflowConfirm_ExpectKeepItemsMapped(
       stub_itinerary_coordinator: StubItineraryCoordinator ) -> None:
-   arrival_time = '11:00 AM'
+   arrival_time = DateValues.display_time_string( time( 11, 0 ) )
    expected_result = ItineraryTimeSetResult(
       itinerary=Itinerary(
          date=VISIT_DATE,
@@ -654,9 +656,9 @@ def Test_SetItinerary_TestSaveResultAdjustments_ExpectResponseAdjustments(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    visit_date = '2026-06-22'
    requested_arrival_time = '09:15'
-   previous_arrival_time = '9:15 AM'
+   previous_arrival_time = DateValues.display_time_string( time( 9, 15 ) )
    adjusted_arrival_value = TIME_09_30
-   itinerary_arrival_time = '9:30 AM'
+   itinerary_arrival_time = DateValues.display_time_string( time( 9, 30 ) )
    departure_time = TIME_17_00
    animals: list[ object ] = []
    attractions: list[ object ] = []

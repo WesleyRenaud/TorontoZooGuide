@@ -5,6 +5,7 @@ import { AttractionSelectorModel } from '../../../../../scripts/itinerary/select
 import { AttractionSelectorStoredAttractionFactory } from '../../../../../scripts/itinerary/selectors/attractionSelector/attractionSelectorStoredAttractionFactory.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const CONSERVATION_CAROUSEL = 'Conservation Carousel';
 
@@ -61,8 +62,8 @@ test('Test_GetAttractionSubtitle_TestExtraCharge_ExpectExtraChargeCopy', () => {
 
 
 test('Test_GetAttractionSubtitle_TestExtraChargeAndHours_ExpectJoined', () => {
-   const openTime = '10:00 AM';
-   const closeTime = '4:00 PM';
+   const openTime = ZooClockTimeHelper.displayString(10, 0);
+   const closeTime = ZooClockTimeHelper.displayString(16, 0);
    const row = {
       free_with_admission: false,
       open_time: openTime,
@@ -78,8 +79,8 @@ test('Test_GetAttractionSubtitle_TestExtraChargeAndHours_ExpectJoined', () => {
 
 
 test('Test_GetAttractionSubtitle_TestFreeAndHours_ExpectJoined', () => {
-   const openTime = '11:00 AM';
-   const closeTime = '5:00 PM';
+   const openTime = ZooClockTimeHelper.displayString(11, 0);
+   const closeTime = ZooClockTimeHelper.displayString(17, 0);
    const row = {
       free_with_admission: true,
       open_time: openTime,

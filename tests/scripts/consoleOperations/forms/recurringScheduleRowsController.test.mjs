@@ -6,9 +6,10 @@ import { RecurringScheduleRowsBuilder } from '../../../../scripts/consoleOperati
 import { RecurringScheduleBuilder } from '../../../../scripts/consoleOperations/forms/recurringScheduleBuilder.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_11_00_AM = '11:00 AM';
-const TIME_2_00_PM = '2:00 PM';
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
+const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
 
 installDomTestHooks();
 
@@ -133,7 +134,7 @@ test('Test_CreateRecurringScheduleRowsController_TestRemoveRow_ExpectKeepsFirst'
       addRowButtonEl: document.createElement('button'),
    });
 
-   controller.addRow({ time: '1:00 PM' });
+   controller.addRow({ time: ZooClockTimeHelper.displayString(13, 0) });
    controller.addRow({ time: TIME_2_00_PM });
    assert.equal(controller.getRows().length, 3);
 

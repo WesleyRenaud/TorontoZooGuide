@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 from typing import NamedTuple
 
@@ -38,21 +39,21 @@ LATER_TALK = 'Later Talk'
 MASAI_GIRAFFE = 'Masai Giraffe'
 MORNING_TALK = 'Morning Talk'
 RED_KANGAROO = 'Red Kangaroo'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_20_AM = '10:20 AM'
-TIME_10_30_AM = '10:30 AM'
-TIME_10_40_AM = '10:40 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_11_20_AM = '11:20 AM'
-TIME_11_30_AM = '11:30 AM'
-TIME_12_00_PM = '12:00 PM'
-TIME_12_30_PM = '12:30 PM'
-TIME_4_00_PM = '4:00 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_6_00_PM = '6:00 PM'
-TIME_9_00_AM = '9:00 AM'
-TIME_9_15_AM = '9:15 AM'
-TIME_9_30_AM = '9:30 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )
+TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
+TIME_10_40_AM = DateValues.display_time_string( time( 10, 40 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_11_20_AM = DateValues.display_time_string( time( 11, 20 ) )
+TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
+TIME_4_00_PM = DateValues.display_time_string( time( 16, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
+TIME_9_15_AM = DateValues.display_time_string( time( 9, 15 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 ZEBRA_TALK = 'Zebra Talk'
 
 class PackAbort( NamedTuple ):
@@ -85,7 +86,7 @@ KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
 AUSTRALASIA_LOOP_ID = 'australasia'
 ZOOMOBILE_LOOP_ID = 'zoomobile'
 KANGAROO_OPEN_SECONDS = DateValues.time_value_in_seconds( TIME_11_00_AM )
-KANGAROO_CLOSE_SECONDS = DateValues.time_value_in_seconds( '3:00 PM' )
+KANGAROO_CLOSE_SECONDS = DateValues.time_value_in_seconds( DateValues.display_time_string( time( 15, 0 ) ) )
 ZOOMOBILE_OPEN_SECONDS = DateValues.time_value_in_seconds( TIME_10_00_AM )
 ZOOMOBILE_CLOSE_SECONDS = DateValues.time_value_in_seconds( TIME_6_00_PM )
 CAMEL_TALK_START_SECONDS = DateValues.time_value_in_seconds( TIME_12_30_PM )
@@ -3124,7 +3125,7 @@ def Test_SchedulePreparedLoopUnit_TestExceedsEndByDuration_ExpectAnimalsReturned
       prepared,
       blockers=[],
       start_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
-      end_seconds=DateValues.time_value_in_seconds( '10:10 AM' ),
+      end_seconds=DateValues.time_value_in_seconds( DateValues.display_time_string( time( 10, 10 ) ) ),
       walk_graph=TEST_GRAPH )
 
    assert result == [ LION_ANIMAL ]
@@ -3299,7 +3300,7 @@ def Test_Schedule_TestFreePackOverflow_ExpectBreakWithoutScheduling(
 
    oversized = PreparedLoopScheduleUnit(
       unit=_unit_with_stops( AFRICA_SAVANNA_LOOP_ID, [ LION_ANIMAL ] ),
-      occupied_seconds=DateValues.time_value_in_seconds( '8:00 AM' ) )
+      occupied_seconds=DateValues.time_value_in_seconds( DateValues.display_time_string( time( 8, 0 ) ) ) )
    schedule_calls = { 'n': 0 }
 
    def _schedule( *_args: object, **_kwargs: object ) -> list:

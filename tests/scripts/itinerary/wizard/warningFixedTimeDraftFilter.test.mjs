@@ -4,10 +4,11 @@ import test from 'node:test';
 import { WarningFixedTimeDraftFilter } from '../../../../scripts/itinerary/wizard/warningFixedTimeDraftFilter.js';
 import { ItineraryItemFormatter } from '../../../../scripts/itinerary/panel/itineraryItemFormatter.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const MASAI_GIRAFFE = 'Masai Giraffe';
-const TIME_11_00_AM = '11:00 AM';
-const TIME_1_00_PM = '1:00 PM';
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
+const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
 
 test('Test_FixedTimeOccurrenceKey_TestNameAndTime_ExpectKey', () => {
    const original = ItineraryItemFormatter.formatClockTime;

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -11,6 +12,7 @@ from api.itinerary.routing.itinerary_walk_route_builder import ItineraryWalkRout
 from api.itinerary.routing.itinerary_walk_route_stop import ItineraryWalkRouteStop
 from api.itinerary.routing.walk_route_leg import WalkRouteLeg
 from api.itinerary.routing.walk_route_point import WalkRoutePoint
+from api.shared.date_values import DateValues
 from api.shared.enums import ScheduleItemKind
 
 AFRICAN_LION_AFRICA_SAVANNA_OUTDOOR = 'African Lion||Africa Savanna||Outdoor'
@@ -25,8 +27,8 @@ SAVED_ROUTE = ItineraryWalkRoute(
          schedule_item_kind=ScheduleItemKind.ANIMAL,
          item_key=AFRICAN_LION_AFRICA_SAVANNA_OUTDOOR,
          walk_node_id='n-2',
-         start_time='10:00 AM',
-         end_time='10:30 AM' ),
+         start_time=DateValues.display_time_string( time( 10, 0 ) ),
+         end_time=DateValues.display_time_string( time( 10, 30 ) ) ),
    ],
    legs=[
       WalkRouteLeg(

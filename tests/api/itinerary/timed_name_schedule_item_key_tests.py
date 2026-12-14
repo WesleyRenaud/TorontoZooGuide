@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.guardians_talk_schedule_item_key import GuardiansTalkScheduleItemKey
@@ -69,7 +71,7 @@ def Test_FromRow_TestSubclassNameFieldOrder_ExpectPrimaryFieldPreferred() -> Non
 
 
 def Test_Equality_TestSiblingSubclasses_ExpectNotEqual() -> None:
-   start_time = '1:00 PM'
+   start_time = DateValues.display_time_string( time( 13, 0 ) )
    guardians_talk = GuardiansTalkScheduleItemKey(
       name=OTTER_FEED,
       start_time=start_time )

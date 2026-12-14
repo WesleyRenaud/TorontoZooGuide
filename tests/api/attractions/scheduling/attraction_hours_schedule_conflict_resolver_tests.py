@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 from typing import Any
 from typing import NamedTuple
 
@@ -10,6 +11,7 @@ from api.attractions.data_access.attraction_hours_schedule_provider import Attra
 from api.attractions.data_access.attraction_hours_schedule_record import AttractionHoursScheduleRecord
 from api.attractions.scheduling.attraction_hours_schedule import AttractionHoursSchedule
 from api.attractions.scheduling.attraction_hours_schedule_conflict_resolver import AttractionHoursScheduleConflictResolver
+from api.shared.date_values import DateValues
 from api.shared.opening_schedule_conflict_saver import OpeningScheduleConflictSaver
 from api.shared.opening_schedule_conflict_trimmer import OpeningScheduleConflictTrimmer
 from api.types import Types
@@ -27,10 +29,10 @@ class TrimCall( NamedTuple ):
 CAROUSEL = 'Conservation Carousel'
 START_DATE = '2026-06-01'
 END_DATE = '2026-06-30'
-WEEKDAY_START = '10:00 AM'
-WEEKDAY_END = '4:00 PM'
-WEEKEND_START = '9:00 AM'
-WEEKEND_END = '5:00 PM'
+WEEKDAY_START = DateValues.display_time_string( time( 10, 0 ) )
+WEEKDAY_END = DateValues.display_time_string( time( 16, 0 ) )
+WEEKEND_START = DateValues.display_time_string( time( 9, 0 ) )
+WEEKEND_END = DateValues.display_time_string( time( 17, 0 ) )
 
 
 def _schedule() -> AttractionHoursSchedule:

@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.models.itinerary_transportation import ItineraryTransportation
 from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
 from api.models.itinerary_transportation_station import ItineraryTransportationStation
+from api.shared.date_values import DateValues
 from api.shared.enums.itinerary_transportation_station_role import ItineraryTransportationStationRole
 from api.shared.value_conversion import ValueConversion
 
-TIME_11_30_AM = '11:30 AM'
+TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
 
 def Test_ToDict_TestZoomobile_ExpectSerializedFields() -> None:
    transportation = ItineraryTransportation(
@@ -14,7 +17,7 @@ def Test_ToDict_TestZoomobile_ExpectSerializedFields() -> None:
       added_as_attraction=True,
       old_likelihood=1,
       likelihood=3,
-      start_time='11:00 AM',
+      start_time=DateValues.display_time_string( time( 11, 0 ) ),
       end_time=TIME_11_30_AM,
       legs=[
          ItineraryTransportationLeg(
@@ -23,7 +26,7 @@ def Test_ToDict_TestZoomobile_ExpectSerializedFields() -> None:
             from_station='Main',
             to_station='Canada',
             start_time=TIME_11_30_AM,
-            end_time='11:45 AM' ),
+            end_time=DateValues.display_time_string( time( 11, 45 ) ) ),
       ],
       stations=[
          ItineraryTransportationStation(

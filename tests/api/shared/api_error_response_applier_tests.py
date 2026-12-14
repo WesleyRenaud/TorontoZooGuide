@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.shared.api_error_response_applier import ApiErrorResponseApplier
 from api.shared.api_operation_failure import ApiOperationFailure
+from api.shared.date_values import DateValues
 from api.shared.enums.api_error_type import ApiErrorType
 
 AFRICAN_LION = 'African Lion'
@@ -34,7 +37,7 @@ def Test_ApplyFailure_TestOperationFailure_ExpectAppliesFailureFields() -> None:
          'talk': AFRICAN_LION,
          'location': AFRICA_SAVANNA,
          'date': '2026-06-20',
-         'talkTime': '3:00 PM',
+         'talkTime': DateValues.display_time_string( time( 15, 0 ) ),
       } )
 
    ApiErrorResponseApplier.apply_failure( response, failure )

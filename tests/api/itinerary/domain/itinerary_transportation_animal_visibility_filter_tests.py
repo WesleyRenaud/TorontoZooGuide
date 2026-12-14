@@ -1,18 +1,21 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.domain.itinerary_transportation_animal_visibility_filter import ItineraryTransportationAnimalVisibilityFilter
 from api.models.animal import Animal
 from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
+from api.shared.date_values import DateValues
 from api.transportation.data_access.transportation_animal_provider import TransportationAnimalProvider
 from api.transportation.data_access.transportation_animal_record import TransportationAnimalRecord
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
 CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station'
-TIME_10_20_AM = '10:20 AM'
-TIME_10_30_AM = '10:30 AM'
+TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )
+TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
 
 def _animal(
       *,

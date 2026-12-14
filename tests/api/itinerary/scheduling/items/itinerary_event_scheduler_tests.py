@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -20,11 +21,11 @@ from api.shared.enums import ItineraryEventType
 from api.shared.operating_hours import OperatingHours
 
 DATE_2026_06_20 = '2026-06-20'
-TIME_12_00_PM = '12:00 PM'
-TIME_3_30_PM = '3:30 PM'
-TIME_4_10_PM = '4:10 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
+TIME_4_10_PM = DateValues.display_time_string( time( 16, 10 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 VISIT_DATE = date( 2026, 6, 20 )
 VISIT_WINDOW = ( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( TIME_5_00_PM ) )
@@ -144,7 +145,7 @@ def Test_Schedule_TestAlreadyScheduledEvent_ExpectItemAlreadyScheduled(
             ItineraryEventRecord(
                event_type=ItineraryEventType.LUNCH,
                start_time=TIME_12_00_PM,
-               end_time='12:40 PM',
+               end_time=DateValues.display_time_string( time( 12, 40 ) ),
             ),
          ],
       ) )

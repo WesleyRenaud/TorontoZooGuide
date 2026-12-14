@@ -1,14 +1,16 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
+from api.shared.date_values import DateValues
 from api.wild_encounters.data_access.wild_encounter_schedule_listing_record import WildEncounterScheduleListingRecord
 from api.wild_encounters.domain.wild_encounter_schedule import WildEncounterSchedule
 from api.wild_encounters.domain.wild_encounter_schedules_builder import WildEncounterSchedulesBuilder
 
 DATE_2026_11_01 = '2026-11-01'
 DATE_2026_11_05 = '2026-11-05'
-TIME_11_00_AM = '11:00 AM'
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 
 GIRAFFE = 'Giraffe'
 

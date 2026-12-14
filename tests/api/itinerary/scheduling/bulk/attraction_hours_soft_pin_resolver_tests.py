@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -14,12 +16,12 @@ from api.shared.operating_hours import OperatingHours
 
 DATE_2026_06_20 = '2026-06-20'
 SPLASH_ISLAND = 'Splash Island'
-TIME_10_00_AM = '10:00 AM'
-TIME_12_00_PM = '12:00 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_6_00_PM = '6:00 PM'
-TIME_7_00_PM = '7:00 PM'
-TIME_9_00_AM = '9:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
+TIME_7_00_PM = DateValues.display_time_string( time( 19, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 
 def _loop_unit(
       loop_id: str | None,
@@ -73,8 +75,8 @@ def Test_AttachToWindows_TestOverlappingPins_ExpectFilteredByWindow() -> None:
       start_seconds=DateValues.time_value_in_seconds( TIME_9_00_AM ),
       end_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ) )
    afternoon = ItineraryScheduleWindow(
-      start_seconds=DateValues.time_value_in_seconds( '11:00 AM' ),
-      end_seconds=DateValues.time_value_in_seconds( '3:00 PM' ) )
+      start_seconds=DateValues.time_value_in_seconds( DateValues.display_time_string( time( 11, 0 ) ) ),
+      end_seconds=DateValues.time_value_in_seconds( DateValues.display_time_string( time( 15, 0 ) ) ) )
 
    attached = AttractionHoursSoftPinResolver.attach_to_windows(
       [ morning, afternoon ],

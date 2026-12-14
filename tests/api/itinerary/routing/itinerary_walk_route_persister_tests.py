@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from contextlib import closing
+from datetime import time
 import sqlite3
 
 import pytest
@@ -18,6 +19,7 @@ from api.itinerary.routing.itinerary_walk_route_persister import ItineraryWalkRo
 from api.itinerary.routing.itinerary_walk_route_stop import ItineraryWalkRouteStop
 from api.itinerary.routing.walk_route_point import WalkRoutePoint
 from api.itinerary.scheduling.items.itinerary_schedule_context_builder import ItineraryScheduleContextBuilder
+from api.shared.date_values import DateValues
 from api.shared.enums import ScheduleItemKind
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
@@ -52,8 +54,8 @@ CURRENT_ITINERARY = ItineraryBuilder.build(
    guardians_talks=[],
    wild_encounters=[],
    events=[],
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM' )
+   arrival_time=DateValues.display_time_string( time( 9, 30 ) ),
+   departure_time=DateValues.display_time_string( time( 17, 0 ) ) )
 
 
 @pytest.fixture

@@ -7,9 +7,10 @@ import { GuardiansTalkOccurrenceFilter } from '../../../../../scripts/consoleOpe
 import { OccurrenceFilterController } from '../../../../../scripts/consoleOperations/helpers/occurrenceFilterController.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const DATE_2026_06_15 = '2026-06-15';
-const TIME_11_00_AM = '11:00 AM';
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
 
 test('Test_CreateGuardiansTalkOccurrenceFilterController_TestSelectionValues_ExpectTalkAndLocation', () => {
    const talk = 'Tiger';

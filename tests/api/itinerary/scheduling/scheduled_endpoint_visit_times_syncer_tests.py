@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -18,19 +19,19 @@ from api.shared.enums.transportation_name import TransportationName
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
-TIME_11_00_AM = '11:00 AM'
-TIME_11_08_AM = '11:08 AM'
-TIME_11_40_AM = '11:40 AM'
-TIME_5_00_PM = '5:00 PM'
-TIME_6_00_PM = '6:00 PM'
-TIME_9_30_AM = '9:30 AM'
-TIME_9_38_AM = '9:38 AM'
-TIME_9_45_AM = '9:45 AM'
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_11_08_AM = DateValues.display_time_string( time( 11, 8 ) )
+TIME_11_40_AM = DateValues.display_time_string( time( 11, 40 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
+TIME_9_38_AM = DateValues.display_time_string( time( 9, 38 ) )
+TIME_9_45_AM = DateValues.display_time_string( time( 9, 45 ) )
 
 VISIT_DATE = '2026-06-15'
 ENTRANCE_TRAVEL_MINUTES = 10
 ENTRANCE_TRAVEL_SECONDS = DurationValues.minutes_to_seconds( ENTRANCE_TRAVEL_MINUTES )
-LION_START = '10:00 AM'
+LION_START = DateValues.display_time_string( time( 10, 0 ) )
 LION_DURATION_MINUTES = 8
 LION_END = DateValues.add_minutes_to_time( LION_START, LION_DURATION_MINUTES )
 
@@ -83,7 +84,7 @@ def _talk_only_itinerary(
             x_coord=0,
             y_coord=0,
             start_time=LION_START,
-            end_time='10:15 AM' ),
+            end_time=DateValues.display_time_string( time( 10, 15 ) ) ),
       ],
       wild_encounters=[],
       events=[],
@@ -107,8 +108,8 @@ def _wild_encounter_only_itinerary() -> Itinerary:
             link='african-rainforest',
             x_coord=0,
             y_coord=0,
-            start_time='3:30 PM',
-            end_time='4:15 PM' ),
+            start_time=DateValues.display_time_string( time( 15, 30 ) ),
+            end_time=DateValues.display_time_string( time( 16, 15 ) ) ),
       ],
       events=[],
       arrival_time=None,
@@ -170,8 +171,8 @@ def _partially_scheduled_itinerary() -> Itinerary:
          Animal(
             species=AFRICAN_LION,
             exhibit=AFRICA_SAVANNA,
-            start_time='9:23 AM',
-            end_time='9:31 AM' ),
+            start_time=DateValues.display_time_string( time( 9, 23 ) ),
+            end_time=DateValues.display_time_string( time( 9, 31 ) ) ),
          Animal(
             species='Cheetah',
             exhibit=AFRICA_SAVANNA ),
@@ -182,8 +183,8 @@ def _partially_scheduled_itinerary() -> Itinerary:
       guardians_talks=[],
       wild_encounters=[],
       events=[],
-      arrival_time='9:15 AM',
-      departure_time='9:35 AM' )
+      arrival_time=DateValues.display_time_string( time( 9, 15 ) ),
+      departure_time=DateValues.display_time_string( time( 9, 35 ) ) )
 
 
 def _morning_rescheduled_lion_itinerary() -> Itinerary:
@@ -194,8 +195,8 @@ def _morning_rescheduled_lion_itinerary() -> Itinerary:
          Animal(
             species=AFRICAN_LION,
             exhibit=AFRICA_SAVANNA,
-            start_time='9:40 AM',
-            end_time='9:48 AM' ),
+            start_time=DateValues.display_time_string( time( 9, 40 ) ),
+            end_time=DateValues.display_time_string( time( 9, 48 ) ) ),
       ],
       attractions=[],
       transportations=[],
@@ -411,7 +412,7 @@ def Test_SeedIfComplete_TestGuestTimesSet_ExpectNoUpdate(
       'api.itinerary.scheduling.scheduled_endpoint_visit_times_syncer.ItineraryTimeProvider.set_itinerary_departure_time',
       lambda conn, departure_time: updated.__setitem__( 'departure_time', departure_time ) or True )
 
-   itinerary = _talk_only_itinerary( arrival_time=TIME_9_45_AM, departure_time='2:00 PM' )
+   itinerary = _talk_only_itinerary( arrival_time=TIME_9_45_AM, departure_time=DateValues.display_time_string( time( 14, 0 ) ) )
 
    ScheduledEndpointVisitTimesSyncer.seed_if_complete( syncer_conn, itinerary )
 
@@ -685,7 +686,7 @@ def Test_ClearIfBecameIncomplete_TestZoomobileUnscheduledAnimalRemains_ExpectVis
             name=TransportationName.ZOOMOBILE,
             added_as_attraction=True,
             start_time=TIME_11_00_AM,
-            end_time='11:30 AM' ),
+            end_time=DateValues.display_time_string( time( 11, 30 ) ) ),
       ],
       transportation_stations=[],
       guardians_talks=[],
@@ -805,13 +806,13 @@ def Test_ClearIfBecameIncomplete_TestLastTalkDropped_ExpectNoClear(
       wild_encounters=[],
       events=[],
       arrival_time=TIME_11_00_AM,
-      departure_time='1:00 PM' )
+      departure_time=DateValues.display_time_string( time( 13, 0 ) ) )
 
    ScheduledEndpointVisitTimesSyncer.clear_if_became_incomplete(
       syncer_conn,
       previous_itinerary=_talk_only_itinerary(
-         arrival_time='9:50 AM',
-         departure_time='10:25 AM' ),
+         arrival_time=DateValues.display_time_string( time( 9, 50 ) ),
+         departure_time=DateValues.display_time_string( time( 10, 25 ) ) ),
       current_itinerary=current_itinerary )
 
    assert cleared == []

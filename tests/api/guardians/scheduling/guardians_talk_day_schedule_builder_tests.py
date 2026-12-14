@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.guardians.data_access.guardians_talk_day_schedule_record import GuardiansTalkDayScheduleRecord
 from api.guardians.scheduling.guardians_talk_day_schedule_builder import GuardiansTalkDayScheduleBuilder
 from api.shared.calendar_dates import DateValues
@@ -7,7 +9,7 @@ from api.shared.enums.position import Position
 
 
 STATION_COORD = 0.0
-TALK_TIME = '10:00 AM'
+TALK_TIME = DateValues.display_time_string( time( 10, 0 ) )
 MAXIMUM_DURATION = 30
 
 
@@ -40,8 +42,8 @@ def Test_BuildFromRecords_TestDayScheduleRecord_ExpectAvailableTalkWithEndTime()
 
 
 def Test_BuildFromRecords_TestMultipleTimesOnSameDay_ExpectBothTalksWithEndTimes() -> None:
-   afternoon = _day_schedule_record( talk_time='2:00 PM' )
-   later = _day_schedule_record( talk_time='3:30 PM' )
+   afternoon = _day_schedule_record( talk_time=DateValues.display_time_string( time( 14, 0 ) ) )
+   later = _day_schedule_record( talk_time=DateValues.display_time_string( time( 15, 30 ) ) )
    records = [ afternoon, later ]
 
    talks = GuardiansTalkDayScheduleBuilder.build_from_records( records )

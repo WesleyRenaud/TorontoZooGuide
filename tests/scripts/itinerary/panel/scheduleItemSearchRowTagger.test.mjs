@@ -4,13 +4,14 @@ import test from 'node:test';
 import { ScheduleItemSearchRowTagger } from '../../../../scripts/itinerary/panel/scheduleItemSearchRowTagger.js';
 import { WildEncounterScheduleItemKey } from '../../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterScheduleItemKey.js';
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 
 test('Test_ItineraryWildEncounterId_TestTimedRow_ExpectWire', () => {
    const giraffeRow = {
       name: 'Giraffe',
-      start_time: '1:00 PM',
-      end_time: '1:30 PM',
+      start_time: ZooClockTimeHelper.displayString(13, 0),
+      end_time: ZooClockTimeHelper.displayString(13, 30),
    };
 
    const encounterId = ScheduleItemSearchRowTagger.itineraryWildEncounterId(giraffeRow);

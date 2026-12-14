@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 import pytest
 
@@ -35,14 +36,14 @@ from api.shared.enums.api_error_type import ApiErrorType
 from api.types import Types
 
 DATE_2026_09_16 = '2026-09-16'
-TIME_3_30_PM = '3:30 PM'
+TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
 
 TALK_NAME = 'African Lion'
 TALK_LOCATION = 'Africa Savanna'
 START_DATE = '2026-06-01'
 END_DATE = '2026-06-30'
-TALK_TIME = '10:00 AM'
-ADDED_TALK_TIME = '11:00 AM'
+TALK_TIME = DateValues.display_time_string( time( 10, 0 ) )
+ADDED_TALK_TIME = DateValues.display_time_string( time( 11, 0 ) )
 MESSAGE = 'Talk cancelled today.'
 VISIT_MONTH = 'June'
 VISIT_DAY = 15
@@ -513,7 +514,7 @@ def Test_GetGuardiansTalksForSavedItinerary_TestSavedTalks_ExpectLinkedTalks(
       ItineraryGuardiansTalkRecord(
          talk_name=TALK_NAME,
          start_time=TALK_TIME,
-         end_time='10:30 AM',
+         end_time=DateValues.display_time_string( time( 10, 30 ) ),
          is_deleted=False ),
    ]
    details = [ GUARDIANS_TALK ]

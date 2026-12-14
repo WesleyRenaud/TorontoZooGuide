@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
 import pytest
 
@@ -8,11 +10,12 @@ from api.guardians.data_access.guardians_talk_day_schedule_record import Guardia
 from api.guardians.data_access.guardians_talk_occurrence_provider import GuardiansTalkOccurrenceProvider
 from api.guardians.data_access.guardians_talk_schedule_provider import GuardiansTalkScheduleProvider
 from api.guardians.data_access.guardians_talk_schedule_record import GuardiansTalkScheduleRecord
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.types import Types
 
-TIME_1_00_PM = '1:00 PM'
-TIME_2_00_PM = '2:00 PM'
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 
 TALK_NAME = 'African Lion'
 TALK_LOCATION = 'Africa Savanna'
@@ -20,7 +23,7 @@ STATION_COORD = 0.0
 WEDNESDAY_VISIT_DATE = '2026-06-17'
 THURSDAY_VISIT_DATE = '2026-06-18'
 ADDED_OCCURRENCE_DATE = '2026-06-15'
-ADDED_TALK_TIME = '11:00 AM'
+ADDED_TALK_TIME = DateValues.display_time_string( time( 11, 0 ) )
 
 
 def _schedule_record(

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -19,20 +20,21 @@ from api.itinerary.results.itinerary_save_issue_item import ItinerarySaveIssueIt
 from api.itinerary.wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
 from api.models.attraction_diff import AttractionDiff
 from api.models.guardians_talk_diff import GuardiansTalkDiff
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums import ItineraryVisitWindowOverflowEnd
 from api.shared.enums.position import Position
 
 AFRICAN_RAINFOREST = 'African Rainforest'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_30_AM = '10:30 AM'
-TIME_12_30_PM = '12:30 PM'
-TIME_2_00_PM = '2:00 PM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
+TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 
-ARRIVAL_TIME = '11:00 AM'
-DEPARTURE_TIME = '1:00 PM'
-EXPANDED_ARRIVAL_TIME = '9:50 AM'
+ARRIVAL_TIME = DateValues.display_time_string( time( 11, 0 ) )
+DEPARTURE_TIME = DateValues.display_time_string( time( 13, 0 ) )
+EXPANDED_ARRIVAL_TIME = DateValues.display_time_string( time( 9, 50 ) )
 TALK_NAME = 'African Lion'
 ATTRACTION_NAME = 'Splash Island'
 

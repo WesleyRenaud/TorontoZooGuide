@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
@@ -22,6 +24,7 @@ from api.restrooms.coordinators.restroom_coordinator import RestroomCoordinator
 from api.search.coordinators.search_coordinator import SearchCoordinator
 from api.search.transportation_attraction_route_duration_enricher import TransportationAttractionRouteDurationEnricher
 from api.shared.constants import Constants
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.transportation.coordinators.transportation_coordinator import TransportationCoordinator
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
@@ -47,8 +50,8 @@ GIFT_SHOP = GiftShop( name='Zootique', location='Learning & Engagement Centre' )
 ATTRACTION = Attraction( name='Conservation Carousel', free_with_admission=0 )
 TRANSPORTATION = Transportation(
    name='Zoomobile',
-   open_time='10:00 AM',
-   close_time='4:00 PM' )
+   open_time=DateValues.display_time_string( time( 10, 0 ) ),
+   close_time=DateValues.display_time_string( time( 16, 0 ) ) )
 TRANSPORTATION_STATION = TransportationStation(
    name='Main Zoomobile Station',
    description='Station',

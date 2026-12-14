@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { ValueNormalizer } from '../../../scripts/api/valueNormalizer.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 
 test('Test_AsArray_TestValidCollection_ExpectSameReference', () => {
@@ -313,8 +314,8 @@ test('Test_AsPositiveFiniteNumber_TestNull_ExpectNull', () => {
 
 
 test('Test_AsTrimmedStringList_TestMixedValues_ExpectTrimmedNonEmpty', () => {
-   const afternoon = '2:00 PM';
-   const later = '3:30 PM';
+   const afternoon = ZooClockTimeHelper.displayString(14, 0);
+   const later = ZooClockTimeHelper.displayString(15, 30);
    const count = 42;
    const values = [` ${afternoon} `, '', null, later, count];
 

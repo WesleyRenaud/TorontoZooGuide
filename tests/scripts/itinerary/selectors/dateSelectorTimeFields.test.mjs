@@ -6,19 +6,20 @@ import { DateSelectorTimeFields } from '../../../../scripts/itinerary/selectors/
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { createDomNode } from '../../helpers/domNodeMock.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const _openTime = '9:30 AM';
-const _closeTime = '6:00 PM';
-const _lastAdmissionTime = '5:00 PM';
+const _openTime = ZooClockTimeHelper.displayString(9, 30);
+const _closeTime = ZooClockTimeHelper.displayString(18, 0);
+const _lastAdmissionTime = ZooClockTimeHelper.displayString(17, 0);
 const _zooHours = {
    openTime: _openTime,
    closeTime: _closeTime,
    lastAdmissionTime: _lastAdmissionTime,
 };
-const _arrivalTime = '10:00 AM';
-const _departureTime = '4:00 PM';
-const _afterCloseTime = '7:00 PM';
-const _earlyArrivalTime = '8:44 AM';
+const _arrivalTime = ZooClockTimeHelper.displayString(10, 0);
+const _departureTime = ZooClockTimeHelper.displayString(16, 0);
+const _afterCloseTime = ZooClockTimeHelper.displayString(19, 0);
+const _earlyArrivalTime = ZooClockTimeHelper.displayString(8, 44);
 const _earlyEncounterItinerary = {
    arrivalTime: _earlyArrivalTime,
    wildEncounters: [{ start_time: '08:45' }],

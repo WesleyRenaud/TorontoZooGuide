@@ -9,12 +9,13 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { ValidationBubbleFragment } from '../../../../../scripts/validationBubbleFragment.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const CLEAR_ARRIVAL = 'Clear arrival';
-const TIME_09_30_AM = '09:30 AM';
-const TIME_10_00_AM = '10:00 AM';
-const TIME_10_48_AM = '10:48 AM';
-const TIME_11_30_AM = '11:30 AM';
+const TIME_09_30_AM = ZooClockTimeHelper.displayString(9, 30);
+const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
+const TIME_10_48_AM = ZooClockTimeHelper.displayString(10, 48);
+const TIME_11_30_AM = ZooClockTimeHelper.displayString(11, 30);
 
 installDomTestHooks({
    before: () => {
@@ -188,8 +189,8 @@ test('Test_MakeItineraryTimeInput_TestInvalidWhenEmpty_ExpectDashesNotNoon', asy
       deps.flatpickrInstance.lastClearTrigger = trigger;
       input.value = '';
    };
-   await deps.getPickerOptions().onClose([], '9:45 AM', deps.flatpickrInstance);
-   input.value = '12:00 PM';
+   await deps.getPickerOptions().onClose([], ZooClockTimeHelper.displayString(9, 45), deps.flatpickrInstance);
+   input.value = ZooClockTimeHelper.displayString(12, 0);
    flushAnimationFrames();
    flushAnimationFrames();
 
@@ -324,7 +325,7 @@ test('Test_MakeItineraryTimeInput_TestClearButton_ExpectClearsValue', async () =
 
 test('Test_MakeItineraryTimeInput_TestOutsideClickAndOpen_ExpectCommit', async () => {
    const deps = _installTimeInputDeps();
-   const selectedTime = '10:15 AM';
+   const selectedTime = ZooClockTimeHelper.displayString(10, 15);
    const changes = [];
    const documentListeners = [];
    const originalAdd = document.addEventListener;

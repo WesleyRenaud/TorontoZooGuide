@@ -2,15 +2,17 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import date
+from datetime import time
 
 from api_test_support.frozen_datetime import patch_database_today
 import pytest
 
+from api.shared.date_values import DateValues
 from api.wild_encounters.scheduling.wild_encounter_schedule_end_builder import WildEncounterScheduleEndBuilder
 
 
 ENCOUNTER_NAME = 'Giraffe Feeding'
-ENCOUNTER_TIME = '2:00 PM'
+ENCOUNTER_TIME = DateValues.display_time_string( time( 14, 0 ) )
 SCHEDULE_END_DATE = '2026-08-31'
 FROZEN_TODAY = date( 2026, 6, 15 )
 

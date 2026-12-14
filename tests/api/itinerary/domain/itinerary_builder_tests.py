@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
@@ -19,6 +21,7 @@ from api.models.attraction import Attraction
 from api.models.guardians_talk import GuardiansTalk
 from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
 from api.models.wild_encounter import WildEncounter
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.transportation.data_access.transportation_animal_provider import TransportationAnimalProvider
 from api.transportation.data_access.transportation_animal_record import TransportationAnimalRecord
@@ -26,7 +29,7 @@ from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEnco
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
-TIME_10_30_AM = '10:30 AM'
+TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
 
 LION = Animal(
    species=AFRICAN_LION,
@@ -43,7 +46,7 @@ LION_TALK = GuardiansTalk(
    location=AFRICA_SAVANNA,
    x_coord=0.0,
    y_coord=0.0,
-   start_time='10:00 AM',
+   start_time=DateValues.display_time_string( time( 10, 0 ) ),
    end_time=TIME_10_30_AM )
 RAINFOREST = WildEncounter(
    name='African Rainforest',
@@ -51,12 +54,12 @@ RAINFOREST = WildEncounter(
    link='african-rainforest',
    x_coord=0.0,
    y_coord=0.0,
-   start_time='2:00 PM',
-   end_time='2:45 PM' )
+   start_time=DateValues.display_time_string( time( 14, 0 ) ),
+   end_time=DateValues.display_time_string( time( 14, 45 ) ) )
 SAVED_ITINERARY = SavedItinerary(
    date_value='2026-06-15',
-   arrival_time='9:30 AM',
-   departure_time='5:00 PM',
+   arrival_time=DateValues.display_time_string( time( 9, 30 ) ),
+   departure_time=DateValues.display_time_string( time( 17, 0 ) ),
    animal_rows=[
       ItineraryAnimalRecord(
          species=LION.species,
@@ -200,7 +203,7 @@ def Test_BuildCurrent_TestTransportationAnimal_ExpectCatalogApplied(
    matching_leg = ItineraryTransportationLeg(
       from_station=GIRAFFE_LINK.from_station,
       to_station=GIRAFFE_LINK.to_station,
-      start_time='10:20 AM',
+      start_time=DateValues.display_time_string( time( 10, 20 ) ),
       end_time=TIME_10_30_AM,
       transportation=GIRAFFE_LINK.transportation,
       added_as_attraction=False )

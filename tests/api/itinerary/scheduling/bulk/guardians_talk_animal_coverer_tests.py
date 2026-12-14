@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -19,11 +20,11 @@ from api.shared.enums import Position, ScheduleItemKind
 
 AFRICA_SAVANNA = 'Africa Savanna'
 AMERICAS_PAVILION = 'Americas Pavilion'
-TIME_11_05_AM = '11:05 AM'
-TIME_2_00_PM = '2:00 PM'
-TIME_2_30_PM = '2:30 PM'
-TIME_3_00_PM = '3:00 PM'
-TIME_3_30_PM = '3:30 PM'
+TIME_11_05_AM = DateValues.display_time_string( time( 11, 5 ) )
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
+TIME_3_00_PM = DateValues.display_time_string( time( 15, 0 ) )
+TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
 TUNDRA_TREK = 'Tundra Trek'
 
 CARIBOU_TALK = 'Caribou'
@@ -54,7 +55,7 @@ DELETED_CARIBOU_TALK = GuardiansTalkDiff(
 
 PENGUIN_TALK = 'African Penguin'
 LION_TALK = 'African Lion'
-LION_TALK_START_TIME = '11:00 AM'
+LION_TALK_START_TIME = DateValues.display_time_string( time( 11, 0 ) )
 LION_TALK_END_TIME = DateValues.add_minutes_to_time( LION_TALK_START_TIME, 30 )
 OTTER_TALK = 'North American River Otter'
 
@@ -346,7 +347,7 @@ def Test_UncoverForUnavailableTalks_TestDeletedCaribouTalkCoveredAnimal_ExpectTh
 
    assert result[ Position.FIRST ].covered_by_talk is False
    assert result[ Position.FIRST ].start_time == TIME_3_00_PM
-   assert result[ Position.FIRST ].end_time == '3:03 PM'
+   assert result[ Position.FIRST ].end_time == DateValues.display_time_string( time( 15, 3 ) )
 
 
 def Test_UncoverForUnavailableTalks_TestDeletedTalkWithoutEnclosureDuration_ExpectScheduleCleared(

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -21,8 +22,8 @@ from api.shared.enums.position import Position
 from api.shared.operating_hours import OperatingHours
 from api.walk_graph.domain.walk_graph import WalkGraph
 
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 SPLASH_ISLAND = 'Splash Island'
 KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
@@ -215,7 +216,7 @@ def Test_PackStops_TestWalkThruAndAnimals_ExpectKangarooExcludedFromPackList(
 def Test_PackStops_TestZooOperatingHours_ExpectSoftPinsAttached(
       packer_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   zoo_hours = OperatingHours.from_schedule_times( '10:00 AM', '4:00 PM' )
+   zoo_hours = OperatingHours.from_schedule_times( DateValues.display_time_string( time( 10, 0 ) ), DateValues.display_time_string( time( 16, 0 ) ) )
    assert zoo_hours is not None
    prep = BulkScheduleWindowPrep(
       saved_itinerary=WINDOW_PREP.saved_itinerary,

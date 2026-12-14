@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_event_mapper import ItineraryEventMapper
 from api.itinerary.data_access.itinerary_event_record import ItineraryEventRecord
 from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryEventType, Position
 
-TIME_12_00_PM = '12:00 PM'
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 
 def Test_MapRecord_TestRow_ExpectEventRecord() -> None:
    event_type = ItineraryEventType.LUNCH

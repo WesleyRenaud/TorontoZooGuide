@@ -30,6 +30,7 @@ import { ItineraryErrorTypes } from '../../../../scripts/itinerary/itineraryErro
 import {
    ScheduleItemKeySeparator,
 } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 import {
    TransportationScheduleItemKey,
 } from '../../../../scripts/itinerary/selectors/transportationSelector/transportationScheduleItemKey.js';
@@ -39,9 +40,9 @@ const AMUR_TIGER = 'Amur Tiger';
 const ARCTIC_WOLF = 'Arctic Wolf';
 const EURASIA_WILDS = 'Eurasia Wilds';
 const TIME_10_00 = '10:00';
-const TIME_10_00_AM = '10:00 AM';
+const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
 const TIME_11_00 = '11:00';
-const TIME_11_00_AM = '11:00 AM';
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
 
 const visitDate = '2026-06-15';
 const species = AMUR_TIGER;
@@ -413,7 +414,7 @@ test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryI
 test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryItemConfirmsBeforeSchedulingATalkWithout_ExpectOk', async () => {
    const requests = [];
    const talkName = 'Komodo Dragon';
-   const startTime = '2:00 PM';
+   const startTime = ZooClockTimeHelper.displayString(14, 0);
    const location = 'Australasia Pavilion';
 
    globalThis.fetch = async (url, options = {}) => {
@@ -1054,7 +1055,7 @@ test('Test_ScheduleSelectedItineraryItem_TestAnimalSuccess_ExpectItineraryUpdate
 test('Test_ScheduleSelectedItineraryItem_TestEventType_ExpectRequestPayload', async () => {
    const requests = [];
    const itemType = 'lunch';
-   const startTime = '1:30 PM';
+   const startTime = ZooClockTimeHelper.displayString(13, 30);
    const durationMinutes = 15;
    globalThis.fetch = async (url, options = {}) => {
       requests.push({
@@ -1137,7 +1138,7 @@ test('Test_ScheduleSelectedItineraryItem_TestNoAvailableSlot_ExpectErrorWithoutR
 
 test('Test_ScheduleSelectedItineraryItem_TestRequestedTimeNotAvailable_ExpectError', async () => {
    const errorType = ItineraryErrorType.REQUESTED_TIME_NOT_AVAILABLE;
-   const startTime = '12:00 PM';
+   const startTime = ZooClockTimeHelper.displayString(12, 0);
    globalThis.fetch = mockScheduleItemFetch({
       routes: {
          '/schedule-itinerary-item': {

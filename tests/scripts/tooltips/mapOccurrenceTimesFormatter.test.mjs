@@ -3,12 +3,13 @@ import test from 'node:test';
 
 import { JoinedTimesFormatter } from '../../../scripts/shared/joinedTimesFormatter.js';
 import { MapOccurrenceTimesFormatter } from '../../../scripts/tooltips/mapOccurrenceTimesFormatter.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_11_00_AM = '11:00 AM';
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
 
 test('Test_Format_TestJoinedTimes_ExpectCommaSeparated', () => {
    const morning = TIME_11_00_AM;
-   const afternoon = '2:00 PM';
+   const afternoon = ZooClockTimeHelper.displayString(14, 0);
    const item = {
       times: [morning, afternoon],
       start_time: morning,

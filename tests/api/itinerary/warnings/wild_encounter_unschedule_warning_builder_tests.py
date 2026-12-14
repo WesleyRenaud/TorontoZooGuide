@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.saved_itinerary import SavedItinerary
 from api.itinerary.data_access.validated_itinerary import ValidatedItinerary
@@ -8,9 +10,9 @@ from api.models.wild_encounter_diff import WildEncounterDiff
 from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType
 
-TIME_2_00_PM = '2:00 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 RAINFOREST_ENCOUNTER = 'African Rainforest'
 
@@ -65,7 +67,7 @@ def Test_NewEncountersOverlappingSavedSchedule_TestOverlap_ExpectEncounter() -> 
 
 
 def Test_NewEncountersOverlappingSavedSchedule_TestNoOverlap_ExpectEmpty() -> None:
-   start_time = '11:00 AM'
+   start_time = DateValues.display_time_string( time( 11, 0 ) )
    duration_minutes = 45
    encounter = WildEncounterDiff(
       name=RAINFOREST_ENCOUNTER,

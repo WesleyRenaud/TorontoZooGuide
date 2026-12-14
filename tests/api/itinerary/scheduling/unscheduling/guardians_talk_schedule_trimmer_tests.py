@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.scheduling.unscheduling.guardians_talk_schedule_trimmer import GuardiansTalkScheduleTrimmer
@@ -11,13 +13,13 @@ from api.shared.enums.position import Position
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
 GRIZZLY_BEAR = 'Grizzly Bear'
-TIME_1_00_PM = '1:00 PM'
-TIME_1_30_PM = '1:30 PM'
-TIME_1_45_PM = '1:45 PM'
-TIME_2_00_PM = '2:00 PM'
-TIME_2_15_PM = '2:15 PM'
-TIME_3_00_PM = '3:00 PM'
-TIME_3_30_PM = '3:30 PM'
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_1_30_PM = DateValues.display_time_string( time( 13, 30 ) )
+TIME_1_45_PM = DateValues.display_time_string( time( 13, 45 ) )
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_2_15_PM = DateValues.display_time_string( time( 14, 15 ) )
+TIME_3_00_PM = DateValues.display_time_string( time( 15, 0 ) )
+TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
 
 def Test_Apply_TestWildEncounterBlocker_ExpectTalkShiftedAfterEncounter() -> None:
    encounter = WildEncounterDiff(
@@ -98,7 +100,7 @@ def Test_TrimRangeAgainstBlocker_TestBlockerCoversEnd_ExpectShiftedEnd() -> None
 def Test_TrimRangeAgainstBlocker_TestNoOverlap_ExpectUnchanged() -> None:
    talk_start = DateValues.time_value_in_minutes( TIME_1_30_PM )
    talk_end = DateValues.time_value_in_minutes( TIME_3_00_PM )
-   blocker_start = DateValues.time_value_in_minutes( '11:40 AM' )
+   blocker_start = DateValues.time_value_in_minutes( DateValues.display_time_string( time( 11, 40 ) ) )
    blocker_end = DateValues.time_value_in_minutes( TIME_1_00_PM )
 
    start, end = GuardiansTalkScheduleTrimmer.trim_range_against_blocker(
@@ -128,7 +130,7 @@ def Test_TrimRangeAgainstBlocker_TestInternalBlocker_ExpectShiftedToAfterBlocker
    talk_start = DateValues.time_value_in_minutes( TIME_1_30_PM )
    talk_end = DateValues.time_value_in_minutes( TIME_3_00_PM )
    blocker_start = DateValues.time_value_in_minutes( TIME_2_00_PM )
-   blocker_end = DateValues.time_value_in_minutes( '2:30 PM' )
+   blocker_end = DateValues.time_value_in_minutes( DateValues.display_time_string( time( 14, 30 ) ) )
 
    start, end = GuardiansTalkScheduleTrimmer.trim_range_against_blocker(
       start=talk_start,
@@ -150,7 +152,7 @@ def Test_TrimTimes_TestFullyConsumed_ExpectNoRemainingTimeError() -> None:
 
    with pytest.raises( ValueError ):
       GuardiansTalkScheduleTrimmer.trim_times(
-         '1:15 PM',
+         DateValues.display_time_string( time( 13, 15 ) ),
          TIME_1_45_PM,
          [ encounter ] )
 
@@ -208,7 +210,7 @@ def Test_TrimTimes_TestEmptyRangeAfterTrim_ExpectNoRemainingTimeError(
 def Test_TrimRangeAgainstBlocker_TestBlockerEndsAtTalkEnd_ExpectEarlierSegment() -> None:
    talk_start = DateValues.time_value_in_minutes( TIME_1_30_PM )
    talk_end = DateValues.time_value_in_minutes( TIME_3_00_PM )
-   blocker_start = DateValues.time_value_in_minutes( '2:10 PM' )
+   blocker_start = DateValues.time_value_in_minutes( DateValues.display_time_string( time( 14, 10 ) ) )
 
    start, end = GuardiansTalkScheduleTrimmer.trim_range_against_blocker(
       start=talk_start,

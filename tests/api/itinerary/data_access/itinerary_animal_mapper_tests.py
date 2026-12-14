@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_animal_mapper import ItineraryAnimalMapper
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.shared.date_values import DateValues
@@ -9,7 +11,7 @@ from api.shared.value_conversion import ValueConversion
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
-TIME_10_00_AM = '10:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 def Test_MapRecord_TestRow_ExpectAnimalRecord() -> None:
    species = AFRICAN_LION

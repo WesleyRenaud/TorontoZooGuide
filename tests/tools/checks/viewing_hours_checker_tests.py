@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from contextlib import closing, ExitStack
 from datetime import date
+from datetime import time
 from pathlib import Path
 import sqlite3
 from typing import NamedTuple
@@ -24,13 +25,13 @@ from tools.checks.website_page import WebsitePage
 BABY_PYGMY_HIPPOPOTAMUS_MAPLE = 'baby pygmy hippopotamus Maple'
 DATE_2026_10_20 = '2026-10-20'
 DATE_2026_11_01 = '2026-11-01'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_30_AM = '10:30 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_1_00_PM = '1:00 PM'
-TIME_2_00_PM = '2:00 PM'
-TIME_2_30_PM = '2:30 PM'
-TIME_9_00_AM = '9:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 
 class PageRead( NamedTuple ):
    status: int
@@ -262,8 +263,8 @@ def Test_CheckSchedules_TestFeaturedHours_ExpectMonthAligned(
    horizon = DateValues.format_display_date_value( HORIZON )
    assert 'Set the viewing hours.' in output
    assert 'Removed the viewing hours.' in output
-   assert f'Extended the viewing hours from 10:00 AM to 2:00 PM through { horizon }.' in output
-   assert f'Trimmed the viewing hours from 10:30 AM to 2:30 PM through { horizon }.' in output
+   assert f'Extended the viewing hours from { TIME_10_00_AM } to { TIME_2_00_PM } through { horizon }.' in output
+   assert f'Trimmed the viewing hours from { TIME_10_30_AM } to { TIME_2_30_PM } through { horizon }.' in output
    assert _guest_message( BABY_PYGMY_HIPPOPOTAMUS_MAPLE, TIME_10_30_AM, TIME_2_30_PM ) not in output
    assert _guest_message( OTTER, TIME_10_00_AM, TIME_1_00_PM ) in output
    assert _guest_message( CAMEL, TIME_10_00_AM, TIME_2_00_PM ) not in output

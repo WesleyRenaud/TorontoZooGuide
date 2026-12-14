@@ -1,19 +1,22 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.itinerary.routing.itinerary_walk_route_completion_checker import ItineraryWalkRouteCompletionChecker
 from api.models import Animal
+from api.shared.date_values import DateValues
 
 
 VISIT_DATE = '2026-06-20'
-ARRIVAL_TIME = '9:30 AM'
-DEPARTURE_TIME = '5:00 PM'
+ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
+DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 
 SCHEDULED_LION = Animal(
    species='African Lion',
    exhibit='Africa Savanna',
-   start_time='10:00 AM',
-   end_time='10:30 AM',
+   start_time=DateValues.display_time_string( time( 10, 0 ) ),
+   end_time=DateValues.display_time_string( time( 10, 30 ) ),
 )
 
 UNSCHEDULED_CHEETAH = Animal(

@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.models.wild_encounter import WildEncounter
+from api.shared.date_values import DateValues
 from api.wild_encounters.scheduling.wild_encounter_day_schedule_finder import WildEncounterDayScheduleFinder
 
 KANGAROO_IS_NOT_SCHEDULED_ON_JULY_9 = 'Kangaroo is not scheduled on July 9.'
 
-ENCOUNTER_TIME = '3:30 PM'
+ENCOUNTER_TIME = DateValues.display_time_string( time( 15, 30 ) )
 
 
 def _encounter(
@@ -19,7 +22,7 @@ def _encounter(
       meeting_spot='Wild Encounter - Eurasia Meeting Spot',
       link='https://example.test',
       start_time=start_time,
-      end_time='4:15 PM',
+      end_time=DateValues.display_time_string( time( 16, 15 ) ),
       is_available=is_available,
       unavailable_message=unavailable_message )
 
@@ -79,7 +82,7 @@ def Test_FindOnDaySchedule_TestNoMatchingStartTime_ExpectNone() -> None:
    result = WildEncounterDayScheduleFinder.find_on_day_schedule(
       [ _encounter( start_time=ENCOUNTER_TIME ) ],
       'Kangaroo',
-      start_time='2:00 PM',
+      start_time=DateValues.display_time_string( time( 14, 0 ) ),
    )
 
    assert result is None

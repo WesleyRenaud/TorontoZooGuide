@@ -55,6 +55,18 @@ export class ZooClockTimeHelper {
       return (hours * 60) + displayMinutes + (displaySeconds / 60);
    }
 
+   static displayString(hours24, minutes, seconds = 0) {
+      const period = hours24 >= 12 ? 'PM' : 'AM';
+      const hours12 = hours24 % 12 || 12;
+      const minuteLabel = String(minutes).padStart(2, '0');
+
+      if (seconds > 0) {
+         return `${hours12}:${minuteLabel}:${String(seconds).padStart(2, '0')} ${period}`;
+      }
+
+      return `${hours12}:${minuteLabel} ${period}`;
+   }
+
    static formatDisplay(timeValue) {
       const minutes = ZooClockTimeHelper.parseMinutes(timeValue);
 
@@ -64,11 +76,8 @@ export class ZooClockTimeHelper {
 
       const totalMinutes = Math.floor(minutes);
       const hours24 = Math.floor(totalMinutes / 60);
-      const mins = totalMinutes % 60;
-      const period = hours24 >= 12 ? 'PM' : 'AM';
-      const hours12 = hours24 % 12 || 12;
 
-      return `${hours12}:${String(mins).padStart(2, '0')} ${period}`;
+      return ZooClockTimeHelper.displayString(hours24, totalMinutes % 60);
    }
 
    static formatClockTime(timeValue, fallback = '') {
@@ -87,12 +96,7 @@ export class ZooClockTimeHelper {
       const hours = Number(timeParts[1]);
       const minutes = Number(timeParts[2]);
       const seconds = timeParts[3] == null ? 0 : Number(timeParts[3]);
-      const period = hours >= 12 ? 'PM' : 'AM';
-      const displayHours = hours % 12 || 12;
-      const secondsLabel = seconds > 0
-         ? `:${String(seconds).padStart(2, '0')}`
-         : '';
 
-      return `${displayHours}:${String(minutes).padStart(2, '0')}${secondsLabel} ${period}`;
+      return ZooClockTimeHelper.displayString(hours, minutes, seconds);
    }
 }

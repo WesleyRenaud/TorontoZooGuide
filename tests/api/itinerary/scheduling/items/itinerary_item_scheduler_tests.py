@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -20,13 +21,14 @@ from api.itinerary.scheduling.items.listed_itinerary_item_scheduler import Liste
 from api.itinerary.scheduling.items.parsed_schedule_time_options import ParsedScheduleTimeOptions
 from api.itinerary.scheduling.items.wild_encounter_itinerary_item_scheduler import WildEncounterItineraryItemScheduler
 from api.itinerary.wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.shared.enums import ItineraryEventType
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
 AFRICAN_LION = 'African Lion'
-TIME_2_00_PM = '2:00 PM'
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 
 ITINERARY_CONTEXT = { 'visit_date_temp': None }
 
@@ -129,7 +131,7 @@ def Test_Schedule_TestEventKey_ExpectEventSchedulerCalled(
       stub_item_scheduler_context: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    parsed_options = ParsedScheduleTimeOptions(
-      start_time='12:00 PM',
+      start_time=DateValues.display_time_string( time( 12, 0 ) ),
       duration_minutes=40 )
    calls: list[ object ] = []
 
@@ -204,7 +206,7 @@ def Test_Schedule_TestAttractionKey_ExpectAttractionSchedulerCalled(
       stub_item_scheduler_context: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    parsed_options = ParsedScheduleTimeOptions(
-      start_time='11:00 AM',
+      start_time=DateValues.display_time_string( time( 11, 0 ) ),
       duration_minutes=20 )
    calls: list[ object ] = []
 

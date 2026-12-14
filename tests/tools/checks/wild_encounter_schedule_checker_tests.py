@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 from datetime import timedelta
 from pathlib import Path
 import sqlite3
@@ -9,6 +10,7 @@ from typing import NamedTuple
 import pytest
 
 from api.app_string_provider import AppStringProvider
+from api.shared.date_values import DateValues
 from tools.checks.booking_calendar import BookingCalendar
 from tools.checks.check_email_renderer import CheckEmailRenderer
 from tools.checks.check_report import CheckReport
@@ -54,7 +56,7 @@ SNOW_LEOPARD_LINK = 'https://example.test/snow'
 TODAY = date( 2026, 11, 1 )
 SCHEDULE_START = TODAY
 SCHEDULE_END = date( 2026, 11, 4 )
-CLOCK = '11:00 AM'
+CLOCK = DateValues.display_time_string( time( 11, 0 ) )
 REGION = 'Africa'
 WEBSITE_CLOCK = '11:00'
 OTHER_CLOCK = '2:00'
@@ -457,7 +459,7 @@ def Test_CheckSchedules_TestUnscheduledEncounter_ExpectWindowFixed(
    assert f'  { SNOW_LEOPARD_WEBSITE }' not in output
    assert CheckReport.text( 'checks.setScheduleFrom' ) in output
    assert NOVEMBER_2_2026_THROUGH_NOVEMBER_4_2026 in output
-   assert f'{ CheckReport.text( "format.bulletItem" ) }11:00 AM Sun, Mon, Tue, Wed, Thu, Fri, Sat' in output
+   assert f'{ CheckReport.text( "format.bulletItem" ) }{ CLOCK } Sun, Mon, Tue, Wed, Thu, Fri, Sat' in output
    html = _email( output, result )
    assert SNOW_LEOPARD in html
    assert penguin_photo in html
@@ -484,7 +486,7 @@ def Test_CheckSchedules_TestDifferentTime_ExpectWindowFixed(
    assert f'  { _encounter_label( GIRAFFE ) }' in output
    assert CheckReport.text( 'checks.setScheduleFrom' ) in output
    assert NOVEMBER_2_2026_THROUGH_NOVEMBER_4_2026 in output
-   assert f'{ CheckReport.text( "format.bulletItem" ) }2:00 PM Sun, Mon, Tue, Wed, Thu, Fri, Sat' in output
+   assert f'{ CheckReport.text( "format.bulletItem" ) }{ DateValues.display_time_string( time( 14, 0 ) ) } Sun, Mon, Tue, Wed, Thu, Fri, Sat' in output
    assert _schedule_end( database, GIRAFFE ) == DATE_2026_11_04
    html = _email( output, result )
    assert CheckReport.text( 'checks.setScheduleFrom' ) in html
@@ -513,7 +515,7 @@ def Test_CheckSchedules_TestBookableWindowLonger_ExpectWindowViolation(
    assert f'  { _encounter_label( GIRAFFE ) }' in output
    assert CheckReport.text( 'checks.setScheduleFrom' ) in output
    assert NOVEMBER_2_2026_THROUGH_NOVEMBER_6_2026 in output
-   assert f'{ CheckReport.text( "format.bulletItem" ) }11:00 AM Sun, Mon, Tue, Wed, Thu, Fri, Sat' in output
+   assert f'{ CheckReport.text( "format.bulletItem" ) }{ CLOCK } Sun, Mon, Tue, Wed, Thu, Fri, Sat' in output
    assert CheckReport.text( 'checks.bookableDatesNotInApp' ) not in output
    assert _schedule_end( database, GIRAFFE ) == DATE_2026_11_06
    html = _email( output, result )
@@ -541,7 +543,7 @@ def Test_CheckSchedules_TestAppWindowLonger_ExpectWindowViolation(
    assert f'  { _encounter_label( GIRAFFE ) }' in output
    assert CheckReport.text( 'checks.setScheduleFor' ) in output
    assert 'Set the schedule for November 2, 2026.' in output
-   assert f'{ CheckReport.text( "format.bulletItem" ) }11:00 AM Sun, Mon, Tue, Wed, Thu, Fri, Sat' in output
+   assert f'{ CheckReport.text( "format.bulletItem" ) }{ CLOCK } Sun, Mon, Tue, Wed, Thu, Fri, Sat' in output
    assert CheckReport.text( 'checks.appDatesNotBookable' ) not in output
    assert _schedule_end( database, GIRAFFE ) == '2026-11-02'
    html = _email( output, result )

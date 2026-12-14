@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from datetime import time
 from typing import cast
 
 import pytest
@@ -36,13 +37,13 @@ from api.wild_encounters.scheduling.wild_encounter_schedule_input import WildEnc
 from api.wild_encounters.search.wild_encounters_matching_query_builder import WildEncountersMatchingQueryBuilder
 
 DATE_2026_09_16 = '2026-09-16'
-TIME_11_00_AM = '11:00 AM'
-TIME_3_00_PM = '3:00 PM'
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_3_00_PM = DateValues.display_time_string( time( 15, 0 ) )
 
 WILD_ENCOUNTER_NAME = 'African Rainforest'
 START_DATE = '2026-06-01'
 END_DATE = '2026-06-30'
-ENCOUNTER_TIME = '2:00 PM'
+ENCOUNTER_TIME = DateValues.display_time_string( time( 14, 0 ) )
 MESSAGE = 'Encounter unavailable.'
 VISIT_MONTH = 'June'
 VISIT_DAY = 15
@@ -483,7 +484,7 @@ def Test_GetWildEncountersForSavedItinerary_TestSavedEncounters_ExpectBuilderRes
       ItineraryWildEncounterRecord(
          wild_encounter=WILD_ENCOUNTER_NAME,
          start_time=ENCOUNTER_TIME,
-         end_time='2:30 PM',
+         end_time=DateValues.display_time_string( time( 14, 30 ) ),
          is_deleted=False ),
    ]
    details = [ WILD_ENCOUNTER ]

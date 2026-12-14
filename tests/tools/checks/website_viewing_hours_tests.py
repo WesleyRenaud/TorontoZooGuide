@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from datetime import time
 from typing import NamedTuple
 
 from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
+from api.shared.date_values import DateValues
 from tools.checks.website_viewing_hours import WebsiteViewingHours
 
-TIME_1_00_PM = '1:00 PM'
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
 
 class ViewingClock( NamedTuple ):
    species: str
@@ -53,7 +55,7 @@ def Test_Schedules_TestDailyFromHeading_ExpectPavilionHours() -> None:
    ]
 
    assert _hours( MAPLE, 'maple', placements ) == [
-      ViewingClock( HIPPO, PAVILION, '10:30 AM', '2:30 PM' ),
+      ViewingClock( HIPPO, PAVILION, DateValues.display_time_string( time( 10, 30 ) ), DateValues.display_time_string( time( 14, 30 ) ) ),
    ]
 
 
@@ -69,7 +71,7 @@ def Test_Schedules_TestSpeciesPage_ExpectPathSpecies() -> None:
    placements = [ _placement( OTTER, AMERICAS ) ]
 
    assert _hours( page, 'animals/North American River Otter', placements ) == [
-      ViewingClock( OTTER, AMERICAS, '10:00 AM', TIME_1_00_PM ),
+      ViewingClock( OTTER, AMERICAS, DateValues.display_time_string( time( 10, 0 ) ), TIME_1_00_PM ),
    ]
 
 
@@ -88,7 +90,7 @@ def Test_Schedules_TestNamedHeadingWithoutLink_ExpectThatSpecies() -> None:
    placements = [ _placement( GIRAFFE, SAVANNA ) ]
 
    assert _hours( page, 'giraffe', placements ) == [
-      ViewingClock( GIRAFFE, SAVANNA, '11:00 AM', TIME_1_00_PM ),
+      ViewingClock( GIRAFFE, SAVANNA, DateValues.display_time_string( time( 11, 0 ) ), TIME_1_00_PM ),
    ]
 
 

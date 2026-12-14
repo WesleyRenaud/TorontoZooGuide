@@ -4,6 +4,7 @@ import test from 'node:test';
 import { WildEncounterConflictResolutionHelper } from '../../../../scripts/itinerary/wizard/wildEncounterConflictResolutionHelper.js';
 import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 
 test('Test_ToConflictResolutionDraftItem_TestGuardiansTalk_ExpectNameAndLocation', () => {
@@ -46,7 +47,7 @@ test('Test_GetDraftItemName_TestString_ExpectName', () => {
 
 test('Test_GetDraftItemName_TestWireKey_ExpectNameOnly', () => {
    const name = 'African Rainforest';
-   const wire = [name, '11:00 AM', '11:45 AM'].join(ScheduleItemKeySeparator.VALUE);
+   const wire = [name, ZooClockTimeHelper.displayString(11, 0), ZooClockTimeHelper.displayString(11, 45)].join(ScheduleItemKeySeparator.VALUE);
 
    const draftName = WildEncounterConflictResolutionHelper.getDraftItemName(wire);
 

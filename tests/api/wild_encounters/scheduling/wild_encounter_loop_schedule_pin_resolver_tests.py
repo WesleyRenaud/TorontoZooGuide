@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.routing.itinerary_stop import ItineraryStop
 from api.models import WildEncounter
+from api.shared.date_values import DateValues
 from api.shared.enums import ScheduleItemKind
 from api.walk_graph.domain.master_route_loop import MasterRouteLoop
 from api.walk_graph.domain.master_route_loop import ONE_WAY_LOOP_TRAVERSAL
@@ -16,14 +19,14 @@ AFRICA_SAVANNA = 'Africa Savanna'
 CANADIAN_DOMAIN = 'Canadian Domain'
 GREVY_S_ZEBRA = "Grevy's Zebra"
 GUARDIANS_OF_WHITE_RHINOS = 'Guardians of White Rhinos'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_45_AM = '10:45 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_11_30_AM = '11:30 AM'
-TIME_1_00_PM = '1:00 PM'
-TIME_1_45_PM = '1:45 PM'
-TIME_3_30_PM = '3:30 PM'
-TIME_4_00_PM = '4:00 PM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_45_AM = DateValues.display_time_string( time( 10, 45 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_1_45_PM = DateValues.display_time_string( time( 13, 45 ) )
+TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
+TIME_4_00_PM = DateValues.display_time_string( time( 16, 0 ) )
 
 CANADIAN_DOMAIN_MEETING_SPOT = 'Wild Encounter - Canadian Domain Meeting Spot'
 MAYAN_TEMPLE_MEETING_SPOT = 'Wild Encounter - Mayan Temple Meeting Spot'

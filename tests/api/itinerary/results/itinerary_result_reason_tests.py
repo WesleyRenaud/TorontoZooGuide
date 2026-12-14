@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.results.itinerary_result_reason import ItineraryResultReason
 from api.itinerary.results.itinerary_save_issue_item import ItinerarySaveIssueItem
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.shared.enums import ItinerarySaveIssueItemType
 
@@ -19,8 +22,8 @@ def Test_ToDict_TestReasonWithoutItems_ExpectCodeOnly() -> None:
 def Test_ToDict_TestReasonWithItems_ExpectSerializedItems() -> None:
    issue_item = ItinerarySaveIssueItem(
       name='African Lion',
-      start_time='2:00 PM',
-      end_time='2:30 PM',
+      start_time=DateValues.display_time_string( time( 14, 0 ) ),
+      end_time=DateValues.display_time_string( time( 14, 30 ) ),
       item_type=ItinerarySaveIssueItemType.GUARDIANS_TALK,
       location='Africa Savanna' )
    reason = ItineraryResultReason(

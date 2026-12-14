@@ -8,13 +8,14 @@ import { ApiErrorMessageResolver } from '../../../../scripts/consoleOperations/a
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const BAD_RANGE = 'bad range';
 const BAD_RECURRING = 'bad recurring';
 const COULD_NOT_LOAD = 'could not load';
 const MUTATION_FAILED = 'mutation failed';
 const SELECTION_REQUIRED = 'selection required';
-const TIME_11_00_AM = '11:00 AM';
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
 
 installDomTestHooks();
 

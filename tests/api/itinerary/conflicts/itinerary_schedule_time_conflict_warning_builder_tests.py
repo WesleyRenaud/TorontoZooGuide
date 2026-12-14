@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.conflicts.itinerary_schedule_time_conflict_warning_builder import ItineraryScheduleTimeConflictWarningBuilder
 from api.itinerary.conflicts.schedule_time_conflict_issue_finder import ScheduleTimeConflictIssueFinder
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
@@ -7,17 +9,18 @@ from api.itinerary.results.itinerary_result_reason import ItineraryResultReason
 from api.itinerary.results.itinerary_save_issue_item import ItinerarySaveIssueItem
 from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.models.wild_encounter_diff import WildEncounterDiff
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.shared.enums.position import Position
 
 AFRICAN_RAINFOREST = 'African Rainforest'
 GREVY_S_ZEBRA = "Grevy's Zebra"
-TIME_12_00_PM = '12:00 PM'
-TIME_12_15_PM = '12:15 PM'
-TIME_12_30_PM = '12:30 PM'
-TIME_1_00_PM = '1:00 PM'
-TIME_2_00_PM = '2:00 PM'
-TIME_2_45_PM = '2:45 PM'
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_12_15_PM = DateValues.display_time_string( time( 12, 15 ) )
+TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_2_45_PM = DateValues.display_time_string( time( 14, 45 ) )
 
 def Test_Build_TestOverlappingWithoutOverride_ExpectConflictResult() -> None:
    talk = GuardiansTalkDiff(
@@ -50,7 +53,7 @@ def Test_Build_TestOverlappingWithoutOverride_ExpectFullIssueDict() -> None:
       name='African Lion',
       is_deleted=False,
       start_time=TIME_2_00_PM,
-      end_time='2:30 PM',
+      end_time=DateValues.display_time_string( time( 14, 30 ) ),
       location='Africa Savanna' )
    encounter = WildEncounterDiff(
       name=AFRICAN_RAINFOREST,
@@ -105,8 +108,8 @@ def Test_Build_TestNoConflict_ExpectNone() -> None:
    talk = GuardiansTalkDiff(
       name=GREVY_S_ZEBRA,
       is_deleted=False,
-      start_time='10:00 AM',
-      end_time='10:30 AM' )
+      start_time=DateValues.display_time_string( time( 10, 0 ) ),
+      end_time=DateValues.display_time_string( time( 10, 30 ) ) )
    encounter = WildEncounterDiff(
       name=AFRICAN_RAINFOREST,
       is_deleted=False,

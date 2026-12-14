@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -117,7 +118,7 @@ LUNCH_DURATION_MINUTES = 40
 LUNCH_END_TIME = DateValues.add_minutes_to_time(
    LUNCH_START_TIME,
    LUNCH_DURATION_MINUTES )
-ZOOMOBILE_START_TIME = '10:00 AM'
+ZOOMOBILE_START_TIME = DateValues.display_time_string( time( 10, 0 ) )
 ZOOMOBILE_DURATION_MINUTES = 75
 ZOOMOBILE_END_TIME = DateValues.add_minutes_to_time(
    ZOOMOBILE_START_TIME,
@@ -128,7 +129,7 @@ TALK_DURATION_MINUTES = 30
 TALK_END_TIME = DateValues.add_minutes_to_time(
    TALK_START_TIME,
    TALK_DURATION_MINUTES )
-ENCOUNTER_START_TIME = '1:00 PM'
+ENCOUNTER_START_TIME = DateValues.display_time_string( time( 13, 0 ) )
 ENCOUNTER_DURATION_MINUTES = 45
 ENCOUNTER_END_TIME = DateValues.add_minutes_to_time(
    ENCOUNTER_START_TIME,

@@ -1,16 +1,18 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
 
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.transportation_provider import TransportationProvider
 
-TIME_10_00_AM = '10:00 AM'
-TIME_6_00_PM = '6:00 PM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
 ZOOMOBILE_RIDE = 'Zoomobile ride'
 
 TRANSPORTATION_PROVIDER_SCHEMA = """
@@ -109,7 +111,7 @@ def _insert_zoomobile( conn: sqlite3.Connection ) -> None:
          '2026-01-01',
          '2026-12-31',
          TIME_10_00_AM,
-         '5:00 PM',
+         DateValues.display_time_string( time( 17, 0 ) ),
          TIME_10_00_AM,
          TIME_6_00_PM,
       ),

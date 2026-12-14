@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.models.itinerary_event import ItineraryEvent
 from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryEventType
 from api.shared.enums.item_type import ItemType
 
 
-LUNCH_START_TIME = '12:00 PM'
+LUNCH_START_TIME = DateValues.display_time_string( time( 12, 0 ) )
 LUNCH_END_TIME = DateValues.add_minutes_to_time( LUNCH_START_TIME, 30 )
 
 

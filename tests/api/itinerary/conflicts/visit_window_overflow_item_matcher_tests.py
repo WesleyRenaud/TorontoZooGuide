@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.conflicts.visit_window_overflow_item_matcher import VisitWindowOverflowItemMatcher
 from api.itinerary.conflicts.visit_window_overflow_keep_item import VisitWindowOverflowKeepItem
 from api.itinerary.results.itinerary_save_issue_item import ItinerarySaveIssueItem
+from api.shared.date_values import DateValues
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums import ItineraryVisitWindowOverflowEnd
 
-TIME_10_00_AM = '10:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 TALK_NAME = 'African Lion'
 ATTRACTION_NAME = 'Splash Island'
@@ -16,7 +19,7 @@ def _talk_item() -> ItinerarySaveIssueItem:
    return ItinerarySaveIssueItem(
       name=TALK_NAME,
       start_time=TIME_10_00_AM,
-      end_time='10:30 AM',
+      end_time=DateValues.display_time_string( time( 10, 30 ) ),
       item_type=ItinerarySaveIssueItemType.GUARDIANS_TALK,
       overflow_end=ItineraryVisitWindowOverflowEnd.ARRIVAL )
 
@@ -24,8 +27,8 @@ def _talk_item() -> ItinerarySaveIssueItem:
 def _attraction_item() -> ItinerarySaveIssueItem:
    return ItinerarySaveIssueItem(
       name=ATTRACTION_NAME,
-      start_time='12:30 PM',
-      end_time='2:00 PM',
+      start_time=DateValues.display_time_string( time( 12, 30 ) ),
+      end_time=DateValues.display_time_string( time( 14, 0 ) ),
       item_type=ItinerarySaveIssueItemType.ATTRACTION,
       overflow_end=ItineraryVisitWindowOverflowEnd.DEPARTURE )
 
@@ -100,7 +103,7 @@ def Test_IsKept_TestStartTimeMismatch_ExpectFalse() -> None:
          VisitWindowOverflowKeepItem(
             name=TALK_NAME,
             item_type=ItinerarySaveIssueItemType.GUARDIANS_TALK,
-            start_time='11:00 AM' ),
+            start_time=DateValues.display_time_string( time( 11, 0 ) ) ),
       ] )
 
    assert is_kept is False

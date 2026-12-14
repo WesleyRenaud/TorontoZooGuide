@@ -25,6 +25,7 @@ import {
 } from '../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { Strings } from '../../../scripts/strings.js';
 import { ItineraryServiceFormatter } from '../../../scripts/itinerary/itineraryServiceFormatter.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICAN_RAINFOREST = 'African Rainforest';
@@ -664,7 +665,7 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryConfirmsBef
    const requests = [];
    const date = DATE_2026_06_15;
    const talkName = 'Komodo Dragon';
-   const startTime = '2:00 PM';
+   const startTime = ZooClockTimeHelper.displayString(14, 0);
    const location = 'Australasia Pavilion';
    const itineraryConfig = {
       itinerary_error_types: {
@@ -1434,9 +1435,9 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryDoesNotDiff
 test('Test_ItineraryServiceTime_TestSetArrivalTimeConfirmsOverflowKeepBeforeRetrying_ExpectOk', async () => {
    const requests = [];
    const date = DATE_2026_06_20;
-   const arrivalTime = '11:00 AM';
+   const arrivalTime = ZooClockTimeHelper.displayString(11, 0);
    const talkName = AFRICAN_LION;
-   const talkStart = '10:00 AM';
+   const talkStart = ZooClockTimeHelper.displayString(10, 0);
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
       suppressedErrorTypes: [],
    });
@@ -1496,7 +1497,7 @@ test('Test_ItineraryServiceTime_TestSetArrivalTimeConfirmsOverflowKeepBeforeRetr
                            name: talkName,
                            item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
                            start_time: talkStart,
-                           end_time: '10:30 AM',
+                           end_time: ZooClockTimeHelper.displayString(10, 30),
                         },
                      ],
                   },

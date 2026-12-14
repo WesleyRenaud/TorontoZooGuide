@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from api.itinerary.data_access.itinerary_name_key_builder import ItineraryNameKeyBuilder
 from api.shared.date_values import DateValues
 from api.walk_graph.domain.master_route_stop_key_builder import MasterRouteStopKeyBuilder
 
 CONSERVATION_CAROUSEL = 'Conservation Carousel'
-TIME_11_00_AM = '11:00 AM'
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 
 def Test_NameKey_TestRecord_ExpectNormalizedName() -> None:
    attraction = CONSERVATION_CAROUSEL

@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.guardians.scheduling.guardians_talk_day_schedule_finder import GuardiansTalkDayScheduleFinder
 from api.models.guardians_talk import GuardiansTalk
+from api.shared.date_values import DateValues
 
 AFRICAN_LION = 'African Lion'
 
 STATION_COORD = 0.0
-TALK_TIME = '10:00 AM'
+TALK_TIME = DateValues.display_time_string( time( 10, 0 ) )
 
 
 def _talk(
@@ -69,7 +72,7 @@ def Test_FindOnDaySchedule_TestWrongStartTime_ExpectNone() -> None:
    match = GuardiansTalkDayScheduleFinder.find_on_day_schedule(
       day_schedule,
       AFRICAN_LION,
-      start_time='11:00 AM',
+      start_time=DateValues.display_time_string( time( 11, 0 ) ),
       enclosure_name=None )
 
    assert match is None

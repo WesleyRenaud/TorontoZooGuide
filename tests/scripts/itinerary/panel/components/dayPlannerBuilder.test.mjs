@@ -50,29 +50,29 @@ const RIDE_THE_RAILS = 'Ride the rails';
 const RING_TAILED_LEMUR = 'Ring-Tailed Lemur';
 const TIME_09_30 = '09:30';
 const TIME_09_45 = '09:45';
-const TIME_10_34_AM = '10:34 AM';
-const TIME_10_49_AM = '10:49 AM';
-const TIME_11_04_AM = '11:04 AM';
-const TIME_11_19_AM = '11:19 AM';
+const TIME_10_34_AM = ZooClockTimeHelper.displayString(10, 34);
+const TIME_10_49_AM = ZooClockTimeHelper.displayString(10, 49);
+const TIME_11_04_AM = ZooClockTimeHelper.displayString(11, 4);
+const TIME_11_19_AM = ZooClockTimeHelper.displayString(11, 19);
 const TIME_17_00 = '17:00';
 const TIME_17_15 = '17:15';
 const TIME_18_00 = '18:00';
 const TIME_18_30 = '18:30';
 const TIME_19_00 = '19:00';
-const TIME_1_00_PM = '1:00 PM';
-const TIME_1_15_PM = '1:15 PM';
-const TIME_1_30_PM = '1:30 PM';
-const TIME_1_45_PM = '1:45 PM';
-const TIME_2_00_PM = '2:00 PM';
-const TIME_2_30_PM = '2:30 PM';
-const TIME_2_40_PM = '2:40 PM';
-const TIME_3_00_PM = '3:00 PM';
-const TIME_3_30_PM = '3:30 PM';
-const TIME_4_15_PM = '4:15 PM';
-const TIME_4_32_PM = '4:32 PM';
-const TIME_8_45_AM = '8:45 AM';
-const TIME_9_20_AM = '9:20 AM';
-const TIME_9_30_AM = '9:30 AM';
+const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
+const TIME_1_15_PM = ZooClockTimeHelper.displayString(13, 15);
+const TIME_1_30_PM = ZooClockTimeHelper.displayString(13, 30);
+const TIME_1_45_PM = ZooClockTimeHelper.displayString(13, 45);
+const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
+const TIME_2_30_PM = ZooClockTimeHelper.displayString(14, 30);
+const TIME_2_40_PM = ZooClockTimeHelper.displayString(14, 40);
+const TIME_3_00_PM = ZooClockTimeHelper.displayString(15, 0);
+const TIME_3_30_PM = ZooClockTimeHelper.displayString(15, 30);
+const TIME_4_15_PM = ZooClockTimeHelper.displayString(16, 15);
+const TIME_4_32_PM = ZooClockTimeHelper.displayString(16, 32);
+const TIME_8_45_AM = ZooClockTimeHelper.displayString(8, 45);
+const TIME_9_20_AM = ZooClockTimeHelper.displayString(9, 20);
+const TIME_9_30_AM = ZooClockTimeHelper.displayString(9, 30);
 const TUNDRA_TREK = 'Tundra Trek';
 const TUNDRA_ZOOMOBILE_STATION = 'Tundra Zoomobile Station';
 const WILDLIFE_HEALTH = 'Wildlife Health';
@@ -301,7 +301,7 @@ test('Test_Day_TestDayPlannerDepartureInputRejectsInvalidPickerValue_ExpectOk', 
    const inputs = [...planner.querySelectorAll('.itinerary-day-time-input')];
    const departureInput = inputs.at(Position.SECOND);
    const outsideTarget = createNode('button');
-   const invalidDeparture = '8:00 PM';
+   const invalidDeparture = ZooClockTimeHelper.displayString(20, 0);
    const restoredDeparture = ZooClockTimeHelper.formatClockTime(TIME_18_30);
 
    departureInput.value = invalidDeparture;
@@ -470,8 +470,8 @@ test('Test_Scheduled_TestScheduledGenericEventPillRendersOnTheTimeline_ExpectOk'
          events: [
             {
                event_type: 'lunch',
-               start_time: '12:00 PM',
-               end_time: '12:40 PM',
+               start_time: ZooClockTimeHelper.displayString(12, 0),
+               end_time: ZooClockTimeHelper.displayString(12, 40),
             },
          ],
       },
@@ -861,7 +861,7 @@ test('Test_Pre_TestPreOpenWildEncounterKeepsItsStartSlot_ExpectOk', () => {
                name: 'Mornings in Malaysia',
                meeting_spot: 'Wild Encounter - Zoo Front Entrance Gates Meeting Spot',
                start_time: TIME_8_45_AM,
-               end_time: '9:45 AM',
+               end_time: ZooClockTimeHelper.displayString(9, 45),
                maximum_duration: 60,
             },
          ],
@@ -874,10 +874,10 @@ test('Test_Pre_TestPreOpenWildEncounterKeepsItsStartSlot_ExpectOk', () => {
       (event) => /Mornings in Malaysia\s+Wild Encounter/.test(allTextFor(event))
    );
 
-   assert.match(timelineText, /8:45 AM/);
+   assert.match(timelineText, new RegExp(TIME_8_45_AM));
    assert.ok(malaysiaEvent);
-   assert.match(allTextFor(malaysiaEvent), /8:45 AM/);
-   assert.match(allTextFor(malaysiaEvent), /9:45 AM/);
+   assert.match(allTextFor(malaysiaEvent), new RegExp(TIME_8_45_AM));
+   assert.match(allTextFor(malaysiaEvent), new RegExp(ZooClockTimeHelper.displayString(9, 45)));
 });
 
 
@@ -1085,7 +1085,7 @@ test('Test_Day_TestDayPlannerRendersScheduledGuardiansTalksAndWild_ExpectOk', ()
                name: 'African Rainforest',
                meeting_spot: 'Wild Encounter - Africa Meeting Spot',
                start_time: TIME_2_00_PM,
-               end_time: '2:45 PM',
+               end_time: ZooClockTimeHelper.displayString(14, 45),
                maximum_duration: 45,
             },
          ],
@@ -1212,8 +1212,8 @@ test('Test_Day_TestDayPlannerRendersScheduledDurationAsALarger_ExpectOk', () => 
             {
                species: POLAR_BEAR,
                exhibit: TUNDRA_TREK,
-               start_time: '11:35 AM',
-               end_time: '11:45 AM',
+               start_time: ZooClockTimeHelper.displayString(11, 35),
+               end_time: ZooClockTimeHelper.displayString(11, 45),
             },
          ],
       }
@@ -1291,14 +1291,14 @@ test('Test_Day_TestDayPlannerMergesOverlappingScheduledPillsIntoCarousel_ExpectO
             {
                species: POLAR_BEAR,
                exhibit: TUNDRA_TREK,
-               start_time: '4:30 PM',
+               start_time: ZooClockTimeHelper.displayString(16, 30),
                end_time: TIME_4_32_PM,
             },
             {
                species: AFRICAN_LION,
                exhibit: AFRICA_SAVANNA,
                start_time: TIME_4_32_PM,
-               end_time: '4:34 PM',
+               end_time: ZooClockTimeHelper.displayString(16, 34),
             },
          ],
       }
@@ -1327,8 +1327,8 @@ test('Test_Day_TestDayPlannerKeepsScheduledPillsWithinTheTimeline_ExpectOk', () 
             {
                species: 'Solomon Island Leaf Frog',
                exhibit: 'Americas',
-               start_time: '11:00 AM',
-               end_time: '11:30 AM',
+               start_time: ZooClockTimeHelper.displayString(11, 0),
+               end_time: ZooClockTimeHelper.displayString(11, 30),
             },
          ],
       }
@@ -1574,7 +1574,7 @@ test('Test_MakeDayPlannerPreview_TestBulkEvaluatedTransitWithLegs_ExpectStations
 
 
 test('Test_MakeDayPlannerPreview_TestScheduledTransportationSequences_ExpectSplitRows', () => {
-   const firstSequenceStart = '9:00 AM';
+   const firstSequenceStart = ZooClockTimeHelper.displayString(9, 0);
    const firstFrom = MAIN_ZOOMOBILE_STATION;
    const firstTo = AFRICA_ZOOMOBILE_STATION;
    const secondFrom = CANADIAN_DOMAIN_ZOOMOBILE_STATION;
@@ -1607,7 +1607,7 @@ test('Test_MakeDayPlannerPreview_TestScheduledTransportationSequences_ExpectSpli
                   {
                      from_station: secondFrom,
                      to_station: AFRICA_ZOOMOBILE_STATION,
-                     start_time: '10:24 AM',
+                     start_time: ZooClockTimeHelper.displayString(10, 24),
                      end_time: TIME_10_34_AM,
                   },
                   {
@@ -1649,5 +1649,5 @@ test('Test_MakeDayPlannerPreview_TestScheduledTransportationSequences_ExpectSpli
    assert.match(firstRowText, new RegExp(Strings.labels.transportationStations(firstFrom, firstTo)));
    assert.match(secondRowText, new RegExp(Strings.labels.transportationStations(secondFrom, secondTo)));
    assert.match(firstRowText, new RegExp(`Time: ~${firstSequenceStart}`));
-   assert.match(secondRowText, /Time: ~10:25 AM/);
+   assert.match(secondRowText, new RegExp(`Time: ~${ZooClockTimeHelper.displayString(10, 25)}`));
 });

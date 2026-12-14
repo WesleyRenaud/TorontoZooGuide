@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -26,16 +28,16 @@ from api.walk_graph.walk_graph_adjacency_builder import WalkGraphAdjacencyBuilde
 AFRICA_SAVANNA = 'Africa Savanna'
 AUSTRALASIA_PAVILION = 'Australasia Pavilion'
 EURASIA_WILDS = 'Eurasia Wilds'
-GIRAFFE_ENCOUNTER_START = '11:00 AM'
+GIRAFFE_ENCOUNTER_START = DateValues.display_time_string( time( 11, 0 ) )
 HIGHLAND_CATTLE = 'Highland Cattle'
 INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
-TIME_12_00_PM = '12:00 PM'
-TIME_2_00_PM = '2:00 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_6_00_PM = '6:00 PM'
-TIME_9_00_AM = '9:00 AM'
-TIME_9_05_AM = '9:05 AM'
-TIME_9_30_AM = '9:30 AM'
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
+TIME_9_05_AM = DateValues.display_time_string( time( 9, 5 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 WEST_CAUCASIAN_TUR = 'West Caucasian Tur'
 
 ENTRANCE_NODE_ID = 'n-1'
@@ -54,7 +56,7 @@ TUNDRA_LOOP_ID = 'tundra_trek'
 KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
 KANGAROO_OPEN_SECONDS = DateValues.time_value_in_seconds( GIRAFFE_ENCOUNTER_START )
 KANGAROO_CLOSE_GENEROUS_SECONDS = DateValues.time_value_in_seconds( TIME_6_00_PM )
-KANGAROO_CLOSE_TIGHT_SECONDS = DateValues.time_value_in_seconds( '12:30 PM' )
+KANGAROO_CLOSE_TIGHT_SECONDS = DateValues.time_value_in_seconds( DateValues.display_time_string( time( 12, 30 ) ) )
 SIDE_CLUSTER_WINDOW_START_SECONDS = DateValues.time_value_in_seconds( GIRAFFE_ENCOUNTER_START )
 SIDE_CLUSTER_WINDOW_END_SECONDS = DateValues.time_value_in_seconds( TIME_6_00_PM )
 INDO_CLUSTER_DWELL_SECONDS = 20 * 60
@@ -62,9 +64,9 @@ AFRICA_CLUSTER_DWELL_SECONDS = 30 * 60
 TUNDRA_CLUSTER_DWELL_SECONDS = 25 * 60
 KANGAROO_CLUSTER_DWELL_SECONDS = 60 * 60
 GIRAFFE_ENCOUNTER_END = DateValues.add_minutes_to_time( GIRAFFE_ENCOUNTER_START, 45 )
-RHINO_ENCOUNTER_START = '9:52 AM'
+RHINO_ENCOUNTER_START = DateValues.display_time_string( time( 9, 52 ) )
 RHINO_ENCOUNTER_END = DateValues.add_minutes_to_time( RHINO_ENCOUNTER_START, 45 )
-TINY_TOUR_END_SECONDS = DateValues.time_value_in_seconds( '11:30 AM' )
+TINY_TOUR_END_SECONDS = DateValues.time_value_in_seconds( DateValues.display_time_string( time( 11, 30 ) ) )
 HYENA_TALK_START_SECONDS = DateValues.time_value_in_seconds( TIME_2_00_PM )
 ZOOMOBILE_NODE_ID = 'n-zoomobile'
 ZOOMOBILE_LOOP_ID = 'zoomobile'
@@ -80,7 +82,7 @@ AUSTRALASIA_DWELL_SECONDS = 120
 INDO_DWELL_SECONDS = 300
 EURASIA_DWELL_SECONDS = 600
 ZEBRA_TALK_START_SECONDS = DateValues.time_value_in_seconds( GIRAFFE_ENCOUNTER_START )
-BACTRIAN_CAMELS_START_SECONDS = DateValues.time_value_in_seconds( '3:30 PM' )
+BACTRIAN_CAMELS_START_SECONDS = DateValues.time_value_in_seconds( DateValues.display_time_string( time( 15, 30 ) ) )
 RHINO_ENCOUNTER_START_SECONDS = DateValues.time_value_in_seconds( RHINO_ENCOUNTER_START )
 
 
@@ -503,7 +505,7 @@ def Test_Pack_TestWindowTooSmallForApproach_ExpectEmpty() -> None:
 
 def Test_Pack_TestWindowCoversApproachAndDwell_ExpectPackedUnit() -> None:
    window_start_seconds = _seconds( TIME_9_00_AM )
-   window_end_seconds = _seconds( '9:11 AM' )
+   window_end_seconds = _seconds( DateValues.display_time_string( time( 9, 11 ) ) )
 
    packed_units = LoopWindowPacker.pack(
       TEST_GRAPH,
@@ -688,7 +690,7 @@ def Test_PackAllBeforeDeadline_TestUnitsFitBeforePinnedTalk_ExpectAllPacked() ->
 
 
 def Test_PackAllBeforeDeadline_TestUnitsTooLarge_ExpectNone() -> None:
-   window_start_seconds = _seconds( '10:50 AM' )
+   window_start_seconds = _seconds( DateValues.display_time_string( time( 10, 50 ) ) )
    indo_unit = _indo_prepared_unit()
 
    packed_units = LoopWindowPacker.pack_all_before_deadline(
@@ -774,7 +776,7 @@ def Test_PackLoopsWithTerminalUnit_TestTightWindowWithPrefixCandidate_ExpectEmpt
 
 def Test_PackLoopsWithTerminalUnit_TestPrefixAndTerminalFit_ExpectContiguousSouthOrder() -> None:
    window_start_seconds = _seconds( TIME_9_30_AM )
-   window_end_seconds = _seconds( '10:42 AM' )
+   window_end_seconds = _seconds( DateValues.display_time_string( time( 10, 42 ) ) )
    australasia = _south_australasia_prepared_unit()
    indo = _south_indo_prepared_unit()
 
@@ -959,7 +961,7 @@ def Test_Pack_TestCursorPastWindowEnd_ExpectEmptyList() -> None:
       TEST_GRAPH,
       ItineraryScheduleWindow(
          start_seconds=_seconds( TIME_9_00_AM ),
-         end_seconds=_seconds( '10:00 AM' ) ),
+         end_seconds=_seconds( DateValues.display_time_string( time( 10, 0 ) ) ) ),
       prepared_units=[ _indo_prepared_unit() ],
       cursor_seconds=_seconds( GIRAFFE_ENCOUNTER_START ),
       current_node_id=ENTRANCE_NODE_ID )

@@ -6,11 +6,12 @@ import { TimePickerEnterHandler } from '../../../scripts/datePickers/timePickerE
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_11_00_AM = '11:00 AM';
-const TIME_11_30_AM = '11:30 AM';
-const TIME_11_48_AM = '11:48 AM';
-const TIME_3_00_PM = '3:00 PM';
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
+const TIME_11_30_AM = ZooClockTimeHelper.displayString(11, 30);
+const TIME_11_48_AM = ZooClockTimeHelper.displayString(11, 48);
+const TIME_3_00_PM = ZooClockTimeHelper.displayString(15, 0);
 
 installDomTestHooks();
 
@@ -40,7 +41,7 @@ function _createOpenPickerInstance({ hour, minute, amPm }) {
 
 test('Test_ResolveOpenTimePickerValue_TestInputValue_ExpectPreferInput', () => {
    const original = ReadOpenPickerFormatter.readOpenPickerTime;
-   const time = '1:00 PM';
+   const time = ZooClockTimeHelper.displayString(13, 0);
    ReadOpenPickerFormatter.readOpenPickerTime = () => TIME_3_00_PM;
 
    using cleanup = deferCleanup(() => {
@@ -124,7 +125,7 @@ test('Test_WireTimePickerEnterCommit_TestEnterInPickerControls_ExpectControlTime
 
 
 test('Test_CommitTimeToInput_TestSetDate_ExpectCommitted', () => {
-   const time = '2:00 PM';
+   const time = ZooClockTimeHelper.displayString(14, 0);
    const setDates = [];
    const closes = [];
 
@@ -139,7 +140,7 @@ test('Test_CommitTimeToInput_TestSetDate_ExpectCommitted', () => {
 
 
 test('Test_CommitTimeToInput_TestFallback_ExpectInputValue', () => {
-   const time = '4:00 PM';
+   const time = ZooClockTimeHelper.displayString(16, 0);
    const inputEl = { value: '' };
 
    TimePickerEnterHandler.commitTimeToInput(time, { close: () => {} }, inputEl);

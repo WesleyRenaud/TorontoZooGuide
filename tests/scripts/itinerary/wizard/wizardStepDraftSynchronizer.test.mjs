@@ -3,10 +3,11 @@ import test from 'node:test';
 
 import { WizardStepDraftSynchronizer } from '../../../../scripts/itinerary/wizard/wizardStepDraftSynchronizer.js';
 import { makeNoonDate } from '../../helpers/visitDateMock.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const DATE_2026_06_15 = '2026-06-15';
-const TIME_10_00_AM = '10:00 AM';
-const TIME_4_00_PM = '4:00 PM';
+const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
+const TIME_4_00_PM = ZooClockTimeHelper.displayString(16, 0);
 
 test('Test_ResolveDateStepDraftUpdate_TestInvalidDate_ExpectNull', () => {
    const wizardDate = DATE_2026_06_15;
@@ -68,7 +69,7 @@ test('Test_ResolveDateStepTimesUpdate_TestUnchanged_ExpectNull', () => {
 test('Test_ResolveDateStepTimesUpdate_TestChanged_ExpectTimes', () => {
    const arrivalTime = TIME_10_00_AM;
    const departureTime = TIME_4_00_PM;
-   const wizardArrivalTime = '9:30 AM';
+   const wizardArrivalTime = ZooClockTimeHelper.displayString(9, 30);
 
    const update = WizardStepDraftSynchronizer.resolveDateStepTimesUpdate({
       currentArrivalTime: arrivalTime,

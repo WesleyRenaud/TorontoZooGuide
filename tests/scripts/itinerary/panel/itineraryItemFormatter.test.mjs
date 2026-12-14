@@ -21,15 +21,15 @@ const FRONT_COURTYARD = 'Front Courtyard';
 const MORNINGS_IN_MALAYSIA = 'Mornings in Malaysia';
 const TIME_09_00 = '09:00';
 const TIME_09_30 = '09:30';
-const TIME_10_00_AM = '10:00 AM';
+const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
 const TIME_17_00 = '17:00';
 const TIME_18_00 = '18:00';
 const TIME_19_00 = '19:00';
-const TIME_5_00_PM = '5:00 PM';
-const TIME_6_15_PM = '6:15 PM';
-const TIME_8_45_AM = '8:45 AM';
-const TIME_9_30_AM = '9:30 AM';
-const TIME_9_45_AM = '9:45 AM';
+const TIME_5_00_PM = ZooClockTimeHelper.displayString(17, 0);
+const TIME_6_15_PM = ZooClockTimeHelper.displayString(18, 15);
+const TIME_8_45_AM = ZooClockTimeHelper.displayString(8, 45);
+const TIME_9_30_AM = ZooClockTimeHelper.displayString(9, 30);
+const TIME_9_45_AM = ZooClockTimeHelper.displayString(9, 45);
 
 installPanelRowsTestHooks();
 
@@ -108,7 +108,7 @@ test('Test_ParseClockTimeMinutes_TestMorningDisplay_ExpectMinutes', () => {
 
 
 test('Test_ParseClockTimeMinutes_TestMorningSeconds_ExpectFractionalMinutes', () => {
-   const clockTime = '10:00:30 AM';
+   const clockTime = ZooClockTimeHelper.displayString(10, 0, 30);
 
    const minutes = DayPlannerScheduleController.parseClockTimeMinutes(clockTime);
 
@@ -117,7 +117,7 @@ test('Test_ParseClockTimeMinutes_TestMorningSeconds_ExpectFractionalMinutes', ()
 
 
 test('Test_ParseClockTimeMinutes_TestAfternoon_ExpectMinutes', () => {
-   const clockTime = '1:30 PM';
+   const clockTime = ZooClockTimeHelper.displayString(13, 30);
 
    const minutes = DayPlannerScheduleController.parseClockTimeMinutes(clockTime);
 
@@ -335,7 +335,7 @@ test('Test_IsDepartureTimeWithinBounds_TestBeforeOpen_ExpectFalse', () => {
       closeTime: TIME_19_00,
    };
    const bounds = DayPlannerScheduleController.buildDepartureTimeBounds(hours);
-   const departureTime = '9:00 AM';
+   const departureTime = ZooClockTimeHelper.displayString(9, 0);
 
    const isWithin = DayPlannerScheduleController.isDepartureTimeWithinBounds(departureTime, bounds);
 
@@ -401,7 +401,7 @@ test('Test_AreItineraryScheduleTimesOrdered_TestSameTime_ExpectFalse', () => {
 
 
 test('Test_AreItineraryScheduleTimesOrdered_TestArrivalAfterDeparture_ExpectFalse', () => {
-   const arrivalTime = '5:15 PM';
+   const arrivalTime = ZooClockTimeHelper.displayString(17, 15);
    const departureTime = TIME_5_00_PM;
 
    const isOrdered = DayPlannerScheduleController.areItineraryScheduleTimesOrdered(
@@ -698,7 +698,7 @@ test('Test_NormalizeTransportation_TestLegs_ExpectTrimmed', () => {
    const fromStation = 'A';
    const toStation = 'B';
    const startTime = TIME_10_00_AM;
-   const endTime = '10:15 AM';
+   const endTime = ZooClockTimeHelper.displayString(10, 15);
    const transportation = {
       name: 'Zoomobile',
       legs: [{
@@ -731,8 +731,8 @@ test('Test_NormalizeTransportation_TestLegs_ExpectTrimmed', () => {
 
 test('Test_NormalizeGuardiansTalkForSave_TestWhitespace_ExpectTrimmed', () => {
    const name = 'Lion Talk';
-   const startTime = '11:00 AM';
-   const endTime = '11:20 AM';
+   const startTime = ZooClockTimeHelper.displayString(11, 0);
+   const endTime = ZooClockTimeHelper.displayString(11, 20);
    const talk = {
       name: `  ${name}  `,
       start_time: ` ${startTime} `,

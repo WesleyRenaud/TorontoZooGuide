@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
@@ -10,6 +12,7 @@ from api.models import Attraction
 from api.models import GuardiansTalk
 from api.models import Itinerary
 from api.models import WildEncounter
+from api.shared.date_values import DateValues
 from api.shared.enums import Position, ScheduleItemKind
 from api.walk_graph.data_access.walk_graph_provider import WalkGraphProvider
 from api.walk_graph.domain.map_location_kind import MapLocationKind
@@ -23,13 +26,13 @@ from api.walk_graph.viewing_walk_node_id_resolver import ViewingWalkNodeIdResolv
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
 AMERICAS_PAVILION = 'Americas Pavilion'
-TIME_11_00_AM = '11:00 AM'
-TIME_11_30_AM = '11:30 AM'
-TIME_11_45_AM = '11:45 AM'
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
+TIME_11_45_AM = DateValues.display_time_string( time( 11, 45 ) )
 
 VISIT_DATE = '2026-06-20'
-ARRIVAL_TIME = '9:30 AM'
-DEPARTURE_TIME = '5:00 PM'
+ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
+DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 
 ENTRANCE_NODE_ID = 'n-1'
 LION_WALK_NODE_ID = 'n-2001'
@@ -70,8 +73,8 @@ SCHEDULED_LION = Animal(
    enclosure_type='Outdoor',
    x_coord=50.0,
    y_coord=60.0,
-   start_time='10:00 AM',
-   end_time='10:30 AM',
+   start_time=DateValues.display_time_string( time( 10, 0 ) ),
+   end_time=DateValues.display_time_string( time( 10, 30 ) ),
 )
 
 SCHEDULED_ENCOUNTER = WildEncounter(
@@ -134,8 +137,8 @@ SCHEDULED_TALK = GuardiansTalk(
    location=AMERICAS_PAVILION,
    x_coord=35.0,
    y_coord=45.0,
-   start_time='2:00 PM',
-   end_time='2:15 PM',
+   start_time=DateValues.display_time_string( time( 14, 0 ) ),
+   end_time=DateValues.display_time_string( time( 14, 15 ) ),
 )
 DELETED_TALK = GuardiansTalk(
    name='Deleted Talk',
@@ -143,8 +146,8 @@ DELETED_TALK = GuardiansTalk(
    x_coord=35.0,
    y_coord=45.0,
    is_deleted=True,
-   start_time='3:00 PM',
-   end_time='3:15 PM',
+   start_time=DateValues.display_time_string( time( 15, 0 ) ),
+   end_time=DateValues.display_time_string( time( 15, 15 ) ),
 )
 DELETED_ENCOUNTER = WildEncounter(
    name='Deleted Encounter',

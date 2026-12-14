@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -33,18 +35,18 @@ AFRICA_SAVANNA = 'Africa Savanna'
 CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station'
 DATE_2026_06_20 = '2026-06-20'
 MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_08_AM = '10:08 AM'
-TIME_10_20_AM = '10:20 AM'
-TIME_10_45_AM = '10:45 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_11_15_AM = '11:15 AM'
-TIME_11_30_AM = '11:30 AM'
-TIME_12_00_PM = '12:00 PM'
-TIME_12_30_PM = '12:30 PM'
-TIME_1_00_PM = '1:00 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
+TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )
+TIME_10_45_AM = DateValues.display_time_string( time( 10, 45 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_11_15_AM = DateValues.display_time_string( time( 11, 15 ) )
+TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
+TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 ENTRANCE_NODE_ID = 'n-entrance'
 LION_NODE_ID = 'n-lion'
@@ -526,7 +528,7 @@ def Test_WalkNodeIdForEarliestScheduledItem_TestCoveredByTalkExcluded_ExpectAttr
       Attraction(
          name=CAROUSEL,
          free_with_admission=True,
-         start_time='10:30 AM',
+         start_time=DateValues.display_time_string( time( 10, 30 ) ),
          end_time=TIME_10_45_AM ),
    ]
 
@@ -556,7 +558,7 @@ def Test_ScheduledStopsWithWalkNodes_TestTalkAndEncounter_ExpectWalkNodes(
          x_coord=0.0,
          y_coord=0.0,
          start_time=TIME_1_00_PM,
-         end_time='1:45 PM' ),
+         end_time=DateValues.display_time_string( time( 13, 45 ) ) ),
    ]
 
    stops = ScheduleItemTravelTimeCalculator._scheduled_stops_with_walk_nodes( itinerary )
@@ -802,7 +804,7 @@ def Test_ScheduledStopsWithWalkNodes_TestTransportDeletedTalkEncounterAndMissing
             x_coord=0.0,
             y_coord=0.0,
             start_time=TIME_1_00_PM,
-            end_time='1:15 PM',
+            end_time=DateValues.display_time_string( time( 13, 15 ) ),
             is_deleted=True ),
       ],
       wild_encounters=[
@@ -810,8 +812,8 @@ def Test_ScheduledStopsWithWalkNodes_TestTransportDeletedTalkEncounterAndMissing
             name='Deleted Encounter',
             meeting_spot=MEETING_SPOT,
             link='',
-            start_time='2:00 PM',
-            end_time='2:30 PM',
+            start_time=DateValues.display_time_string( time( 14, 0 ) ),
+            end_time=DateValues.display_time_string( time( 14, 30 ) ),
             is_deleted=True ),
       ],
       events=[],

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -19,14 +20,14 @@ from api.shared.enums import ItineraryErrorType, Position
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
 DATE_2026_06_15 = '2026-06-15'
-TIME_10_00_AM = '10:00 AM'
-TIME_12_00_PM = '12:00 PM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 
 DURATION_MINUTES = 8
-VISIT_ARRIVAL = '4:00 PM'
-VISIT_DEPARTURE = '4:05 PM'
-DAY_OPEN = '9:30 AM'
-DAY_CLOSE = '5:00 PM'
+VISIT_ARRIVAL = DateValues.display_time_string( time( 16, 0 ) )
+VISIT_DEPARTURE = DateValues.display_time_string( time( 16, 5 ) )
+DAY_OPEN = DateValues.display_time_string( time( 9, 30 ) )
+DAY_CLOSE = DateValues.display_time_string( time( 17, 0 ) )
 VISIT_WINDOW = (
    DateValues.time_value_in_seconds( VISIT_ARRIVAL ),
    DateValues.time_value_in_seconds( VISIT_DEPARTURE ) )
@@ -193,7 +194,7 @@ def Test_ResolveAllowingVisitExtension_TestRequestedStartAfterDeparture_ExpectSl
       'build_current',
       lambda saved_itinerary, **context: ItineraryBuilder.empty() )
 
-   requested_start = '1:00 PM'
+   requested_start = DateValues.display_time_string( time( 13, 0 ) )
    visit_window = (
       DateValues.time_value_in_seconds( DAY_OPEN ),
       DateValues.time_value_in_seconds( TIME_12_00_PM ) )

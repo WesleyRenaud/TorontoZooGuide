@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -23,9 +24,9 @@ AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
 DATE_2026_06_15 = '2026-06-15'
 DATE_2026_06_20 = '2026-06-20'
-TIME_2_00_PM = '2:00 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 EMPTY_SAVED_ITINERARY = SavedItinerary(
    date_value=DATE_2026_06_20,
@@ -41,7 +42,7 @@ SAVED_ITINERARY_WITH_TALK = SavedItinerary(
       ItineraryGuardiansTalkRecord(
          talk_name="Grevy's Zebra",
          start_time=TIME_2_00_PM,
-         end_time='2:30 PM',
+         end_time=DateValues.display_time_string( time( 14, 30 ) ),
          is_deleted=False,
       ),
    ],
@@ -176,7 +177,7 @@ def Test_HasItemsToRebuild_TestWildEncounterRow_ExpectTrue() -> None:
          ItineraryWildEncounterRecord(
             wild_encounter='Grizzly Bear',
             start_time=TIME_2_00_PM,
-            end_time='2:45 PM',
+            end_time=DateValues.display_time_string( time( 14, 45 ) ),
             is_deleted=False,
          ),
       ],
@@ -293,8 +294,8 @@ def Test_StartState_TestPreviouslyScheduledAnimal_ExpectResumeAfterLastEnd(
       exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100,
-      start_time='9:00 AM',
-      end_time='9:08 AM',
+      start_time=DateValues.display_time_string( time( 9, 0 ) ),
+      end_time=DateValues.display_time_string( time( 9, 8 ) ),
    )
 
    monkeypatch.setattr(

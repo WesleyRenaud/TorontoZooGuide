@@ -1,21 +1,24 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.domain.itinerary_transportation_stations_builder import ItineraryTransportationStationsBuilder
 from api.models.itinerary_transportation import ItineraryTransportation
 from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
+from api.shared.date_values import DateValues
 from api.shared.enums.itinerary_transportation_station_role import ItineraryTransportationStationRole
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.transportation_station_provider import TransportationStationProvider
 from api.transportation.data_access.transportation_station_record import TransportationStationRecord
 
-TIME_10_00_AM = '10:00 AM'
-TIME_10_10_AM = '10:10 AM'
-TIME_10_20_AM = '10:20 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_11_10_AM = '11:10 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_10_AM = DateValues.display_time_string( time( 10, 10 ) )
+TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_11_10_AM = DateValues.display_time_string( time( 11, 10 ) )
 
 AFRICA = 'Africa'
 AMERICAS = 'Americas'
@@ -274,8 +277,8 @@ def Test_AttachToTransportations_TestMultipleRides_ExpectStationsAttachedAndFlat
          _leg(
             from_station=EURASIA,
             to_station=AMERICAS,
-            start_time='12:00 PM',
-            end_time='12:10 PM' ),
+            start_time=DateValues.display_time_string( time( 12, 0 ) ),
+            end_time=DateValues.display_time_string( time( 12, 10 ) ) ),
       ] )
 
    flattened = ItineraryTransportationStationsBuilder.attach_to_transportations(

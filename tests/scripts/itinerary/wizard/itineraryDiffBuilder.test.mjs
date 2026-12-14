@@ -7,11 +7,12 @@ import { RemovedItems } from '../../../../scripts/itinerary/wizard/diff/removedI
 import { AnimalPresenter } from '../../../../scripts/itinerary/wizard/diff/animalPresenter.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_10_00_AM = '10:00 AM';
-const TIME_11_00_AM = '11:00 AM';
-const TIME_1_00_PM = '1:00 PM';
-const TIME_2_00_PM = '2:00 PM';
+const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
+const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
+const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
+const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
 
 test('Test_ValidatedAttractionPresenceItems_TestTransportAsAttraction_ExpectIncluded', () => {
    const original = TransportationSelectorModel.isTransportationAddedAsAttraction;

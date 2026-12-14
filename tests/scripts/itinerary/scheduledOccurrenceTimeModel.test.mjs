@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { ScheduledOccurrenceTimeModel } from '../../../scripts/itinerary/scheduledOccurrenceTimeModel.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 const TIME_13_00 = '13:00';
 
@@ -11,7 +12,7 @@ test('Test_BuildScheduledOccurrenceTimeRange_TestStartOnly_ExpectDisplay', () =>
 
    const display = ScheduledOccurrenceTimeModel.buildScheduledOccurrenceTimeRange(occurrence);
 
-   assert.equal(display, '1:00 PM');
+   assert.equal(display, ZooClockTimeHelper.displayString(13, 0));
 });
 
 
@@ -22,7 +23,7 @@ test('Test_BuildScheduledOccurrenceTimeRange_TestRange_ExpectDisplay', () => {
 
    const display = ScheduledOccurrenceTimeModel.buildScheduledOccurrenceTimeRange(occurrence);
 
-   assert.equal(display, '1:00 PM - 1:30 PM');
+   assert.equal(display, `${ZooClockTimeHelper.displayString(13, 0)} - ${ZooClockTimeHelper.displayString(13, 30)}`);
 });
 
 

@@ -1,18 +1,20 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
 
 from api.guardians.data_access.guardians_talk_schedule_name_provider import GuardiansTalkScheduleNameProvider
 from api.guardians.domain.guardians_talk_option import GuardiansTalkOption
+from api.shared.date_values import DateValues
 
 DATE_2026_08_01 = '2026-08-01'
 DATE_2026_09_01 = '2026-09-01'
 DATE_2026_09_15 = '2026-09-15'
 DATE_2026_09_30 = '2026-09-30'
 DATE_2026_10_01 = '2026-10-01'
-TIME_2_00_PM = '2:00 PM'
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 
 TODAY = '2026-09-16'
 LION = 'African Lion'
@@ -51,7 +53,7 @@ def _insert_schedule(
       location: str,
       start_date: str,
       end_date: str | None,
-      talk_time: str = '11:00 AM',
+      talk_time: str = DateValues.display_time_string( time( 11, 0 ) ),
       enclosure_name: str | None = None ) -> None:
    conn.execute(
       """   INSERT INTO GuardiansTalkSchedule (

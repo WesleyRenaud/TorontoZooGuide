@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import time
 import sqlite3
 
 import pytest
@@ -12,11 +13,12 @@ from api.itinerary.domain.itinerary_adjustment_reason import ItineraryAdjustment
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.itinerary.results.itinerary_result_reason import ItineraryResultReason
 from api.itinerary.scheduling.items.itinerary_save_result_builder import ItinerarySaveResultBuilder
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryAdjustmentType
 from api.shared.enums import ItineraryErrorType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
-TIME_9_00_AM = '9:00 AM'
+TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 
 CURRENT_ITINERARY = ItineraryBuilder.build(
    date='2026-06-15',
@@ -29,7 +31,7 @@ CURRENT_ITINERARY = ItineraryBuilder.build(
    wild_encounters=[],
    events=[],
    arrival_time=TIME_9_00_AM,
-   departure_time='5:00 PM',
+   departure_time=DateValues.display_time_string( time( 17, 0 ) ),
 )
 
 ITINERARY_CONTEXT = {
@@ -44,7 +46,7 @@ ADJUSTMENT = ItineraryAdjustment(
    type=ItineraryAdjustmentType.ARRIVAL_TIME_ADJUSTED,
    field='arrivalTime',
    previous_value=TIME_9_00_AM,
-   value='9:30 AM',
+   value=DateValues.display_time_string( time( 9, 30 ) ),
    reason=ItineraryAdjustmentReason.ARRIVAL_OUTSIDE_ADMISSION_HOURS,
 )
 

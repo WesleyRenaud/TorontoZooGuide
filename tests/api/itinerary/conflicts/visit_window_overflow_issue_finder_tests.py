@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.conflicts.visit_window_overflow_issue_finder import VisitWindowOverflowIssueFinder
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.itinerary.results.itinerary_result_reason import ItineraryResultReason
@@ -10,6 +12,7 @@ from api.models import WildEncounter
 from api.models.attraction_diff import AttractionDiff
 from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.models.wild_encounter_diff import WildEncounterDiff
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums import ItineraryVisitWindowOverflowEnd
@@ -17,12 +20,12 @@ from api.shared.enums.position import Position
 
 AFRICA_MEETING_SPOT = 'Africa Meeting Spot'
 AFRICA_SAVANNA = 'Africa Savanna'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_30_AM = '10:30 AM'
-TIME_2_00_PM = '2:00 PM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
+TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 
-ARRIVAL_TIME = '11:00 AM'
-DEPARTURE_TIME = '1:00 PM'
+ARRIVAL_TIME = DateValues.display_time_string( time( 11, 0 ) )
+DEPARTURE_TIME = DateValues.display_time_string( time( 13, 0 ) )
 TALK_NAME = 'African Lion'
 ENCOUNTER_NAME = 'African Rainforest'
 ATTRACTION_NAME = 'Splash Island'
@@ -121,7 +124,7 @@ def Test_Find_TestAfterDepartureOnly_ExpectAfterDeparture() -> None:
       name=ENCOUNTER_NAME,
       is_deleted=False,
       start_time=DEPARTURE_TIME,
-      end_time='1:30 PM',
+      end_time=DateValues.display_time_string( time( 13, 30 ) ),
       meeting_spot=AFRICA_MEETING_SPOT )
 
    issues = _find( ARRIVAL_TIME, DEPARTURE_TIME, encounters=[ encounter ] )
@@ -159,7 +162,7 @@ def Test_Find_TestTimedAttractionAfterDeparture_ExpectOverflow() -> None:
       name=ATTRACTION_NAME,
       old_likelihood=None,
       new_likelihood=100,
-      start_time='12:30 PM',
+      start_time=DateValues.display_time_string( time( 12, 30 ) ),
       end_time=TIME_2_00_PM )
 
    issues = _find( ARRIVAL_TIME, DEPARTURE_TIME, attractions=[ attraction ] )
@@ -242,8 +245,8 @@ def Test_FindFromItinerary_TestEncounterAfterDeparture_ExpectOverflowWithMeeting
             name=ENCOUNTER_NAME,
             meeting_spot=AFRICA_MEETING_SPOT,
             link='',
-            start_time='12:45 PM',
-            end_time='1:15 PM' ),
+            start_time=DateValues.display_time_string( time( 12, 45 ) ),
+            end_time=DateValues.display_time_string( time( 13, 15 ) ) ),
       ],
       attractions=[] )
 

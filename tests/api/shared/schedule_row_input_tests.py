@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.shared.calendar_dates import DateValues
 from api.shared.enums.position import Position
 from api.shared.schedule_row_input import ScheduleRowInput
@@ -34,7 +36,7 @@ def Test_FromWire_TestValidRow_ExpectNormalizesTimeAndDayFlags() -> None:
 
 
 def Test_ParseRows_TestInvalidAndDuplicateRows_ExpectKeepsFirstValidTimeOnly() -> None:
-   first_time = '2:00 PM'
+   first_time = DateValues.display_time_string( time( 14, 0 ) )
    duplicate_time = TIME_14_00
    rows = ScheduleRowInput.parse_rows( [
       {
@@ -71,7 +73,7 @@ def Test_ParseRows_TestInvalidAndDuplicateRows_ExpectKeepsFirstValidTimeOnly() -
 
 
 def Test_ParseRows_TestEquivalentTimeFormats_ExpectDistinctCanonicalTimesOnly() -> None:
-   first_time = '3:30 PM'
+   first_time = DateValues.display_time_string( time( 15, 30 ) )
    equivalent_time = '15:30'
    later_distinct_time = TIME_14_00
    rows = ScheduleRowInput.parse_rows( [

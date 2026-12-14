@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.results.itinerary_path_builder import ItineraryPathBuilder
 from api.itinerary.results.itinerary_result_reason import ItineraryResultReason
 from api.itinerary.results.itinerary_time_set_result import ItineraryTimeSetResult
 from api.itinerary.results.itinerary_time_set_result_response_builder import ItineraryTimeSetResultResponseBuilder
 from api.models import Itinerary
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.shared.itinerary_config_builder import ItineraryConfigBuilder
 
@@ -13,7 +16,7 @@ VISIT_DATE = '2026-06-15'
 
 
 def Test_ToDict_TestItinerary_ExpectPayload() -> None:
-   arrival_time = '9:45 AM'
+   arrival_time = DateValues.display_time_string( time( 9, 45 ) )
    result = ItineraryTimeSetResult(
       itinerary=Itinerary(
          date=VISIT_DATE,

@@ -1,27 +1,30 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_event_record import ItineraryEventRecord
 from api.itinerary.validation.itinerary_visit_window_content_builder import ItineraryVisitWindowContentBuilder
 from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.models.wild_encounter_diff import WildEncounterDiff
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryEventType
 from api.shared.enums.position import Position
 
-TIME_10_00_AM = '10:00 AM'
-TIME_11_00_AM = '11:00 AM'
-TIME_5_00_PM = '5:00 PM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 
 def Test_FilterGuardiansTalks_TestOutsideArrival_ExpectDropped() -> None:
    outside_talk = GuardiansTalkDiff(
       name="Grevy's Zebra",
       is_deleted=False,
-      start_time='9:00 AM',
-      end_time='9:30 AM' )
+      start_time=DateValues.display_time_string( time( 9, 0 ) ),
+      end_time=DateValues.display_time_string( time( 9, 30 ) ) )
    inside_talk = GuardiansTalkDiff(
       name='African Lion',
       is_deleted=False,
       start_time=TIME_11_00_AM,
-      end_time='11:30 AM' )
+      end_time=DateValues.display_time_string( time( 11, 30 ) ) )
    talks = [ outside_talk, inside_talk ]
    arrival_time = TIME_10_00_AM
    departure_time = TIME_5_00_PM
@@ -39,12 +42,12 @@ def Test_FilterWildEncounters_TestOutsideDeparture_ExpectDropped() -> None:
       name='African Rainforest',
       is_deleted=False,
       start_time=TIME_11_00_AM,
-      end_time='11:45 AM' )
+      end_time=DateValues.display_time_string( time( 11, 45 ) ) )
    outside_encounter = WildEncounterDiff(
       name='Kangaroo',
       is_deleted=False,
-      start_time='4:30 PM',
-      end_time='5:15 PM' )
+      start_time=DateValues.display_time_string( time( 16, 30 ) ),
+      end_time=DateValues.display_time_string( time( 17, 15 ) ) )
    encounters = [ inside_encounter, outside_encounter ]
    arrival_time = TIME_10_00_AM
    departure_time = TIME_5_00_PM
@@ -62,8 +65,8 @@ def Test_EventsFromSavedRows_TestSavedRows_ExpectSkipsArrivalDepartureAndOutside
    departure_time = TIME_5_00_PM
    lunch = ItineraryEventRecord(
       event_type=ItineraryEventType.LUNCH,
-      start_time='12:00 PM',
-      end_time='12:30 PM' )
+      start_time=DateValues.display_time_string( time( 12, 0 ) ),
+      end_time=DateValues.display_time_string( time( 12, 30 ) ) )
    rows = [
       ItineraryEventRecord(
          event_type=ItineraryEventType.ARRIVAL,
@@ -72,8 +75,8 @@ def Test_EventsFromSavedRows_TestSavedRows_ExpectSkipsArrivalDepartureAndOutside
       lunch,
       ItineraryEventRecord(
          event_type=ItineraryEventType.LUNCH,
-         start_time='5:30 PM',
-         end_time='6:00 PM' ),
+         start_time=DateValues.display_time_string( time( 17, 30 ) ),
+         end_time=DateValues.display_time_string( time( 18, 0 ) ) ),
    ]
 
    events = ItineraryVisitWindowContentBuilder.events_from_saved_rows(

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -17,6 +18,7 @@ from api.models import Animal
 from api.models import GuardiansTalk
 from api.models.animal_diff import AnimalDiff
 from api.models.guardians_talk_diff import GuardiansTalkDiff
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
@@ -27,12 +29,12 @@ AFRICA_SAVANNA = 'Africa Savanna'
 DATE_2026_06_14 = '2026-06-14'
 DATE_2026_06_15 = '2026-06-15'
 SLENDER_TAILED_MEERKAT = 'Slender-Tailed Meerkat'
-TIME_10_00_AM = '10:00 AM'
-TIME_10_08_AM = '10:08 AM'
-TIME_1_00_PM = '1:00 PM'
-TIME_1_30_PM = '1:30 PM'
-TIME_5_00_PM = '5:00 PM'
-TIME_9_30_AM = '9:30 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
+TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
+TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
+TIME_1_30_PM = DateValues.display_time_string( time( 13, 30 ) )
+TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
+TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 VISIT_DATE = date( 2026, 6, 15 )
 

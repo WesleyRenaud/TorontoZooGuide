@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 import pytest
 
@@ -23,12 +24,12 @@ CANADA = 'Canadian Domain Zoomobile Station'
 AFRICA = 'Africa Zoomobile Station'
 ROUTE = 'summer'
 ATTRACTION_LIKELIHOOD = 80
-ARRIVAL_TIME = '9:00 AM'
-DEPARTURE_TIME = '5:00 PM'
+ARRIVAL_TIME = DateValues.display_time_string( time( 9, 0 ) )
+DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 ROUTE_MARKER_SEQUENCES = [ [ 'm-a' ] ]
 FIRST_LEG_DURATION_MINUTES = 20
 SECOND_LEG_DURATION_MINUTES = 10
-CARRYOVER_START_TIME = '10:00 AM'
+CARRYOVER_START_TIME = DateValues.display_time_string( time( 10, 0 ) )
 CARRYOVER_END_TIME = DateValues.add_minutes_to_time(
    CARRYOVER_START_TIME,
    FIRST_LEG_DURATION_MINUTES )

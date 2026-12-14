@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
 import pytest
 
@@ -103,7 +105,7 @@ def Test_IsRequired_TestSuppressed_ExpectFalseAndTracked(
 def Test_IsRequired_TestMissingArrival_ExpectFalse(
       stub_no_suppressed_status: None ) -> None:
    arrival_time = None
-   departure_time = '5:00 PM'
+   departure_time = DateValues.display_time_string( time( 17, 0 ) )
    confirming_short_visit = False
 
    required = ShortVisitWarningBuilder.is_required(

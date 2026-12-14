@@ -8,12 +8,13 @@ import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/iti
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const ALDABRA_TORTOISE = 'Aldabra Tortoise';
-const TIME_2_00_PM = '2:00 PM';
+const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
 const WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo';
-const talkTime = '11:00 AM';
+const talkTime = ZooClockTimeHelper.displayString(11, 0);
 
 ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
    suppressedErrorTypes: [],
@@ -156,7 +157,7 @@ test('Test_BuildItineraryBuildWarningSections_TestOverlapAndWithoutAnimal_Expect
 test('Test_BuildItineraryBuildWarningSections_TestEncounterAndNoTimeCopy_ExpectSections', () => {
    const encounterName = 'Capybara';
    const rhinoName = 'Indian Rhino';
-   const rhinoTime = '1:00 PM';
+   const rhinoTime = ZooClockTimeHelper.displayString(13, 0);
    const issues = [
       {
          type: ItineraryErrorType.WILD_ENCOUNTER_WILL_UNSCHEDULE_ITEMS,
@@ -412,7 +413,7 @@ test('Test_ShowItineraryBuildWarningsConfirmation_TestWithoutAnimalAndLongWait_E
 
 test('Test_BuildItineraryBuildWarningSections_TestTimedWildEncounterOverlap_ExpectMessage', () => {
    const encounterName = 'Capybara';
-   const encounterTime = '2:30 PM';
+   const encounterTime = ZooClockTimeHelper.displayString(14, 30);
 
    const sections = ItineraryBuildWarningsFragment.buildItineraryBuildWarningSections([
       {

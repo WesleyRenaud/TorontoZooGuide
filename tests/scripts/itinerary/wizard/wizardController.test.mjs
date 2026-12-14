@@ -17,6 +17,7 @@ import {
    ItinerarySaveIssueItemType,
 } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { StorageKeys } from '../../../../scripts/itinerary/storageKeys.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICA_SAVANNA = 'Africa Savanna';
@@ -576,7 +577,7 @@ test('Test_Cancelling_TestCancellingALongWaitWarningRemovesOnlyThe_ExpectOk', as
    const visitDate = '2026-07-28';
    const kangarooName = 'Western Grey Kangaroo';
    const tortoiseName = 'Aldabra Tortoise';
-   const kangarooStart = '11:00 AM';
+   const kangarooStart = ZooClockTimeHelper.displayString(11, 0);
    const talksStep = 'guardiansTalks';
 
    await WizardController.openItineraryWizard({
@@ -624,7 +625,7 @@ test('Test_Cancelling_TestCancellingALongWaitWarningRemovesOnlyThe_ExpectOk', as
                      name: kangarooName,
                      item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
                      start_time: kangarooStart,
-                     end_time: '11:30 AM',
+                     end_time: ZooClockTimeHelper.displayString(11, 30),
                   }],
                }],
             };
@@ -636,7 +637,7 @@ test('Test_Cancelling_TestCancellingALongWaitWarningRemovesOnlyThe_ExpectOk', as
    applyDate?.(visitDate);
    wizard.updateSelection(talksStep, [
       { name: kangarooName, start_time: kangarooStart },
-      { name: tortoiseName, start_time: '2:00 PM' },
+      { name: tortoiseName, start_time: ZooClockTimeHelper.displayString(14, 0) },
    ]);
    finishHandler?.(wizard.state.guardiansTalks);
    await new Promise((resolve) => {
@@ -1528,8 +1529,8 @@ test('Test_Date_TestDateFinishSavesChangedVisitTimes_ExpectDraftTimes', async ()
    let finishHandler = null;
    const finishCalls = [];
    const visitDate = DATE_2026_06_15;
-   const arrivalTime = '10:00 AM';
-   const departureTime = '4:00 PM';
+   const arrivalTime = ZooClockTimeHelper.displayString(10, 0);
+   const departureTime = ZooClockTimeHelper.displayString(16, 0);
    mountEl.appendChild(createDomNode('div', 'keep-until-close'));
 
    await WizardController.openItineraryWizard({

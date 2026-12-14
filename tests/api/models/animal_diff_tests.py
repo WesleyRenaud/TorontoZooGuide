@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.animals.search.species_exhibit_key import SpeciesExhibitKey
 from api.models.animal_diff import AnimalDiff
+from api.shared.date_values import DateValues
 from api.shared.value_conversion import ValueConversion
 
 AMUR_TIGER = 'Amur Tiger'
@@ -33,8 +36,8 @@ def Test_ToDict_TestFields_ExpectFrontendShape() -> None:
       enclosure_name='Indoor',
       is_added=True,
       covered_by_talk=False,
-      start_time='10:00 AM',
-      end_time='10:30 AM' )
+      start_time=DateValues.display_time_string( time( 10, 0 ) ),
+      end_time=DateValues.display_time_string( time( 10, 30 ) ) )
 
    result = diff.to_dict()
 

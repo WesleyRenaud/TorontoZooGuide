@@ -50,14 +50,20 @@ Expected values must come from arranged inputs, the arranged object, or
 production helpers — never from a second copy of the same literal, and never
 from a number that was calculated by hand.
 
-A clock time (`10:00 AM`), an ISO date (`2026-06-15`), or any other single-line
-phrase may appear as a literal only once in a test file. That one occurrence
-is a module-level constant, placed with the other file constants before helpers
-and tests. Every later use refers to the name. A string used once may stay
-inline. SQL, string-catalog keys, and docstrings are not fixture values.
+A display clock (`1:00 PM`, `10:00 AM`, `1:45:30 PM`, including one inside a
+longer phrase) is built with `DateValues.display_time_string`. The tests for
+that method keep the literal they assert. A clock that method cannot produce
+(`0:00 AM`, `13:00 PM`) stays written out, as does website text such as
+`9:30am`.
+
+An ISO date (`2026-06-15`) or any other single-line phrase may appear as a
+literal only once in a test file. That one occurrence is a module-level
+constant, placed with the other file constants before helpers and tests. Every
+later use refers to the name. A string used once may stay inline. SQL,
+string-catalog keys, and docstrings are not fixture values.
 
 ```python
-OPEN_TIME = '10:00 AM'
+OPEN_TIME = DateValues.display_time_string( time( 10, 0 ) )
 AFRICAN_LION = 'African Lion'
 
 

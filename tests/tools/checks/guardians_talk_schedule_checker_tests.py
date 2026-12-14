@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 from datetime import timedelta
 from pathlib import Path
 import sqlite3
@@ -8,6 +9,7 @@ from typing import NamedTuple
 
 import pytest
 
+from api.shared.date_values import DateValues
 from tools.checks.animal_detail_image import AnimalDetailImage
 from tools.checks.check_email_renderer import CheckEmailRenderer
 from tools.checks.check_report import CheckReport
@@ -21,7 +23,7 @@ from tools.checks.website_page import WebsitePage
 AMUR_TIGER = 'Amur Tiger'
 DOMESTIC_GOAT = 'Domestic Goat'
 GIRAFFE_HOUSE = 'Giraffe House'
-OTHER_CLOCK = '11:00 AM'
+OTHER_CLOCK = DateValues.display_time_string( time( 11, 0 ) )
 SET_THE_SCHEDULE_FOR_NOVEMBER_5_2026 = 'Set the schedule for November 5, 2026.'
 WEST_CAUCASIAN_TUR = 'West Caucasian tur'
 
@@ -84,7 +86,7 @@ class CheckResult( NamedTuple ):
 TALK = 'Snow Leopard'
 LOCATION = 'Eurasia Wilds'
 WEBSITE_LOCATION = 'Eurasia'
-CLOCK = '1:00 PM'
+CLOCK = DateValues.display_time_string( time( 13, 0 ) )
 WEBSITE_CLOCK = '1:00pm'
 WEBSITE_OTHER_CLOCK = '11:00am'
 TODAY = date( 2026, 11, 1 )
@@ -559,7 +561,7 @@ def Test_CheckSchedules_TestCatalogTalkWithoutSchedule_ExpectWindowFixed(
    assert CheckReport.category_line( 'checks.scheduledOnWebsiteOnly', 0 ) in output
    assert CheckReport.text( 'checks.setScheduleFor' ) in output
    assert SET_THE_SCHEDULE_FOR_NOVEMBER_5_2026 in output
-   assert f'{ CheckReport.text( "format.bulletItem" ) }1:00 PM Thu' in output
+   assert f'{ CheckReport.text( "format.bulletItem" ) }{ CLOCK } Thu' in output
    assert _schedule_count( database, TALK ) == 1
    assert _schedule_end( database, TALK ) == THURSDAY.isoformat()
    html = _email( output, result )
@@ -597,7 +599,7 @@ def Test_CheckSchedules_TestScheduleEndedBeforeWindow_ExpectWindowFixed(
    assert CheckReport.category_line( 'checks.scheduledOnWebsiteOnly', 0 ) in output
    assert CheckReport.text( 'checks.setScheduleFor' ) in output
    assert SET_THE_SCHEDULE_FOR_NOVEMBER_5_2026 in output
-   assert f'{ CheckReport.text( "format.bulletItem" ) }1:00 PM Thu' in output
+   assert f'{ CheckReport.text( "format.bulletItem" ) }{ CLOCK } Thu' in output
    assert _schedule_count( database, TALK ) == 1
    assert _schedule_end( database, TALK ) == THURSDAY.isoformat()
    html = _email( output, result )
@@ -633,7 +635,7 @@ def Test_CheckSchedules_TestDifferentTime_ExpectWindowFixed(
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 1 ) in output
    assert CheckReport.text( 'checks.setScheduleFor' ) in output
    assert SET_THE_SCHEDULE_FOR_NOVEMBER_5_2026 in output
-   assert f'{ CheckReport.text( "format.bulletItem" ) }1:00 PM Thu' in output
+   assert f'{ CheckReport.text( "format.bulletItem" ) }{ CLOCK } Thu' in output
    assert _schedule_end( database, TALK ) == THURSDAY.isoformat()
    html = _email( output, result )
    assert CheckReport.text( 'checks.setScheduleFor' ) in html
@@ -720,7 +722,7 @@ def Test_CheckSchedules_TestWebsiteWindowLonger_ExpectWindowFixed(
    assert photo in output
    assert CheckReport.text( 'checks.setScheduleFrom' ) in output
    assert 'November 5, 2026 through November 12, 2026.' in output
-   assert f'{ CheckReport.text( "format.bulletItem" ) }1:00 PM Thu' in output
+   assert f'{ CheckReport.text( "format.bulletItem" ) }{ CLOCK } Thu' in output
    assert CheckReport.text( 'checks.websiteDatesNotInApp' ) not in output
    assert CheckReport.text( 'checks.appDatesNotOnWebsite' ) not in output
    assert _schedule_end( database, TALK ) == NEXT_THURSDAY.isoformat()
@@ -760,7 +762,7 @@ def Test_CheckSchedules_TestAppWindowLonger_ExpectWindowFixed(
    assert result == 0
    assert CheckReport.text( 'checks.setScheduleFor' ) in output
    assert SET_THE_SCHEDULE_FOR_NOVEMBER_5_2026 in output
-   assert f'{ CheckReport.text( "format.bulletItem" ) }1:00 PM Thu' in output
+   assert f'{ CheckReport.text( "format.bulletItem" ) }{ CLOCK } Thu' in output
    assert AFTER_WINDOW.isoformat() not in output
    assert CheckReport.text( 'checks.appDatesNotOnWebsite' ) not in output
    assert CheckReport.text( 'checks.websiteDatesNotInApp' ) not in output
@@ -834,7 +836,7 @@ def Test_CheckSchedules_TestAppWindowPastWebsite_ExpectWindowFixed(
    assert CheckReport.category_line( 'checks.scheduledInAppOnly', 0 ) in output
    assert CheckReport.text( 'checks.setScheduleFor' ) in output
    assert SET_THE_SCHEDULE_FOR_NOVEMBER_5_2026 in output
-   assert f'{ CheckReport.text( "format.bulletItem" ) }1:00 PM Thu' in output
+   assert f'{ CheckReport.text( "format.bulletItem" ) }{ CLOCK } Thu' in output
    assert AFTER_WINDOW.isoformat() not in output
    assert _schedule_end( database, TALK ) == THURSDAY.isoformat()
    html = _email( output, result )

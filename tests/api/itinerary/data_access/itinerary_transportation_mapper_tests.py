@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.data_access.itinerary_transportation_mapper import ItineraryTransportationMapper
 from api.itinerary.data_access.itinerary_transportation_route_marker_mapper import ItineraryTransportationRouteMarkerMapper
 from api.itinerary.data_access.itinerary_transportation_route_marker_record import ItineraryTransportationRouteMarkerRecord
@@ -42,7 +44,7 @@ def Test_MapRecords_TestLegsAndMarkersByKey_ExpectSortedGroupedRecord() -> None:
    added_as_attraction = 0
    old_likelihood = None
    new_likelihood = 100
-   start_time = '11:00 AM'
+   start_time = DateValues.display_time_string( time( 11, 0 ) )
    first_leg_duration_minutes = 20
    second_leg_start_time = DateValues.add_minutes_to_time(
       start_time,
@@ -53,7 +55,7 @@ def Test_MapRecords_TestLegsAndMarkersByKey_ExpectSortedGroupedRecord() -> None:
       second_leg_duration_minutes )
    route = 'summer'
    bulk_transit_evaluated = 1
-   attraction_leg_start_time = '1:00 PM'
+   attraction_leg_start_time = DateValues.display_time_string( time( 13, 0 ) )
    attraction_leg_duration_minutes = 20
    first_marker_id = 'm-1'
    second_marker_id = 'm-2'

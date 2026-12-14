@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import time
+
 import pytest
 
 from api.itinerary.data_access.itinerary_guardians_talk_record import ItineraryGuardiansTalkRecord
@@ -8,9 +10,9 @@ from api.itinerary.schedule_item_key_separator import ScheduleItemKeySeparator
 from api.shared.calendar_dates import DateValues
 
 TIME_10_00 = '10:00'
-TIME_10_00_AM = '10:00 AM'
+TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_30 = '10:30'
-TIME_10_30_AM = '10:30 AM'
+TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
 
 GORILLA_TALK = 'Gorilla Guardians'
 
@@ -155,7 +157,7 @@ def Test_Equality_TestEndTimeDifference_ExpectIgnored() -> None:
       end_time=TIME_10_30_AM )
    different_start = GuardiansTalkScheduleItemKey(
       name=GORILLA_TALK,
-      start_time='11:00 AM',
+      start_time=DateValues.display_time_string( time( 11, 0 ) ),
       end_time=TIME_10_30_AM )
 
    assert start_only == with_end
