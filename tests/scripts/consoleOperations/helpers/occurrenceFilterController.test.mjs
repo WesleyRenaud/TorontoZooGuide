@@ -5,6 +5,8 @@ import { OccurrenceFilterController } from '../../../../scripts/consoleOperation
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const LOAD_FAILED = 'load failed';
+
 installDomTestHooks();
 
 
@@ -53,7 +55,7 @@ test('Test_CreateOccurrenceFilterController_TestNotReady_ExpectEmptyTimes', asyn
       getSelectionValues: () => ({ talk: 'Lion' }),
       isSelectionReady: () => false,
       loadOccurrences: async () => {
-         throw new Error('load failed');
+         throw new Error(LOAD_FAILED);
       },
    });
    await controller.refresh();
@@ -78,7 +80,7 @@ test('Test_CreateOccurrenceFilterController_TestLoadError_ExpectEmptyTimes', asy
       getSelectionValues: () => ({ talk: 'Lion' }),
       isSelectionReady: () => true,
       loadOccurrences: async () => {
-         throw new Error('load failed');
+         throw new Error(LOAD_FAILED);
       },
    });
    await controller.refresh();

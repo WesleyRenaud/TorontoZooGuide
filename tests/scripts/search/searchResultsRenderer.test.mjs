@@ -11,6 +11,8 @@ import { Position } from '../../../scripts/shared/enums/position.js';
 import { NewTabLink } from '../../../scripts/shared/newTabLink.js';
 import { createDomNode, installDocument, installTestWindow, teardownDocument } from '../helpers/domMock.mjs';
 
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+
 afterEach(() => {
    teardownDocument();
 });
@@ -48,7 +50,7 @@ test('Test_ResultsView_TestResultsViewRenderSearchResultsShowsThumbnailsForAnima
    installDocument();
    const species = 'African Lion';
    const exhibit = 'African Savanna';
-   const attraction = 'Conservation Carousel';
+   const attraction = CONSERVATION_CAROUSEL;
    const resultsEl = createDomNode('div', 'animal-search-results');
 
    SearchResultsRenderer.renderSearchResults(resultsEl, [
@@ -88,7 +90,7 @@ test('Test_ResultsView_TestResultsViewRenderSearchResultsShowsThumbnailsForAnima
 test('Test_ResultsView_TestResultsViewRenderSearchResultsLinksAttractionTitlesWhenInfoLink_ExpectOk', () => {
    installDocument();
    installTestWindow();
-   const name = 'Conservation Carousel';
+   const name = CONSERVATION_CAROUSEL;
    const infoLink = 'https://www.torontozoo.com/tickets/carousel';
    const resultsEl = createDomNode('div', 'animal-search-results');
 

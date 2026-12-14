@@ -16,6 +16,10 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const DATE_2026_06_01 = '2026-06-01';
+const MALE_HERD = 'Male Herd';
+const VET_CARE = 'Vet care';
+
 installDomTestHooks();
 
 function _restore(originals) {
@@ -37,7 +41,7 @@ function _installBaseStubs({
    hides = [],
    resets = [],
    autofillArgs = [],
-   viewingScopes = ['Male Herd'],
+   viewingScopes = [MALE_HERD],
 } = {}) {
    const originals = {
       load: ControllerHelper.loadOptionsAndShowPanel,
@@ -85,8 +89,8 @@ function _createController({
    panelEl = { id: 'animal-off' },
    species = 'Lion',
    exhibit = 'Savanna',
-   startDate = '2026-06-01',
-   message = 'Vet care',
+   startDate = DATE_2026_06_01,
+   message = VET_CARE,
    closureUpdateEl,
    createController = AnimalOffController.createAnimalOffDisplayController,
 } = {}) {
@@ -156,9 +160,9 @@ test('Test_CreateAnimalOffDisplayController_TestSubmitSuccess_ExpectStatus', asy
    const resets = [];
    const species = 'Lion';
    const exhibit = 'Savanna';
-   const viewingScopes = ['Male Herd'];
-   const startDate = '2026-06-01';
-   const message = 'Vet care';
+   const viewingScopes = [MALE_HERD];
+   const startDate = DATE_2026_06_01;
+   const message = VET_CARE;
    const originals = _installBaseStubs({ statuses, resets, viewingScopes });
    const originalLoadUpdates = UpdateOptions.loadActiveUpdates;
    UpdateOptions.loadActiveUpdates = async () => [];
@@ -208,7 +212,7 @@ test('Test_CreateAnimalOffDisplayController_TestClosureUpdate_ExpectUpdateDates'
    const payloads = [];
    const species = 'Lion';
    const exhibit = 'Savanna';
-   const viewingScopes = ['Male Herd'];
+   const viewingScopes = [MALE_HERD];
    const title = 'Savanna reno';
    const startDate = '2026-11-01';
    const endDate = '2027-03-01';
@@ -261,7 +265,7 @@ test('Test_CreateAnimalOffDisplayController_TestClosureUpdate_ExpectUpdateDates'
       viewingScopes,
       startDate,
       endDate,
-      message: 'Vet care',
+      message: VET_CARE,
       isOffDisplayForSeason: false,
       closureUpdateTitle: title,
       closureUpdateStartDate: startDate,

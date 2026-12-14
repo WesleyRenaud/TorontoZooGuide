@@ -5,6 +5,8 @@ import { ConsoleDateFactory } from '../../../scripts/datePickers/consoleDateFact
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { createDomNode } from '../helpers/domNodeMock.mjs';
 
+const TIME_05_00_PM = '05:00 PM';
+const TIME_09_00_AM = '09:00 AM';
 
 function _createMockPickerInstance(inputEl, overrides = {}) {
    return {
@@ -179,8 +181,8 @@ test('Test_InitTimePicker_TestMissingInput_ExpectNull', () => {
 
 test('Test_ApplyScheduleTimePickerBounds_TestMissingPicker_ExpectNoOp', () => {
    const apply = () => ConsoleDateFactory.applyScheduleTimePickerBounds(null, {
-      openTime: '09:00 AM',
-      closeTime: '05:00 PM',
+      openTime: TIME_09_00_AM,
+      closeTime: TIME_05_00_PM,
    });
 
    assert.doesNotThrow(apply);
@@ -201,7 +203,7 @@ test('Test_ApplyScheduleTimePickerBounds_TestMissingBounds_ExpectCleared', () =>
 
 test('Test_ApplyScheduleTimePickerBounds_TestPartialBounds_ExpectCleared', () => {
    const picker = { sets: [], set(property, value) { this.sets.push([property, value]); } };
-   const openTime = '09:00 AM';
+   const openTime = TIME_09_00_AM;
 
    ConsoleDateFactory.applyScheduleTimePickerBounds(picker, { openTime });
 
@@ -214,8 +216,8 @@ test('Test_ApplyScheduleTimePickerBounds_TestPartialBounds_ExpectCleared', () =>
 
 test('Test_ApplyScheduleTimePickerBounds_TestBounds_ExpectSet', () => {
    const picker = { sets: [], set(property, value) { this.sets.push([property, value]); } };
-   const openTime = '09:00 AM';
-   const closeTime = '05:00 PM';
+   const openTime = TIME_09_00_AM;
+   const closeTime = TIME_05_00_PM;
 
    ConsoleDateFactory.applyScheduleTimePickerBounds(picker, {
       openTime,

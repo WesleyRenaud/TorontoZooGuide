@@ -9,6 +9,8 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const DATE_2026_06_15 = '2026-06-15';
+
 installDomTestHooks();
 
 
@@ -67,7 +69,7 @@ test('Test_CreateFinalItineraryDraft_TestNormalize_ExpectNormalized', () => {
 test('Test_CreateFinalItineraryDraft_TestDefaultNormalizer_ExpectNormalized', () => {
    const original = ItineraryShape.normalizeItineraryDraft;
    ItineraryShape.normalizeItineraryDraft = (value) => ({ ...value, viaDefault: true });
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const source = { date };
 
    using cleanup = deferCleanup(() => {
@@ -82,7 +84,7 @@ test('Test_CreateFinalItineraryDraft_TestDefaultNormalizer_ExpectNormalized', ()
 
 test('Test_SaveFinalItinerary_TestOptions_ExpectSaverCalled', () => {
    const calls = [];
-   const finalItinerary = { date: '2026-06-15' };
+   const finalItinerary = { date: DATE_2026_06_15 };
    const selectedExhibits = ['African Rainforest'];
    const originalLoad = RegionStorageStore.loadSelectedNames;
    RegionStorageStore.loadSelectedNames = () => selectedExhibits;
@@ -118,7 +120,7 @@ test('Test_SaveFinalItinerary_TestOptions_ExpectSaverCalled', () => {
 
 test('Test_SaveFinalItinerary_TestVisitTimeConfirmations_ExpectFlags', () => {
    const calls = [];
-   const finalItinerary = { date: '2026-06-15' };
+   const finalItinerary = { date: DATE_2026_06_15 };
    const originalLoad = RegionStorageStore.loadSelectedNames;
    RegionStorageStore.loadSelectedNames = () => [];
    const confirmingShortVisit = true;

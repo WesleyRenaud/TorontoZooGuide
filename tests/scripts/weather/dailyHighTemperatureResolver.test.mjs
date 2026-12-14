@@ -5,6 +5,7 @@ import { WeatherClient } from '../../../scripts/api/weatherClient.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 import { DailyHighTemperatureResolver } from '../../../scripts/weather/dailyHighTemperatureResolver.js';
 
+const DATE_2026_06_16 = '2026-06-16';
 const TORONTO_OFFSET_SECONDS = -14400;
 
 const DATE = '2026-06-15';
@@ -77,7 +78,7 @@ test('Test_GetForecastHigh_TestLocalDateSlots_ExpectHighestForLocalDate', () => 
       _slot('2026-06-14', 20, 25),
       _slot(DATE, 8, 10),
       _slot(DATE, 14, afternoonTemp),
-      _slot('2026-06-16', 14, 30),
+      _slot(DATE_2026_06_16, 14, 30),
    ]);
 
    const high = DailyHighTemperatureResolver.getForecastHigh(forecast, DATE);
@@ -87,7 +88,7 @@ test('Test_GetForecastHigh_TestLocalDateSlots_ExpectHighestForLocalDate', () => 
 
 
 test('Test_GetForecastHigh_TestMissingDate_ExpectNull', () => {
-   const forecast = _forecast([_slot('2026-06-16', 14, 20)]);
+   const forecast = _forecast([_slot(DATE_2026_06_16, 14, 20)]);
 
    const high = DailyHighTemperatureResolver.getForecastHigh(forecast, DATE);
 

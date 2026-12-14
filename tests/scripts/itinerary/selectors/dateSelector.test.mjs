@@ -14,6 +14,8 @@ import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
 import { makeNoonDate } from '../../helpers/visitDateMock.mjs';
 
+const TIME_10_00_AM = '10:00 AM';
+const TIME_4_00_PM = '4:00 PM';
 const floor = makeNoonDate(2026, 5, 15);
 const _openTime = '9:30 AM';
 const _closeTime = '6:00 PM';
@@ -278,8 +280,8 @@ test('Test_CreateItineraryDateSelectorController_TestInvalidDate_ExpectNotSaved'
 
 test('Test_CreateItineraryDateSelectorController_TestTimeFields_ExpectMountedAndReadable', async () => {
    const mountEl = createDomNode('div', 'wizard-mount');
-   const arrivalTime = '10:00 AM';
-   const departureTime = '4:00 PM';
+   const arrivalTime = TIME_10_00_AM;
+   const departureTime = TIME_4_00_PM;
    const hoursDates = [];
    const controller = _createController({
       mountEl,
@@ -334,8 +336,8 @@ test('Test_CreateItineraryDateSelectorController_TestInvalidTimeOrder_ExpectNotS
    const selectedDate = makeNoonDate(2026, 5, 16);
    const controller = _createController({
       mountEl,
-      initialArrivalTime: '4:00 PM',
-      initialDepartureTime: '10:00 AM',
+      initialArrivalTime: TIME_4_00_PM,
+      initialDepartureTime: TIME_10_00_AM,
       onSave: (isoDate) => {
          savedDates.push(isoDate);
       },
@@ -381,8 +383,8 @@ test('Test_CreateItineraryDateSelectorController_TestBlockedNext_ExpectIssueShow
 
    const controller = _createController({
       mountEl,
-      initialArrivalTime: '4:00 PM',
-      initialDepartureTime: '10:00 AM',
+      initialArrivalTime: TIME_4_00_PM,
+      initialDepartureTime: TIME_10_00_AM,
       onSave: (isoDate) => {
          savedDates.push(isoDate);
       },
@@ -415,8 +417,8 @@ test('Test_CreateItineraryDateSelectorController_TestBlockedFinish_ExpectNotFini
 
    const controller = _createController({
       mountEl,
-      initialArrivalTime: '4:00 PM',
-      initialDepartureTime: '10:00 AM',
+      initialArrivalTime: TIME_4_00_PM,
+      initialDepartureTime: TIME_10_00_AM,
       onFinish: (isoDate) => {
          finished.push(isoDate);
       },
@@ -445,8 +447,8 @@ test('Test_CreateItineraryDateSelectorController_TestBlockedThenFixed_ExpectBubb
 
    const controller = _createController({
       mountEl,
-      initialArrivalTime: '4:00 PM',
-      initialDepartureTime: '10:00 AM',
+      initialArrivalTime: TIME_4_00_PM,
+      initialDepartureTime: TIME_10_00_AM,
       onSave: (isoDate) => {
          savedDates.push(isoDate);
       },
@@ -461,8 +463,8 @@ test('Test_CreateItineraryDateSelectorController_TestBlockedThenFixed_ExpectBubb
    await Promise.resolve();
    mountEl.querySelector('.itin-next')?.click();
 
-   timeChanges.at(Position.FIRST)('10:00 AM');
-   timeChanges.at(Position.SECOND)('4:00 PM');
+   timeChanges.at(Position.FIRST)(TIME_10_00_AM);
+   timeChanges.at(Position.SECOND)(TIME_4_00_PM);
    mountEl.querySelector('.itin-next')?.click();
 
    assert.equal(dismissals.length, 1);
@@ -482,8 +484,8 @@ test('Test_CreateItineraryDateSelectorController_TestBlockedThenHide_ExpectBubbl
 
    const controller = _createController({
       mountEl,
-      initialArrivalTime: '4:00 PM',
-      initialDepartureTime: '10:00 AM',
+      initialArrivalTime: TIME_4_00_PM,
+      initialDepartureTime: TIME_10_00_AM,
    });
    controller.show();
    await Promise.resolve();
@@ -502,7 +504,7 @@ test('Test_CreateItineraryDateSelectorController_TestEarlyEncounterItinerary_Exp
    const controller = _createController({
       mountEl,
       initialArrivalTime: _earlyArrivalTime,
-      initialDepartureTime: '4:00 PM',
+      initialDepartureTime: TIME_4_00_PM,
       itinerary: _earlyEncounterItinerary,
       onSave: (isoDate) => {
          savedDates.push(isoDate);

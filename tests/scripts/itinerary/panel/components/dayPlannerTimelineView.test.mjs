@@ -16,6 +16,9 @@ import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AMUR_TIGER = 'Amur Tiger';
+
 installDomTestHooks();
 
 
@@ -131,7 +134,7 @@ test('Test_MakeScheduledItemBlock_TestOffsetAndColors_ExpectBlock', () => {
       TimelineLayoutConstants.TIMELINE_SLOT_MINUTES * 2,
       offsetFraction,
       { menuItems: [] },
-      { species: 'African Lion' }
+      { species: AFRICAN_LION }
    );
 
    assert.equal(block.className, 'itinerary-day-event');
@@ -180,7 +183,7 @@ test('Test_UsesScheduledTimelineEventBlock_TestMissingRow_ExpectFalse', () => {
 
 test('Test_ResolveRenderGroupLabel_TestGroupedLabel_ExpectLabel', () => {
    const label = 'Grouped';
-   const group = { label, items: [{ label: 'African Lion' }] };
+   const group = { label, items: [{ label: AFRICAN_LION }] };
 
    const groupLabel = DayPlannerTimelineView.resolveRenderGroupLabel(group);
 
@@ -189,8 +192,8 @@ test('Test_ResolveRenderGroupLabel_TestGroupedLabel_ExpectLabel', () => {
 
 
 test('Test_ResolveRenderGroupLabel_TestFirstItem_ExpectItemLabel', () => {
-   const lion = 'African Lion';
-   const items = [{ label: lion }, { label: 'Amur Tiger' }];
+   const lion = AFRICAN_LION;
+   const items = [{ label: lion }, { label: AMUR_TIGER }];
 
    const groupLabel = DayPlannerTimelineView.resolveRenderGroupLabel({ items });
 
@@ -199,11 +202,11 @@ test('Test_ResolveRenderGroupLabel_TestFirstItem_ExpectItemLabel', () => {
 
 
 test('Test_ResolveRenderGroupItem_TestFirst_ExpectSpecies', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const group = {
       items: [
          { item: { species } },
-         { item: { species: 'Amur Tiger' } },
+         { item: { species: AMUR_TIGER } },
       ],
    };
 
@@ -216,8 +219,8 @@ test('Test_ResolveRenderGroupItem_TestFirst_ExpectSpecies', () => {
 test('Test_ResolveRenderGroupLabelClick_TestGrouped_ExpectNull', () => {
    const group = {
       items: [
-         { scheduleItemKind: ScheduleItemKind.ANIMAL.itemType, item: { species: 'African Lion' } },
-         { scheduleItemKind: ScheduleItemKind.ANIMAL.itemType, item: { species: 'Amur Tiger' } },
+         { scheduleItemKind: ScheduleItemKind.ANIMAL.itemType, item: { species: AFRICAN_LION } },
+         { scheduleItemKind: ScheduleItemKind.ANIMAL.itemType, item: { species: AMUR_TIGER } },
       ],
    };
 
@@ -228,7 +231,7 @@ test('Test_ResolveRenderGroupLabelClick_TestGrouped_ExpectNull', () => {
 
 
 test('Test_ResolveRenderGroupLabelClick_TestSingleAnimal_ExpectOpensOverlay', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const singleAnimal = {
       items: [{
          scheduleItemKind: ScheduleItemKind.ANIMAL.itemType,
@@ -278,7 +281,7 @@ test('Test_ResolveScheduledItemLabelClick_TestAttraction_ExpectNull', () => {
 test('Test_ResolveRenderGroupPillOptions_TestSingle_ExpectDelegates', () => {
    const originalSingle = DayPlannerScheduledPillOptions.resolveScheduledPillOptions;
    const originalGrouped = DayPlannerScheduledPillOptions.resolveGroupedScheduledPillOptions;
-   const label = 'African Lion';
+   const label = AFRICAN_LION;
    const calls = [];
 
    DayPlannerScheduledPillOptions.resolveScheduledPillOptions = (...args) => {
@@ -303,7 +306,7 @@ test('Test_ResolveRenderGroupPillOptions_TestSingle_ExpectDelegates', () => {
 test('Test_ResolveRenderGroupPillOptions_TestGrouped_ExpectDelegates', () => {
    const originalSingle = DayPlannerScheduledPillOptions.resolveScheduledPillOptions;
    const originalGrouped = DayPlannerScheduledPillOptions.resolveGroupedScheduledPillOptions;
-   const items = [{ label: 'African Lion' }, { label: 'Amur Tiger' }];
+   const items = [{ label: AFRICAN_LION }, { label: AMUR_TIGER }];
    const calls = [];
 
    DayPlannerScheduledPillOptions.resolveScheduledPillOptions = () => ({ menuItems: [] });
@@ -423,7 +426,7 @@ test('Test_AppendScheduledItems_TestEventBlockAndPill_ExpectAppends', () => {
             row: document.createElement('div'),
             maximumDuration: TimelineLayoutConstants.TIMELINE_SLOT_MINUTES,
             offsetFraction: 0,
-            item: { species: 'African Lion' },
+            item: { species: AFRICAN_LION },
          }],
       },
       {

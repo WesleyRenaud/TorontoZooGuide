@@ -12,13 +12,15 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+
 installDomTestHooks();
 
 
 test('Test_BuildImageSrc_TestParts_ExpectPath', () => {
    const directory = 'animals';
    const exhibit = 'African Savanna';
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
 
    const src = RowPresenter.buildImageSrc(directory, exhibit, species);
 
@@ -32,7 +34,7 @@ test('Test_BuildImageSrc_TestParts_ExpectPath', () => {
 test('Test_BuildImageSrc_TestBlankPart_ExpectNull', () => {
    const directory = 'animals';
    const exhibit = '';
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
 
    const src = RowPresenter.buildImageSrc(directory, exhibit, species);
 
@@ -119,7 +121,7 @@ test('Test_BuildApproximateStartTimeFieldLine_TestMissingStart_ExpectEmpty', () 
 
 
 test('Test_BuildMetaLines_TestValues_ExpectFiltered', () => {
-   const first = 'African Lion';
+   const first = AFRICAN_LION;
    const second = 'Snow Leopard';
    const lines = [first, '', second, null];
 

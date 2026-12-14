@@ -9,6 +9,8 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const DATE_2026_03_01 = '2026-03-01';
+
 installDomTestHooks();
 
 
@@ -117,7 +119,7 @@ test('Test_PopulateUpdateDropdown_TestUpdates_ExpectOptions', () => {
 
 test('Test_GetSelectedUpdateIdentity_TestSelectedOption_ExpectFields', () => {
    const title = 'Notice';
-   const startDate = '2026-03-01';
+   const startDate = DATE_2026_03_01;
    const option = document.createElement('option');
    option.dataset.title = title;
    option.dataset.startDate = startDate;
@@ -133,7 +135,7 @@ test('Test_GetSelectedUpdateIdentity_TestSelectedOption_ExpectFields', () => {
 
 test('Test_GetSelectedUpdateData_TestSelectedOption_ExpectFields', () => {
    const title = 'Notice';
-   const startDate = '2026-03-01';
+   const startDate = DATE_2026_03_01;
    const description = 'Desc';
    const type = 'general';
    const endDate = '2026-03-10';

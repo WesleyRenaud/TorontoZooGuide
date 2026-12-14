@@ -3,9 +3,10 @@ import test from 'node:test';
 
 import { ItineraryDraftModel } from '../../../scripts/itinerary/itineraryDraftModel.js';
 
+const DATE_2026_09_08 = '2026-09-08';
 
 test('Test_AsItineraryDraftSource_TestObject_ExpectSameReference', () => {
-   const draft = { date: '2026-09-08' };
+   const draft = { date: DATE_2026_09_08 };
 
    const source = ItineraryDraftModel.asItineraryDraftSource(draft);
 
@@ -32,7 +33,7 @@ test('Test_AsItineraryDraftSource_TestString_ExpectEmptyObject', () => {
 
 
 test('Test_NormalizeItineraryDate_TestString_ExpectString', () => {
-   const date = '2026-09-08';
+   const date = DATE_2026_09_08;
 
    const normalized = ItineraryDraftModel.normalizeItineraryDate(date);
 

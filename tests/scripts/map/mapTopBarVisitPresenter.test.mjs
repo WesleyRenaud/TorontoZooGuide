@@ -7,6 +7,9 @@ import { VisitDateFormatter } from '../../../scripts/visitDates/visitDateFormatt
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const TIME_10_00_AM = '10:00 AM';
+const TIME_5_00_PM = '5:00 PM';
+
 installDomTestHooks();
 
 const _TODAY_ISO = '2026-10-25';
@@ -293,7 +296,7 @@ test('Test_Refresh_TestStaleRequest_ExpectLatestDay', async () => {
    });
    const deps = _deps({
       hoursByDate: {
-         [_LATER_ISO]: { openTime: '10:00 AM', closeTime: '5:00 PM' },
+         [_LATER_ISO]: { openTime: TIME_10_00_AM, closeTime: TIME_5_00_PM },
       },
    });
    const firstDeps = {
@@ -316,7 +319,7 @@ test('Test_Refresh_TestStaleRequest_ExpectLatestDay', async () => {
 
    assert.equal(
       root.querySelector('.map-date-readout-when').textContent,
-      _visitLabel(_LATER_ISO, { openTime: '10:00 AM', closeTime: '5:00 PM' }),
+      _visitLabel(_LATER_ISO, { openTime: TIME_10_00_AM, closeTime: TIME_5_00_PM }),
    );
 });
 

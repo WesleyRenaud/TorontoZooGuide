@@ -9,6 +9,13 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const BAD_RANGE = 'bad range';
+const BAD_RECURRING = 'bad recurring';
+const COULD_NOT_LOAD = 'could not load';
+const MUTATION_FAILED = 'mutation failed';
+const SELECTION_REQUIRED = 'selection required';
+const TIME_11_00_AM = '11:00 AM';
+
 installDomTestHooks();
 
 
@@ -43,7 +50,7 @@ test('Test_CreateRecurringScheduleFormController_TestShowAndSubmitSuccess_Expect
    const showButtonEl = document.createElement('button');
    const submitButtonEl = document.createElement('button');
    const timeEl = document.createElement('input');
-   timeEl.value = '11:00 AM';
+   timeEl.value = TIME_11_00_AM;
 
    const controller = RecurringScheduleFormController.createRecurringScheduleFormController({
       showButtonEl,
@@ -138,7 +145,7 @@ test('Test_CreateRecurringScheduleFormController_TestScheduleTimesAndCustomValid
    );
 
    statuses.length = 0;
-   times = ['11:00 AM'];
+   times = [TIME_11_00_AM];
    await submitButtonEl.listeners.click();
    assert.ok(statuses.some((entry) => entry[1] === Strings.validation.oneDay));
 
@@ -153,11 +160,11 @@ test('Test_CreateRecurringScheduleFormController_TestScheduleTimesAndCustomValid
       endDateEl: document.createElement('input'),
       timeEl: document.createElement('input'),
       getSelectionValues: () => ({}),
-      validateSelection: () => 'selection required',
+      validateSelection: () => SELECTION_REQUIRED,
       submitSchedule: async () => ({ success: true }),
    });
    await customSubmitEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'selection required'));
+   assert.ok(statuses.some((entry) => entry[1] === SELECTION_REQUIRED));
 
    statuses.length = 0;
    const recurringSubmitEl = document.createElement('button');
@@ -171,11 +178,11 @@ test('Test_CreateRecurringScheduleFormController_TestScheduleTimesAndCustomValid
       timeEl: document.createElement('input'),
       getSelectionValues: () => ({}),
       validateSelection: () => null,
-      validateRecurringSchedule: () => 'bad recurring',
+      validateRecurringSchedule: () => BAD_RECURRING,
       submitSchedule: async () => ({ success: true }),
    });
    await recurringSubmitEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'bad recurring'));
+   assert.ok(statuses.some((entry) => entry[1] === BAD_RECURRING));
 
    statuses.length = 0;
    const emptyTimeSubmitEl = document.createElement('button');
@@ -204,10 +211,10 @@ test('Test_CreateRecurringScheduleFormController_TestScheduleTimesAndCustomValid
 
    statuses.length = 0;
    ControllerHelper.hasCheckedField = () => true;
-   ControllerHelper.validateOptionalDateRange = () => 'bad range';
+   ControllerHelper.validateOptionalDateRange = () => BAD_RANGE;
    const rangeSubmitEl = document.createElement('button');
    const timeEl = document.createElement('input');
-   timeEl.value = '11:00 AM';
+   timeEl.value = TIME_11_00_AM;
    ControllerHelper.getFieldValue = (el) => el?.value ?? '';
    RecurringScheduleFormController.createRecurringScheduleFormController({
       showButtonEl: document.createElement('button'),
@@ -230,7 +237,7 @@ test('Test_CreateRecurringScheduleFormController_TestScheduleTimesAndCustomValid
       successMessage: () => 'saved',
    });
    await rangeSubmitEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'bad range'));
+   assert.ok(statuses.some((entry) => entry[1] === BAD_RANGE));
 
    ControllerHelper.validateOptionalDateRange = () => null;
    statuses.length = 0;
@@ -262,7 +269,7 @@ test('Test_CreateRecurringScheduleFormController_TestLoadAndSubmitFailures_Expec
    ControllerHelper.hideConsolePanel = (args) => {
       hides.push(args);
    };
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -278,7 +285,7 @@ test('Test_CreateRecurringScheduleFormController_TestLoadAndSubmitFailures_Expec
    const submitButtonEl = document.createElement('button');
    const cancelButtonEl = document.createElement('button');
    const timeEl = document.createElement('input');
-   timeEl.value = '11:00 AM';
+   timeEl.value = TIME_11_00_AM;
 
    const controller = RecurringScheduleFormController.createRecurringScheduleFormController({
       showButtonEl,
@@ -296,21 +303,21 @@ test('Test_CreateRecurringScheduleFormController_TestLoadAndSubmitFailures_Expec
       prepareForm: async () => {
          throw new Error('load failed');
       },
-      loadErrorMessage: 'could not load',
+      loadErrorMessage: COULD_NOT_LOAD,
       submitSchedule: async () => ({ success: false }),
    });
 
    await showButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'could not load' && entry[2] === 'is-error'));
+   assert.ok(statuses.some((entry) => entry[1] === COULD_NOT_LOAD && entry[2] === 'is-error'));
 
    statuses.length = 0;
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    const suppressSubmitEl = document.createElement('button');
    const suppressTimeEl = document.createElement('input');
-   suppressTimeEl.value = '11:00 AM';
+   suppressTimeEl.value = TIME_11_00_AM;
    RecurringScheduleFormController.createRecurringScheduleFormController({
       showButtonEl: document.createElement('button'),
       submitButtonEl: suppressSubmitEl,
@@ -332,7 +339,7 @@ test('Test_CreateRecurringScheduleFormController_TestLoadAndSubmitFailures_Expec
    statuses.length = 0;
    const networkSubmitEl = document.createElement('button');
    const networkTimeEl = document.createElement('input');
-   networkTimeEl.value = '11:00 AM';
+   networkTimeEl.value = TIME_11_00_AM;
    RecurringScheduleFormController.createRecurringScheduleFormController({
       showButtonEl: document.createElement('button'),
       submitButtonEl: networkSubmitEl,

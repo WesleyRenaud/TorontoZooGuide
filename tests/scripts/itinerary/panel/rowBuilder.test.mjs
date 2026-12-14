@@ -8,6 +8,8 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+
 installDomTestHooks();
 
 
@@ -33,7 +35,7 @@ test('Test_BuildUniqueAnimals_TestDuplicates_ExpectMergedLikelihood', () => {
 
 test('Test_BuildRows_TestNormalizeAndProps_ExpectItemRows', () => {
    const original = ItemView.makeItemRow;
-   const name = 'Conservation Carousel';
+   const name = CONSERVATION_CAROUSEL;
    ItemView.makeItemRow = (props) => ({ props });
 
    using cleanup = deferCleanup(() => {
@@ -54,7 +56,7 @@ test('Test_BuildRows_TestNormalizeAndProps_ExpectItemRows', () => {
 
 test('Test_BuildNamedRows_TestImageAndMeta_ExpectRowProps', () => {
    const original = ItemView.makeItemRow;
-   const name = 'Conservation Carousel';
+   const name = CONSERVATION_CAROUSEL;
    const region = 'Americas';
    const imageDirectory = 'attractions';
    const alertLine = 'Alert';

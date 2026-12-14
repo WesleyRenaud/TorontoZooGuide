@@ -5,6 +5,8 @@ import { MessageFragment } from '../../../scripts/banners/messageFragment.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const CLOSED_TODAY = 'Closed today';
+const OFF_FOR_THE_SEASON = 'Off for the season';
 
 function _installCreateElementNS() {
    document.createElementNS = (ns, tagName) => {
@@ -42,7 +44,7 @@ test('Test_CreateSingleMessageBanner_TestEmpty_ExpectUnchanged', () => {
 
 
 test('Test_CreateSingleMessageBanner_TestMessage_ExpectShown', () => {
-   const message = 'Closed today';
+   const message = CLOSED_TODAY;
    const banner = MessageFragment.createSingleMessageBanner((item) => item?.closed_message);
 
    banner.sync({ closed_message: message });
@@ -56,7 +58,7 @@ test('Test_CreateSingleMessageBanner_TestMessage_ExpectShown', () => {
 
 
 test('Test_CreateSingleMessageBanner_TestUpdatedMessage_ExpectSameElement', () => {
-   const firstMessage = 'Closed today';
+   const firstMessage = CLOSED_TODAY;
    const nextMessage = 'Still closed';
    const banner = MessageFragment.createSingleMessageBanner((item) => item?.closed_message);
    banner.sync({ closed_message: firstMessage });
@@ -75,7 +77,7 @@ test('Test_CreateMessageBanner_TestOffDisplayForSeason_ExpectSeasonStyleAndSnowf
       isOffDisplayForSeason: item => item.isSeason,
    });
 
-   banner.sync({ message: 'Off for the season', isSeason: true });
+   banner.sync({ message: OFF_FOR_THE_SEASON, isSeason: true });
    const el = document.body.children.at(Position.LAST);
 
    assert.equal(el.classList.contains('off-display-closed-banner--season'), true);
@@ -88,7 +90,7 @@ test('Test_CreateMessageBanner_TestSeasonThenRegular_ExpectWarningRestored', () 
       getMessages: item => [item.message],
       isOffDisplayForSeason: item => item.isSeason,
    });
-   banner.sync({ message: 'Off for the season', isSeason: true });
+   banner.sync({ message: OFF_FOR_THE_SEASON, isSeason: true });
    const el = document.body.children.at(Position.LAST);
 
    banner.sync({ message: 'Temporarily off display', isSeason: false });
@@ -100,7 +102,7 @@ test('Test_CreateMessageBanner_TestSeasonThenRegular_ExpectWarningRestored', () 
 
 test('Test_CreateSingleMessageBanner_TestCloseAndHide_ExpectHidden', () => {
    const banner = MessageFragment.createSingleMessageBanner((item) => item?.closed_message);
-   banner.sync({ closed_message: 'Closed today' });
+   banner.sync({ closed_message: CLOSED_TODAY });
    const el = document.body.children.at(Position.LAST);
    const closeButton = el.querySelector('.off-display-closed-close');
 
@@ -118,7 +120,7 @@ test('Test_CreateMessageBanner_TestFocusableElements_ExpectCloseButtonOnlyWhileS
 
    assert.deepEqual(banner.getFocusableElements(), []);
 
-   banner.sync({ closed_message: 'Closed today' });
+   banner.sync({ closed_message: CLOSED_TODAY });
    const closeButton = document.body.children.at(Position.LAST).querySelector('.off-display-closed-close');
 
    assert.deepEqual(banner.getFocusableElements(), [closeButton]);
@@ -133,7 +135,7 @@ test('Test_CreateMessageBanner_TestClose_ExpectHiddenAndDismissHandlerCalled', (
    const banner = MessageFragment.createSingleMessageBanner((item) => item.closed_message);
    let dismissals = 0;
    banner.setOnDismiss(() => { dismissals += 1; });
-   banner.sync({ closed_message: 'Closed today' });
+   banner.sync({ closed_message: CLOSED_TODAY });
    const el = document.body.children.at(Position.LAST);
    const closeButton = el.querySelector('.off-display-closed-close');
 
@@ -161,7 +163,7 @@ test('Test_CreateMessageBanner_TestGetText_ExpectMessagesJoinedWhileShown', () =
 
 test('Test_CreateMessageBanner_TestSyncEmptyAfterShown_ExpectTextCleared', () => {
    const banner = MessageFragment.createSingleMessageBanner((item) => item.closed_message);
-   banner.sync({ closed_message: 'Closed today' });
+   banner.sync({ closed_message: CLOSED_TODAY });
 
    banner.sync({});
 
@@ -173,7 +175,7 @@ test('Test_CreateSingleMessageBanner_TestTooltipPresent_ExpectBannerInsideToolti
    const tooltipEl = _installTooltip();
    const banner = MessageFragment.createSingleMessageBanner((item) => item?.closed_message);
 
-   banner.sync({ closed_message: 'Closed today' });
+   banner.sync({ closed_message: CLOSED_TODAY });
 
    assert.equal(tooltipEl.children.length, 1);
    assert.equal(tooltipEl.children[0].className, 'off-display-closed-banner');
@@ -183,11 +185,11 @@ test('Test_CreateSingleMessageBanner_TestTooltipPresent_ExpectBannerInsideToolti
 test('Test_CreateSingleMessageBanner_TestTooltipEmptied_ExpectBannerReattachedOnSync', () => {
    const tooltipEl = _installTooltip();
    const banner = MessageFragment.createSingleMessageBanner((item) => item?.closed_message);
-   banner.sync({ closed_message: 'Closed today' });
+   banner.sync({ closed_message: CLOSED_TODAY });
    const bannerEl = tooltipEl.children[0];
 
    tooltipEl.replaceChildren();
-   banner.sync({ closed_message: 'Closed today' });
+   banner.sync({ closed_message: CLOSED_TODAY });
 
    assert.equal(tooltipEl.children.length, 1);
    assert.equal(tooltipEl.children[0], bannerEl);

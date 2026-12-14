@@ -9,6 +9,9 @@ import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 import { dispatchResultsClick } from '../../../helpers/regionSelectorDom.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const AFRICA_SAVANNA = 'Africa Savanna';
+const INDOOR_RAINFOREST = 'Indoor Rainforest';
+
 installDomTestHooks();
 
 
@@ -31,8 +34,8 @@ function _enableActiveElementFocus() {
 
 function _renderAfrica(resultsEl, selectedExhibitNames = new Set()) {
    const regionName = 'Africa';
-   const savanna = 'Africa Savanna';
-   const rainforest = 'Indoor Rainforest';
+   const savanna = AFRICA_SAVANNA;
+   const rainforest = INDOOR_RAINFOREST;
 
    RegionSelectorRenderer.renderRegionSelectionView(
       resultsEl,
@@ -50,7 +53,7 @@ function _renderAfrica(resultsEl, selectedExhibitNames = new Set()) {
 
 
 test('Test_RenderRegionSelectionView_TestMissingResultsEl_ExpectNoOp', () => {
-   const regions = [{ name: 'Africa', exhibits: ['Africa Savanna'] }];
+   const regions = [{ name: 'Africa', exhibits: [AFRICA_SAVANNA] }];
 
    RegionSelectorRenderer.renderRegionSelectionView(null, regions, []);
 });
@@ -73,8 +76,8 @@ test('Test_RenderRegionSelectionView_TestNoRegions_ExpectEmptyState', () => {
 test('Test_RenderRegionSelectionView_TestRegionAndExhibits_ExpectChoiceRows', () => {
    const resultsEl = createDomNode('div', 'itin-results');
    const regionName = 'Africa';
-   const savanna = 'Africa Savanna';
-   const rainforest = 'Indoor Rainforest';
+   const savanna = AFRICA_SAVANNA;
+   const rainforest = INDOOR_RAINFOREST;
 
    RegionSelectorRenderer.renderRegionSelectionView(
       resultsEl,
@@ -96,7 +99,7 @@ test('Test_BindRegionSelectionEvents_TestToggles_ExpectRouted', () => {
    const regionCalls = [];
    const exhibitCalls = [];
    const regionName = 'Africa';
-   const exhibitName = 'Africa Savanna';
+   const exhibitName = AFRICA_SAVANNA;
 
    RegionSelectorRenderer.bindRegionSelectionEvents(resultsEl, {
       onToggleRegion: (name) => {
@@ -233,12 +236,12 @@ test('Test_IsSameChoiceRow_TestDifferentActionOrRegion_ExpectFalse', () => {
    regionRow.dataset.region = 'Africa';
    exhibitRow.dataset.action = 'toggle-exhibit';
    exhibitRow.dataset.region = 'Africa';
-   exhibitRow.dataset.exhibit = 'Africa Savanna';
+   exhibitRow.dataset.exhibit = AFRICA_SAVANNA;
    otherRegion.dataset.action = 'toggle-region';
    otherRegion.dataset.region = 'Americas';
    otherExhibit.dataset.action = 'toggle-exhibit';
    otherExhibit.dataset.region = 'Africa';
-   otherExhibit.dataset.exhibit = 'Indoor Rainforest';
+   otherExhibit.dataset.exhibit = INDOOR_RAINFOREST;
 
    assert.equal(RegionSelectorRendererHelper.isSameChoiceRow(regionRow, regionRow), true);
    assert.equal(RegionSelectorRendererHelper.isSameChoiceRow(regionRow, exhibitRow), false);

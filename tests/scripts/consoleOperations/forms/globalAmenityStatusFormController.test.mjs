@@ -10,6 +10,9 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const BAD_RANGE = 'bad range';
+const MUTATION_FAILED = 'mutation failed';
+
 installDomTestHooks();
 
 
@@ -125,7 +128,7 @@ test('Test_CreateGlobalAmenityStatusFormController_TestValidationAndFailures_Exp
    ConsoleStatusPresenter.setStatus = (...args) => { statuses.push(args); };
    ControllerHelper.resetFormFields = () => {};
    ControllerHelper.getFieldValue = () => '';
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -162,15 +165,15 @@ test('Test_CreateGlobalAmenityStatusFormController_TestValidationAndFailures_Exp
 
    statuses.length = 0;
    ControllerHelper.getFieldValue = () => 'value';
-   ControllerHelper.validateOptionalDateRange = () => 'bad range';
+   ControllerHelper.validateOptionalDateRange = () => BAD_RANGE;
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'bad range' && entry[2] === 'is-error'));
+   assert.ok(statuses.some((entry) => entry[1] === BAD_RANGE && entry[2] === 'is-error'));
 
    statuses.length = 0;
    ControllerHelper.validateOptionalDateRange = () => null;
    submitStatus = async () => ({ success: false });
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    submitStatus = async () => { throw new Error('network'); };

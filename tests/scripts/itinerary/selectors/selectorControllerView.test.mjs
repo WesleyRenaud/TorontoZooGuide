@@ -5,11 +5,13 @@ import { SelectorControllerView } from '../../../../scripts/itinerary/selectors/
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const TOP_TITLE = 'Top title';
+
 installDomTestHooks();
 
 
 test('Test_CreateSelectorElements_TestShell_ExpectMappedParts', () => {
-   const topTitle = 'Top title';
+   const topTitle = TOP_TITLE;
    const heading = 'Heading';
    const subtitle = 'Subtitle';
 
@@ -35,7 +37,7 @@ test('Test_CreateSelectorElements_TestShell_ExpectMappedParts', () => {
 
 
 test('Test_CreateSelectorElements_TestHideNext_ExpectNullNext', () => {
-   const topTitle = 'Top title';
+   const topTitle = TOP_TITLE;
    const heading = 'Heading';
    const subtitle = 'Subtitle';
 

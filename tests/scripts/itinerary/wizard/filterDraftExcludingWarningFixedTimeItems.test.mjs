@@ -5,13 +5,16 @@ import { FilterDraftExcludingWarningFixedTimeItems } from '../../../../scripts/i
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 
+const AMUR_TIGER = 'Amur Tiger';
+const TIME_11_00_AM = '11:00 AM';
+const TIME_2_00_PM = '2:00 PM';
 
 test('Test_FilterDraftExcludingWarningFixedTimeItems_TestMatchingItems_ExpectRemoved', () => {
-   const tiger = 'Amur Tiger';
+   const tiger = AMUR_TIGER;
    const lion = 'African Lion';
    const capybara = 'Capybara';
-   const tigerTime = '11:00 AM';
-   const lionTime = '2:00 PM';
+   const tigerTime = TIME_11_00_AM;
+   const lionTime = TIME_2_00_PM;
    const capybaraTime = '3:00 PM';
    const draft = {
       guardiansTalks: [
@@ -53,8 +56,8 @@ test('Test_FilterDraftExcludingWarningFixedTimeItems_TestMatchingItems_ExpectRem
 test('Test_FilterDraftExcludingWarningFixedTimeItems_TestEndTimeOnly_ExpectMatched', () => {
    const kangaroo = 'Western Grey Kangaroo';
    const tortoise = 'Aldabra Tortoise';
-   const kangarooTime = '11:00 AM';
-   const tortoiseTime = '2:00 PM';
+   const kangarooTime = TIME_11_00_AM;
+   const tortoiseTime = TIME_2_00_PM;
    const kangarooEndTime = '11:30 AM';
    const draft = {
       guardiansTalks: [
@@ -92,8 +95,8 @@ test('Test_FilterDraftExcludingWarningFixedTimeItems_TestEndTimeOnly_ExpectMatch
 
 
 test('Test_FilterDraftExcludingWarningFixedTimeItems_TestVisitWindowOverflow_ExpectKept', () => {
-   const tiger = 'Amur Tiger';
-   const tigerTime = '11:00 AM';
+   const tiger = AMUR_TIGER;
+   const tigerTime = TIME_11_00_AM;
    const draft = {
       guardiansTalks: [
          { name: tiger, start_time: tigerTime },

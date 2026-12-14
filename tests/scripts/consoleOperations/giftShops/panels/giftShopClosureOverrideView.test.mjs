@@ -12,6 +12,8 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
+const GIFT_SHOP = 'gift shop';
+
 test('Test_CreateGiftShopClosureOverridePanel_TestWiring_ExpectShellOptions', () => {
    const originals = {
       createPanelShell: ConsolePanelShellBuilder.createPanelShell,
@@ -55,11 +57,11 @@ test('Test_CreateGiftShopClosureOverridePanel_TestWiring_ExpectShellOptions', ()
    assert.equal(captured.bodyChildren.at(Position.SECOND).endDateId, 'giftShopClosureOverrideEndDate');
    assert.equal(
       captured.bodyChildren.at(Position.SECOND).endHelpText,
-      Strings.help.continueUntilReopened('gift shop')
+      Strings.help.continueUntilReopened(GIFT_SHOP)
    );
    assert.equal(captured.bodyChildren.at(Position.THIRD).inputId, 'giftShopClosureOverrideMessage');
    assert.equal(captured.bodyChildren.at(Position.THIRD).label, Strings.labels.closedMessage);
-   assert.equal(captured.bodyChildren.at(Position.THIRD).placeholder, Strings.textareas.closedMessage('gift shop'));
+   assert.equal(captured.bodyChildren.at(Position.THIRD).placeholder, Strings.textareas.closedMessage(GIFT_SHOP));
    assert.equal(captured.bodyChildren.at(Position.FOURTH).submitId, 'submitGiftShopClosureOverride');
    assert.equal(captured.bodyChildren[4].statusId, 'giftShopClosureOverrideStatus');
 });

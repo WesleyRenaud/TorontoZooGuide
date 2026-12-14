@@ -10,6 +10,10 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const REMOVED_ANIMALS = 'Removed animals';
+const THESE_ANIMALS_LEFT_THE_ITINERARY = 'These animals left the itinerary';
+
 installDomTestHooks();
 
 
@@ -71,7 +75,7 @@ test('Test_AddKeepOverrideButton_TestEmptyKey_ExpectNull', () => {
 test('Test_AddKeepOverrideButton_TestToggle_ExpectSynced', () => {
    const originalApply = RemovedItemsPopupKeepButtonStore.applyKeepOverrideButtonState;
    const originalGet = RemovedItemsPopupKeepButtonStore.getKeepOverrideButtonState;
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const keepLabel = 'keep';
    const removeLabel = 'remove';
    const toggles = [];
@@ -110,8 +114,8 @@ test('Test_AddKeepOverrideButton_TestToggle_ExpectSynced', () => {
 
 
 test('Test_MakeSection_TestEmptyRows_ExpectNull', () => {
-   const title = 'Removed animals';
-   const subtitle = 'These animals left the itinerary';
+   const title = REMOVED_ANIMALS;
+   const subtitle = THESE_ANIMALS_LEFT_THE_ITINERARY;
 
    const section = RemovedItemsPopupContentBuilder.makeSection(title, subtitle, []);
 
@@ -120,9 +124,9 @@ test('Test_MakeSection_TestEmptyRows_ExpectNull', () => {
 
 
 test('Test_MakeSection_TestRows_ExpectSection', () => {
-   const title = 'Removed animals';
-   const subtitle = 'These animals left the itinerary';
-   const rowText = 'African Lion';
+   const title = REMOVED_ANIMALS;
+   const subtitle = THESE_ANIMALS_LEFT_THE_ITINERARY;
+   const rowText = AFRICAN_LION;
    const row = document.createElement('div');
    row.textContent = rowText;
 
@@ -136,7 +140,7 @@ test('Test_MakeSection_TestRows_ExpectSection', () => {
 
 
 test('Test_BuildSectionRows_TestActions_ExpectButtons', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const items = [{ species }];
    const row = document.createElement('div');
 
@@ -165,7 +169,7 @@ test('Test_BuildSectionRows_TestActions_ExpectButtons', () => {
 
 
 test('Test_BuildSectionRows_TestWithoutActions_ExpectPlainRow', () => {
-   const items = [{ species: 'African Lion' }];
+   const items = [{ species: AFRICAN_LION }];
 
    const rows = RemovedItemsPopupContentBuilder.buildSectionRows(
       items,
@@ -182,7 +186,7 @@ test('Test_BuildSectionRows_TestWithoutActions_ExpectPlainRow', () => {
 
 
 test('Test_BuildSectionRows_TestNamedRow_ExpectButtonsAriaWithRowName', () => {
-   const name = 'African Lion';
+   const name = AFRICAN_LION;
    const row = document.createElement('div');
    row.appendChild(ItemRowHelper.createItemNameElement({ name }));
 

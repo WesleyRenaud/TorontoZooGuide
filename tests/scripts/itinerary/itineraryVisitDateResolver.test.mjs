@@ -8,6 +8,10 @@ import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 import { mockJsonResponse } from '../helpers/fetchMock.mjs';
 import { createLocalStorageMock } from '../helpers/localStorageMock.mjs';
 
+const DATE_2026_06_15 = '2026-06-15';
+const TIME_09_30 = '09:30';
+const TIME_19_00 = '19:00';
+
 installDomTestHooks({
    before: () => {
       globalThis.localStorage = createLocalStorageMock();
@@ -23,7 +27,7 @@ installDomTestHooks({
 
 
 test('Test_EnsureItineraryVisitDate_TestServerDate_ExpectSameItinerary', async () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const itinerary = {
       date,
       animals: [],
@@ -59,8 +63,8 @@ test('Test_EnsureItineraryVisitDate_TestNoSavedDate_ExpectPersisted', async () =
       if (url === '/get-zoo-hours') {
          return mockJsonResponse({
             hours: {
-               openTime: '09:30',
-               closeTime: '19:00',
+               openTime: TIME_09_30,
+               closeTime: TIME_19_00,
             },
          });
       }
@@ -109,8 +113,8 @@ test('Test_EnsureItineraryVisitDate_TestLocalDraftOnly_ExpectPersisted', async (
       if (url === '/get-zoo-hours') {
          return mockJsonResponse({
             hours: {
-               openTime: '09:30',
-               closeTime: '19:00',
+               openTime: TIME_09_30,
+               closeTime: TIME_19_00,
             },
          });
       }
@@ -143,7 +147,7 @@ test('Test_EnsureItineraryVisitDate_TestLocalDraftOnly_ExpectPersisted', async (
 
 
 test('Test_EnsureItineraryVisitDate_TestServerDateMismatch_ExpectUpdatedDate', async () => {
-   const itineraryDate = '2026-06-15';
+   const itineraryDate = DATE_2026_06_15;
    const serverDate = '2026-07-01';
    const animals = [];
    globalThis.fetch = async (url) => {
@@ -174,8 +178,8 @@ test('Test_EnsureItineraryVisitDate_TestSetItineraryFails_ExpectThrows', async (
       if (url === '/get-zoo-hours') {
          return mockJsonResponse({
             hours: {
-               openTime: '09:30',
-               closeTime: '19:00',
+               openTime: TIME_09_30,
+               closeTime: TIME_19_00,
             },
          });
       }

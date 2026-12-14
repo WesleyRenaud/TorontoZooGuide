@@ -4,6 +4,8 @@ import test from 'node:test';
 import { VisitDateFormatter } from '../../../scripts/visitDates/visitDateFormatter.js';
 import { makeNoonDate } from '../helpers/visitDateMock.mjs';
 
+const DATE_2026_06_30 = '2026-06-30';
+const JUNE_15_2026 = 'June 15, 2026';
 const _ISO = '2026-06-15';
 const _NOON = makeNoonDate(2026, 5, 15);
 
@@ -47,14 +49,14 @@ test('Test_FormatLong_TestInvalid_ExpectEmpty', () => {
 test('Test_FormatMonthDayYear_TestIso_ExpectMonthDayYear', () => {
    const formatted = VisitDateFormatter.formatMonthDayYear(_ISO);
 
-   assert.equal(formatted, 'June 15, 2026');
+   assert.equal(formatted, JUNE_15_2026);
 });
 
 
 test('Test_FormatMonthDayYear_TestDate_ExpectMonthDayYear', () => {
    const formatted = VisitDateFormatter.formatMonthDayYear(_NOON);
 
-   assert.equal(formatted, 'June 15, 2026');
+   assert.equal(formatted, JUNE_15_2026);
 });
 
 
@@ -73,7 +75,7 @@ test('Test_FormatMonthDayYear_TestInvalid_ExpectEmpty', () => {
 
 
 test('Test_FormatRange_TestBothDates_ExpectJoined', () => {
-   const endDate = '2026-06-30';
+   const endDate = DATE_2026_06_30;
 
    const formatted = VisitDateFormatter.formatRange(_ISO, endDate);
 
@@ -92,7 +94,7 @@ test('Test_FormatRange_TestMissingEnd_ExpectStartOnly', () => {
 
 
 test('Test_FormatRange_TestBlankStart_ExpectEmpty', () => {
-   const formatted = VisitDateFormatter.formatRange('', '2026-06-30');
+   const formatted = VisitDateFormatter.formatRange('', DATE_2026_06_30);
 
    assert.equal(formatted, '');
 });

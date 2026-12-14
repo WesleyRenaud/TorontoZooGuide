@@ -5,6 +5,7 @@ import { DetailImageBuilder } from '../../../scripts/assets/detailImageBuilder.j
 import { ScheduledOccurrencePresenter } from '../../../scripts/itinerary/scheduledOccurrencePresenter.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
+const GUARDIANS = ' Guardians';
 
 test('Test_BuildOccurrenceDetailImageSrc_TestEmptyName_ExpectNull', () => {
    const directory = 'animals';
@@ -44,7 +45,7 @@ test('Test_BuildOccurrenceDetailImageSrc_TestName_ExpectDetailImage', () => {
 
 test('Test_FormatOccurrenceTitleSuffix_TestNamePresent_ExpectLabeledSuffix', () => {
    const name = 'Talk';
-   const label = ' Guardians';
+   const label = GUARDIANS;
 
    const suffix = ScheduledOccurrencePresenter.formatOccurrenceTitleSuffix(name, label);
 
@@ -54,7 +55,7 @@ test('Test_FormatOccurrenceTitleSuffix_TestNamePresent_ExpectLabeledSuffix', () 
 
 test('Test_FormatOccurrenceTitleSuffix_TestBlankName_ExpectEmpty', () => {
    const name = '  ';
-   const label = ' Guardians';
+   const label = GUARDIANS;
 
    const suffix = ScheduledOccurrencePresenter.formatOccurrenceTitleSuffix(name, label);
 

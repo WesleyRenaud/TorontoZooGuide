@@ -4,6 +4,9 @@ import test from 'node:test';
 import { ExploreEventView } from '../../../scripts/updates/exploreEventView.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const DATE_2026_09_08 = '2026-09-08';
+const DATE_2026_09_09 = '2026-09-09';
+
 installDomTestHooks();
 
 
@@ -13,8 +16,8 @@ test('Test_CreateEventCard_TestActive_ExpectVisibleCard', () => {
 
    const card = ExploreEventView.createEventCard({
       name,
-      start_date: '2026-09-08',
-      end_date: '2026-09-08',
+      start_date: DATE_2026_09_08,
+      end_date: DATE_2026_09_08,
       description,
    }, true);
 
@@ -35,8 +38,8 @@ test('Test_CreateEventCard_TestInactive_ExpectHidden', () => {
 
    const card = ExploreEventView.createEventCard({
       name,
-      start_date: '2026-09-09',
-      end_date: '2026-09-09',
+      start_date: DATE_2026_09_09,
+      end_date: DATE_2026_09_09,
    }, false);
 
    assert.equal(card.hidden, true);

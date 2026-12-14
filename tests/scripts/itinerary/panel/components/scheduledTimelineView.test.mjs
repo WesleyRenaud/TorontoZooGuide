@@ -6,11 +6,14 @@ import { ScheduledPillPresenter } from '../../../../../scripts/itinerary/panel/s
 import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineLayoutConstants.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const TUNDRA_GRILL = 'Tundra Grill';
+
 installDomTestHooks();
 
 
 test('Test_MakeScheduledPill_TestLongerVisit_ExpectExtendedLayout', () => {
-   const label = 'Tundra Grill';
+   const label = TUNDRA_GRILL;
    const durationMinutes = TimelineLayoutConstants.EXTENDED_SCHEDULED_PILL_MINUTES + 10;
 
    const pill = ScheduledTimelineView.makeScheduledPill(label, durationMinutes, {
@@ -63,7 +66,7 @@ test('Test_MakeScheduledPill_TestGroupedItems_ExpectNoTimeRange', () => {
 
 
 test('Test_MakeScheduledPill_TestShortVisit_ExpectCompactLayout', () => {
-   const label = 'African Lion';
+   const label = AFRICAN_LION;
    const durationMinutes = TimelineLayoutConstants.EXTENDED_SCHEDULED_PILL_MINUTES - 15;
    const menuItems = [{ label: 'Unschedule', onAction: () => {} }];
 
@@ -93,7 +96,7 @@ test('Test_MakeScheduledPill_TestEmptyLabel_ExpectNull', () => {
 
 
 test('Test_MakeScheduledPill_TestZeroDuration_ExpectNull', () => {
-   const label = 'Tundra Grill';
+   const label = TUNDRA_GRILL;
    const durationMinutes = 0;
 
    const pill = ScheduledTimelineView.makeScheduledPill(label, durationMinutes);
@@ -103,7 +106,7 @@ test('Test_MakeScheduledPill_TestZeroDuration_ExpectNull', () => {
 
 
 test('Test_MakeScheduledPill_TestMenuless_ExpectPlainPill', () => {
-   const label = 'African Lion';
+   const label = AFRICAN_LION;
    const durationMinutes = TimelineLayoutConstants.EXTENDED_SCHEDULED_PILL_MINUTES - 15;
 
    const pill = ScheduledTimelineView.makeScheduledPill(label, durationMinutes);

@@ -8,16 +8,17 @@ import { ScheduleConflictChecker } from '../../../../scripts/itinerary/wizard/sc
 import { Strings } from '../../../../scripts/strings.js';
 import { createDomNode } from '../../helpers/domNodeMock.mjs';
 
+const TIME_13_00 = '13:00';
 const greatBarrierReef = {
    name: 'Great Barrier Reef',
-   start_time: '13:00',
+   start_time: TIME_13_00,
    end_time: '13:20',
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
 };
 
 const grizzly = {
    name: 'Grizzly Bear',
-   start_time: '13:00',
+   start_time: TIME_13_00,
    end_time: '13:45',
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
 };

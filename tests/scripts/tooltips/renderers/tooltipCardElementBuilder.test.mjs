@@ -5,6 +5,9 @@ import { TooltipCardElementBuilder } from '../../../../scripts/tooltips/renderer
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const LEARN_MORE = 'Learn more';
+
 installDomTestHooks();
 
 
@@ -25,7 +28,7 @@ test('Test_CreateTooltipCardShell_TestLaterIndex_ExpectHidden', () => {
 
 test('Test_ApplyDataset_TestValues_ExpectWritten', () => {
    const el = document.createElement('div');
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
 
    TooltipCardElementBuilder.applyDataset(el, { species, skip: null });
 
@@ -36,7 +39,7 @@ test('Test_ApplyDataset_TestValues_ExpectWritten', () => {
 
 test('Test_CreateTooltipImageFrame_TestWithoutFallback_ExpectImage', () => {
    const src = 'lion.jpg';
-   const alt = 'African Lion';
+   const alt = AFRICAN_LION;
 
    const frame = TooltipCardElementBuilder.createTooltipImageFrame({
       src,
@@ -56,7 +59,7 @@ test('Test_CreateTooltipImageFrame_TestError_ExpectFallbackSrc', () => {
 
    const frame = TooltipCardElementBuilder.createTooltipImageFrame({
       src: 'missing.jpg',
-      alt: 'African Lion',
+      alt: AFRICAN_LION,
       fallbackSrc,
    });
    const image = frame.querySelector('img');
@@ -70,7 +73,7 @@ test('Test_CreateTooltipImageFrame_TestError_ExpectFallbackSrc', () => {
 test('Test_CreateTextElement_TestTagAndDataset_ExpectElement', () => {
    const text = 'Hello';
    const className = 'tooltip-body';
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
 
    const element = TooltipCardElementBuilder.createTextElement('p', text, {
       className,
@@ -87,7 +90,7 @@ test('Test_CreateTextElement_TestTagAndDataset_ExpectElement', () => {
 
 test('Test_CreateTooltipLinkLine_TestHref_ExpectLink', () => {
    const href = 'https://example.com';
-   const text = 'Learn more';
+   const text = LEARN_MORE;
    const className = 'external';
 
    const line = TooltipCardElementBuilder.createTooltipLinkLine({
@@ -107,7 +110,7 @@ test('Test_CreateTooltipLinkLine_TestHref_ExpectLink', () => {
 
 test('Test_CreateTooltipLinkLine_TestDefaultClass_ExpectTooltipLink', () => {
    const href = 'https://example.com';
-   const text = 'Learn more';
+   const text = LEARN_MORE;
 
    const line = TooltipCardElementBuilder.createTooltipLinkLine({
       href,

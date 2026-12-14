@@ -8,6 +8,7 @@ import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
+const AFRICAN_LION = 'African Lion';
 
 test('Test_ApplyMarkerVisual_TestMissingMarker_ExpectNoOp', () => {
    const originalReset = MarkerVisualHelper.resetMarkerVisual;
@@ -105,7 +106,7 @@ test('Test_SetMarkerToAnimalIcon_TestMissingMarker_ExpectNoOp', () => {
    const originalReset = MarkerVisualHelper.resetMarkerVisual;
    const originalRender = MarkerTypeRenderer.renderAnimalIcon;
    const resets = [];
-   const animal = { species: 'African Lion' };
+   const animal = { species: AFRICAN_LION };
 
    MarkerVisualHelper.resetMarkerVisual = (el) => {
       resets.push(el);
@@ -151,7 +152,7 @@ test('Test_SetMarkerToAnimalIcon_TestValid_ExpectRendered', () => {
    const resets = [];
    const rendered = [];
    const markerEl = { id: 'm1' };
-   const animal = { species: 'African Lion' };
+   const animal = { species: AFRICAN_LION };
 
    MarkerVisualHelper.resetMarkerVisual = (el) => {
       resets.push(el);

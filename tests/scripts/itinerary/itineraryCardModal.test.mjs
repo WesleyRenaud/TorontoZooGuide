@@ -6,6 +6,9 @@ import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { createDomNode } from '../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const TZG_POPUP_TZG_CONFIRM = 'tzg-popup tzg-confirm';
+const TZG_POPUP_TZG_NOTICE = 'tzg-popup tzg-notice';
+
 installDomTestHooks();
 
 afterEach(() => {
@@ -224,9 +227,9 @@ test('Test_GetTopCard_TestNestedPopup_ExpectTopmostCard', () => {
 
 test('Test_GetTopCard_TestStackedPopups_ExpectLastMountedCard', () => {
    const page = _buildPage();
-   const notice = createDomNode('div', 'tzg-popup tzg-notice');
+   const notice = createDomNode('div', TZG_POPUP_TZG_NOTICE);
    const noticeCard = createDomNode('section', 'itin-card');
-   const confirm = createDomNode('div', 'tzg-popup tzg-confirm');
+   const confirm = createDomNode('div', TZG_POPUP_TZG_CONFIRM);
    const confirmCard = createDomNode('section', 'itin-card');
    notice.appendChild(noticeCard);
    confirm.appendChild(confirmCard);
@@ -250,10 +253,10 @@ test('Test_GetTopPopup_TestNoPopup_ExpectNull', () => {
 
 test('Test_SyncOpenCard_TestStackedPopupFocus_ExpectFocusStaysInTopPopup', () => {
    const page = _buildPage();
-   const notice = createDomNode('div', 'tzg-popup tzg-notice');
+   const notice = createDomNode('div', TZG_POPUP_TZG_NOTICE);
    const noticeCard = createDomNode('section', 'itin-card');
    const noticeProceed = _focusable('button', 'itin-next');
-   const confirm = createDomNode('div', 'tzg-popup tzg-confirm');
+   const confirm = createDomNode('div', TZG_POPUP_TZG_CONFIRM);
    const confirmCard = createDomNode('section', 'itin-card');
    const confirmCancel = _focusable('button', 'itin-prev');
    const confirmOk = _focusable('button', 'itin-next');

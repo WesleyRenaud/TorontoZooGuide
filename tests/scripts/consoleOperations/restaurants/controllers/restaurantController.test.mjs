@@ -8,6 +8,7 @@ import { RestaurantController } from '../../../../../scripts/consoleOperations/r
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
+const AFRICA_RESTAURANT = 'Africa Restaurant';
 
 function _captureClosedForm() {
    const original = EntityClosedFormController.createEntityClosedFormController;
@@ -85,7 +86,7 @@ test('Test_CreateRestaurantClosedController_TestSuccessMessage_ExpectCatalogMess
 
 
 test('Test_CreateRestaurantClosedForSeasonController_TestSubmit_ExpectSeasonPayload', async (t) => {
-   const restaurant = 'Africa Restaurant';
+   const restaurant = AFRICA_RESTAURANT;
    const startDate = '2026-11-02';
    const original = EntityClosedFormController.createEntityClosedFormController;
    const originalSet = ConsoleOperationsClient.setRestaurantClosedForSeason;
@@ -123,7 +124,7 @@ test('Test_CreateRestaurantClosedForSeasonController_TestSubmit_ExpectSeasonPayl
 
 
 test('Test_CreateRestaurantOpenForSeasonController_TestSubmit_ExpectSeasonList', async (t) => {
-   const restaurant = 'Africa Restaurant';
+   const restaurant = AFRICA_RESTAURANT;
    const { EntityOpenFormController } = await import(
       '../../../../../scripts/consoleOperations/forms/entityOpenFormController.js'
    );

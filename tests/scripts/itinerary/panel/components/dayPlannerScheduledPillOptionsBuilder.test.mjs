@@ -5,6 +5,7 @@ import { DayPlannerScheduledPillOptionsBuilder } from '../../../../../scripts/it
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleItemKind.js';
 
+const AFRICAN_LION = 'African Lion';
 
 test('Test_FlattenScheduledItemsForPillGroup_TestClusters_ExpectFlat', () => {
    const lion = { id: 'african-lion' };
@@ -33,7 +34,7 @@ test('Test_BuildScheduledPillMenuItems_TestUnscheduleAndRemove_ExpectActions', (
       {
          scheduleItemKind,
          scheduleItemKey,
-         item: { species: 'African Lion' },
+         item: { species: AFRICAN_LION },
       },
       {
          onUnscheduleItineraryItem: (args) => { unschedules.push(args); },
@@ -97,7 +98,7 @@ test('Test_MergeScheduledPillMenuItems_TestGroup_ExpectCombined', () => {
 
 
 test('Test_BuildScheduledPillMenuItems_TestLabel_ExpectItemNameOnEachMenuItem', () => {
-   const label = 'African Lion';
+   const label = AFRICAN_LION;
 
    const menuItems = DayPlannerScheduledPillOptionsBuilder.buildScheduledPillMenuItems(
       {

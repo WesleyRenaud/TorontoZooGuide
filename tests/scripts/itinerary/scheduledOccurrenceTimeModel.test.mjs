@@ -3,9 +3,10 @@ import test from 'node:test';
 
 import { ScheduledOccurrenceTimeModel } from '../../../scripts/itinerary/scheduledOccurrenceTimeModel.js';
 
+const TIME_13_00 = '13:00';
 
 test('Test_BuildScheduledOccurrenceTimeRange_TestStartOnly_ExpectDisplay', () => {
-   const startTime = '13:00';
+   const startTime = TIME_13_00;
    const occurrence = { start_time: startTime };
 
    const display = ScheduledOccurrenceTimeModel.buildScheduledOccurrenceTimeRange(occurrence);
@@ -15,7 +16,7 @@ test('Test_BuildScheduledOccurrenceTimeRange_TestStartOnly_ExpectDisplay', () =>
 
 
 test('Test_BuildScheduledOccurrenceTimeRange_TestRange_ExpectDisplay', () => {
-   const startTime = '13:00';
+   const startTime = TIME_13_00;
    const endTime = '13:30';
    const occurrence = { start_time: startTime, end_time: endTime };
 

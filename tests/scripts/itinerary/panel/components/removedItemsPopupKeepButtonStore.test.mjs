@@ -6,6 +6,7 @@ import { ItemButtonName } from '../../../../../scripts/shared/itemButtonName.js'
 import { Strings } from '../../../../../scripts/strings.js';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 
+const AFRICAN_LION = 'African Lion';
 const _keepName = (name) => ItemButtonName.fromTemplate(Strings.itinerary.removedItems.keepOrRemoveAria, name);
 
 
@@ -33,7 +34,7 @@ test('Test_GetKeepOverrideButtonState_TestSelected_ExpectRemoveLabels', () => {
 
 test('Test_ApplyKeepOverrideButtonState_TestUnselected_ExpectKeepPresentation', () => {
    const button = createDomNode('button', 'itin-removed-keep-btn');
-   const name = 'African Lion';
+   const name = AFRICAN_LION;
    const state = RemovedItemsPopupKeepButtonStore.getKeepOverrideButtonState(false);
 
    RemovedItemsPopupKeepButtonStore.applyKeepOverrideButtonState(button, state, name);
@@ -47,7 +48,7 @@ test('Test_ApplyKeepOverrideButtonState_TestUnselected_ExpectKeepPresentation', 
 
 test('Test_ApplyKeepOverrideButtonState_TestSelected_ExpectRemovePresentation', () => {
    const button = createDomNode('button', 'itin-removed-keep-btn');
-   const name = 'African Lion';
+   const name = AFRICAN_LION;
    const state = RemovedItemsPopupKeepButtonStore.getKeepOverrideButtonState(true);
 
    RemovedItemsPopupKeepButtonStore.applyKeepOverrideButtonState(button, state, name);
@@ -62,7 +63,7 @@ test('Test_ApplyKeepOverrideButtonState_TestSelected_ExpectRemovePresentation', 
 
 test('Test_ApplyKeepOverrideButtonState_TestToggle_ExpectSameNameAndFlippedPressed', () => {
    const button = createDomNode('button', 'itin-removed-keep-btn');
-   const name = 'African Lion';
+   const name = AFRICAN_LION;
 
    RemovedItemsPopupKeepButtonStore.applyKeepOverrideButtonState(
       button,

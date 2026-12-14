@@ -15,13 +15,17 @@ import { Position } from '../../../scripts/shared/enums/position.js';
 import { TransportationRouteFragment } from '../../../scripts/map/transportationRouteFragment.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
+const FETCHED_LION = 'Fetched Lion';
+const STORED_LION = 'Stored Lion';
+const STORED_PEAKS = 'Stored Peaks';
+
 function _createUpdaterDeps(overrides = {}) {
    const rendered = [];
    const focusScheduled = [];
    const store = {
       byType: {
-         animal: [{ species: 'Stored Lion', type: 'animal' }],
-         restaurant: [{ name: 'Stored Peaks', type: 'restaurant' }],
+         animal: [{ species: STORED_LION, type: 'animal' }],
+         restaurant: [{ name: STORED_PEAKS, type: 'restaurant' }],
       },
    };
 
@@ -30,7 +34,7 @@ function _createUpdaterDeps(overrides = {}) {
       sources: {
          animal: {
             fetch: async () => SourceHelper.setSourceRows(store, 'animal', [
-               { species: 'Fetched Lion', type: 'animal' },
+               { species: FETCHED_LION, type: 'animal' },
             ]),
          },
          restaurant: {
@@ -141,8 +145,8 @@ test('Test_CreateMapUpdater_TestUpdateMapLayers_ExpectRenderAndFocus', async () 
    assert.ok(pathClears.length >= 1);
    assert.ok(routeHides.length >= 1);
    assert.deepEqual(deps.rendered.at(Position.LAST), [
-      { species: 'Fetched Lion', type: 'animal' },
-      { name: 'Stored Peaks', type: 'restaurant' },
+      { species: FETCHED_LION, type: 'animal' },
+      { name: STORED_PEAKS, type: 'restaurant' },
    ]);
    assert.deepEqual(focusCalls.at(Position.LAST)[Position.SECOND], focus);
 
@@ -156,7 +160,7 @@ test('Test_CreateMapUpdater_TestTransportationRouteNone_ExpectRouteLayersHidden'
       getSelectedTypes: () => [ItemType.ANIMAL],
       store: {
          byType: {
-            [ItemType.ANIMAL]: [{ species: 'Stored Lion', type: ItemType.ANIMAL }],
+            [ItemType.ANIMAL]: [{ species: STORED_LION, type: ItemType.ANIMAL }],
             [ItemType.TRANSPORTATION_STATION]: [
                { name: 'Main Zoomobile Station', type: ItemType.TRANSPORTATION_STATION },
             ],
@@ -202,7 +206,7 @@ test('Test_CreateMapUpdater_TestTransportationRouteNone_ExpectRouteLayersHidden'
    assert.deepEqual(deps.store.byType[ItemType.TRANSPORTATION_STATION], []);
    assert.deepEqual(deps.store.byType[ItemType.TRANSPORTATION_ROUTE], []);
    assert.deepEqual(deps.rendered.at(Position.LAST), [
-      { species: 'Stored Lion', type: ItemType.ANIMAL },
+      { species: STORED_LION, type: ItemType.ANIMAL },
    ]);
 });
 
@@ -446,6 +450,6 @@ test('Test_CreateMapUpdater_TestMissingSource_ExpectStoredRows', async () => {
    const updater = MapUpdater.createMapUpdater(deps);
    await updater.updateMap('today', null);
    assert.deepEqual(deps.rendered.at(Position.LAST), [
-      { species: 'Stored Lion', type: 'animal' },
+      { species: STORED_LION, type: 'animal' },
    ]);
 });

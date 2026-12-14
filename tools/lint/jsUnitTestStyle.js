@@ -1,3 +1,4 @@
+import * as espree from 'espree';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -21,6 +22,21 @@ export class JsUnitTestStyle {
 
    static FILES_WITHOUT_PRODUCTION_MODULE = new Set([
       'tests/scripts/pages/pageLandmarks.test.mjs',
+   ]);
+
+   static FIXTURE_CLOCK_RE = /^\d{1,2}:\d{2}(?: [AP]M)?$/;
+
+   static FIXTURE_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+   static FIXTURE_SQL_RE = /\b(?:SELECT|INSERT|UPDATE|DELETE|FROM|VALUES)\b/i;
+
+   static KEYWORDS = new Set([
+      'await', 'break', 'case', 'catch', 'class', 'const', 'continue', 'debugger',
+      'default', 'delete', 'do', 'else', 'enum', 'export', 'extends', 'false',
+      'finally', 'for', 'function', 'if', 'implements', 'import', 'in', 'instanceof',
+      'interface', 'let', 'new', 'null', 'package', 'private', 'protected', 'public',
+      'return', 'static', 'super', 'switch', 'this', 'throw', 'true', 'try', 'typeof',
+      'var', 'void', 'while', 'with', 'yield',
    ]);
 
    static toPosix(filePath) {
@@ -204,10 +220,602 @@ export class JsUnitTestStyle {
       })];
    }
 
+   static fixtureLiteralKind(value) {
+      if (this.FIXTURE_CLOCK_RE.test(value)) {
+         return 'clock';
+      }
+
+      if (this.FIXTURE_DATE_RE.test(value)) {
+         return 'date';
+      }
+
+      if (value.includes('\n') || this.FIXTURE_SQL_RE.test(value)) {
+         return null;
+      }
+
+      const words = value.match(/[A-Za-z0-9]+/g) ?? [];
+
+      if (!value.includes(' ') || words.length === 0 || Math.max(...words.map(word => word.length)) < 2) {
+         return null;
+      }
+
+      if (![...value].some(character => /\p{L}/u.test(character))) {
+         return null;
+      }
+
+      return 'phrase';
+   }
+
+   static parseModule(source) {
+      return espree.parse(source, {
+         ecmaVersion: 'latest',
+         sourceType: 'module',
+         range: true,
+         loc: true,
+      });
+   }
+
+   static walk(node, visit, ancestors = []) {
+      visit(node, ancestors);
+      const keys = espree.VisitorKeys[node.type] ?? [];
+
+      keys.forEach(key => {
+         const child = node[key];
+
+         if (Array.isArray(child)) {
+            child.forEach(item => {
+               if (item && typeof item.type === 'string') {
+                  this.walk(item, visit, [...ancestors, node]);
+               }
+            });
+            return;
+         }
+
+         if (child && typeof child.type === 'string') {
+            this.walk(child, visit, [...ancestors, node]);
+         }
+      });
+   }
+
+   static stringValue(node) {
+      if (!node) {
+         return null;
+      }
+
+      if (node.type === 'Literal' && typeof node.value === 'string') {
+         return node.value;
+      }
+
+      if (node.type === 'TemplateLiteral' && node.expressions.length === 0) {
+         return node.quasis[0]?.value.cooked ?? null;
+      }
+
+      return null;
+   }
+
+   static collectFixtureLiterals(program) {
+      const literals = [];
+      const skippedAncestors = new Set([
+         'ImportDeclaration',
+         'ImportExpression',
+         'ExportAllDeclaration',
+         'ExportNamedDeclaration',
+         'TaggedTemplateExpression',
+      ]);
+
+      this.walk(program, (node, ancestors) => {
+         const value = this.stringValue(node);
+
+         if (value == null || !this.fixtureLiteralKind(value)) {
+            return;
+         }
+
+         if (ancestors.some(ancestor => skippedAncestors.has(ancestor.type))) {
+            return;
+         }
+
+         const parent = ancestors[ancestors.length - 1] ?? null;
+
+         if (this.isTestTitle(node, parent)) {
+            return;
+         }
+
+         literals.push({
+            node,
+            value,
+            parent,
+            ancestors,
+         });
+      });
+
+      return literals;
+   }
+
+   static isTestTitle(node, parent) {
+      if (!parent || parent.type !== 'CallExpression' || parent.arguments[0] !== node) {
+         return false;
+      }
+
+      const callee = parent.callee;
+      const name = callee.type === 'Identifier' ? callee.name : null;
+
+      return name === 'test' || name === 'it';
+   }
+
+   static simpleStringAssignments(program) {
+      const assignments = [];
+
+      program.body.forEach(statement => {
+         if (statement.type !== 'VariableDeclaration' || statement.kind !== 'const') {
+            return;
+         }
+
+         if (statement.declarations.length !== 1) {
+            return;
+         }
+
+         const declaration = statement.declarations[0];
+
+         if (declaration.id.type !== 'Identifier') {
+            return;
+         }
+
+         const value = this.stringValue(declaration.init);
+
+         if (value == null) {
+            return;
+         }
+
+         assignments.push({
+            name: declaration.id.name,
+            value,
+            statement,
+            init: declaration.init,
+         });
+      });
+
+      return assignments;
+   }
+
+   static collectPatternNames(pattern, names) {
+      if (!pattern) {
+         return;
+      }
+
+      if (pattern.type === 'Identifier') {
+         names.add(pattern.name);
+         return;
+      }
+
+      if (pattern.type === 'RestElement') {
+         this.collectPatternNames(pattern.argument, names);
+         return;
+      }
+
+      if (pattern.type === 'AssignmentPattern') {
+         this.collectPatternNames(pattern.left, names);
+         return;
+      }
+
+      if (pattern.type === 'ArrayPattern') {
+         pattern.elements.forEach(element => this.collectPatternNames(element, names));
+         return;
+      }
+
+      if (pattern.type === 'ObjectPattern') {
+         pattern.properties.forEach(property => {
+            if (property.type === 'RestElement') {
+               this.collectPatternNames(property.argument, names);
+               return;
+            }
+
+            this.collectPatternNames(property.value, names);
+         });
+      }
+   }
+
+   static bindingNames(program) {
+      const names = new Set();
+
+      this.walk(program, node => {
+         if (node.type === 'VariableDeclarator') {
+            this.collectPatternNames(node.id, names);
+         }
+
+         if (node.type === 'FunctionDeclaration'
+            || node.type === 'FunctionExpression'
+            || node.type === 'ClassDeclaration') {
+            this.collectPatternNames(node.id, names);
+         }
+
+         if (node.type === 'FunctionDeclaration'
+            || node.type === 'FunctionExpression'
+            || node.type === 'ArrowFunctionExpression') {
+            node.params.forEach(param => this.collectPatternNames(param, names));
+         }
+
+         if (node.type === 'CatchClause') {
+            this.collectPatternNames(node.param, names);
+         }
+
+         if (node.type === 'ImportSpecifier'
+            || node.type === 'ImportDefaultSpecifier'
+            || node.type === 'ImportNamespaceSpecifier') {
+            names.add(node.local.name);
+         }
+      });
+
+      return names;
+   }
+
+   static scopeBindsName(node, name) {
+      const names = new Set();
+
+      if (node.type === 'FunctionDeclaration'
+         || node.type === 'FunctionExpression'
+         || node.type === 'ArrowFunctionExpression') {
+         node.params.forEach(param => this.collectPatternNames(param, names));
+      } else if (node.type === 'CatchClause') {
+         this.collectPatternNames(node.param, names);
+      } else if (node.type === 'BlockStatement' || node.type === 'StaticBlock') {
+         node.body.forEach(statement => {
+            if (statement.type !== 'VariableDeclaration') {
+               return;
+            }
+
+            statement.declarations.forEach(declarator => this.collectPatternNames(declarator.id, names));
+         });
+      } else if (node.type === 'ForStatement' && node.init?.type === 'VariableDeclaration') {
+         node.init.declarations.forEach(declarator => this.collectPatternNames(declarator.id, names));
+      } else if ((node.type === 'ForInStatement' || node.type === 'ForOfStatement')
+         && node.left?.type === 'VariableDeclaration') {
+         node.left.declarations.forEach(declarator => this.collectPatternNames(declarator.id, names));
+      }
+
+      return names.has(name);
+   }
+
+   static nameIsShadowed(name, literal) {
+      const parent = literal.parent;
+
+      if (parent?.type === 'VariableDeclarator' && parent.init === literal.node) {
+         const names = new Set();
+         this.collectPatternNames(parent.id, names);
+
+         if (names.has(name)) {
+            return true;
+         }
+      }
+
+      return literal.ancestors.some(ancestor => this.scopeBindsName(ancestor, name));
+   }
+
+   static constantName(kind, value, taken) {
+      let base;
+
+      if (kind === 'clock') {
+         base = `TIME_${value.replaceAll(':', '_').replaceAll(' ', '_')}`;
+      } else if (kind === 'date') {
+         base = `DATE_${value.replaceAll('-', '_')}`;
+      } else {
+         const folded = value.normalize('NFKD').replace(/\p{M}/gu, '');
+         const words = folded.match(/[A-Za-z0-9]+/g) ?? [];
+         base = words.join('_').toUpperCase();
+
+         if (base.length > 50) {
+            base = base.slice(0, 50).replace(/_+$/, '');
+         }
+
+         if (!base || /^[0-9]/.test(base)) {
+            base = `TEXT_${base}`.replace(/_+$/, '');
+         }
+      }
+
+      let name = base;
+      let suffix = 2;
+
+      while (taken.has(name) || this.KEYWORDS.has(name) || !/^[A-Za-z_$][\w$]*$/.test(name)) {
+         name = `${base}_${suffix}`;
+         suffix += 1;
+      }
+
+      taken.add(name);
+      return name;
+   }
+
+   static repeatedFixturePlan(program) {
+      const grouped = new Map();
+
+      this.collectFixtureLiterals(program).forEach(literal => {
+         const entries = grouped.get(literal.value) ?? [];
+         entries.push(literal);
+         grouped.set(literal.value, entries);
+      });
+
+      const assignments = this.simpleStringAssignments(program);
+      const taken = this.bindingNames(program);
+      const plan = new Map();
+
+      grouped.forEach((literals, value) => {
+         if (literals.length < 2) {
+            return;
+         }
+
+         const keeper = assignments.find(assignment => assignment.value === value) ?? null;
+         const keeperIsShadowed = keeper && literals.some(literal => (
+            literal.node !== keeper.init && this.nameIsShadowed(keeper.name, literal)
+         ));
+
+         if (keeper && !keeperIsShadowed) {
+            plan.set(value, {
+               name: keeper.name,
+               keeper,
+               literals,
+            });
+            return;
+         }
+
+         plan.set(value, {
+            name: this.constantName(this.fixtureLiteralKind(value), value, taken),
+            keeper: null,
+            literals,
+         });
+      });
+
+      return plan;
+   }
+
+   static firstDefinitionStart(program) {
+      const statement = program.body.find(item => (
+         item.type === 'FunctionDeclaration'
+         || item.type === 'ClassDeclaration'
+         || item.type === 'ExpressionStatement'
+      ));
+
+      return statement?.range[0] ?? null;
+   }
+
+   static executesAtImport(literal) {
+      return !literal.ancestors.some(ancestor => (
+         ancestor.type === 'FunctionDeclaration'
+         || ancestor.type === 'FunctionExpression'
+         || ancestor.type === 'ArrowFunctionExpression'
+      ));
+   }
+
+   static keeperMustMove(keeper, literals, program) {
+      const firstDefinition = this.firstDefinitionStart(program);
+
+      return literals.some(literal => (
+         literal.node !== keeper.init
+         && literal.node.range[0] < keeper.statement.range[0]
+         && this.executesAtImport(literal)
+      )) || (
+         firstDefinition != null
+         && keeper.statement.range[0] >= firstDefinition
+      );
+   }
+
+   static lineStartIndex(source, line) {
+      if (line <= 1) {
+         return 0;
+      }
+
+      let currentLine = 1;
+
+      for (let index = 0; index < source.length; index += 1) {
+         if (source[index] !== '\n') {
+            continue;
+         }
+
+         currentLine += 1;
+
+         if (currentLine === line) {
+            return index + 1;
+         }
+      }
+
+      return source.length;
+   }
+
+   static statementSpan(source, statement) {
+      return [
+         this.lineStartIndex(source, statement.loc.start.line),
+         this.lineStartIndex(source, statement.loc.end.line + 1),
+      ];
+   }
+
+   static quoteLiteral(value) {
+      if (!value.includes("'") && !value.includes('\\')) {
+         return `'${value}'`;
+      }
+
+      if (!value.includes('"') && !value.includes('\\')) {
+         return `"${value}"`;
+      }
+
+      const escaped = value
+         .replaceAll('\\', '\\\\')
+         .replaceAll('`', '\\`')
+         .replaceAll('${', '\\${');
+
+      return `\`${escaped}\``;
+   }
+
+   static replacementText(node, parent, name) {
+      const isKey = parent
+         && (parent.type === 'Property' || parent.type === 'MethodDefinition' || parent.type === 'PropertyDefinition')
+         && parent.key === node
+         && parent.computed !== true;
+
+      if (isKey) {
+         return `[${name}]`;
+      }
+
+      return name;
+   }
+
+   static insertOffset(source, program) {
+      let end = 0;
+
+      program.body.forEach(statement => {
+         if (statement.type === 'ImportDeclaration') {
+            end = statement.range[1];
+         }
+      });
+
+      if (source[end] === '\n' && source[end + 1] === '\n') {
+         return end + 2;
+      }
+
+      if (source[end] === '\n') {
+         return end + 1;
+      }
+
+      return end;
+   }
+
+   static checkRepeatedFixtureLiterals(relativePath, source) {
+      let program;
+
+      try {
+         program = this.parseModule(source);
+      } catch (error) {
+         return [FormatString.formatString(LintStrings.lint.messages.syntaxError, {
+            path: relativePath,
+            error,
+         })];
+      }
+
+      const violations = [];
+
+      this.repeatedFixturePlan(program).forEach(entry => {
+         const move = entry.keeper ? this.keeperMustMove(entry.keeper, entry.literals, program) : false;
+
+         entry.literals.forEach(literal => {
+            if (entry.keeper && literal.node === entry.keeper.init && !move) {
+               return;
+            }
+
+            violations.push(FormatString.formatString(LintStrings.lint.messages.repeatedFixtureLiteral, {
+               path: relativePath,
+               line: literal.node.loc.start.line,
+               value: JSON.stringify(literal.value),
+            }));
+         });
+      });
+
+      return violations;
+   }
+
+   static fixRepeatedFixtureLiterals(fullPath) {
+      const source = fs.readFileSync(fullPath, 'utf8');
+      let program;
+
+      try {
+         program = this.parseModule(source);
+      } catch {
+         return;
+      }
+
+      const plan = this.repeatedFixturePlan(program);
+
+      if (plan.size === 0) {
+         return;
+      }
+
+      const edits = [];
+      const inserted = [];
+
+      plan.forEach((entry, value) => {
+         const move = entry.keeper ? this.keeperMustMove(entry.keeper, entry.literals, program) : false;
+
+         if (!entry.keeper) {
+            inserted.push(`const ${entry.name} = ${this.quoteLiteral(value)};`);
+         } else if (move) {
+            const [start, end] = this.statementSpan(source, entry.keeper.statement);
+            inserted.push(source.slice(start, end).replace(/^\n+|\n+$/g, ''));
+            edits.push({ start, end, text: '' });
+         }
+
+         entry.literals.forEach(literal => {
+            if (entry.keeper && literal.node === entry.keeper.init) {
+               return;
+            }
+
+            const [start, end] = literal.node.range;
+            edits.push({
+               start,
+               end,
+               text: this.replacementText(literal.node, literal.parent, entry.name),
+            });
+         });
+      });
+
+      if (edits.length === 0 && inserted.length === 0) {
+         return;
+      }
+
+      edits.sort((left, right) => left.start - right.start);
+
+      for (let index = 1; index < edits.length; index += 1) {
+         if (edits[index - 1].end > edits[index].start) {
+            return;
+         }
+      }
+
+      let updated = source;
+
+      for (let index = edits.length - 1; index >= 0; index -= 1) {
+         const edit = edits[index];
+         updated = `${updated.slice(0, edit.start)}${edit.text}${updated.slice(edit.end)}`;
+      }
+
+      if (inserted.length > 0) {
+         let insertAt = this.insertOffset(source, program);
+         let delta = 0;
+
+         edits.forEach(edit => {
+            if (edit.start >= insertAt) {
+               return;
+            }
+
+            delta += edit.text.length - (edit.end - edit.start);
+         });
+
+         insertAt += delta;
+         let block = `${inserted
+            .sort((left, right) => {
+               const leftName = left.match(/const\s+([A-Za-z0-9_$]+)/)?.[1] ?? left;
+               const rightName = right.match(/const\s+([A-Za-z0-9_$]+)/)?.[1] ?? right;
+               return leftName < rightName ? -1 : 1;
+            })
+            .join('\n')}\n`;
+
+         if (insertAt > 0 && updated[insertAt - 1] === '\n' && updated.slice(insertAt - 2, insertAt) !== '\n\n') {
+            block = `\n${block}`;
+         }
+
+         const followsConstant = updated.slice(insertAt).startsWith('const ');
+
+         if (insertAt < updated.length && updated[insertAt] !== '\n' && !followsConstant) {
+            block = `${block}\n`;
+         }
+
+         updated = `${updated.slice(0, insertAt)}${block}${updated.slice(insertAt)}`;
+      }
+
+      if (updated !== source) {
+         fs.writeFileSync(fullPath, updated);
+      }
+   }
+
    static checkFile(fullPath) {
       const relativePath = this.toPosix(path.relative(this.ROOT, fullPath));
       const source = fs.readFileSync(fullPath, 'utf8');
       const violations = this.checkFileName(relativePath);
+
+      violations.push(...this.checkRepeatedFixtureLiterals(relativePath, source));
 
       this.extractTestTitles(source).forEach(({ title, index }) => {
          if (this.isValidTestTitle(title)) {
@@ -229,9 +837,16 @@ export class JsUnitTestStyle {
 
    static main() {
       const testsDir = path.join(this.ROOT, 'tests/scripts');
+      const testFiles = this.walkTestFiles(testsDir);
       const violations = [];
 
-      this.walkTestFiles(testsDir).forEach(fullPath => {
+      if (process.argv.includes('--fix')) {
+         testFiles.forEach(fullPath => {
+            this.fixRepeatedFixtureLiterals(fullPath);
+         });
+      }
+
+      testFiles.forEach(fullPath => {
          violations.push(...this.checkFile(fullPath));
       });
 

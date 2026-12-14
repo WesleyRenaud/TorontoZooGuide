@@ -12,6 +12,11 @@ import {
    teardownDocument,
 } from '../../helpers/domMock.mjs';
 
+const AMUR_TIGER = 'Amur Tiger';
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const EURASIA_WILDS = 'Eurasia Wilds';
+const NO_MATCHING_ITEMS = 'No matching items';
+
 function _findSelectButton(row) {
    return row.children.find((child) => (
       child.className?.includes('schedule-item-select-btn')
@@ -33,7 +38,7 @@ function _renderRows(resultsEl, rows, selection) {
    ScheduleItemResults.renderScheduleItemSearchResults({
       resultsEl,
       rows,
-      emptyText: 'No matching items',
+      emptyText: NO_MATCHING_ITEMS,
       getId: (row) => (
          row.species
             ? [row.species, row.exhibit].join(ScheduleItemKeySeparator.VALUE)
@@ -69,7 +74,7 @@ function _renderResultRows(resultsEl, rows) {
    ScheduleItemResults.renderScheduleItemSearchResults({
       resultsEl,
       rows,
-      emptyText: 'No matching items',
+      emptyText: NO_MATCHING_ITEMS,
       getId: (row) => row.name,
       getTitle: (row) => row.name,
       renderRowLeft: () => createDomNode('div', 'row-left'),
@@ -80,7 +85,7 @@ function _renderResultRows(resultsEl, rows) {
 
 test('Test_RenderScheduleItemSearchResults_TestNoRows_ExpectEmptyState', () => {
    installDocument();
-   const emptyText = 'No matching items';
+   const emptyText = NO_MATCHING_ITEMS;
    const resultsEl = createDomNode('div', 'schedule-item-results');
 
    ScheduleItemResults.renderScheduleItemSearchResults({
@@ -100,7 +105,7 @@ test('Test_RenderScheduleItemSearchResults_TestMissingResultsEl_ExpectNoOp', () 
    assert.doesNotThrow(() => {
       ScheduleItemResults.renderScheduleItemSearchResults({
          resultsEl: null,
-         rows: [{ name: 'Conservation Carousel' }],
+         rows: [{ name: CONSERVATION_CAROUSEL }],
       });
    });
 });
@@ -108,8 +113,8 @@ test('Test_RenderScheduleItemSearchResults_TestMissingResultsEl_ExpectNoOp', () 
 
 test('Test_RenderScheduleItemSearchResults_TestSelectedRow_ExpectMarked', () => {
    installDocument();
-   const species = 'Amur Tiger';
-   const exhibit = 'Eurasia Wilds';
+   const species = AMUR_TIGER;
+   const exhibit = EURASIA_WILDS;
    const resultsEl = createDomNode('div', 'schedule-item-results');
    const rows = [{ species, exhibit }];
    const selection = _createSingleSelectHandler();
@@ -130,8 +135,8 @@ test('Test_RenderScheduleItemSearchResults_TestSelectedRow_ExpectMarked', () => 
 
 test('Test_RenderScheduleItemSearchResults_TestReselectSame_ExpectCleared', () => {
    installDocument();
-   const species = 'Amur Tiger';
-   const exhibit = 'Eurasia Wilds';
+   const species = AMUR_TIGER;
+   const exhibit = EURASIA_WILDS;
    const resultsEl = createDomNode('div', 'schedule-item-results');
    const rows = [{ species, exhibit }];
    const selection = _createSingleSelectHandler();
@@ -150,14 +155,14 @@ test('Test_RenderScheduleItemSearchResults_TestReselectSame_ExpectCleared', () =
 
 test('Test_RenderScheduleItemSearchResults_TestKeyboard_ExpectSelected', () => {
    installDocument();
-   const name = 'Conservation Carousel';
+   const name = CONSERVATION_CAROUSEL;
    const resultsEl = createDomNode('div', 'schedule-item-results');
    const selection = _createSingleSelectHandler();
 
    ScheduleItemResults.renderScheduleItemSearchResults({
       resultsEl,
       rows: [{ name }],
-      emptyText: 'No matching items',
+      emptyText: NO_MATCHING_ITEMS,
       getId: () => name,
       getTitle: () => name,
       selectedRowId: selection.getSelectedRowId(),
@@ -176,7 +181,7 @@ test('Test_RenderScheduleItemSearchResults_TestRows_ExpectStatusCount', () => {
    installDocument();
    const { resultsEl, statusEl } = _makeResultsWithStatus();
    const rows = [
-      { name: 'Conservation Carousel' },
+      { name: CONSERVATION_CAROUSEL },
       { name: 'Greenhouse' },
    ];
 

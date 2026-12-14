@@ -3,6 +3,8 @@ import test from 'node:test';
 
 import { WizardDiffPresenter } from '../../../../../scripts/itinerary/wizard/diff/wizardDiffPresenter.js';
 
+const AFRICAN_LION = 'African Lion';
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
 
 test('Test_HasRemovedItems_TestNull_ExpectFalse', () => {
    const collections = null;
@@ -23,7 +25,7 @@ test('Test_HasRemovedItems_TestEmptyAnimals_ExpectFalse', () => {
 
 
 test('Test_HasRemovedItems_TestAnimals_ExpectTrue', () => {
-   const collections = { animals: [{ species: 'African Lion' }] };
+   const collections = { animals: [{ species: AFRICAN_LION }] };
 
    const hasRemoved = WizardDiffPresenter.hasRemovedItems(collections);
 
@@ -32,7 +34,7 @@ test('Test_HasRemovedItems_TestAnimals_ExpectTrue', () => {
 
 
 test('Test_HasRemovedItems_TestAttractions_ExpectTrue', () => {
-   const collections = { attractions: [{ name: 'Conservation Carousel' }] };
+   const collections = { attractions: [{ name: CONSERVATION_CAROUSEL }] };
 
    const hasRemoved = WizardDiffPresenter.hasRemovedItems(collections);
 
@@ -59,7 +61,7 @@ test('Test_HasAddedItems_TestAnimals_ExpectTrue', () => {
 
 
 test('Test_HasReducedVisibility_TestAnimals_ExpectTrue', () => {
-   const collections = { animals: [{ species: 'African Lion' }] };
+   const collections = { animals: [{ species: AFRICAN_LION }] };
 
    const hasReduced = WizardDiffPresenter.hasReducedVisibility(collections);
 
@@ -77,7 +79,7 @@ test('Test_HasImprovedVisibility_TestEmptyAnimals_ExpectFalse', () => {
 
 
 test('Test_HasImprovedVisibility_TestAnimals_ExpectTrue', () => {
-   const collections = { animals: [{ species: 'African Lion' }] };
+   const collections = { animals: [{ species: AFRICAN_LION }] };
 
    const hasImproved = WizardDiffPresenter.hasImprovedVisibility(collections);
 
@@ -86,7 +88,7 @@ test('Test_HasImprovedVisibility_TestAnimals_ExpectTrue', () => {
 
 
 test('Test_HasUnscheduledItems_TestAnimals_ExpectTrue', () => {
-   const collections = { animals: [{ species: 'African Lion' }] };
+   const collections = { animals: [{ species: AFRICAN_LION }] };
 
    const hasUnscheduled = WizardDiffPresenter.hasUnscheduledItems(collections);
 
@@ -95,7 +97,7 @@ test('Test_HasUnscheduledItems_TestAnimals_ExpectTrue', () => {
 
 
 test('Test_HasUnscheduledItems_TestAttractions_ExpectTrue', () => {
-   const collections = { attractions: [{ name: 'Conservation Carousel' }] };
+   const collections = { attractions: [{ name: CONSERVATION_CAROUSEL }] };
 
    const hasUnscheduled = WizardDiffPresenter.hasUnscheduledItems(collections);
 
@@ -138,7 +140,7 @@ test('Test_IsValidatedItineraryEmpty_TestEmptyCollections_ExpectTrue', () => {
 
 test('Test_IsValidatedItineraryEmpty_TestAnimals_ExpectFalse', () => {
    const itinerary = {
-      animals: [{ species: 'African Lion' }],
+      animals: [{ species: AFRICAN_LION }],
    };
 
    const isEmpty = WizardDiffPresenter.isValidatedItineraryEmpty(itinerary);

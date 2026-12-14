@@ -16,6 +16,8 @@ import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+
 installDomTestHooks();
 
 
@@ -86,7 +88,7 @@ test('Test_CreateMapBannerSet_TestFragments_ExpectBannerKeys', () => {
 
 test('Test_CreateAnimalCardClickHandler_TestAnimal_ExpectOpened', () => {
    const openedAnimals = [];
-   const animal = { type: ItemType.ANIMAL, species: 'African Lion' };
+   const animal = { type: ItemType.ANIMAL, species: AFRICAN_LION };
    const handler = MapRuntimeFactory.createAnimalCardClickHandler({
       openFromAnimal: (item) => {
          openedAnimals.push(item);
@@ -115,8 +117,8 @@ test('Test_CreateAnimalCardClickHandler_TestReturnFocusFallback_ExpectPassedToOv
    const handler = MapRuntimeFactory.createAnimalCardClickHandler({
       openFromAnimal: (item, options) => calls.push(options),
    });
-   handler({ type: ItemType.ANIMAL, species: 'African Lion' }, { returnFocusFallback: pin });
-   handler({ type: ItemType.ANIMAL, species: 'African Lion' });
+   handler({ type: ItemType.ANIMAL, species: AFRICAN_LION }, { returnFocusFallback: pin });
+   handler({ type: ItemType.ANIMAL, species: AFRICAN_LION });
    handler({ type: ItemType.GUARDIANS_TALK }, { returnFocusFallback: pin });
    await Promise.resolve();
 

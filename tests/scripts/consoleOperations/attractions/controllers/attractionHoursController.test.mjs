@@ -10,15 +10,30 @@ import apiErrorTypeValues from '../../../../../shared/enums/apiErrorType.json' w
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const DATE_2026_07_29 = '2026-07-29';
+const DATE_2026_09_07 = '2026-09-07';
+const DATE_2026_10_25 = '2026-10-25';
+const FACE_PAINTING_CARICATURES_AND_HENNA_FRONT_GATES = 'Face Painting, Caricatures and Henna! - Front Gates';
+const TIME_10_00_AM = '10:00 AM';
+const TIME_11_00_AM = '11:00 AM';
+const TIME_4_00_PM = '4:00 PM';
+const TIME_4_30_PM = '4:30 PM';
+const TIME_5_00_PM = '5:00 PM';
+const TIME_6_00_PM = '6:00 PM';
+const TIME_8_00_AM = '8:00 AM';
+const TIME_8_00_PM = '8:00 PM';
+const TIME_9_30_AM = '9:30 AM';
+
 installDomTestHooks();
 
 const WEEKDAY_BOUNDS = {
-   openTime: '9:30 AM',
-   closeTime: '6:00 PM',
+   openTime: TIME_9_30_AM,
+   closeTime: TIME_6_00_PM,
 };
 
 const WEEKEND_BOUNDS = {
-   openTime: '9:30 AM',
+   openTime: TIME_9_30_AM,
    closeTime: '7:00 PM',
 };
 
@@ -62,15 +77,15 @@ function _createStatusEl() {
 
 function _createController(overrides = {}) {
    return AttractionHoursController.createAttractionHoursScheduleController({
-      attractionEl: _createField('Conservation Carousel'),
+      attractionEl: _createField(CONSERVATION_CAROUSEL),
       startDateEl: _createField(),
       endDateEl: _createField(),
-      weekdayStartTimeEl: _createField('10:00 AM'),
-      weekdayEndTimeEl: _createField('4:00 PM'),
-      weekendHolidayStartTimeEl: _createField('10:00 AM'),
-      weekendHolidayEndTimeEl: _createField('5:00 PM'),
+      weekdayStartTimeEl: _createField(TIME_10_00_AM),
+      weekdayEndTimeEl: _createField(TIME_4_00_PM),
+      weekendHolidayStartTimeEl: _createField(TIME_10_00_AM),
+      weekendHolidayEndTimeEl: _createField(TIME_5_00_PM),
       statusEl: _createStatusEl(),
-      loadAttractions: async () => [ 'Conservation Carousel' ],
+      loadAttractions: async () => [ CONSERVATION_CAROUSEL ],
       loadTimeBounds: async () => ( {
          success: true,
          weekday: WEEKDAY_BOUNDS,
@@ -109,8 +124,8 @@ test('Test_CreateAttractionHoursScheduleController_TestMissingAttraction_ExpectV
 
 test('Test_CreateAttractionHoursScheduleController_TestWeekdayOrder_ExpectValidationError', () => {
    const controller = _createController({
-      weekdayStartTimeEl: { value: '4:00 PM' },
-      weekdayEndTimeEl: { value: '10:00 AM' },
+      weekdayStartTimeEl: { value: TIME_4_00_PM },
+      weekdayEndTimeEl: { value: TIME_10_00_AM },
    });
 
    assert.equal(
@@ -122,8 +137,8 @@ test('Test_CreateAttractionHoursScheduleController_TestWeekdayOrder_ExpectValida
 
 test('Test_CreateAttractionHoursScheduleController_TestWeekendOrder_ExpectValidationError', () => {
    const controller = _createController({
-      weekendHolidayStartTimeEl: { value: '5:00 PM' },
-      weekendHolidayEndTimeEl: { value: '10:00 AM' },
+      weekendHolidayStartTimeEl: { value: TIME_5_00_PM },
+      weekendHolidayEndTimeEl: { value: TIME_10_00_AM },
    });
 
    assert.equal(
@@ -142,10 +157,10 @@ test('Test_CreateAttractionHoursScheduleController_TestValidPayload_ExpectAccept
 
 test('Test_CreateAttractionHoursScheduleController_TestOutOfBoundsTimes_ExpectNoClientValidation', () => {
    const controller = _createController({
-      weekdayStartTimeEl: _createField('8:00 AM'),
-      weekdayEndTimeEl: _createField('8:00 PM'),
-      weekendHolidayStartTimeEl: _createField('8:00 AM'),
-      weekendHolidayEndTimeEl: _createField('8:00 PM'),
+      weekdayStartTimeEl: _createField(TIME_8_00_AM),
+      weekdayEndTimeEl: _createField(TIME_8_00_PM),
+      weekendHolidayStartTimeEl: _createField(TIME_8_00_AM),
+      weekendHolidayEndTimeEl: _createField(TIME_8_00_PM),
    });
 
    assert.equal(controller.validateForm(controller.getFormValues()), null);
@@ -189,10 +204,10 @@ test('Test_CreateAttractionHoursScheduleController_TestShow_ExpectPickerBounds',
    assert.deepEqual(
       applied.filter((entry) => entry.property === 'minTime'),
       [
-         { property: 'minTime', value: '9:30 AM' },
-         { property: 'minTime', value: '9:30 AM' },
-         { property: 'minTime', value: '9:30 AM' },
-         { property: 'minTime', value: '9:30 AM' },
+         { property: 'minTime', value: TIME_9_30_AM },
+         { property: 'minTime', value: TIME_9_30_AM },
+         { property: 'minTime', value: TIME_9_30_AM },
+         { property: 'minTime', value: TIME_9_30_AM },
       ]
    );
 });
@@ -210,10 +225,10 @@ test('Test_CreateAttractionHoursScheduleController_TestEndDateChange_ExpectBound
       loadTimeBounds: async ({ scheduleEndDate } = {}) => ( {
          success: true,
          weekday: {
-            openTime: '9:30 AM',
-            closeTime: scheduleEndDate === '2026-10-25'
-               ? '4:30 PM'
-               : '6:00 PM',
+            openTime: TIME_9_30_AM,
+            closeTime: scheduleEndDate === DATE_2026_10_25
+               ? TIME_4_30_PM
+               : TIME_6_00_PM,
          },
          weekendHoliday: WEEKEND_BOUNDS,
       } ),
@@ -227,10 +242,10 @@ test('Test_CreateAttractionHoursScheduleController_TestEndDateChange_ExpectBound
    });
 
    await controller.show();
-   endDateEl.value = '2026-10-25';
+   endDateEl.value = DATE_2026_10_25;
    await endDateEl.listeners.change?.();
 
-   assert.deepEqual(boundCloses, [ '6:00 PM', '4:30 PM' ]);
+   assert.deepEqual(boundCloses, [ TIME_6_00_PM, TIME_4_30_PM ]);
 });
 
 
@@ -238,13 +253,13 @@ test('Test_CreateAttractionHoursScheduleController_TestSubmit_ExpectBackendPaylo
    const savedPayloads = [];
    const statusEl = _createStatusEl();
    const controller = _createController({
-      attractionEl: _createField('Face Painting, Caricatures and Henna! - Front Gates'),
-      startDateEl: _createField('2026-07-29'),
-      endDateEl: _createField('2026-09-07'),
-      weekdayStartTimeEl: _createField('11:00 AM'),
-      weekdayEndTimeEl: _createField('4:00 PM'),
-      weekendHolidayStartTimeEl: _createField('11:00 AM'),
-      weekendHolidayEndTimeEl: _createField('5:00 PM'),
+      attractionEl: _createField(FACE_PAINTING_CARICATURES_AND_HENNA_FRONT_GATES),
+      startDateEl: _createField(DATE_2026_07_29),
+      endDateEl: _createField(DATE_2026_09_07),
+      weekdayStartTimeEl: _createField(TIME_11_00_AM),
+      weekdayEndTimeEl: _createField(TIME_4_00_PM),
+      weekendHolidayStartTimeEl: _createField(TIME_11_00_AM),
+      weekendHolidayEndTimeEl: _createField(TIME_5_00_PM),
       statusEl,
       saveSchedule: async (payload) => {
          savedPayloads.push(payload);
@@ -259,13 +274,13 @@ test('Test_CreateAttractionHoursScheduleController_TestSubmit_ExpectBackendPaylo
 
    assert.deepEqual(savedPayloads, [
       {
-         attraction: 'Face Painting, Caricatures and Henna! - Front Gates',
-         scheduleStartDate: '2026-07-29',
-         scheduleEndDate: '2026-09-07',
-         weekdayStartTime: '11:00 AM',
-         weekdayEndTime: '4:00 PM',
-         weekendHolidayStartTime: '11:00 AM',
-         weekendHolidayEndTime: '5:00 PM',
+         attraction: FACE_PAINTING_CARICATURES_AND_HENNA_FRONT_GATES,
+         scheduleStartDate: DATE_2026_07_29,
+         scheduleEndDate: DATE_2026_09_07,
+         weekdayStartTime: TIME_11_00_AM,
+         weekdayEndTime: TIME_4_00_PM,
+         weekendHolidayStartTime: TIME_11_00_AM,
+         weekendHolidayEndTime: TIME_5_00_PM,
       },
    ]);
 });
@@ -341,7 +356,7 @@ test('Test_CreateAttractionHoursScheduleController_TestBoundsFailureHideOverlapA
       saveSchedule: async () => ({ success: false }),
       replaceScheduleOverlaps: async () => ({
          success: true,
-         attraction: 'Conservation Carousel',
+         attraction: CONSERVATION_CAROUSEL,
       }),
    });
    await overlapReplace.submit();
@@ -389,7 +404,7 @@ test('Test_CreateAttractionHoursScheduleController_TestBoundsFailureHideOverlapA
       submitButtonEl,
       startDateEl,
       panelEl: createDomNode('div'),
-      saveSchedule: async () => ({ success: true, attraction: 'Conservation Carousel' }),
+      saveSchedule: async () => ({ success: true, attraction: CONSERVATION_CAROUSEL }),
    });
    showButtonEl.listeners.click?.();
    cancelButtonEl.listeners.click?.();
@@ -407,12 +422,12 @@ test('Test_ApplyScheduleTimePickerBounds_TestSetAndClear_ExpectLimits', () => {
    };
 
    ConsoleDateFactory.applyScheduleTimePickerBounds(picker, {
-      openTime: '9:30 AM',
-      closeTime: '6:00 PM',
+      openTime: TIME_9_30_AM,
+      closeTime: TIME_6_00_PM,
    });
 
-   assert.equal(values.minTime, '9:30 AM');
-   assert.equal(values.maxTime, '6:00 PM');
+   assert.equal(values.minTime, TIME_9_30_AM);
+   assert.equal(values.maxTime, TIME_6_00_PM);
 
    ConsoleDateFactory.applyScheduleTimePickerBounds(picker, null);
 

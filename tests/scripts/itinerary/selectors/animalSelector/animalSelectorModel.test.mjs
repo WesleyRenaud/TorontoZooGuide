@@ -10,6 +10,14 @@ import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/sched
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion';
+const AFRICAN_SAVANNA = 'African Savanna';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const MARABOU_STORK = 'Marabou Stork';
+const RED_RIVER_HOG = 'Red River Hog';
+const WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla';
+const WHITE_RHINO_VIEWING = 'White Rhino Viewing';
 
 test('Test_GetAnimalEnclosureName_TestIndoor_ExpectName', () => {
    const enclosureName = 'Indoor';
@@ -32,7 +40,7 @@ test('Test_GetAnimalEnclosureName_TestOutdoor_ExpectName', () => {
 
 
 test('Test_GetAnimalEnclosureName_TestViewing_ExpectName', () => {
-   const enclosureName = 'White Rhino Viewing';
+   const enclosureName = WHITE_RHINO_VIEWING;
    const row = { enclosure_name: enclosureName };
 
    const name = AnimalSelectorModel.getAnimalEnclosureName(row);
@@ -88,9 +96,9 @@ test('Test_GetAnimalEnclosureName_TestMissing_ExpectNull', () => {
 
 
 test('Test_GetAnimalId_TestSpeciesExhibitAndEnclosure_ExpectJoined', () => {
-   const species = 'Marabou Stork';
-   const exhibit = 'Africa Savanna';
-   const enclosureName = 'White Rhino Viewing';
+   const species = MARABOU_STORK;
+   const exhibit = AFRICA_SAVANNA;
+   const enclosureName = WHITE_RHINO_VIEWING;
    const row = { species, exhibit, enclosure_name: enclosureName };
 
    const animalId = AnimalSelectorModel.getAnimalId(row);
@@ -100,8 +108,8 @@ test('Test_GetAnimalId_TestSpeciesExhibitAndEnclosure_ExpectJoined', () => {
 
 
 test('Test_GetAnimalId_TestSpeciesAndExhibit_ExpectJoined', () => {
-   const species = 'African Lion';
-   const exhibit = 'African Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICAN_SAVANNA;
    const row = { species, exhibit };
 
    const animalId = AnimalSelectorModel.getAnimalId(row);
@@ -111,8 +119,8 @@ test('Test_GetAnimalId_TestSpeciesAndExhibit_ExpectJoined', () => {
 
 
 test('Test_GetAnimalTitleLine_TestSpeciesOnly_ExpectSpecies', () => {
-   const species = 'African Lion';
-   const exhibit = 'African Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICAN_SAVANNA;
    const row = { species, exhibit };
 
    const title = AnimalSelectorModel.getAnimalTitleLine(row);
@@ -122,8 +130,8 @@ test('Test_GetAnimalTitleLine_TestSpeciesOnly_ExpectSpecies', () => {
 
 
 test('Test_GetAnimalSubtitle_TestExhibit_ExpectExhibit', () => {
-   const species = 'African Lion';
-   const exhibit = 'African Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICAN_SAVANNA;
    const row = { species, exhibit };
 
    const subtitle = AnimalSelectorModel.getAnimalSubtitle(row);
@@ -133,9 +141,9 @@ test('Test_GetAnimalSubtitle_TestExhibit_ExpectExhibit', () => {
 
 
 test('Test_GetAnimalTitleLine_TestEnclosure_ExpectSpeciesAndEnclosure', () => {
-   const species = 'Marabou Stork';
-   const exhibit = 'Africa Savanna';
-   const enclosureName = 'White Rhino Viewing';
+   const species = MARABOU_STORK;
+   const exhibit = AFRICA_SAVANNA;
+   const enclosureName = WHITE_RHINO_VIEWING;
    const row = {
       species,
       exhibit,
@@ -150,9 +158,9 @@ test('Test_GetAnimalTitleLine_TestEnclosure_ExpectSpeciesAndEnclosure', () => {
 
 
 test('Test_GetAnimalSubtitle_TestEnclosureRow_ExpectExhibit', () => {
-   const species = 'Marabou Stork';
-   const exhibit = 'Africa Savanna';
-   const enclosureName = 'White Rhino Viewing';
+   const species = MARABOU_STORK;
+   const exhibit = AFRICA_SAVANNA;
+   const enclosureName = WHITE_RHINO_VIEWING;
    const row = {
       species,
       exhibit,
@@ -167,8 +175,8 @@ test('Test_GetAnimalSubtitle_TestEnclosureRow_ExpectExhibit', () => {
 
 
 test('Test_GetAnimalTitleLine_TestOutdoorWithoutEnclosure_ExpectSpecies', () => {
-   const species = 'Red River Hog';
-   const exhibit = 'African Rainforest Pavilion';
+   const species = RED_RIVER_HOG;
+   const exhibit = AFRICAN_RAINFOREST_PAVILION;
    const row = {
       species,
       exhibit,
@@ -182,8 +190,8 @@ test('Test_GetAnimalTitleLine_TestOutdoorWithoutEnclosure_ExpectSpecies', () => 
 
 
 test('Test_GetAnimalSubtitle_TestOutdoorWithoutEnclosure_ExpectExhibit', () => {
-   const species = 'Red River Hog';
-   const exhibit = 'African Rainforest Pavilion';
+   const species = RED_RIVER_HOG;
+   const exhibit = AFRICAN_RAINFOREST_PAVILION;
    const row = {
       species,
       exhibit,
@@ -197,8 +205,8 @@ test('Test_GetAnimalSubtitle_TestOutdoorWithoutEnclosure_ExpectExhibit', () => {
 
 
 test('Test_GetAnimalTitleLine_TestIndoorEnclosure_ExpectSpeciesAndEnclosure', () => {
-   const species = 'Western Lowland Gorilla';
-   const exhibit = 'African Rainforest Pavilion';
+   const species = WESTERN_LOWLAND_GORILLA;
+   const exhibit = AFRICAN_RAINFOREST_PAVILION;
    const enclosureName = 'Indoor';
    const row = {
       species,
@@ -214,8 +222,8 @@ test('Test_GetAnimalTitleLine_TestIndoorEnclosure_ExpectSpeciesAndEnclosure', ()
 
 
 test('Test_GetAnimalSubtitle_TestIndoorEnclosure_ExpectExhibit', () => {
-   const species = 'Western Lowland Gorilla';
-   const exhibit = 'African Rainforest Pavilion';
+   const species = WESTERN_LOWLAND_GORILLA;
+   const exhibit = AFRICAN_RAINFOREST_PAVILION;
    const enclosureName = 'Indoor';
    const row = {
       species,
@@ -231,8 +239,8 @@ test('Test_GetAnimalSubtitle_TestIndoorEnclosure_ExpectExhibit', () => {
 
 
 test('Test_BuildAnimalImageSrc_TestSpeciesAndExhibit_ExpectPath', () => {
-   const species = 'African Lion';
-   const exhibit = 'African Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICAN_SAVANNA;
    const row = { species, exhibit, enclosure_type: 'Outdoor', likelihood: 75 };
 
    const imageSrc = AnimalSelectorModel.buildAnimalImageSrc(row);
@@ -245,8 +253,8 @@ test('Test_BuildAnimalImageSrc_TestSpeciesAndExhibit_ExpectPath', () => {
 
 
 test('Test_MakeAnimalSelection_TestRow_ExpectSelection', () => {
-   const species = 'African Lion';
-   const exhibit = 'African Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICAN_SAVANNA;
    const row = { species, exhibit, enclosure_type: 'Outdoor', likelihood: 75 };
 
    const selection = AnimalSelectorModel.makeAnimalSelection(row);
@@ -329,7 +337,7 @@ test('Test_BuildAnimalImageSrc_TestMissingSpecies_ExpectNull', () => {
 
 
 test('Test_BuildOffDisplayWarningMessage_TestUnknownLikelihood_ExpectUnknownCopy', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const row = { species, likelihood: 'na' };
 
    const message = AnimalSelectorModel.buildOffDisplayWarningMessage(row);
@@ -342,7 +350,7 @@ test('Test_BuildOffDisplayWarningMessage_TestUnknownLikelihood_ExpectUnknownCopy
 
 
 test('Test_BuildOffDisplayWarningMessage_TestMissingLikelihood_ExpectZeroPercentCopy', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const row = { species };
 
    const message = AnimalSelectorModel.buildOffDisplayWarningMessage(row);
@@ -359,7 +367,7 @@ test('Test_BuildOffDisplayWarningMessage_TestMissingLikelihood_ExpectZeroPercent
 
 
 test('Test_BuildOffDisplayWarningMessage_TestLowLikelihood_ExpectPercentCopy', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const likelihood = 55;
    const row = { species, likelihood };
 
@@ -386,7 +394,7 @@ test('Test_BuildOffDisplayWarningMessage_TestMissingSpecies_ExpectFallback', () 
 
 
 test('Test_MigrateStoredAnimals_TestLegacyEntries_ExpectNormalized', () => {
-   const lion = 'African Lion';
+   const lion = AFRICAN_LION;
    const tiger = 'Amur Tiger';
    const tigerExhibit = 'Eurasia Wilds';
    const tigerImage = '../images/tiger.png';

@@ -7,6 +7,11 @@ import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/sched
 import { StorageKeys } from '../../../../../scripts/itinerary/storageKeys.js';
 import { createLocalStorageMock } from '../../../helpers/localStorageMock.mjs';
 
+const AFRICAN_PENGUIN = 'African Penguin';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const EURASIA_WILDS = 'Eurasia Wilds';
+const MASAI_GIRAFFE = 'Masai Giraffe';
+
 beforeEach(() => {
    globalThis.localStorage = createLocalStorageMock();
 });
@@ -17,8 +22,8 @@ afterEach(() => {
 
 
 test('Test_LoadSelectedNames_TestWhitespaceAndNonStrings_ExpectTrimmedNames', () => {
-   const savanna = 'Africa Savanna';
-   const eurasia = 'Eurasia Wilds';
+   const savanna = AFRICA_SAVANNA;
+   const eurasia = EURASIA_WILDS;
    const count = 42;
    localStorage.setItem(
       StorageKeys.SELECTED_EXHIBITS_KEY,
@@ -32,8 +37,8 @@ test('Test_LoadSelectedNames_TestWhitespaceAndNonStrings_ExpectTrimmedNames', ()
 
 
 test('Test_SaveSelectedNames_TestWhitespaceEntries_ExpectNormalizedPersist', () => {
-   const savanna = 'Africa Savanna';
-   const eurasia = 'Eurasia Wilds';
+   const savanna = AFRICA_SAVANNA;
+   const eurasia = EURASIA_WILDS;
 
    RegionStorageStore.saveSelectedNames(
       StorageKeys.SELECTED_EXHIBITS_KEY,
@@ -48,8 +53,8 @@ test('Test_SaveSelectedNames_TestWhitespaceEntries_ExpectNormalizedPersist', () 
 
 
 test('Test_AddRemovedAnimalKey_TestKeys_ExpectNormalized', () => {
-   const penguin = { species: 'African Penguin', exhibit: 'Africa Savanna' };
-   const giraffe = { species: 'Masai Giraffe', exhibit: 'Africa Savanna' };
+   const penguin = { species: AFRICAN_PENGUIN, exhibit: AFRICA_SAVANNA };
+   const giraffe = { species: MASAI_GIRAFFE, exhibit: AFRICA_SAVANNA };
 
    RegionStorageStore.addRemovedAnimalKey(
       [penguin.species, penguin.exhibit].join(ScheduleItemKeySeparator.VALUE)
@@ -66,8 +71,8 @@ test('Test_AddRemovedAnimalKey_TestKeys_ExpectNormalized', () => {
 
 
 test('Test_RestoreRemovedAnimalKey_TestKnownKey_ExpectRemoved', () => {
-   const penguin = { species: 'African Penguin', exhibit: 'Africa Savanna' };
-   const giraffe = { species: 'Masai Giraffe', exhibit: 'Africa Savanna' };
+   const penguin = { species: AFRICAN_PENGUIN, exhibit: AFRICA_SAVANNA };
+   const giraffe = { species: MASAI_GIRAFFE, exhibit: AFRICA_SAVANNA };
    RegionStorageStore.addRemovedAnimalKey(
       [penguin.species, penguin.exhibit].join(ScheduleItemKeySeparator.VALUE)
    );
@@ -87,7 +92,7 @@ test('Test_RestoreRemovedAnimalKey_TestKnownKey_ExpectRemoved', () => {
 
 
 test('Test_RestoreRemovedAnimalKey_TestUnknownKey_ExpectUnchanged', () => {
-   const giraffe = { species: 'Masai Giraffe', exhibit: 'Africa Savanna' };
+   const giraffe = { species: MASAI_GIRAFFE, exhibit: AFRICA_SAVANNA };
    RegionStorageStore.addRemovedAnimalKey(
       [giraffe.species, giraffe.exhibit].join(ScheduleItemKeySeparator.VALUE)
    );
@@ -104,7 +109,7 @@ test('Test_RestoreRemovedAnimalKey_TestUnknownKey_ExpectUnchanged', () => {
 
 
 test('Test_ClearRemovedAnimalKeys_TestPresent_ExpectEmpty', () => {
-   const giraffe = { species: 'Masai Giraffe', exhibit: 'Africa Savanna' };
+   const giraffe = { species: MASAI_GIRAFFE, exhibit: AFRICA_SAVANNA };
    RegionStorageStore.addRemovedAnimalKey(
       [giraffe.species, giraffe.exhibit].join(ScheduleItemKeySeparator.VALUE)
    );
@@ -125,9 +130,9 @@ test('Test_AddRemovedAnimalKey_TestBlankKeys_ExpectIgnored', () => {
 
 
 test('Test_ClearRemovedAnimalKeysForExhibit_TestMixedExhibits_ExpectOnlyTargetDropped', () => {
-   const penguin = { species: 'African Penguin', exhibit: 'Africa Savanna' };
-   const giraffe = { species: 'Masai Giraffe', exhibit: 'Africa Savanna' };
-   const tiger = { species: 'Amur Tiger', exhibit: 'Eurasia Wilds' };
+   const penguin = { species: AFRICAN_PENGUIN, exhibit: AFRICA_SAVANNA };
+   const giraffe = { species: MASAI_GIRAFFE, exhibit: AFRICA_SAVANNA };
+   const tiger = { species: 'Amur Tiger', exhibit: EURASIA_WILDS };
    RegionStorageStore.addRemovedAnimalKey(
       [penguin.species, penguin.exhibit].join(ScheduleItemKeySeparator.VALUE)
    );
@@ -148,7 +153,7 @@ test('Test_ClearRemovedAnimalKeysForExhibit_TestMixedExhibits_ExpectOnlyTargetDr
 
 
 test('Test_ClearRemovedAnimalKeysForExhibit_TestBlankExhibit_ExpectNoOp', () => {
-   const penguin = { species: 'African Penguin', exhibit: 'Africa Savanna' };
+   const penguin = { species: AFRICAN_PENGUIN, exhibit: AFRICA_SAVANNA };
    RegionStorageStore.addRemovedAnimalKey(
       [penguin.species, penguin.exhibit].join(ScheduleItemKeySeparator.VALUE)
    );

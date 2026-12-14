@@ -14,6 +14,10 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const TIME_10_00 = '10:00';
+const TIME_10_30 = '10:30';
+const TIME_9_30 = '9:30';
+
 function _createElement(tag, className, text) {
    const el = document.createElement(tag);
    if (className) el.className = className;
@@ -223,9 +227,9 @@ test('Test_AppendScheduleActionButtons_TestNoHandlers_ExpectEmpty', (t) => {
 
 
 test('Test_BuildTimelineSlotStarts_TestCloseAppended_ExpectSorted', () => {
-   const firstSlot = ZooClockTimeHelper.parseMinutes('9:30');
-   const secondSlot = ZooClockTimeHelper.parseMinutes('10:00');
-   const closeMinutes = ZooClockTimeHelper.parseMinutes('10:30');
+   const firstSlot = ZooClockTimeHelper.parseMinutes(TIME_9_30);
+   const secondSlot = ZooClockTimeHelper.parseMinutes(TIME_10_00);
+   const closeMinutes = ZooClockTimeHelper.parseMinutes(TIME_10_30);
 
    const slotStarts = DayPlannerPreviewBuilder.buildTimelineSlotStarts(
       [firstSlot, secondSlot],
@@ -237,9 +241,9 @@ test('Test_BuildTimelineSlotStarts_TestCloseAppended_ExpectSorted', () => {
 
 
 test('Test_BuildTimelineSlotStarts_TestCloseAlreadyPresent_ExpectUnchanged', () => {
-   const firstSlot = ZooClockTimeHelper.parseMinutes('9:30');
-   const secondSlot = ZooClockTimeHelper.parseMinutes('10:00');
-   const closeMinutes = ZooClockTimeHelper.parseMinutes('10:30');
+   const firstSlot = ZooClockTimeHelper.parseMinutes(TIME_9_30);
+   const secondSlot = ZooClockTimeHelper.parseMinutes(TIME_10_00);
+   const closeMinutes = ZooClockTimeHelper.parseMinutes(TIME_10_30);
    const slotStarts = [firstSlot, secondSlot, closeMinutes];
 
    const result = DayPlannerPreviewBuilder.buildTimelineSlotStarts(slotStarts, closeMinutes);

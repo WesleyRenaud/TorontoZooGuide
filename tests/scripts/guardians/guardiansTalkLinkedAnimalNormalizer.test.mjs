@@ -3,9 +3,10 @@ import test from 'node:test';
 
 import { GuardiansTalkLinkedAnimalNormalizer } from '../../../scripts/guardians/guardiansTalkLinkedAnimalNormalizer.js';
 
+const AFRICAN_LION = 'African Lion';
 
 test('Test_NormalizeGuardiansTalkLinkedAnimals_TestValidRows_ExpectTrimmed', () => {
-   const lion = 'African Lion';
+   const lion = AFRICAN_LION;
    const savanna = 'African Savanna';
    const tiger = 'Amur Tiger';
    const eurasia = 'Eurasia';
@@ -25,7 +26,7 @@ test('Test_NormalizeGuardiansTalkLinkedAnimals_TestValidRows_ExpectTrimmed', () 
 
 test('Test_NormalizeGuardiansTalkLinkedAnimals_TestIncompleteRows_ExpectFiltered', () => {
    const rows = [
-      { species: 'African Lion', exhibit: '' },
+      { species: AFRICAN_LION, exhibit: '' },
       { species: '', exhibit: 'Eurasia' },
       null,
       'skip',

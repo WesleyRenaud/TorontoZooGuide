@@ -8,9 +8,15 @@ import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineL
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 import { Strings } from '../../../../../scripts/strings.js';
 
+const AFRICAN_LION = 'African Lion';
+const LAKE_MALAWI_CICHLID = 'Lake Malawi Cichlid';
+const MARABOU_STORK_SAVANNA_OVERLOOK = 'Marabou Stork • Savanna Overlook';
+const MASAI_GIRAFFE = 'Masai Giraffe';
+const TIME_10_00 = '10:00';
+const TIME_9_30 = '9:30';
 
 test('Test_GetScheduledItemEndMinutes_TestParsedEnd_ExpectEndMinutes', () => {
-   const startMinutes = ZooClockTimeHelper.parseMinutes('10:00');
+   const startMinutes = ZooClockTimeHelper.parseMinutes(TIME_10_00);
    const endMinutes = ZooClockTimeHelper.parseMinutes('10:15');
    const scheduledItem = {
       startMinutes,
@@ -26,7 +32,7 @@ test('Test_GetScheduledItemEndMinutes_TestParsedEnd_ExpectEndMinutes', () => {
 
 test('Test_GetScheduledItemEndMinutes_TestMissingEnd_ExpectNaN', () => {
    const scheduledItem = {
-      startMinutes: ZooClockTimeHelper.parseMinutes('10:00'),
+      startMinutes: ZooClockTimeHelper.parseMinutes(TIME_10_00),
       maximumDuration: 8,
    };
 
@@ -37,8 +43,8 @@ test('Test_GetScheduledItemEndMinutes_TestMissingEnd_ExpectNaN', () => {
 
 
 test('Test_GetScheduledItemTimeRange_TestStartAndEnd_ExpectRange', () => {
-   const startMinutes = ZooClockTimeHelper.parseMinutes('9:30');
-   const endMinutes = ZooClockTimeHelper.parseMinutes('10:00');
+   const startMinutes = ZooClockTimeHelper.parseMinutes(TIME_9_30);
+   const endMinutes = ZooClockTimeHelper.parseMinutes(TIME_10_00);
    const scheduledItem = { startMinutes, endMinutes };
 
    const range = ScheduledPillChecker.getScheduledItemTimeRange(scheduledItem);
@@ -51,7 +57,7 @@ test('Test_GetScheduledItemTimeRange_TestStartAndEnd_ExpectRange', () => {
 
 
 test('Test_GetScheduledPillVisualBand_TestShortVisit_ExpectMinDisplaySpan', () => {
-   const startMinutes = ZooClockTimeHelper.parseMinutes('9:30');
+   const startMinutes = ZooClockTimeHelper.parseMinutes(TIME_9_30);
    const durationMinutes = 2;
    const scheduledItem = makeScheduledItem('Capybara', startMinutes, durationMinutes, startMinutes);
 
@@ -65,7 +71,7 @@ test('Test_GetScheduledPillVisualBand_TestShortVisit_ExpectMinDisplaySpan', () =
 
 
 test('Test_GetScheduledPillVisualBand_TestClusteredSummary_ExpectSpan', () => {
-   const firstStart = ZooClockTimeHelper.parseMinutes('9:30');
+   const firstStart = ZooClockTimeHelper.parseMinutes(TIME_9_30);
    const secondStart = ZooClockTimeHelper.parseMinutes('9:35');
    const durationMinutes = 2;
 
@@ -82,7 +88,7 @@ test('Test_GetScheduledPillVisualBand_TestClusteredSummary_ExpectSpan', () => {
 
 
 test('Test_FormatScheduledPillGroupLabel_TestSingleViewingSpot_ExpectLabel', () => {
-   const label = 'Marabou Stork • Savanna Overlook';
+   const label = MARABOU_STORK_SAVANNA_OVERLOOK;
    const items = [{ label }];
 
    const groupLabel = ScheduledPillChecker.formatScheduledPillGroupLabel(items);
@@ -92,7 +98,7 @@ test('Test_FormatScheduledPillGroupLabel_TestSingleViewingSpot_ExpectLabel', () 
 
 
 test('Test_FormatScheduledPillGroupLabel_TestTwoViewingSpots_ExpectCounted', () => {
-   const firstLabel = 'Marabou Stork • Savanna Overlook';
+   const firstLabel = MARABOU_STORK_SAVANNA_OVERLOOK;
    const items = [
       { label: firstLabel },
       { label: 'Southern Ground Hornbill • Savanna Overlook' },
@@ -108,7 +114,7 @@ test('Test_FormatScheduledPillGroupLabel_TestTwoViewingSpots_ExpectCounted', () 
 
 
 test('Test_FormatScheduledPillGroupLabel_TestSingleAnimal_ExpectLabel', () => {
-   const label = 'African Lion';
+   const label = AFRICAN_LION;
    const items = [{ label }];
 
    const groupLabel = ScheduledPillChecker.formatScheduledPillGroupLabel(items);
@@ -118,7 +124,7 @@ test('Test_FormatScheduledPillGroupLabel_TestSingleAnimal_ExpectLabel', () => {
 
 
 test('Test_FormatScheduledPillGroupLabel_TestTwoAnimals_ExpectCounted', () => {
-   const firstLabel = 'African Lion';
+   const firstLabel = AFRICAN_LION;
    const items = [
       { label: firstLabel },
       { label: 'Cheetah' },
@@ -134,9 +140,9 @@ test('Test_FormatScheduledPillGroupLabel_TestTwoAnimals_ExpectCounted', () => {
 
 
 test('Test_FormatScheduledPillGroupLabel_TestLongestVisit_ExpectPreferred', () => {
-   const giraffe = 'Masai Giraffe';
+   const giraffe = MASAI_GIRAFFE;
    const items = [
-      { label: 'Lake Malawi Cichlid', maximumDuration: 2 },
+      { label: LAKE_MALAWI_CICHLID, maximumDuration: 2 },
       { label: giraffe, maximumDuration: TimelineLayoutConstants.TIMELINE_SLOT_MINUTES },
    ];
 
@@ -150,7 +156,7 @@ test('Test_FormatScheduledPillGroupLabel_TestLongestVisit_ExpectPreferred', () =
 
 
 test('Test_GetScheduledItemMaximumDuration_TestEndMinusStart_ExpectDuration', () => {
-   const startMinutes = ZooClockTimeHelper.parseMinutes('10:00');
+   const startMinutes = ZooClockTimeHelper.parseMinutes(TIME_10_00);
    const durationMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
    const scheduledItem = {
       startMinutes,
@@ -173,9 +179,9 @@ test('Test_FormatScheduledPillGroupLabel_TestEmpty_ExpectBlank', () => {
 
 
 test('Test_SortScheduledItemsForGroupDisplay_TestMaxDuration_ExpectOrdered', () => {
-   const giraffe = { label: 'Masai Giraffe', maximumDuration: TimelineLayoutConstants.TIMELINE_SLOT_MINUTES };
+   const giraffe = { label: MASAI_GIRAFFE, maximumDuration: TimelineLayoutConstants.TIMELINE_SLOT_MINUTES };
    const panda = { label: 'Red Panda', maximumDuration: 8 };
-   const cichlid = { label: 'Lake Malawi Cichlid', maximumDuration: 2 };
+   const cichlid = { label: LAKE_MALAWI_CICHLID, maximumDuration: 2 };
    const items = [cichlid, giraffe, panda];
 
    const sorted = ScheduledPillChecker.sortScheduledItemsForGroupDisplay(items);

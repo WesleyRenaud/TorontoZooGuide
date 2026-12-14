@@ -6,6 +6,12 @@ import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/schedule
 import { StorageKeys } from '../../../../scripts/itinerary/storageKeys.js';
 import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_06_20 = '2026-06-20';
+const EURASIA_WILDS = 'Eurasia Wilds';
+const RED_PANDA = 'Red Panda';
 const _animalsKey = 'animals';
 
 beforeEach(() => {
@@ -40,7 +46,7 @@ test('Test_HasUnsavedChanges_TestHasUnsavedChangesIsTrueAfterSelectingOnlyAVisit
       guardiansTalks: [],
       wildEncounters: [],
    });
-   const visitDate = '2026-06-15';
+   const visitDate = DATE_2026_06_15;
    wizard.applyValidationResult(visitDate, null);
 
    const hasChanges = wizard.hasUnsavedChanges();
@@ -57,7 +63,7 @@ test('Test_HasUnsavedChanges_TestHasUnsavedChangesIsTrueWhenSelectionsDifferFrom
       guardiansTalks: [],
       wildEncounters: [],
    });
-   const animal = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const animal = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    wizard.updateSelection(_animalsKey, [animal]);
 
    const hasChanges = wizard.hasUnsavedChanges();
@@ -67,10 +73,10 @@ test('Test_HasUnsavedChanges_TestHasUnsavedChangesIsTrueWhenSelectionsDifferFrom
 
 
 test('Test_HasUnsavedChanges_TestHasUnsavedChangesIsFalseWhenAnimalsMatchSemanticallyAfter_ExpectOk', () => {
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
    const wizard = ItineraryWizardStore.createItineraryWizardState({
-      date: '2026-06-15',
+      date: DATE_2026_06_15,
       animals: [{ species, exhibit }],
       attractions: [],
       guardiansTalks: [],
@@ -93,10 +99,10 @@ test('Test_HasUnsavedChanges_TestHasUnsavedChangesIsFalseWhenAnimalsMatchSemanti
 
 
 test('Test_HasUnsavedChanges_TestHasUnsavedChangesIgnoresRevisitingTheSameVisitDateOn_ExpectOk', () => {
-   const visitDate = '2026-06-15';
+   const visitDate = DATE_2026_06_15;
    const wizard = ItineraryWizardStore.createItineraryWizardState({
       date: visitDate,
-      animals: [{ species: 'Red Panda', exhibit: 'Eurasia Wilds' }],
+      animals: [{ species: RED_PANDA, exhibit: EURASIA_WILDS }],
       attractions: [],
       guardiansTalks: [],
       wildEncounters: [],
@@ -111,13 +117,13 @@ test('Test_HasUnsavedChanges_TestHasUnsavedChangesIgnoresRevisitingTheSameVisitD
 
 test('Test_HasUnsavedChanges_TestHasUnsavedChangesIsTrueWhenOnlyTheVisitDate_ExpectOk', () => {
    const wizard = ItineraryWizardStore.createItineraryWizardState({
-      date: '2026-06-15',
-      animals: [{ species: 'Red Panda', exhibit: 'Eurasia Wilds' }],
+      date: DATE_2026_06_15,
+      animals: [{ species: RED_PANDA, exhibit: EURASIA_WILDS }],
       attractions: [],
       guardiansTalks: [],
       wildEncounters: [],
    });
-   const nextDate = '2026-06-20';
+   const nextDate = DATE_2026_06_20;
    wizard.applyValidationResult(nextDate, null);
 
    const hasChanges = wizard.hasUnsavedChanges();
@@ -127,9 +133,9 @@ test('Test_HasUnsavedChanges_TestHasUnsavedChangesIsTrueWhenOnlyTheVisitDate_Exp
 
 
 test('Test_HasUnsavedChanges_TestHasUnsavedChangesStaysFalseAfterRevisitingDateAndAnimals_ExpectOk', () => {
-   const visitDate = '2026-06-15';
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const visitDate = DATE_2026_06_15;
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
    const wizard = ItineraryWizardStore.createItineraryWizardState({
       date: visitDate,
       animals: [{ species, exhibit }],
@@ -155,13 +161,13 @@ test('Test_HasUnsavedChanges_TestHasUnsavedChangesStaysFalseAfterRevisitingDateA
 
 test('Test_ApplyValidationResult_TestApplyValidationResultWithNullValidatedDoesNotMarkItinerary_ExpectOk', () => {
    const wizard = ItineraryWizardStore.createItineraryWizardState({
-      date: '2026-06-15',
-      animals: [{ species: 'African Lion', exhibit: 'Africa Savanna' }],
+      date: DATE_2026_06_15,
+      animals: [{ species: AFRICAN_LION, exhibit: AFRICA_SAVANNA }],
       attractions: [],
       guardiansTalks: [],
       wildEncounters: [],
    });
-   wizard.applyValidationResult('2026-06-20', null);
+   wizard.applyValidationResult(DATE_2026_06_20, null);
 
    const pending = wizard.consumePendingValidation();
 
@@ -171,8 +177,8 @@ test('Test_ApplyValidationResult_TestApplyValidationResultWithNullValidatedDoesN
 
 test('Test_HasUnsavedChanges_TestHasUnsavedChangesIsTrueWhenClearingANonEmpty_ExpectOk', () => {
    const wizard = ItineraryWizardStore.createItineraryWizardState({
-      date: '2026-06-15',
-      animals: [{ species: 'African Lion', exhibit: 'Africa Savanna' }],
+      date: DATE_2026_06_15,
+      animals: [{ species: AFRICAN_LION, exhibit: AFRICA_SAVANNA }],
       attractions: [],
       guardiansTalks: [],
       wildEncounters: [],
@@ -208,9 +214,9 @@ test('Test_Hydrates_TestHydratesAlsoTransportationAttractionsWhenOpeningWizardSt
 
 
 test('Test_UpdateSelection_TestPreserveOnInvalidRejected_ExpectNoPersist', () => {
-   const animal = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const animal = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const wizard = ItineraryWizardStore.createItineraryWizardState({
-      date: '2026-06-15',
+      date: DATE_2026_06_15,
       animals: [animal],
       attractions: [],
       guardiansTalks: [],
@@ -224,9 +230,9 @@ test('Test_UpdateSelection_TestPreserveOnInvalidRejected_ExpectNoPersist', () =>
 
 
 test('Test_DiscardChanges_TestRestoresInitialDraft_ExpectOk', () => {
-   const animal = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const animal = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const wizard = ItineraryWizardStore.createItineraryWizardState({
-      date: '2026-06-15',
+      date: DATE_2026_06_15,
       animals: [animal],
       attractions: [],
       guardiansTalks: [],
@@ -242,7 +248,7 @@ test('Test_DiscardChanges_TestRestoresInitialDraft_ExpectOk', () => {
 
 
 test('Test_UpdateVisitTimes_TestChangedTimes_ExpectUnsaved', () => {
-   const visitDate = '2026-06-15';
+   const visitDate = DATE_2026_06_15;
    const arrivalTime = '10:00 AM';
    const departureTime = '4:00 PM';
    const wizard = ItineraryWizardStore.createItineraryWizardState({

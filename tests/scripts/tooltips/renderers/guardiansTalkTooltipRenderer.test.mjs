@@ -7,11 +7,13 @@ import { GuardiansTalkTooltipRenderer } from '../../../../scripts/tooltips/rende
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const AMUR_TIGER_TALK = 'Amur Tiger Talk';
+
 installDomTestHooks();
 
 
 test('Test_CreateCard_TestGuardiansTalk_ExpectNamedCard', () => {
-   const name = 'Amur Tiger Talk';
+   const name = AMUR_TIGER_TALK;
    const location = 'Eurasia';
 
    const card = GuardiansTalkTooltipRenderer.createCard({
@@ -29,7 +31,7 @@ test('Test_CreateCard_TestGuardiansTalk_ExpectNamedCard', () => {
 
 test('Test_CreateCard_TestLinkedAnimal_ExpectSpeciesLinkTitle', () => {
    const original = GuardiansTalkLinkedAnimalOpener.getGuardiansTalkLinkedAnimal;
-   const name = 'Amur Tiger Talk';
+   const name = AMUR_TIGER_TALK;
    const location = 'Eurasia';
    GuardiansTalkLinkedAnimalOpener.getGuardiansTalkLinkedAnimal = () => ({
       species: 'Amur Tiger',

@@ -11,6 +11,11 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const AFRICA_SAVANNA = 'Africa Savanna';
+const LOAD_FAILED = 'load failed';
+const MUTATION_FAILED = 'mutation failed';
+const NEAR_CAFE = 'Near Cafe';
+
 installDomTestHooks();
 
 
@@ -25,7 +30,7 @@ test('Test_CreateEntityAlertFormController_TestShowAndSubmitSuccess_ExpectStatus
 
    ControllerHelper.loadOptionsAndShowPanel = async (options) => {
       activations.push(options.panelEl);
-      assert.equal(options.errorMessage, 'load failed');
+      assert.equal(options.errorMessage, LOAD_FAILED);
    };
    ControllerHelper.reloadOptions = async (options) => {
       options.resetForm?.();
@@ -71,7 +76,7 @@ test('Test_CreateEntityAlertFormController_TestShowAndSubmitSuccess_ExpectStatus
       loadOptions: async () => [],
       populateOptions: () => {},
       targetEl: exhibitEl,
-      loadErrorMessage: 'load failed',
+      loadErrorMessage: LOAD_FAILED,
       getFormValues: () => formValues,
       validateForm: () => null,
       submitAlert: async (payload) => {
@@ -100,7 +105,7 @@ test('Test_CreateEntityAlertFormController_TestValidationAndFailures_ExpectError
    ConsoleStatusPresenter.setStatus = (...args) => { statuses.push(args); };
    ControllerHelper.resetFormFields = () => {};
    ControllerHelper.hideConsolePanel = (args) => { hides.push(args); };
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -151,7 +156,7 @@ test('Test_CreateEntityAlertFormController_TestValidationAndFailures_ExpectError
    );
 
    statuses.length = 0;
-   formValues = { restroom: 'Near Cafe', message: '' };
+   formValues = { restroom: NEAR_CAFE, message: '' };
    await submitButtonEl.listeners.click();
    assert.ok(
       statuses.some((entry) => (
@@ -161,10 +166,10 @@ test('Test_CreateEntityAlertFormController_TestValidationAndFailures_ExpectError
    );
 
    statuses.length = 0;
-   formValues = { restroom: 'Near Cafe', message: 'Out of order' };
+   formValues = { restroom: NEAR_CAFE, message: 'Out of order' };
    submitAlert = async () => ({ success: false });
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    submitAlert = async () => { throw new Error('network'); };
@@ -210,7 +215,7 @@ test('Test_CreateEntityAlertFormController_TestReloadOptionsThrows_ExpectClearsF
       loadOptions: async () => [],
       populateOptions: () => {},
       targetEl: exhibitEl,
-      loadErrorMessage: 'load failed',
+      loadErrorMessage: LOAD_FAILED,
       getFormValues: () => ({ exhibit: 'Savanna', message: 'note' }),
       validateForm: () => null,
       submitAlert: async () => ({ success: true, exhibit: 'Savanna' }),
@@ -227,8 +232,8 @@ test('Test_CreateEntityAlertFormController_TestSpeciesLoaders_ExpectAutofillWire
    const autofillArgs = [];
    const speciesEl = document.createElement('input');
    const exhibitEl = document.createElement('select');
-   const loadOptions = async () => ['Africa Savanna'];
-   const loadOptionsForSpecies = async () => ['Africa Savanna'];
+   const loadOptions = async () => [AFRICA_SAVANNA];
+   const loadOptionsForSpecies = async () => [AFRICA_SAVANNA];
 
    AnimalExhibitAutofillController.createAnimalExhibitAutofillController = (args) => {
       autofillArgs.push(args);
@@ -248,7 +253,7 @@ test('Test_CreateEntityAlertFormController_TestSpeciesLoaders_ExpectAutofillWire
       loadOptions,
       populateOptions: () => {},
       targetEl: exhibitEl,
-      loadErrorMessage: 'load failed',
+      loadErrorMessage: LOAD_FAILED,
       getFormValues: () => ({}),
       validateForm: () => null,
       submitAlert: async () => ({ success: true }),
@@ -273,7 +278,7 @@ test('Test_CreateEntityAlertFormController_TestSpeciesLoaders_ExpectAutofillWire
       loadOptions,
       populateOptions: () => {},
       targetEl: exhibitEl,
-      loadErrorMessage: 'load failed',
+      loadErrorMessage: LOAD_FAILED,
       getFormValues: () => ({}),
       validateForm: () => null,
       submitAlert: async () => ({ success: true }),

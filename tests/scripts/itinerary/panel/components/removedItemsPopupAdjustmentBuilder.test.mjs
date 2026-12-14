@@ -6,10 +6,12 @@ import { ItineraryItemFormatter } from '../../../../../scripts/itinerary/panel/i
 import { ItineraryAdjustmentType } from '../../../../../scripts/shared/enums/itineraryAdjustmentType.js';
 import { Strings } from '../../../../../scripts/strings.js';
 
+const TIME_09_00 = '09:00';
+const TIME_09_30 = '09:30';
 
 test('Test_BuildAdjustmentRowSpec_TestArrivalAdjusted_ExpectItemRowContent', () => {
-   const previousValue = '09:00';
-   const value = '09:30';
+   const previousValue = TIME_09_00;
+   const value = TIME_09_30;
    const adjustment = {
       type: ItineraryAdjustmentType.ARRIVAL_TIME_ADJUSTED,
       previousValue,
@@ -53,7 +55,7 @@ test('Test_BuildAdjustmentRowSpec_TestIncompleteArrival_ExpectNull', () => {
    const adjustment = {
       type: ItineraryAdjustmentType.ARRIVAL_TIME_ADJUSTED,
       previousValue: '',
-      value: '09:30',
+      value: TIME_09_30,
    };
 
    const spec = RemovedItemsPopupAdjustmentBuilder.buildAdjustmentRowSpec(adjustment);
@@ -65,8 +67,8 @@ test('Test_BuildAdjustmentRowSpec_TestIncompleteArrival_ExpectNull', () => {
 test('Test_BuildAdjustmentRowSpec_TestUnknownType_ExpectNull', () => {
    const adjustment = {
       type: 'otherAdjustment',
-      previousValue: '09:00',
-      value: '09:30',
+      previousValue: TIME_09_00,
+      value: TIME_09_30,
    };
 
    const spec = RemovedItemsPopupAdjustmentBuilder.buildAdjustmentRowSpec(adjustment);

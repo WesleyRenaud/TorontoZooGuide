@@ -5,6 +5,9 @@ import { SearchApiNormalizer } from '../../../scripts/api/searchApiNormalizer.js
 import { SearchClient } from '../../../scripts/api/searchClient.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 
+const AFRICAN_LION = 'African Lion';
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+
 function _mockResponse(text = '{}') {
    return {
       ok: true,
@@ -22,8 +25,8 @@ afterEach(() => {
 test('Test_SearchZoo_TestAttractionPayload_ExpectNormalizedResponse', async () => {
    const query = 'lion';
    const includeAnimals = true;
-   const species = 'African Lion';
-   const attractionName = 'Conservation Carousel';
+   const species = AFRICAN_LION;
+   const attractionName = CONSERVATION_CAROUSEL;
    const freeWithAdmission = true;
    const partOfSeasonalAttraction = false;
    const isClosed = false;
@@ -74,7 +77,7 @@ test('Test_SearchZoo_TestAttractionPayload_ExpectNormalizedResponse', async () =
 test('Test_SearchItineraryItems_TestUnknownEndpoint_ExpectUnnormalized', async () => {
    const endpoint = '/search-animals';
    const query = 'lion';
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const payload = { query };
    globalThis.fetch = async (requestedUrl, options) => {
       assert.equal(requestedUrl, endpoint);
@@ -94,9 +97,9 @@ test('Test_SearchItineraryItems_TestUnknownEndpoint_ExpectUnnormalized', async (
 
 
 test('Test_NormalizeSearchResponse_TestCollections_ExpectNormalizedRows', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const giftShopName = 'Zootique';
-   const attractionName = 'Conservation Carousel';
+   const attractionName = CONSERVATION_CAROUSEL;
    const freeWithAdmission = true;
    const isClosed = false;
    const isAlsoTransportation = true;

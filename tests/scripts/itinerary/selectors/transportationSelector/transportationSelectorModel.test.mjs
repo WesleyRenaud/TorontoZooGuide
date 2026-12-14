@@ -7,6 +7,9 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleItemKind.js';
 import { Strings } from '../../../../../scripts/strings.js';
 
+const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
+const TIME_10_00_AM = '10:00 AM';
+const TIME_4_00_PM = '4:00 PM';
 
 test('Test_IsTransitTransportationHandledForDayPlanner_TestBulkEvaluated_ExpectTrue', () => {
    const row = {
@@ -40,7 +43,7 @@ test('Test_BuildTransportationStationsLine_TestPureTransport_ExpectEmpty', () =>
    const row = {
       name: 'Zoomobile',
       added_as_attraction: false,
-      main_station: 'Main Zoomobile Station',
+      main_station: MAIN_ZOOMOBILE_STATION,
       legs: [],
    };
 
@@ -51,7 +54,7 @@ test('Test_BuildTransportationStationsLine_TestPureTransport_ExpectEmpty', () =>
 
 
 test('Test_BuildTransportationStationsLine_TestAttraction_ExpectRoundTrip', () => {
-   const station = 'Main Zoomobile Station';
+   const station = MAIN_ZOOMOBILE_STATION;
    const row = {
       name: 'Zoomobile',
       added_as_attraction: true,
@@ -114,14 +117,14 @@ test('Test_IsScheduleItemTransportationRow_TestAttractionKind_ExpectFalse', () =
 test('Test_MakeTransportationSelection_TestScheduledLegs_ExpectStationsSubtitle', () => {
    const name = 'Zoomobile';
    const infoLink = 'https://example.com/zoomobile';
-   const fromStation = 'Main Zoomobile Station';
+   const fromStation = MAIN_ZOOMOBILE_STATION;
    const toStation = 'Canadian Domain Zoomobile Station';
    const row = {
       name,
       info_link: infoLink,
       free_with_admission: false,
-      open_time: '10:00 AM',
-      close_time: '4:00 PM',
+      open_time: TIME_10_00_AM,
+      close_time: TIME_4_00_PM,
       legs: [
          {
             from_station: fromStation,
@@ -143,8 +146,8 @@ test('Test_MakeTransportationSelection_TestScheduledLegs_ExpectStationsSubtitle'
 
 test('Test_MakeTransportationSelection_TestNoLegs_ExpectCostAndHoursSubtitle', () => {
    const name = 'Zoomobile';
-   const openTime = '10:00 AM';
-   const closeTime = '4:00 PM';
+   const openTime = TIME_10_00_AM;
+   const closeTime = TIME_4_00_PM;
    const row = {
       name,
       free_with_admission: false,
@@ -211,7 +214,7 @@ test('Test_BuildAddAsTransportationMessage_TestZoomobile_ExpectBulkSchedulingCop
 
 test('Test_MigrateStoredTransportations_TestStringAndObject_ExpectNormalized', () => {
    const name = 'Zoomobile';
-   const subtitle = 'Main Zoomobile Station';
+   const subtitle = MAIN_ZOOMOBILE_STATION;
    const items = [
       name,
       {
@@ -266,7 +269,7 @@ test('Test_IsTransitTransportationHandledForDayPlanner_TestAttractionWindow_Expe
    const row = {
       name: 'Zoomobile',
       added_as_attraction: true,
-      start_time: '10:00 AM',
+      start_time: TIME_10_00_AM,
       end_time: '10:30 AM',
    };
 

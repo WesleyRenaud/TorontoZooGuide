@@ -5,6 +5,8 @@ import { GuardiansTalkScheduleTimesFilter } from '../../../../../scripts/console
 import { ScheduleTimesCheckboxField } from '../../../../../scripts/consoleOperations/forms/scheduleTimesCheckboxField.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
+const TIME_10_00_AM = '10:00 AM';
+
 test('Test_CreateGuardiansTalkScheduleTimesFilterController_TestRefreshAndClear_ExpectUpdates', async () => {
    const updates = [];
    const originalResolve = ScheduleTimesCheckboxField.resolveScheduleTimesListEl;
@@ -64,7 +66,7 @@ test('Test_CreateGuardiansTalkScheduleTimesFilterController_TestDefaultLoader_Ex
    ConsoleOperationsClient.getGuardiansTalkScheduleTimes = async ({ talk, location }) => {
       assert.equal(talk, 'Tiger');
       assert.equal(location, 'Eurasia');
-      return { times: ['10:00 AM'] };
+      return { times: [TIME_10_00_AM] };
    };
 
    using cleanup = deferCleanup(() => {
@@ -79,5 +81,5 @@ test('Test_CreateGuardiansTalkScheduleTimesFilterController_TestDefaultLoader_Ex
       timesEl: {},
    });
    await controller.refresh();
-   assert.deepEqual(updates.at(-1)[1].times, ['10:00 AM']);
+   assert.deepEqual(updates.at(-1)[1].times, [TIME_10_00_AM]);
 });

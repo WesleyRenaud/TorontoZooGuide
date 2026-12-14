@@ -7,13 +7,19 @@ import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/sched
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_PENGUIN = 'African Penguin';
+const AFRICA_RAINFOREST = 'Africa Rainforest';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const EURASIA_WILDS = 'Eurasia Wilds';
+const WATUSI_CATTLE = 'Watusi Cattle';
 
 test('Test_GetExhibitNamesFromAnimals_TestNormalizedAnimals_ExpectDedupedExhibits', () => {
-   const savanna = 'Africa Savanna';
-   const eurasia = 'Eurasia Wilds';
+   const savanna = AFRICA_SAVANNA;
+   const eurasia = EURASIA_WILDS;
    const animals = [
-      { species: 'African Lion', exhibit: savanna },
-      { species: 'African Penguin', exhibit: savanna },
+      { species: AFRICAN_LION, exhibit: savanna },
+      { species: AFRICAN_PENGUIN, exhibit: savanna },
       { species: 'Amur Tiger', exhibit: eurasia },
    ];
 
@@ -24,8 +30,8 @@ test('Test_GetExhibitNamesFromAnimals_TestNormalizedAnimals_ExpectDedupedExhibit
 
 
 test('Test_OmitRemovedAnimals_TestRemovalKeys_ExpectFiltered', () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
-   const penguin = { species: 'African Penguin', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
+   const penguin = { species: AFRICAN_PENGUIN, exhibit: AFRICA_SAVANNA };
    const animals = [lion, penguin];
    const removedKeys = new Set([AnimalIdentity.buildAnimalIdentityStorageKey(penguin)]);
 
@@ -40,8 +46,8 @@ test('Test_BuildSelectedAnimalKey_TestExplicitId_ExpectPreferred', () => {
    const id = 'Custom-Id';
    const animal = {
       id,
-      species: 'African Lion',
-      exhibit: 'Africa Savanna',
+      species: AFRICAN_LION,
+      exhibit: AFRICA_SAVANNA,
    };
 
    const key = RegionStore.buildSelectedAnimalKey(animal);
@@ -52,7 +58,7 @@ test('Test_BuildSelectedAnimalKey_TestExplicitId_ExpectPreferred', () => {
 
 test('Test_ParseAnimalWireKey_TestSpeciesExhibitEnclosure_ExpectSplit', () => {
    const species = 'Masai Giraffe';
-   const exhibit = 'Africa Savanna';
+   const exhibit = AFRICA_SAVANNA;
    const enclosureName = 'Giraffe House';
    const wireKey = [species, exhibit, enclosureName].join(ScheduleItemKeySeparator.VALUE);
 
@@ -65,8 +71,8 @@ test('Test_ParseAnimalWireKey_TestSpeciesExhibitEnclosure_ExpectSplit', () => {
 
 
 test('Test_ParseAnimalWireKey_TestSpeciesAndExhibit_ExpectSplit', () => {
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
    const wireKey = [species, exhibit].join(ScheduleItemKeySeparator.VALUE);
 
    const parsed = RegionStore.parseAnimalWireKey(wireKey);
@@ -77,8 +83,8 @@ test('Test_ParseAnimalWireKey_TestSpeciesAndExhibit_ExpectSplit', () => {
 
 
 test('Test_BuildSelectedAnimalKeyFromWire_TestWireKey_ExpectNormalized', () => {
-   const species = 'African Penguin';
-   const exhibit = 'Africa Savanna';
+   const species = AFRICAN_PENGUIN;
+   const exhibit = AFRICA_SAVANNA;
    const enclosureName = 'Outdoor';
    const wireKey = [species, exhibit, enclosureName].join(ScheduleItemKeySeparator.VALUE);
 
@@ -96,8 +102,8 @@ test('Test_BuildSelectedAnimalKeyFromWire_TestWireKey_ExpectNormalized', () => {
 
 
 test('Test_NormalizeSelectedAnimal_TestSpeciesAndExhibit_ExpectSynthesizedId', () => {
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
    const animal = { species, exhibit };
 
    const normalized = RegionStore.normalizeSelectedAnimal(animal);
@@ -108,8 +114,8 @@ test('Test_NormalizeSelectedAnimal_TestSpeciesAndExhibit_ExpectSynthesizedId', (
 
 
 test('Test_MergeAnimals_TestDuplicates_ExpectDedupedByKey', () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
-   const penguin = { species: 'African Penguin', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
+   const penguin = { species: AFRICAN_PENGUIN, exhibit: AFRICA_SAVANNA };
 
    const merged = RegionStore.mergeAnimals([lion], [lion, penguin]);
 
@@ -133,7 +139,7 @@ test('Test_ShouldHideDuplicateSingleExhibit_TestMirrorRegionName_ExpectHidden', 
 test('Test_ShouldHideDuplicateSingleExhibit_TestMultipleExhibits_ExpectVisible', () => {
    const region = {
       name: 'Africa',
-      exhibits: ['Africa Savanna', 'Africa Rainforest'],
+      exhibits: [AFRICA_SAVANNA, AFRICA_RAINFOREST],
    };
 
    const hidden = RegionStore.shouldHideDuplicateSingleExhibit(region);
@@ -143,7 +149,7 @@ test('Test_ShouldHideDuplicateSingleExhibit_TestMultipleExhibits_ExpectVisible',
 
 
 test('Test_SelectedExhibitsNeedAnimalRebuild_TestEmptyAnimals_ExpectTrue', () => {
-   const exhibit = 'Africa Savanna';
+   const exhibit = AFRICA_SAVANNA;
    const selectedExhibits = new Set([exhibit]);
 
    const needsRebuild = RegionStore.selectedExhibitsNeedAnimalRebuild(selectedExhibits, []);
@@ -153,9 +159,9 @@ test('Test_SelectedExhibitsNeedAnimalRebuild_TestEmptyAnimals_ExpectTrue', () =>
 
 
 test('Test_SelectedExhibitsNeedAnimalRebuild_TestCoveredExhibit_ExpectFalse', () => {
-   const exhibit = 'Africa Savanna';
+   const exhibit = AFRICA_SAVANNA;
    const selectedExhibits = new Set([exhibit]);
-   const animals = [{ species: 'African Lion', exhibit }];
+   const animals = [{ species: AFRICAN_LION, exhibit }];
 
    const needsRebuild = RegionStore.selectedExhibitsNeedAnimalRebuild(selectedExhibits, animals);
 
@@ -164,10 +170,10 @@ test('Test_SelectedExhibitsNeedAnimalRebuild_TestCoveredExhibit_ExpectFalse', ()
 
 
 test('Test_SelectedExhibitsNeedAnimalRebuild_TestMissingExhibit_ExpectTrue', () => {
-   const savanna = 'Africa Savanna';
-   const eurasia = 'Eurasia Wilds';
+   const savanna = AFRICA_SAVANNA;
+   const eurasia = EURASIA_WILDS;
    const selectedExhibits = new Set([savanna, eurasia]);
-   const animals = [{ species: 'African Lion', exhibit: savanna }];
+   const animals = [{ species: AFRICAN_LION, exhibit: savanna }];
 
    const needsRebuild = RegionStore.selectedExhibitsNeedAnimalRebuild(selectedExhibits, animals);
 
@@ -176,8 +182,8 @@ test('Test_SelectedExhibitsNeedAnimalRebuild_TestMissingExhibit_ExpectTrue', () 
 
 
 test('Test_DraftAnimalsCoverCatalogAnimals_TestFullCoverage_ExpectTrue', () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
-   const cattle = { species: 'Watusi Cattle', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
+   const cattle = { species: WATUSI_CATTLE, exhibit: AFRICA_SAVANNA };
    const draft = [lion, cattle];
    const catalog = [lion, cattle];
 
@@ -188,8 +194,8 @@ test('Test_DraftAnimalsCoverCatalogAnimals_TestFullCoverage_ExpectTrue', () => {
 
 
 test('Test_DraftAnimalsCoverCatalogAnimals_TestMissingCatalogAnimal_ExpectFalse', () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
-   const cattle = { species: 'Watusi Cattle', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
+   const cattle = { species: WATUSI_CATTLE, exhibit: AFRICA_SAVANNA };
    const catalog = [lion, cattle];
 
    const covers = RegionStore.draftAnimalsCoverCatalogAnimals([lion], catalog);
@@ -199,7 +205,7 @@ test('Test_DraftAnimalsCoverCatalogAnimals_TestMissingCatalogAnimal_ExpectFalse'
 
 
 test('Test_DraftAnimalsCoverCatalogAnimals_TestEmptyCatalog_ExpectTrue', () => {
-   const lion = { species: 'African Lion', exhibit: 'Africa Savanna' };
+   const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
 
    const covers = RegionStore.draftAnimalsCoverCatalogAnimals([lion], []);
 
@@ -217,7 +223,7 @@ test('Test_CreateEmptyRegion_TestDefaults_ExpectEmptyNameAndExhibits', () => {
 
 test('Test_NormalizeRegion_TestWhitespace_ExpectTrimmed', () => {
    const name = 'Africa';
-   const exhibit = 'Africa Savanna';
+   const exhibit = AFRICA_SAVANNA;
    const region = { name: `  ${name}  `, exhibits: [` ${exhibit} `, ''] };
 
    const normalized = RegionStore.normalizeRegion(region);
@@ -229,7 +235,7 @@ test('Test_NormalizeRegion_TestWhitespace_ExpectTrimmed', () => {
 
 test('Test_NormalizeRegions_TestBlankName_ExpectOmitted', () => {
    const name = 'Africa';
-   const exhibit = 'Africa Savanna';
+   const exhibit = AFRICA_SAVANNA;
    const regions = [
       { name: `  ${name}  `, exhibits: [exhibit] },
       { name: '   ', exhibits: ['Ignored'] },
@@ -271,8 +277,8 @@ test('Test_NormalizeSelectedAnimal_TestMissingSpecies_ExpectNull', () => {
 
 
 test('Test_MakeSelectedAnimal_TestFields_ExpectStored', () => {
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
    const enclosureName = 'Overlook';
    const imageSrc = '../images/lion.png';
    const animal = {
@@ -325,8 +331,8 @@ test('Test_ParseAnimalWireKey_TestMissingSpecies_ExpectNull', () => {
 
 test('Test_IsRegionFullySelected_TestAllExhibits_ExpectTrue', () => {
    const name = 'Africa';
-   const savanna = 'Africa Savanna';
-   const rainforest = 'Africa Rainforest';
+   const savanna = AFRICA_SAVANNA;
+   const rainforest = AFRICA_RAINFOREST;
    const region = { name, exhibits: [savanna, rainforest] };
    const selectedExhibits = new Set([savanna, rainforest]);
 
@@ -338,7 +344,7 @@ test('Test_IsRegionFullySelected_TestAllExhibits_ExpectTrue', () => {
 
 test('Test_IsRegionFullySelected_TestEmptyExhibits_ExpectFalse', () => {
    const region = { name: 'Empty', exhibits: [] };
-   const selectedExhibits = new Set(['Africa Savanna']);
+   const selectedExhibits = new Set([AFRICA_SAVANNA]);
 
    const isSelected = RegionStore.isRegionFullySelected(region, selectedExhibits);
 
@@ -348,8 +354,8 @@ test('Test_IsRegionFullySelected_TestEmptyExhibits_ExpectFalse', () => {
 
 test('Test_SyncRegionSelection_TestFullySelected_ExpectRegionAdded', () => {
    const name = 'Africa';
-   const savanna = 'Africa Savanna';
-   const rainforest = 'Africa Rainforest';
+   const savanna = AFRICA_SAVANNA;
+   const rainforest = AFRICA_RAINFOREST;
    const region = { name, exhibits: [savanna, rainforest] };
    const selectedRegionNames = new Set();
    const selectedExhibits = new Set([savanna, rainforest]);
@@ -362,8 +368,8 @@ test('Test_SyncRegionSelection_TestFullySelected_ExpectRegionAdded', () => {
 
 test('Test_SyncRegionSelection_TestPartial_ExpectRegionRemoved', () => {
    const name = 'Africa';
-   const savanna = 'Africa Savanna';
-   const rainforest = 'Africa Rainforest';
+   const savanna = AFRICA_SAVANNA;
+   const rainforest = AFRICA_RAINFOREST;
    const region = { name, exhibits: [savanna, rainforest] };
    const selectedRegionNames = new Set([name]);
 
@@ -375,7 +381,7 @@ test('Test_SyncRegionSelection_TestPartial_ExpectRegionRemoved', () => {
 
 test('Test_SyncRegionSelection_TestEmptyName_ExpectNoOp', () => {
    const selectedRegionNames = new Set();
-   const selectedExhibits = new Set(['Africa Savanna']);
+   const selectedExhibits = new Set([AFRICA_SAVANNA]);
 
    RegionStore.syncRegionSelection(
       { name: '', exhibits: [] },
@@ -396,8 +402,8 @@ test('Test_SelectedExhibitsNeedAnimalRebuild_TestEmpty_ExpectFalse', () => {
 
 test('Test_BuildSelectedAnimalKey_TestMissingId_ExpectIdentityKey', () => {
    const originalNormalize = RegionStore.normalizeSelectedAnimal;
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
    RegionStore.normalizeSelectedAnimal = () => ({
       species,
       exhibit,

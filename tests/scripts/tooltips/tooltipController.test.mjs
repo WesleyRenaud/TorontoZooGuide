@@ -14,6 +14,11 @@ import { Strings } from '../../../scripts/strings.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const CLOSED_TODAY = 'Closed today';
+const PEAKS_CAFE = 'Peaks Cafe';
+const RESTROOM_CLOSED = 'Restroom closed';
+
 installDomTestHooks();
 
 
@@ -164,8 +169,8 @@ test('Test_CreateTooltipController_TestOpen_ExpectVisible', () => {
    const stubs = _stubTooltipDeps({ renderResult: true });
    const tooltipEl = document.createElement('div');
    tooltipEl.style.display = 'none';
-   const lion = { type: ItemType.ANIMAL, species: 'African Lion' };
-   const cafe = { type: ItemType.RESTAURANT, name: 'Peaks Cafe' };
+   const lion = { type: ItemType.ANIMAL, species: AFRICAN_LION };
+   const cafe = { type: ItemType.RESTAURANT, name: PEAKS_CAFE };
    const items = [lion, cafe];
 
    using cleanup = deferCleanup(() => {
@@ -188,8 +193,8 @@ test('Test_CreateTooltipController_TestOpen_ExpectVisible', () => {
 test('Test_CreateTooltipController_TestIndexChange_ExpectBannerSync', () => {
    const stubs = _stubTooltipDeps({ renderResult: true });
    const tooltipEl = document.createElement('div');
-   const lion = { type: ItemType.ANIMAL, species: 'African Lion' };
-   const cafe = { type: ItemType.RESTAURANT, name: 'Peaks Cafe' };
+   const lion = { type: ItemType.ANIMAL, species: AFRICAN_LION };
+   const cafe = { type: ItemType.RESTAURANT, name: PEAKS_CAFE };
    const items = [lion, cafe];
 
    using cleanup = deferCleanup(() => {
@@ -210,7 +215,7 @@ test('Test_CreateTooltipController_TestIndexChange_ExpectBannerSync', () => {
 test('Test_CreateTooltipController_TestToggle_ExpectClosed', () => {
    const stubs = _stubTooltipDeps({ renderResult: true });
    const tooltipEl = document.createElement('div');
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -231,7 +236,7 @@ test('Test_CreateTooltipController_TestToggle_ExpectClosed', () => {
 test('Test_CreateTooltipController_TestOpenWithoutMarker_ExpectEmpty', () => {
    const stubs = _stubTooltipDeps({ renderResult: true });
    const tooltipEl = document.createElement('div');
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -254,7 +259,7 @@ test('Test_CreateTooltipController_TestRenderFails_ExpectStillInstalled', () => 
 
    const api = _createApi(tooltipEl);
    const markerEl = document.createElement('div');
-   api.open(markerEl, [{ type: ItemType.ANIMAL, species: 'African Lion' }]);
+   api.open(markerEl, [{ type: ItemType.ANIMAL, species: AFRICAN_LION }]);
 
    assert.ok(stubs.listenerCalls.includes('install'));
    assert.ok(stubs.bannerSyncs.length >= Position.SECOND);
@@ -266,7 +271,7 @@ test('Test_CreateTooltipController_TestRenderFails_ExpectStillInstalled', () => 
 test('Test_CreateTooltipController_TestAttachAndHover_ExpectHandlers', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = document.createElement('div');
-   const hoverText = 'African Lion';
+   const hoverText = AFRICAN_LION;
    const hover = {
       shows: [],
       moves: [],
@@ -308,7 +313,7 @@ test('Test_CreateTooltipController_TestNonClickable_ExpectNoOpen', () => {
       move() {},
       hide() { this.hides += 1; },
    };
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -392,7 +397,7 @@ test('Test_CreateTooltipController_TestMarkerWithoutHoverText_ExpectFallbackLabe
 test('Test_CreateTooltipController_TestNonClickableMarker_ExpectNotFocusable', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = document.createElement('div');
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -411,7 +416,7 @@ test('Test_CreateTooltipController_TestMarkerEnterKey_ExpectOpen', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = document.createElement('div');
    const hover = _createHoverRecorder();
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -431,7 +436,7 @@ test('Test_CreateTooltipController_TestMarkerEnterKey_ExpectOpen', () => {
 test('Test_CreateTooltipController_TestMarkerSpaceKeyTwice_ExpectClosed', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = document.createElement('div');
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -450,7 +455,7 @@ test('Test_CreateTooltipController_TestMarkerSpaceKeyTwice_ExpectClosed', () => 
 test('Test_CreateTooltipController_TestMarkerOtherKey_ExpectIgnored', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = document.createElement('div');
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -469,7 +474,7 @@ test('Test_CreateTooltipController_TestMarkerOtherKey_ExpectIgnored', () => {
 test('Test_CreateTooltipController_TestJumpAndStep_ExpectCarousel', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = document.createElement('div');
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -511,7 +516,7 @@ test('Test_CreateTooltipController_TestReposition_ExpectPositioned', () => {
 
    const api = _createApi(tooltipEl);
    const markerEl = document.createElement('div');
-   api.open(markerEl, [{ type: ItemType.RESTAURANT, name: 'Peaks Cafe' }]);
+   api.open(markerEl, [{ type: ItemType.RESTAURANT, name: PEAKS_CAFE }]);
    stubs.positions.length = 0;
    api.reposition();
    stubs.getOnIndexChange()(Position.FIRST);
@@ -533,7 +538,7 @@ test('Test_CreateTooltipController_TestSyncMarkerGuards_ExpectNoop', () => {
    const onIndexChange = stubs.getOnIndexChange();
    onIndexChange(99);
    const markerEl = document.createElement('div');
-   api.open(markerEl, [{ type: ItemType.ANIMAL, species: 'African Lion' }]);
+   api.open(markerEl, [{ type: ItemType.ANIMAL, species: AFRICAN_LION }]);
    const callsAfterOpen = stubs.animalIconCalls.length;
    onIndexChange(99);
    api.close();
@@ -547,7 +552,7 @@ test('Test_CreateTooltipController_TestClickableMarker_ExpectCollapsedDisclosure
    const stubs = _stubTooltipDeps();
    const tooltipEl = document.createElement('div');
    tooltipEl.id = 'tooltip';
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -567,7 +572,7 @@ test('Test_CreateTooltipController_TestClickableMarker_ExpectCollapsedDisclosure
 test('Test_CreateTooltipController_TestMarkerEnterKey_ExpectFocusMovedAndNamed', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = _trackFocus(document.createElement('div'));
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -575,21 +580,21 @@ test('Test_CreateTooltipController_TestMarkerEnterKey_ExpectFocusMovedAndNamed',
 
    const api = _createApi(tooltipEl);
    const markerEl = _trackFocus(document.createElement('div'));
-   markerEl.dataset.hover = 'African Lion';
+   markerEl.dataset.hover = AFRICAN_LION;
    api.attachToMarker(markerEl, items, _createHoverRecorder());
    markerEl.focus();
    markerEl.dispatchEvent({ type: 'keydown', key: 'Enter' });
 
    assert.equal(document.activeElement, tooltipEl);
    assert.equal(markerEl.getAttribute('aria-expanded'), 'true');
-   assert.equal(tooltipEl.getAttribute('aria-label'), Strings.tooltips.detailsAria('African Lion'));
+   assert.equal(tooltipEl.getAttribute('aria-label'), Strings.tooltips.detailsAria(AFRICAN_LION));
 });
 
 
 test('Test_CreateTooltipController_TestMarkerClick_ExpectFocusMoved', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = _trackFocus(document.createElement('div'));
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -608,7 +613,7 @@ test('Test_CreateTooltipController_TestProgrammaticOpen_ExpectFocusUnchanged', (
    const stubs = _stubTooltipDeps();
    const tooltipEl = _trackFocus(document.createElement('div'));
    const searchBox = _trackFocus(document.createElement('input'));
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -626,7 +631,7 @@ test('Test_CreateTooltipController_TestProgrammaticOpen_ExpectFocusUnchanged', (
 test('Test_CreateTooltipController_TestCloseWithFocusInside_ExpectFocusReturnedToMarker', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = _trackFocus(document.createElement('div'));
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -647,7 +652,7 @@ test('Test_CreateTooltipController_TestCloseWithFocusOutside_ExpectFocusUnchange
    const stubs = _stubTooltipDeps();
    const tooltipEl = _trackFocus(document.createElement('div'));
    const otherEl = _trackFocus(document.createElement('div'));
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -668,7 +673,7 @@ test('Test_CreateTooltipController_TestTabFromOpenMarker_ExpectFocusIntoTooltip'
    const stubs = _stubTooltipDeps();
    const tooltipEl = _trackFocus(document.createElement('div'));
    tooltipEl.style.display = 'none';
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -690,7 +695,7 @@ test('Test_CreateTooltipController_TestTabFromClosedMarker_ExpectNativeTab', () 
    const stubs = _stubTooltipDeps();
    const tooltipEl = _trackFocus(document.createElement('div'));
    tooltipEl.style.display = 'none';
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -727,7 +732,7 @@ test('Test_CreateTooltipController_TestKeyboardSuspendedOption_ExpectPassedToGlo
 test('Test_CreateTooltipController_TestMouseClickMarker_ExpectFocusWithoutRing', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = _trackFocus(document.createElement('div'));
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -750,7 +755,7 @@ test('Test_CreateTooltipController_TestMouseClickMarker_ExpectFocusWithoutRing',
 test('Test_CreateTooltipController_TestMouseCloseMarker_ExpectOpenerFocusedWithoutRing', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = _trackFocus(document.createElement('div'));
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -770,7 +775,7 @@ test('Test_CreateTooltipController_TestMouseCloseMarker_ExpectOpenerFocusedWitho
 test('Test_CreateTooltipController_TestKeyboardCloseMarker_ExpectOpenerFocusedWithRing', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = _trackFocus(document.createElement('div'));
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -792,7 +797,7 @@ test('Test_CreateTooltipController_TestTabFromLastTooltipControlWithBanner_Expec
    const tooltipEl = _trackFocus(document.createElement('div'));
    const bannerCloseButton = _trackFocus(document.createElement('button'));
    stubs.bannerFocusables.push(bannerCloseButton);
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -829,7 +834,7 @@ test('Test_CreateTooltipController_TestBannerDismissed_ExpectFocusBackInTooltip'
 test('Test_CreateTooltipController_TestKeyboardOpenMarker_ExpectFocusRingKept', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = _trackFocus(document.createElement('div'));
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -850,7 +855,7 @@ test('Test_CreateTooltipController_TestKeyboardOpenMarker_ExpectFocusRingKept', 
 test('Test_CreateTooltipController_TestSpeciesLinkActivation_ExpectPinPassedAsFocusFallback', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = document.createElement('div');
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
    const clicks = [];
 
    using cleanup = deferCleanup(() => {
@@ -874,7 +879,7 @@ test('Test_CreateTooltipController_TestKeyboardSuspended_ExpectFocusLeaveSuspend
    const stubs = _stubTooltipDeps();
    const tooltipEl = _trackFocus(document.createElement('div'));
    const outside = _trackFocus(document.createElement('div'));
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
    let suspended = true;
 
    using cleanup = deferCleanup(() => {
@@ -906,7 +911,7 @@ test('Test_CreateTooltipController_TestOpenWithNotice_ExpectNoticeInDialogName',
    const notice = 'This animal is only visible via the Zoomobile.';
    const stubs = _stubTooltipDeps({ notice });
    const tooltipEl = document.createElement('div');
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -917,15 +922,15 @@ test('Test_CreateTooltipController_TestOpenWithNotice_ExpectNoticeInDialogName',
 
    assert.equal(
       tooltipEl.getAttribute('aria-label'),
-      Strings.tooltips.detailsWithNoticeAria('African Lion', notice)
+      Strings.tooltips.detailsWithNoticeAria(AFRICAN_LION, notice)
    );
 });
 
 
 test('Test_CreateTooltipController_TestOpenWithNotice_ExpectDialogRegionAttachedAndSilent', () => {
-   const stubs = _stubTooltipDeps({ notice: 'Closed today' });
+   const stubs = _stubTooltipDeps({ notice: CLOSED_TODAY });
    const tooltipEl = document.createElement('div');
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -945,7 +950,7 @@ test('Test_CreateTooltipController_TestOpenWithNotice_ExpectDialogRegionAttached
 test('Test_CreateTooltipController_TestIndexChangeWithNotice_ExpectAnnouncedInDialogAndNameUpdated', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = document.createElement('div');
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -955,25 +960,25 @@ test('Test_CreateTooltipController_TestIndexChangeWithNotice_ExpectAnnouncedInDi
    api.open(document.createElement('div'), items);
    const [dialogRegion] = _findStatusRegions(tooltipEl);
 
-   stubs.noticeState.text = 'Closed today';
+   stubs.noticeState.text = CLOSED_TODAY;
    stubs.getOnIndexChange()(Position.SECOND);
 
-   assert.equal(dialogRegion.textContent, 'Closed today');
+   assert.equal(dialogRegion.textContent, CLOSED_TODAY);
    assert.equal(
       tooltipEl.getAttribute('aria-label'),
-      Strings.tooltips.detailsWithNoticeAria('African Lion', 'Closed today')
+      Strings.tooltips.detailsWithNoticeAria(AFRICAN_LION, CLOSED_TODAY)
    );
 
    stubs.noticeState.text = '';
    stubs.getOnIndexChange()(Position.FIRST);
 
    assert.equal(dialogRegion.textContent, '');
-   assert.equal(tooltipEl.getAttribute('aria-label'), Strings.tooltips.detailsAria('African Lion'));
+   assert.equal(tooltipEl.getAttribute('aria-label'), Strings.tooltips.detailsAria(AFRICAN_LION));
 });
 
 
 test('Test_CreateTooltipController_TestRenderFailsWithNotice_ExpectAnnouncedInPageRegion', () => {
-   const stubs = _stubTooltipDeps({ renderResult: false, notice: 'Restroom closed' });
+   const stubs = _stubTooltipDeps({ renderResult: false, notice: RESTROOM_CLOSED });
    const tooltipEl = document.createElement('div');
 
    using cleanup = deferCleanup(() => {
@@ -987,13 +992,13 @@ test('Test_CreateTooltipController_TestRenderFailsWithNotice_ExpectAnnouncedInPa
 
    api.open(document.createElement('div'), [{ type: ItemType.RESTROOM }]);
 
-   assert.equal(pageRegion.textContent, 'Restroom closed');
+   assert.equal(pageRegion.textContent, RESTROOM_CLOSED);
    assert.deepEqual(_findStatusRegions(tooltipEl), []);
 });
 
 
 test('Test_CreateTooltipController_TestClose_ExpectRegionsCleared', () => {
-   const stubs = _stubTooltipDeps({ renderResult: false, notice: 'Restroom closed' });
+   const stubs = _stubTooltipDeps({ renderResult: false, notice: RESTROOM_CLOSED });
    const tooltipEl = document.createElement('div');
 
    using cleanup = deferCleanup(() => {
@@ -1011,9 +1016,9 @@ test('Test_CreateTooltipController_TestClose_ExpectRegionsCleared', () => {
 
 
 test('Test_CreateTooltipController_TestBannerDismissedWithNotice_ExpectNameWithoutNotice', () => {
-   const stubs = _stubTooltipDeps({ notice: 'Closed today' });
+   const stubs = _stubTooltipDeps({ notice: CLOSED_TODAY });
    const tooltipEl = _trackFocus(document.createElement('div'));
-   const items = [{ type: ItemType.ANIMAL, species: 'African Lion' }];
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -1027,5 +1032,5 @@ test('Test_CreateTooltipController_TestBannerDismissedWithNotice_ExpectNameWitho
    stubs.getBannerOptions().onDismiss();
 
    assert.equal(dialogRegion.textContent, '');
-   assert.equal(tooltipEl.getAttribute('aria-label'), Strings.tooltips.detailsAria('African Lion'));
+   assert.equal(tooltipEl.getAttribute('aria-label'), Strings.tooltips.detailsAria(AFRICAN_LION));
 });

@@ -11,11 +11,16 @@ import { ItineraryErrorType } from '../../../scripts/shared/enums/itineraryError
 import { ScheduleItemKind } from '../../../scripts/shared/enums/scheduleItemKind.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 
+const DATE_2026_09_08 = '2026-09-08';
+const TIME_09_00 = '09:00';
+const TIME_09_15 = '09:15';
+const TIME_10_00 = '10:00';
+const TIME_17_00 = '17:00';
 
 test('Test_NormalizeItineraryEvent_TestFields_ExpectTrimmed', () => {
    const eventType = 'arrival';
-   const startTime = '09:00';
-   const endTime = '09:15';
+   const startTime = TIME_09_00;
+   const endTime = TIME_09_15;
    const event = {
       event_type: `  ${eventType}  `,
       start_time: `  ${startTime}  `,
@@ -34,10 +39,10 @@ test('Test_NormalizeItineraryEvent_TestFields_ExpectTrimmed', () => {
 
 test('Test_NormalizeItineraryEvents_TestBlankTypes_ExpectFiltered', () => {
    const eventType = 'arrival';
-   const startTime = '09:00';
-   const endTime = '09:15';
+   const startTime = TIME_09_00;
+   const endTime = TIME_09_15;
    const arrival = { event_type: eventType, start_time: startTime, end_time: endTime };
-   const blank = { event_type: '', start_time: '10:00', end_time: '10:15' };
+   const blank = { event_type: '', start_time: TIME_10_00, end_time: '10:15' };
 
    const events = ItineraryApiNormalizer.normalizeItineraryEvents([arrival, blank]);
 
@@ -79,16 +84,16 @@ test('Test_NormalizeItineraryTransportation_TestFlags_ExpectNormalized', () => {
 
 
 test('Test_NormalizeItineraryModel_TestCollections_ExpectNormalized', () => {
-   const date = '2026-09-08';
-   const arrivalTime = '09:00';
-   const departureTime = '17:00';
+   const date = DATE_2026_09_08;
+   const arrivalTime = TIME_09_00;
+   const departureTime = TIME_17_00;
    const exhibit = 'African Savanna';
    const species = 'Lion';
    const attraction = 'Carousel';
    const transportationName = 'Zoomobile';
    const eventType = 'arrival';
-   const startTime = '09:00';
-   const endTime = '09:15';
+   const startTime = TIME_09_00;
+   const endTime = TIME_09_15;
    const itinerary = {
       date: `  ${date}  `,
       arrival_time: `  ${arrivalTime}  `,
@@ -113,11 +118,11 @@ test('Test_NormalizeItineraryModel_TestCollections_ExpectNormalized', () => {
 
 
 test('Test_NormalizeZooHoursResponse_TestHours_ExpectNormalized', () => {
-   const date = '2026-09-08';
-   const earlyAdmissionTime = '09:00';
-   const openTime = '10:00';
+   const date = DATE_2026_09_08;
+   const earlyAdmissionTime = TIME_09_00;
+   const openTime = TIME_10_00;
    const lastAdmissionTime = '16:00';
-   const closeTime = '17:00';
+   const closeTime = TIME_17_00;
    const response = {
       hours: {
          date: `  ${date}  `,
@@ -207,9 +212,9 @@ test('Test_NormalizeItineraryReason_TestCode_ExpectTypeAlias', () => {
 
 test('Test_NormalizeItineraryResult_TestStatusAndItinerary_ExpectResult', () => {
    const status = ItineraryErrorType.SUCCESS;
-   const date = '2026-09-08';
-   const arrivalTime = '09:00';
-   const departureTime = '17:00';
+   const date = DATE_2026_09_08;
+   const arrivalTime = TIME_09_00;
+   const departureTime = TIME_17_00;
    const warning = 'note';
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
       suppressedErrorTypes: [],

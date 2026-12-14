@@ -7,6 +7,10 @@ import test from 'node:test';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import positionValues from '../../../../shared/enums/position.json' with { type: 'json' };
 
+const AFRICAN_LION = 'African Lion';
+const AMUR_TIGER = 'Amur Tiger';
+const KOMODO_DRAGON = 'Komodo Dragon';
+const SNOW_LEOPARD = 'Snow Leopard';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 
 
@@ -25,8 +29,8 @@ test('Test_Position_TestSharedJson_ExpectSingleSourceOfTruth', () => {
 
 
 test('Test_Position_TestFirst_ExpectFirstItem', () => {
-   const first = 'African Lion';
-   const items = [first, 'Amur Tiger', 'Snow Leopard', 'Komodo Dragon'];
+   const first = AFRICAN_LION;
+   const items = [first, AMUR_TIGER, SNOW_LEOPARD, KOMODO_DRAGON];
 
    const item = items[Position.FIRST];
 
@@ -35,8 +39,8 @@ test('Test_Position_TestFirst_ExpectFirstItem', () => {
 
 
 test('Test_Position_TestSecond_ExpectSecondItem', () => {
-   const second = 'Amur Tiger';
-   const items = ['African Lion', second, 'Snow Leopard', 'Komodo Dragon'];
+   const second = AMUR_TIGER;
+   const items = [AFRICAN_LION, second, SNOW_LEOPARD, KOMODO_DRAGON];
 
    const item = items[Position.SECOND];
 
@@ -45,8 +49,8 @@ test('Test_Position_TestSecond_ExpectSecondItem', () => {
 
 
 test('Test_Position_TestThird_ExpectThirdItem', () => {
-   const third = 'Snow Leopard';
-   const items = ['African Lion', 'Amur Tiger', third, 'Komodo Dragon'];
+   const third = SNOW_LEOPARD;
+   const items = [AFRICAN_LION, AMUR_TIGER, third, KOMODO_DRAGON];
 
    const item = items[Position.THIRD];
 
@@ -55,8 +59,8 @@ test('Test_Position_TestThird_ExpectThirdItem', () => {
 
 
 test('Test_Position_TestFourth_ExpectFourthItem', () => {
-   const fourth = 'Komodo Dragon';
-   const items = ['African Lion', 'Amur Tiger', 'Snow Leopard', fourth];
+   const fourth = KOMODO_DRAGON;
+   const items = [AFRICAN_LION, AMUR_TIGER, SNOW_LEOPARD, fourth];
 
    const item = items[Position.FOURTH];
 
@@ -65,8 +69,8 @@ test('Test_Position_TestFourth_ExpectFourthItem', () => {
 
 
 test('Test_Position_TestLast_ExpectLastItem', () => {
-   const last = 'Komodo Dragon';
-   const items = ['African Lion', 'Amur Tiger', 'Snow Leopard', last];
+   const last = KOMODO_DRAGON;
+   const items = [AFRICAN_LION, AMUR_TIGER, SNOW_LEOPARD, last];
 
    const item = items.at(Position.LAST);
 

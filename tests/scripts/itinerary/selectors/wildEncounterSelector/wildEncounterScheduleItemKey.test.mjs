@@ -5,11 +5,16 @@ import { GuardiansTalkScheduleItemKey } from '../../../../../scripts/itinerary/s
 import { WildEncounterScheduleItemKey } from '../../../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterScheduleItemKey.js';
 import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 
+const AMUR_TIGER = 'Amur Tiger';
+const TIME_11_30 = '11:30';
+const TIME_12_00 = '12:00';
+const TIME_1_00_PM = '1:00 PM';
+const TIME_1_30_PM = '1:30 PM';
 
 test('Test_FromWire_TestNameStartAndEnd_ExpectKey', () => {
    const name = 'Giraffe';
-   const startTime = '1:00 PM';
-   const endTime = '1:30 PM';
+   const startTime = TIME_1_00_PM;
+   const endTime = TIME_1_30_PM;
    const wire = [name, startTime, endTime].join(ScheduleItemKeySeparator.VALUE);
 
    const key = WildEncounterScheduleItemKey.fromWire(wire);
@@ -20,7 +25,7 @@ test('Test_FromWire_TestNameStartAndEnd_ExpectKey', () => {
 
 test('Test_FromWire_TestNameAndStart_ExpectKey', () => {
    const name = 'Giraffe';
-   const startTime = '1:00 PM';
+   const startTime = TIME_1_00_PM;
    const wire = [name, startTime].join(ScheduleItemKeySeparator.VALUE);
 
    const key = WildEncounterScheduleItemKey.fromWire(wire);
@@ -50,7 +55,7 @@ test('Test_FromWire_TestEmptyStart_ExpectNull', () => {
 
 test('Test_FromWire_TestEmptyEnd_ExpectNull', () => {
    const name = 'Giraffe';
-   const startTime = '1:00 PM';
+   const startTime = TIME_1_00_PM;
    const wire = [name, startTime, ''].join(ScheduleItemKeySeparator.VALUE);
 
    const key = WildEncounterScheduleItemKey.fromWire(wire);
@@ -61,8 +66,8 @@ test('Test_FromWire_TestEmptyEnd_ExpectNull', () => {
 
 test('Test_FromRow_TestNameFields_ExpectKey', () => {
    const name = 'Giraffe';
-   const startTime = '1:00 PM';
-   const endTime = '1:30 PM';
+   const startTime = TIME_1_00_PM;
+   const endTime = TIME_1_30_PM;
    const row = {
       name,
       start_time: startTime,
@@ -101,8 +106,8 @@ test('Test_FromRow_TestMissingStart_ExpectNull', () => {
 
 test('Test_ToWire_TestWithEnd_ExpectJoined', () => {
    const name = 'Giraffe';
-   const startTime = '1:00 PM';
-   const endTime = '1:30 PM';
+   const startTime = TIME_1_00_PM;
+   const endTime = TIME_1_30_PM;
    const key = new WildEncounterScheduleItemKey(name, startTime, endTime);
 
    const wire = key.toWire();
@@ -113,7 +118,7 @@ test('Test_ToWire_TestWithEnd_ExpectJoined', () => {
 
 test('Test_ToWire_TestWithoutEnd_ExpectJoined', () => {
    const name = 'Giraffe';
-   const startTime = '1:00 PM';
+   const startTime = TIME_1_00_PM;
    const key = new WildEncounterScheduleItemKey(name, startTime);
 
    const wire = key.toWire();
@@ -123,9 +128,9 @@ test('Test_ToWire_TestWithoutEnd_ExpectJoined', () => {
 
 
 test('Test_WildEncounterScheduleItemKey_TestToWire_ExpectJoined', () => {
-   const name = 'Amur Tiger';
-   const startTime = '11:30';
-   const endTime = '12:00';
+   const name = AMUR_TIGER;
+   const startTime = TIME_11_30;
+   const endTime = TIME_12_00;
    const key = new WildEncounterScheduleItemKey(name, startTime, endTime);
 
    const wire = key.toWire();
@@ -135,9 +140,9 @@ test('Test_WildEncounterScheduleItemKey_TestToWire_ExpectJoined', () => {
 
 
 test('Test_WildEncounterScheduleItemKey_TestFromWire_ExpectSameKey', () => {
-   const name = 'Amur Tiger';
-   const startTime = '11:30';
-   const endTime = '12:00';
+   const name = AMUR_TIGER;
+   const startTime = TIME_11_30;
+   const endTime = TIME_12_00;
    const key = new WildEncounterScheduleItemKey(name, startTime, endTime);
 
    const parsed = WildEncounterScheduleItemKey.fromWire(key.toWire());
@@ -147,9 +152,9 @@ test('Test_WildEncounterScheduleItemKey_TestFromWire_ExpectSameKey', () => {
 
 
 test('Test_WildEncounterScheduleItemKey_TestFromRow_ExpectSameKey', () => {
-   const name = 'Amur Tiger';
-   const startTime = '11:30';
-   const endTime = '12:00';
+   const name = AMUR_TIGER;
+   const startTime = TIME_11_30;
+   const endTime = TIME_12_00;
    const key = new WildEncounterScheduleItemKey(name, startTime, endTime);
 
    const parsed = WildEncounterScheduleItemKey.fromRow({

@@ -13,6 +13,13 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const BAD_DATES = 'bad dates';
+const MALE_HERD = 'Male Herd';
+const MUTATION_FAILED = 'mutation failed';
+const UPDATES_FAILED = 'updates failed';
+
 installDomTestHooks();
 
 
@@ -41,7 +48,7 @@ test('Test_CreateAnimalDisplayStatusController_TestShowAndSubmitSuccess_ExpectSt
    };
    ControllerHelper.getFieldValue = (el) => el?.value ?? '';
    ControllerHelper.resetFormFields = () => {};
-   const viewingScopes = ['Male Herd'];
+   const viewingScopes = [MALE_HERD];
    AnimalViewingScopeController.createAnimalViewingScopeControl = () => ({
       reset: () => {
          resets.push(true);
@@ -123,16 +130,16 @@ test('Test_CreateAnimalDisplayStatusController_TestDateRangeAndFailures_ExpectEr
    };
    ControllerHelper.getFieldValue = (el) => el?.value ?? '';
    ControllerHelper.resetFormFields = () => {};
-   ControllerHelper.validateOptionalDateRange = () => 'bad dates';
+   ControllerHelper.validateOptionalDateRange = () => BAD_DATES;
    ControllerHelper.hideConsolePanel = (args) => {
       hides.push(args);
    };
    AnimalViewingScopeController.createAnimalViewingScopeControl = () => ({
       reset: () => {},
       refresh: async () => {},
-      selectedEnclosureNames: () => [ 'Male Herd' ],
+      selectedEnclosureNames: () => [ MALE_HERD ],
    });
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -172,12 +179,12 @@ test('Test_CreateAnimalDisplayStatusController_TestDateRangeAndFailures_ExpectEr
    });
 
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'bad dates' && entry[2] === 'is-error'));
+   assert.ok(statuses.some((entry) => entry[1] === BAD_DATES && entry[2] === 'is-error'));
 
    ControllerHelper.validateOptionalDateRange = () => null;
    statuses.length = 0;
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed' && entry[2] === 'is-error'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED && entry[2] === 'is-error'));
 
    await cancelButtonEl.listeners.click();
    assert.equal(hides.length, 1);
@@ -200,7 +207,7 @@ test('Test_CreateAnimalDisplayStatusController_TestMissingSpecies_ExpectValidati
    AnimalViewingScopeController.createAnimalViewingScopeControl = () => ({
       reset: () => {},
       refresh: async () => {},
-      selectedEnclosureNames: () => [ 'Male Herd' ],
+      selectedEnclosureNames: () => [ MALE_HERD ],
    });
 
    using cleanup = deferCleanup(() => {
@@ -293,7 +300,7 @@ test('Test_CreateAnimalDisplayStatusController_TestInjectedLoadExhibits_ExpectUs
    const originalStatus = ConsoleStatusPresenter.setStatus;
    const originalReset = ControllerHelper.resetFormFields;
    const originalScope = AnimalViewingScopeController.createAnimalViewingScopeControl;
-   const loadExhibits = async () => ['Africa Savanna'];
+   const loadExhibits = async () => [AFRICA_SAVANNA];
    let usedLoader;
 
    ControllerHelper.loadOptionsAndShowPanel = async (options) => {
@@ -304,7 +311,7 @@ test('Test_CreateAnimalDisplayStatusController_TestInjectedLoadExhibits_ExpectUs
    AnimalViewingScopeController.createAnimalViewingScopeControl = () => ({
       reset: () => {},
       refresh: async () => {},
-      selectedEnclosureNames: () => [ 'Male Herd' ],
+      selectedEnclosureNames: () => [ MALE_HERD ],
    });
 
    using cleanup = deferCleanup(() => {
@@ -351,7 +358,7 @@ test('Test_CreateAnimalDisplayStatusController_TestUniqueSpecies_ExpectFillsExhi
 
    const speciesEl = document.createElement('input');
    const exhibitEl = document.createElement('select');
-   speciesEl.value = 'African Lion';
+   speciesEl.value = AFRICAN_LION;
 
    AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
       panelEl: {},
@@ -362,16 +369,16 @@ test('Test_CreateAnimalDisplayStatusController_TestUniqueSpecies_ExpectFillsExhi
       activatePanel: () => {},
       submitDisplayStatus: async () => ({ success: true }),
       successMessage: () => 'ok',
-      loadExhibits: async () => ['Africa Savanna', 'Eurasia Wilds'],
+      loadExhibits: async () => [AFRICA_SAVANNA, 'Eurasia Wilds'],
       loadExhibitsForSpecies: async (species) => {
-         assert.equal(species, 'African Lion');
-         return ['Africa Savanna'];
+         assert.equal(species, AFRICAN_LION);
+         return [AFRICA_SAVANNA];
       },
    });
 
    await speciesEl.listeners.change();
-   assert.equal(exhibitEl.value, 'Africa Savanna');
-   assert.equal(speciesEl.value, 'African Lion');
+   assert.equal(exhibitEl.value, AFRICA_SAVANNA);
+   assert.equal(speciesEl.value, AFRICAN_LION);
    assert.deepEqual(refreshes, [true]);
 });
 
@@ -393,7 +400,7 @@ test('Test_CreateAnimalDisplayStatusController_TestReloadOptionsThrows_ExpectCle
    AnimalViewingScopeController.createAnimalViewingScopeControl = () => ({
       reset: () => {},
       refresh: async () => {},
-      selectedEnclosureNames: () => [ 'Male Herd' ],
+      selectedEnclosureNames: () => [ MALE_HERD ],
    });
 
    using cleanup = deferCleanup(() => {
@@ -437,12 +444,12 @@ test('Test_CreateAnimalDisplayStatusController_TestClosureUpdatesFailOnShow_Expe
    };
    ControllerHelper.loadOptionsAndShowPanel = async () => {};
    UpdateOptions.loadActiveUpdates = async () => {
-      throw new Error('updates failed');
+      throw new Error(UPDATES_FAILED);
    };
    AnimalViewingScopeController.createAnimalViewingScopeControl = () => ({
       reset: () => {},
       refresh: async () => {},
-      selectedEnclosureNames: () => [ 'Male Herd' ],
+      selectedEnclosureNames: () => [ MALE_HERD ],
    });
 
    using cleanup = deferCleanup(() => {
@@ -490,12 +497,12 @@ test('Test_CreateAnimalDisplayStatusController_TestClosureUpdatesFailOnReset_Exp
    ControllerHelper.reloadOptions = async () => {};
    ControllerHelper.resetFormFields = () => {};
    UpdateOptions.loadActiveUpdates = async () => {
-      throw new Error('updates failed');
+      throw new Error(UPDATES_FAILED);
    };
    AnimalViewingScopeController.createAnimalViewingScopeControl = () => ({
       reset: () => {},
       refresh: async () => {},
-      selectedEnclosureNames: () => [ 'Male Herd' ],
+      selectedEnclosureNames: () => [ MALE_HERD ],
    });
 
    using cleanup = deferCleanup(() => {

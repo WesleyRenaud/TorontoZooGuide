@@ -4,6 +4,7 @@ import test from 'node:test';
 import { AssetKeyNormalizer } from '../../../scripts/assets/assetKeyNormalizer.js';
 import { IconUrlBuilder } from '../../../scripts/assets/iconUrlBuilder.js';
 
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
 
 test('Test_BuildCssUrl_TestPath_ExpectCssUrl', () => {
    const path = '/images/icon.png';
@@ -56,7 +57,7 @@ test('Test_BuildAnimalIconPath_TestParts_ExpectNormalizedPath', () => {
 
 
 test('Test_BuildAttractionIconPath_TestOpen_ExpectOpenPath', () => {
-   const name = 'Conservation Carousel';
+   const name = CONSERVATION_CAROUSEL;
    const variant = 'open';
 
    const path = IconUrlBuilder.buildAttractionIconPath(name, variant);
@@ -66,7 +67,7 @@ test('Test_BuildAttractionIconPath_TestOpen_ExpectOpenPath', () => {
 
 
 test('Test_BuildAttractionIconPath_TestClosed_ExpectVariantPath', () => {
-   const name = 'Conservation Carousel';
+   const name = CONSERVATION_CAROUSEL;
    const variant = 'closed';
 
    const path = IconUrlBuilder.buildAttractionIconPath(name, variant);

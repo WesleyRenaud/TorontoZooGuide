@@ -15,6 +15,7 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const TEXT_1_00_PM_1_30_PM = '1:00 PM – 1:30 PM';
 const wildItem = {
    name: 'From Howls to Honks',
    start_time: '13:00',
@@ -170,7 +171,7 @@ test('Test_CreateWildEncounterSelectButton_TestItem_ExpectAriaWithItemName', () 
 
 test('Test_CreateScheduleConflictSubtitle_TestTalk_ExpectLocation', () => {
    const originalField = RowPresenter.buildScheduledTimeFieldLine;
-   const scheduledTime = '1:00 PM – 1:30 PM';
+   const scheduledTime = TEXT_1_00_PM_1_30_PM;
    RowPresenter.buildScheduledTimeFieldLine = () => scheduledTime;
 
    using cleanup = deferCleanup(() => {
@@ -186,7 +187,7 @@ test('Test_CreateScheduleConflictSubtitle_TestTalk_ExpectLocation', () => {
 
 test('Test_CreateScheduleConflictSubtitle_TestWildEncounter_ExpectMeetingSpot', () => {
    const originalField = RowPresenter.buildScheduledTimeFieldLine;
-   const scheduledTime = '1:00 PM – 1:30 PM';
+   const scheduledTime = TEXT_1_00_PM_1_30_PM;
    RowPresenter.buildScheduledTimeFieldLine = () => scheduledTime;
 
    using cleanup = deferCleanup(() => {

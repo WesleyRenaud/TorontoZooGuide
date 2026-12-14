@@ -9,13 +9,15 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
+const GIRAFFE_ENCOUNTER = 'Giraffe Encounter';
+const TIME_1_00_PM = '1:00 PM';
 const issueType = ItineraryErrorType.WILD_ENCOUNTER_WILL_UNSCHEDULE_ITEMS;
 
 
 test('Test_GetPrimaryWildEncounterFromUnscheduleIssues_TestWithTime_ExpectEncounter', () => {
    const original = ItineraryItemFormatter.formatClockTime;
-   const encounterName = 'Giraffe Encounter';
-   const encounterTime = '1:00 PM';
+   const encounterName = GIRAFFE_ENCOUNTER;
+   const encounterTime = TIME_1_00_PM;
    ItineraryItemFormatter.formatClockTime = () => encounterTime;
 
    using cleanup = deferCleanup(() => {
@@ -34,8 +36,8 @@ test('Test_ShowWildEncounterUnscheduleConfirmation_TestIssues_ExpectPopup', () =
    const calls = [];
    const originalShow = ConfirmFragment.showItineraryConfirmPopup;
    const originalFormat = ItineraryItemFormatter.formatClockTime;
-   const encounterName = 'Giraffe Encounter';
-   const encounterTime = '1:00 PM';
+   const encounterName = GIRAFFE_ENCOUNTER;
+   const encounterTime = TIME_1_00_PM;
    const mountEl = { id: 'mount' };
    ConfirmFragment.showItineraryConfirmPopup = (args) => { calls.push(args); };
    ItineraryItemFormatter.formatClockTime = () => encounterTime;
@@ -74,7 +76,7 @@ test('Test_GetPrimaryWildEncounterFromUnscheduleIssues_TestMissingName_ExpectNul
 
 test('Test_GetPrimaryWildEncounterFromUnscheduleIssues_TestMissingTime_ExpectNameOnly', () => {
    const original = ItineraryItemFormatter.formatClockTime;
-   const encounterName = 'Giraffe Encounter';
+   const encounterName = GIRAFFE_ENCOUNTER;
    ItineraryItemFormatter.formatClockTime = () => '';
 
    using cleanup = deferCleanup(() => {

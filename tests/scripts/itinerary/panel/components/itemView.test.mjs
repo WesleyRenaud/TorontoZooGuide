@@ -13,13 +13,15 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+
 installDomTestHooks();
 
 
 test('Test_MakeItemRow_TestContentAndActions_ExpectRow', () => {
    const originalName = ItemRowHelper.createItemNameElement;
    const originalSafeImg = ItineraryPanelHelper.safeImg;
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const imageSrc = 'lion.jpg';
    const region = 'Africa';
    const enclosure = 'Savanna';
@@ -125,7 +127,7 @@ test('Test_MakeItemRow_TestActionFocusKey_ExpectAssignedOnButton', () => {
 
 
 test('Test_MakeItemRow_TestActions_ExpectAriaWithItemName', () => {
-   const name = 'African Lion';
+   const name = AFRICAN_LION;
    const actionLabel = 'Remove';
    const secondaryActionLabel = 'Unschedule';
    const row = ItemView.makeItemRow({
@@ -148,7 +150,7 @@ test('Test_MakeItemRow_TestActions_ExpectAriaWithItemName', () => {
 
 
 test('Test_MakeItemRow_TestSpeciesAction_ExpectAriaWithSpecies', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const actionLabel = 'Remove';
    const row = ItemView.makeItemRow({
       species,

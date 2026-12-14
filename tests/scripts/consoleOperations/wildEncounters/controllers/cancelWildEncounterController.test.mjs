@@ -13,6 +13,10 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const DATE_2026_07_01 = '2026-07-01';
+const MUTATION_FAILED = 'mutation failed';
+const TIME_11_00_AM = '11:00 AM';
+
 installDomTestHooks();
 
 
@@ -32,8 +36,8 @@ test('Test_CreateCancelWildEncounterOccurrenceController_TestShowAndSubmitSucces
       statuses.push(args);
    };
    const wildEncounter = 'Giraffe Encounter';
-   const date = '2026-07-01';
-   const times = ['11:00 AM'];
+   const date = DATE_2026_07_01;
+   const times = [TIME_11_00_AM];
    ControllerHelper.getFieldValue = (el) => el?.value ?? '';
    ControllerHelper.resetFormFields = () => {};
    ScheduleTimesCheckboxField.getSelectedScheduleTimes = () => times;
@@ -141,7 +145,7 @@ test('Test_CreateCancelWildEncounterOccurrenceController_TestValidationAndFailur
       hides.push(args);
    };
    ScheduleTimesCheckboxField.getSelectedScheduleTimes = () => [];
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -203,7 +207,7 @@ test('Test_CreateCancelWildEncounterOccurrenceController_TestValidationAndFailur
    statuses.length = 0;
    ControllerHelper.getFieldValue = (el) => {
       if (el === wildEncounterEl) return 'Giraffe';
-      if (el === dateEl) return '2026-07-01';
+      if (el === dateEl) return DATE_2026_07_01;
       return '';
    };
    await submitButtonEl.listeners.click();
@@ -214,10 +218,10 @@ test('Test_CreateCancelWildEncounterOccurrenceController_TestValidationAndFailur
    );
 
    statuses.length = 0;
-   ScheduleTimesCheckboxField.getSelectedScheduleTimes = () => ['11:00 AM'];
+   ScheduleTimesCheckboxField.getSelectedScheduleTimes = () => [TIME_11_00_AM];
    ConsoleOperationsClient.cancelWildEncounterOccurrence = async () => ({ success: false });
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    ConsoleOperationsClient.cancelWildEncounterOccurrence = async () => {

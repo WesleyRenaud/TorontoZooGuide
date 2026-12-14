@@ -5,12 +5,13 @@ import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryEr
 import { ItineraryErrorTypes } from '../../../../scripts/itinerary/itineraryErrorTypes.js';
 import { ItineraryPanelScheduleHandlersHelper } from '../../../../scripts/itinerary/panel/itineraryPanelScheduleHandlersHelper.js';
 
+const DATE_2026_09_08 = '2026-09-08';
 
 test('Test_NotifyItineraryUpdated_TestSaveFailed_ExpectFalse', async () => {
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
       suppressedErrorTypes: [],
    });
-   const itinerary = { date: '2026-09-08' };
+   const itinerary = { date: DATE_2026_09_08 };
    let dispatched = null;
 
    const updated = await ItineraryPanelScheduleHandlersHelper.notifyItineraryUpdated({
@@ -28,7 +29,7 @@ test('Test_NotifyItineraryUpdated_TestSuccess_ExpectDispatched', async () => {
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
       suppressedErrorTypes: [],
    });
-   const itinerary = { date: '2026-09-08' };
+   const itinerary = { date: DATE_2026_09_08 };
    let dispatched = null;
 
    const updated = await ItineraryPanelScheduleHandlersHelper.notifyItineraryUpdated({

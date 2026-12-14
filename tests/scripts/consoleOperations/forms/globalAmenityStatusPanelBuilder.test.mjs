@@ -11,6 +11,8 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
+const DRINKING_FOUNTAINS = 'drinking fountains';
+
 function _installBuilderMocks() {
    const originals = {
       createPanelShell: ConsolePanelShellBuilder.createPanelShell,
@@ -55,7 +57,7 @@ test('Test_CreatePanel_TestOpenConfig_ExpectDateRangeOnly', () => {
    const panelId = 'drinkingFountainsOpenPanel';
    const title = Strings.panelTitles.drinkingFountainsOpen;
    const idPrefix = 'drinkingFountainsOpen';
-   const endHelpText = Strings.help.keepExplicitlyOpenUntilChanged('drinking fountains', 'they are');
+   const endHelpText = Strings.help.keepExplicitlyOpenUntilChanged(DRINKING_FOUNTAINS, 'they are');
    const submitId = 'submitDrinkingFountainsOpen';
    const statusId = 'drinkingFountainsOpenStatus';
 
@@ -92,7 +94,7 @@ test('Test_CreatePanel_TestOpenConfig_ExpectDateRangeOnly', () => {
 test('Test_CreatePanel_TestClosedConfig_ExpectDateRangeAndMessage', () => {
    const mocks = _installBuilderMocks();
    const idPrefix = 'drinkingFountainsClosed';
-   const endHelpText = Strings.help.continueUntilReopened('drinking fountains');
+   const endHelpText = Strings.help.continueUntilReopened(DRINKING_FOUNTAINS);
    const messageLabel = Strings.labels.closedMessage;
    const messagePlaceholder = Strings.textareas.drinkingFountainsClosedMessage;
    const submitId = 'submitDrinkingFountainsClosed';

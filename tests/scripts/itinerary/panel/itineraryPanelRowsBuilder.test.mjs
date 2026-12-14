@@ -37,6 +37,36 @@ import {
    textFor,
 } from '../../helpers/panelRowsTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION_2 = ' african lion ';
+const AFRICAN_RAINFOREST = 'African Rainforest';
+const AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion';
+const AFRICAN_RAINFOREST_WILD_ENCOUNTER = 'African Rainforest Wild Encounter';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const AFTERNOON_ATTRACTION = 'Afternoon Attraction';
+const AMUR_TIGER = 'Amur Tiger';
+const CANADIAN_DOMAIN = 'Canadian Domain';
+const CAROUSELS_ARE_TIMELESS_AND_FUN_FOR_ALL_AGES = 'Carousels are timeless and fun for all ages!';
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const EARLY_ANIMAL = 'Early Animal';
+const EURASIA_WILDS = 'Eurasia Wilds';
+const GIANT_PANDA = 'Giant Panda';
+const INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor';
+const LATE_ANIMAL = 'Late Animal';
+const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
+const MORNING_ATTRACTION = 'Morning Attraction';
+const TIME_10_00_AM = '10:00 AM';
+const TIME_11_00 = '11:00';
+const TIME_14_00 = '14:00';
+const TIME_1_00_PM = '1:00 PM';
+const TIME_1_30_PM = '1:30 PM';
+const TIME_2_00_PM = '2:00 PM';
+const TIME_9_40_AM = '9:40 AM';
+const TIME_9_45_AM = '9:45 AM';
+const WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla';
+const WILD_ENCOUNTER_AFRICA_MEETING_SPOT = 'Wild Encounter - Africa Meeting Spot';
+const ZOO_SHUTTLE = 'Zoo Shuttle';
+
 function _captureNamedRowConfig(methodName, items, options) {
    const originalBuildRows = RowBuilder.buildRows;
    const originalBuildNamedRows = RowBuilder.buildNamedRows;
@@ -80,8 +110,8 @@ test('Test_BuildAnimalRows_TestConfig_ExpectRowPropsWired', () => {
    const originalActions = RowActionPresenter.buildRowScheduleActionProps;
    const originalOpen = SpeciesFragment.openAnimalSpeciesOverlay;
    const opens = [];
-   const species = 'African Lion';
-   const enclosureName = 'Africa Savanna';
+   const species = AFRICAN_LION;
+   const enclosureName = AFRICA_SAVANNA;
    const imageSrc = 'img.png';
    const alertLine = 'alert';
    const animalRow = 'animal-row';
@@ -146,7 +176,7 @@ test('Test_BuildAnimalRows_TestConfig_ExpectRowPropsWired', () => {
 
 
 test('Test_BuildAnimalRows_TestTransportationOnlyAnimals_ExpectOmitted', () => {
-   const lion = { species: 'African Lion' };
+   const lion = { species: AFRICAN_LION };
    const giraffe = { species: 'Masai Giraffe', added_by_transportation: true };
 
    const { captured } = _captureNamedRowConfig('buildAnimalRows', [lion, giraffe]);
@@ -163,7 +193,7 @@ test('Test_BuildAttractionRows_TestConfig_ExpectNamedRows', () => {
    const originalAlert = RowAlertPresenter.buildAttractionRemovalReasonLine;
    const originalTitleLink = RowPresenter.buildTitleLinkRowProps;
    const originalActions = RowActionPresenter.buildRowScheduleActionProps;
-   const name = 'Conservation Carousel';
+   const name = CONSERVATION_CAROUSEL;
    const subtitle = 'Fun';
    const region = 'Americas';
    const price = '$5';
@@ -268,7 +298,7 @@ test('Test_BuildGuardiansRows_TestLinkedAnimal_ExpectOnNameClick', () => {
    const originalLinked = GuardiansTalkLinkedAnimalOpener.getGuardiansTalkLinkedAnimal;
    const originalOpen = GuardiansTalkLinkedAnimalOpener.openGuardiansTalkLinkedAnimal;
    const opens = [];
-   const talkName = 'Amur Tiger';
+   const talkName = AMUR_TIGER;
    ItineraryItemFormatter.normalizeTalk = (item) => item;
    ScheduledOccurrenceSorter.sortScheduledOccurrencesByStartTime = (items) => items;
    GuardiansTalkSelectorModel.getGuardiansTalkName = () => talkName;
@@ -297,12 +327,12 @@ test('Test_BuildGuardiansRows_TestLinkedAnimal_ExpectOnNameClick', () => {
 
    const { captured } = _captureNamedRowConfig(
       'buildGuardiansRows',
-      [{ name: talkName, location: 'Eurasia Wilds', link: '/t' }],
+      [{ name: talkName, location: EURASIA_WILDS, link: '/t' }],
       { onRemoveItem: () => {} }
    );
    const props = captured.config.buildRowProps({
       name: talkName,
-      location: 'Eurasia Wilds',
+      location: EURASIA_WILDS,
       link: '/t',
    });
 
@@ -376,10 +406,10 @@ test('Test_BuildWildRows_TestConfig_ExpectNamedRows', () => {
 
 test('Test_BuildAnimalRows_TestIncludeApproximateStartTime_ExpectTimeLine', () => {
    const animal = {
-      species: 'African Lion',
-      exhibit: 'Africa Savanna',
-      start_time: '9:40 AM',
-      end_time: '9:45 AM',
+      species: AFRICAN_LION,
+      exhibit: AFRICA_SAVANNA,
+      start_time: TIME_9_40_AM,
+      end_time: TIME_9_45_AM,
    };
    const timeLine = RowPresenter.buildApproximateStartTimeFieldLine(animal);
    const [row] = ItineraryPanelRowsBuilder.buildAnimalRows([animal], {
@@ -399,8 +429,8 @@ test('Test_BuildAnimalRows_TestIncludeApproximateStartTime_ExpectTimeLine', () =
 
 test('Test_BuildAnimalRows_TestIncludeApproximateStartTimeWithoutStart_ExpectSubtitleOnly', () => {
    const animal = {
-      species: 'African Lion',
-      exhibit: 'Africa Savanna',
+      species: AFRICAN_LION,
+      exhibit: AFRICA_SAVANNA,
    };
    const timeLine = RowPresenter.buildApproximateStartTimeFieldLine(animal);
    const [row] = ItineraryPanelRowsBuilder.buildAnimalRows([animal], {
@@ -420,10 +450,10 @@ test('Test_BuildAnimalRows_TestIncludeApproximateStartTimeWithoutStart_ExpectSub
 
 test('Test_BuildAnimalRows_TestDefaultOptions_ExpectTimeLineOmitted', () => {
    const animal = {
-      species: 'African Lion',
-      exhibit: 'Africa Savanna',
-      start_time: '9:40 AM',
-      end_time: '9:45 AM',
+      species: AFRICAN_LION,
+      exhibit: AFRICA_SAVANNA,
+      start_time: TIME_9_40_AM,
+      end_time: TIME_9_45_AM,
    };
    const timeLine = RowPresenter.buildApproximateStartTimeFieldLine(animal);
    const [row] = ItineraryPanelRowsBuilder.buildAnimalRows([animal]);
@@ -443,10 +473,10 @@ test('Test_BuildAnimalRows_TestUnscheduleHandler_ExpectAction', () => {
    const unscheduleCalls = [];
    const [row] = ItineraryPanelRowsBuilder.buildAnimalRows([
       {
-         species: 'African Lion',
-         exhibit: 'Africa Savanna',
-         start_time: '1:00 PM',
-         end_time: '1:30 PM',
+         species: AFRICAN_LION,
+         exhibit: AFRICA_SAVANNA,
+         start_time: TIME_1_00_PM,
+         end_time: TIME_1_30_PM,
       },
    ], {
       onUnscheduleItem: (request) => {
@@ -477,30 +507,30 @@ test('Test_UnscheduledListRows_TestAnimalsAndAttractions_ExpectScheduleAndRemove
       {
          guardiansTalks: [
             {
-               name: 'Amur Tiger',
-               location: 'Eurasia Wilds',
-               start_time: '1:30 PM',
-               end_time: '2:00 PM',
+               name: AMUR_TIGER,
+               location: EURASIA_WILDS,
+               start_time: TIME_1_30_PM,
+               end_time: TIME_2_00_PM,
                maximum_duration: 30,
             },
          ],
          wildEncounters: [],
          animals: [
             {
-               species: 'African Lion',
-               exhibit: 'Africa Savanna',
-               start_time: '1:00 PM',
-               end_time: '1:30 PM',
+               species: AFRICAN_LION,
+               exhibit: AFRICA_SAVANNA,
+               start_time: TIME_1_00_PM,
+               end_time: TIME_1_30_PM,
             },
             {
-               species: 'Giant Panda',
-               exhibit: 'Eurasia Wilds',
+               species: GIANT_PANDA,
+               exhibit: EURASIA_WILDS,
             },
          ],
          attractions: [
             {
-               name: 'Conservation Carousel',
-               subtitle: 'Carousels are timeless and fun for all ages!',
+               name: CONSERVATION_CAROUSEL,
+               subtitle: CAROUSELS_ARE_TIMELESS_AND_FUN_FOR_ALL_AGES,
             },
             {
                name: 'Zoomobile',
@@ -533,7 +563,7 @@ test('Test_UnscheduledListRows_TestAnimalsAndAttractions_ExpectScheduleAndRemove
    const scheduledButtons = scheduledList?.querySelectorAll('.itin-panel-item-action-btn') ?? [];
    const unscheduledButtons = unscheduledList?.querySelectorAll('.itin-panel-item-action-btn') ?? [];
    const pandaRow = [...(unscheduledList?.querySelectorAll('.itin-panel-item') ?? [])].find((row) => (
-      allTextFor(row).includes('Giant Panda')
+      allTextFor(row).includes(GIANT_PANDA)
    ));
    const pandaButtons = pandaRow?.querySelectorAll('.itin-panel-item-action-btn') ?? [];
 
@@ -562,10 +592,10 @@ test('Test_UnscheduledListRows_TestAnimalsAndAttractions_ExpectScheduleAndRemove
 
    assert.equal(scheduleCalls.length, 2);
    assert.equal(scheduleCalls[0].itemType, 'animals');
-   assert.equal(scheduleCalls[0].row.species, 'Giant Panda');
+   assert.equal(scheduleCalls[0].row.species, GIANT_PANDA);
    assert.equal(scheduleCalls[0].row.scheduleItemKind, 'animals');
    assert.equal(scheduleCalls[1].itemType, 'attractions');
-   assert.equal(scheduleCalls[1].row.name, 'Conservation Carousel');
+   assert.equal(scheduleCalls[1].row.name, CONSERVATION_CAROUSEL);
    assert.equal(scheduleCalls[1].row.scheduleItemKind, 'attractions');
    assert.equal(removeCalls.length, 0);
 });
@@ -575,8 +605,8 @@ test('Test_BuildAnimalRows_TestRemoveHandler_ExpectAction', () => {
    const removeCalls = [];
    const [row] = ItineraryPanelRowsBuilder.buildAnimalRows([
       {
-         species: 'Giant Panda',
-         exhibit: 'Eurasia Wilds',
+         species: GIANT_PANDA,
+         exhibit: EURASIA_WILDS,
       },
    ], {
       onRemoveItem: (request) => {
@@ -598,8 +628,8 @@ test('Test_BuildAnimalRows_TestScheduleHandler_ExpectAction', () => {
    const scheduleCalls = [];
    const [row] = ItineraryPanelRowsBuilder.buildAnimalRows([
       {
-         species: 'Giant Panda',
-         exhibit: 'Eurasia Wilds',
+         species: GIANT_PANDA,
+         exhibit: EURASIA_WILDS,
       },
    ], {
       onScheduleItem: (pick) => {
@@ -612,7 +642,7 @@ test('Test_BuildAnimalRows_TestScheduleHandler_ExpectAction', () => {
    button?.click();
    assert.equal(scheduleCalls.length, 1);
    assert.equal(scheduleCalls[0].itemType, 'animals');
-   assert.equal(scheduleCalls[0].row.species, 'Giant Panda');
+   assert.equal(scheduleCalls[0].row.species, GIANT_PANDA);
    assert.equal(scheduleCalls[0].row.scheduleItemKind, 'animals');
 });
 
@@ -620,14 +650,14 @@ test('Test_BuildAnimalRows_TestScheduleHandler_ExpectAction', () => {
 test('Test_BuildAnimalRows_TestSameSpecies_ExpectSeparateViewingSpots', () => {
    const rows = ItineraryPanelRowsBuilder.buildAnimalRows([
       {
-         species: 'Western Lowland Gorilla',
-         exhibit: 'African Rainforest Pavilion',
+         species: WESTERN_LOWLAND_GORILLA,
+         exhibit: AFRICAN_RAINFOREST_PAVILION,
          enclosure_name: 'Indoor',
          enclosure_type: 'Indoor',
       },
       {
-         species: 'Western Lowland Gorilla',
-         exhibit: 'African Rainforest Pavilion',
+         species: WESTERN_LOWLAND_GORILLA,
+         exhibit: AFRICAN_RAINFOREST_PAVILION,
          enclosure_name: 'Outdoor',
          enclosure_type: 'Outdoor',
       },
@@ -638,11 +668,11 @@ test('Test_BuildAnimalRows_TestSameSpecies_ExpectSeparateViewingSpots', () => {
    assert.match(textFor(rows[1], '.itin-panel-name'), /Outdoor/);
    assert.equal(
       textFor(rows[0], '.itin-panel-meta'),
-      'African Rainforest Pavilion'
+      AFRICAN_RAINFOREST_PAVILION
    );
    assert.equal(
       textFor(rows[1], '.itin-panel-meta'),
-      'African Rainforest Pavilion'
+      AFRICAN_RAINFOREST_PAVILION
    );
 });
 
@@ -650,18 +680,18 @@ test('Test_BuildAnimalRows_TestSameSpecies_ExpectSeparateViewingSpots', () => {
 test('Test_BuildAnimalRows_TestDuplicateExhibits_ExpectDedupedWithAlerts', () => {
    const rows = ItineraryPanelRowsBuilder.buildAnimalRows([
       {
-         species: 'African Lion',
-         exhibit: 'Africa Savanna',
+         species: AFRICAN_LION,
+         exhibit: AFRICA_SAVANNA,
          likelihoodBefore: 90,
          likelihoodAfter: 60,
       },
       {
-         species: ' african lion ',
-         exhibit: 'Africa Savanna',
+         species: AFRICAN_LION_2,
+         exhibit: AFRICA_SAVANNA,
       },
       {
-         species: 'African Lion',
-         exhibit: 'Indo-Malaya Outdoor',
+         species: AFRICAN_LION,
+         exhibit: INDO_MALAYA_OUTDOOR,
       },
    ]);
 
@@ -670,12 +700,12 @@ test('Test_BuildAnimalRows_TestDuplicateExhibits_ExpectDedupedWithAlerts', () =>
       imageSrcFor(rows[0]),
       'images/details/animals/africa-savanna/african-lion.png'
    );
-   assert.equal(textFor(rows[0], '.itin-panel-name'), 'African Lion');
+   assert.equal(textFor(rows[0], '.itin-panel-name'), AFRICAN_LION);
    assert.ok(
       rows[0].querySelector('.itin-panel-name')?.querySelector('.species-link'),
       'animal names should open species detail overlay'
    );
-   assert.equal(textFor(rows[0], '.itin-panel-meta'), 'Africa Savanna');
+   assert.equal(textFor(rows[0], '.itin-panel-meta'), AFRICA_SAVANNA);
    assert.equal(
       textFor(rows[0], '.itin-panel-alert'),
       Strings.itinerary.removedItems.projectedVisibilityChanged(
@@ -683,8 +713,8 @@ test('Test_BuildAnimalRows_TestDuplicateExhibits_ExpectDedupedWithAlerts', () =>
          LikelihoodPresenter.formatDisplayedLikelihood(60)
       )
    );
-   assert.equal(textFor(rows[1], '.itin-panel-name'), 'African Lion');
-   assert.equal(textFor(rows[1], '.itin-panel-meta'), 'Indo-Malaya Outdoor');
+   assert.equal(textFor(rows[1], '.itin-panel-name'), AFRICAN_LION);
+   assert.equal(textFor(rows[1], '.itin-panel-meta'), INDO_MALAYA_OUTDOOR);
 });
 
 
@@ -692,16 +722,16 @@ test('Test_AnimalSection_TestDeduplicatedRows_ExpectMatchingCount', () => {
    const [animalSection] = SectionConfigs.buildSectionConfigs({
       animals: [
          {
-            species: 'African Lion',
-            exhibit: 'Africa Savanna',
+            species: AFRICAN_LION,
+            exhibit: AFRICA_SAVANNA,
          },
          {
-            species: ' african lion ',
-            exhibit: 'Africa Savanna',
+            species: AFRICAN_LION_2,
+            exhibit: AFRICA_SAVANNA,
          },
          {
-            species: 'African Lion',
-            exhibit: 'Indo-Malaya Outdoor',
+            species: AFRICAN_LION,
+            exhibit: INDO_MALAYA_OUTDOOR,
          },
       ],
    }, {
@@ -715,17 +745,17 @@ test('Test_AnimalSection_TestDeduplicatedRows_ExpectMatchingCount', () => {
 
 test('Test_AttractionSection_TestAddedAsAttractionTransportation_ExpectIncluded', () => {
    const [attractionSection] = SectionConfigs.buildSectionConfigs({
-      attractions: [{ name: 'Conservation Carousel' }],
+      attractions: [{ name: CONSERVATION_CAROUSEL }],
       transportations: [
          {
             name: 'Zoomobile',
             added_as_attraction: true,
             legs: [
-               { from_station: 'Main Station', to_station: 'Canadian Domain' },
-               { from_station: 'Canadian Domain', to_station: 'Wildlife Health' },
+               { from_station: 'Main Station', to_station: CANADIAN_DOMAIN },
+               { from_station: CANADIAN_DOMAIN, to_station: 'Wildlife Health' },
             ],
          },
-         { name: 'Zoo Shuttle', added_as_attraction: false },
+         { name: ZOO_SHUTTLE, added_as_attraction: false },
       ],
    }, {
       keys: ['attractions'],
@@ -734,7 +764,7 @@ test('Test_AttractionSection_TestAddedAsAttractionTransportation_ExpectIncluded'
    assert.equal(attractionSection.count, 2);
    assert.deepEqual(
       attractionSection.children.map((row) => textFor(row, '.itin-panel-name')),
-      ['Conservation Carousel', 'Zoomobile']
+      [CONSERVATION_CAROUSEL, 'Zoomobile']
    );
    assert.match(
       allTextFor(attractionSection.children[1]),
@@ -751,10 +781,10 @@ test('Test_TransportationSection_TestPureTransportations_ExpectNoScheduleActions
          {
             name: 'Zoomobile',
             added_as_attraction: false,
-            main_station: 'Main Zoomobile Station',
+            main_station: MAIN_ZOOMOBILE_STATION,
          },
          {
-            name: 'Zoo Shuttle',
+            name: ZOO_SHUTTLE,
             added_as_attraction: true,
          },
       ],
@@ -802,7 +832,7 @@ test('Test_AttractionSection_TestUnscheduledRoundTrip_ExpectMainStationLine', ()
          {
             name: 'Zoomobile',
             added_as_attraction: true,
-            main_station: 'Main Zoomobile Station',
+            main_station: MAIN_ZOOMOBILE_STATION,
             legs: [],
          },
       ],
@@ -826,12 +856,12 @@ test('Test_TransportationStationLine_TestRoundTrip_ExpectMarked', () => {
             added_as_attraction: true,
             legs: [
                {
-                  from_station: 'Main Zoomobile Station',
-                  to_station: 'Canadian Domain',
+                  from_station: MAIN_ZOOMOBILE_STATION,
+                  to_station: CANADIAN_DOMAIN,
                },
                {
-                  from_station: 'Canadian Domain',
-                  to_station: 'Main Zoomobile Station',
+                  from_station: CANADIAN_DOMAIN,
+                  to_station: MAIN_ZOOMOBILE_STATION,
                },
             ],
          },
@@ -854,8 +884,8 @@ test('Test_TransportationStationLine_TestRoundTrip_ExpectMarked', () => {
 test('Test_AnimalRows_TestScheduledStartTimes_ExpectOmitted', () => {
    const [animalRow] = ItineraryPanelRowsBuilder.buildAnimalRows([
       {
-         species: 'African Lion',
-         exhibit: 'Africa Savanna',
+         species: AFRICAN_LION,
+         exhibit: AFRICA_SAVANNA,
          start_time: '14:28',
          end_time: '14:36',
       },
@@ -883,15 +913,15 @@ test('Test_AnimalRows_TestScheduledStartTimes_ExpectOmitted', () => {
 test('Test_BuildAttractionRows_TestSeededMetadata_ExpectRemovalReason', () => {
    const [row] = ItineraryPanelRowsBuilder.buildAttractionRows([
       {
-         name: 'Conservation Carousel',
-         subtitle: 'Carousels are timeless and fun for all ages!',
+         name: CONSERVATION_CAROUSEL,
+         subtitle: CAROUSELS_ARE_TIMELESS_AND_FUN_FOR_ALL_AGES,
          region: 'Front Courtyard',
          price: 'Extra charge',
          removalReason: 'The Conservation Carousel is temporarily closed.',
       },
    ]);
 
-   assert.equal(textFor(row, '.itin-panel-name'), 'Conservation Carousel');
+   assert.equal(textFor(row, '.itin-panel-name'), CONSERVATION_CAROUSEL);
    assert.equal(
       row.querySelector('.itin-panel-name')?.querySelector('.species-link'),
       null
@@ -900,7 +930,7 @@ test('Test_BuildAttractionRows_TestSeededMetadata_ExpectRemovalReason', () => {
       imageSrcFor(row),
       'images/details/attractions/conservation-carousel.png'
    );
-   assert.equal(textFor(row, '.itin-panel-meta'), 'Carousels are timeless and fun for all ages!');
+   assert.equal(textFor(row, '.itin-panel-meta'), CAROUSELS_ARE_TIMELESS_AND_FUN_FOR_ALL_AGES);
    assert.match(allTextFor(row), /Location: Front Courtyard/);
    assert.equal(
       textFor(row, '.itin-panel-alert'),
@@ -912,17 +942,17 @@ test('Test_BuildAttractionRows_TestSeededMetadata_ExpectRemovalReason', () => {
 test('Test_BuildGuardiansAndWildRows_TestScheduleMetadata_ExpectRendered', () => {
    const [talkRow] = ItineraryPanelRowsBuilder.buildGuardiansRows([
       {
-         name: 'Amur Tiger',
-         location: 'Eurasia Wilds',
+         name: AMUR_TIGER,
+         location: EURASIA_WILDS,
          start_time: '13:30',
-         end_time: '14:00',
+         end_time: TIME_14_00,
       },
    ]);
    const [wildRow] = ItineraryPanelRowsBuilder.buildWildRows([
       {
-         name: 'African Rainforest',
-         meeting_spot: 'Wild Encounter - Africa Meeting Spot',
-         start_time: '14:00',
+         name: AFRICAN_RAINFOREST,
+         meeting_spot: WILD_ENCOUNTER_AFRICA_MEETING_SPOT,
+         start_time: TIME_14_00,
          end_time: '14:45',
       },
    ]);
@@ -941,7 +971,7 @@ test('Test_BuildGuardiansAndWildRows_TestScheduleMetadata_ExpectRendered', () =>
       talkRow.querySelectorAll('.itin-panel-meta')[1].textContent,
       'Time: 1:30 PM - 2:00 PM'
    );
-   assert.equal(textFor(wildRow, '.itin-panel-name'), 'African Rainforest Wild Encounter');
+   assert.equal(textFor(wildRow, '.itin-panel-name'), AFRICAN_RAINFOREST_WILD_ENCOUNTER);
    assert.equal(
       wildRow.querySelector('.itin-panel-name')?.querySelector('.species-link'),
       null
@@ -964,8 +994,8 @@ test('Test_BuildGuardiansAndWildRows_TestScheduleMetadata_ExpectRendered', () =>
 test('Test_BuildWildRows_TestUrlPresent_ExpectLinkedTitle', () => {
    const [wildRow] = ItineraryPanelRowsBuilder.buildWildRows([
       {
-         name: 'African Rainforest',
-         meeting_spot: 'Wild Encounter - Africa Meeting Spot',
+         name: AFRICAN_RAINFOREST,
+         meeting_spot: WILD_ENCOUNTER_AFRICA_MEETING_SPOT,
          link: 'https://www.torontozoo.com/wildencounters/african-rainforest',
       },
    ]);
@@ -976,11 +1006,11 @@ test('Test_BuildWildRows_TestUrlPresent_ExpectLinkedTitle', () => {
    assert.equal(
       wildRow.querySelector('.itin-panel-name')?.querySelector('.species-link')
          ?.textContent,
-      'African Rainforest'
+      AFRICAN_RAINFOREST
    );
    assert.equal(
       textFor(wildRow, '.itin-panel-name'),
-      'African Rainforest Wild Encounter'
+      AFRICAN_RAINFOREST_WILD_ENCOUNTER
    );
    assert.equal(wildRow.querySelector('.itin-panel-link'), null);
 });
@@ -989,62 +1019,62 @@ test('Test_BuildWildRows_TestUrlPresent_ExpectLinkedTitle', () => {
 test('Test_ScheduledItemRowBuilders_TestStartTime_ExpectSorted', () => {
    const animalRows = ItineraryPanelRowsBuilder.buildAnimalRows([
       {
-         species: 'Late Animal',
-         exhibit: 'Eurasia Wilds',
-         start_time: '1:30 PM',
-         end_time: '2:00 PM',
+         species: LATE_ANIMAL,
+         exhibit: EURASIA_WILDS,
+         start_time: TIME_1_30_PM,
+         end_time: TIME_2_00_PM,
       },
       {
-         species: 'Early Animal',
-         exhibit: 'Africa Savanna',
-         start_time: '10:00 AM',
+         species: EARLY_ANIMAL,
+         exhibit: AFRICA_SAVANNA,
+         start_time: TIME_10_00_AM,
          end_time: '10:30 AM',
       },
    ]);
    const attractionRows = ItineraryPanelRowsBuilder.buildAttractionRows([
       {
-         name: 'Afternoon Attraction',
-         start_time: '14:00',
+         name: AFTERNOON_ATTRACTION,
+         start_time: TIME_14_00,
          end_time: '14:30',
       },
       {
-         name: 'Morning Attraction',
-         start_time: '11:00',
+         name: MORNING_ATTRACTION,
+         start_time: TIME_11_00,
          end_time: '11:30',
       },
    ]);
    const talkRows = ItineraryPanelRowsBuilder.buildGuardiansRows([
       {
          name: 'Late Talk',
-         location: 'Eurasia Wilds',
-         start_time: '1:30 PM',
+         location: EURASIA_WILDS,
+         start_time: TIME_1_30_PM,
       },
       {
          name: 'Early Talk',
-         location: 'Africa Savanna',
-         start_time: '10:00 AM',
+         location: AFRICA_SAVANNA,
+         start_time: TIME_10_00_AM,
       },
    ]);
    const wildRows = ItineraryPanelRowsBuilder.buildWildRows([
       {
          name: 'Afternoon Encounter',
-         meeting_spot: 'Wild Encounter - Africa Meeting Spot',
-         start_time: '14:00',
+         meeting_spot: WILD_ENCOUNTER_AFRICA_MEETING_SPOT,
+         start_time: TIME_14_00,
       },
       {
          name: 'Morning Encounter',
          meeting_spot: 'Wild Encounter - Australasia Meeting Spot',
-         start_time: '11:00',
+         start_time: TIME_11_00,
       },
    ]);
 
    assert.deepEqual(
       animalRows.map((row) => textFor(row, '.itin-panel-name')),
-      ['Early Animal', 'Late Animal']
+      [EARLY_ANIMAL, LATE_ANIMAL]
    );
    assert.deepEqual(
       attractionRows.map((row) => textFor(row, '.itin-panel-name')),
-      ['Morning Attraction', 'Afternoon Attraction']
+      [MORNING_ATTRACTION, AFTERNOON_ATTRACTION]
    );
    assert.deepEqual(
       talkRows.map((row) => textFor(row, '.itin-panel-name')),
@@ -1061,10 +1091,10 @@ test('Test_BuildAnimalRows_TestAlreadyScheduled_ExpectOmitSchedule', () => {
    const scheduleCalls = [];
    const [row] = ItineraryPanelRowsBuilder.buildAnimalRows([
       {
-         species: 'African Lion',
-         exhibit: 'Africa Savanna',
-         start_time: '1:00 PM',
-         end_time: '1:30 PM',
+         species: AFRICAN_LION,
+         exhibit: AFRICA_SAVANNA,
+         start_time: TIME_1_00_PM,
+         end_time: TIME_1_30_PM,
       },
    ], {
       onScheduleItem: (pick) => {
@@ -1083,8 +1113,8 @@ test('Test_BuildAnimalRows_TestAlreadyScheduled_ExpectOmitSchedule', () => {
 test('Test_BuildAnimalRows_TestUnscheduled_ExpectOmitUnschedule', () => {
    const [row] = ItineraryPanelRowsBuilder.buildAnimalRows([
       {
-         species: 'Giant Panda',
-         exhibit: 'Eurasia Wilds',
+         species: GIANT_PANDA,
+         exhibit: EURASIA_WILDS,
       },
    ], {
       onUnscheduleItem: () => {},
@@ -1100,8 +1130,8 @@ test('Test_BuildAttractionRows_TestBlankId_ExpectOmitActions', () => {
    const [row] = ItineraryPanelRowsBuilder.buildAttractionRows([
       {
          name: '   ',
-         start_time: '1:00 PM',
-         end_time: '1:30 PM',
+         start_time: TIME_1_00_PM,
+         end_time: TIME_1_30_PM,
       },
    ], {
       onUnscheduleItem: () => {},
@@ -1117,7 +1147,7 @@ test('Test_BuildGuardiansRows_TestBlankName_ExpectOmitRemove', () => {
    const [row] = ItineraryPanelRowsBuilder.buildGuardiansRows([
       {
          name: '   ',
-         location: 'Eurasia Wilds',
+         location: EURASIA_WILDS,
       },
    ], {
       onRemoveItem: (request) => {
@@ -1133,10 +1163,10 @@ test('Test_BuildGuardiansRows_TestBlankName_ExpectOmitRemove', () => {
 test('Test_BuildGuardiansRows_TestLinkedAnimal_ExpectConditionalLink', () => {
    const [linkedRow, plainRow] = ItineraryPanelRowsBuilder.buildGuardiansRows([
       {
-         name: 'African Lion',
-         location: 'Africa Savanna',
+         name: AFRICAN_LION,
+         location: AFRICA_SAVANNA,
          linked_animals: [
-            { species: 'African Lion', exhibit: 'Africa Savanna' },
+            { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA },
          ],
       },
       {
@@ -1153,7 +1183,7 @@ test('Test_BuildGuardiansRows_TestLinkedAnimal_ExpectConditionalLink', () => {
    assert.equal(
       linkedRow.querySelector('.itin-panel-name')?.querySelector('.species-link')
          ?.textContent,
-      'African Lion'
+      AFRICAN_LION
    );
    assert.equal(
       textFor(linkedRow, '.itin-panel-name'),
@@ -1174,7 +1204,7 @@ test('Test_BuildAnimalRows_TestInvalidAssetPath_ExpectOmitImage', () => {
    const [row] = ItineraryPanelRowsBuilder.buildAnimalRows([
       {
          species: '!!!',
-         exhibit: 'Africa Savanna',
+         exhibit: AFRICA_SAVANNA,
       },
    ]);
 
@@ -1185,14 +1215,14 @@ test('Test_BuildAnimalRows_TestInvalidAssetPath_ExpectOmitImage', () => {
 test('Test_BuildAttractionRows_TestInfoLink_ExpectNewTabTitleLink', () => {
    const [row] = ItineraryPanelRowsBuilder.buildAttractionRows([
       {
-         name: 'Conservation Carousel',
+         name: CONSERVATION_CAROUSEL,
          info_link: 'https://www.torontozoo.com/tickets/carousel',
       },
    ]);
    const titleLink = row.querySelector('.itin-panel-name')?.querySelector('.species-link');
 
    assert.ok(titleLink);
-   assert.equal(titleLink.textContent, 'Conservation Carousel');
+   assert.equal(titleLink.textContent, CONSERVATION_CAROUSEL);
    assert.equal(row.querySelector('.itin-panel-link'), null);
 
    assert.equal(titleLink.tagName, 'a');

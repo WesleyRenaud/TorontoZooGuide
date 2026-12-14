@@ -5,6 +5,9 @@ import { MarkerHoverTextFormatter } from '../../../scripts/markers/markerHoverTe
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../scripts/strings.js';
 
+const AFRICAN_LION = 'African Lion';
+const LION_TALK = 'Lion Talk';
+const RED_PANDA = 'Red Panda';
 
 test('Test_ReadItemText_TestField_ExpectValue', () => {
    const title = 'Restroom';
@@ -28,7 +31,7 @@ test('Test_ReadItemText_TestMissingField_ExpectFallback', () => {
 
 
 test('Test_FormatCountedHoverText_TestSingle_ExpectTitle', () => {
-   const name = 'African Lion';
+   const name = AFRICAN_LION;
    const items = [{ name }];
 
    const text = MarkerHoverTextFormatter.formatCountedHoverText(items, (item) => item.name);
@@ -38,7 +41,7 @@ test('Test_FormatCountedHoverText_TestSingle_ExpectTitle', () => {
 
 
 test('Test_FormatCountedHoverText_TestMultiple_ExpectMoreCount', () => {
-   const name = 'African Lion';
+   const name = AFRICAN_LION;
    const items = [{ name }, { name: 'Amur Tiger' }];
 
    const text = MarkerHoverTextFormatter.formatCountedHoverText(items, (item) => item.name);
@@ -48,7 +51,7 @@ test('Test_FormatCountedHoverText_TestMultiple_ExpectMoreCount', () => {
 
 
 test('Test_FormatGuardiansTalkHoverText_TestNamed_ExpectNamedString', () => {
-   const name = 'Lion Talk';
+   const name = LION_TALK;
    const items = [{ name }];
 
    const text = MarkerHoverTextFormatter.formatGuardiansTalkHoverText(items);
@@ -67,7 +70,7 @@ test('Test_FormatGuardiansTalkHoverText_TestAnonymous_ExpectLabel', () => {
 
 
 test('Test_FormatGuardiansTalkHoverText_TestMultiple_ExpectMoreCount', () => {
-   const name = 'Lion Talk';
+   const name = LION_TALK;
    const items = [{ name }, {}];
 
    const text = MarkerHoverTextFormatter.formatGuardiansTalkHoverText(items);
@@ -80,7 +83,7 @@ test('Test_FormatGuardiansTalkHoverText_TestMultiple_ExpectMoreCount', () => {
 
 
 test('Test_FormatWildEncounterHoverText_TestNamed_ExpectNamedString', () => {
-   const name = 'Red Panda';
+   const name = RED_PANDA;
    const items = [{ name }];
 
    const text = MarkerHoverTextFormatter.formatWildEncounterHoverText(items);
@@ -99,7 +102,7 @@ test('Test_FormatWildEncounterHoverText_TestAnonymous_ExpectMeetingSpot', () => 
 
 
 test('Test_FormatWildEncounterHoverText_TestMultiple_ExpectMultipleString', () => {
-   const name = 'Red Panda';
+   const name = RED_PANDA;
    const items = [{ name }, { name: 'Otter' }];
 
    const text = MarkerHoverTextFormatter.formatWildEncounterHoverText(items);

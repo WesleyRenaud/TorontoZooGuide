@@ -7,6 +7,10 @@ import { ScheduleConflictChecker } from '../../../../scripts/itinerary/wizard/sc
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
+const TIME_10_15_AM = '10:15 AM';
+const TIME_11_30_AM = '11:30 AM';
+const TIME_9_00_AM = '9:00 AM';
+const TIME_9_30_AM = '9:30 AM';
 const _tenAm = '10:00 AM';
 const _elevenAm = '11:00 AM';
 const _tenThirtyAm = '10:30 AM';
@@ -294,8 +298,8 @@ test('Test_GetSelectionBlockersForItem_TestOrdering_ExpectWildAndTalks', () => {
    const giraffe = {
       item_type: _encounterType,
       name: 'Giraffe',
-      start_time: '9:00 AM',
-      end_time: '9:30 AM',
+      start_time: TIME_9_00_AM,
+      end_time: TIME_9_30_AM,
    };
    const tiger = {
       item_type: _talkType,
@@ -306,14 +310,14 @@ test('Test_GetSelectionBlockersForItem_TestOrdering_ExpectWildAndTalks', () => {
    const lion = {
       item_type: _talkType,
       name: 'Lion',
-      start_time: '10:15 AM',
+      start_time: TIME_10_15_AM,
       end_time: _tenFortyFiveAm,
    };
    const later = {
       item_type: _talkType,
       name: 'Later',
       start_time: _elevenAm,
-      end_time: '11:30 AM',
+      end_time: TIME_11_30_AM,
    };
    const selection = {
       items: [giraffe, tiger, lion, later],
@@ -342,8 +346,8 @@ test('Test_GetGuardiansTalkTrimBlockers_TestExtraEncounter_ExpectIncluded', () =
    const giraffe = {
       item_type: _encounterType,
       name: 'Giraffe',
-      start_time: '9:00 AM',
-      end_time: '9:30 AM',
+      start_time: TIME_9_00_AM,
+      end_time: TIME_9_30_AM,
    };
    const tiger = {
       item_type: _talkType,
@@ -354,14 +358,14 @@ test('Test_GetGuardiansTalkTrimBlockers_TestExtraEncounter_ExpectIncluded', () =
    const lion = {
       item_type: _talkType,
       name: 'Lion',
-      start_time: '10:15 AM',
+      start_time: TIME_10_15_AM,
       end_time: _tenFortyFiveAm,
    };
    const later = {
       item_type: _talkType,
       name: 'Later',
       start_time: _elevenAm,
-      end_time: '11:30 AM',
+      end_time: TIME_11_30_AM,
    };
    const extra = { item_type: _encounterType, name: 'Extra' };
    const selection = {

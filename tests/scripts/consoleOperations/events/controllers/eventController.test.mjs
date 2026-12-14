@@ -11,6 +11,8 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const MUTATION_FAILED = 'mutation failed';
+
 installDomTestHooks();
 
 
@@ -42,7 +44,7 @@ test('Test_CreateCreateEventController_TestShowHideAndSubmit_ExpectFlows', async
    ControllerHelper.validateOptionalDateRange = () => null;
    VisitDateValidator.resolveOptionalStartDate = (value) => value || null;
    ConsoleOperationsClient.createEvent = async () => ({ success: true, name: 'Festival' });
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -102,7 +104,7 @@ test('Test_CreateCreateEventController_TestShowHideAndSubmit_ExpectFlows', async
    nameEl.value = 'Festival';
    ConsoleOperationsClient.createEvent = async () => ({ success: false });
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    ConsoleOperationsClient.createEvent = async () => { throw new Error('network'); };

@@ -14,13 +14,15 @@ import { ItineraryValidationResult } from '../../../scripts/itinerary/itineraryV
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
+const DATE_2026_06_14 = '2026-06-14';
+const DATE_2026_06_15 = '2026-06-15';
 
 test('Test_SaveItinerary_TestCancelledConfirmation_ExpectCancelledResult', async () => {
    const originalPayload = ItineraryShape.toSetItineraryPayload;
    const originalContext = ItinerarySearchContext.getItineraryDateSearchContext;
    const originalConfirm = ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations;
    const originalDateRequest = ItineraryClient.getItineraryDateRequest;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const selectedExhibits = ['Africa'];
    const cancelled = { cancelled: true };
    ItineraryShape.toSetItineraryPayload = () => ({ date });
@@ -49,7 +51,7 @@ test('Test_SaveItinerary_TestVisitTimeConfirmations_ExpectPayloadFlags', async (
    const originalContext = ItinerarySearchContext.getItineraryDateSearchContext;
    const originalConfirm = ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations;
    const originalDateRequest = ItineraryClient.getItineraryDateRequest;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const confirmingShortVisit = true;
    const confirmingEarlyAdmission = true;
    const payloads = [];
@@ -85,7 +87,7 @@ test('Test_SaveItinerary_TestErrorType_ExpectThrowsResolvedMessage', async () =>
    const originalDateRequest = ItineraryClient.getItineraryDateRequest;
    const originalSuccess = ItineraryErrorTypes.isItinerarySuccess;
    const originalResolve = ItineraryErrorTypes.resolveItineraryErrorMessage;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const message = 'save failed';
    ItineraryShape.toSetItineraryPayload = () => ({ date });
    ItinerarySearchContext.getItineraryDateSearchContext = async () => ({ temp: null });
@@ -125,7 +127,7 @@ test('Test_SaveItinerary_TestDateChanged_ExpectDiffAppliedAndDispatched', async 
    const originalDiff = ItineraryDiff.buildItineraryDiff;
    const originalApply = ItineraryValidationResult.applyItineraryDiffToValidation;
    const originalDispatch = ItineraryService.dispatchItineraryUpdated;
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const issues = ['issue'];
    const adjustment = { kind: 'trim' };
    const dispatches = [];
@@ -133,7 +135,7 @@ test('Test_SaveItinerary_TestDateChanged_ExpectDiffAppliedAndDispatched', async 
    const normalized = { date, itineraryConfig: { a: 1 } };
    ItineraryShape.toSetItineraryPayload = () => ({ date });
    ItinerarySearchContext.getItineraryDateSearchContext = async () => ({ temp: true });
-   ItineraryClient.getItineraryDateRequest = async () => ({ date: '2026-06-14' });
+   ItineraryClient.getItineraryDateRequest = async () => ({ date: DATE_2026_06_14 });
    ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations = async (payload) => {
       assert.deepEqual(payload.selectedExhibits, []);
       assert.equal(payload.temp, true);
@@ -144,7 +146,7 @@ test('Test_SaveItinerary_TestDateChanged_ExpectDiffAppliedAndDispatched', async 
             issues,
             adjustments: [adjustment],
          },
-         diffBaseline: { date: '2026-06-14' },
+         diffBaseline: { date: DATE_2026_06_14 },
       };
    };
    ItineraryErrorTypes.isItinerarySuccess = () => true;
@@ -199,7 +201,7 @@ test('Test_SaveItinerary_TestSameDate_ExpectNoDiff', async (t) => {
       ItineraryDiff.buildItineraryDiff = originalDiff;
       ItineraryService.dispatchItineraryUpdated = originalDispatch;
    });
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    const normalized = { date };
    const diffCalls = [];
    const dispatches = [];

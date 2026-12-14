@@ -11,10 +11,11 @@ import { WildEncounterSelectorModel } from '../../../../../scripts/itinerary/sel
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleItemKind.js';
 
+const AMUR_TIGER = 'Amur Tiger';
 const _EVENT_TYPES = ['lunch', 'break'];
 
 const _ANIMAL_ROW = {
-   species: 'Amur Tiger',
+   species: AMUR_TIGER,
    exhibit: 'Savanna',
    scheduleItemKind: ScheduleItemKind.ANIMAL.itemType,
 };
@@ -25,7 +26,7 @@ const _ATTRACTION_ROW = {
 };
 
 const _GUARDIANS_TALK_ROW = {
-   name: 'Amur Tiger',
+   name: AMUR_TIGER,
    start_time: '1:30 PM',
    scheduleItemKind: ScheduleItemKind.GUARDIANS_TALK.itemType,
 };

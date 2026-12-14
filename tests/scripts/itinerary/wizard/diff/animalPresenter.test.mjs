@@ -4,11 +4,14 @@ import test from 'node:test';
 import { AnimalPresenter } from '../../../../../scripts/itinerary/wizard/diff/animalPresenter.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 
+const AFRICAN_LION = 'African Lion';
+const AMUR_TIGER = 'Amur Tiger';
+const MASAI_GIRAFFE = 'Masai Giraffe';
 
 test('Test_BuildAnimalVisibilityChanges_TestReducedAndImproved_ExpectBuckets', () => {
-   const lion = 'African Lion';
-   const tiger = 'Amur Tiger';
-   const giraffe = 'Masai Giraffe';
+   const lion = AFRICAN_LION;
+   const tiger = AMUR_TIGER;
+   const giraffe = MASAI_GIRAFFE;
    const minDelta = 0.2;
    const previousAnimals = [
       { species: lion, likelihood: 80 },
@@ -37,7 +40,7 @@ test('Test_BuildAnimalVisibilityChanges_TestReducedAndImproved_ExpectBuckets', (
 
 
 test('Test_BuildAnimalVisibilityChanges_TestBelowMinDelta_ExpectEmpty', () => {
-   const lion = 'African Lion';
+   const lion = AFRICAN_LION;
    const minDelta = 0.2;
    const previousAnimals = [{ species: lion, likelihood: 50 }];
    const validatedAnimals = [{ species: lion, likelihood: 55 }];
@@ -54,9 +57,9 @@ test('Test_BuildAnimalVisibilityChanges_TestBelowMinDelta_ExpectEmpty', () => {
 
 
 test('Test_BuildAnimalVisibilityChanges_TestMissingValidatedOrLikelihood_ExpectSkipped', () => {
-   const lion = 'African Lion';
-   const tiger = 'Amur Tiger';
-   const giraffe = 'Masai Giraffe';
+   const lion = AFRICAN_LION;
+   const tiger = AMUR_TIGER;
+   const giraffe = MASAI_GIRAFFE;
    const minDelta = 0.2;
    const previousAnimals = [
       { species: lion, likelihood: 80 },

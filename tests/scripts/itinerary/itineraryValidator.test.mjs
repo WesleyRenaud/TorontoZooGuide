@@ -4,12 +4,19 @@ import test from 'node:test';
 import { ItineraryValidator } from '../../../scripts/itinerary/itineraryValidator.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_RAINFOREST = 'African Rainforest';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const EURASIA_WILDS = 'Eurasia Wilds';
+const MARABOU_STORK = 'Marabou Stork';
+const MASAI_GIRAFFE = 'Masai Giraffe';
 
 test('Test_BuildItineraryValidationState_TestRemovedSaved_ExpectRemoved', () => {
-   const africanLion = 'African Lion';
-   const africaSavanna = 'Africa Savanna';
-   const conservationCarousel = 'Conservation Carousel';
-   const africanRainforest = 'African Rainforest';
+   const africanLion = AFRICAN_LION;
+   const africaSavanna = AFRICA_SAVANNA;
+   const conservationCarousel = CONSERVATION_CAROUSEL;
+   const africanRainforest = AFRICAN_RAINFOREST;
    const animalVisibilityChangeThreshold = 20;
    const itineraryAnimalMinLikelihood = 40;
 
@@ -65,19 +72,19 @@ test('Test_BuildItineraryValidationState_TestVisibility_ExpectReducedAndImproved
       animals: [
          {
             species: africanPenguin,
-            exhibit: 'Africa Savanna',
+            exhibit: AFRICA_SAVANNA,
             old_likelihood: 90,
             likelihood: 60,
          },
          {
             species: amurTiger,
-            exhibit: 'Eurasia Wilds',
+            exhibit: EURASIA_WILDS,
             old_likelihood: 40,
             likelihood: 80,
          },
          {
             species: 'Snow Leopard',
-            exhibit: 'Eurasia Wilds',
+            exhibit: EURASIA_WILDS,
             old_likelihood: 80,
             likelihood: 75,
          },
@@ -100,8 +107,8 @@ test('Test_BuildItineraryValidationState_TestUnchanged_ExpectNoChanges', () => {
    const validation = ItineraryValidator.buildItineraryValidationState({
       animals: [
          {
-            species: 'African Lion',
-            exhibit: 'Africa Savanna',
+            species: AFRICAN_LION,
+            exhibit: AFRICA_SAVANNA,
             old_likelihood: 90,
             likelihood: 80,
          },
@@ -115,13 +122,13 @@ test('Test_BuildItineraryValidationState_TestUnchanged_ExpectNoChanges', () => {
       ],
       guardiansTalks: [
          {
-            name: 'African Lion',
+            name: AFRICAN_LION,
             is_deleted: false,
          },
       ],
       wildEncounters: [
          {
-            name: 'African Rainforest',
+            name: AFRICAN_RAINFOREST,
             is_deleted: false,
          },
       ],
@@ -136,7 +143,7 @@ test('Test_BuildItineraryValidationState_TestUnchanged_ExpectNoChanges', () => {
 
 test('Test_BuildItineraryValidationState_TestAddedAnimals_ExpectAdded', () => {
    const whiteRhino = 'White Rhino';
-   const africanLion = 'African Lion';
+   const africanLion = AFRICAN_LION;
    const likelihoodBefore = 20;
    const likelihoodAfter = 80;
    const animalVisibilityChangeThreshold = 20;
@@ -146,14 +153,14 @@ test('Test_BuildItineraryValidationState_TestAddedAnimals_ExpectAdded', () => {
       animals: [
          {
             species: whiteRhino,
-            exhibit: 'Africa Savanna',
+            exhibit: AFRICA_SAVANNA,
             old_likelihood: likelihoodBefore,
             likelihood: likelihoodAfter,
             is_added: true,
          },
          {
             species: africanLion,
-            exhibit: 'Africa Savanna',
+            exhibit: AFRICA_SAVANNA,
             old_likelihood: 50,
             likelihood: 90,
          },
@@ -179,15 +186,15 @@ test('Test_BuildItineraryValidationState_TestHighIndoor_ExpectNoVisibilityChange
    const validation = ItineraryValidator.buildItineraryValidationState({
       animals: [
          {
-            species: 'Masai Giraffe',
-            exhibit: 'Africa Savanna',
+            species: MASAI_GIRAFFE,
+            exhibit: AFRICA_SAVANNA,
             enclosure_type: 'Indoor',
             old_likelihood: 100,
             likelihood: 100,
          },
          {
-            species: 'Masai Giraffe',
-            exhibit: 'Africa Savanna',
+            species: MASAI_GIRAFFE,
+            exhibit: AFRICA_SAVANNA,
             enclosure_type: 'Outdoor',
             old_likelihood: 100,
             likelihood: 78,
@@ -206,7 +213,7 @@ test('Test_BuildItineraryValidationState_TestHighIndoor_ExpectNoVisibilityChange
 
 test('Test_BuildItineraryValidationState_TestZeroLikelihood_ExpectNotReduced', () => {
    const commonWarthog = 'Common Warthog';
-   const marabouStork = 'Marabou Stork';
+   const marabouStork = MARABOU_STORK;
    const animalVisibilityChangeThreshold = 20;
    const itineraryAnimalMinLikelihood = 40;
 
@@ -214,13 +221,13 @@ test('Test_BuildItineraryValidationState_TestZeroLikelihood_ExpectNotReduced', (
       animals: [
          {
             species: commonWarthog,
-            exhibit: 'Africa Savanna',
+            exhibit: AFRICA_SAVANNA,
             old_likelihood: 80,
             likelihood: 0,
          },
          {
             species: marabouStork,
-            exhibit: 'Africa Savanna',
+            exhibit: AFRICA_SAVANNA,
             old_likelihood: 60,
             likelihood: 0,
          },
@@ -243,14 +250,14 @@ test('Test_BuildItineraryValidationState_TestMissingOldLikelihood_ExpectIgnored'
    const validation = ItineraryValidator.buildItineraryValidationState({
       animals: [
          {
-            species: 'African Lion',
-            exhibit: 'Africa Savanna',
+            species: AFRICAN_LION,
+            exhibit: AFRICA_SAVANNA,
             old_likelihood: null,
             likelihood: 90,
          },
          {
-            species: 'Marabou Stork',
-            exhibit: 'Africa Savanna',
+            species: MARABOU_STORK,
+            exhibit: AFRICA_SAVANNA,
             old_likelihood: null,
             likelihood: 0,
          },
@@ -262,7 +269,7 @@ test('Test_BuildItineraryValidationState_TestMissingOldLikelihood_ExpectIgnored'
             likelihood: 100,
          },
          {
-            name: 'Conservation Carousel',
+            name: CONSERVATION_CAROUSEL,
             old_likelihood: null,
             likelihood: 0,
          },

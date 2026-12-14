@@ -6,6 +6,8 @@ import { MarkerTypeRendererFactory } from '../../../scripts/markers/markerTypeRe
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
+const AFRICA_RESTAURANT = 'Africa Restaurant';
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
 
 test('Test_RenderMarkerByType_TestUnknownType_ExpectFalse', () => {
    const rendered = MarkerTypeRenderer.renderMarkerByType({}, [{ type: 'unknown' }]);
@@ -103,7 +105,7 @@ test('Test_AttractionMarkerRenderer_TestIconAndSize_ExpectCallbacks', () => {
       classList: { add() {}, remove() {} },
       setAttribute() {},
    };
-   const items = [{ type: ItemType.ATTRACTION, name: 'Conservation Carousel' }];
+   const items = [{ type: ItemType.ATTRACTION, name: CONSERVATION_CAROUSEL }];
 
    const render = () => MarkerTypeRenderer.attractionMarkerRenderer(markerEl, items);
 
@@ -119,7 +121,7 @@ test('Test_AttractionMarkerRenderer_TestClosedForSeason_ExpectWinterBlueIcon', (
    };
 
    MarkerTypeRenderer.attractionMarkerRenderer(markerEl, [{
-      name: 'Conservation Carousel',
+      name: CONSERVATION_CAROUSEL,
       likelihood: 0,
       is_closed_for_season: true,
    }]);
@@ -139,7 +141,7 @@ test('Test_AttractionMarkerRenderer_TestTemporarilyClosed_ExpectClosedColourIcon
    };
 
    MarkerTypeRenderer.attractionMarkerRenderer(markerEl, [{
-      name: 'Conservation Carousel',
+      name: CONSERVATION_CAROUSEL,
       likelihood: 0,
       is_closed_for_season: false,
    }]);
@@ -159,7 +161,7 @@ test('Test_AttractionMarkerRenderer_TestClosedForSeasonCount_ExpectWinterBlue', 
    };
 
    MarkerTypeRenderer.attractionMarkerRenderer(markerEl, [
-      { name: 'Conservation Carousel', likelihood: 0, is_closed_for_season: true },
+      { name: CONSERVATION_CAROUSEL, likelihood: 0, is_closed_for_season: true },
       { name: 'Greenhouse', likelihood: 0, is_closed_for_season: true },
    ]);
 
@@ -176,7 +178,7 @@ test('Test_RestaurantMarkerRenderer_TestClosedForSeason_ExpectWinterBlueIcon', (
    };
 
    MarkerTypeRenderer.MARKER_TYPE_RENDERERS[ItemType.RESTAURANT](markerEl, [{
-      name: 'Africa Restaurant',
+      name: AFRICA_RESTAURANT,
       likelihood: 0,
       is_closed_for_season: true,
    }]);
@@ -193,7 +195,7 @@ test('Test_RestaurantMarkerRenderer_TestTemporarilyClosed_ExpectClosedColourIcon
    };
 
    MarkerTypeRenderer.MARKER_TYPE_RENDERERS[ItemType.RESTAURANT](markerEl, [{
-      name: 'Africa Restaurant',
+      name: AFRICA_RESTAURANT,
       likelihood: 0,
       is_closed_for_season: false,
    }]);

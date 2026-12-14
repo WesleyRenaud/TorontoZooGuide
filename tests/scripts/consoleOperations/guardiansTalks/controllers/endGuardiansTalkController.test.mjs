@@ -12,6 +12,9 @@ import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 
+const TIGER_TALK = 'Tiger Talk';
+const TIME_11_00_AM = '11:00 AM';
+
 installDomTestHooks();
 
 
@@ -29,14 +32,14 @@ test('Test_CreateEndGuardiansTalkScheduleController_TestWiring_ExpectFormCallbac
       captured = options;
       return { controller: true };
    };
-   ScheduleTimesCheckboxField.getSelectedScheduleTimes = () => ['11:00 AM'];
+   ScheduleTimesCheckboxField.getSelectedScheduleTimes = () => [TIME_11_00_AM];
    ControllerHelper.getFieldValue = (el) => el?.value ?? '';
    ControllerHelper.resetFormFields = (...args) => { filterCalls.push(['reset', ...args]); };
    ConsoleDropdownPopulator.populateGuardiansTalkDropdown = (...args) => { filterCalls.push(['populate', ...args]); };
    ConsoleOperationsClient.endGuardiansTalkSchedule = async (payload) => payload;
 
    const talkNameEl = document.createElement('select');
-   talkNameEl.value = 'Tiger Talk';
+   talkNameEl.value = TIGER_TALK;
    const locationEl = document.createElement('select');
    locationEl.value = 'Eurasia';
    const enclosureFieldEl = document.createElement('div');
@@ -73,9 +76,9 @@ test('Test_CreateEndGuardiansTalkScheduleController_TestWiring_ExpectFormCallbac
    assert.deepEqual(result, { controller: true });
    assert.equal(captured.loadErrorMessage, Strings.loadErrors.locations);
    assert.deepEqual(captured.getSelectionValues(), {
-      talk: 'Tiger Talk',
+      talk: TIGER_TALK,
       location: 'Eurasia',
-      times: ['11:00 AM'],
+      times: [TIME_11_00_AM],
       enclosure_name: '',
    });
    assert.equal(
@@ -91,7 +94,7 @@ test('Test_CreateEndGuardiansTalkScheduleController_TestWiring_ExpectFormCallbac
       Strings.validation.entityRequired(Strings.labels.talkTimes)
    );
    assert.equal(
-      captured.validateSelection({ talk: 'Tiger', location: 'Eurasia', times: ['11:00 AM'] }),
+      captured.validateSelection({ talk: 'Tiger', location: 'Eurasia', times: [TIME_11_00_AM] }),
       null
    );
 
@@ -106,14 +109,14 @@ test('Test_CreateEndGuardiansTalkScheduleController_TestWiring_ExpectFormCallbac
       await captured.submitEndSchedule({
          talk: 'Tiger',
          location: 'Eurasia',
-         times: ['11:00 AM'],
+         times: [TIME_11_00_AM],
          endDate: '',
          enclosure_name: '',
       }),
       {
          talk: 'Tiger',
          location: 'Eurasia',
-         times: ['11:00 AM'],
+         times: [TIME_11_00_AM],
          endDate: null,
          enclosure_name: '',
       }

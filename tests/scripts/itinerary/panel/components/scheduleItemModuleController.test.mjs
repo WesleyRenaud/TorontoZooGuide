@@ -16,13 +16,16 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 
+const AMUR_TIGER = 'Amur Tiger';
+const GIANT_PANDA = 'Giant Panda';
+const TIME_10_30 = '10:30';
 const _EVENT_TYPES = ['lunch', 'break'];
 const _STRINGS = {
    emptyResults: 'No results',
 };
 
 const _ANIMAL_ROW = {
-   species: 'Amur Tiger',
+   species: AMUR_TIGER,
    exhibit: 'Savanna',
    scheduleItemKind: ScheduleItemKind.ANIMAL.itemType,
 };
@@ -173,7 +176,7 @@ test('Test_DisplaySearchResults_TestItineraryFilter_ExpectKeepsItineraryRows', (
    controller.displaySearchResults([
       _ANIMAL_ROW,
       {
-         species: 'Giant Panda',
+         species: GIANT_PANDA,
          exhibit: 'Bamboo',
          scheduleItemKind: ScheduleItemKind.ANIMAL.itemType,
       },
@@ -490,8 +493,8 @@ test('Test_UpdateFieldVisibility_TestSelectedTalk_ExpectLockedTimes', () => {
    let fixedTimeMode = null;
    let onSelectRow = null;
    const talkRow = {
-      name: 'Amur Tiger',
-      start_time: '10:30',
+      name: AMUR_TIGER,
+      start_time: TIME_10_30,
       maximum_duration: TimelineLayoutConstants.TIMELINE_SLOT_MINUTES,
       scheduleItemKind: ScheduleItemKind.GUARDIANS_TALK.itemType,
    };
@@ -525,8 +528,8 @@ test('Test_HandleTypeSelectChange_TestAfterTalk_ExpectTimesUnlocked', () => {
    let fixedTimeMode = null;
    let onSelectRow = null;
    const talkRow = {
-      name: 'Amur Tiger',
-      start_time: '10:30',
+      name: AMUR_TIGER,
+      start_time: TIME_10_30,
       maximum_duration: TimelineLayoutConstants.TIMELINE_SLOT_MINUTES,
       scheduleItemKind: ScheduleItemKind.GUARDIANS_TALK.itemType,
    };
@@ -673,7 +676,7 @@ test('Test_HandleOnlyItineraryItemsChange_TestCachedRows_ExpectFiltered', () => 
    controller.displaySearchResults([
       _ANIMAL_ROW,
       {
-         species: 'Giant Panda',
+         species: GIANT_PANDA,
          exhibit: 'Bamboo',
          scheduleItemKind: ScheduleItemKind.ANIMAL.itemType,
       },
@@ -1007,7 +1010,7 @@ test('Test_DisplaySearchResults_TestHiddenByFilter_ExpectCleared', () => {
    });
    let onSelectRow = null;
    const panda = {
-      species: 'Giant Panda',
+      species: GIANT_PANDA,
       exhibit: 'Bamboo',
       scheduleItemKind: ScheduleItemKind.ANIMAL.itemType,
    };

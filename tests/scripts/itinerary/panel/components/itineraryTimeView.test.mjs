@@ -10,6 +10,12 @@ import { ValidationBubbleFragment } from '../../../../../scripts/validationBubbl
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const CLEAR_ARRIVAL = 'Clear arrival';
+const TIME_09_30_AM = '09:30 AM';
+const TIME_10_00_AM = '10:00 AM';
+const TIME_10_48_AM = '10:48 AM';
+const TIME_11_30_AM = '11:30 AM';
+
 installDomTestHooks({
    before: () => {
       globalThis.requestAnimationFrame = (callback) => callback();
@@ -82,7 +88,7 @@ function _installTimeInputDeps() {
 
 test('Test_MakeItineraryTimeInput_TestNoOnChange_ExpectDisabledClear', () => {
    const deps = _installTimeInputDeps();
-   const value = '09:30 AM';
+   const value = TIME_09_30_AM;
 
    using cleanup = deferCleanup(() => {
       deps.restore();
@@ -104,7 +110,7 @@ test('Test_MakeItineraryTimeInput_TestNoOnChange_ExpectDisabledClear', () => {
 
 test('Test_MakeItineraryTimeInput_TestSaveSelectedTime_ExpectOnChange', async () => {
    const deps = _installTimeInputDeps();
-   const selectedTime = '10:00 AM';
+   const selectedTime = TIME_10_00_AM;
    const changes = [];
 
    using cleanup = deferCleanup(() => {
@@ -113,11 +119,11 @@ test('Test_MakeItineraryTimeInput_TestSaveSelectedTime_ExpectOnChange', async ()
 
    ItineraryTimeView.makeItineraryTimeInput({
       label: 'Arrival',
-      value: '09:30 AM',
+      value: TIME_09_30_AM,
       onChange: async (value) => {
          changes.push(value);
       },
-      clearAriaLabel: 'Clear arrival',
+      clearAriaLabel: CLEAR_ARRIVAL,
    });
    await deps.getPickerOptions().onClose([], selectedTime, deps.flatpickrInstance);
 
@@ -127,7 +133,7 @@ test('Test_MakeItineraryTimeInput_TestSaveSelectedTime_ExpectOnChange', async ()
 
 test('Test_MakeItineraryTimeInput_TestInvalidTime_ExpectReject', async () => {
    const deps = _installTimeInputDeps();
-   const value = '09:30 AM';
+   const value = TIME_09_30_AM;
    const invalidMessage = 'bad time';
 
    using cleanup = deferCleanup(() => {
@@ -142,7 +148,7 @@ test('Test_MakeItineraryTimeInput_TestInvalidTime_ExpectReject', async () => {
       invalidMessage,
       clearAriaLabel: 'Clear',
    });
-   await deps.getPickerOptions().onClose([], '10:00 AM', deps.flatpickrInstance);
+   await deps.getPickerOptions().onClose([], TIME_10_00_AM, deps.flatpickrInstance);
 
    assert.deepEqual(deps.bubble.showCalls, [invalidMessage]);
    assert.equal(field.querySelector('.itinerary-day-time-input').value, value);
@@ -196,7 +202,7 @@ test('Test_MakeItineraryTimeInput_TestInvalidWhenEmpty_ExpectDashesNotNoon', asy
 
 test('Test_MakeItineraryTimeInput_TestSameValue_ExpectDismissOnly', async () => {
    const deps = _installTimeInputDeps();
-   const value = '09:30 AM';
+   const value = TIME_09_30_AM;
    const changes = [];
 
    using cleanup = deferCleanup(() => {
@@ -228,14 +234,14 @@ test('Test_MakeItineraryTimeInput_TestOnChangeThrows_ExpectReject', async () => 
 
    ItineraryTimeView.makeItineraryTimeInput({
       label: 'Arrival',
-      value: '09:30 AM',
+      value: TIME_09_30_AM,
       onChange: async () => {
          throw new Error('save failed');
       },
       resolveInvalidMessage: () => invalidMessage,
       clearAriaLabel: 'Clear',
    });
-   await deps.getPickerOptions().onClose([], '10:00 AM', deps.flatpickrInstance);
+   await deps.getPickerOptions().onClose([], TIME_10_00_AM, deps.flatpickrInstance);
 
    assert.deepEqual(deps.bubble.showCalls, [invalidMessage]);
 });
@@ -244,7 +250,7 @@ test('Test_MakeItineraryTimeInput_TestOnChangeThrows_ExpectReject', async () => 
 test('Test_MakeItineraryTimeInput_TestCancelledError_ExpectCommittedValueRestored', async (t) => {
    const deps = _installTimeInputDeps();
    t.after(() => deps.restore());
-   const committedTime = '10:48 AM';
+   const committedTime = TIME_10_48_AM;
    const field = ItineraryTimeView.makeItineraryTimeInput({
       label: 'Arrival',
       value: committedTime,
@@ -256,7 +262,7 @@ test('Test_MakeItineraryTimeInput_TestCancelledError_ExpectCommittedValueRestore
       clearAriaLabel: 'Clear',
    });
 
-   await deps.getPickerOptions().onClose([], '11:30 AM', deps.flatpickrInstance);
+   await deps.getPickerOptions().onClose([], TIME_11_30_AM, deps.flatpickrInstance);
 
    assert.deepEqual(deps.bubble.showCalls, []);
    assert.equal(field.querySelector('.itinerary-day-time-input').value, committedTime);
@@ -266,11 +272,11 @@ test('Test_MakeItineraryTimeInput_TestCancelledError_ExpectCommittedValueRestore
 test('Test_MakeItineraryTimeInput_TestResubmitAfterCancel_ExpectOnChangeAgain', async (t) => {
    const deps = _installTimeInputDeps();
    t.after(() => deps.restore());
-   const typedTime = '11:30 AM';
+   const typedTime = TIME_11_30_AM;
    const changes = [];
    ItineraryTimeView.makeItineraryTimeInput({
       label: 'Arrival',
-      value: '10:48 AM',
+      value: TIME_10_48_AM,
       onChange: async (value) => {
          changes.push(value);
          const error = new Error('cancelled');
@@ -297,11 +303,11 @@ test('Test_MakeItineraryTimeInput_TestClearButton_ExpectClearsValue', async () =
 
    const field = ItineraryTimeView.makeItineraryTimeInput({
       label: 'Arrival',
-      value: '09:30 AM',
+      value: TIME_09_30_AM,
       onChange: async (value) => {
          changes.push(value);
       },
-      clearAriaLabel: 'Clear arrival',
+      clearAriaLabel: CLEAR_ARRIVAL,
    });
    const clearButton = field.querySelector('.itinerary-day-time-clear-btn');
    const wasEnabled = clearButton.disabled === false;
@@ -337,7 +343,7 @@ test('Test_MakeItineraryTimeInput_TestOutsideClickAndOpen_ExpectCommit', async (
 
    const field = ItineraryTimeView.makeItineraryTimeInput({
       label: 'Arrival',
-      value: '09:30 AM',
+      value: TIME_09_30_AM,
       onChange: async (value) => {
          changes.push(value);
       },
@@ -382,14 +388,14 @@ test('Test_MakeItineraryTimeInput_TestSuppressCloseAfterOutside_ExpectSkipSave',
 
    ItineraryTimeView.makeItineraryTimeInput({
       label: 'Arrival',
-      value: '09:30 AM',
+      value: TIME_09_30_AM,
       onChange: async (value) => {
          changes.push(value);
       },
       clearAriaLabel: 'Clear',
    });
    deps.getPickerOptions().onOpen();
-   deps.getPickerOptions().onChange([], '10:00 AM', deps.flatpickrInstance);
+   deps.getPickerOptions().onChange([], TIME_10_00_AM, deps.flatpickrInstance);
    deps.flatpickrInstance.isOpen = true;
    const mouseDown = documentListeners.find((entry) => entry.type === 'mousedown');
    mouseDown.handler({ target: document.createElement('div') });
@@ -410,7 +416,7 @@ test('Test_MakeItineraryTimeInput_TestMissingFlatpickr_ExpectSyncNoOp', async ()
 
    const field = ItineraryTimeView.makeItineraryTimeInput({
       label: 'Arrival',
-      value: '09:30 AM',
+      value: TIME_09_30_AM,
       onChange: async (value) => {
          changes.push(value);
       },
@@ -473,7 +479,7 @@ test('Test_MakeItineraryTimeInput_TestOutsideClickOnPicker_ExpectIgnored', async
 
    const field = ItineraryTimeView.makeItineraryTimeInput({
       label: 'Arrival',
-      value: '09:30 AM',
+      value: TIME_09_30_AM,
       onChange: async () => {},
       clearAriaLabel: 'Clear',
    });
@@ -494,9 +500,9 @@ test('Test_MakeItineraryTimeInput_TestPickerActivation_ExpectManualOpenOnly', ()
 
    const field = ItineraryTimeView.makeItineraryTimeInput({
       label: 'Arrival',
-      value: '09:30 AM',
+      value: TIME_09_30_AM,
       onChange: async () => {},
-      clearAriaLabel: 'Clear arrival',
+      clearAriaLabel: CLEAR_ARRIVAL,
    });
    const input = field.querySelector('.itinerary-day-time-input');
 

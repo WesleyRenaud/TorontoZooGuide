@@ -10,6 +10,9 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const BAD_RANGE = 'bad range';
+const MUTATION_FAILED = 'mutation failed';
+
 installDomTestHooks();
 
 
@@ -67,7 +70,7 @@ test('Test_CreateDrinkingFountainsClosedController_TestValidationAndFailures_Exp
 
    ConsoleStatusPresenter.setStatus = (...args) => { statuses.push(args); };
    ControllerHelper.resetFormFields = () => {};
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.setDrinkingFountainsClosed = originalSet;
@@ -89,15 +92,15 @@ test('Test_CreateDrinkingFountainsClosedController_TestValidationAndFailures_Exp
       activatePanel: () => {},
    });
 
-   ControllerHelper.validateOptionalDateRange = () => 'bad range';
+   ControllerHelper.validateOptionalDateRange = () => BAD_RANGE;
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'bad range' && entry[2] === 'is-error'));
+   assert.ok(statuses.some((entry) => entry[1] === BAD_RANGE && entry[2] === 'is-error'));
 
    statuses.length = 0;
    ControllerHelper.validateOptionalDateRange = () => null;
    ConsoleOperationsClient.setDrinkingFountainsClosed = async () => ({ success: false });
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    ConsoleOperationsClient.setDrinkingFountainsClosed = async () => { throw new Error('network'); };

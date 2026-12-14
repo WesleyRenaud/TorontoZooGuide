@@ -8,6 +8,7 @@ import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/o
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
+const KIDS_ZOO = 'Kids Zoo';
 
 function _captureClosedForm() {
    const original = EntityClosedFormController.createEntityClosedFormController;
@@ -94,7 +95,7 @@ test('Test_CreateExhibitClosedForSeasonController_TestWiring_ExpectLoadOptions',
 
 
 test('Test_CreateExhibitClosedForSeasonController_TestSubmitClosedStatus_ExpectSeasonPayload', async (t) => {
-   const exhibit = 'Kids Zoo';
+   const exhibit = KIDS_ZOO;
    const startDate = '2026-10-19';
    const capture = _captureClosedForm();
    const originalSet = ConsoleOperationsClient.setExhibitClosed;
@@ -123,7 +124,7 @@ test('Test_CreateExhibitClosedForSeasonController_TestSubmitClosedStatus_ExpectS
 
 
 test('Test_CreateExhibitClosedForSeasonController_TestSuccessMessage_ExpectSeasonMessage', (t) => {
-   const exhibit = 'Kids Zoo';
+   const exhibit = KIDS_ZOO;
    const capture = _captureClosedForm();
    t.after(capture.restore);
    ExhibitController.createExhibitClosedForSeasonController({ exhibitEl: { id: 'e' } });

@@ -4,10 +4,12 @@ import test from 'node:test';
 import { AttractionHoursScheduleHelper } from '../../../../../scripts/consoleOperations/attractions/controllers/attractionHoursScheduleHelper.js';
 import { DayPlannerScheduleController } from '../../../../../scripts/itinerary/panel/dayPlannerScheduleController.js';
 
+const TIME_09_00 = '09:00';
+const TIME_17_00 = '17:00';
 
 test('Test_TimePairIsOrdered_TestOrderedTimes_ExpectTrue', () => {
-   const startTime = '09:00';
-   const endTime = '17:00';
+   const startTime = TIME_09_00;
+   const endTime = TIME_17_00;
 
    const isOrdered = AttractionHoursScheduleHelper.timePairIsOrdered(startTime, endTime);
 
@@ -20,8 +22,8 @@ test('Test_TimePairIsOrdered_TestOrderedTimes_ExpectTrue', () => {
 
 
 test('Test_TimePairIsOrdered_TestReversedTimes_ExpectFalse', () => {
-   const startTime = '17:00';
-   const endTime = '09:00';
+   const startTime = TIME_17_00;
+   const endTime = TIME_09_00;
 
    const isOrdered = AttractionHoursScheduleHelper.timePairIsOrdered(startTime, endTime);
 
@@ -31,7 +33,7 @@ test('Test_TimePairIsOrdered_TestReversedTimes_ExpectFalse', () => {
 
 test('Test_TimePairIsOrdered_TestInvalidStart_ExpectFalse', () => {
    const startTime = 'bad';
-   const endTime = '17:00';
+   const endTime = TIME_17_00;
 
    const isOrdered = AttractionHoursScheduleHelper.timePairIsOrdered(startTime, endTime);
 

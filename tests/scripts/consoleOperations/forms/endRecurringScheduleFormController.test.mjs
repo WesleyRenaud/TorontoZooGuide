@@ -9,6 +9,9 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const COULD_NOT_LOAD = 'could not load';
+const MUTATION_FAILED = 'mutation failed';
+
 installDomTestHooks();
 
 
@@ -95,7 +98,7 @@ test('Test_CreateEndRecurringScheduleFormController_TestValidationAndFailures_Ex
    ControllerHelper.hideConsolePanel = (args) => {
       hides.push(args);
    };
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
@@ -124,12 +127,12 @@ test('Test_CreateEndRecurringScheduleFormController_TestValidationAndFailures_Ex
       prepareForm: async () => {
          throw new Error('load failed');
       },
-      loadErrorMessage: 'could not load',
+      loadErrorMessage: COULD_NOT_LOAD,
       submitEndSchedule: async () => ({ success: false }),
    });
 
    await showButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'could not load' && entry[2] === 'is-error'));
+   assert.ok(statuses.some((entry) => entry[1] === COULD_NOT_LOAD && entry[2] === 'is-error'));
 
    statuses.length = 0;
    await submitButtonEl.listeners.click();
@@ -154,7 +157,7 @@ test('Test_CreateEndRecurringScheduleFormController_TestValidationAndFailures_Ex
       submitEndSchedule: async () => ({ success: false }),
    });
    await mutationSubmitEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    const networkSubmitEl = document.createElement('button');

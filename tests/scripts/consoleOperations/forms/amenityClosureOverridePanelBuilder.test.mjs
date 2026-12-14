@@ -12,6 +12,7 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
+const GIFT_SHOP = 'gift shop';
 
 test('Test_CreatePanel_TestGiftShopConfig_ExpectShellOptions', () => {
    const originals = {
@@ -27,9 +28,9 @@ test('Test_CreatePanel_TestGiftShopConfig_ExpectShellOptions', () => {
    const title = Strings.panelTitles.giftShopClosureOverride;
    const idPrefix = 'giftShopClosureOverride';
    const entityFieldName = 'GiftShop';
-   const endHelpText = Strings.help.continueUntilReopened('gift shop');
+   const endHelpText = Strings.help.continueUntilReopened(GIFT_SHOP);
    const messageLabel = Strings.labels.closedMessage;
-   const messagePlaceholder = Strings.textareas.closedMessage('gift shop');
+   const messagePlaceholder = Strings.textareas.closedMessage(GIFT_SHOP);
    const submitId = 'submitGiftShopClosureOverride';
    const statusId = 'giftShopClosureOverrideStatus';
    let captured;

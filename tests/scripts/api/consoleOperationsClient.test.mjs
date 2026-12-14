@@ -4,6 +4,7 @@ import { afterEach, test } from 'node:test';
 import { ConsoleOperationsClient } from '../../../scripts/api/consoleOperationsClient.js';
 import { ApiClient } from '../../../scripts/api/apiClient.js';
 
+const NETWORK_DOWN = 'network down';
 const _originalPostJson = ApiClient.postJson;
 
 function _echoPostJson() {
@@ -1091,7 +1092,7 @@ test('Test_GetAnimalViewingAlertExhibitOptions_TestDefaultPayload_ExpectEmptyPos
 
 
 test('Test_GetWildEncounterNameOptions_TestPostJsonThrows_ExpectPropagates', async () => {
-   const message = 'network down';
+   const message = NETWORK_DOWN;
    ApiClient.postJson = async () => {
       throw new Error(message);
    };
@@ -1103,7 +1104,7 @@ test('Test_GetWildEncounterNameOptions_TestPostJsonThrows_ExpectPropagates', asy
 
 
 test('Test_SetExhibitClosed_TestPostJsonThrows_ExpectPropagates', async () => {
-   const message = 'network down';
+   const message = NETWORK_DOWN;
    const exhibit = 'Savanna';
    const payload = { exhibit };
    ApiClient.postJson = async () => {

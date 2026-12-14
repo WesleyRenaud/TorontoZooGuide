@@ -6,6 +6,13 @@ import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryEr
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru';
+const SHOULD_NOT_CONFIRM = 'should not confirm';
+const SPLASH_ISLAND = 'Splash Island';
+const TIME_2_00_PM = '2:00 PM';
+const WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo';
+
 installDomTestHooks();
 
 const guardiansTalkConfig = Object.freeze({
@@ -42,10 +49,10 @@ const attractionConfig = Object.freeze({
 
 
 test('Test_GetItemsFromWithoutAnimalIssues_TestNamedItems_ExpectAll', () => {
-   const kangaroo = 'Western Grey Kangaroo';
+   const kangaroo = WESTERN_GREY_KANGAROO;
    const kangarooTime = '11:00 AM';
-   const lion = 'African Lion';
-   const lionTime = '2:00 PM';
+   const lion = AFRICAN_LION;
+   const lionTime = TIME_2_00_PM;
    const issues = [{
       type: guardiansTalkConfig.issueType,
       items: [
@@ -67,8 +74,8 @@ test('Test_GetItemsFromWithoutAnimalIssues_TestNamedItems_ExpectAll', () => {
 
 
 test('Test_GetItemsFromWithoutAnimalIssues_TestPaddedAndBlankNames_ExpectTrimmedAndSkipped', () => {
-   const kangaroo = 'Kangaroo Walk-Thru';
-   const splashIsland = 'Splash Island';
+   const kangaroo = KANGAROO_WALK_THRU;
+   const splashIsland = SPLASH_ISLAND;
    const issues = [{
       type: attractionConfig.issueType,
       items: [
@@ -91,8 +98,8 @@ test('Test_GetItemsFromWithoutAnimalIssues_TestPaddedAndBlankNames_ExpectTrimmed
 
 
 test('Test_WithoutAnimalMessage_TestWithTime_ExpectBody', () => {
-   const attractionName = 'Splash Island';
-   const attractionTime = '2:00 PM';
+   const attractionName = SPLASH_ISLAND;
+   const attractionTime = TIME_2_00_PM;
 
    const message = ScheduleItemWithoutAnimalFragment.withoutAnimalMessage({
       attractionName,
@@ -104,7 +111,7 @@ test('Test_WithoutAnimalMessage_TestWithTime_ExpectBody', () => {
 
 
 test('Test_WithoutAnimalMessage_TestWithConfirmPrompt_ExpectPrompt', () => {
-   const attractionName = 'Kangaroo Walk-Thru';
+   const attractionName = KANGAROO_WALK_THRU;
 
    const message = ScheduleItemWithoutAnimalFragment.withoutAnimalMessage({
       attractionName,
@@ -144,12 +151,12 @@ test('Test_ShowWithoutAnimalConfirmation_TestMultiple_ExpectNoOp', () => {
       issues: [{
          type: guardiansTalkConfig.issueType,
          items: [
-            { name: 'Western Grey Kangaroo' },
-            { name: 'African Lion' },
+            { name: WESTERN_GREY_KANGAROO },
+            { name: AFRICAN_LION },
          ],
       }],
       onConfirm: () => {
-         throw new Error('should not confirm');
+         throw new Error(SHOULD_NOT_CONFIRM);
       },
    }, guardiansTalkConfig);
 
@@ -163,7 +170,7 @@ test('Test_ShowWithoutAnimalConfirmation_TestMissingName_ExpectNoOp', () => {
    ScheduleItemWithoutAnimalFragment.showWithoutAnimalConfirmation({
       issues: [{ type: attractionConfig.issueType, items: [] }],
       onConfirm: () => {
-         throw new Error('should not confirm');
+         throw new Error(SHOULD_NOT_CONFIRM);
       },
    }, attractionConfig);
 

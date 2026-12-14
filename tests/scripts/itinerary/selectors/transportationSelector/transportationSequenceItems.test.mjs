@@ -4,6 +4,15 @@ import { test } from 'node:test';
 import { TransportationSequenceItems } from '../../../../../scripts/itinerary/selectors/transportationSelector/transportationSequenceItems.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 
+const AFRICA_ZOOMOBILE_STATION = 'Africa Zoomobile Station';
+const CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station';
+const EURASIA_ZOOMOBILE_STATION = 'Eurasia Zoomobile Station';
+const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
+const TIME_10_34_AM = '10:34 AM';
+const TIME_10_49_AM = '10:49 AM';
+const TIME_11_04_AM = '11:04 AM';
+const TIME_9_20_AM = '9:20 AM';
+const TUNDRA_ZOOMOBILE_STATION = 'Tundra Zoomobile Station';
 const firstStart = '9:00 AM';
 const firstEnd = '9:30 AM';
 const secondStart = '10:24 AM';
@@ -17,39 +26,39 @@ const DISCONTINUOUS_ZOOMOBILE = {
    end_time: secondEnd,
    legs: [
       {
-         from_station: 'Main Zoomobile Station',
-         to_station: 'Canadian Domain Zoomobile Station',
+         from_station: MAIN_ZOOMOBILE_STATION,
+         to_station: CANADIAN_DOMAIN_ZOOMOBILE_STATION,
          start_time: firstStart,
-         end_time: '9:20 AM',
+         end_time: TIME_9_20_AM,
       },
       {
-         from_station: 'Canadian Domain Zoomobile Station',
-         to_station: 'Africa Zoomobile Station',
-         start_time: '9:20 AM',
+         from_station: CANADIAN_DOMAIN_ZOOMOBILE_STATION,
+         to_station: AFRICA_ZOOMOBILE_STATION,
+         start_time: TIME_9_20_AM,
          end_time: firstEnd,
       },
       {
-         from_station: 'Canadian Domain Zoomobile Station',
-         to_station: 'Africa Zoomobile Station',
+         from_station: CANADIAN_DOMAIN_ZOOMOBILE_STATION,
+         to_station: AFRICA_ZOOMOBILE_STATION,
          start_time: secondStart,
-         end_time: '10:34 AM',
+         end_time: TIME_10_34_AM,
       },
       {
-         from_station: 'Africa Zoomobile Station',
-         to_station: 'Tundra Zoomobile Station',
-         start_time: '10:34 AM',
-         end_time: '10:49 AM',
+         from_station: AFRICA_ZOOMOBILE_STATION,
+         to_station: TUNDRA_ZOOMOBILE_STATION,
+         start_time: TIME_10_34_AM,
+         end_time: TIME_10_49_AM,
       },
       {
-         from_station: 'Tundra Zoomobile Station',
-         to_station: 'Eurasia Zoomobile Station',
-         start_time: '10:49 AM',
-         end_time: '11:04 AM',
+         from_station: TUNDRA_ZOOMOBILE_STATION,
+         to_station: EURASIA_ZOOMOBILE_STATION,
+         start_time: TIME_10_49_AM,
+         end_time: TIME_11_04_AM,
       },
       {
-         from_station: 'Eurasia Zoomobile Station',
-         to_station: 'Main Zoomobile Station',
-         start_time: '11:04 AM',
+         from_station: EURASIA_ZOOMOBILE_STATION,
+         to_station: MAIN_ZOOMOBILE_STATION,
+         start_time: TIME_11_04_AM,
          end_time: secondEnd,
       },
    ],

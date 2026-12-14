@@ -4,9 +4,11 @@ import { test } from 'node:test';
 import { RecurringScheduleBuilder } from '../../../../scripts/consoleOperations/forms/recurringScheduleBuilder.js';
 import { Strings } from '../../../../scripts/strings.js';
 
+const TIME_11_00_AM = '11:00 AM';
+const TIME_2_30_PM = '2:30 PM';
 
 test('Test_NormalizeRecurringScheduleRow_TestTimeAndDays_ExpectFormattedFlags', () => {
-   const time = '2:30 PM';
+   const time = TIME_2_30_PM;
    const monday = true;
    const tuesday = false;
    const wednesday = true;
@@ -54,7 +56,7 @@ test('Test_ValidateRecurringScheduleRows_TestMissingTime_ExpectEncounterTimeMess
 
 
 test('Test_ValidateRecurringScheduleRows_TestNoDays_ExpectAtLeastOneDay', () => {
-   const rows = [{ time: '11:00 AM', monday: false, tuesday: false }];
+   const rows = [{ time: TIME_11_00_AM, monday: false, tuesday: false }];
 
    const message = RecurringScheduleBuilder.validateRecurringScheduleRows(rows);
 
@@ -63,7 +65,7 @@ test('Test_ValidateRecurringScheduleRows_TestNoDays_ExpectAtLeastOneDay', () => 
 
 
 test('Test_ValidateRecurringScheduleRows_TestDuplicateTime_ExpectOnceMessage', () => {
-   const time = '11:00 AM';
+   const time = TIME_11_00_AM;
    const rows = [
       { time, monday: true },
       { time, tuesday: true },
@@ -76,8 +78,8 @@ test('Test_ValidateRecurringScheduleRows_TestDuplicateTime_ExpectOnceMessage', (
 
 
 test('Test_ValidateRecurringScheduleRows_TestValidRows_ExpectNull', () => {
-   const morning = '11:00 AM';
-   const afternoon = '2:30 PM';
+   const morning = TIME_11_00_AM;
+   const afternoon = TIME_2_30_PM;
    const rows = [
       { time: morning, monday: true },
       { time: afternoon, saturday: true, sunday: true },

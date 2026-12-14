@@ -9,14 +9,20 @@ import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { allTextFor, installPanelRowsTestHooks } from '../../../helpers/panelRowsTestSetup.mjs';
 import { Strings } from '../../../../../scripts/strings.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const ITIN_PANEL_ITEM_ITIN_PANEL_THUMB = '.itin-panel-item .itin-panel-thumb';
+const TIME_09_00 = '09:00';
+const TIME_09_08 = '09:08';
 const _removedAnimal = {
-   species: 'African Lion',
-   exhibit: 'Africa Savanna',
+   species: AFRICAN_LION,
+   exhibit: AFRICA_SAVANNA,
 };
 
 
 const _removedAttraction = {
-   name: 'Conservation Carousel',
+   name: CONSERVATION_CAROUSEL,
 };
 
 
@@ -171,8 +177,8 @@ test('Test_ShowRemovedItemsPopup_TestToggleKeepOff_ExpectEmptyAccept', () => {
 test('Test_ShowRemovedItemsPopup_TestViewAlternatives_ExpectNavigates', () => {
    const mount = createDomNode('div');
    const viewedSteps = [];
-   const talkName = 'African Lion';
-   const location = 'Africa Savanna';
+   const talkName = AFRICAN_LION;
+   const location = AFRICA_SAVANNA;
 
    RemovedItemsFragment.showRemovedItemsPopup({
       mountEl: mount,
@@ -260,7 +266,7 @@ test('Test_RemovedItemsPopup_TestArrivalAdjustments_ExpectRendered', () => {
          {
             type: 'arrivalTimeAdjusted',
             field: 'arrivalTime',
-            previousValue: '09:00',
+            previousValue: TIME_09_00,
             value: '09:30',
             reason: 'arrivalOutsideAdmissionHours',
          },
@@ -277,7 +283,7 @@ test('Test_RemovedItemsPopup_TestArrivalAdjustments_ExpectRendered', () => {
       'arrival adjustments should use the same item row styling as animals'
    );
    assert.equal(
-      mount.querySelector('.itin-panel-item .itin-panel-thumb'),
+      mount.querySelector(ITIN_PANEL_ITEM_ITIN_PANEL_THUMB),
       null,
       'arrival adjustments should not render an image placeholder'
    );
@@ -310,7 +316,7 @@ test('Test_RemovedItemsPopup_TestDepartureAdjustments_ExpectRendered', () => {
       'departure adjustments should use the same item row styling as animals'
    );
    assert.equal(
-      mount.querySelector('.itin-panel-item .itin-panel-thumb'),
+      mount.querySelector(ITIN_PANEL_ITEM_ITIN_PANEL_THUMB),
       null,
       'departure adjustments should not render an image placeholder'
    );
@@ -325,16 +331,16 @@ test('Test_RemovedItemsPopup_TestUnscheduledItems_ExpectRendered', () => {
       unscheduled: {
          animals: [
             {
-               species: 'African Lion',
-               exhibit: 'Africa Savanna',
-               start_time: '09:00',
-               end_time: '09:08',
+               species: AFRICAN_LION,
+               exhibit: AFRICA_SAVANNA,
+               start_time: TIME_09_00,
+               end_time: TIME_09_08,
             },
          ],
          attractions: [
             {
-               name: 'Conservation Carousel',
-               start_time: '09:08',
+               name: CONSERVATION_CAROUSEL,
+               start_time: TIME_09_08,
                end_time: '09:16',
             },
          ],

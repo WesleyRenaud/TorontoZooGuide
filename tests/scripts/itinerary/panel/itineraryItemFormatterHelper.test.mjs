@@ -3,9 +3,10 @@ import test from 'node:test';
 
 import { ItineraryItemFormatterHelper } from '../../../../scripts/itinerary/panel/itineraryItemFormatterHelper.js';
 
+const CONSERVATION_CAROUSEL = 'Conservation Carousel';
 
 test('Test_AsObject_TestObject_ExpectSameReference', () => {
-   const carousel = { name: 'Conservation Carousel' };
+   const carousel = { name: CONSERVATION_CAROUSEL };
 
    const object = ItineraryItemFormatterHelper.asObject(carousel);
 
@@ -50,7 +51,7 @@ test('Test_NormalizeMaximumDuration_TestNonNumeric_ExpectNull', () => {
 
 
 test('Test_NormalizeItineraryNameForSave_TestWhitespace_ExpectTrimmed', () => {
-   const name = 'Conservation Carousel';
+   const name = CONSERVATION_CAROUSEL;
    const value = `  ${name}  `;
 
    const saved = ItineraryItemFormatterHelper.normalizeItineraryNameForSave(value);

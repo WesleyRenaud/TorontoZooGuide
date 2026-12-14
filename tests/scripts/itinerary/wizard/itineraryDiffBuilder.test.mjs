@@ -8,6 +8,10 @@ import { AnimalPresenter } from '../../../../scripts/itinerary/wizard/diff/anima
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
+const TIME_10_00_AM = '10:00 AM';
+const TIME_11_00_AM = '11:00 AM';
+const TIME_1_00_PM = '1:00 PM';
+const TIME_2_00_PM = '2:00 PM';
 
 test('Test_ValidatedAttractionPresenceItems_TestTransportAsAttraction_ExpectIncluded', () => {
    const original = TransportationSelectorModel.isTransportationAddedAsAttraction;
@@ -32,8 +36,8 @@ test('Test_ValidatedAttractionPresenceItems_TestTransportAsAttraction_ExpectIncl
 
 test('Test_HasScheduleTimes_TestStartAndEnd_ExpectTrue', () => {
    const item = {
-      start_time: '10:00 AM',
-      end_time: '11:00 AM',
+      start_time: TIME_10_00_AM,
+      end_time: TIME_11_00_AM,
    };
 
    const hasTimes = ItineraryDiffBuilder.hasScheduleTimes(item);
@@ -43,7 +47,7 @@ test('Test_HasScheduleTimes_TestStartAndEnd_ExpectTrue', () => {
 
 
 test('Test_HasScheduleTimes_TestStartOnly_ExpectFalse', () => {
-   const item = { start_time: '10:00 AM' };
+   const item = { start_time: TIME_10_00_AM };
 
    const hasTimes = ItineraryDiffBuilder.hasScheduleTimes(item);
 
@@ -54,10 +58,10 @@ test('Test_HasScheduleTimes_TestStartOnly_ExpectFalse', () => {
 test('Test_BuildUnscheduledItemsByKey_TestLostTimes_ExpectItems', () => {
    const carouselName = 'Carousel';
    const trainName = 'Train';
-   const carouselStart = '10:00 AM';
-   const carouselEnd = '11:00 AM';
-   const trainStart = '1:00 PM';
-   const trainEnd = '2:00 PM';
+   const carouselStart = TIME_10_00_AM;
+   const carouselEnd = TIME_11_00_AM;
+   const trainStart = TIME_1_00_PM;
+   const trainEnd = TIME_2_00_PM;
    const scheduledCarousel = {
       name: carouselName,
       start_time: carouselStart,
@@ -158,13 +162,13 @@ test('Test_BuildUnscheduledItems_TestAnimalsAndAttractions_ExpectBuckets', () =>
    const lion = {
       species: 'African Lion',
       exhibit: 'Savanna',
-      start_time: '10:00 AM',
-      end_time: '11:00 AM',
+      start_time: TIME_10_00_AM,
+      end_time: TIME_11_00_AM,
    };
    const carousel = {
       name: 'Carousel',
-      start_time: '1:00 PM',
-      end_time: '2:00 PM',
+      start_time: TIME_1_00_PM,
+      end_time: TIME_2_00_PM,
    };
    const previous = {
       animals: [lion],

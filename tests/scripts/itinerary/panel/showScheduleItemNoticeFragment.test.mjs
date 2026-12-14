@@ -6,6 +6,8 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const COULD_NOT_SCHEDULE_ITEM = 'Could not schedule item.';
+
 installDomTestHooks({
    after: () => {
       document.querySelector('.tzg-notice')?.__tzgPopupCleanup?.();
@@ -15,7 +17,7 @@ installDomTestHooks({
 
 
 test('Test_ShowScheduleItemNotice_TestPanelMount_ExpectNoticePopup', () => {
-   const message = 'Could not schedule item.';
+   const message = COULD_NOT_SCHEDULE_ITEM;
 
    ShowScheduleItemNoticeFragment.showScheduleItemNotice(message);
 
@@ -53,7 +55,7 @@ test('Test_ShowScheduleItemNotice_TestNoMount_ExpectDocumentBody', () => {
 test('Test_ShowScheduleItemNotice_TestDismissOnEscape_ExpectEnabled', () => {
    const noticeCalls = [];
 
-   ShowScheduleItemNoticeFragment.showScheduleItemNotice('Could not schedule item.', {
+   ShowScheduleItemNoticeFragment.showScheduleItemNotice(COULD_NOT_SCHEDULE_ITEM, {
       showNoticePopup: (config) => {
          noticeCalls.push(config);
       },

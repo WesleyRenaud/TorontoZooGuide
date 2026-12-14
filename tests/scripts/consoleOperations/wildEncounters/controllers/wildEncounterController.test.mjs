@@ -14,6 +14,10 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const DATE_2026_01_01 = '2026-01-01';
+const GIRAFFE_ENCOUNTER = 'Giraffe Encounter';
+const TIME_11_00_AM = '11:00 AM';
+
 installDomTestHooks();
 
 
@@ -31,7 +35,7 @@ test('Test_CreateWildEncounterScheduleController_TestWiring_ExpectFormCallbacks'
    let captured;
    const rowCalls = [];
    const scheduleRowsController = {
-      getRows: () => [{ time: '11:00 AM', monday: true }],
+      getRows: () => [{ time: TIME_11_00_AM, monday: true }],
       reset: () => {
          rowCalls.push('reset');
       },
@@ -47,7 +51,7 @@ test('Test_CreateWildEncounterScheduleController_TestWiring_ExpectFormCallbacks'
    ConsoleDropdownPopulator.populateWildEncounterDropdown = (...args) => {
       rowCalls.push(['populate', ...args]);
    };
-   ControllerHelper.getFieldValue = () => 'Giraffe Encounter';
+   ControllerHelper.getFieldValue = () => GIRAFFE_ENCOUNTER;
    ControllerHelper.resetFormFields = (...args) => {
       rowCalls.push(['resetFields', ...args]);
    };
@@ -86,7 +90,7 @@ test('Test_CreateWildEncounterScheduleController_TestWiring_ExpectFormCallbacks'
 
    assert.deepEqual(result, { controller: true });
    assert.equal(captured.loadErrorMessage, Strings.loadErrors.wildEncounters);
-   assert.deepEqual(captured.getSelectionValues(), { wildEncounter: 'Giraffe Encounter' });
+   assert.deepEqual(captured.getSelectionValues(), { wildEncounter: GIRAFFE_ENCOUNTER });
    assert.equal(
       captured.validateSelection({ wildEncounter: '' }),
       Strings.validation.entityRequired(Strings.entityLabels.wildEncounter)
@@ -120,7 +124,7 @@ test('Test_CreateWildEncounterScheduleController_TestWiring_ExpectFormCallbacks'
          startDate: null,
          endDate: null,
          message: 'hi',
-         scheduleRows: [{ time: '11:00 AM', monday: true }],
+         scheduleRows: [{ time: TIME_11_00_AM, monday: true }],
       }
    );
 
@@ -135,7 +139,7 @@ test('Test_CreateWildEncounterScheduleController_TestWiring_ExpectFormCallbacks'
    assert.equal(
       (await captured.submitSchedule({
          wildEncounter: 'Giraffe',
-         startDate: '2026-01-01',
+         startDate: DATE_2026_01_01,
          endDate: '',
          message: '',
       })).replaced,
@@ -148,7 +152,7 @@ test('Test_CreateWildEncounterScheduleController_TestWiring_ExpectFormCallbacks'
    assert.equal(
       (await captured.submitSchedule({
          wildEncounter: 'Giraffe',
-         startDate: '2026-01-01',
+         startDate: DATE_2026_01_01,
          endDate: '',
          message: '',
       })).trimmed,
@@ -159,7 +163,7 @@ test('Test_CreateWildEncounterScheduleController_TestWiring_ExpectFormCallbacks'
    assert.deepEqual(
       await captured.submitSchedule({
          wildEncounter: 'Giraffe',
-         startDate: '2026-01-01',
+         startDate: DATE_2026_01_01,
          endDate: '',
          message: '',
       }),

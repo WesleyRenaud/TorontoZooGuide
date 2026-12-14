@@ -12,6 +12,9 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const GIRAFFE_ENCOUNTER = 'Giraffe Encounter';
+const TIME_11_00_AM = '11:00 AM';
+
 installDomTestHooks();
 
 
@@ -30,12 +33,12 @@ test('Test_CreateEndWildEncounterScheduleController_TestWiring_ExpectFormCallbac
       captured = options;
       return { controller: true };
    };
-   ScheduleTimesCheckboxField.getSelectedScheduleTimes = () => ['11:00 AM'];
+   ScheduleTimesCheckboxField.getSelectedScheduleTimes = () => [TIME_11_00_AM];
    ConsoleOptionsLoader.loadScheduledWildEncounters = async () => [{ name: 'Giraffe' }];
    ConsoleDropdownPopulator.populateWildEncounterDropdown = (...args) => {
       filterCalls.push(['populate', ...args]);
    };
-   ControllerHelper.getFieldValue = () => 'Giraffe Encounter';
+   ControllerHelper.getFieldValue = () => GIRAFFE_ENCOUNTER;
    ControllerHelper.resetFormFields = (...args) => {
       filterCalls.push(['reset', ...args]);
    };
@@ -72,8 +75,8 @@ test('Test_CreateEndWildEncounterScheduleController_TestWiring_ExpectFormCallbac
    assert.deepEqual(result, { controller: true });
    assert.equal(captured.loadErrorMessage, Strings.loadErrors.wildEncounters);
    assert.deepEqual(captured.getSelectionValues(), {
-      wildEncounter: 'Giraffe Encounter',
-      times: ['11:00 AM'],
+      wildEncounter: GIRAFFE_ENCOUNTER,
+      times: [TIME_11_00_AM],
    });
    assert.equal(
       captured.validateSelection({ wildEncounter: '', times: [] }),
@@ -84,7 +87,7 @@ test('Test_CreateEndWildEncounterScheduleController_TestWiring_ExpectFormCallbac
       Strings.validation.entityRequired(Strings.labels.encounterTimes)
    );
    assert.equal(
-      captured.validateSelection({ wildEncounter: 'Giraffe', times: ['11:00 AM'] }),
+      captured.validateSelection({ wildEncounter: 'Giraffe', times: [TIME_11_00_AM] }),
       null
    );
    assert.equal(
@@ -101,12 +104,12 @@ test('Test_CreateEndWildEncounterScheduleController_TestWiring_ExpectFormCallbac
    assert.deepEqual(
       await captured.submitEndSchedule({
          wildEncounter: 'Giraffe',
-         times: ['11:00 AM'],
+         times: [TIME_11_00_AM],
          endDate: '',
       }),
       {
          wildEncounter: 'Giraffe',
-         times: ['11:00 AM'],
+         times: [TIME_11_00_AM],
          endDate: null,
       }
    );

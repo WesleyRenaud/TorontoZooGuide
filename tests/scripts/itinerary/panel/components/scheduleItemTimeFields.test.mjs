@@ -7,6 +7,10 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const SCHEDULE_TIME = 'Schedule time';
+const TIME_12_00_PM = '12:00 PM';
+const TIME_1_15_PM = '1:15 PM';
+
 function _getTimeInput(fields) {
    const timeField = fields.fields[Position.FIRST];
 
@@ -40,7 +44,7 @@ installDomTestHooks({
 
 test('Test_MakeScheduleItemTimeFields_TestLabels_ExpectFieldNames', () => {
    const fields = ScheduleItemTimeFields.makeScheduleItemTimeFields({
-      timeLabel: 'Schedule time',
+      timeLabel: SCHEDULE_TIME,
       durationLabel: 'Duration',
    });
    const timeInput = _getTimeInput(fields);
@@ -56,10 +60,10 @@ test('Test_MakeScheduleItemTimeFields_TestLabels_ExpectFieldNames', () => {
 
 
 test('Test_MakeScheduleItemTimeFields_TestSubmit_ExpectInputValue', () => {
-   const startTime = '12:00 PM';
+   const startTime = TIME_12_00_PM;
 
    const fields = ScheduleItemTimeFields.makeScheduleItemTimeFields({
-      timeLabel: 'Schedule time',
+      timeLabel: SCHEDULE_TIME,
       durationLabel: 'Duration',
    });
    const timeInput = _getTimeInput(fields);
@@ -75,14 +79,14 @@ test('Test_MakeScheduleItemTimeFields_TestSubmit_ExpectInputValue', () => {
 
 test('Test_MakeScheduleItemTimeFields_TestFixedTime_ExpectDisabledEmpty', () => {
    const fields = ScheduleItemTimeFields.makeScheduleItemTimeFields({
-      timeLabel: 'Schedule time',
+      timeLabel: SCHEDULE_TIME,
       durationLabel: 'Duration',
    });
    const timeInput = _getTimeInput(fields);
    const durationInput = _getDurationInput(fields);
    const timeField = _getTimeField(fields);
    const durationField = _getDurationField(fields);
-   timeInput.value = '12:00 PM';
+   timeInput.value = TIME_12_00_PM;
    durationInput.value = '30';
 
    fields.setFixedTimeScheduleMode({ lockTimes: true });
@@ -103,7 +107,7 @@ test('Test_MakeScheduleItemTimeFields_TestFixedTime_ExpectDisabledEmpty', () => 
 
 test('Test_MakeScheduleItemTimeFields_TestClearFixedTime_ExpectEnabled', () => {
    const fields = ScheduleItemTimeFields.makeScheduleItemTimeFields({
-      timeLabel: 'Schedule time',
+      timeLabel: SCHEDULE_TIME,
       durationLabel: 'Duration',
    });
    const timeInput = _getTimeInput(fields);
@@ -127,7 +131,7 @@ test('Test_MakeScheduleItemTimeFields_TestDurationOnly_ExpectAllowed', () => {
    const durationValue = '25';
 
    const fields = ScheduleItemTimeFields.makeScheduleItemTimeFields({
-      timeLabel: 'Schedule time',
+      timeLabel: SCHEDULE_TIME,
       durationLabel: 'Duration',
    });
    const durationInput = _getDurationInput(fields);
@@ -147,7 +151,7 @@ test('Test_MakeScheduleItemTimeFields_TestFixedDuration_ExpectEditableStart', ()
    const durationMinutes = 75;
 
    const fields = ScheduleItemTimeFields.makeScheduleItemTimeFields({
-      timeLabel: 'Schedule time',
+      timeLabel: SCHEDULE_TIME,
       durationLabel: 'Duration',
    });
    const timeInput = _getTimeInput(fields);
@@ -180,7 +184,7 @@ test('Test_MakeScheduleItemTimeFields_TestPickerChange_ExpectSynced', () => {
    const calendarContainer = document.createElement('div');
    const instance = {
       calendarContainer,
-      input: { value: '1:15 PM' },
+      input: { value: TIME_1_15_PM },
       clear() {},
       set() {},
    };
@@ -196,7 +200,7 @@ test('Test_MakeScheduleItemTimeFields_TestPickerChange_ExpectSynced', () => {
    });
 
    const fields = ScheduleItemTimeFields.makeScheduleItemTimeFields({
-      timeLabel: 'Schedule time',
+      timeLabel: SCHEDULE_TIME,
       durationLabel: 'Duration',
    });
    capturedOptions.onChange([], changedTime, instance);
@@ -219,7 +223,7 @@ test('Test_MakeScheduleItemTimeFields_TestPickerChangeWhileLocked_ExpectEmpty', 
    const calendarContainer = document.createElement('div');
    const instance = {
       calendarContainer,
-      input: { value: '1:15 PM' },
+      input: { value: TIME_1_15_PM },
       clear() {},
       set() {},
    };
@@ -235,7 +239,7 @@ test('Test_MakeScheduleItemTimeFields_TestPickerChangeWhileLocked_ExpectEmpty', 
    });
 
    const fields = ScheduleItemTimeFields.makeScheduleItemTimeFields({
-      timeLabel: 'Schedule time',
+      timeLabel: SCHEDULE_TIME,
       durationLabel: 'Duration',
    });
    fields.setFixedTimeScheduleMode({ lockTimes: true });

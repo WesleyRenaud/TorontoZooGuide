@@ -13,6 +13,8 @@ import { PersistItineraryWarningSuppressor } from '../../../scripts/itinerary/pe
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
+const TIME_09_00_AM = '09:00 AM';
+const TIME_10_00_AM = '10:00 AM';
 
 test('Test_CreateItineraryTimeChangeCancelledError_TestDefault_ExpectNamedError', () => {
    const error = ItineraryServiceTimeRunner.createItineraryTimeChangeCancelledError();
@@ -23,7 +25,7 @@ test('Test_CreateItineraryTimeChangeCancelledError_TestDefault_ExpectNamedError'
 
 
 test('Test_RequestConfirmedItineraryTimeChange_TestBuildConfirmationOptions_ExpectMerged', async () => {
-   const timeValue = '09:00 AM';
+   const timeValue = TIME_09_00_AM;
    const confirmationOptions = { confirmingShortVisit: false };
    const confirmingVisitWindowOverflow = true;
    const keptVisitWindowOverflowItems = [{ name: 'African Lion' }];
@@ -55,7 +57,7 @@ test('Test_RequestConfirmedItineraryTimeChange_TestConfirmSuccess_ExpectResolved
    const originalPersist = PersistItineraryWarningSuppressor.persistItineraryWarningSuppression;
    const originalIsSuccess = ItineraryErrorTypes.isItinerarySuccess;
    const persists = [];
-   const timeValue = '09:00 AM';
+   const timeValue = TIME_09_00_AM;
    const suppressionType = 'EARLY';
    const confirmationOptions = { confirmingEarlyAdmission: true };
    const errorType = 'SUCCESS';
@@ -85,7 +87,7 @@ test('Test_RequestConfirmedItineraryTimeChange_TestConfirmSuccess_ExpectResolved
 
 
 test('Test_RequestConfirmedItineraryTimeChange_TestCancel_ExpectRejected', async () => {
-   const timeValue = '09:00 AM';
+   const timeValue = TIME_09_00_AM;
 
    await assert.rejects(
       () => ItineraryServiceTimeRunner.requestConfirmedItineraryTimeChange({
@@ -116,7 +118,7 @@ test('Test_RequestConfirmedItineraryTimeChange_TestFailure_ExpectRejected', asyn
       () => ItineraryServiceTimeRunner.requestConfirmedItineraryTimeChange({
          showConfirmation: ({ onConfirm }) => onConfirm({}),
          requestFn: async () => ({ errorType: 'SAVE_FAILED' }),
-         timeValue: '09:00 AM',
+         timeValue: TIME_09_00_AM,
          suppressionType: 'EARLY',
          confirmationOptions: {},
       }),
@@ -140,7 +142,7 @@ test('Test_RequestConfirmedItineraryTimeChange_TestPersistFailure_ExpectRejected
          requestFn: async () => {
             throw new Error(message);
          },
-         timeValue: '09:00 AM',
+         timeValue: TIME_09_00_AM,
          suppressionType: 'EARLY',
          confirmationOptions: {},
       }),
@@ -152,7 +154,7 @@ test('Test_RequestConfirmedItineraryTimeChange_TestPersistFailure_ExpectRejected
 test('Test_SetItineraryTimeWithConfirmation_TestSuccess_ExpectResult', async () => {
    const originalIsSuccess = ItineraryErrorTypes.isItinerarySuccess;
    const errorType = 'SUCCESS';
-   const timeValue = '10:00 AM';
+   const timeValue = TIME_10_00_AM;
    ItineraryErrorTypes.isItinerarySuccess = () => true;
 
    using cleanup = deferCleanup(() => {
@@ -332,7 +334,7 @@ test('Test_SetItineraryTimeAndDispatch_TestValidated_ExpectDispatch', async () =
    const originalDispatch = ItineraryService.dispatchItineraryUpdated;
    const dispatches = [];
    const validated = { validated: true };
-   const timeValue = '10:00 AM';
+   const timeValue = TIME_10_00_AM;
    ItineraryServiceTimeRunner.setItineraryTimeWithConfirmation = async () => ({ itinerary: { ok: true } });
    ItineraryServiceTimeRunner.buildValidatedTimeSetItinerary = () => validated;
    ItineraryService.dispatchItineraryUpdated = (itinerary) => dispatches.push(itinerary);
@@ -358,7 +360,7 @@ test('Test_SetItineraryTimeAndDispatch_TestUnvalidated_ExpectRawResult', async (
    const originalBuild = ItineraryServiceTimeRunner.buildValidatedTimeSetItinerary;
    const originalDispatch = ItineraryService.dispatchItineraryUpdated;
    const rawResult = { itinerary: { ok: true } };
-   const timeValue = '10:00 AM';
+   const timeValue = TIME_10_00_AM;
    ItineraryServiceTimeRunner.setItineraryTimeWithConfirmation = async () => rawResult;
    ItineraryServiceTimeRunner.buildValidatedTimeSetItinerary = () => null;
    ItineraryService.dispatchItineraryUpdated = () => {};

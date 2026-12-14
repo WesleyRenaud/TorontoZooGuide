@@ -16,6 +16,11 @@ import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHe
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_09_11 = '2026-09-11';
+const TIME_09_30 = '09:30';
+const TIME_16_30 = '16:30';
+const TIME_19_00 = '19:00';
 const _MORNING_SLOT = ZooClockTimeHelper.parseMinutes('9:30');
 const _NEXT_SLOT = ZooClockTimeHelper.parseMinutes('10:00');
 
@@ -200,7 +205,7 @@ test('Test_MakeDayPlannerPreview_TestNoSlots_ExpectUnavailableMessage', () => {
    using cleanup = deferCleanup(() => restore());
 
    const root = DayPlannerView.makeDayPlannerPreview(
-      { date: '2026-06-15' },
+      { date: DATE_2026_06_15 },
       {},
       {},
       {
@@ -233,11 +238,11 @@ test('Test_MakeDayPlannerPreview_TestSlots_ExpectTimelineAndLists', () => {
 
    const root = DayPlannerView.makeDayPlannerPreview(
       {
-         date: '2026-06-15',
+         date: DATE_2026_06_15,
          earlyAdmissionTime: '09:00',
-         openTime: '09:30',
+         openTime: TIME_09_30,
          lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         closeTime: TIME_19_00,
       },
       { itineraryConfig: { visitBoundaryEventTypes: {} } },
       {},
@@ -274,7 +279,7 @@ test('Test_MakeDayPlannerPreview_TestNoItineraryDate_ExpectDoesNotUseHoursDate',
    using cleanup = deferCleanup(() => restore());
 
    DayPlannerView.makeDayPlannerPreview(
-      { date: '2026-09-11', openTime: '09:30', closeTime: '16:30' },
+      { date: DATE_2026_09_11, openTime: TIME_09_30, closeTime: TIME_16_30 },
       { date: '' }
    );
 
@@ -295,7 +300,7 @@ test('Test_MakeDayPlannerPreview_TestItineraryDate_ExpectFormatsItineraryDate', 
    using cleanup = deferCleanup(() => restore());
 
    DayPlannerView.makeDayPlannerPreview(
-      { date: '2026-09-11', openTime: '09:30', closeTime: '16:30' },
+      { date: DATE_2026_09_11, openTime: TIME_09_30, closeTime: TIME_16_30 },
       { date: itineraryDate }
    );
 
@@ -330,8 +335,8 @@ test('Test_MakeDayPlannerPreview_TestTimelineFocusables_ExpectExcludedFromTabOrd
 
    const root = DayPlannerView.makeDayPlannerPreview(
       {
-         openTime: '09:30',
-         closeTime: '19:00',
+         openTime: TIME_09_30,
+         closeTime: TIME_19_00,
       },
       {},
       {},
@@ -362,8 +367,8 @@ test('Test_MakeDayPlannerPreview_TestScheduledItems_ExpectApproximateStartTimeFl
 
    DayPlannerView.makeDayPlannerPreview(
       {
-         openTime: '09:30',
-         closeTime: '19:00',
+         openTime: TIME_09_30,
+         closeTime: TIME_19_00,
       },
       {},
       {},

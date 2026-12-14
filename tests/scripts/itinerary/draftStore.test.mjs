@@ -7,6 +7,12 @@ import { ScheduleItemKeySeparator } from '../../../scripts/itinerary/scheduleIte
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { createLocalStorageMock } from '../helpers/localStorageMock.mjs';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_PENGUIN = 'African Penguin';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const AMUR_TIGER = 'Amur Tiger';
+const DATE_2026_06_15 = '2026-06-15';
+
 function _toLocalISODate(date) {
    const year = date.getFullYear();
    const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -43,10 +49,10 @@ test('Test_SafeParseJSON_TestMalformed_ExpectFallback', () => {
 
 
 test('Test_WriteStoredItineraryDraft_TestDraft_ExpectPersisted', () => {
-   const date = '2026-06-15';
-   const animals = [{ species: 'African Lion' }];
+   const date = DATE_2026_06_15;
+   const animals = [{ species: AFRICAN_LION }];
    const attractions = [{ name: 'Conservation Carousel' }];
-   const guardiansTalks = [{ name: 'Amur Tiger' }];
+   const guardiansTalks = [{ name: AMUR_TIGER }];
    const wildEncounters = [{ name: 'African Rainforest' }];
    const draft = {
       date,
@@ -67,11 +73,11 @@ test('Test_WriteStoredItineraryDraft_TestDraft_ExpectPersisted', () => {
 
 
 test('Test_ClearItineraryDraftStorage_TestOptionalSelections_ExpectCleared', () => {
-   const date = '2026-06-15';
-   const africaSavanna = 'Africa Savanna';
+   const date = DATE_2026_06_15;
+   const africaSavanna = AFRICA_SAVANNA;
    DraftStore.writeStoredItineraryDraft({
       date,
-      animals: [{ species: 'African Lion' }],
+      animals: [{ species: AFRICAN_LION }],
    });
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([africaSavanna]));
 
@@ -89,8 +95,8 @@ test('Test_ClearItineraryDraftStorage_TestOptionalSelections_ExpectCleared', () 
 
 test('Test_SyncItineraryAnimalDraftFromItinerary_TestAnimalsOnly_ExpectNoInventedExhibits', () => {
    const animals = [
-      { species: 'African Lion', exhibit: 'Africa Savanna' },
-      { species: 'Amur Tiger', exhibit: 'Eurasia Wilds' },
+      { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA },
+      { species: AMUR_TIGER, exhibit: 'Eurasia Wilds' },
    ];
 
    DraftStore.syncItineraryAnimalDraftFromItinerary({ animals });
@@ -102,7 +108,7 @@ test('Test_SyncItineraryAnimalDraftFromItinerary_TestAnimalsOnly_ExpectNoInvente
 
 
 test('Test_SyncItineraryAnimalDraftFromItinerary_TestExistingExhibits_ExpectPreserved', () => {
-   const africaSavanna = 'Africa Savanna';
+   const africaSavanna = AFRICA_SAVANNA;
    localStorage.setItem(
       StorageKeys.SELECTED_EXHIBITS_KEY,
       JSON.stringify([africaSavanna])
@@ -110,7 +116,7 @@ test('Test_SyncItineraryAnimalDraftFromItinerary_TestExistingExhibits_ExpectPres
 
    DraftStore.syncItineraryAnimalDraftFromItinerary({
       animals: [
-         { species: 'African Lion', exhibit: africaSavanna },
+         { species: AFRICAN_LION, exhibit: africaSavanna },
          { species: 'Cheetah', exhibit: africaSavanna },
       ],
    });
@@ -121,8 +127,8 @@ test('Test_SyncItineraryAnimalDraftFromItinerary_TestExistingExhibits_ExpectPres
 
 
 test('Test_RemoveAnimalFromItineraryAnimalDraft_TestRemainingAnimals_ExpectExhibitKept', () => {
-   const africaSavanna = 'Africa Savanna';
-   const africanLion = { species: 'African Lion', exhibit: africaSavanna };
+   const africaSavanna = AFRICA_SAVANNA;
+   const africanLion = { species: AFRICAN_LION, exhibit: africaSavanna };
    const watusiCattle = { species: 'Watusi Cattle', exhibit: africaSavanna };
    localStorage.setItem(
       StorageKeys.ANIMALS_KEY,
@@ -149,8 +155,8 @@ test('Test_RemoveAnimalFromItineraryAnimalDraft_TestRemainingAnimals_ExpectExhib
 
 
 test('Test_RemoveAnimalFromItineraryAnimalDraft_TestLastAnimal_ExpectExhibitDropped', () => {
-   const africaSavanna = 'Africa Savanna';
-   const africanPenguin = { species: 'African Penguin', exhibit: africaSavanna };
+   const africaSavanna = AFRICA_SAVANNA;
+   const africanPenguin = { species: AFRICAN_PENGUIN, exhibit: africaSavanna };
    localStorage.setItem(
       StorageKeys.ANIMALS_KEY,
       JSON.stringify([africanPenguin])
@@ -173,7 +179,7 @@ test('Test_RemoveAnimalFromItineraryAnimalDraft_TestLastAnimal_ExpectExhibitDrop
 
 
 test('Test_RemoveAnimalFromItineraryAnimalDraft_TestNonAnimalKind_ExpectIgnored', () => {
-   const animals = [{ species: 'African Lion', exhibit: 'Africa Savanna' }];
+   const animals = [{ species: AFRICAN_LION, exhibit: AFRICA_SAVANNA }];
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify(animals));
 
    DraftStore.removeAnimalFromItineraryAnimalDraft(
@@ -187,7 +193,7 @@ test('Test_RemoveAnimalFromItineraryAnimalDraft_TestNonAnimalKind_ExpectIgnored'
 
 
 test('Test_RemoveAnimalFromItineraryAnimalDraft_TestEmptyKey_ExpectIgnored', () => {
-   const animals = [{ species: 'African Lion', exhibit: 'Africa Savanna' }];
+   const animals = [{ species: AFRICAN_LION, exhibit: AFRICA_SAVANNA }];
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify(animals));
 
    DraftStore.removeAnimalFromItineraryAnimalDraft('animals', '');
@@ -198,7 +204,7 @@ test('Test_RemoveAnimalFromItineraryAnimalDraft_TestEmptyKey_ExpectIgnored', () 
 
 
 test('Test_SyncItineraryAnimalDraftFromItinerary_TestRemovedKeys_ExpectCleared', () => {
-   const penguin = { species: 'African Penguin', exhibit: 'Africa Savanna' };
+   const penguin = { species: AFRICAN_PENGUIN, exhibit: AFRICA_SAVANNA };
    localStorage.setItem(
       StorageKeys.REMOVED_ANIMALS_KEY,
       JSON.stringify([
@@ -208,7 +214,7 @@ test('Test_SyncItineraryAnimalDraftFromItinerary_TestRemovedKeys_ExpectCleared',
    );
 
    DraftStore.syncItineraryAnimalDraftFromItinerary({
-      animals: [{ species: 'African Lion', exhibit: 'Africa Savanna' }],
+      animals: [{ species: AFRICAN_LION, exhibit: AFRICA_SAVANNA }],
    });
 
    const removedAnimals = JSON.parse(localStorage.getItem(StorageKeys.REMOVED_ANIMALS_KEY));
@@ -217,7 +223,7 @@ test('Test_SyncItineraryAnimalDraftFromItinerary_TestRemovedKeys_ExpectCleared',
 
 
 test('Test_SetStoredItineraryDate_TestDate_ExpectPersisted', () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
 
    DraftStore.setStoredItineraryDate(date);
 
@@ -226,7 +232,7 @@ test('Test_SetStoredItineraryDate_TestDate_ExpectPersisted', () => {
 
 
 test('Test_SetStoredItineraryDate_TestEmpty_ExpectRemoved', () => {
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    DraftStore.setStoredItineraryDate(date);
 
    DraftStore.setStoredItineraryDate('');
@@ -237,7 +243,7 @@ test('Test_SetStoredItineraryDate_TestEmpty_ExpectRemoved', () => {
 
 test('Test_ClearItinerarySelectionStorage_TestKeys_ExpectCleared', () => {
    const africa = 'Africa';
-   const date = '2026-06-15';
+   const date = DATE_2026_06_15;
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([africa]));
    localStorage.setItem(StorageKeys.SELECTED_REGIONS_KEY, JSON.stringify([africa]));
    localStorage.setItem(StorageKeys.REMOVED_ANIMALS_KEY, JSON.stringify(['lion']));
@@ -253,7 +259,7 @@ test('Test_ClearItinerarySelectionStorage_TestKeys_ExpectCleared', () => {
 
 
 test('Test_RemoveAnimalFromItineraryAnimalDraft_TestUnparseableKey_ExpectIgnored', () => {
-   const animals = [{ species: 'African Lion', exhibit: 'Africa Savanna' }];
+   const animals = [{ species: AFRICAN_LION, exhibit: AFRICA_SAVANNA }];
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify(animals));
 
    DraftStore.removeAnimalFromItineraryAnimalDraft(

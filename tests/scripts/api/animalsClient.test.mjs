@@ -5,6 +5,11 @@ import { AnimalsApiNormalizer } from '../../../scripts/api/animalsApiNormalizer.
 import { AnimalsClient } from '../../../scripts/api/animalsClient.js';
 import { ValueNormalizer } from '../../../scripts/api/valueNormalizer.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_SAVANNA = 'African Savanna';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const MALE_HERD = 'Male Herd';
+
 function _mockResponse(text = '{}') {
    return {
       ok: true,
@@ -48,7 +53,7 @@ test('Test_GetRegions_TestMixedRows_ExpectNormalizedNames', async () => {
 
 test('Test_GetExhibitsInRegion_TestNames_ExpectNormalized', async () => {
    const region = 'Americas';
-   const exhibit = 'African Savanna';
+   const exhibit = AFRICAN_SAVANNA;
    const url = '/get-exhibits-in-region';
    globalThis.fetch = async (requestedUrl, options) => {
       assert.equal(requestedUrl, url);
@@ -66,8 +71,8 @@ test('Test_GetExhibitsInRegion_TestNames_ExpectNormalized', async () => {
 
 
 test('Test_GetAnimalsInExhibit_TestNames_ExpectNormalized', async () => {
-   const exhibit = 'African Savanna';
-   const species = 'African Lion';
+   const exhibit = AFRICAN_SAVANNA;
+   const species = AFRICAN_LION;
    const url = '/get-animal-names-by-exhibit';
    globalThis.fetch = async (requestedUrl, options) => {
       assert.equal(requestedUrl, url);
@@ -85,11 +90,11 @@ test('Test_GetAnimalsInExhibit_TestNames_ExpectNormalized', async () => {
 
 
 test('Test_GetAnimalViewingScopes_TestResponse_ExpectScopes', async () => {
-   const species = 'African Lion';
-   const exhibit = 'African Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICAN_SAVANNA;
    const url = '/get-animal-viewing-scopes';
    const viewingScopes = [
-      { enclosureName: 'Male Herd', label: 'Male Herd' },
+      { enclosureName: MALE_HERD, label: MALE_HERD },
       { enclosureName: '', label: 'Main' },
    ];
    globalThis.fetch = async (requestedUrl, options) => {
@@ -112,9 +117,9 @@ test('Test_GetAnimalViewingScopes_TestResponse_ExpectScopes', async () => {
 
 
 test('Test_GetAnimalInformation_TestRows_ExpectFirstNormalized', async () => {
-   const species = 'African Lion';
-   const requestExhibit = 'Africa Savanna';
-   const exhibit = 'African Savanna';
+   const species = AFRICAN_LION;
+   const requestExhibit = AFRICA_SAVANNA;
+   const exhibit = AFRICAN_SAVANNA;
    const latinName = 'Panthera leo';
    const url = '/get-animal-information';
    const validRow = {
@@ -148,8 +153,8 @@ test('Test_GetAnimalInformation_TestRows_ExpectFirstNormalized', async () => {
 
 
 test('Test_GetAnimalInformation_TestBlankRows_ExpectNull', async () => {
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
    globalThis.fetch = async () => _mockResponse(JSON.stringify({
       information: [{ species: ' ' }],
    }));

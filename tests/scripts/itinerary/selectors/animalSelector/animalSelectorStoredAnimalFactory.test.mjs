@@ -6,9 +6,10 @@ import { StoredSelectionNormalizer } from '../../../../../scripts/itinerary/sele
 import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
+const AFRICAN_LION = 'African Lion';
 
 test('Test_NormalizeLegacyStoredSpecies_TestUppercaseField_ExpectNormalized', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const item = { SPECIES: species };
 
    const normalized = AnimalSelectorStoredAnimalFactory.normalizeLegacyStoredSpecies(item);
@@ -47,7 +48,7 @@ test('Test_CreateStoredAnimalFromString_TestEmpty_ExpectNull', () => {
 
 
 test('Test_CreateStoredAnimalFromString_TestSpecies_ExpectStored', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
 
    const stored = AnimalSelectorStoredAnimalFactory.createStoredAnimalFromString(species);
 
@@ -59,7 +60,7 @@ test('Test_CreateStoredAnimalFromString_TestSpecies_ExpectStored', () => {
 
 
 test('Test_CreateStoredAnimalFromObject_TestFields_ExpectStored', () => {
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const exhibit = 'Savanna';
    const enclosureName = 'Overlook';
    const imageSrc = 'lion.png';
@@ -86,7 +87,7 @@ test('Test_CreateStoredAnimalFromObject_TestFields_ExpectStored', () => {
 test('Test_CreateStoredAnimalFromObject_TestMissingId_ExpectNull', () => {
    const originalNormalize = StoredSelectionNormalizer.normalizeStoredId;
    StoredSelectionNormalizer.normalizeStoredId = () => '';
-   const species = 'African Lion';
+   const species = AFRICAN_LION;
    const exhibit = 'Savanna';
    const item = { species, exhibit };
 

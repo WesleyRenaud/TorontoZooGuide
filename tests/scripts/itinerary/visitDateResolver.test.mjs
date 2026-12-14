@@ -5,12 +5,13 @@ import { VisitDateResolver } from '../../../scripts/itinerary/visitDateResolver.
 
 import { makeNoonDate } from '../helpers/visitDateMock.mjs';
 
+const TIME_19_00 = '19:00';
 const today = makeNoonDate(2026, 5, 15);
 const tomorrow = makeNoonDate(2026, 5, 16);
 
 
 test('Test_ResolveEarliestSelectableVisitDateNoon_TestBeforeClose_ExpectToday', async () => {
-   const closeTime = '19:00';
+   const closeTime = TIME_19_00;
 
    const result = await VisitDateResolver.resolveEarliestSelectableVisitDateNoon({
       getTodayFn: () => today,
@@ -23,7 +24,7 @@ test('Test_ResolveEarliestSelectableVisitDateNoon_TestBeforeClose_ExpectToday', 
 
 
 test('Test_ResolveEarliestSelectableVisitDateNoon_TestAfterClose_ExpectTomorrow', async () => {
-   const closeTime = '19:00';
+   const closeTime = TIME_19_00;
    const addDays = (_date, days) => makeNoonDate(2026, 5, 15 + days);
 
    const result = await VisitDateResolver.resolveEarliestSelectableVisitDateNoon({

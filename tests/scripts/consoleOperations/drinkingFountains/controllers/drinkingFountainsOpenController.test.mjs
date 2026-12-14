@@ -10,6 +10,8 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
+const MUTATION_FAILED = 'mutation failed';
+
 installDomTestHooks();
 
 
@@ -67,7 +69,7 @@ test('Test_CreateDrinkingFountainsOpenController_TestFailures_ExpectErrorStatus'
 
    ConsoleStatusPresenter.setStatus = (...args) => { statuses.push(args); };
    ControllerHelper.resetFormFields = () => {};
-   ApiErrorMessageResolver.resolveConsoleMutationError = () => 'mutation failed';
+   ApiErrorMessageResolver.resolveConsoleMutationError = () => MUTATION_FAILED;
 
    using cleanup = deferCleanup(() => {
       ConsoleOperationsClient.setDrinkingFountainsOpen = originalSet;
@@ -90,7 +92,7 @@ test('Test_CreateDrinkingFountainsOpenController_TestFailures_ExpectErrorStatus'
 
    ConsoleOperationsClient.setDrinkingFountainsOpen = async () => ({ success: false });
    await submitButtonEl.listeners.click();
-   assert.ok(statuses.some((entry) => entry[1] === 'mutation failed'));
+   assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
    ConsoleOperationsClient.setDrinkingFountainsOpen = async () => { throw new Error('network'); };

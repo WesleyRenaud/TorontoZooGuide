@@ -5,10 +5,15 @@ import { SpeciesExhibitKey } from '../../../scripts/itinerary/speciesExhibitKey.
 import { EnclosureType } from '../../../scripts/shared/enums/enclosureType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 
+const AFRICAN_LION = 'African Lion';
+const AFRICAN_SAVANNA = 'African Savanna';
+const AFRICA_SAVANNA = 'Africa Savanna';
+const AMUR_TIGER = 'Amur Tiger';
+const MASAI_GIRAFFE = 'Masai Giraffe';
 
 test('Test_BuildSpeciesExhibitKey_TestNormalizedFields_ExpectJoinedKey', () => {
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const species = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
    const animal = {
       species: `  ${species}  `,
       exhibit: ` ${exhibit} `,
@@ -21,7 +26,7 @@ test('Test_BuildSpeciesExhibitKey_TestNormalizedFields_ExpectJoinedKey', () => {
 
 
 test('Test_BuildSpeciesExhibitKey_TestMissingExhibit_ExpectEmpty', () => {
-   const animal = { species: 'Amur Tiger' };
+   const animal = { species: AMUR_TIGER };
 
    const key = SpeciesExhibitKey.buildSpeciesExhibitKey(animal);
 
@@ -30,7 +35,7 @@ test('Test_BuildSpeciesExhibitKey_TestMissingExhibit_ExpectEmpty', () => {
 
 
 test('Test_BuildSpeciesExhibitKey_TestExhibitNotRequired_ExpectSpeciesKey', () => {
-   const species = 'Amur Tiger';
+   const species = AMUR_TIGER;
    const animal = { species };
 
    const key = SpeciesExhibitKey.buildSpeciesExhibitKey(animal, { requireExhibit: false });
@@ -40,8 +45,8 @@ test('Test_BuildSpeciesExhibitKey_TestExhibitNotRequired_ExpectSpeciesKey', () =
 
 
 test('Test_BuildAnimalViewingSpotKey_TestEnclosureName_ExpectSuffix', () => {
-   const species = 'Masai Giraffe';
-   const exhibit = 'African Savanna';
+   const species = MASAI_GIRAFFE;
+   const exhibit = AFRICAN_SAVANNA;
    const enclosureName = 'Giraffe House';
    const animal = {
       species,
@@ -59,8 +64,8 @@ test('Test_BuildAnimalViewingSpotKey_TestEnclosureName_ExpectSuffix', () => {
 
 
 test('Test_BuildAnimalViewingSpotKey_TestEnclosureType_ExpectSuffix', () => {
-   const species = 'Masai Giraffe';
-   const exhibit = 'African Savanna';
+   const species = MASAI_GIRAFFE;
+   const exhibit = AFRICAN_SAVANNA;
    const animal = {
       species,
       exhibit,
@@ -86,8 +91,8 @@ test('Test_BuildAnimalViewingSpotKey_TestEmptySpecies_ExpectEmpty', () => {
 
 
 test('Test_BuildAnimalViewingSpotKey_TestSpeciesAndExhibit_ExpectJoinedKey', () => {
-   const species = 'Masai Giraffe';
-   const exhibit = 'African Savanna';
+   const species = MASAI_GIRAFFE;
+   const exhibit = AFRICAN_SAVANNA;
    const animal = { species, exhibit };
 
    const key = SpeciesExhibitKey.buildAnimalViewingSpotKey(animal);
@@ -97,8 +102,8 @@ test('Test_BuildAnimalViewingSpotKey_TestSpeciesAndExhibit_ExpectJoinedKey', () 
 
 
 test('Test_BuildUniqueSpeciesExhibitEntries_TestDuplicates_ExpectMerged', () => {
-   const lion = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const lion = AFRICAN_LION;
+   const exhibit = AFRICA_SAVANNA;
    const zebra = 'Grant\'s Zebra';
    const lowerLikelihood = 0.4;
    const higherLikelihood = 0.8;
@@ -126,7 +131,7 @@ test('Test_BuildUniqueSpeciesExhibitEntries_TestDuplicates_ExpectMerged', () => 
 
 
 test('Test_BuildUniqueSpeciesExhibitEntries_TestFiltered_ExpectEmpty', () => {
-   const animals = [{ species: 'African Lion', exhibit: 'Africa Savanna' }];
+   const animals = [{ species: AFRICAN_LION, exhibit: AFRICA_SAVANNA }];
 
    const filtered = SpeciesExhibitKey.buildUniqueSpeciesExhibitEntries(
       animals,

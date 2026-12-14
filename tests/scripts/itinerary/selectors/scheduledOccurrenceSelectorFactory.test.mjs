@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { ScheduledOccurrenceSelectorFactory } from '../../../../scripts/itinerary/selectors/scheduledOccurrenceSelectorFactory.js';
 
+const TIME_11_00_AM = '11:00 AM';
 
 test('Test_GetOccurrenceName_TestRow_ExpectName', () => {
    const name = 'Talk';
@@ -70,7 +71,7 @@ test('Test_CreateStoredOccurrenceFromObject_TestMissingId_ExpectNull', () => {
 
 test('Test_CreateStoredOccurrenceFromObject_TestFields_ExpectStored', () => {
    const name = 'Talk';
-   const startTime = '11:00 AM';
+   const startTime = TIME_11_00_AM;
    const endTime = '11:30 AM';
    const maximumDuration = 30;
    const link = 'https://example.test';
@@ -112,7 +113,7 @@ test('Test_CreateOccurrenceSelection_TestRow_ExpectSelection', () => {
    const name = 'Encounter';
    const meetingSpot = 'Savanna';
    const link = 'https://example.test';
-   const startTime = '11:00 AM';
+   const startTime = TIME_11_00_AM;
    const endTime = '12:00 PM';
    const maximumDuration = 45;
    const row = {

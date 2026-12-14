@@ -6,6 +6,8 @@ import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const AFRICAN_LION = 'African Lion';
+
 installDomTestHooks();
 
 
@@ -142,7 +144,7 @@ test('Test_CreateTooltipGlobalListeners_TestEnterOnAnchorSpeciesLink_ExpectNotHa
    });
 
    const api = _createApi({
-      getItemAtIndex: () => ({ species: 'African Lion' }),
+      getItemAtIndex: () => ({ species: AFRICAN_LION }),
       onAnimalCardClick: (value) => clicked.push(value),
    });
    api.install();
@@ -309,7 +311,7 @@ test('Test_CreateTooltipGlobalListeners_TestClosedState_ExpectNoClose', () => {
 
 test('Test_CreateTooltipGlobalListeners_TestEnterOnSpeciesLink_ExpectActivated', () => {
    const captured = _captureDocumentListeners();
-   const item = { type: 'animal', species: 'African Lion' };
+   const item = { type: 'animal', species: AFRICAN_LION };
    const clicked = [];
 
    using cleanup = deferCleanup(() => {

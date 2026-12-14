@@ -7,6 +7,11 @@ import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.j
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { makeNoonDate } from '../helpers/visitDateMock.mjs';
 
+const DATE_2026_02_30 = '2026-02-30';
+const DATE_2026_06_14 = '2026-06-14';
+const DATE_2026_06_16 = '2026-06-16';
+const DATE_2026_06_20 = '2026-06-20';
+const TIME_19_00 = '19:00';
 const year = 2026;
 const juneMonthIndex = 5;
 const day = 15;
@@ -26,7 +31,7 @@ test('Test_ParseLocalDate_TestValidIso_ExpectLocalNoon', () => {
 
 
 test('Test_ParseLocalDate_TestFebruaryThirty_ExpectInvalidDate', () => {
-   const invalidIso = '2026-02-30';
+   const invalidIso = DATE_2026_02_30;
 
    const visitDate = VisitDateValidator.parseLocalDate(invalidIso);
 
@@ -147,7 +152,7 @@ test('Test_IsoDateToMonFirstDow_TestMissingIso_ExpectTodayWeekday', () => {
 
 
 test('Test_ResolveOptionalStartDate_TestProvided_ExpectSame', () => {
-   const startDate = '2026-06-20';
+   const startDate = DATE_2026_06_20;
 
    const resolved = VisitDateValidator.resolveOptionalStartDate(startDate);
 
@@ -227,7 +232,7 @@ test('Test_IsWithinNextNDays_TestInvalidIso_ExpectFalse', () => {
 
 test('Test_IsWithinNextNDays_TestReferenceTomorrow_ExpectTrue', () => {
    const daysAhead = 2;
-   const tomorrowIso = '2026-06-16';
+   const tomorrowIso = DATE_2026_06_16;
 
    const isWithin = VisitDateValidator.isWithinNextNDays(tomorrowIso, daysAhead, referenceToday);
 
@@ -330,7 +335,7 @@ test('Test_ClampToAllowedVisitDate_TestCustomFloorTomorrow_ExpectTomorrow', () =
 
 
 test('Test_ParseZooClockTimeMinutes_TestTwentyFourHour_ExpectMinutes', () => {
-   const time = '19:00';
+   const time = TIME_19_00;
 
    const minutes = VisitDateValidator.parseZooClockTimeMinutes(time);
 
@@ -384,7 +389,7 @@ test('Test_ParseZooClockTimeMinutes_TestInvalidHour_ExpectNull', () => {
 
 
 test('Test_IsLocalTimeAtOrPastZooClose_TestAtClose_ExpectTrue', () => {
-   const closeTime = '19:00';
+   const closeTime = TIME_19_00;
    const closeAtSevenPm = new Date(year, 4, 10, 19, 0, 0, 0);
 
    const isPast = VisitDateValidator.isLocalTimeAtOrPastZooClose(closeTime, closeAtSevenPm);
@@ -394,7 +399,7 @@ test('Test_IsLocalTimeAtOrPastZooClose_TestAtClose_ExpectTrue', () => {
 
 
 test('Test_IsLocalTimeAtOrPastZooClose_TestJustBefore_ExpectFalse', () => {
-   const closeTime = '19:00';
+   const closeTime = TIME_19_00;
    const justBeforeClose = new Date(year, 4, 10, 18, 59, 0, 0);
 
    const isPast = VisitDateValidator.isLocalTimeAtOrPastZooClose(closeTime, justBeforeClose);
@@ -418,8 +423,8 @@ test('Test_AddLocalCalendarDays_TestNoonAnchor_ExpectShifted', () => {
    const next = VisitDateValidator.addLocalCalendarDays(anchor, 1);
    const prev = VisitDateValidator.addLocalCalendarDays(anchor, -1);
 
-   assert.equal(VisitDateValidator.toISODate(next), '2026-06-16');
-   assert.equal(VisitDateValidator.toISODate(prev), '2026-06-14');
+   assert.equal(VisitDateValidator.toISODate(next), DATE_2026_06_16);
+   assert.equal(VisitDateValidator.toISODate(prev), DATE_2026_06_14);
 });
 
 
@@ -440,7 +445,7 @@ test('Test_IsVisitDateBeforeEarliestFloor_TestTomorrowFloor_ExpectTrue', () => {
 
 
 test('Test_IsVisitDateBeforeEarliestFloor_TestYesterday_ExpectTrue', () => {
-   const yesterdayIso = '2026-06-14';
+   const yesterdayIso = DATE_2026_06_14;
 
    const isBefore = VisitDateValidator.isVisitDateBeforeEarliestFloor(yesterdayIso, referenceToday);
 
@@ -449,7 +454,7 @@ test('Test_IsVisitDateBeforeEarliestFloor_TestYesterday_ExpectTrue', () => {
 
 
 test('Test_IsVisitDateBeforeEarliestFloor_TestLaterDate_ExpectFalse', () => {
-   const laterIso = '2026-06-20';
+   const laterIso = DATE_2026_06_20;
 
    const isBefore = VisitDateValidator.isVisitDateBeforeEarliestFloor(laterIso, referenceToday);
 
@@ -517,7 +522,7 @@ test('Test_ParseZooClockTimeMinutes_TestThirteenHourPm_ExpectNull', () => {
 
 
 test('Test_AddLocalCalendarDays_TestInvalidBase_ExpectToday', () => {
-   const invalid = VisitDateValidator.parseLocalDate('2026-02-30');
+   const invalid = VisitDateValidator.parseLocalDate(DATE_2026_02_30);
 
    const shifted = VisitDateValidator.addLocalCalendarDays(invalid, 1);
 

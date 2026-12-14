@@ -8,6 +8,17 @@ import { TimelineLayoutConstants } from '../../../../scripts/shared/timelineLayo
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
+const TIME_08_45 = '08:45';
+const TIME_09_00 = '09:00';
+const TIME_09_30 = '09:30';
+const TIME_10_00 = '10:00';
+const TIME_10_30 = '10:30';
+const TIME_11_00 = '11:00';
+const TIME_15_30 = '15:30';
+const TIME_16_00 = '16:00';
+const TIME_19_00 = '19:00';
+const TIME_1_00_PM = '1:00 PM';
+
 installDomTestHooks();
 
 
@@ -35,7 +46,7 @@ test('Test_ParseClockTimeMinutes_TestHoursMinutesSeconds_ExpectFractionalMinutes
 
 
 test('Test_ParseClockTimeMinutes_TestAfternoon_ExpectMinutes', () => {
-   const clockTime = '1:00 PM';
+   const clockTime = TIME_1_00_PM;
 
    const minutes = DayPlannerScheduleController.parseClockTimeMinutes(clockTime);
 
@@ -127,11 +138,11 @@ test('Test_FormatMinutesAsClockTime_TestAfternoon_ExpectClock', () => {
 
 
 test('Test_CollectFixedZooScheduleStartMinutes_TestItems_ExpectMinutes', () => {
-   const talkTime = '1:00 PM';
-   const encounterTime = '10:30';
+   const talkTime = TIME_1_00_PM;
+   const encounterTime = TIME_10_30;
    const itinerary = {
       guardiansTalks: [
-         { start_time: '11:00', is_deleted: true },
+         { start_time: TIME_11_00, is_deleted: true },
          { start_time: talkTime },
       ],
       wildEncounters: [
@@ -153,11 +164,11 @@ test('Test_CollectFixedZooScheduleStartMinutes_TestItems_ExpectMinutes', () => {
 
 
 test('Test_EarliestFixedZooScheduleStartMinutes_TestItems_ExpectEarliest', () => {
-   const encounterTime = '10:30';
+   const encounterTime = TIME_10_30;
    const itinerary = {
       guardiansTalks: [
-         { start_time: '11:00', is_deleted: true },
-         { start_time: '1:00 PM' },
+         { start_time: TIME_11_00, is_deleted: true },
+         { start_time: TIME_1_00_PM },
       ],
       wildEncounters: [
          { start_time: encounterTime },
@@ -181,9 +192,9 @@ test('Test_EarliestFixedZooScheduleStartMinutes_TestEmpty_ExpectNull', () => {
 
 
 test('Test_ResolveDayPlannerTimelineStartMinutes_TestEarlyAdmission_ExpectEarly', () => {
-   const earlyAdmissionTime = '09:00';
-   const hours = { earlyAdmissionTime, openTime: '09:30' };
-   const itinerary = { arrivalTime: '10:00' };
+   const earlyAdmissionTime = TIME_09_00;
+   const hours = { earlyAdmissionTime, openTime: TIME_09_30 };
+   const itinerary = { arrivalTime: TIME_10_00 };
 
    const minutes = DayPlannerScheduleController.resolveDayPlannerTimelineStartMinutes(hours, itinerary);
 
@@ -192,10 +203,10 @@ test('Test_ResolveDayPlannerTimelineStartMinutes_TestEarlyAdmission_ExpectEarly'
 
 
 test('Test_ResolveDayPlannerTimelineStartMinutes_TestEarlierTalk_ExpectTalk', () => {
-   const talkTime = '08:45';
-   const hours = { openTime: '09:30' };
+   const talkTime = TIME_08_45;
+   const hours = { openTime: TIME_09_30 };
    const itinerary = {
-      arrivalTime: '10:00',
+      arrivalTime: TIME_10_00,
       guardiansTalks: [{ start_time: talkTime }],
    };
 
@@ -216,11 +227,11 @@ test('Test_ResolveDayPlannerTimelineStartMinutes_TestEmpty_ExpectNull', () => {
 
 
 test('Test_BuildArrivalTimeBounds_TestHours_ExpectBounds', () => {
-   const earlyAdmissionTime = '09:00';
+   const earlyAdmissionTime = TIME_09_00;
    const lastAdmissionTime = '18:00';
    const hours = {
       earlyAdmissionTime,
-      openTime: '09:30',
+      openTime: TIME_09_30,
       lastAdmissionTime,
    };
 
@@ -234,11 +245,11 @@ test('Test_BuildArrivalTimeBounds_TestHours_ExpectBounds', () => {
 
 
 test('Test_BuildArrivalTimeBounds_TestEarlyWildEncounter_ExpectFloorAtEncounterStart', () => {
-   const openTime = '09:30';
-   const encounterStartTime = '08:45';
+   const openTime = TIME_09_30;
+   const encounterStartTime = TIME_08_45;
    const hours = {
       openTime,
-      lastAdmissionTime: '15:30',
+      lastAdmissionTime: TIME_15_30,
    };
    const itinerary = {
       wildEncounters: [{ start_time: encounterStartTime }],
@@ -254,12 +265,12 @@ test('Test_BuildArrivalTimeBounds_TestEarlyWildEncounter_ExpectFloorAtEncounterS
 test('Test_BuildArrivalTimeBounds_TestSavedArrivalBeforeOpen_ExpectFloorAtSavedArrival', () => {
    const arrivalTime = '08:44';
    const hours = {
-      openTime: '09:30',
-      lastAdmissionTime: '15:30',
+      openTime: TIME_09_30,
+      lastAdmissionTime: TIME_15_30,
    };
    const itinerary = {
       arrivalTime,
-      wildEncounters: [{ start_time: '08:45' }],
+      wildEncounters: [{ start_time: TIME_08_45 }],
    };
 
    const bounds = DayPlannerScheduleController.buildArrivalTimeBounds(hours, itinerary);
@@ -269,13 +280,13 @@ test('Test_BuildArrivalTimeBounds_TestSavedArrivalBeforeOpen_ExpectFloorAtSavedA
 
 
 test('Test_BuildArrivalTimeBounds_TestNoEarlyItem_ExpectZooFloor', () => {
-   const openTime = '09:30';
+   const openTime = TIME_09_30;
    const hours = {
       openTime,
-      lastAdmissionTime: '15:30',
+      lastAdmissionTime: TIME_15_30,
    };
    const itinerary = {
-      guardiansTalks: [{ start_time: '11:00' }],
+      guardiansTalks: [{ start_time: TIME_11_00 }],
    };
 
    const bounds = DayPlannerScheduleController.buildArrivalTimeBounds(hours, itinerary);
@@ -286,8 +297,8 @@ test('Test_BuildArrivalTimeBounds_TestNoEarlyItem_ExpectZooFloor', () => {
 
 test('Test_BuildArrivalTimeBounds_TestInvertedHours_ExpectNull', () => {
    const hours = {
-      openTime: '10:00',
-      lastAdmissionTime: '09:00',
+      openTime: TIME_10_00,
+      lastAdmissionTime: TIME_09_00,
    };
 
    const bounds = DayPlannerScheduleController.buildArrivalTimeBounds(hours);
@@ -297,8 +308,8 @@ test('Test_BuildArrivalTimeBounds_TestInvertedHours_ExpectNull', () => {
 
 
 test('Test_BuildDepartureTimeBounds_TestHours_ExpectBounds', () => {
-   const openTime = '09:30';
-   const closeTime = '19:00';
+   const openTime = TIME_09_30;
+   const closeTime = TIME_19_00;
    const hours = { openTime, closeTime };
 
    const bounds = DayPlannerScheduleController.buildDepartureTimeBounds(hours);
@@ -310,8 +321,8 @@ test('Test_BuildDepartureTimeBounds_TestHours_ExpectBounds', () => {
 
 test('Test_BuildDepartureTimeBounds_TestInvertedHours_ExpectNull', () => {
    const hours = {
-      openTime: '19:00',
-      closeTime: '09:00',
+      openTime: TIME_19_00,
+      closeTime: TIME_09_00,
    };
 
    const bounds = DayPlannerScheduleController.buildDepartureTimeBounds(hours);
@@ -323,7 +334,7 @@ test('Test_BuildDepartureTimeBounds_TestInvertedHours_ExpectNull', () => {
 test('Test_IsArrivalTimeWithinBounds_TestDelegates_ExpectTrue', () => {
    const original = DayPlannerScheduleHelper.isTimeWithinBounds;
    const calls = [];
-   const timeValue = '10:00';
+   const timeValue = TIME_10_00;
    const bounds = { minMinutes: 9 * 60, maxMinutes: 18 * 60 };
    DayPlannerScheduleHelper.isTimeWithinBounds = (...args) => {
       calls.push(args);
@@ -343,7 +354,7 @@ test('Test_IsArrivalTimeWithinBounds_TestDelegates_ExpectTrue', () => {
 
 test('Test_IsDepartureTimeWithinBounds_TestDelegates_ExpectTrue', () => {
    const original = DayPlannerScheduleHelper.isTimeWithinBounds;
-   const timeValue = '16:00';
+   const timeValue = TIME_16_00;
    const bounds = { minMinutes: 9 * 60, maxMinutes: 18 * 60 };
    DayPlannerScheduleHelper.isTimeWithinBounds = () => true;
 
@@ -358,8 +369,8 @@ test('Test_IsDepartureTimeWithinBounds_TestDelegates_ExpectTrue', () => {
 
 
 test('Test_AreItineraryScheduleTimesOrdered_TestArrivalBeforeDeparture_ExpectTrue', () => {
-   const arrivalTime = '10:00';
-   const departureTime = '16:00';
+   const arrivalTime = TIME_10_00;
+   const departureTime = TIME_16_00;
 
    const isOrdered = DayPlannerScheduleController.areItineraryScheduleTimesOrdered(
       arrivalTime,
@@ -371,8 +382,8 @@ test('Test_AreItineraryScheduleTimesOrdered_TestArrivalBeforeDeparture_ExpectTru
 
 
 test('Test_AreItineraryScheduleTimesOrdered_TestArrivalAfterDeparture_ExpectFalse', () => {
-   const arrivalTime = '16:00';
-   const departureTime = '10:00';
+   const arrivalTime = TIME_16_00;
+   const departureTime = TIME_10_00;
 
    const isOrdered = DayPlannerScheduleController.areItineraryScheduleTimesOrdered(
       arrivalTime,
@@ -385,7 +396,7 @@ test('Test_AreItineraryScheduleTimesOrdered_TestArrivalAfterDeparture_ExpectFals
 
 test('Test_AreItineraryScheduleTimesOrdered_TestInvalidArrival_ExpectTrue', () => {
    const arrivalTime = 'bad';
-   const departureTime = '10:00';
+   const departureTime = TIME_10_00;
 
    const isOrdered = DayPlannerScheduleController.areItineraryScheduleTimesOrdered(
       arrivalTime,
@@ -411,7 +422,7 @@ test('Test_ResolveArrivalTimeValidationError_TestOutOfBounds_ExpectArrivalError'
    const error = DayPlannerScheduleController.resolveArrivalTimeValidationError(
       '08:00',
       {},
-      '16:00',
+      TIME_16_00,
       { arrivalTimeInvalid }
    );
 
@@ -434,7 +445,7 @@ test('Test_ResolveArrivalTimeValidationError_TestOrder_ExpectOrderError', () => 
    const error = DayPlannerScheduleController.resolveArrivalTimeValidationError(
       '17:00',
       {},
-      '16:00',
+      TIME_16_00,
       { timeOrderInvalid }
    );
 
@@ -454,9 +465,9 @@ test('Test_ResolveArrivalTimeValidationError_TestValid_ExpectNull', () => {
    });
 
    const error = DayPlannerScheduleController.resolveArrivalTimeValidationError(
-      '10:00',
+      TIME_10_00,
       {},
-      '16:00',
+      TIME_16_00,
       {}
    );
 
@@ -479,7 +490,7 @@ test('Test_ResolveDepartureTimeValidationError_TestOutOfBounds_ExpectDepartureEr
    const error = DayPlannerScheduleController.resolveDepartureTimeValidationError(
       '20:00',
       {},
-      '10:00',
+      TIME_10_00,
       { departureTimeInvalid }
    );
 
@@ -500,9 +511,9 @@ test('Test_ResolveDepartureTimeValidationError_TestOrder_ExpectAfterArrivalError
    });
 
    const error = DayPlannerScheduleController.resolveDepartureTimeValidationError(
-      '09:00',
+      TIME_09_00,
       {},
-      '10:00',
+      TIME_10_00,
       { departureTimeAfterArrivalInvalid }
    );
 
@@ -522,9 +533,9 @@ test('Test_ResolveDepartureTimeValidationError_TestValid_ExpectNull', () => {
    });
 
    const error = DayPlannerScheduleController.resolveDepartureTimeValidationError(
-      '16:00',
+      TIME_16_00,
       {},
-      '10:00',
+      TIME_10_00,
       {}
    );
 
