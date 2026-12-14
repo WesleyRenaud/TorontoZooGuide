@@ -8,15 +8,22 @@ import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { makeNoonDate } from '../helpers/visitDateMock.mjs';
 
 const DATE_2026_02_30 = '2026-02-30';
-const DATE_2026_06_14 = '2026-06-14';
-const DATE_2026_06_16 = '2026-06-16';
-const DATE_2026_06_20 = '2026-06-20';
+const DATE_2026_06_14 = VisitDateValidator.isoDateString(2026, 6, 14);
+const DATE_2026_06_16 = VisitDateValidator.isoDateString(2026, 6, 16);
+const DATE_2026_06_20 = VisitDateValidator.isoDateString(2026, 6, 20);
 const TIME_19_00 = '19:00';
 const year = 2026;
 const juneMonthIndex = 5;
 const day = 15;
 const referenceToday = makeNoonDate(year, juneMonthIndex, day);
 const iso = VisitDateValidator.toISODate(referenceToday);
+
+
+test('Test_IsoDateString_TestParts_ExpectIsoKey', () => {
+   const key = VisitDateValidator.isoDateString(2026, 11, 1);
+
+   assert.equal(key, '2026-11-01');
+});
 
 
 test('Test_ParseLocalDate_TestValidIso_ExpectLocalNoon', () => {
@@ -124,7 +131,7 @@ test('Test_IsoDateToMonFirstDow_TestMonday_ExpectFirst', () => {
 
 
 test('Test_IsoDateToMonFirstDow_TestSunday_ExpectSeventh', () => {
-   const sundayIso = '2026-06-21';
+   const sundayIso = VisitDateValidator.isoDateString(2026, 6, 21);
 
    const weekday = VisitDateValidator.isoDateToMonFirstDow(sundayIso);
 
@@ -242,7 +249,7 @@ test('Test_IsWithinNextNDays_TestReferenceTomorrow_ExpectTrue', () => {
 
 test('Test_IsWithinNextNDays_TestReferenceAfterMax_ExpectFalse', () => {
    const daysAhead = 2;
-   const afterMaxIso = '2026-06-18';
+   const afterMaxIso = VisitDateValidator.isoDateString(2026, 6, 18);
 
    const isWithin = VisitDateValidator.isWithinNextNDays(afterMaxIso, daysAhead, referenceToday);
 

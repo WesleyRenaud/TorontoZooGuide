@@ -23,8 +23,8 @@ from tools.checks.viewing_hours_checker import ViewingHoursChecker
 from tools.checks.website_page import WebsitePage
 
 BABY_PYGMY_HIPPOPOTAMUS_MAPLE = 'baby pygmy hippopotamus Maple'
-DATE_2026_10_20 = '2026-10-20'
-DATE_2026_11_01 = '2026-11-01'
+DATE_2026_10_20 = DateValues.date_key_string( date( 2026, 10, 20 ) )
+DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
@@ -221,7 +221,7 @@ def Test_CheckSchedules_TestFeaturedHours_ExpectMonthAligned(
       GIRAFFE,
       SAVANNA,
       DATE_2026_11_01,
-      '2026-12-01',
+      DateValues.date_key_string( date( 2026, 12, 1 ) ),
       TIME_11_00_AM,
       TIME_1_00_PM,
       'Giraffe hours.',
@@ -241,7 +241,7 @@ def Test_CheckSchedules_TestFeaturedHours_ExpectMonthAligned(
       CAMEL,
       EURASIA,
       DATE_2026_11_01,
-      '2026-11-20',
+      DateValues.date_key_string( date( 2026, 11, 20 ) ),
       TIME_10_00_AM,
       TIME_2_00_PM,
       'Camel hours.',

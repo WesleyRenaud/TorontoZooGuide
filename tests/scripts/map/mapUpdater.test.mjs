@@ -14,6 +14,7 @@ import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { TransportationRouteFragment } from '../../../scripts/map/transportationRouteFragment.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 const FETCHED_LION = 'Fetched Lion';
 const STORED_LION = 'Stored Lion';
@@ -392,7 +393,7 @@ test('Test_CreateMapUpdater_TestPendingAndFocusHelpers_ExpectDeferredAndDirect',
    updater.focusFromSearchRow({ ok: false });
    updater.focusFromDeepLink({ resolved: null });
 
-   await updater.updateMap('today', '2026-06-01', null);
+   await updater.updateMap('today', VisitDateValidator.isoDateString(2026, 6, 1), null);
    assert.equal(dateCalls.length, 1);
 
    const searchResult = updater.focusFromSearchRow({

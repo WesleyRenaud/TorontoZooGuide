@@ -20,9 +20,9 @@ from tools.checks.wild_encounter_comparison import WildEncounterComparison
 from tools.checks.wild_encounter_detail_image import WildEncounterDetailImage
 from tools.checks.wild_encounter_schedule_checker import WildEncounterScheduleChecker as CHECKER
 
-DATE_2026_11_04 = '2026-11-04'
-DATE_2026_11_06 = '2026-11-06'
-DATE_2026_11_07 = '2026-11-07'
+DATE_2026_11_04 = DateValues.date_key_string( date( 2026, 11, 4 ) )
+DATE_2026_11_06 = DateValues.date_key_string( date( 2026, 11, 6 ) )
+DATE_2026_11_07 = DateValues.date_key_string( date( 2026, 11, 7 ) )
 MASAI_GIRAFFE = 'Masai Giraffe'
 NOVEMBER_2_2026_THROUGH_NOVEMBER_4_2026 = f'{ DateValues.display_date_string( date( 2026, 11, 2 ) ) } through { DateValues.display_date_string( date( 2026, 11, 4 ) ) }.'
 NOVEMBER_2_2026_THROUGH_NOVEMBER_6_2026 = f'{ DateValues.display_date_string( date( 2026, 11, 2 ) ) } through { DateValues.display_date_string( date( 2026, 11, 6 ) ) }.'
@@ -545,7 +545,7 @@ def Test_CheckSchedules_TestAppWindowLonger_ExpectWindowViolation(
    assert f'Set the schedule for { DateValues.display_date_string( date( 2026, 11, 2 ) ) }.' in output
    assert f'{ CheckReport.text( "format.bulletItem" ) }{ CLOCK } Sun, Mon, Tue, Wed, Thu, Fri, Sat' in output
    assert CheckReport.text( 'checks.appDatesNotBookable' ) not in output
-   assert _schedule_end( database, GIRAFFE ) == '2026-11-02'
+   assert _schedule_end( database, GIRAFFE ) == DateValues.date_key_string( date( 2026, 11, 2 ) )
    html = _email( output, result )
    assert CheckReport.text( 'checks.setScheduleFor' ) in html
    assert CheckReport.text( 'checks.bookingDatesCompared' ) not in html
@@ -688,7 +688,7 @@ def Test_CheckSchedules_TestLastBookableDayOutsideWeekdays_ExpectWindowKept(
    assert CheckReport.fixed_count == 0
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 0 ) in output
    assert CheckReport.text( 'checks.setScheduleFrom' ) not in output
-   assert _schedule_end( database, GIRAFFE ) == '2026-11-08'
+   assert _schedule_end( database, GIRAFFE ) == DateValues.date_key_string( date( 2026, 11, 8 ) )
    assert _schedule_count( database, GIRAFFE ) == 1
 
 

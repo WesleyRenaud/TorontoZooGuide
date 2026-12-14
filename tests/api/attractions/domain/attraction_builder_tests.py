@@ -14,7 +14,7 @@ from api.shared.enums.schedule_status import ScheduleStatus
 from api.shared.opening_schedule_visit_context import OpeningScheduleVisitContext
 from api.shared.peak_months import PeakMonths
 
-DATE_2026_06_01 = '2026-06-01'
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
 THE_CONSERVATION_CAROUSEL_IS_CLOSED_FOR_THE_SEASON = 'The Conservation Carousel is closed for the season.'
 
 ATTRACTION_NAME = 'Conservation Carousel'
@@ -71,7 +71,7 @@ def _schedule_record( **overrides: object ) -> AttractionScheduleRecord:
    values: dict[ str, object ] = {
       'attraction': ATTRACTION_NAME,
       'schedule_start_date': DATE_2026_06_01,
-      'schedule_end_date': '2026-06-30',
+      'schedule_end_date': DateValues.date_key_string( date( 2026, 6, 30 ) ),
       'monday': True,
       'tuesday': True,
       'wednesday': True,
@@ -90,8 +90,8 @@ def _schedule_record( **overrides: object ) -> AttractionScheduleRecord:
 def _override_record( **overrides: object ) -> AttractionScheduleOverrideRecord:
    values: dict[ str, object ] = {
       'attraction': ATTRACTION_NAME,
-      'override_start_date': '2026-06-20',
-      'override_end_date': '2026-06-21',
+      'override_start_date': DateValues.date_key_string( date( 2026, 6, 20 ) ),
+      'override_end_date': DateValues.date_key_string( date( 2026, 6, 21 ) ),
       'is_closed': True,
       'override_message': CLOSURE_OVERRIDE_MESSAGE,
    }
@@ -253,8 +253,8 @@ def Test_BuildAttraction_TestActiveSeasonClosure_ExpectClosedForSeason() -> None
 def Test_BuildAttraction_TestExpiredSeasonClosure_ExpectOpen() -> None:
    closure_record = AttractionClosureRecord(
       attraction=ATTRACTION_NAME,
-      closed_start='2026-05-01',
-      closed_end='2026-05-31',
+      closed_start=DateValues.date_key_string( date( 2026, 5, 1 ) ),
+      closed_end=DateValues.date_key_string( date( 2026, 5, 31 ) ),
       closed_message=THE_CONSERVATION_CAROUSEL_IS_CLOSED_FOR_THE_SEASON,
       is_closed_for_season=True )
 

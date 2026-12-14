@@ -9,6 +9,7 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const COULD_NOT_LOAD = 'could not load';
 const MUTATION_FAILED = 'mutation failed';
@@ -37,7 +38,7 @@ test('Test_CreateAddOccurrenceController_TestShowAndSubmitSuccess_ExpectStatus',
 
    const talk = 'Keeper Talk';
    const location = 'Africa';
-   const date = '2026-07-01';
+   const date = VisitDateValidator.isoDateString(2026, 7, 1);
    const times = [ZooClockTimeHelper.displayString(11, 0)];
    const panelEl = { id: 'add-occurrence' };
    const showButtonEl = document.createElement('button');

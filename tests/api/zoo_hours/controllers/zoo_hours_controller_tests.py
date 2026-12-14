@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date
+
 from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
 from api_test_support.post_handler import response_json
@@ -8,6 +10,7 @@ import pytest
 
 import api.http_request_handler as server
 from api.models.zoo_hours import ZooHours
+from api.shared.date_values import DateValues
 from api.zoo_hours.coordinators.zoo_hours_coordinator import ZooHoursCoordinator
 
 
@@ -18,7 +21,7 @@ VISIT_YEAR = 2026
 
 def _sample_zoo_hours() -> ZooHours:
    return ZooHours(
-      date='2026-06-20',
+      date=DateValues.date_key_string( date( 2026, 6, 20 ) ),
       early_admission_time='09:00',
       open_time='09:30',
       last_admission_time='18:00',

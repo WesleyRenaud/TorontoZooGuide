@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -14,8 +15,8 @@ TALK_NAME = 'African Lion'
 LOCATION = 'Africa Savanna'
 TALK_TIME = DateValues.display_time_string( time( 11, 0 ) )
 SECOND_TALK_TIME = DateValues.display_time_string( time( 14, 0 ) )
-CANCELLATION_DATE = '2026-06-15'
-OTHER_DATE = '2026-06-20'
+CANCELLATION_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
+OTHER_DATE = DateValues.date_key_string( date( 2026, 6, 20 ) )
 
 CANCELLATION_PROVIDER_SCHEMA = """
 CREATE TABLE GuardiansTalkCancellation (

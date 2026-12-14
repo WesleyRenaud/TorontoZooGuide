@@ -7,16 +7,17 @@ import pytest
 
 from api.attractions.data_access.attraction_provider import AttractionProvider
 from api.attractions.domain.attraction_info_link import AttractionInfoLink
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 from api.shared.peak_months import PeakMonths
 
 CLOSED_FOR_MAINTENANCE = 'Closed for maintenance'
-DATE_2026_05_01 = '2026-05-01'
-DATE_2026_06_01 = '2026-06-01'
-DATE_2026_07_01 = '2026-07-01'
-DATE_2026_07_07 = '2026-07-07'
-DATE_2026_09_30 = '2026-09-30'
+DATE_2026_05_01 = DateValues.date_key_string( date( 2026, 5, 1 ) )
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
+DATE_2026_07_01 = DateValues.date_key_string( date( 2026, 7, 1 ) )
+DATE_2026_07_07 = DateValues.date_key_string( date( 2026, 7, 7 ) )
+DATE_2026_09_30 = DateValues.date_key_string( date( 2026, 9, 30 ) )
 LEARN_MORE = 'Learn more'
 TIME_09_30 = '09:30'
 TIME_10_00 = '10:00'
@@ -232,7 +233,7 @@ def Test_FetchAttractionRecords_TestMonthsAndHours_ExpectJoinedValues(
       (
          TransportationName.ZOOMOBILE,
          DATE_2026_06_01,
-         '2026-08-31',
+         DateValues.date_key_string( date( 2026, 8, 31 ) ),
          TIME_10_00,
          TIME_16_00,
          TIME_09_30,
@@ -274,8 +275,8 @@ def Test_FetchAttractionRecords_TestHoursOutsideVisitDate_ExpectNullHours(
       """,
       (
          CAROUSEL,
-         '2026-01-01',
-         '2026-03-31',
+         DateValues.date_key_string( date( 2026, 1, 1 ) ),
+         DateValues.date_key_string( date( 2026, 3, 31 ) ),
          TIME_10_00,
          '15:00',
          TIME_10_00,

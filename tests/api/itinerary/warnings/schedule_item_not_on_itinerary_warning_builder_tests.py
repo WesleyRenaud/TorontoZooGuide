@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
@@ -19,7 +20,7 @@ AFRICA_SAVANNA = 'Africa Savanna'
 INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
 
 SAVED = SavedItinerary(
-   date_value='2026-06-15',
+   date_value=DateValues.date_key_string( date( 2026, 6, 15 ) ),
    arrival_time=DateValues.display_time_string( time( 9, 30 ) ),
    departure_time=DateValues.display_time_string( time( 17, 0 ) ),
    animal_rows=[

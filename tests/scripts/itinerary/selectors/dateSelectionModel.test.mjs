@@ -6,12 +6,12 @@ import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateVali
 
 import { makeNoonDate } from '../../helpers/visitDateMock.mjs';
 
-const DATE_2026_06_18 = '2026-06-18';
+const DATE_2026_06_18 = VisitDateValidator.isoDateString(2026, 6, 18);
 const floor = makeNoonDate(2026, 5, 15);
 
 
 test('Test_ReadSavedItineraryVisitDate_TestStoredIso_ExpectLocalNoon', () => {
-   const isoDate = '2026-06-20';
+   const isoDate = VisitDateValidator.isoDateString(2026, 6, 20);
 
    const date = DateSelectionModel.readSavedItineraryVisitDate(() => isoDate);
 
@@ -209,12 +209,12 @@ test('Test_CreateDateSelectionModel_TestSavedOutOfRange_ExpectClamped', () => {
       earliestDateFloor: floor,
       getTodayFn: () => floor,
       daysAhead: 2,
-      getStoredDate: () => '2099-01-01',
+      getStoredDate: () => VisitDateValidator.isoDateString(2099, 1, 1),
    });
 
    const displayDate = model.getDisplayDate();
 
-   assert.equal(VisitDateValidator.toISODate(displayDate), '2026-06-17');
+   assert.equal(VisitDateValidator.toISODate(displayDate), VisitDateValidator.isoDateString(2026, 6, 17));
 });
 
 

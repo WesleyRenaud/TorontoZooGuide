@@ -6,12 +6,13 @@ import {
    PastItineraryPromptTracker,
 } from '../../../../scripts/itinerary/pastItinerary/pastItineraryPromptTracker.js';
 import { makeNoonDate } from '../../helpers/visitDateMock.mjs';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICA_SAVANNA = 'Africa Savanna';
-const DATE_2026_01_01 = '2026-01-01';
-const DATE_2026_06_10 = '2026-06-10';
-const DATE_2026_06_20 = '2026-06-20';
-const DATE_2026_09_08 = '2026-09-08';
+const DATE_2026_01_01 = VisitDateValidator.isoDateString(2026, 1, 1);
+const DATE_2026_06_10 = VisitDateValidator.isoDateString(2026, 6, 10);
+const DATE_2026_06_20 = VisitDateValidator.isoDateString(2026, 6, 20);
+const DATE_2026_09_08 = VisitDateValidator.isoDateString(2026, 9, 8);
 
 const tomorrow = makeNoonDate(2026, 5, 16);
 
@@ -67,7 +68,7 @@ test('Test_OfferPastItineraryClearOrRecovery_TestNoContent_ExpectFalse', async (
 
 test('Test_OfferPastItineraryClearOrRecovery_TestDateStillValid_ExpectFalse', async () => {
    const mountEl = {};
-   const visitDate = '2026-09-20';
+   const visitDate = VisitDateValidator.isoDateString(2026, 9, 20);
    const earliestSelectableDate = DATE_2026_09_08;
    const itinerary = {
       date: visitDate,
@@ -145,7 +146,7 @@ test('Test_OfferPastItineraryClearOrRecovery_TestRecoverPath_ExpectRecovered', a
    const promptClosed = false;
    const visitDate = DATE_2026_01_01;
    const earliestSelectableDate = DATE_2026_09_08;
-   const recoveredDate = '2026-09-10';
+   const recoveredDate = VisitDateValidator.isoDateString(2026, 9, 10);
    const recoveredItinerary = { date: recoveredDate };
    const animal = { species: 'Lion' };
    const mountEl = { id: 'mount' };

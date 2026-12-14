@@ -5,6 +5,7 @@ import { DateContext } from '../../../scripts/map/dateContext.js';
 import { SearchContext } from '../../../scripts/search/searchContext.js';
 import { Strings } from '../../../scripts/strings.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 
 test('Test_BuildMapDateContext_TestSummerAnchor_ExpectPresetYear', async () => {
@@ -38,7 +39,7 @@ test('Test_BuildMapDateContext_TestSummerAnchorAlt_ExpectYearFromIso', async () 
 
 test('Test_BuildMapDateContext_TestCustomDate_ExpectSearchContext', async () => {
    const preset = 'custom';
-   const dateStr = '2027-03-15';
+   const dateStr = VisitDateValidator.isoDateString(2027, 3, 15);
    const month = 'MAR';
    const day = 15;
    const year = 2027;

@@ -5,6 +5,7 @@ from datetime import date
 from api.animals.data_access.animal_off_display_record import AnimalOffDisplayRecord
 from api.animals.domain.seasonal_off_display_animal import SeasonalOffDisplayAnimal
 from api.animals.domain.seasonal_off_display_animal_builder import SeasonalOffDisplayAnimalBuilder
+from api.shared.date_values import DateValues
 
 ON_DISPLAY = 'On Display'
 
@@ -18,14 +19,14 @@ def Test_Build_TestRecords_ExpectAnimalNameStatusAndDates() -> None:
          AnimalOffDisplayRecord(
             species=STORK,
             is_off_display=True,
-            start='2026-11-02',
-            end='2026-11-30',
+            start=DateValues.date_key_string( date( 2026, 11, 2 ) ),
+            end=DateValues.date_key_string( date( 2026, 11, 30 ) ),
             off_for_season=True,
          ),
          AnimalOffDisplayRecord(
             species='Orphan',
             is_off_display=True,
-            start='2026-10-01',
+            start=DateValues.date_key_string( date( 2026, 10, 1 ) ),
             end=None,
             off_for_season=True,
          ),

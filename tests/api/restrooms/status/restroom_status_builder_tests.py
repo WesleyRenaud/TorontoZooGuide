@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+from datetime import date
+
 from api.app_string_provider import AppStringProvider
 from api.restrooms.status.restroom_alert_builder import RestroomAlertBuilder
 from api.restrooms.status.restroom_status_builder import RestroomStatusBuilder
+from api.shared.date_values import DateValues
 
 
 RESTROOM_NAME = 'Entrance Restroom'
-CLOSURE_START_DATE = '2026-06-01'
-CLOSURE_END_DATE = '2026-06-30'
+CLOSURE_START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+CLOSURE_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 ALERT_START_DATE = CLOSURE_START_DATE
 ALERT_END_DATE = CLOSURE_END_DATE
 ALERT_MESSAGE = "Women's restroom is temporarily unavailable."

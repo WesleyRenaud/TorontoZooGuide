@@ -108,8 +108,8 @@ def _insert_zoomobile( conn: sqlite3.Connection ) -> None:
       """,
       (
          TransportationName.ZOOMOBILE,
-         '2026-01-01',
-         '2026-12-31',
+         DateValues.date_key_string( date( 2026, 1, 1 ) ),
+         DateValues.date_key_string( date( 2026, 12, 31 ) ),
          TIME_10_00_AM,
          DateValues.display_time_string( time( 17, 0 ) ),
          TIME_10_00_AM,

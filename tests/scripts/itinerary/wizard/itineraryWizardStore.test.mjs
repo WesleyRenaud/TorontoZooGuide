@@ -6,11 +6,12 @@ import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/schedule
 import { StorageKeys } from '../../../../scripts/itinerary/storageKeys.js';
 import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICA_SAVANNA = 'Africa Savanna';
-const DATE_2026_06_15 = '2026-06-15';
-const DATE_2026_06_20 = '2026-06-20';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
+const DATE_2026_06_20 = VisitDateValidator.isoDateString(2026, 6, 20);
 const EURASIA_WILDS = 'Eurasia Wilds';
 const RED_PANDA = 'Red Panda';
 const _animalsKey = 'animals';
@@ -200,7 +201,7 @@ test('Test_Hydrates_TestHydratesAlsoTransportationAttractionsWhenOpeningWizardSt
       addedAsAttraction: true,
    };
    const wizard = ItineraryWizardStore.createItineraryWizardState({
-      date: '2026-08-17',
+      date: VisitDateValidator.isoDateString(2026, 8, 17),
       animals: [],
       attractions: [],
       guardiansTalks: [],

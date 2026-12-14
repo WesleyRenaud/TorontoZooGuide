@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -15,7 +16,7 @@ from api.itinerary.transportation.transportation_route_leg_segment import Transp
 from api.shared.calendar_dates import DateValues
 from api.shared.enums.position import Position
 
-DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )

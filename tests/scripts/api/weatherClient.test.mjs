@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { WeatherApiFetcher } from '../../../scripts/api/weatherApiFetcher.js';
 import { WeatherClient } from '../../../scripts/api/weatherClient.js';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 
 function _mockFetchJson(t, body) {
@@ -37,7 +38,7 @@ test('Test_GetForecast_TestForecastResponse_ExpectTimezoneAndSlots', async (t) =
    const tempMax = 17.23;
    const paths = _mockFetchJson(t, {
       city: { timezone },
-      list: [{ dt, dt_txt: '2026-10-08 15:00:00', main: { temp: 17, temp_max: tempMax } }],
+      list: [{ dt, dt_txt: `${VisitDateValidator.isoDateString(2026, 10, 8)} 15:00:00`, main: { temp: 17, temp_max: tempMax } }],
    });
 
    const forecast = await WeatherClient.getForecast();

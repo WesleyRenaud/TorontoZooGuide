@@ -7,6 +7,7 @@ import { GiftShopController } from '../../../../../scripts/consoleOperations/gif
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
 
 function _captureClosedForm() {
@@ -84,7 +85,7 @@ test('Test_CreateGiftShopClosedController_TestSuccessMessage_ExpectCatalogMessag
 
 test('Test_CreateGiftShopClosedForSeasonController_TestSubmit_ExpectSeasonPayload', async (t) => {
    const giftShop = 'Zootique';
-   const startDate = '2026-11-02';
+   const startDate = VisitDateValidator.isoDateString(2026, 11, 2);
    const original = EntityClosedFormController.createEntityClosedFormController;
    const originalSet = ConsoleOperationsClient.setGiftShopClosedForSeason;
    let captured;

@@ -5,12 +5,13 @@ from datetime import date
 from api.app_string_provider import AppStringProvider
 from api.exhibits.data_access.exhibit_closure_record import ExhibitClosureRecord
 from api.exhibits.status.exhibit_status_builder import ExhibitStatusBuilder
+from api.shared.date_values import DateValues
 
 
 EXHIBIT_NAME = 'Africa Savanna'
 CUSTOM_CLOSED_MESSAGE = 'Closed for maintenance.'
-CLOSURE_START_DATE = '2026-06-01'
-CLOSURE_END_DATE = '2026-06-30'
+CLOSURE_START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+CLOSURE_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 VISIT_DATE = date( 2026, 6, 15 )
 BEFORE_VISIT_DATE = date( 2026, 5, 31 )
 AFTER_VISIT_DATE = date( 2026, 7, 1 )
@@ -121,8 +122,8 @@ def Test_ExhibitNamesClosedOnVisitDate_TestMixedRecords_ExpectActiveExhibitsOnly
       is_closed_for_season=False )
    eurasia_closure = ExhibitClosureRecord(
       exhibit='Eurasia Wilds',
-      closed_start='2026-07-01',
-      closed_end='2026-07-31',
+      closed_start=DateValues.date_key_string( date( 2026, 7, 1 ) ),
+      closed_end=DateValues.date_key_string( date( 2026, 7, 31 ) ),
       closed_message='',
       is_closed_for_season=False )
    closure_records = [ savanna_closure, eurasia_closure ]

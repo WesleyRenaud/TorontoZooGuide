@@ -9,6 +9,7 @@ import { SearchResultsRenderer } from '../../../scripts/search/searchResultsRend
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICAN_LION = 'African Lion';
 
@@ -108,7 +109,7 @@ test('Test_LogSearchError_TestError_ExpectWarn', () => {
 test('Test_BuildSearchRequest_TestFlagsAndContext_ExpectMerged', async () => {
    const query = 'lion';
    const includeAnimals = true;
-   const date = '2026-01-01';
+   const date = VisitDateValidator.isoDateString(2026, 1, 1);
 
    const request = await SearchQueryRunner.buildSearchRequest({
       query,

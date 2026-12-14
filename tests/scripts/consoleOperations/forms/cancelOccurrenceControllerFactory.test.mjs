@@ -10,6 +10,7 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const COULD_NOT_LOAD = 'could not load';
 const MUTATION_FAILED = 'mutation failed';
@@ -36,7 +37,7 @@ test('Test_CreateCancelOccurrenceController_TestShowAndSubmitSuccess_ExpectStatu
       resets.push(true);
    };
    const entity = 'Giraffe';
-   const date = '2026-07-01';
+   const date = VisitDateValidator.isoDateString(2026, 7, 1);
    const times = [TIME_11_00_AM];
    const panelEl = { id: 'cancel-occurrence' };
    ScheduleTimesCheckboxField.getSelectedScheduleTimes = () => times;

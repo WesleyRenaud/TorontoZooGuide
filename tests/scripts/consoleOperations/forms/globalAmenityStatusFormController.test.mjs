@@ -9,6 +9,7 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const BAD_RANGE = 'bad range';
 const MUTATION_FAILED = 'mutation failed';
@@ -37,7 +38,7 @@ test('Test_CreateGlobalAmenityStatusFormController_TestOpenPath_ExpectShowAndSub
       ControllerHelper.getFieldValue = originalGet;
    });
 
-   const startDate = '2026-06-01';
+   const startDate = VisitDateValidator.isoDateString(2026, 6, 1);
    const panelEl = { id: 'open-panel' };
    const showButtonEl = document.createElement('button');
    const submitButtonEl = document.createElement('button');

@@ -7,6 +7,7 @@ import sqlite3
 import pytest
 
 from api.shared.calendar_dates import CalendarDates
+from api.shared.date_values import DateValues
 from tools.checks.check_report import CheckReport
 from tools.checks.exhibit_region_colors import ExhibitRegionColors
 from tools.checks.gift_shop_window_checker import GiftShopWindowChecker as CHECKER
@@ -74,7 +75,7 @@ def _write_database( path: Path ) -> None:
       ( OUTPOST, ),
    )
    connection.execute(
-      """   INSERT INTO GiftShopOpeningSchedule (
+      f"""   INSERT INTO GiftShopOpeningSchedule (
                GIFT_SHOP,
                SCHEDULE_START_DATE,
                SCHEDULE_END_DATE,
@@ -85,17 +86,17 @@ def _write_database( path: Path ) -> None:
                FRIDAY,
                SATURDAY,
                SUNDAY
-            ) VALUES ( ?, '2026-01-01', '2026-12-31', 1, 1, 1, 1, 1, 1, 1 )
+            ) VALUES ( ?, '{ DateValues.date_key_string( date( 2026, 1, 1 ) ) }', '{ DateValues.date_key_string( date( 2026, 12, 31 ) ) }', 1, 1, 1, 1, 1, 1, 1 )
       """,
       ( ZOOTIQUE, ),
    )
    connection.execute(
-      """   INSERT INTO GiftShopOpeningSchedule (
+      f"""   INSERT INTO GiftShopOpeningSchedule (
                GIFT_SHOP,
                SCHEDULE_START_DATE,
                SCHEDULE_END_DATE,
                MONDAY
-            ) VALUES ( ?, '2026-01-01', '2026-12-31', 1 )
+            ) VALUES ( ?, '{ DateValues.date_key_string( date( 2026, 1, 1 ) ) }', '{ DateValues.date_key_string( date( 2026, 12, 31 ) ) }', 1 )
       """,
       ( OUTPOST, ),
    )
@@ -161,7 +162,7 @@ def Test_CheckSchedules_TestWeekendsWithoutSchedule_ExpectTwoWeekWindow(
    assert savanna[ 'SUNDAY' ] == 1
    assert savanna[ 'HOLIDAYS_ONLY' ] == 0
    assert outpost[ 'MONDAY' ] == 1
-   assert outpost[ 'SCHEDULE_END_DATE' ] == '2026-12-31'
+   assert outpost[ 'SCHEDULE_END_DATE' ] == DateValues.date_key_string( date( 2026, 12, 31 ) )
    assert zootique[ 'SCHEDULE_START_DATE' ] == TODAY.isoformat()
    assert zootique[ 'SCHEDULE_END_DATE' ] == None
    assert CheckReport.fixed_count == 2

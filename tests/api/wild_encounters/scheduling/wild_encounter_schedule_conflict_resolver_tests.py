@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 from datetime import time
 from typing import Any
 from typing import cast
@@ -30,8 +31,8 @@ class TrimCall( NamedTuple ):
 
 WILD_ENCOUNTER_NAME = 'African Rainforest'
 ENCOUNTER_TIME = DateValues.display_time_string( time( 14, 0 ) )
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'June schedule.'
 
 

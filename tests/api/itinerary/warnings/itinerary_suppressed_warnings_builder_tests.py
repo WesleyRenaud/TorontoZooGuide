@@ -1,14 +1,17 @@
 from __future__ import annotations
 
+from datetime import date
+
 import pytest
 
 from api.itinerary.data_access.itinerary_status_provider import ItineraryStatusProvider
 from api.itinerary.results.itinerary_save_result import ItinerarySaveResult
 from api.itinerary.warnings.itinerary_suppressed_warnings_builder import ItinerarySuppressedWarningsBuilder
 from api.models import Itinerary
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 
-DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 
 @pytest.fixture
 def stub_suppressed_status_provider( monkeypatch: pytest.MonkeyPatch ) -> None:

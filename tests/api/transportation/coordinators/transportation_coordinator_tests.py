@@ -37,7 +37,7 @@ from api.transportation.status.transportation_station_closed_status import Trans
 from api.transportation.status.transportation_station_status_builder import TransportationStationStatusBuilder
 from api.types import Types
 
-DATE_2026_09_16 = '2026-09-16'
+DATE_2026_09_16 = DateValues.date_key_string( date( 2026, 9, 16 ) )
 
 VISIT_DAY = 15
 VISIT_MONTH = 'June'
@@ -46,8 +46,8 @@ TARGET_DATE = date( 2026, 6, 15 )
 ROUTE = 'summer'
 QUERY = 'zoo'
 STATION_NAME = 'Main Zoomobile Station'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Station closed for maintenance.'
 
 TRANSPORTATION_MODEL = Transportation(

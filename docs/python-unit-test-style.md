@@ -60,11 +60,16 @@ A display date (`June 15, 2026`, including one inside a longer phrase) is
 built with `DateValues.display_date_string`. A weekday plus that date
 (`Wednesday, November 4, 2026`) is built with
 `DateValues.format_display_weekday`. The tests for those methods keep the
-literal they assert. An ISO date (`2026-06-15`) stays the date key.
+literal they assert.
 
-A date key (`2026-06-15`) or any other single-line phrase may appear as a
-literal only once in a test file. That one occurrence is a module-level
-constant, placed with the other file constants before helpers and tests. Every
+A date key (`2026-11-01`, including one inside a longer phrase) is built with
+`DateValues.date_key_string`. The tests for that method keep the literal they
+assert. A date that is not a real calendar day (`2026-02-30`, `2026-13-01`)
+stays written out.
+
+Any other single-line phrase may appear as a literal only once in a test
+file. That one occurrence is a module-level constant, placed with the other
+file constants before helpers and tests. Every
 later use refers to the name. A string used once may stay inline. SQL,
 string-catalog keys, and docstrings are not fixture values.
 

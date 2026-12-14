@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.guardians.data_access.guardians_talk_schedule_record import GuardiansTalkScheduleRecord
@@ -21,7 +22,7 @@ def _schedule_record(
       x_coord=STATION_COORD,
       y_coord=STATION_COORD,
       maximum_duration=30,
-      schedule_start_date='2026-06-01',
+      schedule_start_date=DateValues.date_key_string( date( 2026, 6, 1 ) ),
       schedule_end_date=None,
       monday=monday,
       tuesday=tuesday,

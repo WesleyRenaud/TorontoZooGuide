@@ -16,7 +16,7 @@ from tools.checks.website_page import WebsitePage
 
 CLOSED_FOR_THE_SEASON = 'Closed For The Season'
 CLOSED_FOR_THE_SEASON_2 = 'Closed for the Season'
-DATE_2027_04_30 = '2027-04-30'
+DATE_2027_04_30 = DateValues.date_key_string( date( 2027, 4, 30 ) )
 EURASIA_PIZZA = 'Eurasia Pizza'
 ICE_CREAM_CARTS = 'Ice Cream Carts'
 OPEN_DAILY = 'Open Daily'
@@ -502,7 +502,7 @@ def Test_CheckSchedules_TestDifferentRestaurantsClosed_ExpectBothCorrected(
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) in output
    assert DateValues.display_date_string( date( 2026, 3, 22 ) ) in output
    assert _season_row( database, SAVANNA ) == None
-   assert _season_row( database, AFRICA ) == SeasonClosure( 1, RAMP_UP.isoformat(), '2026-03-22', 1 )
+   assert _season_row( database, AFRICA ) == SeasonClosure( 1, RAMP_UP.isoformat(), DateValues.date_key_string( date( 2026, 3, 22 ) ), 1 )
    assert CheckReport.category_line( 'checks.closedForSeasonAppOnly', 1 ) in output
    assert CheckReport.category_line( 'checks.closedForSeasonReturningSoon', 1 ) in output
 
@@ -565,7 +565,7 @@ def Test_CheckSchedules_TestCocoaFlowWebsiteOnly_ExpectDetailImage(
    assert '  Cocoa Flow · Front Courtyard' in output
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) in output
    assert DateValues.display_date_string( date( 2027, 2, 28 ) ) in output
-   assert _season_row( database, COCOA ) == SeasonClosure( 1, TODAY.isoformat(), '2027-02-28', 1 )
+   assert _season_row( database, COCOA ) == SeasonClosure( 1, TODAY.isoformat(), DateValues.date_key_string( date( 2027, 2, 28 ) ), 1 )
 
 
 def Test_CheckSchedules_TestSeasonEndToday_ExpectExtendedOneWeek(
@@ -573,7 +573,7 @@ def Test_CheckSchedules_TestSeasonEndToday_ExpectExtendedOneWeek(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   start = '2026-11-08'
+   start = DateValues.date_key_string( date( 2026, 11, 8 ) )
    _write_database(
       database,
       [ RestaurantMenu( SAVANNA, 'https://www.torontozoo.com/!/pdfs/food/savanna.pdf' ) ],
@@ -589,7 +589,7 @@ def Test_CheckSchedules_TestSeasonEndToday_ExpectExtendedOneWeek(
    assert result == 0
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) in output
    assert DateValues.display_date_string( date( 2027, 5, 8 ) ) in output
-   assert _season_row( database, SAVANNA ) == SeasonClosure( 1, start, '2027-05-08', 1 )
+   assert _season_row( database, SAVANNA ) == SeasonClosure( 1, start, DateValues.date_key_string( date( 2027, 5, 8 ) ), 1 )
    assert CheckReport.category_line( 'checks.closedForSeasonReturningSoon', 1 ) in output
 
 

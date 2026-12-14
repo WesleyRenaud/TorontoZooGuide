@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 import pytest
@@ -28,7 +29,7 @@ from api.shared.enums.transportation_name import TransportationName
 AFRICAN_LION = 'African Lion'
 AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
 AFRICA_SAVANNA = 'Africa Savanna'
-DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_15_AM = DateValues.display_time_string( time( 10, 15 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )

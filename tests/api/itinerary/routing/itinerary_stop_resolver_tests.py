@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 import pytest
@@ -30,7 +31,7 @@ TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
 TIME_11_45_AM = DateValues.display_time_string( time( 11, 45 ) )
 
-VISIT_DATE = '2026-06-20'
+VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 20 ) )
 ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
 DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 

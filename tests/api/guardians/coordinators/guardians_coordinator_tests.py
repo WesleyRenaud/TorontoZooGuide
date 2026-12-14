@@ -35,13 +35,13 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums.api_error_type import ApiErrorType
 from api.types import Types
 
-DATE_2026_09_16 = '2026-09-16'
+DATE_2026_09_16 = DateValues.date_key_string( date( 2026, 9, 16 ) )
 TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
 
 TALK_NAME = 'African Lion'
 TALK_LOCATION = 'Africa Savanna'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 TALK_TIME = DateValues.display_time_string( time( 10, 0 ) )
 ADDED_TALK_TIME = DateValues.display_time_string( time( 11, 0 ) )
 MESSAGE = 'Talk cancelled today.'
@@ -50,7 +50,7 @@ VISIT_DAY = 15
 VISIT_YEAR = 2026
 TARGET_DATE = date( 2026, 6, 15 )
 QUERY = 'lion'
-OCCURRENCE_DATE = '2026-06-15'
+OCCURRENCE_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 
 SCHEDULE_ROW = {
    'time': TALK_TIME,

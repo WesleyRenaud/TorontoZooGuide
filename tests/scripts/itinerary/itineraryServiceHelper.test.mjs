@@ -6,12 +6,13 @@ import { DraftStore } from '../../../scripts/itinerary/draftStore.js';
 import { ItineraryServiceHelper } from '../../../scripts/itinerary/itineraryServiceHelper.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { createLocalStorageMock } from '../helpers/localStorageMock.mjs';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 
 test('Test_FetchSavedItineraryVisitDate_TestResponse_ExpectStored', async () => {
    globalThis.localStorage = createLocalStorageMock();
    const original = ItineraryClient.getItineraryDateRequest;
-   const date = '2026-09-08';
+   const date = VisitDateValidator.isoDateString(2026, 9, 8);
    ItineraryClient.getItineraryDateRequest = async () => ({ date });
 
    using cleanup = deferCleanup(() => {

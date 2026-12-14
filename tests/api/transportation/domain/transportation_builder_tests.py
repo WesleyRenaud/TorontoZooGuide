@@ -72,8 +72,8 @@ def Test_BuildTransportation_TestWeekendVisit_ExpectWeekendHours() -> None:
 def Test_BuildTransportationStationClosedStatus_TestEmptyMessage_ExpectDefaultGuestStatusMessage() -> None:
    status = TransportationStationStatusBuilder.build_transportation_station_closed_status(
       transportation_station=STATION_NAME,
-      start_date='2026-06-01',
-      end_date='2026-06-30',
+      start_date=DateValues.date_key_string( date( 2026, 6, 1 ) ),
+      end_date=DateValues.date_key_string( date( 2026, 6, 30 ) ),
       message='' )
 
    assert status.transportation_station == STATION_NAME

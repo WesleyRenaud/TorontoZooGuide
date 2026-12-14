@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -10,7 +11,7 @@ from api.itinerary.scheduling.unscheduling.guardians_talk_unschedule_preparer im
 from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.shared.calendar_dates import DateValues
 
-DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )

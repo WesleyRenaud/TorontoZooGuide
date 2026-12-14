@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from datetime import date
+
+from api.shared.date_values import DateValues
 from api.updates.domain.update_type import UpdateType
 from api.updates.domain.update_type_value_normalizer import UpdateTypeValueNormalizer
 from api.updates.operations.update_create_input_builder import UpdateCreateInputBuilder
@@ -7,8 +10,8 @@ from api.updates.operations.update_create_input_builder import UpdateCreateInput
 
 UPDATE_TITLE = 'New baby giraffe'
 UPDATE_DESCRIPTION = 'Come meet the new calf.'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 
 
 def Test_Normalize_TestDisplayValue_ExpectCanonicalUpdateType() -> None:

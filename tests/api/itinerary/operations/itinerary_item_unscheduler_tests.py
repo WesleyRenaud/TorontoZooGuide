@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 from typing import NamedTuple
@@ -23,7 +24,7 @@ from api.shared.enums import ItineraryEventType
 from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
-DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 LION_TALK = 'African Lion'
 STATION_A = 'Station A'
 STATION_B = 'Station B'

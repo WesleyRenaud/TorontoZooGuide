@@ -6,8 +6,9 @@ import pytest
 
 from api.attractions.coordinators.attraction_coordinator import AttractionCoordinator
 from api.itinerary.validation.itinerary_attraction_validator import ItineraryAttractionValidator
+from api.shared.date_values import DateValues
 
-DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 TIME_09_30 = '09:30'
 TIME_17_00 = '17:00'
 

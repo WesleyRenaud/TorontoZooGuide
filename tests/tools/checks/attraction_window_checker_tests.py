@@ -19,12 +19,12 @@ from tools.checks.website_page import WebsitePage
 from tools.checks.weekday_window import WeekdayWindow
 
 CLOSED_FOR_THE_SEASON = 'Closed for the Season'
-DATE_2026_01_01 = '2026-01-01'
-DATE_2026_07_29 = '2026-07-29'
-DATE_2026_11_16 = '2026-11-16'
-DATE_2026_12_24 = '2026-12-24'
-DATE_2026_12_26 = '2026-12-26'
-DATE_2026_12_31 = '2026-12-31'
+DATE_2026_01_01 = DateValues.date_key_string( date( 2026, 1, 1 ) )
+DATE_2026_07_29 = DateValues.date_key_string( date( 2026, 7, 29 ) )
+DATE_2026_11_16 = DateValues.date_key_string( date( 2026, 11, 16 ) )
+DATE_2026_12_24 = DateValues.date_key_string( date( 2026, 12, 24 ) )
+DATE_2026_12_26 = DateValues.date_key_string( date( 2026, 12, 26 ) )
+DATE_2026_12_31 = DateValues.date_key_string( date( 2026, 12, 31 ) )
 KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
 OPEN_DAILY = 'Open Daily'
 OPEN_WEEKENDS_HOLIDAYS = 'Open Weekends & Holidays'
@@ -197,7 +197,7 @@ def _check(
 
 
 HOURS_DAY = date( 2026, 9, 1 )
-SEASON_END = '2026-10-31'
+SEASON_END = DateValues.date_key_string( date( 2026, 10, 31 ) )
 ZOOM = 'Zoomobile'
 SPLASH = SPLASH
 GREENHOUSE = 'Greenhouse'
@@ -280,7 +280,7 @@ def _write_hours(
 
    for name, days, holidays in openings:
       connection.execute(
-         """   INSERT INTO AttractionOpeningSchedule (
+         f"""   INSERT INTO AttractionOpeningSchedule (
                   ATTRACTION,
                   SCHEDULE_START_DATE,
                   SCHEDULE_END_DATE,
@@ -292,7 +292,7 @@ def _write_hours(
                   SATURDAY,
                   SUNDAY,
                   HOLIDAYS_ONLY
-               ) VALUES ( ?, '2026-07-29', ?, ?, ?, ?, ?, ?, ?, ?, ? )
+               ) VALUES ( ?, '{ DateValues.date_key_string( date( 2026, 7, 29 ) ) }', ?, ?, ?, ?, ?, ?, ?, ?, ? )
          """,
          ( name, SEASON_END, *days, holidays ),
       )
@@ -305,7 +305,7 @@ def _write_hours(
                CLOSE_TIME
             ) VALUES ( ?, '08:30', '09:00', '18:00', '19:00' )
       """,
-      [ ( '2026-09-01', ), ( '2026-09-05', ) ],
+      [ ( DateValues.date_key_string( date( 2026, 9, 1 ) ), ), ( DateValues.date_key_string( date( 2026, 9, 5 ) ), ) ],
    )
    connection.executemany(
       """   INSERT INTO AttractionHoursSchedule (
@@ -357,8 +357,8 @@ def _prepare_christmas( database: Path ) -> None:
       """
    )
    connection.execute(
-      """   UPDATE AttractionOpeningSchedule
-            SET SCHEDULE_END_DATE = '2026-12-31'
+      f"""   UPDATE AttractionOpeningSchedule
+            SET SCHEDULE_END_DATE = '{ DateValues.date_key_string( date( 2026, 12, 31 ) ) }'
       """
    )
    connection.executemany(
@@ -372,10 +372,10 @@ def _prepare_christmas( database: Path ) -> None:
       """,
       [
          ( DATE_2026_11_16, TIME_09_00, TIME_19_00 ),
-         ( '2026-11-21', TIME_09_00, TIME_19_00 ),
-         ( '2026-12-25', '11:00', '16:00' ),
+         ( DateValues.date_key_string( date( 2026, 11, 21 ) ), TIME_09_00, TIME_19_00 ),
+         ( DateValues.date_key_string( date( 2026, 12, 25 ) ), '11:00', '16:00' ),
          ( DATE_2026_12_26, TIME_09_00, TIME_19_00 ),
-         ( '2026-12-28', TIME_09_00, TIME_19_00 ),
+         ( DateValues.date_key_string( date( 2026, 12, 28 ) ), TIME_09_00, TIME_19_00 ),
       ],
    )
    connection.commit()
@@ -552,7 +552,7 @@ def Test_CheckSchedules_TestEarlierEnd_ExpectExtended(
    _write_hours(
       database,
       [ ZOOM ],
-      [ AttractionHours( ZOOM, DATE_2026_07_29, '2026-09-07', TIME_10_00_AM, TIME_4_00_PM, TIME_10_00_AM, TIME_5_30_PM ) ],
+      [ AttractionHours( ZOOM, DATE_2026_07_29, DateValues.date_key_string( date( 2026, 9, 7 ) ), TIME_10_00_AM, TIME_4_00_PM, TIME_10_00_AM, TIME_5_30_PM ) ],
       [ HoursOpening( ZOOM, DAILY, 0 ) ],
    )
    _install_page(
@@ -734,13 +734,13 @@ def Test_CheckSchedules_TestShorterZooHours_ExpectEndBeforeThatDay(
    _write_hours( database, [ ZOOM ], [], [ HoursOpening( ZOOM, DAILY, 0 ) ] )
    connection = sqlite3.connect( database )
    connection.execute(
-      """   INSERT INTO ZooHours (
+      f"""   INSERT INTO ZooHours (
                OPERATING_DATE,
                EARLY_ADMISSION_TIME,
                OPEN_TIME,
                LAST_ADMISSION_TIME,
                CLOSE_TIME
-            ) VALUES ( '2026-10-10', '08:30', '11:00', '14:00', '15:00' )
+            ) VALUES ( '{ DateValues.date_key_string( date( 2026, 10, 10 ) ) }', '08:30', '11:00', '14:00', '15:00' )
       """
    )
    connection.commit()
@@ -756,7 +756,7 @@ def Test_CheckSchedules_TestShorterZooHours_ExpectEndBeforeThatDay(
    assert result == 0
    assert CheckReport.fixed_count == 1
    assert 'through October 9' in output
-   assert current[ 'SCHEDULE_END_DATE' ] == '2026-10-09'
+   assert current[ 'SCHEDULE_END_DATE' ] == DateValues.date_key_string( date( 2026, 10, 9 ) )
    assert current[ 'WEEKDAY_END_TIME' ] == TIME_4_30_PM
 
 
@@ -768,8 +768,8 @@ def Test_CheckSchedules_TestScheduleAndHours_ExpectOneFix(
    _write_hours( database, [ ZOOM ], [], [ HoursOpening( ZOOM, DAILY, 0 ) ] )
    connection = sqlite3.connect( database )
    connection.execute(
-      """   UPDATE AttractionOpeningSchedule
-            SET SCHEDULE_END_DATE = '2026-09-07'
+      f"""   UPDATE AttractionOpeningSchedule
+            SET SCHEDULE_END_DATE = '{ DateValues.date_key_string( date( 2026, 9, 7 ) ) }'
       """
    )
    connection.commit()

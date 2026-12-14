@@ -33,8 +33,8 @@ from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEnco
 AFRICAN_LION = 'African Lion'
 AFRICAN_PENGUIN = 'African Penguin'
 AFRICA_SAVANNA = 'Africa Savanna'
-DATE_2026_06_15 = '2026-06-15'
-DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 GREVY_S_ZEBRA = "Grevy's Zebra"
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )

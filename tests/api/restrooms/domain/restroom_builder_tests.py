@@ -5,10 +5,11 @@ from datetime import date
 from api.restrooms.data_access.restroom_record import RestroomRecord
 from api.restrooms.domain.restroom_builder import RestroomBuilder
 from api.restrooms.domain.restroom_context import RestroomContext
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
-DATE_2026_06_01 = '2026-06-01'
-DATE_2026_06_30 = '2026-06-30'
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
+DATE_2026_06_30 = DateValues.date_key_string( date( 2026, 6, 30 ) )
 
 RESTROOM_NAME = 'Entrance Restroom'
 CLOSED_MESSAGE = 'Closed for testing.'

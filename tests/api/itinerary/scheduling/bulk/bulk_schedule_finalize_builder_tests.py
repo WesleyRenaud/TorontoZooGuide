@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -18,7 +19,7 @@ from api.shared.enums import ItinerarySaveIssueItemType
 AFRICAN_LION = 'African Lion'
 AFRICAN_PENGUIN = 'African Penguin'
 AFRICA_SAVANNA = 'Africa Savanna'
-DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 TIME_9_38_AM = DateValues.display_time_string( time( 9, 38 ) )
 

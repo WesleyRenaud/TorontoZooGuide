@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -21,7 +22,7 @@ from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEnco
 TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 
 CURRENT_ITINERARY = ItineraryBuilder.build(
-   date='2026-06-15',
+   date=DateValues.date_key_string( date( 2026, 6, 15 ) ),
    selected_exhibits=[],
    animals=[],
    attractions=[],

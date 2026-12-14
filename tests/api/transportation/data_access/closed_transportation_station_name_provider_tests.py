@@ -1,16 +1,18 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
+from api.shared.date_values import DateValues
 from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.closed_transportation_station_name_provider import ClosedTransportationStationNameProvider
 
-DATE_2026_09_01 = '2026-09-01'
-DATE_2026_09_30 = '2026-09-30'
+DATE_2026_09_01 = DateValues.date_key_string( date( 2026, 9, 1 ) )
+DATE_2026_09_30 = DateValues.date_key_string( date( 2026, 9, 30 ) )
 
-TODAY = '2026-09-16'
+TODAY = DateValues.date_key_string( date( 2026, 9, 16 ) )
 AFRICA = 'Africa Zoomobile Station'
 EURASIA = 'Eurasia Zoomobile Station'
 MAIN = 'Main Zoomobile Station'
@@ -92,8 +94,8 @@ def Test_FetchClosedTransportationStationNames_TestCurrentAndFuture_ExpectDistin
       closed_transportation_station_name_conn,
       station=EURASIA,
       is_closed=1,
-      start_date='2026-10-01',
-      end_date='2026-10-15' )
+      start_date=DateValues.date_key_string( date( 2026, 10, 1 ) ),
+      end_date=DateValues.date_key_string( date( 2026, 10, 15 ) ) )
 
    closed_transportation_station_names = ClosedTransportationStationNameProvider.fetch_closed_transportation_station_names(
       closed_transportation_station_name_conn,
@@ -109,8 +111,8 @@ def Test_FetchClosedTransportationStationNames_TestExpired_ExpectExcluded(
       closed_transportation_station_name_conn,
       station=AFRICA,
       is_closed=1,
-      start_date='2026-08-01',
-      end_date='2026-09-15' )
+      start_date=DateValues.date_key_string( date( 2026, 8, 1 ) ),
+      end_date=DateValues.date_key_string( date( 2026, 9, 15 ) ) )
 
    closed_transportation_station_names = ClosedTransportationStationNameProvider.fetch_closed_transportation_station_names(
       closed_transportation_station_name_conn,

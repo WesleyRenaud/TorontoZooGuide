@@ -240,7 +240,7 @@ class DateValues:
       if parsed == None:
          return None
 
-      return parsed.isoformat()
+      return DateValues.date_key_string( parsed )
 
 
    @staticmethod
@@ -249,8 +249,13 @@ class DateValues:
 
 
    @staticmethod
+   def date_key_string( value: date ) -> str:
+      return value.isoformat()
+
+
+   @staticmethod
    def today_date_key() -> Types.DateKey:
-      return datetime.now().date().isoformat()
+      return DateValues.date_key_string( datetime.now().date() )
 
 
    @staticmethod

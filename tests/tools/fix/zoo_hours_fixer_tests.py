@@ -1,14 +1,16 @@
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 import sqlite3
 
 from api.models import ZooHours
+from api.shared.date_values import DateValues
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 from tools.checks.check_report import CheckReport
 from tools.fix.zoo_hours_fixer import ZooHoursFixer
 
-DATE_2026_11_03 = '2026-11-03'
+DATE_2026_11_03 = DateValues.date_key_string( date( 2026, 11, 3 ) )
 TIME_09_30 = '09:30'
 TIME_15_30 = '15:30'
 TIME_16_30 = '16:30'
@@ -37,7 +39,7 @@ EARLY = ZooHours(
    close_time=TIME_16_30,
 )
 EXTRA = ZooHours(
-   date='2026-11-04',
+   date=DateValues.date_key_string( date( 2026, 11, 4 ) ),
    early_admission_time=None,
    open_time=TIME_09_30,
    last_admission_time='17:00',

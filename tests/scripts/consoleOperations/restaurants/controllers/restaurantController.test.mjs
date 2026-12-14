@@ -7,6 +7,7 @@ import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/o
 import { RestaurantController } from '../../../../../scripts/consoleOperations/restaurants/controllers/restaurantController.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICA_RESTAURANT = 'Africa Restaurant';
 
@@ -87,7 +88,7 @@ test('Test_CreateRestaurantClosedController_TestSuccessMessage_ExpectCatalogMess
 
 test('Test_CreateRestaurantClosedForSeasonController_TestSubmit_ExpectSeasonPayload', async (t) => {
    const restaurant = AFRICA_RESTAURANT;
-   const startDate = '2026-11-02';
+   const startDate = VisitDateValidator.isoDateString(2026, 11, 2);
    const original = EntityClosedFormController.createEntityClosedFormController;
    const originalSet = ConsoleOperationsClient.setRestaurantClosedForSeason;
    let captured;

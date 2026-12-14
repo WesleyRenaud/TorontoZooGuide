@@ -3,12 +3,13 @@ from __future__ import annotations
 from datetime import date
 
 from api.restrooms.data_access.restroom_record import RestroomRecord
+from api.shared.date_values import DateValues
 from tools.checks.restroom_notice import RestroomNotice
 from tools.checks.restroom_notice_plan import RestroomNoticePlan
 
-DATE_2026_06_01 = '2026-06-01'
-DATE_2026_11_01 = '2026-11-01'
-DATE_2026_12_01 = '2026-12-01'
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
+DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
+DATE_2026_12_01 = DateValues.date_key_string( date( 2026, 12, 1 ) )
 EURASIA_RESTROOM = 'Eurasia Restroom'
 NEW_WORDING = 'New wording.'
 OLD_WORDING = 'Old wording.'
@@ -71,7 +72,7 @@ def Test_Build_TestSameWording_ExpectExtendedToTheMonth() -> None:
    message = THE_EURASIA_WASHROOMS_ARE_CLOSED
    plan = RestroomNoticePlan.build(
       [ RestroomNotice( EURASIA_RESTROOM, message, True ) ],
-      [ record( EURASIA_RESTROOM, 1, message, DATE_2026_11_01, '2026-11-20' ) ],
+      [ record( EURASIA_RESTROOM, 1, message, DATE_2026_11_01, DateValues.date_key_string( date( 2026, 11, 20 ) ) ) ],
       TODAY,
    )
 
@@ -86,7 +87,7 @@ def Test_Build_TestLongerEnd_ExpectLeftAlone() -> None:
    message = THE_EURASIA_WASHROOMS_ARE_CLOSED
    plan = RestroomNoticePlan.build(
       [ RestroomNotice( EURASIA_RESTROOM, message, True ) ],
-      [ record( EURASIA_RESTROOM, 1, message, '2026-05-01', '2027-06-01' ) ],
+      [ record( EURASIA_RESTROOM, 1, message, DateValues.date_key_string( date( 2026, 5, 1 ) ), DateValues.date_key_string( date( 2027, 6, 1 ) ) ) ],
       TODAY,
    )
 
@@ -109,7 +110,7 @@ def Test_Build_TestOpenRowAndPastAlert_ExpectIgnored() -> None:
    plan = RestroomNoticePlan.build(
       [],
       [
-         record( 'Entrance Restroom', 0, None, '2026-04-26', None ),
+         record( 'Entrance Restroom', 0, None, DateValues.date_key_string( date( 2026, 4, 26 ) ), None ),
          record(
             'Zootique Restroom',
             alert='The washroom will open late.',

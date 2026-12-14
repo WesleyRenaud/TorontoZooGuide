@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 import pytest
@@ -18,7 +19,7 @@ TIME_18_00 = '18:00'
 TIME_19_00 = '19:00'
 
 ZOO_HOURS = ZooHoursRecord(
-   operating_date='2026-06-15',
+   operating_date=DateValues.date_key_string( date( 2026, 6, 15 ) ),
    early_admission_time=None,
    open_time=TIME_09_30,
    last_admission_time=TIME_18_00,
@@ -26,7 +27,7 @@ ZOO_HOURS = ZooHoursRecord(
 )
 
 EARLY_ADMISSION_ZOO_HOURS = ZooHoursRecord(
-   operating_date='2026-06-20',
+   operating_date=DateValues.date_key_string( date( 2026, 6, 20 ) ),
    early_admission_time='09:00',
    open_time=TIME_09_30,
    last_admission_time=TIME_18_00,

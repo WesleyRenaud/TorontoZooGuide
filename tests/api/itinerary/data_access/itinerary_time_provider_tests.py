@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 from typing import NamedTuple
@@ -23,7 +24,7 @@ CREATE TABLE ItineraryDate (
 );
 """
 
-ITINERARY_DATE = '2026-06-15'
+ITINERARY_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 SEEDED_ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
 SEEDED_DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 

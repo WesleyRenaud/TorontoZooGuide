@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 from typing import NamedTuple
 
@@ -10,6 +11,7 @@ from api.giftshops.data_access.gift_shop_schedule_provider import GiftShopSchedu
 from api.giftshops.data_access.gift_shop_schedule_record import GiftShopScheduleRecord
 from api.giftshops.scheduling.gift_shop_opening_schedule import GiftShopOpeningSchedule
 from api.giftshops.scheduling.gift_shop_schedule_conflict_resolver import GiftShopScheduleConflictResolver
+from api.shared.date_values import DateValues
 from api.shared.opening_schedule_conflict_saver import OpeningScheduleConflictSaver
 from api.shared.opening_schedule_conflict_trimmer import OpeningScheduleConflictTrimmer
 from api.types import Types
@@ -25,8 +27,8 @@ class TrimCall( NamedTuple ):
 
 
 GIFT_SHOP = 'Zootique'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Summer hours.'
 
 

@@ -18,10 +18,11 @@ import {
 } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { StorageKeys } from '../../../../scripts/itinerary/storageKeys.js';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICA_SAVANNA = 'Africa Savanna';
-const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 const _year = 2026;
 const _juneIndex = 5;
 const _day = 15;
@@ -574,7 +575,7 @@ test('Test_Cancelling_TestCancellingALongWaitWarningRemovesOnlyThe_ExpectOk', as
    let finishHandler = null;
    let wizard = null;
    let applyDate = null;
-   const visitDate = '2026-07-28';
+   const visitDate = VisitDateValidator.isoDateString(2026, 7, 28);
    const kangarooName = 'Western Grey Kangaroo';
    const tortoiseName = 'Aldabra Tortoise';
    const kangarooStart = ZooClockTimeHelper.displayString(11, 0);
@@ -1183,7 +1184,7 @@ test('Test_Closes_TestClosesWithoutPromptingAfterRevisitingRegionsOnAn_ExpectOk'
    const popupConfigs = [];
    let saveHandler = null;
    let closeHandler = null;
-   const visitDate = '2026-07-04';
+   const visitDate = VisitDateValidator.isoDateString(2026, 7, 4);
    const existingAnimals = [
       { species: 'Red Panda', exhibit: 'Eurasia Wilds' },
    ];
@@ -1288,7 +1289,7 @@ test('Test_Regions_TestRegionsFinishSavesWhenOnlyTheVisitDate_ExpectOk', async (
       { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA },
    ];
    const nextDate = DATE_2026_06_15;
-   const existingDate = '2026-06-01';
+   const existingDate = VisitDateValidator.isoDateString(2026, 6, 1);
    mountEl.appendChild(createDomNode('div', 'keep-until-close'));
 
    await WizardController.openItineraryWizard({

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api_test_support.json_handler_test_double import JsonHandlerTestDouble
@@ -29,8 +30,8 @@ ROUTE_NAME = 'summer'
 VISIT_MONTH = 'June'
 VISIT_DAY = 15
 VISIT_YEAR = 2026
-CLOSURE_START_DATE = '2026-06-01'
-CLOSURE_END_DATE = '2026-06-30'
+CLOSURE_START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+CLOSURE_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 CLOSURE_MESSAGE = 'Closed.'
 
 

@@ -7,9 +7,10 @@ import { ItineraryErrorTypes } from '../../../../scripts/itinerary/itineraryErro
 import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { MOCK_ERROR_TYPES } from '../../helpers/scheduleItemActionsTestSetup.mjs';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const BULK_SCHEDULE_FAILED = 'Bulk schedule failed';
-const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 const FAILED_TO_FETCH = 'Failed to fetch';
 const TIME_09_30 = '09:30';
 const TIME_10_00 = '10:00';

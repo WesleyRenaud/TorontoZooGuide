@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -8,8 +9,8 @@ import pytest
 from api.animals.data_access.animal_visibility_schedule_provider import AnimalVisibilityScheduleProvider
 from api.shared.date_values import DateValues
 
-DATE_2026_11_02 = '2026-11-02'
-DATE_2026_12_02 = '2026-12-02'
+DATE_2026_11_02 = DateValues.date_key_string( date( 2026, 11, 2 ) )
+DATE_2026_12_02 = DateValues.date_key_string( date( 2026, 12, 2 ) )
 LION_HOURS = 'Lion hours.'
 TIGER_HOURS = 'Tiger hours.'
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )

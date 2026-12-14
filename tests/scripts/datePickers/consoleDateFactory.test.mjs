@@ -5,6 +5,7 @@ import { ConsoleDateFactory } from '../../../scripts/datePickers/consoleDateFact
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { createDomNode } from '../helpers/domNodeMock.mjs';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 const TIME_05_00_PM = ZooClockTimeHelper.displayString(17, 0);
 const TIME_09_00_AM = ZooClockTimeHelper.displayString(9, 0);
@@ -126,9 +127,9 @@ test('Test_InitDateRangePickers_TestStartChange_ExpectEndMinDate', () => {
    const startDateEl = createDomNode('input');
    const endDateEl = createDomNode('input');
    const { calls, initFlatpickrFn } = _createFlatpickrSpy();
-   const minDate = '2026-06-01';
-   const startDate = '2026-06-15';
-   const nextStartDate = '2026-06-20';
+   const minDate = VisitDateValidator.isoDateString(2026, 6, 1);
+   const startDate = VisitDateValidator.isoDateString(2026, 6, 15);
+   const nextStartDate = VisitDateValidator.isoDateString(2026, 6, 20);
    startDateEl.value = startDate;
 
    const { endPicker } = ConsoleDateFactory.initDateRangePickers(startDateEl, endDateEl, {

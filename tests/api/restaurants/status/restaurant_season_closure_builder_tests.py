@@ -6,12 +6,13 @@ from datetime import datetime
 from api.app_string_provider import AppStringProvider
 from api.restaurants.data_access.restaurant_closure_record import RestaurantClosureRecord
 from api.restaurants.status.restaurant_season_closure_builder import RestaurantSeasonClosureBuilder
+from api.shared.date_values import DateValues
 
-DATE_2027_04_01 = '2027-04-01'
+DATE_2027_04_01 = DateValues.date_key_string( date( 2027, 4, 1 ) )
 
 RESTAURANT_NAME = 'Africa Restaurant'
 CUSTOM_MESSAGE = 'Closed until the kitchen reopens in spring.'
-START_DATE = '2026-11-02'
+START_DATE = DateValues.date_key_string( date( 2026, 11, 2 ) )
 VISIT_DATE = date( 2026, 11, 2 )
 
 

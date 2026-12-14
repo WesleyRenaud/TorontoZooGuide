@@ -16,10 +16,10 @@ from api.shared.date_values import DateValues
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
-DATE_2026_06_15 = '2026-06-15'
-DATE_2026_06_16 = '2026-06-16'
-DATE_2026_06_21 = '2026-06-21'
-DATE_2026_06_22 = '2026-06-22'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
+DATE_2026_06_16 = DateValues.date_key_string( date( 2026, 6, 16 ) )
+DATE_2026_06_21 = DateValues.date_key_string( date( 2026, 6, 21 ) )
+DATE_2026_06_22 = DateValues.date_key_string( date( 2026, 6, 22 ) )
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 
 FROZEN_TODAY = date( 2026, 6, 15 )
@@ -42,7 +42,7 @@ def _schedule_record() -> GuardiansTalkScheduleRecord:
       x_coord=STATION_COORD,
       y_coord=STATION_COORD,
       maximum_duration=30,
-      schedule_start_date='2026-06-01',
+      schedule_start_date=DateValues.date_key_string( date( 2026, 6, 1 ) ),
       schedule_end_date=DATE_2026_06_22,
       monday=True,
       tuesday=False,
@@ -144,7 +144,7 @@ def Test_Build_TestAllWeekdaysWithCancellation_ExpectCancelledDateExcluded(
    freeze_database_today( FROZEN_TODAY )
    cancellations = [
       GuardiansTalkCancellationRecord(
-         cancellation_date='2026-06-18',
+         cancellation_date=DateValues.date_key_string( date( 2026, 6, 18 ) ),
          talk_time=TALK_TIME ),
    ]
 
@@ -157,9 +157,9 @@ def Test_Build_TestAllWeekdaysWithCancellation_ExpectCancelledDateExcluded(
    assert { occurrence.date for occurrence in occurrences } == {
       DATE_2026_06_15,
       DATE_2026_06_16,
-      '2026-06-17',
-      '2026-06-19',
-      '2026-06-20',
+      DateValues.date_key_string( date( 2026, 6, 17 ) ),
+      DateValues.date_key_string( date( 2026, 6, 19 ) ),
+      DateValues.date_key_string( date( 2026, 6, 20 ) ),
       DATE_2026_06_21,
    }
 

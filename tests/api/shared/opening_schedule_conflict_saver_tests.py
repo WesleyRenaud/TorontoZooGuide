@@ -1,15 +1,17 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 from typing import cast
 from typing import NamedTuple
 
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.opening_schedule_conflict_saver import OpeningScheduleConflictSaver
 from api.types import Types
 
-DATE_2026_06_01 = '2026-06-01'
-DATE_2026_06_30 = '2026-06-30'
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
+DATE_2026_06_30 = DateValues.date_key_string( date( 2026, 6, 30 ) )
 
 class TrimmedConflict( NamedTuple ):
    conflict: object

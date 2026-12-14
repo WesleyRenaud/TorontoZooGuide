@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -21,7 +22,7 @@ TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 ZOO_HOURS = ZooHoursRecord(
-   operating_date='2026-06-15',
+   operating_date=DateValues.date_key_string( date( 2026, 6, 15 ) ),
    early_admission_time=None,
    open_time=TIME_09_30,
    last_admission_time=TIME_18_00,
@@ -29,7 +30,7 @@ ZOO_HOURS = ZooHoursRecord(
 )
 
 EARLY_ADMISSION_ZOO_HOURS = ZooHoursRecord(
-   operating_date='2026-06-20',
+   operating_date=DateValues.date_key_string( date( 2026, 6, 20 ) ),
    early_admission_time='09:00',
    open_time=TIME_09_30,
    last_admission_time=TIME_18_00,

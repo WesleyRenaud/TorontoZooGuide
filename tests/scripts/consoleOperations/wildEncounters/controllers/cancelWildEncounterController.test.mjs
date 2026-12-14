@@ -13,8 +13,9 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_07_01 = '2026-07-01';
+const DATE_2026_07_01 = VisitDateValidator.isoDateString(2026, 7, 1);
 const MUTATION_FAILED = 'mutation failed';
 const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
 

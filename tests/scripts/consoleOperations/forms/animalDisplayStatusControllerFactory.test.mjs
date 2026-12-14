@@ -12,6 +12,7 @@ import { UpdateOptions } from '../../../../scripts/consoleOperations/updates/con
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICA_SAVANNA = 'Africa Savanna';
@@ -159,8 +160,8 @@ test('Test_CreateAnimalDisplayStatusController_TestDateRangeAndFailures_ExpectEr
    const endDateEl = document.createElement('input');
    speciesEl.value = 'Lion';
    exhibitEl.value = 'Savanna';
-   startDateEl.value = '2026-07-02';
-   endDateEl.value = '2026-07-01';
+   startDateEl.value = VisitDateValidator.isoDateString(2026, 7, 2);
+   endDateEl.value = VisitDateValidator.isoDateString(2026, 7, 1);
 
    const controller = AnimalDisplayStatusControllerFactory.createAnimalDisplayStatusController({
       submitButtonEl,

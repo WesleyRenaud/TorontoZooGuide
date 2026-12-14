@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
@@ -7,21 +8,22 @@ import pytest
 from api.attractions.data_access.attraction_hours_schedule_provider import AttractionHoursScheduleProvider
 from api.attractions.data_access.attraction_hours_schedule_record import AttractionHoursScheduleRecord
 from api.attractions.scheduling.attraction_hours_schedule import AttractionHoursSchedule
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
-DATE_2026_06_15 = '2026-06-15'
-DATE_2026_07_01 = '2026-07-01'
-DATE_2026_07_15 = '2026-07-15'
-DATE_2026_07_31 = '2026-07-31'
-DATE_2026_08_01 = '2026-08-01'
-DATE_2026_08_31 = '2026-08-31'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
+DATE_2026_07_01 = DateValues.date_key_string( date( 2026, 7, 1 ) )
+DATE_2026_07_15 = DateValues.date_key_string( date( 2026, 7, 15 ) )
+DATE_2026_07_31 = DateValues.date_key_string( date( 2026, 7, 31 ) )
+DATE_2026_08_01 = DateValues.date_key_string( date( 2026, 8, 1 ) )
+DATE_2026_08_31 = DateValues.date_key_string( date( 2026, 8, 31 ) )
 TIME_11_00 = '11:00'
 TIME_15_00 = '15:00'
 
 ATTRACTION = 'Kids Zoo'
 OTHER_ATTRACTION = 'Splash Island'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 WEEKDAY_START = '10:00'
 WEEKDAY_END = '16:00'
 WEEKEND_START = '09:00'

@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+from datetime import date
+
 from api.shared.closed_opening_schedule_fields_builder import ClosedOpeningScheduleFieldsBuilder
+from api.shared.date_values import DateValues
 
 
 LOCATION_NAME = 'Zoomobile Station'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-15'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 CUSTOM_MESSAGE = 'Station closed for route maintenance.'
 
 

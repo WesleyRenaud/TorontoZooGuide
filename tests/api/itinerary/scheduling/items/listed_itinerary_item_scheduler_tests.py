@@ -30,8 +30,8 @@ from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
-DATE_2026_06_15 = '2026-06-15'
-DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 TIME_10_00 = '10:00'
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )

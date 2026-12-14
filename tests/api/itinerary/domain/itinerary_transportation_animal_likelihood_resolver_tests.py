@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
 from api.itinerary.domain.itinerary_transportation_animal_likelihood_resolver import ItineraryTransportationAnimalLikelihoodResolver
 from api.models.animal import Animal
+from api.shared.date_values import DateValues
 from api.transportation.data_access.transportation_animal_record import TransportationAnimalRecord
 
 
@@ -31,8 +33,8 @@ def resolver_conn() -> sqlite3.Connection:
             );
       """ )
    conn.execute(
-      """   INSERT INTO ItineraryDate ( ITINERARY_DATE )
-            VALUES ( '2026-06-15' );
+      f"""   INSERT INTO ItineraryDate ( ITINERARY_DATE )
+            VALUES ( '{ DateValues.date_key_string( date( 2026, 6, 15 ) ) }' );
       """ )
    conn.commit()
    yield conn

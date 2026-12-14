@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -20,7 +21,7 @@ from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 
 AMERICAS_PAVILION = 'Americas Pavilion'
-DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 NORTH_AMERICAN_RIVER_OTTER = 'North American River Otter'
 TIME_14_00 = '14:00'
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )

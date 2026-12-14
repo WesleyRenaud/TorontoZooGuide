@@ -1,14 +1,17 @@
 from __future__ import annotations
 
+from datetime import date
+
 from api.models.event import Event
+from api.shared.date_values import DateValues
 
 
 EVENT_NAME = 'Conservation Carousel Ride Night'
 EVENT_LOCATION = 'Front Courtyard'
 EVENT_DESCRIPTION = 'Evening carousel rides for a special cause.'
 EVENT_LINK = 'https://www.torontozoo.com/events/carousel-night'
-EVENT_START_DATE = '2026-06-15'
-EVENT_END_DATE = '2026-06-30'
+EVENT_START_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
+EVENT_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 
 
 def Test_ToDict_TestEventFields_ExpectFrontendShape() -> None:

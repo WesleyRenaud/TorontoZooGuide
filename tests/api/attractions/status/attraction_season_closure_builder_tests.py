@@ -6,12 +6,13 @@ from datetime import datetime
 from api.app_string_provider import AppStringProvider
 from api.attractions.data_access.attraction_closure_record import AttractionClosureRecord
 from api.attractions.status.attraction_season_closure_builder import AttractionSeasonClosureBuilder
+from api.shared.date_values import DateValues
 
-DATE_2027_04_01 = '2027-04-01'
+DATE_2027_04_01 = DateValues.date_key_string( date( 2027, 4, 1 ) )
 
 ATTRACTION_NAME = 'Conservation Carousel'
 CUSTOM_MESSAGE = 'Closed until the ride reopens in spring.'
-START_DATE = '2026-11-02'
+START_DATE = DateValues.date_key_string( date( 2026, 11, 2 ) )
 VISIT_DATE = date( 2026, 11, 2 )
 
 

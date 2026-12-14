@@ -13,12 +13,12 @@ from tools.checks.animal_temporary_off_display_on_website_not_in_app_checker imp
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
-DATE_2026_11_01 = '2026-11-01'
+DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
 
 TODAY = date( 2026, 11, 8 )
 LAST_DAY = date( 2026, 11, 15 )
-YESTERDAY = '2026-11-07'
-STILL_OFF = '2026-11-20'
+YESTERDAY = DateValues.date_key_string( date( 2026, 11, 7 ) )
+STILL_OFF = DateValues.date_key_string( date( 2026, 11, 20 ) )
 BETTONG = 'Brush-tailed Bettong'
 COCKATOO = 'Red-tailed Black Cockatoo'
 ORANGUTAN = 'Sumatran Orangutan'
@@ -28,7 +28,7 @@ AUSTRALASIA = 'Australasia Pavilion'
 INDO_MALAYA = 'Indo-Malaya Pavilion'
 AFRICA = 'Africa Savanna'
 CLOSURE = 'Indoor Orangutan Habitat Closure'
-CLOSURE_START = '2026-05-13'
+CLOSURE_START = DateValues.date_key_string( date( 2026, 5, 13 ) )
 SCHEMA = """
 CREATE TABLE Enclosure (
    SPECIES TEXT NOT NULL,
@@ -87,20 +87,20 @@ def _database( path: Path ) -> None:
       ( COCKATOO, AUSTRALASIA, DATE_2026_11_01, YESTERDAY, CLOSURE, CLOSURE_START ),
    )
    connection.execute(
-      """   INSERT INTO AnimalStatus (
+      f"""   INSERT INTO AnimalStatus (
                SPECIES, EXHIBIT, IS_OFF_DISPLAY, VIEWING_SCOPE, OFF_DISPLAY_MESSAGE,
                OFF_DISPLAY_START, OFF_DISPLAY_END, OFF_DISPLAY_FOR_SEASON,
                CLOSURE_UPDATE_TITLE, CLOSURE_UPDATE_START
-            ) VALUES ( ?, ?, 1, 'Indoor', '', '2026-05-13', ?, 0, ?, ? )
+            ) VALUES ( ?, ?, 1, 'Indoor', '', '{ DateValues.date_key_string( date( 2026, 5, 13 ) ) }', ?, 0, ?, ? )
       """,
       ( ORANGUTAN, INDO_MALAYA, STILL_OFF, CLOSURE, CLOSURE_START ),
    )
    connection.execute(
-      """   INSERT INTO AnimalStatus (
+      f"""   INSERT INTO AnimalStatus (
                SPECIES, EXHIBIT, IS_OFF_DISPLAY, VIEWING_SCOPE, OFF_DISPLAY_MESSAGE,
                OFF_DISPLAY_START, OFF_DISPLAY_END, OFF_DISPLAY_FOR_SEASON,
                CLOSURE_UPDATE_TITLE, CLOSURE_UPDATE_START
-            ) VALUES ( ?, ?, 1, 'Savanna', '', '2026-11-01', '2026-11-30', 1, NULL, NULL )
+            ) VALUES ( ?, ?, 1, 'Savanna', '', '{ DateValues.date_key_string( date( 2026, 11, 1 ) ) }', '{ DateValues.date_key_string( date( 2026, 11, 30 ) ) }', 1, NULL, NULL )
       """,
       ( STORK, AFRICA ),
    )
@@ -192,7 +192,7 @@ def Test_CheckSchedules_TestWebsiteOnlyTemporary_ExpectOffDisplayForOneWeek(
    assert CheckReport.fixed_count == 2
    assert _statuses( database ) == [
       ( BETTONG, TODAY.isoformat(), LAST_DAY.isoformat(), 0, None ),
-      ( STORK, DATE_2026_11_01, '2026-11-30', 1, None ),
+      ( STORK, DATE_2026_11_01, DateValues.date_key_string( date( 2026, 11, 30 ) ), 1, None ),
       ( COCKATOO, TODAY.isoformat(), LAST_DAY.isoformat(), 0, None ),
       ( ORANGUTAN, CLOSURE_START, STILL_OFF, 0, CLOSURE ),
    ]

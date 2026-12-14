@@ -10,6 +10,7 @@ import { StorageKeys } from '../../../../scripts/itinerary/storageKeys.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 installDomTestHooks();
 
@@ -139,7 +140,7 @@ test('Test_OnBeforeToggleAdd_TestAdding_ExpectPrompt', () => {
       captured = options;
       return {};
    };
-   ItinerarySearchContext.getItineraryDateSearchContext = async () => ({ date: '2026-06-15' });
+   ItinerarySearchContext.getItineraryDateSearchContext = async () => ({ date: VisitDateValidator.isoDateString(2026, 6, 15) });
    TransportationSelectorModel.shouldConfirmAddAsTransportation = ({ isSelected }) => !isSelected;
    TransportationSelectorPrompter.promptForAddAsTransportationSelection = (...args) => {
       prompts.push(args);

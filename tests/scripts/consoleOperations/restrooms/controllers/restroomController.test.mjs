@@ -11,6 +11,7 @@ import { ConsoleStatusPresenter } from '../../../../../scripts/consoleOperations
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
 const BAD_RANGE = 'bad range';
 const MUTATION_FAILED = 'mutation failed';
@@ -41,7 +42,7 @@ test('Test_CreateRestroomAlertController_TestShowAndSubmitSuccess_ExpectStatus',
       statuses.push(args);
    };
    const restroom = NEAR_CAFE;
-   const alertStartDate = '2026-06-01';
+   const alertStartDate = VisitDateValidator.isoDateString(2026, 6, 1);
    const message = OUT_OF_ORDER;
    ControllerHelper.getFieldValue = (el) => el?.value ?? '';
    ControllerHelper.resetFormFields = () => {};

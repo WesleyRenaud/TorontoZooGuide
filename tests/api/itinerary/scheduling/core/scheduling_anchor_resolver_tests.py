@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.itinerary.scheduling.core.scheduling_anchor_resolver import SchedulingAnchorResolver
@@ -12,7 +13,7 @@ TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 ZOO_HOURS = ZooHoursRecord(
-   operating_date='2026-06-20',
+   operating_date=DateValues.date_key_string( date( 2026, 6, 20 ) ),
    early_admission_time=TIME_09_00,
    open_time='09:30',
    last_admission_time='18:00',

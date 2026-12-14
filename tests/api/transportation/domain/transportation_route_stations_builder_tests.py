@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from api.shared.date_values import DateValues
 from api.transportation.data_access.transportation_station_record import TransportationStationRecord
 from api.transportation.data_access.transportation_station_status_record import TransportationStationStatusRecord
 from api.transportation.domain.transportation_route_stations_builder import TransportationRouteStationsBuilder
@@ -10,8 +11,8 @@ from api.transportation.domain.transportation_station_context import Transportat
 AFRICA_STATION = 'Africa Station'
 AMERICAS_STATION = 'Americas Station'
 CLOSED_FOR_MAINTENANCE = 'Closed for maintenance.'
-DATE_2026_06_01 = '2026-06-01'
-DATE_2026_06_30 = '2026-06-30'
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
+DATE_2026_06_30 = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station'
 
 STATION_COORD = 0.0

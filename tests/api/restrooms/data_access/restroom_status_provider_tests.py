@@ -1,19 +1,21 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
 from api.restrooms.data_access.restroom_status_provider import RestroomStatusProvider
+from api.shared.date_values import DateValues
 
-DATE_2026_07_01 = '2026-07-01'
-DATE_2026_07_15 = '2026-07-15'
+DATE_2026_07_01 = DateValues.date_key_string( date( 2026, 7, 1 ) )
+DATE_2026_07_15 = DateValues.date_key_string( date( 2026, 7, 15 ) )
 UPDATED_CLOSURE = 'Updated closure.'
 
 RESTROOM = 'Entrance Restroom'
 CLOSED_MESSAGE = 'Out of order.'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 
 RESTROOM_STATUS_SCHEMA = """
 CREATE TABLE RestroomStatus (

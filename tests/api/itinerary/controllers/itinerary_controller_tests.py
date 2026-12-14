@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 from typing import Any
 
@@ -45,7 +46,7 @@ TIME_17_00 = '17:00'
 ANIMAL_EXHIBIT = 'Africa Savanna'
 ANIMAL_SPECIES = 'African Lion'
 ATTRACTION_NAME = 'Conservation Carousel'
-VISIT_DATE = '2026-06-15'
+VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 VISIT_DATE_TEMP = 22.5
 WARNING_TYPE = 'arrivalDepartureTooClose'
 
@@ -654,7 +655,7 @@ def Test_AcceptItinerary_TestHttpRequest_ExpectCouldNotAcceptApiError(
 def Test_SetItinerary_TestSaveResultAdjustments_ExpectResponseAdjustments(
       stub_itinerary_coordinator: StubItineraryCoordinator,
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   visit_date = '2026-06-22'
+   visit_date = DateValues.date_key_string( date( 2026, 6, 22 ) )
    requested_arrival_time = '09:15'
    previous_arrival_time = DateValues.display_time_string( time( 9, 15 ) )
    adjusted_arrival_value = TIME_09_30

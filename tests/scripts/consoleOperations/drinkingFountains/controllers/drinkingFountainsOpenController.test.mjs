@@ -9,6 +9,7 @@ import { ApiErrorMessageResolver } from '../../../../../scripts/consoleOperation
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
 const MUTATION_FAILED = 'mutation failed';
 
@@ -39,7 +40,7 @@ test('Test_CreateDrinkingFountainsOpenController_TestShowAndSubmitSuccess_Expect
    const submitButtonEl = document.createElement('button');
    const startDateEl = document.createElement('input');
    const endDateEl = document.createElement('input');
-   startDateEl.value = '2026-06-01';
+   startDateEl.value = VisitDateValidator.isoDateString(2026, 6, 1);
 
    const controller = DrinkingFountainsOpenController.createDrinkingFountainsOpenController({
       showButtonEl,

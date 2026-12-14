@@ -3,10 +3,11 @@ import test from 'node:test';
 
 import { VisitDateFormatter } from '../../../scripts/visitDates/visitDateFormatter.js';
 import { makeNoonDate } from '../helpers/visitDateMock.mjs';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_06_30 = '2026-06-30';
+const DATE_2026_06_30 = VisitDateValidator.isoDateString(2026, 6, 30);
 const JUNE_15_2026 = 'June 15, 2026';
-const _ISO = '2026-06-15';
+const _ISO = VisitDateValidator.isoDateString(2026, 6, 15);
 const _NOON = makeNoonDate(2026, 5, 15);
 
 
@@ -25,7 +26,7 @@ test('Test_FormatLong_TestDate_ExpectWeekdayMonthDayYear', () => {
 
 
 test('Test_FormatLong_TestEnglishCanada_ExpectSamePhrase', () => {
-   const formatted = VisitDateFormatter.formatLong('2026-06-20', 'en-CA');
+   const formatted = VisitDateFormatter.formatLong(VisitDateValidator.isoDateString(2026, 6, 20), 'en-CA');
 
    assert.equal(
       formatted,
@@ -108,7 +109,7 @@ test('Test_FormatRange_TestBlankStart_ExpectEmpty', () => {
 
 
 test('Test_FormatShort_TestCanonicalIso_ExpectShortDate', () => {
-   const formatted = VisitDateFormatter.formatShort('2026-10-26');
+   const formatted = VisitDateFormatter.formatShort(VisitDateValidator.isoDateString(2026, 10, 26));
 
    assert.equal(
       formatted,

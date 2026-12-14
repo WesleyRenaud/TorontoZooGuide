@@ -11,8 +11,8 @@ from tools.checks.closure_update_builder import ClosureUpdateBuilder
 from tools.checks.website_closure import WebsiteClosure
 
 A_PORTION_OF_THE_PATHWAY_IS_CLOSED = 'A portion of the pathway is closed.'
-DATE_2026_11_25 = '2026-11-25'
-DATE_2026_12_15 = '2026-12-15'
+DATE_2026_11_25 = DateValues.date_key_string( date( 2026, 11, 25 ) )
+DATE_2026_12_15 = DateValues.date_key_string( date( 2026, 12, 15 ) )
 EURASIA_WILDS_LOOP_PATHWAY_CLOSURE = 'Eurasia Wilds Loop Pathway Closure'
 OLD_CLOSURE = 'Old closure'
 PATHWAY_IS_CLOSED = 'Pathway is closed.'
@@ -41,7 +41,7 @@ def stored(
       title: str,
       description: str = '',
       update_type: str = UpdateType.CLOSURE.value,
-      start: str = '2026-05-03',
+      start: str = DateValues.date_key_string( date( 2026, 5, 3 ) ),
       end: str | None = None ) -> Update:
    return Update( title, description, update_type, start, end )
 
@@ -70,7 +70,7 @@ def Test_Build_TestNewNotice_ExpectMonthLongAddition() -> None:
 def Test_Build_TestSoonerEnd_ExpectExtension() -> None:
    plan = ClosureUpdateBuilder.build(
       [ notice( PATHWAY_IS_CLOSED, 'Detour.' ) ],
-      [ stored( PATHWAY_IS_CLOSED, 'Detour.', end='2026-11-20' ) ],
+      [ stored( PATHWAY_IS_CLOSED, 'Detour.', end=DateValues.date_key_string( date( 2026, 11, 20 ) ) ) ],
       TODAY,
    )
 
@@ -85,7 +85,7 @@ def Test_Build_TestSoonerEnd_ExpectExtension() -> None:
 def Test_Build_TestLaterEnd_ExpectNoChange() -> None:
    plan = ClosureUpdateBuilder.build(
       [ notice( PATHWAY_IS_CLOSED ) ],
-      [ stored( PATHWAY_IS_CLOSED, end='2027-06-01' ) ],
+      [ stored( PATHWAY_IS_CLOSED, end=DateValues.date_key_string( date( 2027, 6, 1 ) ) ) ],
       TODAY,
    )
 
@@ -115,7 +115,7 @@ def Test_Build_TestBirth_ExpectBirthStays() -> None:
 def Test_Build_TestMissingOnWebsite_ExpectEnd() -> None:
    plan = ClosureUpdateBuilder.build(
       [],
-      [ stored( OLD_CLOSURE, 'The shop is closed.', end='2026-12-01' ) ],
+      [ stored( OLD_CLOSURE, 'The shop is closed.', end=DateValues.date_key_string( date( 2026, 12, 1 ) ) ) ],
       TODAY,
    )
 
@@ -174,7 +174,7 @@ def Test_Build_TestMidMonthRange_ExpectLaterOfMidpointAndOneWeek() -> None:
    start = date( 2026, 11, 25 )
    first = ClosureUpdateBuilder.build(
       [ notice( title ) ],
-      [ stored( title, start=DATE_2026_11_25, end='2026-11-30' ) ],
+      [ stored( title, start=DATE_2026_11_25, end=DateValues.date_key_string( date( 2026, 11, 30 ) ) ) ],
       date( 2026, 12, 3 ),
    )
    second = ClosureUpdateBuilder.build(
@@ -191,7 +191,7 @@ def Test_Build_TestMonthEndOnANamedDay_ExpectTrimmed() -> None:
    title = THE_VR_STATION_IS_CLOSED_FOR_TODAY_SUNDAY_NOVEMBER
    plan = ClosureUpdateBuilder.build(
       [ notice( title ) ],
-      [ stored( title, start='2026-11-15', end=DATE_2026_12_15 ) ],
+      [ stored( title, start=DateValues.date_key_string( date( 2026, 11, 15 ) ), end=DATE_2026_12_15 ) ],
       TODAY,
    )
 

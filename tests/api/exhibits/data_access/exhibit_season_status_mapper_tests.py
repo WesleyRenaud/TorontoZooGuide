@@ -6,6 +6,7 @@ from api_test_support.sqlite_row import make_row
 
 from api.exhibits.data_access.exhibit_season_status_mapper import ExhibitSeasonStatusMapper
 from api.exhibits.domain.exhibit_season_status import ExhibitSeasonStatus
+from api.shared.date_values import DateValues
 from api.types import Types
 
 
@@ -29,7 +30,7 @@ def _row(
 
 def Test_MapRecords_TestClosedForSeason_ExpectStatus() -> None:
    statuses = ExhibitSeasonStatusMapper.map_records( [
-      _row( MAYAN, 1, '2026-10-01', '2027-03-31', 1 ),
+      _row( MAYAN, 1, DateValues.date_key_string( date( 2026, 10, 1 ) ), DateValues.date_key_string( date( 2027, 3, 31 ) ), 1 ),
    ] )
 
    assert statuses == [

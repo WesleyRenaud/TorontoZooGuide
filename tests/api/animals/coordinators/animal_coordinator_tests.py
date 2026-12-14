@@ -76,11 +76,11 @@ from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEnco
 
 AFRICAN_PENGUIN = 'African Penguin'
 AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
-DATE_2026_06_14 = '2026-06-14'
-DATE_2026_06_15 = '2026-06-15'
-DATE_2026_09_16 = '2026-09-16'
-DATE_2026_11_01 = '2026-11-01'
-DATE_2026_11_02 = '2026-11-02'
+DATE_2026_06_14 = DateValues.date_key_string( date( 2026, 6, 14 ) )
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
+DATE_2026_09_16 = DateValues.date_key_string( date( 2026, 9, 16 ) )
+DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
+DATE_2026_11_02 = DateValues.date_key_string( date( 2026, 11, 2 ) )
 FEMALE_HERD = 'Female Herd'
 INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
 MALE_HERD = 'Male Herd'
@@ -150,8 +150,8 @@ LION_ANIMAL_ROW = ItineraryAnimalRecord(
 
 
 QUERY = 'lion'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Behind the scenes.'
 DAILY_START = ANIMAL_START
 DAILY_END = DateValues.display_time_string( time( 16, 0 ) )

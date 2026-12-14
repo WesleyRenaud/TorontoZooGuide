@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 import pytest
@@ -28,7 +29,7 @@ from api.walk_graph.viewing_walk_node_id_resolver import ViewingWalkNodeIdResolv
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
 
-VISIT_DATE = '2026-06-20'
+VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 20 ) )
 ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
 DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 

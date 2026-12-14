@@ -8,6 +8,7 @@ import { ApiErrorMessageResolver } from '../../../../scripts/consoleOperations/a
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const COULD_NOT_LOAD = 'could not load';
 const MUTATION_FAILED = 'mutation failed';
@@ -43,7 +44,7 @@ test('Test_CreateEndRecurringScheduleFormController_TestShowAndSubmitSuccess_Exp
    const showButtonEl = document.createElement('button');
    const submitButtonEl = document.createElement('button');
    const endDateEl = document.createElement('input');
-   endDateEl.value = '2026-07-01';
+   endDateEl.value = VisitDateValidator.isoDateString(2026, 7, 1);
 
    const controller = EndRecurringScheduleFormController.createEndRecurringScheduleFormController({
       showButtonEl,

@@ -13,9 +13,10 @@ import { ItineraryShape } from '../../../scripts/itinerary/itineraryShape.js';
 import { ItineraryValidationResult } from '../../../scripts/itinerary/itineraryValidationResult.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_06_14 = '2026-06-14';
-const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_06_14 = VisitDateValidator.isoDateString(2026, 6, 14);
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 
 test('Test_SaveItinerary_TestCancelledConfirmation_ExpectCancelledResult', async () => {
    const originalPayload = ItineraryShape.toSetItineraryPayload;

@@ -1,14 +1,16 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
 from api.restrooms.data_access.closed_restroom_name_provider import ClosedRestroomNameProvider
+from api.shared.date_values import DateValues
 
-DATE_2026_09_01 = '2026-09-01'
+DATE_2026_09_01 = DateValues.date_key_string( date( 2026, 9, 1 ) )
 
-TODAY = '2026-09-16'
+TODAY = DateValues.date_key_string( date( 2026, 9, 16 ) )
 AFRICA = 'Africa Restaurant Restroom'
 ENTRANCE = 'Entrance Restroom'
 SPLASH = 'Splash Island Restroom'
@@ -78,13 +80,13 @@ def Test_FetchClosedRestroomNames_TestCurrentAndFuture_ExpectDistinctSortedRestr
       restroom=AFRICA,
       is_closed=1,
       start_date=DATE_2026_09_01,
-      end_date='2026-09-30' )
+      end_date=DateValues.date_key_string( date( 2026, 9, 30 ) ) )
    _insert_status(
       closed_restroom_name_conn,
       restroom=ENTRANCE,
       is_closed=1,
-      start_date='2026-10-01',
-      end_date='2026-10-15' )
+      start_date=DateValues.date_key_string( date( 2026, 10, 1 ) ),
+      end_date=DateValues.date_key_string( date( 2026, 10, 15 ) ) )
 
    closed_restroom_names = ClosedRestroomNameProvider.fetch_closed_restroom_names(
       closed_restroom_name_conn,
@@ -99,8 +101,8 @@ def Test_FetchClosedRestroomNames_TestExpired_ExpectExcluded(
       closed_restroom_name_conn,
       restroom=AFRICA,
       is_closed=1,
-      start_date='2026-08-01',
-      end_date='2026-09-15' )
+      start_date=DateValues.date_key_string( date( 2026, 8, 1 ) ),
+      end_date=DateValues.date_key_string( date( 2026, 9, 15 ) ) )
 
    closed_restroom_names = ClosedRestroomNameProvider.fetch_closed_restroom_names(
       closed_restroom_name_conn,

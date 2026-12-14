@@ -7,6 +7,7 @@ import { DraftStore } from '../../../../../scripts/itinerary/draftStore.js';
 import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { createLocalStorageMock } from '../../../helpers/localStorageMock.mjs';
 import { createFetchMock } from '../../../helpers/fetchMock.mjs';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICAN_PENGUIN = 'African Penguin';
@@ -25,7 +26,7 @@ afterEach(() => {
 
 
 test('Test_GetAnimalsByExhibit_TestStoredVisit_ExpectMonthAndDay', async () => {
-   const isoDate = '2026-08-12';
+   const isoDate = VisitDateValidator.isoDateString(2026, 8, 12);
    const month = 'AUG';
    const day = 12;
    localStorage.setItem(StorageKeys.DATE_KEY, isoDate);
@@ -135,7 +136,7 @@ test('Test_HydrateSelectionsFromStorage_TestMissingCatalogAnimals_ExpectDeselect
 test('Test_HydrateSelectionsFromStorage_TestCatalogGrew_ExpectKept', async () => {
    const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const cattle = { species: WATUSI_CATTLE, exhibit: AFRICA_SAVANNA };
-   localStorage.setItem(StorageKeys.DATE_KEY, '2026-10-17');
+   localStorage.setItem(StorageKeys.DATE_KEY, VisitDateValidator.isoDateString(2026, 10, 17));
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion]));
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([lion.exhibit]));
    globalThis.fetch = async () => ({

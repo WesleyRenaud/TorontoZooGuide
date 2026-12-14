@@ -10,11 +10,12 @@ import apiErrorTypeValues from '../../../../../shared/enums/apiErrorType.json' w
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
 const CONSERVATION_CAROUSEL = 'Conservation Carousel';
-const DATE_2026_07_29 = '2026-07-29';
-const DATE_2026_09_07 = '2026-09-07';
-const DATE_2026_10_25 = '2026-10-25';
+const DATE_2026_07_29 = VisitDateValidator.isoDateString(2026, 7, 29);
+const DATE_2026_09_07 = VisitDateValidator.isoDateString(2026, 9, 7);
+const DATE_2026_10_25 = VisitDateValidator.isoDateString(2026, 10, 25);
 const FACE_PAINTING_CARICATURES_AND_HENNA_FRONT_GATES = 'Face Painting, Caricatures and Henna! - Front Gates';
 const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
 const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
@@ -170,8 +171,8 @@ test('Test_CreateAttractionHoursScheduleController_TestOutOfBoundsTimes_ExpectNo
 
 test('Test_CreateAttractionHoursScheduleController_TestEndBeforeStart_ExpectValidationError', () => {
    const controller = _createController({
-      startDateEl: _createField('2026-06-20'),
-      endDateEl: _createField('2026-06-15'),
+      startDateEl: _createField(VisitDateValidator.isoDateString(2026, 6, 20)),
+      endDateEl: _createField(VisitDateValidator.isoDateString(2026, 6, 15)),
    });
 
    assert.equal(

@@ -7,6 +7,7 @@ import { ItineraryShape } from '../../../../scripts/itinerary/itineraryShape.js'
 import { ItineraryDiff } from '../../../../scripts/itinerary/wizard/itineraryDiff.js';
 import { WizardDiffPresenter } from '../../../../scripts/itinerary/wizard/diff/wizardDiffPresenter.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICAN_RAINFOREST = 'African Rainforest';
@@ -285,7 +286,7 @@ test('Test_ApplyItineraryDiffToValidation_TestPriorRemoved_ExpectPreserved', () 
    const talkName = SPOTTED_HYENA;
    const location = AFRICA_SAVANNA;
    const previous = _draft({
-      date: '2026-06-21',
+      date: VisitDateValidator.isoDateString(2026, 6, 21),
       guardiansTalks: [
          {
             name: talkName,
@@ -296,7 +297,7 @@ test('Test_ApplyItineraryDiffToValidation_TestPriorRemoved_ExpectPreserved', () 
       ],
    });
    const validatedItinerary = ItineraryNormalizer.normalizeItinerary({
-      date: '2026-06-22',
+      date: VisitDateValidator.isoDateString(2026, 6, 22),
       guardiansTalks: [
          {
             name: talkName,

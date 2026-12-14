@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date
+
 from api_test_support.json_handler_test_double import JsonHandlerTestDouble
 from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
@@ -11,21 +13,22 @@ from api import database_connection_provider as connection
 import api.http_request_handler as server
 from api.models.update import Update
 import api.request_connection_provider as request_connection
+from api.shared.date_values import DateValues
 from api.shared.enums.api_error_type import ApiErrorType
 from api.shared.enums.position import Position
 from api.types import Types
 from api.updates.controllers.update_controller import UpdateController
 from api.updates.coordinators.update_coordinator import UpdateCoordinator
 
-DATE_2026_06_15 = '2026-06-15'
-DATE_2026_07_15 = '2026-07-15'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
+DATE_2026_07_15 = DateValues.date_key_string( date( 2026, 7, 15 ) )
 UPDATED_CALF_DETAILS = 'Updated calf details.'
 
 UPDATE_TITLE = 'New baby giraffe'
 UPDATE_DESCRIPTION = 'Come meet the new calf.'
 UPDATE_TYPE = 'Animal Arrival'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 VISIT_MONTH = 'June'
 VISIT_DAY = 15
 VISIT_YEAR = 2026

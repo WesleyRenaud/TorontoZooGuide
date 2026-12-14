@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -17,7 +18,7 @@ AFRICA_SAVANNA = 'Africa Savanna'
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_11_20_AM = DateValues.display_time_string( time( 11, 20 ) )
 
-VISIT_DATE = '2026-06-15'
+VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
 DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 

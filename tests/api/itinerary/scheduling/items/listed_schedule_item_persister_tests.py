@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -25,7 +26,7 @@ TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-15',
+   date_value=DateValues.date_key_string( date( 2026, 6, 15 ) ),
    arrival_time=TIME_9_30_AM,
    departure_time=TIME_5_00_PM,
    animal_rows=[

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api_test_support.json_handler_test_double import JsonHandlerTestDouble
@@ -34,10 +35,10 @@ TALK_LOCATION = 'Africa Savanna'
 VISIT_MONTH = 'June'
 VISIT_DAY = 15
 VISIT_YEAR = 2026
-SCHEDULE_START_DATE = '2026-06-01'
-SCHEDULE_END_DATE = '2026-06-30'
-OCCURRENCE_DATE = '2026-06-15'
-ADD_OCCURRENCE_DATE = '2026-06-20'
+SCHEDULE_START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+SCHEDULE_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
+OCCURRENCE_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
+ADD_OCCURRENCE_DATE = DateValues.date_key_string( date( 2026, 6, 20 ) )
 
 GUARDIANS_TALK_SCHEDULE_ROWS = [
    {

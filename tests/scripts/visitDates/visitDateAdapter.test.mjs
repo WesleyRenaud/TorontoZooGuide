@@ -115,7 +115,7 @@ test('Test_InitVisitDateFlatpickr_TestBlurOnCloseDisabled_ExpectFocusKept', () =
       getTodayFn: () => floor,
       blurOnClose: false,
       initFlatpickr: (_input, options) => {
-         options.onReady([floor], '2026-06-15', { setDate() {} });
+         options.onReady([floor], VisitDateValidator.isoDateString(2026, 6, 15), { setDate() {} });
          options.onClose([], '', { setDate() {} });
          return { setDate() {} };
       },

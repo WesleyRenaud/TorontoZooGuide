@@ -1,16 +1,18 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
+from api.shared.date_values import DateValues
 from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.transportation_route_schedule_provider import TransportationRouteScheduleProvider
 from api.transportation.scheduling.transportation_current_route_schedule import TransportationCurrentRouteSchedule
 
-DATE_2026_05_01 = '2026-05-01'
-DATE_2026_09_30 = '2026-09-30'
-DATE_2026_12_31 = '2026-12-31'
+DATE_2026_05_01 = DateValues.date_key_string( date( 2026, 5, 1 ) )
+DATE_2026_09_30 = DateValues.date_key_string( date( 2026, 9, 30 ) )
+DATE_2026_12_31 = DateValues.date_key_string( date( 2026, 12, 31 ) )
 
 TRANSPORTATION_ROUTE_SCHEDULE_PROVIDER_SCHEMA = """
 CREATE TABLE Transportation (

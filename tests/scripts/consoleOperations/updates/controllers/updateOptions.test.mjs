@@ -8,8 +8,9 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_03_01 = '2026-03-01';
+const DATE_2026_03_01 = VisitDateValidator.isoDateString(2026, 3, 1);
 
 installDomTestHooks();
 
@@ -81,8 +82,8 @@ test('Test_PopulateUpdateDropdown_TestNull_ExpectNoOp', () => {
 
 test('Test_PopulateUpdateDropdown_TestUpdates_ExpectOptions', () => {
    const title = 'Carousel Hours';
-   const startDate = '2026-01-01';
-   const endDate = '2026-02-01';
+   const startDate = VisitDateValidator.isoDateString(2026, 1, 1);
+   const endDate = VisitDateValidator.isoDateString(2026, 2, 1);
    const description = 'Shorter hours';
    const type = 'attraction';
    const update = {
@@ -138,7 +139,7 @@ test('Test_GetSelectedUpdateData_TestSelectedOption_ExpectFields', () => {
    const startDate = DATE_2026_03_01;
    const description = 'Desc';
    const type = 'general';
-   const endDate = '2026-03-10';
+   const endDate = VisitDateValidator.isoDateString(2026, 3, 10);
    const option = document.createElement('option');
    option.dataset.title = title;
    option.dataset.startDate = startDate;

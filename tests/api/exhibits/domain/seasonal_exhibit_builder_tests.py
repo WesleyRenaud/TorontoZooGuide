@@ -5,6 +5,7 @@ from datetime import date
 from api.exhibits.data_access.exhibit_closure_record import ExhibitClosureRecord
 from api.exhibits.domain.seasonal_exhibit import SeasonalExhibit
 from api.exhibits.domain.seasonal_exhibit_builder import SeasonalExhibitBuilder
+from api.shared.date_values import DateValues
 
 AFRICA_SAVANNA = 'Africa Savanna'
 TUNDRA_TREK = 'Tundra Trek'
@@ -18,8 +19,8 @@ def Test_Build_TestClosures_ExpectExhibitNameStatusAndDates() -> None:
       closure_records=[
          ExhibitClosureRecord(
             exhibit=KIDS_ZOO,
-            closed_start='2026-11-02',
-            closed_end='2026-11-30',
+            closed_start=DateValues.date_key_string( date( 2026, 11, 2 ) ),
+            closed_end=DateValues.date_key_string( date( 2026, 11, 30 ) ),
             closed_message='',
             is_closed_for_season=True,
          ),
@@ -32,7 +33,7 @@ def Test_Build_TestClosures_ExpectExhibitNameStatusAndDates() -> None:
          ),
          ExhibitClosureRecord(
             exhibit=TUNDRA_TREK,
-            closed_start='2026-10-01',
+            closed_start=DateValues.date_key_string( date( 2026, 10, 1 ) ),
             closed_end=None,
             closed_message='',
             is_closed_for_season=False,

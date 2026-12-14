@@ -4,6 +4,7 @@ import { afterEach, test } from 'node:test';
 import { ItineraryClient } from '../../../scripts/api/itineraryClient.js';
 import { ItineraryEventTypes } from '../../../scripts/itinerary/itineraryEventTypes.js';
 import { mockJsonResponse } from '../helpers/fetchMock.mjs';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 const BACKEND_ITINERARY_CONFIG = {
    animal_visibility_change_threshold: 20,
@@ -34,7 +35,7 @@ afterEach(() => {
 
 
 test('Test_Behavior_TestItineraryApiGetItineraryRequestMapsVisitBoundaryEventTypesFromBackendC_ExpectOk', async () => {
-   const date = '2026-06-20';
+   const date = VisitDateValidator.isoDateString(2026, 6, 20);
    globalThis.fetch = async () => mockJsonResponse({
       itinerary: { date },
       itinerary_config: BACKEND_ITINERARY_CONFIG,

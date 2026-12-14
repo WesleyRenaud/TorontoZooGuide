@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date
+
 from api.animals.scheduling.animal_limited_viewing_schedule_builder import AnimalLimitedViewingScheduleBuilder
 from api.app_string_provider import AppStringProvider
 from api.shared.calendar_dates import DateValues
@@ -7,8 +9,8 @@ from api.shared.calendar_dates import DateValues
 
 SPECIES = 'Western Lowland Gorilla'
 EXHIBIT = 'African Rainforest Pavilion'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 DAILY_START_TIME = '10:00'
 DAILY_END_TIME = '14:00'
 CUSTOM_MESSAGE = 'Gorillas are visible only during the morning window.'

@@ -7,6 +7,7 @@ import sqlite3
 import pytest
 
 from api.shared.calendar_dates import CalendarDates
+from api.shared.date_values import DateValues
 from tools.checks.check_report import CheckReport
 from tools.checks.exhibit_region_colors import ExhibitRegionColors
 from tools.checks.opening_window import OpeningWindow
@@ -60,7 +61,7 @@ def _write_database( path: Path ) -> None:
       ( COCOA, ),
    )
    connection.execute(
-      """   INSERT INTO RestaurantOpeningSchedule (
+      f"""   INSERT INTO RestaurantOpeningSchedule (
                RESTAURANT,
                SCHEDULE_START_DATE,
                SCHEDULE_END_DATE,
@@ -71,7 +72,7 @@ def _write_database( path: Path ) -> None:
                FRIDAY,
                SATURDAY,
                SUNDAY
-            ) VALUES ( ?, '2026-01-01', '2026-12-31', 1, 1, 1, 1, 1, 1, 1 )
+            ) VALUES ( ?, '{ DateValues.date_key_string( date( 2026, 1, 1 ) ) }', '{ DateValues.date_key_string( date( 2026, 12, 31 ) ) }', 1, 1, 1, 1, 1, 1, 1 )
       """,
       ( COCOA, ),
    )

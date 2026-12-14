@@ -18,13 +18,13 @@ from tools.checks.website_page import WebsitePage
 
 CARIBOU_CAFE = 'Caribou Café'
 CARIBOU_CAFE_IS_CLOSED_FOR_REPAIRS = 'Caribou Café is closed for repairs.'
-DATE_2026_10_01 = '2026-10-01'
-DATE_2026_11_01 = '2026-11-01'
-DATE_2026_11_14 = '2026-11-14'
-DATE_2026_11_15 = '2026-11-15'
-DATE_2026_12_09 = '2026-12-09'
-DATE_2026_12_15 = '2026-12-15'
-DATE_2026_12_20 = '2026-12-20'
+DATE_2026_10_01 = DateValues.date_key_string( date( 2026, 10, 1 ) )
+DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
+DATE_2026_11_14 = DateValues.date_key_string( date( 2026, 11, 14 ) )
+DATE_2026_11_15 = DateValues.date_key_string( date( 2026, 11, 15 ) )
+DATE_2026_12_09 = DateValues.date_key_string( date( 2026, 12, 9 ) )
+DATE_2026_12_15 = DateValues.date_key_string( date( 2026, 12, 15 ) )
+DATE_2026_12_20 = DateValues.date_key_string( date( 2026, 12, 20 ) )
 SPLASH_ISLAND = 'Splash Island'
 SPLASH_ISLAND_IS_CLOSED_FOR_REPAIRS = 'Splash Island is closed for repairs.'
 WATERSIDE_THEATRE = 'Waterside Theatre'
@@ -226,7 +226,7 @@ def Test_CheckSchedules_TestMissingNotice_ExpectOpened(
       CARIBOU_CAFE,
       CARIBOU_CAFE_IS_CLOSED_FOR_REPAIRS,
       DATE_2026_11_01,
-      '2026-12-01',
+      DateValues.date_key_string( date( 2026, 12, 1 ) ),
    )
 
    result = check(
@@ -266,7 +266,7 @@ def Test_CheckSchedules_TestShortWindow_ExpectExtended(
       'Zootique',
       message,
       DATE_2026_11_01,
-      '2026-11-20',
+      DateValues.date_key_string( date( 2026, 11, 20 ) ),
    )
 
    result = check( database_path, html, monkeypatch, GiftShopTemporaryClosureChecker )

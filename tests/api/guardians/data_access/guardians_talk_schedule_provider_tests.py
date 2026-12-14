@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -12,13 +13,13 @@ from api.guardians.scheduling.guardians_talk_schedule_input import GuardiansTalk
 from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
-DATE_2026_06_20 = '2026-06-20'
-DATE_2026_07_01 = '2026-07-01'
-DATE_2026_07_15 = '2026-07-15'
-DATE_2026_07_31 = '2026-07-31'
-DATE_2026_08_01 = '2026-08-01'
-DATE_2026_08_31 = '2026-08-31'
-DATE_2026_11_02 = '2026-11-02'
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
+DATE_2026_07_01 = DateValues.date_key_string( date( 2026, 7, 1 ) )
+DATE_2026_07_15 = DateValues.date_key_string( date( 2026, 7, 15 ) )
+DATE_2026_07_31 = DateValues.date_key_string( date( 2026, 7, 31 ) )
+DATE_2026_08_01 = DateValues.date_key_string( date( 2026, 8, 1 ) )
+DATE_2026_08_31 = DateValues.date_key_string( date( 2026, 8, 31 ) )
+DATE_2026_11_02 = DateValues.date_key_string( date( 2026, 11, 2 ) )
 UPDATED_TALK_HOURS = 'Updated talk hours.'
 
 TALK_NAME = 'African Lion'
@@ -28,9 +29,9 @@ Y_COORD = 2.5
 MAXIMUM_DURATION = 20
 TALK_TIME = DateValues.display_time_string( time( 11, 0 ) )
 SECOND_TALK_TIME = DateValues.display_time_string( time( 14, 0 ) )
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
-VISIT_DATE = '2026-06-15'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
+VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 MESSAGE = 'Summer talk hours.'
 
 SCHEDULE_PROVIDER_SCHEMA = """
@@ -316,7 +317,7 @@ def Test_FetchScheduleRecordsCoveringDate_TestOpenEndedSchedule_ExpectRecord(
       talk_name=TALK_NAME,
       location=LOCATION,
       talk_time=TALK_TIME,
-      occurrence_date='2026-12-01',
+      occurrence_date=DateValues.date_key_string( date( 2026, 12, 1 ) ),
       enclosure_name=None )
 
    assert len( records ) == 1

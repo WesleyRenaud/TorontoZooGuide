@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 import pytest
@@ -14,7 +15,7 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums.position import Position
 from api.shared.operating_hours import OperatingHours
 
-DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 SPLASH_ISLAND = 'Splash Island'
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )

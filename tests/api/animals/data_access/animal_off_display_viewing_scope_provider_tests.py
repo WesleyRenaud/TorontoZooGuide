@@ -1,15 +1,17 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
 from api.animals.data_access.animal_off_display_viewing_scope_provider import AnimalOffDisplayViewingScopeProvider
 from api.animals.domain.animal_viewing_scope import AnimalViewingScope
+from api.shared.date_values import DateValues
 
-DATE_2026_09_01 = '2026-09-01'
+DATE_2026_09_01 = DateValues.date_key_string( date( 2026, 9, 1 ) )
 
-TODAY = '2026-09-16'
+TODAY = DateValues.date_key_string( date( 2026, 9, 16 ) )
 ORANGUTAN = 'Sumatran Orangutan'
 PAVILION = 'Indo-Malaya Pavilion'
 
@@ -102,7 +104,7 @@ def Test_FetchOffDisplayViewingScopes_TestCurrentClosedEnclosures_ExpectThoseSco
       exhibit=PAVILION,
       viewing_scope='Indoor',
       start_date=DATE_2026_09_01,
-      end_date='2026-09-30' )
+      end_date=DateValues.date_key_string( date( 2026, 9, 30 ) ) )
    _insert_status(
       off_display_scope_conn,
       species=ORANGUTAN,
@@ -116,8 +118,8 @@ def Test_FetchOffDisplayViewingScopes_TestCurrentClosedEnclosures_ExpectThoseSco
       species=ORANGUTAN,
       exhibit=PAVILION,
       viewing_scope='Expired',
-      start_date='2026-08-01',
-      end_date='2026-09-15' )
+      start_date=DateValues.date_key_string( date( 2026, 8, 1 ) ),
+      end_date=DateValues.date_key_string( date( 2026, 9, 15 ) ) )
    _insert_status(
       off_display_scope_conn,
       species='African Lion',

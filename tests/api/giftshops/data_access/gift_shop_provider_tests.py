@@ -1,17 +1,19 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
 from api.giftshops.data_access.gift_shop_provider import GiftShopProvider
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.peak_months import PeakMonths
 
 CLOSED_FOR_HOLIDAY = 'Closed for holiday'
-DATE_2026_04_01 = '2026-04-01'
-DATE_2026_10_31 = '2026-10-31'
-DATE_2026_12_25 = '2026-12-25'
+DATE_2026_04_01 = DateValues.date_key_string( date( 2026, 4, 1 ) )
+DATE_2026_10_31 = DateValues.date_key_string( date( 2026, 10, 31 ) )
+DATE_2026_12_25 = DateValues.date_key_string( date( 2026, 12, 25 ) )
 MAIN_ENTRANCE = 'Main Entrance'
 OPEN_DAILY_IN_SEASON = 'Open daily in season'
 

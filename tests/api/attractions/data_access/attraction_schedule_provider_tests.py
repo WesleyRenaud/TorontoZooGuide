@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
@@ -8,24 +9,25 @@ from api.attractions.data_access.attraction_schedule_provider import AttractionS
 from api.attractions.data_access.attraction_schedule_record import AttractionScheduleRecord
 from api.attractions.scheduling.attraction_opening_schedule import AttractionOpeningSchedule
 from api.attractions.scheduling.attraction_schedule_override import AttractionScheduleOverride
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
-DATE_2026_06_14 = '2026-06-14'
-DATE_2026_06_15 = '2026-06-15'
-DATE_2026_07_01 = '2026-07-01'
-DATE_2026_07_15 = '2026-07-15'
-DATE_2026_07_31 = '2026-07-31'
-DATE_2026_08_01 = '2026-08-01'
-DATE_2026_08_31 = '2026-08-31'
+DATE_2026_06_14 = DateValues.date_key_string( date( 2026, 6, 14 ) )
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
+DATE_2026_07_01 = DateValues.date_key_string( date( 2026, 7, 1 ) )
+DATE_2026_07_15 = DateValues.date_key_string( date( 2026, 7, 15 ) )
+DATE_2026_07_31 = DateValues.date_key_string( date( 2026, 7, 31 ) )
+DATE_2026_08_01 = DateValues.date_key_string( date( 2026, 8, 1 ) )
+DATE_2026_08_31 = DateValues.date_key_string( date( 2026, 8, 31 ) )
 SPECIAL_OPEN_DAY = 'Special open day.'
 UPDATED_SUMMER_HOURS = 'Updated summer hours.'
 
 ATTRACTION = 'Kids Zoo'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Summer hours.'
-OVERRIDE_START = '2026-06-10'
-OVERRIDE_END = '2026-06-12'
+OVERRIDE_START = DateValues.date_key_string( date( 2026, 6, 10 ) )
+OVERRIDE_END = DateValues.date_key_string( date( 2026, 6, 12 ) )
 OVERRIDE_MESSAGE = 'Closed for private event.'
 
 ATTRACTION_SCHEDULE_SCHEMA = """

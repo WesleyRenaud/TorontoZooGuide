@@ -34,6 +34,7 @@ import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelpe
 import {
    TransportationScheduleItemKey,
 } from '../../../../scripts/itinerary/selectors/transportationSelector/transportationScheduleItemKey.js';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICAN_LION = 'African Lion';
 const AMUR_TIGER = 'Amur Tiger';
@@ -44,7 +45,7 @@ const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
 const TIME_11_00 = '11:00';
 const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
 
-const visitDate = '2026-06-15';
+const visitDate = VisitDateValidator.isoDateString(2026, 6, 15);
 const species = AMUR_TIGER;
 const exhibit = EURASIA_WILDS;
 

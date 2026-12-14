@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -16,7 +17,7 @@ from api.shared.enums.position import Position
 
 AMUR_TIGER = 'Amur Tiger'
 AUSTRALASIA_OUTDOOR = 'Australasia Outdoor'
-DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 EURASIA_WILDS = 'Eurasia Wilds'
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )

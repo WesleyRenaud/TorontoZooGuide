@@ -7,12 +7,13 @@ from api.giftshops.data_access.gift_shop_record import GiftShopRecord
 from api.giftshops.data_access.gift_shop_schedule_override_record import GiftShopScheduleOverrideRecord
 from api.giftshops.data_access.gift_shop_schedule_record import GiftShopScheduleRecord
 from api.giftshops.domain.gift_shop_builder import GiftShopBuilder
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.schedule_status import ScheduleStatus
 from api.shared.opening_schedule_visit_context import OpeningScheduleVisitContext
 from api.shared.peak_months import PeakMonths
 
-DATE_2026_06_01 = '2026-06-01'
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
 THE_ZOOTIQUE_IS_CLOSED_FOR_THE_SEASON = 'The Zootique is closed for the season.'
 
 GIFT_SHOP_NAME = 'Zootique'
@@ -54,7 +55,7 @@ def _schedule_record( **overrides: object ) -> GiftShopScheduleRecord:
    values: dict[ str, object ] = {
       'gift_shop': GIFT_SHOP_NAME,
       'schedule_start_date': DATE_2026_06_01,
-      'schedule_end_date': '2026-06-30',
+      'schedule_end_date': DateValues.date_key_string( date( 2026, 6, 30 ) ),
       'monday': False,
       'tuesday': False,
       'wednesday': False,
@@ -73,8 +74,8 @@ def _schedule_record( **overrides: object ) -> GiftShopScheduleRecord:
 def _override_record( **overrides: object ) -> GiftShopScheduleOverrideRecord:
    values: dict[ str, object ] = {
       'gift_shop': GIFT_SHOP_NAME,
-      'override_start_date': '2026-06-20',
-      'override_end_date': '2026-06-21',
+      'override_start_date': DateValues.date_key_string( date( 2026, 6, 20 ) ),
+      'override_end_date': DateValues.date_key_string( date( 2026, 6, 21 ) ),
       'is_closed': True,
       'override_message': CLOSURE_OVERRIDE_MESSAGE,
    }

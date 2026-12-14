@@ -31,7 +31,7 @@ ATTRACTIONS_CLOSED_FOR_THE_SEASON = 'Attractions closed for the season'
 CLOSURE_UPDATES = '>Closure Updates<'
 COCOA_FLOW = 'Cocoa Flow'
 COULD_NOT_FETCH_THE_PAGE = 'Could not fetch the page.'
-DATE_2027_01_01 = '2027-01-01'
+DATE_2027_01_01 = DateValues.date_key_string( date( 2027, 1, 1 ) )
 GIFT_SHOPS = '>Gift Shops<'
 GIFT_SHOPS_CLOSED_FOR_THE_SEASON = 'Gift shops closed for the season'
 GUARDIANS_TALKS = 'Guardians Talks'
@@ -132,17 +132,17 @@ def _run_main(
    return send_summary.main()
 
 
-CLEAR_REPORT = f"""Wild encounter schedule check for 2026-11-04. Booking dates compared from 2026-11-05 through 2027-12-09.
+CLEAR_REPORT = f"""Wild encounter schedule check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }. Booking dates compared from { DateValues.date_key_string( date( 2026, 11, 5 ) ) } through { DateValues.date_key_string( date( 2027, 12, 9 ) ) }.
 
 { CheckReport.category_line( 'checks.scheduledInAppOnly', 0 ) }
 
 { CheckReport.category_line( 'checks.scheduledOnWebsiteOnly', 0 ) }
 
-Seasonal off-display check for 2026-11-04. The seasonal curves are not ramping down, so off-display flags were not compared.
-Zoo Hours check for 2026-11-04.
+Seasonal off-display check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }. The seasonal curves are not ramping down, so off-display flags were not compared.
+Zoo Hours check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.
 
 { CheckReport.category_line( 'checks.websiteOnly', 1 ) }
-  2027-01-01 to 2027-03-12 (71 days): open 09:30, last admission 15:30, close 16:30
+  { DateValues.date_key_string( date( 2027, 1, 1 ) ) } to { DateValues.date_key_string( date( 2027, 3, 12 ) ) } (71 days): open 09:30, last admission 15:30, close 16:30
     Website: daily
 
 { CheckReport.category_line( 'checks.appOnly', 0 ) }
@@ -192,7 +192,7 @@ def Test_RenderHtml_TestAnimalCatalogAndOffDisplay_ExpectOneSection() -> None:
       { CheckReport.category_line( 'checks.offForSeasonAppOnly', 1 ) }
         Marabou Stork
 
-      Animal list check for 2026-11-04.
+      Animal list check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.
 
       { CheckReport.category_line( 'checks.websiteOnly', 1 ) }
         { AppStringProvider.format( 'format.middleDotPair', first='Capybara', second='Americas Pavilion' ) }
@@ -637,7 +637,7 @@ def Test_RenderHtml_TestOneErrorFixed_ExpectFixedHeadline() -> None:
    fixed = CheckReportParser.format_fixed_count( 1 )
    body = textwrap.dedent(
       f"""\
-      Zoo Hours check for 2026-11-04.
+      Zoo Hours check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.
 
       { CheckReport.category_line( 'checks.websiteOnly', 2 ) }
 
@@ -670,12 +670,12 @@ def Test_RenderHtml_TestFixedAndCatalogueMiss_ExpectGreenFixAndDangerMiss() -> N
    photo = AnimalDetailImage.source( AFRICA_SAVANNA, 'Tiger' )
    body = textwrap.dedent(
       f"""\
-      Seasonal off-display check for 2026-11-04.
+      Seasonal off-display check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.
 
       { CheckReport.category_line( 'checks.offForSeasonAppOnly', 1 ) }
         { AppStringProvider.format( 'format.middleDotPair', first='Warthog', second='Africa Savanna' ) }
 
-      Animal list check for 2026-11-04.
+      Animal list check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.
 
       { CheckReport.category_line( 'checks.websiteCatalogueNotInApp', 1 ) }
         { AppStringProvider.format( 'format.middleDotPair', first='Tiger', second='Africa Savanna' ) }
@@ -719,7 +719,7 @@ def Test_RenderHtml_TestIssues_ExpectStyledDetails() -> None:
    assert CheckReportParser.format_fixed_count( 0 ) not in html
    assert DateValues.format_display_weekday( date( 2026, 11, 4 ) ) in html
    assert ZOO_HOURS in html
-   assert '2027-01-01 to 2027-03-12' in html
+   assert f'{ DateValues.date_key_string( date( 2027, 1, 1 ) ) } to { DateValues.date_key_string( date( 2027, 3, 12 ) ) }' in html
    assert 'The seasonal curves are not ramping down' not in html
    assert CheckReport.text( 'checks.bookingDatesCompared' ) not in html
    assert ColorTokens.color( ColorToken.BRAND_PRIMARY ) in html
@@ -729,7 +729,7 @@ def Test_RenderHtml_TestIssues_ExpectStyledDetails() -> None:
 def Test_RenderHtml_TestClear_ExpectAllClear() -> None:
    body = textwrap.dedent(
       f"""\
-      Zoo Hours check for 2026-11-04.
+      Zoo Hours check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.
 
       { CheckReport.category_line( 'checks.websiteOnly', 0 ) }
 
@@ -753,7 +753,7 @@ def Test_RenderHtml_TestClear_ExpectAllClear() -> None:
 def Test_RenderHtml_TestFailure_ExpectCrash() -> None:
    with pytest.raises( RuntimeError ):
       CheckEmailRenderer.render_html(
-         'Zoo Hours check for 2026-11-04.\n\n'
+         f'Zoo Hours check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.\n\n'
          + CheckReportParser.format_error_count( 0 )
          + '\n',
          2,
@@ -811,7 +811,7 @@ def Test_SendSummary_TestMessage_ExpectLoginAndSend(
    monkeypatch.setattr( send_summary_module.smtplib, 'SMTP', FakeSmtp )
 
    send_summary.send_summary(
-      'Zoo Hours check for 2026-11-04.\n\n'
+      f'Zoo Hours check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.\n\n'
       + CheckReportParser.format_error_count( 2 )
       + '\n',
       1,
@@ -910,7 +910,7 @@ def Test_Main_TestSmtpFailure_ExpectExitCode2(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    output = _output_file(
       tmp_path,
-      'Zoo Hours check for 2026-11-04.\n\n'
+      f'Zoo Hours check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.\n\n'
       + CheckReportParser.format_error_count( 0 )
       + '\n',
    )
@@ -933,7 +933,7 @@ def Test_Main_TestPreview_ExpectOpenedHtml(
       send_summary,
       'run_check',
       lambda: CheckRun(
-         'Zoo Hours check for 2026-11-04.\n\n'
+         f'Zoo Hours check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.\n\n'
          + CheckReportParser.format_fixed_count( 0 )
          + '\n\n'
          + CheckReportParser.format_error_count( 0 )
@@ -966,7 +966,7 @@ def Test_Main_TestSentSummary_ExpectExitCode0(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    output = _output_file(
       tmp_path,
-      'Zoo Hours check for 2026-11-04.\n\ndetail\n\n'
+      f'Zoo Hours check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.\n\ndetail\n\n'
       + CheckReportParser.format_error_count( 0 )
       + '\n',
    )
@@ -1027,7 +1027,7 @@ def Test_Main_TestNoArgs_ExpectCheckEmailed(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    summary = CheckReportParser.format_detected( 2, 1 )
    report = (
-      'Zoo Hours check for 2026-11-04.\n\n'
+      f'Zoo Hours check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.\n\n'
       + CheckReportParser.format_fixed_count( 1 )
       + '\n\n'
       + CheckReportParser.format_error_count( 1 )

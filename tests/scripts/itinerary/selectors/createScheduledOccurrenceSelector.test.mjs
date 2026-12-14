@@ -22,6 +22,7 @@ import {
 import { StorageKeys } from '../../../../scripts/itinerary/storageKeys.js';
 import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const AMERICAS_PAVILION = 'Americas Pavilion';
 const NEW_WORLD_PRIMATES = 'New World Primates';
@@ -150,7 +151,7 @@ test('Test_CreateScheduledOccurrenceSelectorController_TestConfig_ExpectFactoryA
       `${primaryValue}|${timeRange}`
    );
    ScheduledOccurrenceTimeModel.buildScheduledOccurrenceTimeRange = (row) => row.start_time;
-   ItinerarySearchContext.getItineraryDateSearchContext = () => ({ date: '2026-01-01' });
+   ItinerarySearchContext.getItineraryDateSearchContext = () => ({ date: VisitDateValidator.isoDateString(2026, 1, 1) });
 
    using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = originalCreate;

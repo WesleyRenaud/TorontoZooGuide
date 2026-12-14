@@ -23,7 +23,7 @@ from api.shared.enums.position import Position
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 AFRICA_SAVANNA = 'Africa Savanna'
-DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station'
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )

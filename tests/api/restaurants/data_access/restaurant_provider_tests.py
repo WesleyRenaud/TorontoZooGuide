@@ -1,16 +1,18 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
 from api.restaurants.data_access.restaurant_provider import RestaurantProvider
 from api.restaurants.domain.restaurant_menu_link import RestaurantMenuLink
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.peak_months import PeakMonths
 
-DATE_2026_06_01 = '2026-06-01'
-DATE_2026_07_04 = '2026-07-04'
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
+DATE_2026_07_04 = DateValues.date_key_string( date( 2026, 7, 4 ) )
 NEAR_ENTRANCE = 'Near Entrance'
 SPECIAL_HOURS = 'Special hours'
 WEEKENDS_AND_HOLIDAYS = 'Weekends and holidays'

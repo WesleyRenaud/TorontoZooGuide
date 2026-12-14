@@ -7,6 +7,7 @@ import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/o
 import { RestroomOpenController } from '../../../../../scripts/consoleOperations/restrooms/controllers/restroomOpenController.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
 const NEAR_CAFE = 'Near Cafe';
 
@@ -41,7 +42,7 @@ test('Test_CreateRestroomOpenController_TestWiring_ExpectLoadOptions', () => {
 
 test('Test_CreateRestroomOpenController_TestSubmitOpenStatus_ExpectPayload', async () => {
    const restroom = NEAR_CAFE;
-   const endDate = '2026-07-01';
+   const endDate = VisitDateValidator.isoDateString(2026, 7, 1);
    const capture = _captureOpenForm();
    const originalSet = ConsoleOperationsClient.setRestroomOpen;
    ConsoleOperationsClient.setRestroomOpen = async (payload) => payload;

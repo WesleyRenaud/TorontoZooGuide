@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.shared.api_error_response_applier import ApiErrorResponseApplier
@@ -36,7 +37,7 @@ def Test_ApplyFailure_TestOperationFailure_ExpectAppliesFailureFields() -> None:
       params={
          'talk': AFRICAN_LION,
          'location': AFRICA_SAVANNA,
-         'date': '2026-06-20',
+         'date': DateValues.date_key_string( date( 2026, 6, 20 ) ),
          'talkTime': DateValues.display_time_string( time( 15, 0 ) ),
       } )
 

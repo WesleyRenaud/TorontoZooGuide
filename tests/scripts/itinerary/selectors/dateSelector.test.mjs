@@ -165,7 +165,7 @@ test('Test_CreateItineraryDateSelectorController_TestShowAgainAfterNext_ExpectSe
 
 test('Test_CreateItineraryDateSelectorController_TestStoredDate_ExpectStoredOverPickerFloor', () => {
    const mountEl = createDomNode('div', 'wizard-mount');
-   const storedDate = '2026-06-18';
+   const storedDate = VisitDateValidator.isoDateString(2026, 6, 18);
    DraftStore.setStoredItineraryDate(storedDate);
    const controller = _createController({
       mountEl,

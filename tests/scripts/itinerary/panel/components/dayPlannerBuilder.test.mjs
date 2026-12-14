@@ -30,6 +30,7 @@ import {
    WildEncounterScheduleItemKey,
 } from '../../../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterScheduleItemKey.js';
 import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleItemKind.js';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICAN_LION_AFRICA_SAVANNA = 'African Lion||Africa Savanna';
@@ -38,8 +39,8 @@ const AFRICA_ZOOMOBILE_STATION = 'Africa Zoomobile Station';
 const AMUR_TIGER = 'Amur Tiger';
 const CANADIAN_DOMAIN = 'Canadian Domain';
 const CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station';
-const DATE_2026_06_15 = '2026-06-15';
-const DATE_2026_06_20 = '2026-06-20';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
+const DATE_2026_06_20 = VisitDateValidator.isoDateString(2026, 6, 20);
 const EURASIA_WILDS = 'Eurasia Wilds';
 const EURASIA_ZOOMOBILE_STATION = 'Eurasia Zoomobile Station';
 const MAIN_STATION = 'Main Station';
@@ -848,7 +849,7 @@ test('Test_Scheduled_TestScheduledPureTransportationTimelineMenuOmitsUnschedule_
 test('Test_Pre_TestPreOpenWildEncounterKeepsItsStartSlot_ExpectOk', () => {
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-07-06',
+         date: VisitDateValidator.isoDateString(2026, 7, 6),
          openTime: TIME_09_30,
          lastAdmissionTime: TIME_17_00,
          closeTime: TIME_18_00,

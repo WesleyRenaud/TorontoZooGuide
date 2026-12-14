@@ -6,6 +6,7 @@ from datetime import timedelta
 from typing import cast
 from typing import NamedTuple
 
+from api.shared.date_values import DateValues
 from api.shared.opening_schedule_conflict_delete_enclosed_trimmer import OpeningScheduleConflictDeleteEnclosedTrimmer
 from api.shared.opening_schedule_conflict_shorten_end_trimmer import OpeningScheduleConflictShortenEndTrimmer
 from api.shared.opening_schedule_conflict_shorten_start_trimmer import OpeningScheduleConflictShortenStartTrimmer
@@ -14,9 +15,9 @@ from api.shared.opening_schedule_conflict_trimmer import OpeningScheduleConflict
 from api.shared.opening_schedule_date_resolver import OpeningScheduleDateResolver
 from api.types import Types
 
-DATE_2026_06_01 = '2026-06-01'
-DATE_2026_06_15 = '2026-06-15'
-DATE_2026_06_30 = '2026-06-30'
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
+DATE_2026_06_30 = DateValues.date_key_string( date( 2026, 6, 30 ) )
 
 class ScheduleDates( NamedTuple ):
    start_date: str | None
@@ -174,8 +175,8 @@ def Test_SplitWrapTrimmer_TestConflictWrapsNewSchedule_ExpectSplitAroundNewRange
 
 def Test_ConflictTrimmer_TestEnclosedConflict_ExpectDeletePath() -> None:
    conflict = SampleConflict(
-      schedule_start_date='2026-06-10',
-      schedule_end_date='2026-06-20' )
+      schedule_start_date=DateValues.date_key_string( date( 2026, 6, 10 ) ),
+      schedule_end_date=DateValues.date_key_string( date( 2026, 6, 20 ) ) )
    schedule = SampleSchedule(
       start_date=DATE_2026_06_01,
       end_date=DATE_2026_06_30 )

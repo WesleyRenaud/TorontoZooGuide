@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -15,8 +16,8 @@ KANGAROO = 'Kangaroo'
 OTTER = 'Otter'
 ENCOUNTER_TIME = DateValues.display_time_string( time( 15, 30 ) )
 SECOND_ENCOUNTER_TIME = DateValues.display_time_string( time( 11, 0 ) )
-CANCELLATION_DATE = '2026-06-15'
-OTHER_DATE = '2026-06-20'
+CANCELLATION_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
+OTHER_DATE = DateValues.date_key_string( date( 2026, 6, 20 ) )
 
 CANCELLATION_PROVIDER_SCHEMA = """
 CREATE TABLE WildEncounterCancellation (

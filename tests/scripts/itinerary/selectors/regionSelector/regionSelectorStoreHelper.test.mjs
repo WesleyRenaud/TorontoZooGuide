@@ -31,7 +31,7 @@ test('Test_ResolveAnimalsByExhibitQueryContext_TestMissingDate_ExpectBuiltContex
    const originalSearch = SearchContext.buildDateSearchContext;
    const originalToday = VisitDateValidator.getToday;
    const originalIso = VisitDateValidator.toISODate;
-   const isoDate = '2026-06-15';
+   const isoDate = VisitDateValidator.isoDateString(2026, 6, 15);
    const month = 'JUN';
    const day = 15;
    ItinerarySearchContext.getItineraryDateSearchContext = async () => ({ month: null, day: null });

@@ -3,12 +3,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
+from api.shared.date_values import DateValues
 from api.shared.enums.schedule_status import ScheduleStatus
 from api.shared.opening_schedule_status_resolver import OpeningScheduleStatusResolver
 
 AFRICA_RESTAURANT = 'Africa Restaurant'
-DATE_2026_01_01 = '2026-01-01'
-DATE_2026_06_01 = '2026-06-01'
+DATE_2026_01_01 = DateValues.date_key_string( date( 2026, 1, 1 ) )
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
 
 @dataclass
 class SampleOpeningScheduleRecord():
@@ -73,7 +74,7 @@ def Test_GroupRecordsByName_TestDuplicateNames_ExpectGroupedLists() -> None:
          holidays_only=False,
          schedule_message=None ),
       SampleOpeningScheduleRecord(
-         schedule_start_date='2026-02-01',
+         schedule_start_date=DateValues.date_key_string( date( 2026, 2, 1 ) ),
          schedule_end_date=None,
          monday=False,
          tuesday=True,
@@ -105,8 +106,8 @@ def Test_GetActiveOpeningScheduleStatus_TestNoSchedules_ExpectUnknown() -> None:
 
 def Test_GetActiveOpeningScheduleStatus_TestOutOfRangeDate_ExpectUnknown() -> None:
    out_of_range_schedule = SampleOpeningScheduleRecord(
-      schedule_start_date='2026-07-01',
-      schedule_end_date='2026-07-31',
+      schedule_start_date=DateValues.date_key_string( date( 2026, 7, 1 ) ),
+      schedule_end_date=DateValues.date_key_string( date( 2026, 7, 31 ) ),
       monday=True,
       tuesday=False,
       wednesday=False,

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 from typing import NamedTuple
 
@@ -10,6 +11,7 @@ from api.attractions.data_access.attraction_schedule_provider import AttractionS
 from api.attractions.data_access.attraction_schedule_record import AttractionScheduleRecord
 from api.attractions.scheduling.attraction_opening_schedule import AttractionOpeningSchedule
 from api.attractions.scheduling.attraction_schedule_conflict_resolver import AttractionScheduleConflictResolver
+from api.shared.date_values import DateValues
 from api.shared.opening_schedule_conflict_saver import OpeningScheduleConflictSaver
 from api.shared.opening_schedule_conflict_trimmer import OpeningScheduleConflictTrimmer
 from api.types import Types
@@ -25,8 +27,8 @@ class TrimCall( NamedTuple ):
 
 
 CAROUSEL = 'Conservation Carousel'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Seasonal hours.'
 
 

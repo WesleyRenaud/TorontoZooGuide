@@ -1,19 +1,21 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
 from api.restrooms.data_access.restroom_alert_provider import RestroomAlertProvider
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
-DATE_2026_07_01 = '2026-07-01'
-DATE_2026_07_15 = '2026-07-15'
+DATE_2026_07_01 = DateValues.date_key_string( date( 2026, 7, 1 ) )
+DATE_2026_07_15 = DateValues.date_key_string( date( 2026, 7, 15 ) )
 UPDATED_ALERT = 'Updated alert.'
 
 RESTROOM = 'Entrance Restroom'
-ALERT_START_DATE = '2026-06-01'
-ALERT_END_DATE = '2026-06-30'
+ALERT_START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+ALERT_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Paper towels unavailable.'
 
 RESTROOM_ALERT_SCHEMA = """

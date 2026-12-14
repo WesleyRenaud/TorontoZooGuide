@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date
+
 from api_test_support.json_handler_test_double import JsonHandlerTestDouble
 from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
@@ -12,6 +14,7 @@ from api.exhibits.controllers.exhibit_controller import ExhibitController
 from api.exhibits.coordinators.exhibit_coordinator import ExhibitCoordinator
 import api.http_request_handler as server
 import api.request_connection_provider as request_connection
+from api.shared.date_values import DateValues
 from api.shared.enums.api_error_type import ApiErrorType
 from api.shared.enums.position import Position
 from api.types import Types
@@ -25,8 +28,8 @@ OTHER_ANIMAL_NAME = 'Amur Tiger'
 VISIT_MONTH = 'June'
 VISIT_DAY = 15
 VISIT_YEAR = 2026
-CLOSURE_START_DATE = '2026-06-01'
-CLOSURE_END_DATE = '2026-06-30'
+CLOSURE_START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+CLOSURE_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 CLOSURE_MESSAGE = 'Closed.'
 
 

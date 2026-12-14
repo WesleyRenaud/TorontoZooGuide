@@ -6,12 +6,13 @@ import { DraftStore } from '../../../scripts/itinerary/draftStore.js';
 import { ScheduleItemKeySeparator } from '../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { createLocalStorageMock } from '../helpers/localStorageMock.mjs';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICAN_PENGUIN = 'African Penguin';
 const AFRICA_SAVANNA = 'Africa Savanna';
 const AMUR_TIGER = 'Amur Tiger';
-const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 
 function _toLocalISODate(date) {
    const year = date.getFullYear();

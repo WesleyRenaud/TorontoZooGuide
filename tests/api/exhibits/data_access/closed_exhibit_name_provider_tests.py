@@ -1,15 +1,17 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
 from api.exhibits.data_access.closed_exhibit_name_provider import ClosedExhibitNameProvider
+from api.shared.date_values import DateValues
 
-DATE_2026_09_01 = '2026-09-01'
-DATE_2026_09_30 = '2026-09-30'
+DATE_2026_09_01 = DateValues.date_key_string( date( 2026, 9, 1 ) )
+DATE_2026_09_30 = DateValues.date_key_string( date( 2026, 9, 30 ) )
 
-TODAY = '2026-09-16'
+TODAY = DateValues.date_key_string( date( 2026, 9, 16 ) )
 SAVANNA = 'Africa Savanna'
 EURASIA = 'Eurasia Wilds'
 KIDS_ZOO = 'Kids Zoo'
@@ -89,8 +91,8 @@ def Test_FetchClosedExhibitNames_TestCurrentAndFuture_ExpectDistinctSortedExhibi
       closed_exhibit_name_conn,
       exhibit=EURASIA,
       is_closed=1,
-      start_date='2026-10-01',
-      end_date='2026-10-15' )
+      start_date=DateValues.date_key_string( date( 2026, 10, 1 ) ),
+      end_date=DateValues.date_key_string( date( 2026, 10, 15 ) ) )
 
    closed_exhibit_names = ClosedExhibitNameProvider.fetch_closed_exhibit_names(
       closed_exhibit_name_conn,
@@ -106,8 +108,8 @@ def Test_FetchClosedExhibitNames_TestExpired_ExpectExcluded(
       closed_exhibit_name_conn,
       exhibit=SAVANNA,
       is_closed=1,
-      start_date='2026-08-01',
-      end_date='2026-09-15' )
+      start_date=DateValues.date_key_string( date( 2026, 8, 1 ) ),
+      end_date=DateValues.date_key_string( date( 2026, 9, 15 ) ) )
 
    closed_exhibit_names = ClosedExhibitNameProvider.fetch_closed_exhibit_names(
       closed_exhibit_name_conn,

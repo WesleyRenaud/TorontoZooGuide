@@ -22,15 +22,15 @@ from tools.checks.viewing_alert_sentence import ViewingAlertSentence
 from tools.checks.viewing_alert_sentence_builder import ViewingAlertSentenceBuilder
 
 AFRICA_SAVANNA = 'Africa Savanna'
-DATE_2026_05_02 = '2026-05-02'
-DATE_2026_05_08 = '2026-05-08'
-DATE_2026_07_09 = '2026-07-09'
-DATE_2026_11_01 = '2026-11-01'
-DATE_2026_11_12 = '2026-11-12'
-DATE_2026_11_13 = '2026-11-13'
-DATE_2026_12_09 = '2026-12-09'
-DATE_2026_12_13 = '2026-12-13'
-DATE_2026_12_14 = '2026-12-14'
+DATE_2026_05_02 = DateValues.date_key_string( date( 2026, 5, 2 ) )
+DATE_2026_05_08 = DateValues.date_key_string( date( 2026, 5, 8 ) )
+DATE_2026_07_09 = DateValues.date_key_string( date( 2026, 7, 9 ) )
+DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
+DATE_2026_11_12 = DateValues.date_key_string( date( 2026, 11, 12 ) )
+DATE_2026_11_13 = DateValues.date_key_string( date( 2026, 11, 13 ) )
+DATE_2026_12_09 = DateValues.date_key_string( date( 2026, 12, 9 ) )
+DATE_2026_12_13 = DateValues.date_key_string( date( 2026, 12, 13 ) )
+DATE_2026_12_14 = DateValues.date_key_string( date( 2026, 12, 14 ) )
 EURASIA_WILDS = 'Eurasia Wilds'
 INDO_MALAYA_PAVILION = 'Indo-Malaya Pavilion'
 OLD_SENTENCE = 'Old sentence.'
@@ -167,11 +167,11 @@ def insert_home( path: Path, species: str, exhibit: str ) -> None:
 def insert_away( path: Path, species: str, exhibit: str ) -> None:
    connection = sqlite3.connect( path )
    connection.execute(
-      """   INSERT INTO AnimalStatus (
+      f"""   INSERT INTO AnimalStatus (
                SPECIES, EXHIBIT, IS_OFF_DISPLAY, OFF_DISPLAY_FOR_SEASON,
                VIEWING_SCOPE, OFF_DISPLAY_START, OFF_DISPLAY_END,
                CLOSURE_UPDATE_TITLE, CLOSURE_UPDATE_START
-            ) VALUES (?, ?, 1, 0, '', '2026-11-01', '2026-11-30', NULL, NULL)
+            ) VALUES (?, ?, 1, 0, '', '{ DateValues.date_key_string( date( 2026, 11, 1 ) ) }', '{ DateValues.date_key_string( date( 2026, 11, 30 ) ) }', NULL, NULL)
       """,
       ( species, exhibit ),
    )
@@ -820,13 +820,13 @@ def Test_CheckSchedules_TestIndoorEnclosure_ExpectOnlyThatHabitat(
       """
    )
    connection.execute(
-      """   INSERT INTO AnimalStatus (
+      f"""   INSERT INTO AnimalStatus (
                SPECIES, EXHIBIT, IS_OFF_DISPLAY, OFF_DISPLAY_FOR_SEASON,
                VIEWING_SCOPE, OFF_DISPLAY_START, OFF_DISPLAY_END,
                CLOSURE_UPDATE_TITLE, CLOSURE_UPDATE_START
             ) VALUES (
                'Sumatran Orangutan', 'Indo-Malaya Pavilion', 1, 0,
-               'Indoor', '2026-11-01', '2026-11-30', NULL, NULL
+               'Indoor', '{ DateValues.date_key_string( date( 2026, 11, 1 ) ) }', '{ DateValues.date_key_string( date( 2026, 11, 30 ) ) }', NULL, NULL
             )
       """
    )

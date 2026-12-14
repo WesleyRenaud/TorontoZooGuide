@@ -5,10 +5,11 @@ import sqlite3
 
 import pytest
 
+from api.shared.date_values import DateValues
 from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.transportation_active_route_provider import TransportationActiveRouteProvider
 
-DATE_2026_01_01 = '2026-01-01'
+DATE_2026_01_01 = DateValues.date_key_string( date( 2026, 1, 1 ) )
 
 TRANSPORTATION_ACTIVE_ROUTE_PROVIDER_SCHEMA = """
 CREATE TABLE TransportationRoute (
@@ -137,7 +138,7 @@ def Test_FetchActiveTransportationRoute_TestExpiredOnly_ExpectNone(
             )
             VALUES ( ?, ?, ?, ? );
       """,
-      ( TransportationName.ZOOMOBILE, DATE_2026_01_01, '2026-03-31', WINTER ),
+      ( TransportationName.ZOOMOBILE, DATE_2026_01_01, DateValues.date_key_string( date( 2026, 3, 31 ) ), WINTER ),
    )
    transportation_active_route_provider_conn.commit()
 
@@ -162,7 +163,7 @@ def Test_FetchActiveTransportationRoute_TestOpenEndedAndNewerStart_ExpectNewestR
       """,
       [
          ( TransportationName.ZOOMOBILE, DATE_2026_01_01, None, WINTER ),
-         ( TransportationName.ZOOMOBILE, '2026-06-01', '2026-08-31', SUMMER ),
+         ( TransportationName.ZOOMOBILE, DateValues.date_key_string( date( 2026, 6, 1 ) ), DateValues.date_key_string( date( 2026, 8, 31 ) ), SUMMER ),
       ],
    )
    transportation_active_route_provider_conn.commit()

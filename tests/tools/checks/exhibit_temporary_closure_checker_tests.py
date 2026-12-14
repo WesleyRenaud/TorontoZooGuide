@@ -7,19 +7,20 @@ from typing import NamedTuple
 
 import pytest
 
+from api.shared.date_values import DateValues
 from tools.checks.check_report import CheckReport
 from tools.checks.exhibit_temporary_closure_checker import ExhibitTemporaryClosureChecker
 from tools.checks.website_page import WebsitePage
 
 AMERICAS_PAVILION = 'Americas Pavilion'
 CANADIAN_DOMAIN = 'Canadian Domain'
-DATE_2026_10_01 = '2026-10-01'
-DATE_2026_11_01 = '2026-11-01'
-DATE_2026_11_10 = '2026-11-10'
-DATE_2026_11_18 = '2026-11-18'
-DATE_2026_11_30 = '2026-11-30'
-DATE_2026_12_18 = '2026-12-18'
-DATE_2027_03_31 = '2027-03-31'
+DATE_2026_10_01 = DateValues.date_key_string( date( 2026, 10, 1 ) )
+DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
+DATE_2026_11_10 = DateValues.date_key_string( date( 2026, 11, 10 ) )
+DATE_2026_11_18 = DateValues.date_key_string( date( 2026, 11, 18 ) )
+DATE_2026_11_30 = DateValues.date_key_string( date( 2026, 11, 30 ) )
+DATE_2026_12_18 = DateValues.date_key_string( date( 2026, 12, 18 ) )
+DATE_2027_03_31 = DateValues.date_key_string( date( 2027, 3, 31 ) )
 NOVEMBER_10_15 = 'November 10-15'
 THE_AMERICAS_PAVILION_WILL_BE_CLOSED_FOR_MAINTENAN = 'The Americas Pavilion will be closed for maintenance.'
 THE_CANADIAN_DOMAIN_IS_CLOSED_DUE_TO_CURRENT_WEATH = 'The Canadian Domain is closed due to current weather conditions.'
@@ -197,8 +198,8 @@ def Test_CheckSchedules_TestNamedRange_ExpectThatRange(
          AMERICAS_PAVILION,
          1,
          'The Americas Pavilion will be closed from Monday, March 23rd until Friday, March 27th due to maintenance.',
-         '2026-03-23',
-         '2026-03-27',
+         DateValues.date_key_string( date( 2026, 3, 23 ) ),
+         DateValues.date_key_string( date( 2026, 3, 27 ) ),
          0,
       ),
    ]
@@ -214,17 +215,17 @@ def Test_CheckSchedules_TestMidMonthNotice_ExpectRollingEndUntilRemoved(
    html = page( [ box( 'Monday, November 30 - Mid-December (Subject to Change)', message ) ] )
 
    assert check( database_path, html, date( 2026, 11, 25 ), monkeypatch ) == 0
-   assert status( database_path )[ 0 ][ 3 : 5 ] == ( DATE_2026_11_30, '2026-12-15' )
+   assert status( database_path )[ 0 ][ 3 : 5 ] == ( DATE_2026_11_30, DateValues.date_key_string( date( 2026, 12, 15 ) ) )
 
    assert check( database_path, html, date( 2026, 12, 3 ), monkeypatch ) == 0
    assert CheckReport.fixed_count == 0
 
    assert check( database_path, html, date( 2026, 12, 10 ), monkeypatch ) == 0
-   assert status( database_path )[ 0 ][ 3 : 5 ] == ( DATE_2026_11_30, '2026-12-17' )
+   assert status( database_path )[ 0 ][ 3 : 5 ] == ( DATE_2026_11_30, DateValues.date_key_string( date( 2026, 12, 17 ) ) )
 
    assert check( database_path, page( [] ), date( 2026, 12, 11 ), monkeypatch ) == 0
    assert status( database_path )[ 0 ] == ExhibitClosureStatus(
-      AMERICAS_PAVILION, 0, None, DATE_2026_11_30, '2026-12-10', 0,
+      AMERICAS_PAVILION, 0, None, DATE_2026_11_30, DateValues.date_key_string( date( 2026, 12, 10 ) ), 0,
    )
 
 
@@ -252,7 +253,7 @@ def Test_CheckSchedules_TestPostedExpiredNotice_ExpectPublishedEndDate(
 
    assert check( database_path, html, TODAY, monkeypatch ) == 0
    assert CheckReport.fixed_count == 1
-   assert status( database_path )[ 0 ][ 3 : 5 ] == ( DATE_2026_11_10, '2026-11-15' )
+   assert status( database_path )[ 0 ][ 3 : 5 ] == ( DATE_2026_11_10, DateValues.date_key_string( date( 2026, 11, 15 ) ) )
 
 
 def Test_CheckSchedules_TestNameUsedForSomethingElse_ExpectNoClosure(
@@ -300,7 +301,7 @@ def Test_CheckSchedules_TestMissingNotice_ExpectOpened(
          0,
          None,
          DATE_2026_11_01,
-         '2026-11-17',
+         DateValues.date_key_string( date( 2026, 11, 17 ) ),
          0,
       ),
    ]

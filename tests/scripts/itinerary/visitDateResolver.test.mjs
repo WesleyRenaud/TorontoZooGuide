@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { VisitDateResolver } from '../../../scripts/itinerary/visitDateResolver.js';
 
 import { makeNoonDate } from '../helpers/visitDateMock.mjs';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 const TIME_19_00 = '19:00';
 const today = makeNoonDate(2026, 5, 15);
@@ -51,7 +52,7 @@ test('Test_ResolveEarliestSelectableVisitDateNoon_TestHoursFail_ExpectToday', as
 
 
 test('Test_ResolveEffectiveItineraryHoursDateIso_TestItineraryDate_ExpectPreferred', async () => {
-   const date = '2026-06-20';
+   const date = VisitDateValidator.isoDateString(2026, 6, 20);
 
    const result = await VisitDateResolver.resolveEffectiveItineraryHoursDateIso({
       date: ` ${date} `,
@@ -62,7 +63,7 @@ test('Test_ResolveEffectiveItineraryHoursDateIso_TestItineraryDate_ExpectPreferr
 
 
 test('Test_ResolveEffectiveItineraryHoursDateIso_TestStoredDraft_ExpectUsed', async () => {
-   const date = '2026-06-18';
+   const date = VisitDateValidator.isoDateString(2026, 6, 18);
 
    const result = await VisitDateResolver.resolveEffectiveItineraryHoursDateIso(
       {},
@@ -76,7 +77,7 @@ test('Test_ResolveEffectiveItineraryHoursDateIso_TestStoredDraft_ExpectUsed', as
 
 
 test('Test_ResolveEffectiveItineraryHoursDateIso_TestNoDates_ExpectEarliest', async () => {
-   const date = '2026-06-16';
+   const date = VisitDateValidator.isoDateString(2026, 6, 16);
 
    const result = await VisitDateResolver.resolveEffectiveItineraryHoursDateIso(
       {},

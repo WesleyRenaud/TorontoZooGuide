@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -10,8 +11,8 @@ from api.guardians.occurrences.guardians_talk_occurrence_input import GuardiansT
 from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
-DATE_2026_06_10 = '2026-06-10'
-DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_10 = DateValues.date_key_string( date( 2026, 6, 10 ) )
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 
 TALK_NAME = 'African Lion'
 LOCATION = 'Africa Savanna'
@@ -20,10 +21,10 @@ Y_COORD = 2.5
 MAXIMUM_DURATION = 20
 TALK_TIME = DateValues.display_time_string( time( 11, 0 ) )
 SECOND_TALK_TIME = DateValues.display_time_string( time( 14, 0 ) )
-OCCURRENCE_DATE = '2026-06-15'  # Monday
-WEEKEND_DATE = '2026-06-13'  # Saturday
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+OCCURRENCE_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )  # Monday
+WEEKEND_DATE = DateValues.date_key_string( date( 2026, 6, 13 ) )  # Saturday
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 
 OCCURRENCE_PROVIDER_SCHEMA = """
 PRAGMA foreign_keys=OFF;
@@ -238,7 +239,7 @@ def Test_OccurrenceExists_TestScheduleOutsideDateRange_ExpectFalse(
       occurrence_provider_conn,
       TALK_NAME,
       LOCATION,
-      '2026-07-15',
+      DateValues.date_key_string( date( 2026, 7, 15 ) ),
       TALK_TIME,
       enclosure_name=None )
 
@@ -351,7 +352,7 @@ def Test_FetchOccurrenceRecords_TestDateRange_ExpectOrderedMatchingRows(
       talk_time=TALK_TIME )
    _insert_occurrence(
       occurrence_provider_conn,
-      occurrence_date='2026-07-01',
+      occurrence_date=DateValues.date_key_string( date( 2026, 7, 1 ) ),
       talk_time=TALK_TIME )
    occurrence_provider_conn.commit()
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.itinerary.domain.itinerary_adjustment import ItineraryAdjustment
@@ -15,7 +16,8 @@ from api.shared.enums import ItineraryErrorType
 from api.shared.itinerary_config_builder import ItineraryConfigBuilder
 
 
-VISIT_DATE = '2026-06-15'
+VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
+DATE_2026_06_22 = DateValues.date_key_string( date( 2026, 6, 22 ) )
 
 ARRIVAL_ADJUSTMENT = ItineraryAdjustment(
    type=ItineraryAdjustmentType.ARRIVAL_TIME_ADJUSTED,
@@ -41,7 +43,7 @@ def Test_ToDict_TestMinimalResult_ExpectStatusAndItinerary() -> None:
 
 
 def Test_ToDict_TestResultWithAdjustment_ExpectAdjustments() -> None:
-   date = '2026-06-22'
+   date = DATE_2026_06_22
    arrival_time = DateValues.display_time_string( time( 9, 30 ) )
    result = ItinerarySaveResult(
       itinerary=Itinerary(

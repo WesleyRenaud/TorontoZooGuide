@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
@@ -7,9 +8,10 @@ import pytest
 from api.animals.data_access.animal_off_display_record import AnimalOffDisplayRecord
 from api.animals.data_access.animal_status_provider import AnimalStatusProvider
 from api.animals.domain.animal_viewing_scope import AnimalViewingScope
+from api.shared.date_values import DateValues
 
-DATE_2026_07_01 = '2026-07-01'
-DATE_2026_07_15 = '2026-07-15'
+DATE_2026_07_01 = DateValues.date_key_string( date( 2026, 7, 1 ) )
+DATE_2026_07_15 = DateValues.date_key_string( date( 2026, 7, 15 ) )
 FEMALE_HERD_2 = 'Female Herd'
 MALE_HERD_2 = 'Male Herd'
 MALE_PADDOCK_CLOSED = 'Male paddock closed.'
@@ -17,8 +19,8 @@ SAVANNA_RENO = 'Savanna reno'
 
 SPECIES = 'Wood Bison'
 EXHIBIT = 'Canadian Domain'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Temporarily off display.'
 MALE_HERD = AnimalViewingScope.from_enclosure_name( MALE_HERD_2 )
 FEMALE_HERD = AnimalViewingScope.from_enclosure_name( FEMALE_HERD_2 )

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.itinerary.scheduling.core.time_block import TimeBlock
@@ -97,7 +98,7 @@ def Test_CollectFromItinerary_TestDeletedWildEncounter_ExpectSkipped() -> None:
       end_time=DateValues.display_time_string( time( 13, 45 ) ),
       is_deleted=True )
    itinerary = Itinerary(
-      date='2026-06-15',
+      date=DateValues.date_key_string( date( 2026, 6, 15 ) ),
       selected_exhibits=[],
       animals=[],
       attractions=[],

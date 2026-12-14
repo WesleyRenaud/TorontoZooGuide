@@ -6,14 +6,15 @@ import { Strings } from '../../../scripts/strings.js';
 import { VisitDateFormatter } from '../../../scripts/visitDates/visitDateFormatter.js';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
 const TIME_5_00_PM = ZooClockTimeHelper.displayString(17, 0);
 
 installDomTestHooks();
 
-const _TODAY_ISO = '2026-10-25';
-const _LATER_ISO = '2026-10-27';
+const _TODAY_ISO = VisitDateValidator.isoDateString(2026, 10, 25);
+const _LATER_ISO = VisitDateValidator.isoDateString(2026, 10, 27);
 const _OPEN = ZooClockTimeHelper.displayString(9, 30);
 const _CLOSE = ZooClockTimeHelper.displayString(18, 0);
 

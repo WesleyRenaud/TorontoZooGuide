@@ -9,6 +9,7 @@ from api.animals.domain.animal_viewability_builder import AnimalViewabilityBuild
 from api.animals.domain.indoor_outdoor_viewing_visibility_builder import IndoorOutdoorViewingVisibilityBuilder
 from api.app_string_provider import AppStringProvider
 from api.models import Animal
+from api.shared.date_values import DateValues
 from api.shared.enums import EnclosureType
 from api.shared.enums import ScheduleStatus
 from api.shared.weather import Weather
@@ -24,8 +25,8 @@ CLOSED_MESSAGE = 'Closed.'
 SEASONALLY_OFF_DISPLAY_MESSAGE = 'Seasonally unavailable.'
 EXHIBIT_LIKELY_CLOSED_MESSAGE = 'Exhibit likely closed.'
 SPECIES_LIKELY_OFF_DISPLAY_MESSAGE = 'Species likely off display.'
-SCHEDULE_START_DATE = '2026-06-01'
-SCHEDULE_END_DATE = '2026-06-30'
+SCHEDULE_START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+SCHEDULE_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 DAILY_START_TIME = '09:00'
 DAILY_END_TIME = '11:00'
 SPECIES = 'African Lion'

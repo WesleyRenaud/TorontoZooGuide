@@ -1,16 +1,18 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
 from api.restrooms.data_access.restroom_provider import RestroomProvider
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
-DATE_2026_06_01 = '2026-06-01'
-DATE_2026_06_10 = '2026-06-10'
-DATE_2026_06_20 = '2026-06-20'
-DATE_2026_06_30 = '2026-06-30'
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
+DATE_2026_06_10 = DateValues.date_key_string( date( 2026, 6, 10 ) )
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
+DATE_2026_06_30 = DateValues.date_key_string( date( 2026, 6, 30 ) )
 LIMITED_STALLS = 'Limited stalls.'
 OUT_OF_ORDER = 'Out of order.'
 

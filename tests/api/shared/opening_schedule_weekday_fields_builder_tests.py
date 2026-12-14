@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+from datetime import date
+
+from api.shared.date_values import DateValues
 from api.shared.opening_schedule_weekday_fields_builder import OpeningScheduleWeekdayFieldsBuilder
 
 
 LOCATION_NAME = 'Beavertails'
-START_DATE = '2026-06-01'
-END_DATE = '2026-09-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 9, 30 ) )
 CUSTOM_MESSAGE = 'Closed on weekdays this season.'
 
 

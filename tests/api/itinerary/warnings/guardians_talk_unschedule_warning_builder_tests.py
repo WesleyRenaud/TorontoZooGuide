@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -23,7 +24,7 @@ def _saved(
       animal_start: str | None = TIME_10_00_AM,
       animal_end: str | None = DateValues.display_time_string( time( 10, 8 ) ) ) -> SavedItinerary:
    return SavedItinerary(
-      date_value='2026-06-15',
+      date_value=DateValues.date_key_string( date( 2026, 6, 15 ) ),
       arrival_time=TIME_9_30_AM,
       departure_time=TIME_5_00_PM,
       animal_rows=[

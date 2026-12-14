@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 from typing import NamedTuple
@@ -32,7 +33,7 @@ AFRICAN_LION = 'African Lion'
 AFRICAN_PENGUIN = 'African Penguin'
 AFRICA_SAVANNA = 'Africa Savanna'
 CONSERVATION_CAROUSEL = 'Conservation Carousel'
-DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 MASAI_GIRAFFE = 'Masai Giraffe'
 STATION_A = 'Station A'
 STATION_B = 'Station B'
@@ -397,7 +398,7 @@ def _insert_adjacent_talk_unschedule_fixture(
    conn.commit()
 
    return SavedItinerary(
-      date_value='2026-07-01',
+      date_value=DateValues.date_key_string( date( 2026, 7, 1 ) ),
       arrival_time=TIME_9_00_AM,
       departure_time=TIME_5_00_PM,
       animal_rows=[

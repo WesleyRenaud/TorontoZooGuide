@@ -20,7 +20,7 @@ from api.shared.enums import ItineraryErrorType
 from api.shared.enums import ItineraryEventType
 from api.shared.operating_hours import OperatingHours
 
-DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
 TIME_4_10_PM = DateValues.display_time_string( time( 16, 10 ) )

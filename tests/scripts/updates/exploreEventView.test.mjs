@@ -3,9 +3,10 @@ import test from 'node:test';
 
 import { ExploreEventView } from '../../../scripts/updates/exploreEventView.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_09_08 = '2026-09-08';
-const DATE_2026_09_09 = '2026-09-09';
+const DATE_2026_09_08 = VisitDateValidator.isoDateString(2026, 9, 8);
+const DATE_2026_09_09 = VisitDateValidator.isoDateString(2026, 9, 9);
 
 installDomTestHooks();
 

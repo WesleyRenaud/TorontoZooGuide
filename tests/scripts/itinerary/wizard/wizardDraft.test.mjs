@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { WizardDraft } from '../../../../scripts/itinerary/wizard/wizardDraft.js';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICA_SAVANNA = 'Africa Savanna';
@@ -11,8 +12,8 @@ test('Test_BuildWizardDraft_TestDateChange_ExpectTimesPreserved', () => {
    const departureTime = '17:00';
    const animal = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const attraction = 'Conservation Carousel';
-   const currentDate = '2026-06-13';
-   const nextDate = '2026-06-15';
+   const currentDate = VisitDateValidator.isoDateString(2026, 6, 13);
+   const nextDate = VisitDateValidator.isoDateString(2026, 6, 15);
    const source = {
       date: currentDate,
       arrivalTime,
@@ -42,7 +43,7 @@ test('Test_BuildWizardDraft_TestDateChange_ExpectTimesPreserved', () => {
 
 
 test('Test_BuildWizardDraft_TestTransportations_ExpectPreserved', () => {
-   const date = '2026-08-17';
+   const date = VisitDateValidator.isoDateString(2026, 8, 17);
    const animal = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const transportation = { name: 'Zoomobile', added_as_attraction: true };
    const source = {

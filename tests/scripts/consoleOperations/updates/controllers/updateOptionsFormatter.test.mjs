@@ -4,9 +4,10 @@ import test from 'node:test';
 import { UpdateOptionsFormatter } from '../../../../../scripts/consoleOperations/updates/controllers/updateOptionsFormatter.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_01_01 = '2026-01-01';
-const DATE_2026_02_01 = '2026-02-01';
+const DATE_2026_01_01 = VisitDateValidator.isoDateString(2026, 1, 1);
+const DATE_2026_02_01 = VisitDateValidator.isoDateString(2026, 2, 1);
 
 installDomTestHooks();
 

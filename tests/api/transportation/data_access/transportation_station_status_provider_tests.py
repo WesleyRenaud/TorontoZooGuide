@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.transportation_station_status_provider import TransportationStationStatusProvider
@@ -13,8 +15,8 @@ from api.transportation.status.transportation_station_closed_status import Trans
 STATION = 'Africa Zoomobile Station'
 OTHER_STATION = 'Main Zoomobile Station'
 CLOSED_MESSAGE = 'Station closed.'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 
 TRANSPORTATION_STATION_STATUS_SCHEMA = """
 CREATE TABLE TransportationStationStatus (

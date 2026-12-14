@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -136,7 +137,7 @@ CREATE TABLE TransportationAnimal (
 );
 """
 
-ITINERARY_DATE = '2026-06-15'
+ITINERARY_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
 DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 LION_SPECIES = 'African Lion'

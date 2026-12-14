@@ -7,6 +7,7 @@ import { EntityOpenFormController } from '../../../../../scripts/consoleOperatio
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
 const KIDS_ZOO = 'Kids Zoo';
 
@@ -42,7 +43,7 @@ test('Test_CreateExhibitOpenController_TestWiring_ExpectLoadOptions', () => {
 
 test('Test_CreateExhibitOpenController_TestSubmitOpenStatus_ExpectPayload', async () => {
    const exhibit = 'Savanna';
-   const startDate = '2026-06-01';
+   const startDate = VisitDateValidator.isoDateString(2026, 6, 1);
    const capture = _captureOpenForm();
    const originalSet = ConsoleOperationsClient.setExhibitOpen;
    ConsoleOperationsClient.setExhibitOpen = async (payload) => payload;
@@ -95,7 +96,7 @@ test('Test_CreateExhibitOpenForSeasonController_TestWiring_ExpectSeasonLoadOptio
 
 test('Test_CreateExhibitOpenForSeasonController_TestSubmitOpenStatus_ExpectPayload', async (t) => {
    const exhibit = KIDS_ZOO;
-   const startDate = '2027-04-09';
+   const startDate = VisitDateValidator.isoDateString(2027, 4, 9);
    const capture = _captureOpenForm();
    const originalSet = ConsoleOperationsClient.setExhibitOpen;
    ConsoleOperationsClient.setExhibitOpen = async (payload) => payload;
