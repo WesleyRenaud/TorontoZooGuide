@@ -74,6 +74,7 @@ def Test_CreateEndAndEditUpdate_TestLifecycle_ExpectActiveUpdateResultsChange(
       'type': 'Animal Arrival',
       'start_date': UPDATE_START_DATE,
       'end_date': None,
+      'has_image': False,
    }
 
    result = UpdateCoordinator.edit_update(
@@ -96,6 +97,7 @@ def Test_CreateEndAndEditUpdate_TestLifecycle_ExpectActiveUpdateResultsChange(
       'type': 'Closure',
       'start_date': UPDATE_START_DATE,
       'end_date': DATE_2026_07_15,
+      'has_image': False,
    }
 
    result = UpdateCoordinator.edit_update(
