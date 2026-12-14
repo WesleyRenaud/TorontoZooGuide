@@ -3,10 +3,38 @@ import { AnimalsClient } from '../api/animalsClient.js';
 import { ListView } from './listView.js';
 
 export class AnimalsRouter {
+   static findPageHeading(listEl) {
+      const headingEl = listEl.previousElementSibling;
+
+      if (!headingEl) {
+         return null;
+      }
+
+      if (!headingEl.classList.contains('sr-only')) {
+         return null;
+      }
+
+      return headingEl;
+   }
+
+   static setHeadingText(headingEl, text) {
+      if (!headingEl) {
+         return;
+      }
+
+      headingEl.textContent = text;
+   }
+
    static createAnimalsRouter({ listEl }) {
       const listView = ListView.createAnimalsListView({ listEl });
       const detailView = AnimalDetailView.createAnimalDetailView({ listEl });
       let latestNavigationId = 0;
+      const pageHeadingEl = AnimalsRouter.findPageHeading(listEl);
+      let regionsHeadingText = null;
+
+      if (pageHeadingEl) {
+         regionsHeadingText = pageHeadingEl.textContent;
+      }
 
       function beginNavigation() {
          latestNavigationId += 1;
@@ -53,6 +81,7 @@ export class AnimalsRouter {
 
       async function showRegions({ focus = true } = {}) {
          await runNavigation(() => AnimalsClient.getRegions(), (regions) => {
+            AnimalsRouter.setHeadingText(pageHeadingEl, regionsHeadingText);
             listView.renderRegions(regions, {
                onRegionSelected: showRegionSelection,
             });
@@ -61,6 +90,7 @@ export class AnimalsRouter {
 
       async function showExhibits(regionName) {
          await runNavigation(() => AnimalsClient.getExhibitsInRegion(regionName), (exhibits) => {
+            AnimalsRouter.setHeadingText(pageHeadingEl, regionName);
             listView.renderExhibits(exhibits, {
                onBack: showRegions,
                onExhibitSelected: exhibitName => showAnimals(regionName, exhibitName),
@@ -70,6 +100,7 @@ export class AnimalsRouter {
 
       async function showAnimals(regionName, exhibitName) {
          await runNavigation(() => AnimalsClient.getAnimalsInExhibit(exhibitName), (animals) => {
+            AnimalsRouter.setHeadingText(pageHeadingEl, regionName);
             listView.renderAnimals(exhibitName, animals, {
                onBack: createAnimalsBackHandler(regionName, exhibitName),
                onAnimalSelected: animalName => showAnimalDetail(regionName, exhibitName, animalName),
@@ -81,6 +112,7 @@ export class AnimalsRouter {
          await runNavigation(
             () => AnimalsClient.getAnimalInformation({ species: animalName, exhibit: exhibitName }),
             (animalInfo) => {
+            AnimalsRouter.setHeadingText(pageHeadingEl, regionName);
             detailView.render(animalInfo, {
                regionName,
                exhibitName,
