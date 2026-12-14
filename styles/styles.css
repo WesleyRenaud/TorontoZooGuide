@@ -3809,6 +3809,8 @@ html.animals-page body {
    text-overflow: ellipsis;
    font-size: inherit;
    font-weight: inherit;
+   padding-bottom: 3px;
+   margin-bottom: -3px;
 }
 
 .itinerary-day-scheduled-pill-trailing-controls {
