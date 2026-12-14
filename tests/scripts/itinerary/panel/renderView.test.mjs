@@ -9,8 +9,9 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
-const visitDate = '2026-06-15';
+const visitDate = VisitDateValidator.isoDateString(2026, 6, 15);
 const zooHours = {
    open: '09:00',
    close: '19:00',

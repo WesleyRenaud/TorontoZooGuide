@@ -6,6 +6,7 @@ import sqlite3
 import pytest
 
 from api.itinerary.data_access.transportation_day_loop_provider import TransportationDayLoopProvider
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
@@ -55,13 +56,13 @@ def day_loop_provider_conn() -> sqlite3.Connection:
    conn.row_factory = sqlite3.Row
    conn.executescript( DAY_LOOP_PROVIDER_SCHEMA )
    conn.execute(
-      """   INSERT INTO TransportationRouteSchedule (
+      f"""   INSERT INTO TransportationRouteSchedule (
                TRANSPORTATION,
                ROUTE,
                SCHEDULE_START_DATE,
                SCHEDULE_END_DATE
             )
-            VALUES ( ?, ?, '2026-01-01', '2026-03-31' );
+            VALUES ( ?, ?, '{ DateValues.date_key_string( date( 2026, 1, 1 ) ) }', '{ DateValues.date_key_string( date( 2026, 3, 31 ) ) }' );
       """,
       ( TransportationName.ZOOMOBILE, WINTER_ROUTE ) )
    conn.execute(

@@ -5,6 +5,7 @@ import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/iti
 import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { ScheduleConflictChecker } from '../../../../scripts/itinerary/wizard/scheduleConflictChecker.js';
 import { WildEncounterConflictResolver } from '../../../../scripts/itinerary/wizard/wildEncounterConflictResolver.js';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICA_SAVANNA = 'Africa Savanna';
@@ -54,7 +55,7 @@ const guardiansTalk = {
 };
 
 const _emptyItinerary = {
-   date: '2026-06-15',
+   date: VisitDateValidator.isoDateString(2026, 6, 15),
    animals: [],
    attractions: [],
    guardiansTalks: [],

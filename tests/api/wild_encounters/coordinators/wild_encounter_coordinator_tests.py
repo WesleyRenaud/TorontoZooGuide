@@ -36,20 +36,20 @@ from api.wild_encounters.scheduling.wild_encounter_schedule_end_input import Wil
 from api.wild_encounters.scheduling.wild_encounter_schedule_input import WildEncounterScheduleInput
 from api.wild_encounters.search.wild_encounters_matching_query_builder import WildEncountersMatchingQueryBuilder
 
-DATE_2026_09_16 = '2026-09-16'
+DATE_2026_09_16 = DateValues.date_key_string( date( 2026, 9, 16 ) )
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_3_00_PM = DateValues.display_time_string( time( 15, 0 ) )
 
 WILD_ENCOUNTER_NAME = 'African Rainforest'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 ENCOUNTER_TIME = DateValues.display_time_string( time( 14, 0 ) )
 MESSAGE = 'Encounter unavailable.'
 VISIT_MONTH = 'June'
 VISIT_DAY = 15
 VISIT_YEAR = 2026
 QUERY = 'rain'
-OCCURRENCE_DATE = '2026-06-15'
+OCCURRENCE_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 MEETING_SPOT = 'Rainforest Pavilion'
 LINK = 'https://www.torontozoo.com/wild-encounters/african-rainforest'
 

@@ -4,8 +4,9 @@ import test from 'node:test';
 import { WizardStepDraftSynchronizer } from '../../../../scripts/itinerary/wizard/wizardStepDraftSynchronizer.js';
 import { makeNoonDate } from '../../helpers/visitDateMock.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
 const TIME_4_00_PM = ZooClockTimeHelper.displayString(16, 0);
 

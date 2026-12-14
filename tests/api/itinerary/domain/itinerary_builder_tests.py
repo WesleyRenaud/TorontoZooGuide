@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 import pytest
@@ -57,7 +58,7 @@ RAINFOREST = WildEncounter(
    start_time=DateValues.display_time_string( time( 14, 0 ) ),
    end_time=DateValues.display_time_string( time( 14, 45 ) ) )
 SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-15',
+   date_value=DateValues.date_key_string( date( 2026, 6, 15 ) ),
    arrival_time=DateValues.display_time_string( time( 9, 30 ) ),
    departure_time=DateValues.display_time_string( time( 17, 0 ) ),
    animal_rows=[

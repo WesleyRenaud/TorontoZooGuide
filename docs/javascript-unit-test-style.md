@@ -98,12 +98,16 @@ that method keep the literal they assert. A clock that method cannot produce
 
 A display date (`June 15, 2026`, including one inside a longer phrase) is
 built with `VisitDateFormatter.displayMonthDayYear`. The tests for that
-method keep the literal they assert. An ISO date (`2026-06-15`) stays the
-date key.
+method keep the literal they assert.
 
-A date key (`2026-06-15`) or any other single-line phrase may appear as a
-literal only once in a test file. That one occurrence is a module-level
-constant, placed with the other file constants before helpers and tests. Every
+A date key (`2026-11-01`, including one inside a longer phrase) is built with
+`VisitDateValidator.isoDateString`. The tests for that method keep the literal
+they assert. A date that is not a real calendar day (`2026-02-30`,
+`2026-13-01`) stays written out.
+
+Any other single-line phrase may appear as a literal only once in a test
+file. That one occurrence is a module-level constant, placed with the other
+file constants before helpers and tests. Every
 later use refers to the name. A string used once may stay inline. SQL and
 string-catalog keys are not fixture values.
 

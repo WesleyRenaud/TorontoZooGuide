@@ -5,13 +5,14 @@ from datetime import date
 from api.drinking_fountains.data_access.drinking_fountain_status_record import DrinkingFountainStatusRecord
 from api.drinking_fountains.domain.seasonal_drinking_fountains import SeasonalDrinkingFountains
 from api.drinking_fountains.domain.seasonal_drinking_fountains_builder import SeasonalDrinkingFountainsBuilder
+from api.shared.date_values import DateValues
 
 
 def Test_Build_TestOpenEndedStatus_ExpectSeasonalDrinkingFountains() -> None:
    status = SeasonalDrinkingFountainsBuilder.build(
       DrinkingFountainStatusRecord(
          is_closed=True,
-         start_date='2026-11-02',
+         start_date=DateValues.date_key_string( date( 2026, 11, 2 ) ),
          end_date=None,
          closed_message=None,
       )

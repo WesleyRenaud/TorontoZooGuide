@@ -7,12 +7,13 @@ from api.restaurants.data_access.restaurant_record import RestaurantRecord
 from api.restaurants.data_access.restaurant_schedule_override_record import RestaurantScheduleOverrideRecord
 from api.restaurants.data_access.restaurant_schedule_record import RestaurantScheduleRecord
 from api.restaurants.domain.restaurant_builder import RestaurantBuilder
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.schedule_status import ScheduleStatus
 from api.shared.opening_schedule_visit_context import OpeningScheduleVisitContext
 from api.shared.peak_months import PeakMonths
 
-DATE_2026_06_01 = '2026-06-01'
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
 THE_AFRICA_RESTAURANT_IS_CLOSED_FOR_THE_SEASON = 'The Africa Restaurant is closed for the season.'
 
 RESTAURANT_NAME = 'Africa Restaurant'
@@ -56,7 +57,7 @@ def _schedule_record( **overrides: object ) -> RestaurantScheduleRecord:
    values: dict[ str, object ] = {
       'restaurant': RESTAURANT_NAME,
       'schedule_start_date': DATE_2026_06_01,
-      'schedule_end_date': '2026-06-30',
+      'schedule_end_date': DateValues.date_key_string( date( 2026, 6, 30 ) ),
       'monday': False,
       'tuesday': False,
       'wednesday': False,
@@ -75,8 +76,8 @@ def _schedule_record( **overrides: object ) -> RestaurantScheduleRecord:
 def _override_record( **overrides: object ) -> RestaurantScheduleOverrideRecord:
    values: dict[ str, object ] = {
       'restaurant': RESTAURANT_NAME,
-      'override_start_date': '2026-06-20',
-      'override_end_date': '2026-06-21',
+      'override_start_date': DateValues.date_key_string( date( 2026, 6, 20 ) ),
+      'override_end_date': DateValues.date_key_string( date( 2026, 6, 21 ) ),
       'is_closed': True,
       'override_message': CLOSURE_OVERRIDE_MESSAGE,
    }

@@ -12,13 +12,13 @@ from tools.checks.check_report import CheckReport
 from tools.checks.station_closure_checker import StationClosureChecker
 from tools.checks.website_page import WebsitePage
 
-DATE_2026_04_20 = '2026-04-20'
-DATE_2026_04_23 = '2026-04-23'
-DATE_2026_04_30 = '2026-04-30'
-DATE_2026_11_01 = '2026-11-01'
-DATE_2026_11_14 = '2026-11-14'
-DATE_2026_11_28 = '2026-11-28'
-DATE_2026_12_01 = '2026-12-01'
+DATE_2026_04_20 = DateValues.date_key_string( date( 2026, 4, 20 ) )
+DATE_2026_04_23 = DateValues.date_key_string( date( 2026, 4, 23 ) )
+DATE_2026_04_30 = DateValues.date_key_string( date( 2026, 4, 30 ) )
+DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
+DATE_2026_11_14 = DateValues.date_key_string( date( 2026, 11, 14 ) )
+DATE_2026_11_28 = DateValues.date_key_string( date( 2026, 11, 28 ) )
+DATE_2026_12_01 = DateValues.date_key_string( date( 2026, 12, 1 ) )
 P_STRONG_EURASIA_PATHWAY_STRONG_THE_EURASIA_ZOOMOB = '<p><strong>Eurasia pathway</strong> The Eurasia Zoomobile stop is closed at this time.</p>'
 
 class StationStatus( NamedTuple ):
@@ -160,7 +160,7 @@ def Test_CheckSchedules_TestSoonerEnd_ExpectExtended(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database_path = tmp_path / 'animals.db'
    database( database_path )
-   insert_status( database_path, EURASIA, 1, MESSAGE, DATE_2026_11_01, '2026-11-20' )
+   insert_status( database_path, EURASIA, 1, MESSAGE, DATE_2026_11_01, DateValues.date_key_string( date( 2026, 11, 20 ) ) )
    monkeypatch.setattr(
       WebsitePage,
       'fetch_text',
@@ -200,7 +200,7 @@ def Test_CheckSchedules_TestPageRange_ExpectStoredRange(
    result = StationClosureChecker.check_schedules( database_path, date( 2026, 4, 21 ) )
 
    assert result == 0
-   assert status_rows( database_path )[ TUNDRA ][ 2 : ] == ( DATE_2026_04_20, '2026-04-22' )
+   assert status_rows( database_path )[ TUNDRA ][ 2 : ] == ( DATE_2026_04_20, DateValues.date_key_string( date( 2026, 4, 22 ) ) )
 
 
 def Test_CheckSchedules_TestChangedMessage_ExpectReplaced(

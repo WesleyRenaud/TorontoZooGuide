@@ -32,7 +32,7 @@ from api.models.attraction import Attraction
 from api.shared.date_values import DateValues
 
 ATTRACTION_NAME = 'Conservation Carousel'
-DATE_2026_11_02 = '2026-11-02'
+DATE_2026_11_02 = DateValues.date_key_string( date( 2026, 11, 2 ) )
 THE_CONSERVATION_CAROUSEL_IS_CLOSED_FOR_THE_SEASON = 'The Conservation Carousel is closed for the season.'
 TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 
@@ -49,8 +49,8 @@ VISIT_DATE = date( 2026, 6, 15 )
 CAROUSEL = ATTRACTION_NAME
 GREENHOUSE = 'Greenhouse'
 QUERY = 'carousel'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Closed for maintenance.'
 WEEKDAY_START = DateValues.display_time_string( time( 10, 0 ) )
 WEEKDAY_END = DateValues.display_time_string( time( 16, 0 ) )

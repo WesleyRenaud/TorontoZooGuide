@@ -10,11 +10,12 @@ import pytest
 
 from api.events.coordinators.event_coordinator import EventCoordinator
 from api.events.operations.event_image_writer import EventImageWriter
+from api.shared.date_values import DateValues
 
 ACTIVE_OPEN_ENDED_EVENT = 'Active open-ended event'
 ACTIVE_RANGED_EVENT = 'Active ranged event'
 AFRICA_SAVANNA = 'Africa Savanna'
-DATE_2026_07_01 = '2026-07-01'
+DATE_2026_07_01 = DateValues.date_key_string( date( 2026, 7, 1 ) )
 FUTURE_EVENT = 'Future event'
 SECOND_DESCRIPTION = 'Second description.'
 
@@ -22,8 +23,8 @@ EVENT_NAME = 'Conservation Carousel Ride Night'
 EVENT_LOCATION = 'Front Courtyard'
 EVENT_DESCRIPTION = 'Evening carousel rides for a special cause.'
 EVENT_LINK = 'https://www.torontozoo.com/events/carousel-night'
-EVENT_START_DATE = '2026-06-15'
-EVENT_END_DATE = '2026-06-30'
+EVENT_START_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
+EVENT_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 EVENT_IMAGE = f'data:image/png;base64,{ base64.b64encode( b"image-bytes" ).decode() }'
 
 
@@ -137,7 +138,7 @@ def Test_GetEventsForVisitDate_TestMixedEventDates_ExpectUpcomingAndExcludesExpi
       location=EVENT_LOCATION,
       description='Still happening.',
       link='https://www.torontozoo.com/events/active',
-      start_date='2026-06-01',
+      start_date=DateValues.date_key_string( date( 2026, 6, 1 ) ),
       end_date=None,
       image=EVENT_IMAGE )
 
@@ -148,7 +149,7 @@ def Test_GetEventsForVisitDate_TestMixedEventDates_ExpectUpcomingAndExcludesExpi
       location=AFRICA_SAVANNA,
       description='Ends later.',
       link='https://www.torontozoo.com/events/ranged',
-      start_date='2026-06-10',
+      start_date=DateValues.date_key_string( date( 2026, 6, 10 ) ),
       end_date=EVENT_END_DATE,
       image=EVENT_IMAGE )
 
@@ -160,7 +161,7 @@ def Test_GetEventsForVisitDate_TestMixedEventDates_ExpectUpcomingAndExcludesExpi
       description='Starts later.',
       link='https://www.torontozoo.com/events/future',
       start_date=DATE_2026_07_01,
-      end_date='2026-07-15',
+      end_date=DateValues.date_key_string( date( 2026, 7, 15 ) ),
       image=EVENT_IMAGE )
 
    assert result is True
@@ -170,8 +171,8 @@ def Test_GetEventsForVisitDate_TestMixedEventDates_ExpectUpcomingAndExcludesExpi
       location='Canadian Domain',
       description='Already ended.',
       link='https://www.torontozoo.com/events/expired',
-      start_date='2026-05-01',
-      end_date='2026-05-31',
+      start_date=DateValues.date_key_string( date( 2026, 5, 1 ) ),
+      end_date=DateValues.date_key_string( date( 2026, 5, 31 ) ),
       image=EVENT_IMAGE )
 
    assert result is True

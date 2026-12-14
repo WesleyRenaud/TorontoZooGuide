@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
@@ -44,7 +45,7 @@ from api.zoo_hours.data_access.zoo_hours_provider import ZooHoursProvider
 TIME_2_10_PM = DateValues.display_time_string( time( 14, 10 ) )
 TIME_9_50_AM = DateValues.display_time_string( time( 9, 50 ) )
 
-ITINERARY_DATE = '2026-06-15'
+ITINERARY_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 ARRIVAL_TIME = DateValues.display_time_string( time( 10, 0 ) )
 DEPARTURE_TIME = DateValues.display_time_string( time( 16, 0 ) )
 WARNING_TYPE = 'arrivalDepartureTooClose'

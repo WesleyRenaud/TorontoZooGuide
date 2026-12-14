@@ -1,16 +1,18 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
 from api.animals.data_access.animal_off_display_species_name_provider import AnimalOffDisplaySpeciesNameProvider
+from api.shared.date_values import DateValues
 
-DATE_2026_09_01 = '2026-09-01'
-DATE_2026_09_30 = '2026-09-30'
-DATE_2026_10_01 = '2026-10-01'
+DATE_2026_09_01 = DateValues.date_key_string( date( 2026, 9, 1 ) )
+DATE_2026_09_30 = DateValues.date_key_string( date( 2026, 9, 30 ) )
+DATE_2026_10_01 = DateValues.date_key_string( date( 2026, 10, 1 ) )
 
-TODAY = '2026-09-16'
+TODAY = DateValues.date_key_string( date( 2026, 9, 16 ) )
 LION = 'African Lion'
 TIGER = 'Amur Tiger'
 GIRAFFE = 'Giraffe'
@@ -102,7 +104,7 @@ def Test_FetchOffDisplaySpeciesNames_TestCurrentAndFuture_ExpectIncluded(
       species=TIGER,
       exhibit=EURASIA,
       start_date=DATE_2026_10_01,
-      end_date='2026-10-15' )
+      end_date=DateValues.date_key_string( date( 2026, 10, 15 ) ) )
    _insert_status(
       off_display_species_conn,
       species=GIRAFFE,
@@ -124,8 +126,8 @@ def Test_FetchOffDisplaySpeciesNames_TestExpiredAndOnDisplay_ExpectExcluded(
       off_display_species_conn,
       species=LION,
       exhibit=SAVANNA,
-      start_date='2026-08-01',
-      end_date='2026-09-15' )
+      start_date=DateValues.date_key_string( date( 2026, 8, 1 ) ),
+      end_date=DateValues.date_key_string( date( 2026, 9, 15 ) ) )
    _insert_status(
       off_display_species_conn,
       species=TIGER,
@@ -174,7 +176,7 @@ def Test_FetchOffDisplaySpeciesNames_TestDuplicateScopes_ExpectDistinctSpecies(
       exhibit=SAVANNA,
       viewing_scope='outdoor',
       start_date=DATE_2026_10_01,
-      end_date='2026-10-31' )
+      end_date=DateValues.date_key_string( date( 2026, 10, 31 ) ) )
 
    off_display_species_names = AnimalOffDisplaySpeciesNameProvider.fetch_off_display_species_names(
       off_display_species_conn,

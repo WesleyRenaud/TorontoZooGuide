@@ -10,8 +10,9 @@ import { ItineraryAdjustmentType } from '../../../scripts/shared/enums/itinerary
 import { ItineraryErrorType } from '../../../scripts/shared/enums/itineraryErrorType.js';
 import { ScheduleItemKind } from '../../../scripts/shared/enums/scheduleItemKind.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_09_08 = '2026-09-08';
+const DATE_2026_09_08 = VisitDateValidator.isoDateString(2026, 9, 8);
 const TIME_09_00 = '09:00';
 const TIME_09_15 = '09:15';
 const TIME_10_00 = '10:00';

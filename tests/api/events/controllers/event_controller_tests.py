@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+from datetime import date
 
 from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
@@ -13,6 +14,7 @@ from api.events.coordinators.event_coordinator import EventCoordinator
 import api.http_request_handler as server
 from api.models.event import Event
 import api.request_connection_provider as request_connection
+from api.shared.date_values import DateValues
 from api.shared.enums.api_error_type import ApiErrorType
 from api.shared.enums.position import Position
 from api.types import Types
@@ -22,8 +24,8 @@ EVENT_NAME = 'Conservation Carousel Ride Night'
 EVENT_LOCATION = 'Front Courtyard'
 EVENT_DESCRIPTION = 'Evening carousel rides for a special cause.'
 EVENT_LINK = 'https://www.torontozoo.com/events/carousel-night'
-START_DATE = '2026-06-15'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 EVENT_IMAGE = f'data:image/png;base64,{ base64.b64encode( b"image-bytes" ).decode() }'
 VISIT_MONTH = 'June'
 VISIT_DAY = 15

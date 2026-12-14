@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 import pytest
@@ -19,10 +20,10 @@ TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
 TIME_7_00_PM = DateValues.display_time_string( time( 19, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
-WEEKDAY_OPERATING_DATE = '2026-06-15'
-WEEKEND_OPERATING_DATE = '2026-06-20'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+WEEKDAY_OPERATING_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
+WEEKEND_OPERATING_DATE = DateValues.date_key_string( date( 2026, 6, 20 ) )
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 
 
 def _zoo_hours_record(

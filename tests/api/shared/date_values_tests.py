@@ -15,8 +15,8 @@ from api.app_string_provider import AppStringProvider
 from api.shared.calendar_dates import DateValues
 from api.types import Types
 
-DATE_2026_06_14 = '2026-06-14'
-DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_14 = DateValues.date_key_string( date( 2026, 6, 14 ) )
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 JUNE_15_2026 = 'June 15, 2026'
 LEFT_RIGHT_EXPECTED = 'left, right, expected'
 TEXT_1_45_30_PM = '1:45:30 PM'
@@ -62,7 +62,7 @@ def freeze_database_today( monkeypatch: pytest.MonkeyPatch ) -> Callable[ [ date
       ( date( 2026, 6, 15 ), date( 2026, 6, 15 ) ),
       ( datetime( 2026, 6, 15, 9, 30 ), date( 2026, 6, 15 ) ),
       ( DATE_2026_06_15, date( 2026, 6, 15 ) ),
-      ( '2026-06-15 09:30', date( 2026, 6, 15 ) )
+      ( f'{ DateValues.date_key_string( date( 2026, 6, 15 ) ) } 09:30', date( 2026, 6, 15 ) )
    ]
 )
 def Test_ParseDateValue( value: Types.DateInput, expected: date | None ) -> None:
@@ -97,7 +97,7 @@ def Test_NormalizeDateKey_TestUnsupportedDateStrings_ExpectNone() -> None:
 
 
 def Test_ResolveOpenEndedDateRange_TestOpenEndDate_ExpectPreserved() -> None:
-   start_date = '2026-06-01'
+   start_date = DateValues.date_key_string( date( 2026, 6, 1 ) )
    end_date = None
 
    date_range = DateValues.resolve_open_ended_date_range(
@@ -214,6 +214,12 @@ def Test_DisplayTimeString_TestOnTheHour_ExpectDisplayClock() -> None:
    display = DateValues.display_time_string( parsed )
 
    assert display == TIME_10_00_AM
+
+
+def Test_DateKeyString_TestCalendarDate_ExpectIsoKey() -> None:
+   key = DateValues.date_key_string( date( 2026, 11, 1 ) )
+
+   assert key == '2026-11-01'
 
 
 def Test_DisplayDateString_TestMonthDayYear_ExpectDisplayDate() -> None:
@@ -505,7 +511,7 @@ def Test_FormatDisplayDateValue_TestInvalidDate_ExpectNone() -> None:
 
 
 def Test_FormatDisplayWeekday_TestValidDate_ExpectWeekdayMonthDayYear() -> None:
-   value = '2026-11-04'
+   value = DateValues.date_key_string( date( 2026, 11, 4 ) )
    parsed = DateValues.parse_date_value( value )
 
    display = DateValues.format_display_weekday( value )

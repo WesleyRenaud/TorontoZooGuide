@@ -1,17 +1,19 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
 from api.exhibits.data_access.exhibit_status_provider import ExhibitStatusProvider
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
 
 EXHIBIT = 'Africa Savanna'
 CLOSED_MESSAGE = 'Closed for maintenance.'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 
 EXHIBIT_STATUS_SCHEMA = """
 CREATE TABLE ExhibitStatus (

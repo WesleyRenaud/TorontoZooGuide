@@ -13,9 +13,9 @@ from tools.checks.check_report import CheckReport
 from tools.checks.seasonal_drinking_fountain_closure_checker import SeasonalDrinkingFountainClosureChecker as CHECKER
 from tools.checks.website_page import WebsitePage
 
-DATE_2026_10_31 = '2026-10-31'
-DATE_2026_11_01 = '2026-11-01'
-DATE_2027_04_30 = '2027-04-30'
+DATE_2026_10_31 = DateValues.date_key_string( date( 2026, 10, 31 ) )
+DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
+DATE_2027_04_30 = DateValues.date_key_string( date( 2027, 4, 30 ) )
 TICKET_WARNING = 'Ticket warning.'
 
 class FountainSeasonStatus( NamedTuple ):
@@ -200,7 +200,7 @@ def Test_CheckSchedules_TestClosedInMarch_ExpectApril30(
 
    assert result == 0
    assert _span( RAMP_UP, date( 2026, 4, 30 ), True ) in output
-   assert _stored( database ) == FountainSeasonStatus( 1, RAMP_UP.isoformat(), '2026-04-30' )
+   assert _stored( database ) == FountainSeasonStatus( 1, RAMP_UP.isoformat(), DateValues.date_key_string( date( 2026, 4, 30 ) ) )
 
 
 def Test_CheckSchedules_TestClosedInJune_ExpectTwoWeeks(
@@ -215,7 +215,7 @@ def Test_CheckSchedules_TestClosedInJune_ExpectTwoWeeks(
 
    assert result == 0
    assert _span( JUNE, CalendarDates.two_weeks_later( JUNE ), True ) in output
-   assert _stored( database ) == FountainSeasonStatus( 1, JUNE.isoformat(), '2026-06-15' )
+   assert _stored( database ) == FountainSeasonStatus( 1, JUNE.isoformat(), DateValues.date_key_string( date( 2026, 6, 15 ) ) )
 
 
 def Test_CheckSchedules_TestOpenInJune_ExpectOctober31(
@@ -245,7 +245,7 @@ def Test_CheckSchedules_TestOpenInNovember_ExpectTwoWeeks(
 
    assert result == 0
    assert _span( TODAY, CalendarDates.two_weeks_later( TODAY ), False ) in output
-   assert _stored( database ) == FountainSeasonStatus( 0, TODAY.isoformat(), '2026-11-16' )
+   assert _stored( database ) == FountainSeasonStatus( 0, TODAY.isoformat(), DateValues.date_key_string( date( 2026, 11, 16 ) ) )
 
 
 def Test_CheckSchedules_TestMaintenanceMessage_ExpectOpenWindow(

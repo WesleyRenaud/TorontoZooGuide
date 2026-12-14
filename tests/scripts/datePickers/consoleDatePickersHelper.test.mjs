@@ -4,8 +4,9 @@ import test from 'node:test';
 import { ConsoleDatePickersHelper } from '../../../scripts/datePickers/consoleDatePickersHelper.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 
 installDomTestHooks();
 

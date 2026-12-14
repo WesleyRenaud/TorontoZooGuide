@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api_test_support.json_handler_test_double import JsonHandlerTestDouble
@@ -31,8 +32,8 @@ OTHER_ATTRACTION_NAME = 'Zoomobile'
 VISIT_MONTH = 'June'
 VISIT_DAY = 15
 VISIT_YEAR = 2026
-CLOSURE_START_DATE = '2026-06-01'
-CLOSURE_END_DATE = '2026-06-30'
+CLOSURE_START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+CLOSURE_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 CLOSURE_MESSAGE = 'Closed.'
 SCHEDULE_START_DATE = CLOSURE_START_DATE
 SCHEDULE_END_DATE = CLOSURE_END_DATE
@@ -41,8 +42,8 @@ WEEKDAY_START_TIME = DateValues.display_time_string( time( 10, 0 ) )
 WEEKDAY_END_TIME = DateValues.display_time_string( time( 16, 0 ) )
 WEEKEND_START_TIME = DateValues.display_time_string( time( 11, 0 ) )
 WEEKEND_END_TIME = DateValues.display_time_string( time( 17, 0 ) )
-WEEKDAY_OPERATING_DATE = '2026-06-15'
-WEEKEND_OPERATING_DATE = '2026-06-20'
+WEEKDAY_OPERATING_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
+WEEKEND_OPERATING_DATE = DateValues.date_key_string( date( 2026, 6, 20 ) )
 
 
 def _sample_attraction() -> Attraction:

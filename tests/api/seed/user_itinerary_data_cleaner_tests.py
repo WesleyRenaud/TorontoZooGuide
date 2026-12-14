@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 import runpy
 import sqlite3
@@ -8,6 +9,7 @@ import pytest
 
 from api.database_connection_provider import DatabaseConnectionProvider
 from api.seed.user_itinerary_data_cleaner import UserItineraryDataCleaner
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
 USER_ITINERARY_DATA_CLEARED_SUCCESSFULLY = 'User itinerary data cleared successfully.'
@@ -120,9 +122,9 @@ def itinerary_cleaner_conn( tmp_path: Path ) -> sqlite3.Connection:
    conn = sqlite3.connect( path )
    conn.executescript( ITINERARY_CLEANER_SCHEMA )
    conn.executescript(
-      """
+      f"""
       INSERT INTO ItineraryDate ( ITINERARY_DATE, ARRIVAL_TIME, DEPARTURE_TIME )
-      VALUES ( '2026-06-15', '09:30', '16:00' );
+      VALUES ( '{ DateValues.date_key_string( date( 2026, 6, 15 ) ) }', '09:30', '16:00' );
       INSERT INTO ItineraryExhibit ( EXHIBIT ) VALUES ( 'Africa Savanna' );
       INSERT INTO ItineraryAnimal ( SPECIES, EXHIBIT )
       VALUES ( 'African Lion', 'Africa Savanna' );

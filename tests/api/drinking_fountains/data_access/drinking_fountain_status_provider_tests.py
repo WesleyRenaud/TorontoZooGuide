@@ -1,14 +1,16 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
 from api.drinking_fountains.data_access.drinking_fountain_status_provider import DrinkingFountainStatusProvider
+from api.shared.date_values import DateValues
 
 
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 CLOSED_MESSAGE = 'Seasonal shutdown.'
 
 DRINKING_FOUNTAIN_STATUS_SCHEMA = """

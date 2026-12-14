@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -8,11 +9,11 @@ import pytest
 from api.shared.date_values import DateValues
 from api.wild_encounters.data_access.wild_encounter_schedule_name_provider import WildEncounterScheduleNameProvider
 
-DATE_2026_09_01 = '2026-09-01'
-DATE_2026_09_30 = '2026-09-30'
-DATE_2026_10_01 = '2026-10-01'
+DATE_2026_09_01 = DateValues.date_key_string( date( 2026, 9, 1 ) )
+DATE_2026_09_30 = DateValues.date_key_string( date( 2026, 9, 30 ) )
+DATE_2026_10_01 = DateValues.date_key_string( date( 2026, 10, 1 ) )
 
-TODAY = '2026-09-16'
+TODAY = DateValues.date_key_string( date( 2026, 9, 16 ) )
 GIRAFFE = 'Giraffe Encounter'
 KANGAROO = 'Kangaroo Encounter'
 
@@ -78,7 +79,7 @@ def Test_FetchScheduledWildEncounterNames_TestCurrentAndFuture_ExpectDistinctSor
       wild_encounter_schedule_name_conn,
       wild_encounter=KANGAROO,
       start_date=DATE_2026_10_01,
-      end_date='2026-10-15' )
+      end_date=DateValues.date_key_string( date( 2026, 10, 15 ) ) )
    _insert_schedule(
       wild_encounter_schedule_name_conn,
       wild_encounter=GIRAFFE,
@@ -109,8 +110,8 @@ def Test_FetchScheduledWildEncounterNames_TestExpired_ExpectExcluded(
    _insert_schedule(
       wild_encounter_schedule_name_conn,
       wild_encounter=GIRAFFE,
-      start_date='2026-08-01',
-      end_date='2026-09-15' )
+      start_date=DateValues.date_key_string( date( 2026, 8, 1 ) ),
+      end_date=DateValues.date_key_string( date( 2026, 9, 15 ) ) )
 
    scheduled_wild_encounter_names = WildEncounterScheduleNameProvider.fetch_scheduled_wild_encounter_names(
       wild_encounter_schedule_name_conn,

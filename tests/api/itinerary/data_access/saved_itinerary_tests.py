@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.itinerary.data_access.itinerary_transportation_record import ItineraryTransportationRecord
@@ -22,7 +23,7 @@ def Test_TransportationNames_TestTransportationRows_ExpectNames() -> None:
          added_as_attraction=False ),
    ]
    saved = SavedItinerary(
-      date_value='2026-06-15',
+      date_value=DateValues.date_key_string( date( 2026, 6, 15 ) ),
       arrival_time=DateValues.display_time_string( time( 9, 30 ) ),
       departure_time=DateValues.display_time_string( time( 17, 0 ) ),
       transportation_rows=transportation_rows )

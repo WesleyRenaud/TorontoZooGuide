@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.itinerary.data_access.itinerary_transportation_input import ItineraryTransportationInput
@@ -10,7 +11,7 @@ from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
-DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 
 def Test_MapFromSavedTransportationRows_TestMatchingMode_ExpectScheduleAndLegs() -> None:

@@ -18,10 +18,10 @@ from tools.checks.website_page import WebsitePage
 from tools.checks.website_zoo_event import WebsiteZooEvent
 from tools.checks.zoo_event_checker import ZooEventChecker
 
-DATE_2026_08_02 = '2026-08-02'
-DATE_2026_08_31 = '2026-08-31'
-DATE_2026_09_02 = '2026-09-02'
-DATE_2027_01_03 = '2027-01-03'
+DATE_2026_08_02 = DateValues.date_key_string( date( 2026, 8, 2 ) )
+DATE_2026_08_31 = DateValues.date_key_string( date( 2026, 8, 31 ) )
+DATE_2026_09_02 = DateValues.date_key_string( date( 2026, 9, 2 ) )
+DATE_2027_01_03 = DateValues.date_key_string( date( 2027, 1, 3 ) )
 GET_20_OFF_ALL_NOVEMBER_LONG = 'Get 20% Off All November Long!'
 GLOW_IN_THE_WILD = 'Glow In The Wild'
 JOURNEY_THROUGH_AN_ILLUMINATED_ANIMAL_LANTERN_EXPE = 'Journey Through an Illuminated Animal Lantern Experience!'
@@ -275,9 +275,9 @@ def Test_CheckSchedules_TestMissingAndExtra_ExpectAddedAndRemoved(
    assert 'Photo: https://www.torontozoo.com/!/img/event/26/glowthumb1080n.webp' in output
    assert output.index( description ) < output.index( added )
    assert stored_rows( path ) == [
-      ZooEventRow( GLOW_IN_THE_WILD, '2026-09-03', DATE_2027_01_03 ),
+      ZooEventRow( GLOW_IN_THE_WILD, DateValues.date_key_string( date( 2026, 9, 3 ) ), DATE_2027_01_03 ),
       ZooEventRow( MEMBER_MONDAYS, DATE_2026_08_02, DATE_2026_08_31 ),
-      ZooEventRow( VETERANS_MILITARY_APPRECIATION_WEEK, '2026-11-08', '2026-11-13' ),
+      ZooEventRow( VETERANS_MILITARY_APPRECIATION_WEEK, DateValues.date_key_string( date( 2026, 11, 8 ) ), DateValues.date_key_string( date( 2026, 11, 13 ) ) ),
    ]
    glow = ( tmp_path / 'glow-in-the-wild.png' ).read_bytes()
    veterans = ( tmp_path / 'veterans-and-military-appreciation-week.png' ).read_bytes()

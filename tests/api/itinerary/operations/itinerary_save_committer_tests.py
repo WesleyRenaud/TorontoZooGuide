@@ -33,7 +33,7 @@ from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEnco
 AFRICAN_LION = 'African Lion'
 AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
 AFRICA_SAVANNA = 'Africa Savanna'
-DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 TIME_09_30 = '09:30'
 TIME_17_00 = '17:00'
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
@@ -334,7 +334,7 @@ def Test_Commit_TestDateChangeNeedsReschedule_ExpectEndpointSync(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    captured: dict[ str, object ] = {}
    visit_date = date( 2026, 6, 22 )
-   old_visit_date = '2026-06-20'
+   old_visit_date = DateValues.date_key_string( date( 2026, 6, 20 ) )
    rescheduled_itinerary = ItineraryBuilder.build(
       date=visit_date.isoformat(),
       selected_exhibits=[],

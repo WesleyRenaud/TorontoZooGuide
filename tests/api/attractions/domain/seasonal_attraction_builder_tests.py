@@ -6,6 +6,7 @@ from api.attractions.data_access.attraction_closure_record import AttractionClos
 from api.attractions.domain.attraction_info_link import AttractionInfoLink
 from api.attractions.domain.seasonal_attraction import SeasonalAttraction
 from api.attractions.domain.seasonal_attraction_builder import SeasonalAttractionBuilder
+from api.shared.date_values import DateValues
 
 GORILLA_CLIMB = 'Gorilla Climb'
 KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
@@ -23,8 +24,8 @@ def Test_Build_TestClosures_ExpectAttractionNameStatusAndDates() -> None:
       closure_records=[
          AttractionClosureRecord(
             attraction=SPLASH,
-            closed_start='2026-11-02',
-            closed_end='2026-11-30',
+            closed_start=DateValues.date_key_string( date( 2026, 11, 2 ) ),
+            closed_end=DateValues.date_key_string( date( 2026, 11, 30 ) ),
             closed_message=None,
             is_closed_for_season=True,
          ),
@@ -37,7 +38,7 @@ def Test_Build_TestClosures_ExpectAttractionNameStatusAndDates() -> None:
          ),
          AttractionClosureRecord(
             attraction=GORILLA_CLIMB,
-            closed_start='2026-10-01',
+            closed_start=DateValues.date_key_string( date( 2026, 10, 1 ) ),
             closed_end=None,
             closed_message=None,
             is_closed_for_season=True,

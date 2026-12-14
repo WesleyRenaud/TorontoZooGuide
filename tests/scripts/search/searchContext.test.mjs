@@ -6,7 +6,7 @@ import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidat
 import { DailyHighTemperatureResolver } from '../../../scripts/weather/dailyHighTemperatureResolver.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
-const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 
 test('Test_BuildDateSearchContext_TestWithoutTemp_ExpectDateFields', async () => {
    const date = DATE_2026_06_15;

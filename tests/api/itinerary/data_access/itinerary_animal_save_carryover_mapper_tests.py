@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.itinerary.data_access.itinerary_animal_input import ItineraryAnimalInput
@@ -10,7 +11,7 @@ from api.shared.enums.position import Position
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
-DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
 
 def Test_MapFromSavedAnimalRows_TestMatchingSpeciesExhibit_ExpectScheduleCarryover() -> None:

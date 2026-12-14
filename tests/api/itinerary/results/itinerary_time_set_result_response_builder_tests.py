@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.itinerary.results.itinerary_path_builder import ItineraryPathBuilder
@@ -12,7 +13,7 @@ from api.shared.enums import ItineraryErrorType
 from api.shared.itinerary_config_builder import ItineraryConfigBuilder
 
 
-VISIT_DATE = '2026-06-15'
+VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 
 
 def Test_ToDict_TestItinerary_ExpectPayload() -> None:

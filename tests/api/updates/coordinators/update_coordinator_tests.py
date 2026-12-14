@@ -6,18 +6,19 @@ from api_test_support.frozen_datetime import patch_database_today
 from api_test_support.seeded_database import SeededDatabase
 import pytest
 
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.updates.coordinators.update_coordinator import UpdateCoordinator
 
-DATE_2026_06_01 = '2026-06-01'
-DATE_2026_06_30 = '2026-06-30'
-DATE_2026_07_15 = '2026-07-15'
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
+DATE_2026_06_30 = DateValues.date_key_string( date( 2026, 6, 30 ) )
+DATE_2026_07_15 = DateValues.date_key_string( date( 2026, 7, 15 ) )
 UPDATED_CALF_DETAILS = 'Updated calf details.'
 
 UPDATE_TITLE = 'New baby giraffe'
 UPDATE_DESCRIPTION = 'Come meet the new calf.'
 UPDATE_TYPE = 'animal_arrival'
-UPDATE_START_DATE = '2026-06-15'
+UPDATE_START_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 VISIT_MONTH = 'June'
 VISIT_DAY = 15
 VISIT_YEAR = 2026
@@ -113,7 +114,7 @@ def Test_CreateEndAndEditUpdate_TestLifecycle_ExpectActiveUpdateResultsChange(
 
    assert updates[ Position.FIRST ].end_date is None
 
-   result = UpdateCoordinator.end_update( UPDATE_TITLE, UPDATE_START_DATE, '2026-06-14' )
+   result = UpdateCoordinator.end_update( UPDATE_TITLE, UPDATE_START_DATE, DateValues.date_key_string( date( 2026, 6, 14 ) ) )
 
    assert result is True
    updates_for_visit_date = UpdateCoordinator.get_updates_for_visit_date(
@@ -161,8 +162,8 @@ def Test_GetUnexpiredUpdates_TestFutureAndExpiredUpdates_ExpectFutureOnly(
       title='Future update',
       description='This starts later.',
       update_type='Closure',
-      start_date='2026-07-01',
-      end_date='2026-07-31' )
+      start_date=DateValues.date_key_string( date( 2026, 7, 1 ) ),
+      end_date=DateValues.date_key_string( date( 2026, 7, 31 ) ) )
 
    assert result
 
@@ -170,8 +171,8 @@ def Test_GetUnexpiredUpdates_TestFutureAndExpiredUpdates_ExpectFutureOnly(
       title='Expired update',
       description='This already ended.',
       update_type='Closure',
-      start_date='2026-05-01',
-      end_date='2026-05-31' )
+      start_date=DateValues.date_key_string( date( 2026, 5, 1 ) ),
+      end_date=DateValues.date_key_string( date( 2026, 5, 31 ) ) )
 
    assert result
 

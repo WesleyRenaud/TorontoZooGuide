@@ -52,7 +52,7 @@ VALIDATED_ITINERARY = ValidatedItinerary(
 )
 
 SAVED_ITINERARY = SavedItinerary(
-   date_value='2026-06-20',
+   date_value=DateValues.date_key_string( date( 2026, 6, 20 ) ),
    arrival_time=TIME_9_30_AM,
    departure_time=TIME_5_00_PM,
 )

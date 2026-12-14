@@ -37,6 +37,7 @@ import {
    installPanelRowsTestHooks,
    textFor,
 } from '../../helpers/panelRowsTestSetup.mjs';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICAN_LION_2 = ' african lion ';
@@ -500,7 +501,7 @@ test('Test_UnscheduledListRows_TestAnimalsAndAttractions_ExpectScheduleAndRemove
    const removeCalls = [];
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
-         date: '2026-06-20',
+         date: VisitDateValidator.isoDateString(2026, 6, 20),
          openTime: '09:30',
          lastAdmissionTime: '18:00',
          closeTime: '19:00',

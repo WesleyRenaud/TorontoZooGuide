@@ -6,6 +6,7 @@ from api_test_support.sqlite_row import make_row
 
 from api.animals.data_access.closure_linked_off_display_animal_mapper import ClosureLinkedOffDisplayAnimalMapper
 from api.animals.domain.closure_linked_off_display_animal import ClosureLinkedOffDisplayAnimal
+from api.shared.date_values import DateValues
 
 
 SPECIES = 'Sumatran Orangutan'
@@ -17,9 +18,9 @@ def Test_MapRecords_TestRow_ExpectClosureLinkedAnimal() -> None:
    row = make_row( {
       'SPECIES': SPECIES,
       'EXHIBIT': EXHIBIT,
-      'OFF_DISPLAY_END': '2026-11-09',
+      'OFF_DISPLAY_END': DateValues.date_key_string( date( 2026, 11, 9 ) ),
       'CLOSURE_UPDATE_TITLE': TITLE,
-      'CLOSURE_UPDATE_START': '2026-05-13',
+      'CLOSURE_UPDATE_START': DateValues.date_key_string( date( 2026, 5, 13 ) ),
       'VIEWING_SCOPE': 'Indoor',
    } )
 

@@ -10,8 +10,9 @@ import {
    installTestWindow,
    teardownDocument,
 } from '../../../helpers/domMock.mjs';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_06_20 = '2026-06-20';
+const DATE_2026_06_20 = VisitDateValidator.isoDateString(2026, 6, 20);
 
 afterEach(() => {
    teardownDocument();

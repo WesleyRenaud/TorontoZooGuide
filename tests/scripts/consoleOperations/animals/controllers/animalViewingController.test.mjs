@@ -13,9 +13,10 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
 const BEHIND_GLASS = 'Behind glass';
-const DATE_2026_06_01 = '2026-06-01';
+const DATE_2026_06_01 = VisitDateValidator.isoDateString(2026, 6, 1);
 
 installDomTestHooks();
 

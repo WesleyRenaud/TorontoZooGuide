@@ -6,11 +6,12 @@ import { ItinerarySearchContextHelper } from '../../../scripts/itinerary/itinera
 import { VisitDateResolver } from '../../../scripts/itinerary/visitDateResolver.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { createLocalStorageMock } from '../helpers/localStorageMock.mjs';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 
 test('Test_ResolveItinerarySearchDate_TestOverride_ExpectDate', async () => {
    globalThis.localStorage = createLocalStorageMock();
-   const date = '2026-09-08';
+   const date = VisitDateValidator.isoDateString(2026, 9, 8);
 
    const resolved = await ItinerarySearchContextHelper.resolveItinerarySearchDate(date);
 
@@ -20,7 +21,7 @@ test('Test_ResolveItinerarySearchDate_TestOverride_ExpectDate', async () => {
 
 test('Test_ResolveItinerarySearchDate_TestStored_ExpectStoredDate', async () => {
    globalThis.localStorage = createLocalStorageMock();
-   const storedDate = '2026-09-09';
+   const storedDate = VisitDateValidator.isoDateString(2026, 9, 9);
    DraftStore.setStoredItineraryDate(storedDate);
 
    const resolved = await ItinerarySearchContextHelper.resolveItinerarySearchDate('');
@@ -33,7 +34,7 @@ test('Test_ResolveItinerarySearchDate_TestFallback_ExpectResolvedDate', async ()
    globalThis.localStorage = createLocalStorageMock();
    DraftStore.setStoredItineraryDate('');
    const original = VisitDateResolver.resolveEffectiveItineraryHoursDateIso;
-   const fallbackDate = '2026-09-10';
+   const fallbackDate = VisitDateValidator.isoDateString(2026, 9, 10);
    VisitDateResolver.resolveEffectiveItineraryHoursDateIso = async () => fallbackDate;
 
    using cleanup = deferCleanup(() => {

@@ -10,8 +10,9 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_07_01 = '2026-07-01';
+const DATE_2026_07_01 = VisitDateValidator.isoDateString(2026, 7, 1);
 const KEEPER_TALK = 'Keeper Talk';
 const MUTATION_FAILED = 'mutation failed';
 const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
@@ -101,7 +102,7 @@ test('Test_CreateAddGuardiansTalkOccurrenceController_TestShowAndSubmitSuccess_E
    await submitButtonEl.listeners.click();
    assert.ok(
       statuses.some((entry) => (
-         entry[1] === `Keeper Talk in Africa on 2026-07-01 at ${TIME_11_00_AM} was added.`
+         entry[1] === `Keeper Talk in Africa on ${VisitDateValidator.isoDateString(2026, 7, 1)} at ${TIME_11_00_AM} was added.`
          && entry[2] === 'is-success'
       ))
    );

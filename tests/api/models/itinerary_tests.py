@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.models import Animal
@@ -66,7 +67,7 @@ def Test_ToDict_TestMixedObjectsAndDicts_ExpectSerializedItinerary() -> None:
       is_available=0,
       unavailable_message='Unavailable.' )
    itinerary = Itinerary(
-      date='2026-06-15',
+      date=DateValues.date_key_string( date( 2026, 6, 15 ) ),
       animals=[ animal ],
       attractions=[ attraction ],
       guardians_talks=[ talk ],

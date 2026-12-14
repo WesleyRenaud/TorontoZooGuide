@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from datetime import date
+
 from api.itinerary.data_access.itinerary_date_mapper import ItineraryDateMapper
 from api.itinerary.data_access.itinerary_date_record import ItineraryDateRecord
 from api.shared.date_values import DateValues
 
 
 def Test_MapRecord_TestRow_ExpectNormalizedDateRecord() -> None:
-   itinerary_date = '2026-06-15'
+   itinerary_date = DateValues.date_key_string( date( 2026, 6, 15 ) )
    arrival_time = '09:30'
    departure_time = '17:00'
    row = {

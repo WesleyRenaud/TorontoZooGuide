@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+from datetime import date
+
 from api.app_string_provider import AppStringProvider
+from api.shared.date_values import DateValues
 from api.transportation.status.transportation_station_status_builder import TransportationStationStatusBuilder
 
 
 STATION_NAME = 'Africa Zoomobile Station'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 CUSTOM_MESSAGE = 'Station closed for route maintenance.'
 
 

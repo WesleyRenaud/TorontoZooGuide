@@ -1,20 +1,22 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
 from api.animals.data_access.animal_viewable_on_day_provider import AnimalViewableOnDayProvider
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
 CLOSED_FOR_MAINTENANCE = 'Closed for maintenance.'
 CONSTRUCTION_NEARBY = 'Construction nearby.'
-DATE_2026_06_01 = '2026-06-01'
-DATE_2026_06_05 = '2026-06-05'
-DATE_2026_06_10 = '2026-06-10'
-DATE_2026_06_20 = '2026-06-20'
-DATE_2026_06_30 = '2026-06-30'
-DATE_2026_10_19 = '2026-10-19'
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
+DATE_2026_06_05 = DateValues.date_key_string( date( 2026, 6, 5 ) )
+DATE_2026_06_10 = DateValues.date_key_string( date( 2026, 6, 10 ) )
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
+DATE_2026_06_30 = DateValues.date_key_string( date( 2026, 6, 30 ) )
+DATE_2026_10_19 = DateValues.date_key_string( date( 2026, 10, 19 ) )
 FOREST_YARD = 'Forest Yard'
 MORNING_ONLY = 'Morning only.'
 OFF_DISPLAY = 'Off display.'

@@ -4,6 +4,7 @@ import test from 'node:test';
 import { PastItineraryDateRecoverer } from '../../../../scripts/itinerary/pastItinerary/pastItineraryDateRecoverer.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 
 test('Test_RecoverPastItineraryDate_TestMissingArgs_ExpectNull', () => {
@@ -36,7 +37,7 @@ test('Test_RecoverPastItineraryDate_TestFinish_ExpectSavesAndCompletes', async (
       },
    };
    const mountId = 'mount';
-   const earliestSelectableDate = '2026-09-10';
+   const earliestSelectableDate = VisitDateValidator.isoDateString(2026, 9, 10);
    const animal = { species: 'African Lion' };
    const selectedExhibits = ['Africa Savanna'];
    const itinerary = {
@@ -80,7 +81,7 @@ test('Test_RecoverPastItineraryDate_TestFinish_ExpectSavesAndCompletes', async (
    assert.deepEqual(events.slice(1), ['hide', 'cancel']);
 
    events.length = 0;
-   const finishDate = '2026-09-12';
+   const finishDate = VisitDateValidator.isoDateString(2026, 9, 12);
    await capturedControllerOptions.onFinish(finishDate);
 
    assert.deepEqual(events, [

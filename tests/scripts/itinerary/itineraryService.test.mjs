@@ -31,8 +31,8 @@ const AFRICAN_LION = 'African Lion';
 const AFRICAN_RAINFOREST = 'African Rainforest';
 const AFRICAN_SAVANNA = 'African Savanna';
 const AFRICA_SAVANNA = 'Africa Savanna';
-const DATE_2026_06_15 = '2026-06-15';
-const DATE_2026_06_20 = '2026-06-20';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
+const DATE_2026_06_20 = VisitDateValidator.isoDateString(2026, 6, 20);
 const TIME_09_00 = '09:00';
 const TIME_09_30 = '09:30';
 const TIME_14_00 = '14:00';
@@ -1386,7 +1386,7 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryPreservesSa
 
 
 test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryDoesNotDiffAlsoTransportationAttractions_ExpectOk', async () => {
-   const date = '2026-08-17';
+   const date = VisitDateValidator.isoDateString(2026, 8, 17);
    const name = 'Zoomobile';
    const addedAsAttraction = true;
    globalThis.fetch = _withNoSavedItinerary(async (url, options) => {

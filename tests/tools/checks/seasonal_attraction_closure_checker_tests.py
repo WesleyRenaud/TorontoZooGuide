@@ -15,10 +15,10 @@ from tools.checks.website_page import WebsitePage
 
 CLOSED_FOR_THE_SEASON = 'Closed For The Season'
 CLOSED_FOR_THE_SEASON_2 = 'Closed for the Season'
-DATE_2026_11_08 = '2026-11-08'
-DATE_2027_04_30 = '2027-04-30'
-DATE_2027_05_08 = '2027-05-08'
-DATE_2027_05_20 = '2027-05-20'
+DATE_2026_11_08 = DateValues.date_key_string( date( 2026, 11, 8 ) )
+DATE_2027_04_30 = DateValues.date_key_string( date( 2027, 4, 30 ) )
+DATE_2027_05_08 = DateValues.date_key_string( date( 2027, 5, 8 ) )
+DATE_2027_05_20 = DateValues.date_key_string( date( 2027, 5, 20 ) )
 DISCOVERY_ZONE = 'Discovery Zone'
 FACE_PAINTING_BODY_ART_AND_HENNA = 'Face Painting, Body Art, and Henna!'
 MAY_8_2027 = DateValues.display_date_string( date( 2027, 5, 8 ) )
@@ -347,7 +347,7 @@ def Test_CheckSchedules_TestClosedWithinAWeek_ExpectExtendedOneWeek(
    assert result == 0
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) in output
    assert DateValues.display_date_string( date( 2027, 5, 12 ) ) in output
-   assert _season_row( database, SPLASH ) == SeasonClosure( 1, start, '2027-05-12', 1 )
+   assert _season_row( database, SPLASH ) == SeasonClosure( 1, start, DateValues.date_key_string( date( 2027, 5, 12 ) ), 1 )
    assert CheckReport.category_line( 'checks.closedForSeasonReturningSoon', 1 ) in output
 
 
@@ -488,7 +488,7 @@ def Test_CheckSchedules_TestSharedLinkOneLocation_ExpectClosedForSeason(
    assert result == 0
    assert f'  { TUNDRA }' in output
    assert CheckReport.text( 'checks.setClosedForSeasonFrom' ) in output
-   assert _season_row( database, TUNDRA ) == SeasonClosure( 1, TODAY.isoformat(), '2027-03-31', 1 )
+   assert _season_row( database, TUNDRA ) == SeasonClosure( 1, TODAY.isoformat(), DateValues.date_key_string( date( 2027, 3, 31 ) ), 1 )
    assert FRONT_GATES not in output
    assert CheckReport.category_line( 'checks.closedForSeasonWebsiteOnly', 1 ) in output
 

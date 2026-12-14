@@ -203,7 +203,7 @@ def Test_CheckLists_TestMatchingHours_ExpectNoIssues(
    assert result == 0
    assert CheckReport.category_line( 'checks.websiteOnly', 0 ) in output
    assert CheckReport.category_line( 'checks.appOnly', 0 ) in output
-   assert '2026-11-02' not in output
+   assert DateValues.date_key_string( date( 2026, 11, 2 ) ) not in output
    assert _stored( database ) == [
       _row( date( 2026, 11, 2 ), ZooHoursClocks( None, TIME_11_00, TIME_14_00, TIME_15_00 ) ),
       _row( TODAY, WINTER ),
@@ -223,7 +223,7 @@ def Test_CheckLists_TestWebsiteOnly_ExpectWebsiteMiss(
 
    assert result == 0
    assert CheckReport.category_line( 'checks.websiteOnly', 1 ) in output
-   assert f'  2026-11-04 to 2026-11-06 (3 days): open { TIME_9_30_AM }, last admission { TIME_3_30_PM }, close { TIME_4_30_PM }' in output
+   assert f'  { DateValues.date_key_string( date( 2026, 11, 4 ) ) } to { DateValues.date_key_string( date( 2026, 11, 6 ) ) } (3 days): open { TIME_9_30_AM }, last admission { TIME_3_30_PM }, close { TIME_4_30_PM }' in output
    assert CheckReport.text( 'checks.setHours' ) in output
    assert CheckReport.category_line( 'checks.differentHours', 0 ) in output
    assert CheckReport.category_line( 'checks.appOnly', 0 ) in output
@@ -253,7 +253,7 @@ def Test_CheckLists_TestAppOnly_ExpectAppMiss(
 
    assert result == 0
    assert CheckReport.category_line( 'checks.appOnly', 1 ) in output
-   assert f'  2026-11-04: open { TIME_9_30_AM }, last admission { TIME_5_00_PM }, close { TIME_6_00_PM }' in output
+   assert f'  { DateValues.date_key_string( date( 2026, 11, 4 ) ) }: open { TIME_9_30_AM }, last admission { TIME_5_00_PM }, close { TIME_6_00_PM }' in output
    assert CheckReport.text( 'checks.removedHours' ) in output
    assert CheckReport.category_line( 'checks.websiteOnly', 0 ) in output
    assert CheckReport.category_line( 'checks.differentHours', 0 ) in output
@@ -272,7 +272,7 @@ def Test_CheckLists_TestDifferentHours_ExpectUpdated(
 
    assert result == 0
    assert CheckReport.category_line( 'checks.differentHours', 1 ) in output
-   assert '  2026-11-03\n' in output
+   assert f'  { DateValues.date_key_string( date( 2026, 11, 3 ) ) }\n' in output
    assert (
       CheckReport.text( 'checks.appSchedule' )
       + f'early admission { TIME_9_00_AM }, open { TIME_9_30_AM }, last admission { TIME_3_30_PM }, close { TIME_4_30_PM }'
@@ -311,7 +311,7 @@ def Test_CheckLists_TestChristmasException_ExpectMatched(
    result, output = _check( database, TODAY, capsys )
 
    assert result == 0
-   assert '2026-12-25' not in output
+   assert DateValues.date_key_string( date( 2026, 12, 25 ) ) not in output
 
 
 def Test_CheckLists_TestMissingHours_ExpectError(

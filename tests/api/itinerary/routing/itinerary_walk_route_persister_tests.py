@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from contextlib import closing
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -45,7 +46,7 @@ BUILT_ROUTE = ItineraryWalkRoute(
 SAVED_ITINERARY = object()
 SCHEDULE_CONTEXT = { 'visit_date_temp': 20.0 }
 CURRENT_ITINERARY = ItineraryBuilder.build(
-   date='2026-06-20',
+   date=DateValues.date_key_string( date( 2026, 6, 20 ) ),
    selected_exhibits=[],
    animals=[],
    attractions=[],

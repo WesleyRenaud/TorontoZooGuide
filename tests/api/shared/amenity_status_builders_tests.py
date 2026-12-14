@@ -1,14 +1,17 @@
 from __future__ import annotations
 
+from datetime import date
+
 from api.restaurants.scheduling.restaurant_opening_schedule import RestaurantOpeningSchedule
 from api.restaurants.scheduling.restaurant_schedule_override import RestaurantScheduleOverride
 from api.shared.amenity_status_builders import AmenityStatusBuilders
+from api.shared.date_values import DateValues
 from api.shared.enums.amenity_name_field import AmenityNameField
 
 
 RESTAURANT_NAME = 'Africa Restaurant'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 CUSTOM_MESSAGE = 'Closed for a private event.'
 
 BUILDERS = AmenityStatusBuilders(

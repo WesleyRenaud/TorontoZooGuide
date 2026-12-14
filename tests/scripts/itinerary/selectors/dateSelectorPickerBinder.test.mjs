@@ -6,9 +6,10 @@ import { DateSelectorPickerBinder } from '../../../../scripts/itinerary/selector
 import { VisitDateFormatter } from '../../../../scripts/visitDates/visitDateFormatter.js';
 import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { makeNoonDate } from '../../helpers/visitDateMock.mjs';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_06_15 = '2026-06-15';
-const DATE_2026_06_16 = '2026-06-16';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
+const DATE_2026_06_16 = VisitDateValidator.isoDateString(2026, 6, 16);
 const floor = makeNoonDate(2026, 5, 15);
 const maxDate = makeNoonDate(2026, 5, 17);
 

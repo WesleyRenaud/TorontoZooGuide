@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -13,14 +14,14 @@ from api.wild_encounters.data_access.wild_encounter_schedule_provider import Wil
 from api.wild_encounters.scheduling.wild_encounter_schedule_end_input import WildEncounterScheduleEndInput
 from api.wild_encounters.scheduling.wild_encounter_schedule_input import WildEncounterScheduleInput
 
-DATE_2026_06_15 = '2026-06-15'
-DATE_2026_06_20 = '2026-06-20'
-DATE_2026_07_01 = '2026-07-01'
-DATE_2026_07_06 = '2026-07-06'
-DATE_2026_07_15 = '2026-07-15'
-DATE_2026_07_31 = '2026-07-31'
-DATE_2026_08_01 = '2026-08-01'
-DATE_2026_08_31 = '2026-08-31'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
+DATE_2026_07_01 = DateValues.date_key_string( date( 2026, 7, 1 ) )
+DATE_2026_07_06 = DateValues.date_key_string( date( 2026, 7, 6 ) )
+DATE_2026_07_15 = DateValues.date_key_string( date( 2026, 7, 15 ) )
+DATE_2026_07_31 = DateValues.date_key_string( date( 2026, 7, 31 ) )
+DATE_2026_08_01 = DateValues.date_key_string( date( 2026, 8, 1 ) )
+DATE_2026_08_31 = DateValues.date_key_string( date( 2026, 8, 31 ) )
 UPDATED_ENCOUNTER_HOURS = 'Updated encounter hours.'
 
 KANGAROO = 'Kangaroo'
@@ -32,9 +33,9 @@ Y_COORD = 0.0
 REGION = 'Eurasia Wilds'
 KANGAROO_ENCOUNTER_TIME = DateValues.display_time_string( time( 15, 30 ) )
 SECOND_ENCOUNTER_TIME = DateValues.display_time_string( time( 11, 0 ) )
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
-VISIT_DATE = '2026-07-09'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
+VISIT_DATE = DateValues.date_key_string( date( 2026, 7, 9 ) )
 MESSAGE = 'Summer encounter hours.'
 
 SCHEDULE_PROVIDER_SCHEMA = """
@@ -217,8 +218,8 @@ def Test_FetchScheduleRecords_TestExpiredAndActiveRows_ExpectOnlyActiveRowOnVisi
       schedule_provider_conn: sqlite3.Connection ) -> None:
    _insert_schedule_row(
       schedule_provider_conn,
-      start_date='2026-06-28',
-      end_date='2026-07-05' )
+      start_date=DateValues.date_key_string( date( 2026, 6, 28 ) ),
+      end_date=DateValues.date_key_string( date( 2026, 7, 5 ) ) )
    _insert_schedule_row(
       schedule_provider_conn,
       start_date=DATE_2026_07_06,

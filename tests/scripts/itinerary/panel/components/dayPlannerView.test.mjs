@@ -15,9 +15,10 @@ import { VisitDateFormatter } from '../../../../../scripts/visitDates/visitDateF
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_06_15 = '2026-06-15';
-const DATE_2026_09_11 = '2026-09-11';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
+const DATE_2026_09_11 = VisitDateValidator.isoDateString(2026, 9, 11);
 const TIME_09_30 = '09:30';
 const TIME_16_30 = '16:30';
 const TIME_19_00 = '19:00';
@@ -288,7 +289,7 @@ test('Test_MakeDayPlannerPreview_TestNoItineraryDate_ExpectDoesNotUseHoursDate',
 
 
 test('Test_MakeDayPlannerPreview_TestItineraryDate_ExpectFormatsItineraryDate', () => {
-   const itineraryDate = '2026-09-20';
+   const itineraryDate = VisitDateValidator.isoDateString(2026, 9, 20);
    const formatCalls = [];
    const restore = _stubPreviewDeps({ timelineSlotStarts: [] });
 

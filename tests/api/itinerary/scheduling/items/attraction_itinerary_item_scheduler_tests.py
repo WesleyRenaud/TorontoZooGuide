@@ -27,7 +27,7 @@ from api.shared.operating_hours import OperatingHours
 
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
-DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )

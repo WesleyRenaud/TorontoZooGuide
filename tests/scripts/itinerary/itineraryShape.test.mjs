@@ -4,14 +4,15 @@ import test from 'node:test';
 import { ItineraryShape } from '../../../scripts/itinerary/itineraryShape.js';
 import { WildEncounterScheduleItemKey } from '../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterScheduleItemKey.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICAN_RAINFOREST = 'African Rainforest';
 const AFRICA_SAVANNA = 'Africa Savanna';
 const AMUR_TIGER = 'Amur Tiger';
 const CONSERVATION_CAROUSEL = 'Conservation Carousel';
-const DATE_2026_06_15 = '2026-06-15';
-const DATE_2026_08_17 = '2026-08-17';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
+const DATE_2026_08_17 = VisitDateValidator.isoDateString(2026, 8, 17);
 const MASAI_GIRAFFE = 'Masai Giraffe';
 const TIME_09_30 = '09:30';
 const TIME_12_00 = '12:00';
@@ -149,7 +150,7 @@ test('Test_AreItineraryDraftsSemanticallyEqual_TestOrderDifference_ExpectEqual',
 test('Test_AreItineraryDraftsSemanticallyEqual_TestDifferentDates_ExpectNotEqual', () => {
    const animal = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const left = { date: DATE_2026_06_15, animals: [animal] };
-   const right = { date: '2026-06-16', animals: [animal] };
+   const right = { date: VisitDateValidator.isoDateString(2026, 6, 16), animals: [animal] };
 
    const areEqual = ItineraryShape.areItineraryDraftsSemanticallyEqual(left, right);
 

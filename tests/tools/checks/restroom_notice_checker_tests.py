@@ -7,17 +7,18 @@ from typing import NamedTuple
 
 import pytest
 
+from api.shared.date_values import DateValues
 from tools.checks.check_report import CheckReport
 from tools.checks.restroom_notice_checker import RestroomNoticeChecker
 from tools.checks.restroom_notice_reader import RestroomNoticeReader
 from tools.checks.website_page import WebsitePage
 
 AFRICAN_RAINFOREST_RESTROOM = 'African Rainforest Restroom'
-DATE_2026_06_01 = '2026-06-01'
-DATE_2026_11_01 = '2026-11-01'
-DATE_2026_11_14 = '2026-11-14'
-DATE_2026_12_01 = '2026-12-01'
-DATE_2026_12_14 = '2026-12-14'
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
+DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
+DATE_2026_11_14 = DateValues.date_key_string( date( 2026, 11, 14 ) )
+DATE_2026_12_01 = DateValues.date_key_string( date( 2026, 12, 1 ) )
+DATE_2026_12_14 = DateValues.date_key_string( date( 2026, 12, 14 ) )
 ENTRANCE_RESTROOM = 'Entrance Restroom'
 EURASIA_RESTROOM = 'Eurasia Restroom'
 ZOOTIQUE_RESTROOM = 'Zootique Restroom'
@@ -242,7 +243,7 @@ def Test_CheckSchedules_TestSameSentence_ExpectEndMovedForward(
       ),
    ] )
    message = RestroomNoticeReader.read( html )[ 0 ].message
-   insert_status( database_path, EURASIA_RESTROOM, 1, message, DATE_2026_11_01, '2026-11-20' )
+   insert_status( database_path, EURASIA_RESTROOM, 1, message, DATE_2026_11_01, DateValues.date_key_string( date( 2026, 11, 20 ) ) )
    monkeypatch.setattr( WebsitePage, 'fetch_text', lambda url: html )
    CheckReport.reset_fixed_count()
 

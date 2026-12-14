@@ -87,7 +87,7 @@ def Test_Validate_TestDepartureAfterClose_ExpectOutOfBounds(
       zoo_hours_validator_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    saved_itinerary = SavedItinerary(
-      date_value='2026-06-20',
+      date_value=DateValues.date_key_string( date( 2026, 6, 20 ) ),
       arrival_time=TIME_9_30_AM,
       departure_time=DateValues.display_time_string( time( 18, 30 ) ),
    )

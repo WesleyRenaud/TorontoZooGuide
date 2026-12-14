@@ -7,16 +7,17 @@ import sqlite3
 import pytest
 
 from api.app_string_provider import AppStringProvider
+from api.shared.date_values import DateValues
 from tools.checks.animal_detail_image import AnimalDetailImage
 from tools.checks.animal_temporary_off_display_in_app_not_on_website_checker import AnimalTemporaryOffDisplayInAppNotOnWebsiteChecker as CHECKER
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
-DATE_2026_11_01 = '2026-11-01'
+DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
 
 TODAY = date( 2026, 11, 8 )
-YESTERDAY = '2026-11-07'
-STILL_OFF = '2026-11-20'
+YESTERDAY = DateValues.date_key_string( date( 2026, 11, 7 ) )
+STILL_OFF = DateValues.date_key_string( date( 2026, 11, 20 ) )
 GORILLA = 'Western Lowland Gorilla'
 ORANGUTAN = 'Sumatran Orangutan'
 PYTHON = 'Reticulated Python'
@@ -30,7 +31,7 @@ INDO_MALAYA = 'Indo-Malaya Pavilion'
 AUSTRALASIA = 'Australasia Pavilion'
 AFRICA = 'Africa Savanna'
 CLOSURE = 'Indoor Orangutan Habitat Closure'
-CLOSURE_START = '2026-05-13'
+CLOSURE_START = DateValues.date_key_string( date( 2026, 5, 13 ) )
 SCHEMA = """
 CREATE TABLE AnimalStatus (
    SPECIES                 TEXT NOT NULL,
@@ -57,8 +58,8 @@ def _database( path: Path ) -> None:
       ( PYTHON, INDO_MALAYA, 'Reptiles', CLOSURE_START, STILL_OFF, 0, CLOSURE, CLOSURE_START ),
       ( BONYTONGUE, INDO_MALAYA, 'Aquarium', CLOSURE_START, STILL_OFF, 0, CLOSURE, CLOSURE_START ),
       ( BARB, INDO_MALAYA, 'Stream', CLOSURE_START, STILL_OFF, 0, CLOSURE, CLOSURE_START ),
-      ( BETTONG, AUSTRALASIA, 'Outdoor', '2026-11-08', '2026-11-15', 0, None, None ),
-      ( STORK, AFRICA, 'Savanna', DATE_2026_11_01, '2026-11-30', 1, None, None ),
+      ( BETTONG, AUSTRALASIA, 'Outdoor', DateValues.date_key_string( date( 2026, 11, 8 ) ), DateValues.date_key_string( date( 2026, 11, 15 ) ), 0, None, None ),
+      ( STORK, AFRICA, 'Savanna', DATE_2026_11_01, DateValues.date_key_string( date( 2026, 11, 30 ) ), 1, None, None ),
       ( TAPIR, INDO_MALAYA, 'Habitat', DATE_2026_11_01, YESTERDAY, 0, None, None ),
    )
 

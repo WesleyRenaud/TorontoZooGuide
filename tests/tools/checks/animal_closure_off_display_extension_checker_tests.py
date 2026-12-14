@@ -27,8 +27,8 @@ class AnimalScope( NamedTuple ):
 
 
 TODAY = date( 2026, 11, 8 )
-LAST_DAY = '2026-11-08'
-LATER = '2026-11-12'
+LAST_DAY = DateValues.date_key_string( date( 2026, 11, 8 ) )
+LATER = DateValues.date_key_string( date( 2026, 11, 12 ) )
 EXTENDED = date( 2026, 12, 8 )
 EXHIBIT = 'Indo-Malaya Pavilion'
 ORANGUTAN = 'Sumatran Orangutan'
@@ -37,9 +37,9 @@ TAPIR = 'Malayan Tapir'
 PANDA = 'Red Panda'
 SEASONAL = 'Binturong'
 ORANGUTAN_UPDATE = 'Indoor Orangutan Habitat Closure'
-ORANGUTAN_START = '2026-05-13'
+ORANGUTAN_START = DateValues.date_key_string( date( 2026, 5, 13 ) )
 EURASIA_UPDATE = 'Eurasia Loop Partial Closure'
-EURASIA_START = '2026-05-03'
+EURASIA_START = DateValues.date_key_string( date( 2026, 5, 3 ) )
 SCHEMA = """
 CREATE TABLE AnimalStatus (
    SPECIES                 TEXT NOT NULL,

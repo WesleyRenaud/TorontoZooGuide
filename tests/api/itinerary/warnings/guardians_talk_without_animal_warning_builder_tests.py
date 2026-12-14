@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 import pytest
@@ -100,7 +101,7 @@ def Test_NewlyAddedWithoutMatchingAnimal_TestSavedTalk_ExpectEmpty(
    duration_minutes = 30
    validated = _validated_itinerary( guardians_talks=[ talk ] )
    saved_itinerary = SavedItinerary(
-      date_value='2026-06-15',
+      date_value=DateValues.date_key_string( date( 2026, 6, 15 ) ),
       arrival_time=TIME_9_30_AM,
       departure_time=TIME_5_00_PM,
       guardians_talk_rows=[

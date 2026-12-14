@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 import pytest
@@ -33,7 +34,7 @@ from api.walk_graph.viewing_spot_walk_node_id_resolver import ViewingSpotWalkNod
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
 CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station'
-DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station'
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
@@ -609,7 +610,7 @@ def Test_EarliestScheduleStartSecondsWithTravel_TestOpenAnchorAtNineThirty_Expec
       stub_schedule_item_travel_time_calculator: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    empty_saved_itinerary = SavedItinerary(
-      date_value='2026-06-22',
+      date_value=DateValues.date_key_string( date( 2026, 6, 22 ) ),
       arrival_time=TIME_9_30_AM,
       departure_time=TIME_5_00_PM,
    )

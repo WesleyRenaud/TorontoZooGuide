@@ -9,8 +9,9 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { TimelineLayoutConstants } from '../../../../scripts/shared/timelineLayoutConstants.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_06_20 = '2026-06-20';
+const DATE_2026_06_20 = VisitDateValidator.isoDateString(2026, 6, 20);
 
 installDomTestHooks();
 

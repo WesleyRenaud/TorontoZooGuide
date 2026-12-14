@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 from typing import Any
 from typing import NamedTuple
@@ -27,8 +28,8 @@ class TrimCall( NamedTuple ):
 
 
 CAROUSEL = 'Conservation Carousel'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 WEEKDAY_START = DateValues.display_time_string( time( 10, 0 ) )
 WEEKDAY_END = DateValues.display_time_string( time( 16, 0 ) )
 WEEKEND_START = DateValues.display_time_string( time( 9, 0 ) )

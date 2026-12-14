@@ -14,7 +14,7 @@ from api.shared.date_values import DateValues
 from api.shared.scheduled_occurrence_builder import ScheduledOccurrenceBuilder
 from api.shared.weekday_flags import WeekdayFlags
 
-DATE_2026_06_10 = '2026-06-10'
+DATE_2026_06_10 = DateValues.date_key_string( date( 2026, 6, 10 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 FROZEN_TODAY = date( 2026, 6, 15 )
@@ -62,7 +62,7 @@ def Test_Build_TestMondaySchedule_ExpectOccurrencesForMatchingWeekdays(
    days_ahead = 7
    next_monday = FROZEN_TODAY + timedelta( days=days_ahead )
    schedule_record = SampleScheduleRecord(
-      schedule_start_date='2026-06-01',
+      schedule_start_date=DateValues.date_key_string( date( 2026, 6, 1 ) ),
       schedule_end_date=next_monday.isoformat(),
       monday=True,
       tuesday=False,
@@ -122,7 +122,7 @@ def Test_Build_TestExtraOccurrences_ExpectMergedSortedUnique(
 ) -> None:
    freeze_database_today( FROZEN_TODAY )
    extra_occurrences = [
-      ScheduledOccurrence( date='2026-06-16', time=DateValues.display_time_string( time( 11, 0 ) ) ),
+      ScheduledOccurrence( date=DateValues.date_key_string( date( 2026, 6, 16 ) ), time=DateValues.display_time_string( time( 11, 0 ) ) ),
       ScheduledOccurrence( date=FROZEN_TODAY.isoformat(), time=TIME_10_00_AM ),
    ]
 
@@ -149,7 +149,7 @@ def Test_Build_TestScheduleEndsBeforeWindow_ExpectTruncatedEndDate(
    freeze_database_today( FROZEN_TODAY )
    record = SampleScheduleRecord(
       schedule_start_date=DATE_2026_06_10,
-      schedule_end_date='2026-06-14',
+      schedule_end_date=DateValues.date_key_string( date( 2026, 6, 14 ) ),
       monday=True,
       tuesday=True,
       wednesday=True,
@@ -176,7 +176,7 @@ def Test_Build_TestEndBeforeStart_ExpectSkipped(
 ) -> None:
    freeze_database_today( FROZEN_TODAY )
    record = SampleScheduleRecord(
-      schedule_start_date='2026-06-20',
+      schedule_start_date=DateValues.date_key_string( date( 2026, 6, 20 ) ),
       schedule_end_date=DATE_2026_06_10,
       monday=True,
       tuesday=True,

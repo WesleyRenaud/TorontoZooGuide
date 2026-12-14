@@ -7,6 +7,7 @@ import { EntityClosedFormController } from '../../../../../scripts/consoleOperat
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
 
 function _captureClosedForm() {
@@ -40,7 +41,7 @@ test('Test_CreateAttractionClosedController_TestWiring_ExpectLoadOptions', () =>
 
 test('Test_CreateAttractionClosedController_TestSubmitClosedStatus_ExpectPayload', async () => {
    const attraction = 'Carousel';
-   const startDate = '2026-06-01';
+   const startDate = VisitDateValidator.isoDateString(2026, 6, 1);
    const message = 'Closed';
    const capture = _captureClosedForm();
    const originalSet = ConsoleOperationsClient.setAttractionClosed;
@@ -70,7 +71,7 @@ test('Test_CreateAttractionClosedController_TestSubmitClosedStatus_ExpectPayload
 
 test('Test_CreateAttractionClosedForSeasonController_TestSubmit_ExpectSeasonPayload', async (t) => {
    const attraction = 'Carousel';
-   const startDate = '2026-11-02';
+   const startDate = VisitDateValidator.isoDateString(2026, 11, 2);
    const original = EntityClosedFormController.createEntityClosedFormController;
    const originalSet = ConsoleOperationsClient.setAttractionClosedForSeason;
    let captured;

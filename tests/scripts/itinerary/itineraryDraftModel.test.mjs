@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { ItineraryDraftModel } from '../../../scripts/itinerary/itineraryDraftModel.js';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_09_08 = '2026-09-08';
+const DATE_2026_09_08 = VisitDateValidator.isoDateString(2026, 9, 8);
 
 test('Test_AsItineraryDraftSource_TestObject_ExpectSameReference', () => {
    const draft = { date: DATE_2026_09_08 };

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
@@ -24,7 +25,7 @@ def Test_MapFromSavedAttractionRows_TestMatchingName_ExpectScheduleCarryover() -
          start_time=start_time,
          end_time=end_time ),
    ]
-   old_visit_date = '2026-06-15'
+   old_visit_date = DateValues.date_key_string( date( 2026, 6, 15 ) )
 
    carryover = ItineraryAttractionSaveCarryoverMapper.map_from_saved_attraction_rows(
       saved_rows,

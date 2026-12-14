@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -15,7 +16,7 @@ AFRICAN_PENGUIN = 'African Penguin'
 AFRICA_SAVANNA = 'Africa Savanna'
 ALDABRA_TORTOISE = 'Aldabra Tortoise'
 AUSTRALASIA_PAVILION = 'Australasia Pavilion'
-DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
@@ -225,7 +226,7 @@ def Test_StopsMatchingPrevious_TestLionScheduledPenguinNot_ExpectLionOnly() -> N
 
 def Test_StopsMatchingPrevious_TestAldabraRainforestOutdoorToIndoor_ExpectIndoorRow() -> None:
    before = SavedItinerary(
-      date_value='2026-07-19',
+      date_value=DateValues.date_key_string( date( 2026, 7, 19 ) ),
       arrival_time=TIME_9_30_AM,
       departure_time=TIME_5_00_PM,
       animal_rows=[
@@ -241,7 +242,7 @@ def Test_StopsMatchingPrevious_TestAldabraRainforestOutdoorToIndoor_ExpectIndoor
       ],
    )
    after = SavedItinerary(
-      date_value='2026-07-20',
+      date_value=DateValues.date_key_string( date( 2026, 7, 20 ) ),
       arrival_time=TIME_11_00_AM,
       departure_time=TIME_5_00_PM,
       animal_rows=[

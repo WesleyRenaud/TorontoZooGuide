@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -28,7 +29,7 @@ TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 TIME_9_38_AM = DateValues.display_time_string( time( 9, 38 ) )
 TIME_9_45_AM = DateValues.display_time_string( time( 9, 45 ) )
 
-VISIT_DATE = '2026-06-15'
+VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 ENTRANCE_TRAVEL_MINUTES = 10
 ENTRANCE_TRAVEL_SECONDS = DurationValues.minutes_to_seconds( ENTRANCE_TRAVEL_MINUTES )
 LION_START = DateValues.display_time_string( time( 10, 0 ) )

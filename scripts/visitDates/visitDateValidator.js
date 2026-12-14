@@ -81,11 +81,18 @@ export class VisitDateValidator {
       return jsDay === 0 ? 7 : jsDay;
    }
 
+   static isoDateString(year, month, day) {
+      const monthText = String(month).padStart(2, '0');
+      const dayText = String(day).padStart(2, '0');
+      return `${year}-${monthText}-${dayText}`;
+   }
+
    static toISODate(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      return VisitDateValidator.isoDateString(
+         d.getFullYear(),
+         d.getMonth() + 1,
+         d.getDate()
+      );
    }
 
    static getToday() {

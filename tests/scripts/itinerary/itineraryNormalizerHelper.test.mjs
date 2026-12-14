@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { ItineraryNormalizerHelper } from '../../../scripts/itinerary/itineraryNormalizerHelper.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 
 test('Test_NormalizeItinerarySource_TestMissing_ExpectEmptyCollections', () => {
@@ -27,7 +28,7 @@ test('Test_NormalizeItinerarySource_TestMissing_ExpectEmptyCollections', () => {
 
 
 test('Test_NormalizeItinerarySource_TestCollections_ExpectNormalizedItems', () => {
-   const date = '2026-09-08';
+   const date = VisitDateValidator.isoDateString(2026, 9, 8);
    const arrivalTime = '09:00';
    const departureTime = '17:00';
    const exhibit = 'African Savanna';

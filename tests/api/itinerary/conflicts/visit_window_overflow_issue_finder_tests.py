@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.itinerary.conflicts.visit_window_overflow_issue_finder import VisitWindowOverflowIssueFinder
@@ -65,7 +66,7 @@ def _itinerary(
       wild_encounters: list[ WildEncounter ],
       attractions: list[ Attraction ] ) -> Itinerary:
    return ItineraryBuilder.build(
-      date='2026-06-15',
+      date=DateValues.date_key_string( date( 2026, 6, 15 ) ),
       selected_exhibits=[],
       animals=[],
       attractions=attractions,

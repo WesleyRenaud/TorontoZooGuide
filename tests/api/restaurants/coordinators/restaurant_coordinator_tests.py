@@ -20,7 +20,7 @@ from api.restaurants.search.restaurants_matching_query_builder import Restaurant
 from api.restaurants.status.restaurant_season_closure_builder import RestaurantSeasonClosureBuilder
 from api.shared.calendar_dates import DateValues
 
-DATE_2026_11_02 = '2026-11-02'
+DATE_2026_11_02 = DateValues.date_key_string( date( 2026, 11, 2 ) )
 
 VISIT_DAY = 15
 VISIT_MONTH = 'June'
@@ -28,8 +28,8 @@ VISIT_YEAR = 2026
 VISIT_DATE = date( 2026, 6, 15 )
 RESTAURANT_NAME = 'Simba Spot'
 QUERY = 'simba'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Closed for maintenance.'
 
 RESTAURANT = Restaurant(

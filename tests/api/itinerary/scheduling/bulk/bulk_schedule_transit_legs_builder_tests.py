@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -17,7 +18,7 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums.position import Position
 from api.walk_graph.domain.walk_graph import WalkGraph
 
-DATE_2026_07_11 = '2026-07-11'
+DATE_2026_07_11 = DateValues.date_key_string( date( 2026, 7, 11 ) )
 TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
 TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 

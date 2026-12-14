@@ -7,8 +7,9 @@ import { ItineraryErrorTypes } from '../../../scripts/itinerary/itineraryErrorTy
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 import { mockJsonResponse } from '../helpers/fetchMock.mjs';
 import { createLocalStorageMock } from '../helpers/localStorageMock.mjs';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 const TIME_09_30 = '09:30';
 const TIME_19_00 = '19:00';
 
@@ -99,7 +100,7 @@ test('Test_EnsureItineraryVisitDate_TestNoSavedDate_ExpectPersisted', async () =
 
 
 test('Test_EnsureItineraryVisitDate_TestLocalDraftOnly_ExpectPersisted', async () => {
-   const date = '2026-06-18';
+   const date = VisitDateValidator.isoDateString(2026, 6, 18);
    const requests = [];
    const itinerary = { animals: [], attractions: [] };
    DraftStore.setStoredItineraryDate(date);
@@ -148,7 +149,7 @@ test('Test_EnsureItineraryVisitDate_TestLocalDraftOnly_ExpectPersisted', async (
 
 test('Test_EnsureItineraryVisitDate_TestServerDateMismatch_ExpectUpdatedDate', async () => {
    const itineraryDate = DATE_2026_06_15;
-   const serverDate = '2026-07-01';
+   const serverDate = VisitDateValidator.isoDateString(2026, 7, 1);
    const animals = [];
    globalThis.fetch = async (url) => {
       if (url === '/get-itinerary-date') {

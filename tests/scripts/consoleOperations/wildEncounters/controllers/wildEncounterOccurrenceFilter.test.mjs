@@ -8,8 +8,9 @@ import { WildEncounterOccurrenceFilter } from '../../../../../scripts/consoleOpe
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 
 test('Test_CreateWildEncounterOccurrenceFilterController_TestCreate_ExpectFilter', () => {
    const originalCreate = OccurrenceFilterController.createOccurrenceFilterController;

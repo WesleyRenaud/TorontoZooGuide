@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+from datetime import date
+
 from api.models.update import Update
+from api.shared.date_values import DateValues
 
 
 UPDATE_TITLE = 'New baby giraffe'
 UPDATE_DESCRIPTION = 'Come meet the new calf.'
 UPDATE_TYPE = 'Animal Arrival'
-UPDATE_START_DATE = '2026-06-01'
-UPDATE_END_DATE = '2026-06-30'
+UPDATE_START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+UPDATE_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 
 
 def Test_ToDict_TestUpdateFields_ExpectFrontendShape() -> None:

@@ -10,6 +10,7 @@ import pytest
 
 from api.database_connection_provider import DatabaseConnectionProvider
 from api.seed.user_itinerary_date_backdater import UserItineraryDateBackdater
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
 
@@ -28,8 +29,8 @@ def backdater_conn( tmp_path: Path ) -> sqlite3.Connection:
    conn = sqlite3.connect( path )
    conn.executescript( BACKDATER_SCHEMA )
    conn.execute(
-      """   INSERT INTO ItineraryDate ( ITINERARY_DATE, ARRIVAL_TIME, DEPARTURE_TIME )
-            VALUES ( '2026-06-15', '09:30', '16:00' );
+      f"""   INSERT INTO ItineraryDate ( ITINERARY_DATE, ARRIVAL_TIME, DEPARTURE_TIME )
+            VALUES ( '{ DateValues.date_key_string( date( 2026, 6, 15 ) ) }', '09:30', '16:00' );
       """ )
    conn.commit()
 
@@ -77,8 +78,8 @@ def Test_Main_TestDatabasePath_ExpectBackdatesAndPrints(
    conn = sqlite3.connect( path )
    conn.executescript( BACKDATER_SCHEMA )
    conn.execute(
-      """   INSERT INTO ItineraryDate ( ITINERARY_DATE )
-            VALUES ( '2026-06-15' );
+      f"""   INSERT INTO ItineraryDate ( ITINERARY_DATE )
+            VALUES ( '{ DateValues.date_key_string( date( 2026, 6, 15 ) ) }' );
       """ )
    conn.commit()
    conn.close()
@@ -118,8 +119,8 @@ def Test_ModuleMain_TestDatabasePath_ExpectBackdatesAndPrints(
    conn = sqlite3.connect( path )
    conn.executescript( BACKDATER_SCHEMA )
    conn.execute(
-      """   INSERT INTO ItineraryDate ( ITINERARY_DATE )
-            VALUES ( '2026-06-15' );
+      f"""   INSERT INTO ItineraryDate ( ITINERARY_DATE )
+            VALUES ( '{ DateValues.date_key_string( date( 2026, 6, 15 ) ) }' );
       """ )
    conn.commit()
    conn.close()

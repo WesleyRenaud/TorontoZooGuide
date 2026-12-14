@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 import pytest
@@ -24,7 +25,7 @@ EURASIA_STATION = 'Eurasia Zoomobile Station'
 ONBOARD_NODE_ID = 'n-onboard'
 OFFBOARD_NODE_ID = 'n-offboard'
 DEFAULT_BOARDING_NODE_ID = 'n-default'
-VISIT_DATE = '2026-06-20'
+VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 20 ) )
 
 TRANSPORTATION_LEGS = [
    ItineraryTransportationLeg(

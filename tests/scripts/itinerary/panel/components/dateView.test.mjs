@@ -9,8 +9,9 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { VisitDateFormatter } from '../../../../../scripts/visitDates/visitDateFormatter.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 
 function _prettyDate(date) {
    return `pretty:${date}`;
@@ -21,7 +22,7 @@ installDomTestHooks();
 
 test('Test_MakeDateCard_TestMissingPrettyDate_ExpectNull', () => {
    const originalFormat = VisitDateFormatter.formatLong;
-   const date = '2026-06-01';
+   const date = VisitDateValidator.isoDateString(2026, 6, 1);
 
    VisitDateFormatter.formatLong = () => '';
 
@@ -89,7 +90,7 @@ test('Test_MakeDateCard_TestStoredDate_ExpectPrettyStored', () => {
    const originalFormat = VisitDateFormatter.formatLong;
    const originalGet = DraftStore.getStoredItineraryDate;
    const originalEl = ItineraryPanelHelper.el;
-   const storedDate = '2026-09-01';
+   const storedDate = VisitDateValidator.isoDateString(2026, 9, 1);
 
    VisitDateFormatter.formatLong = _prettyDate;
    DraftStore.getStoredItineraryDate = () => storedDate;

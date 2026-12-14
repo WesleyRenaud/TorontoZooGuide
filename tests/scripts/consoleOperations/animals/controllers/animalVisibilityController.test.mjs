@@ -13,11 +13,12 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
 const SPECIES = 'Lion';
 const EXHIBIT = 'Savanna';
-const START_DATE = '2026-01-01';
-const END_DATE = '2026-01-02';
+const START_DATE = VisitDateValidator.isoDateString(2026, 1, 1);
+const END_DATE = VisitDateValidator.isoDateString(2026, 1, 2);
 const DAILY_START_TIME = ZooClockTimeHelper.displayString(10, 0);
 const DAILY_END_TIME = ZooClockTimeHelper.displayString(16, 0);
 const MESSAGE = 'note';

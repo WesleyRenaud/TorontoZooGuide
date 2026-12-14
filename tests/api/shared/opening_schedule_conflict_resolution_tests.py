@@ -1,19 +1,21 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 from typing import cast
 from typing import NamedTuple
 
 import pytest
 
+from api.shared.date_values import DateValues
 from api.shared.opening_schedule_conflict_resolution import OpeningScheduleConflictResolution
 from api.shared.opening_schedule_conflict_saver import OpeningScheduleConflictSaver
 from api.shared.opening_schedule_conflict_trimmer import OpeningScheduleConflictTrimmer
 from api.types import Types
 
-DATE_2026_06_01 = '2026-06-01'
-DATE_2026_06_30 = '2026-06-30'
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
+DATE_2026_06_30 = DateValues.date_key_string( date( 2026, 6, 30 ) )
 
 class TrimCall( NamedTuple ):
    conflict: SampleConflict
@@ -72,7 +74,7 @@ def Test_SaveReplacingOverlaps_TestResolution_ExpectSaverDelegation(
 def Test_TrimConflict_TestResolution_ExpectTrimmerDelegation(
       monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-   schedule = SampleSchedule( start_date='2026-06-10', end_date='2026-06-20' )
+   schedule = SampleSchedule( start_date=DateValues.date_key_string( date( 2026, 6, 10 ) ), end_date=DateValues.date_key_string( date( 2026, 6, 20 ) ) )
    conflict = SampleConflict(
       schedule_start_date=DATE_2026_06_01,
       schedule_end_date=DATE_2026_06_30 )

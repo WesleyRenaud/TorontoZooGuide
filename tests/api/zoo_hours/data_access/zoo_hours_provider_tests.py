@@ -1,16 +1,18 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
+from api.shared.date_values import DateValues
 from api.zoo_hours.data_access.zoo_hours_provider import ZooHoursProvider
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
-DATE_2026_06_20 = '2026-06-20'
-DATE_2026_06_22 = '2026-06-22'
-DATE_2026_07_01 = '2026-07-01'
-DATE_2026_12_25 = '2026-12-25'
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
+DATE_2026_06_22 = DateValues.date_key_string( date( 2026, 6, 22 ) )
+DATE_2026_07_01 = DateValues.date_key_string( date( 2026, 7, 1 ) )
+DATE_2026_12_25 = DateValues.date_key_string( date( 2026, 12, 25 ) )
 TIME_09_00 = '09:00'
 TIME_09_30 = '09:30'
 TIME_10_00 = '10:00'
@@ -126,7 +128,7 @@ def Test_FetchZooHoursRecord_TestMissingDate_ExpectNone(
       zoo_hours_provider_conn: sqlite3.Connection ) -> None:
    zoo_hours_record = ZooHoursProvider.fetch_zoo_hours_record(
       zoo_hours_provider_conn,
-      '2026-01-01' )
+      DateValues.date_key_string( date( 2026, 1, 1 ) ) )
 
    assert zoo_hours_record is None
 
@@ -173,7 +175,7 @@ def Test_FetchZooHoursRecordsBetween_TestEmptyRange_ExpectEmptyList(
    zoo_hours_records_between = ZooHoursProvider.fetch_zoo_hours_records_between(
       zoo_hours_provider_conn,
       DATE_2026_07_01,
-      '2026-07-31' )
+      DateValues.date_key_string( date( 2026, 7, 31 ) ) )
 
    assert zoo_hours_records_between == []
 

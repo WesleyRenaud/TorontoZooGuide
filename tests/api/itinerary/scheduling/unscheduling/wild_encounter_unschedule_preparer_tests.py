@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -10,7 +11,7 @@ from api.itinerary.scheduling.unscheduling.wild_encounter_unschedule_preparer im
 from api.models.wild_encounter_diff import WildEncounterDiff
 from api.shared.calendar_dates import DateValues
 
-DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 TIME_2_45_PM = DateValues.display_time_string( time( 14, 45 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )

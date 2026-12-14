@@ -4,11 +4,12 @@ import { test } from 'node:test';
 import { WizardSaveIssuesFragment } from '../../../../scripts/itinerary/wizard/wizardSaveIssuesFragment.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const TIME_13_00 = '13:00';
 const TIME_13_45 = '13:45';
 const savedItinerary = {
-   date: '2026-06-15',
+   date: VisitDateValidator.isoDateString(2026, 6, 15),
    animals: [{ species: 'African Lion', exhibit: 'Africa Savanna' }],
    saveIssues: [{
       type: 'wildEncounterTimeConflict',

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -9,14 +10,14 @@ from api.guardians.data_access.guardians_talk_schedule_name_provider import Guar
 from api.guardians.domain.guardians_talk_option import GuardiansTalkOption
 from api.shared.date_values import DateValues
 
-DATE_2026_08_01 = '2026-08-01'
-DATE_2026_09_01 = '2026-09-01'
-DATE_2026_09_15 = '2026-09-15'
-DATE_2026_09_30 = '2026-09-30'
-DATE_2026_10_01 = '2026-10-01'
+DATE_2026_08_01 = DateValues.date_key_string( date( 2026, 8, 1 ) )
+DATE_2026_09_01 = DateValues.date_key_string( date( 2026, 9, 1 ) )
+DATE_2026_09_15 = DateValues.date_key_string( date( 2026, 9, 15 ) )
+DATE_2026_09_30 = DateValues.date_key_string( date( 2026, 9, 30 ) )
+DATE_2026_10_01 = DateValues.date_key_string( date( 2026, 10, 1 ) )
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 
-TODAY = '2026-09-16'
+TODAY = DateValues.date_key_string( date( 2026, 9, 16 ) )
 LION = 'African Lion'
 TIGER = 'Amur Tiger'
 AFRICA = 'Africa Savanna'
@@ -107,7 +108,7 @@ def Test_FetchScheduledTalkNames_TestCurrentAndFuture_ExpectDistinctSortedTalks(
       talk_name=TIGER,
       location=AFRICA,
       start_date=DATE_2026_10_01,
-      end_date='2026-10-15' )
+      end_date=DateValues.date_key_string( date( 2026, 10, 15 ) ) )
 
    scheduled_talk_names = GuardiansTalkScheduleNameProvider.fetch_scheduled_talk_names(
       guardians_talk_schedule_name_conn,

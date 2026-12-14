@@ -6,6 +6,7 @@ from api.restaurants.data_access.restaurant_closure_record import RestaurantClos
 from api.restaurants.domain.restaurant_menu_link import RestaurantMenuLink
 from api.restaurants.domain.seasonal_restaurant import SeasonalRestaurant
 from api.restaurants.domain.seasonal_restaurant_builder import SeasonalRestaurantBuilder
+from api.shared.date_values import DateValues
 
 MISSING_START = 'Missing Start'
 SAVANNA_SNACK_BAR = 'Savanna Snack Bar'
@@ -24,8 +25,8 @@ def Test_Build_TestClosures_ExpectRestaurantNameStatusAndDates() -> None:
       closure_records=[
          RestaurantClosureRecord(
             restaurant=AFRICA,
-            closed_start='2026-11-02',
-            closed_end='2026-11-30',
+            closed_start=DateValues.date_key_string( date( 2026, 11, 2 ) ),
+            closed_end=DateValues.date_key_string( date( 2026, 11, 30 ) ),
             closed_message=None,
             is_closed_for_season=True,
          ),
@@ -38,7 +39,7 @@ def Test_Build_TestClosures_ExpectRestaurantNameStatusAndDates() -> None:
          ),
          RestaurantClosureRecord(
             restaurant=TUNDRA_TACOS,
-            closed_start='2026-10-01',
+            closed_start=DateValues.date_key_string( date( 2026, 10, 1 ) ),
             closed_end=None,
             closed_message=None,
             is_closed_for_season=True,

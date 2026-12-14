@@ -6,10 +6,11 @@ import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICA_SAVANNA = 'Africa Savanna';
-const DATE_2026_06_15 = '2026-06-15';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 
 installDomTestHooks({
    before: () => {
@@ -122,7 +123,7 @@ test('Test_Opens_TestOpensTheSaveIssuesNoticeWhenTheBackend_ExpectOk', async () 
       saveIssues: [{ type: 'conflict', message: 'Conflict' }],
    };
    const saveCalls = [];
-   const overrideDate = '2026-06-16';
+   const overrideDate = VisitDateValidator.isoDateString(2026, 6, 16);
    const overrideOptions = { overridingConflictingGuardiansTalks: true };
 
    await WizardFinalizer.finalizeItineraryWizard(

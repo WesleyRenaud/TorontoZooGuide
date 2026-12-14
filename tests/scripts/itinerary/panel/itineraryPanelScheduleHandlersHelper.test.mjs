@@ -4,8 +4,9 @@ import test from 'node:test';
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { ItineraryErrorTypes } from '../../../../scripts/itinerary/itineraryErrorTypes.js';
 import { ItineraryPanelScheduleHandlersHelper } from '../../../../scripts/itinerary/panel/itineraryPanelScheduleHandlersHelper.js';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_09_08 = '2026-09-08';
+const DATE_2026_09_08 = VisitDateValidator.isoDateString(2026, 9, 8);
 
 test('Test_NotifyItineraryUpdated_TestSaveFailed_ExpectFalse', async () => {
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 from typing import NamedTuple
 
@@ -10,6 +11,7 @@ from api.restaurants.data_access.restaurant_schedule_provider import RestaurantS
 from api.restaurants.data_access.restaurant_schedule_record import RestaurantScheduleRecord
 from api.restaurants.scheduling.restaurant_opening_schedule import RestaurantOpeningSchedule
 from api.restaurants.scheduling.restaurant_schedule_conflict_resolver import RestaurantScheduleConflictResolver
+from api.shared.date_values import DateValues
 from api.shared.opening_schedule_conflict_saver import OpeningScheduleConflictSaver
 from api.shared.opening_schedule_conflict_trimmer import OpeningScheduleConflictTrimmer
 from api.types import Types
@@ -25,8 +27,8 @@ class TrimCall( NamedTuple ):
 
 
 RESTAURANT = 'Simba Spot'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Summer hours.'
 
 def _schedule() -> RestaurantOpeningSchedule:

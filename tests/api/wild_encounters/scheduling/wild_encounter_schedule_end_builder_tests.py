@@ -13,7 +13,7 @@ from api.wild_encounters.scheduling.wild_encounter_schedule_end_builder import W
 
 ENCOUNTER_NAME = 'Giraffe Feeding'
 ENCOUNTER_TIME = DateValues.display_time_string( time( 14, 0 ) )
-SCHEDULE_END_DATE = '2026-08-31'
+SCHEDULE_END_DATE = DateValues.date_key_string( date( 2026, 8, 31 ) )
 FROZEN_TODAY = date( 2026, 6, 15 )
 
 

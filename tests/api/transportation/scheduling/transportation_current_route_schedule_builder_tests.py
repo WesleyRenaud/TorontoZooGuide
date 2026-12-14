@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+from datetime import date
+
+from api.shared.date_values import DateValues
 from api.transportation.scheduling.transportation_current_route_schedule_builder import TransportationCurrentRouteScheduleBuilder
 
 
 ROUTE_NAME = 'summer'
-START_DATE = '2026-06-01'
-END_DATE = '2026-09-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 9, 30 ) )
 
 
 def Test_BuildCurrentTransportationRouteSchedule_TestDateRange_ExpectMappedSchedule() -> None:

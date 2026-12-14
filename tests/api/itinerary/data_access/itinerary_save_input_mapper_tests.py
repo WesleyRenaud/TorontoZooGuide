@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date
+
 from api.itinerary.data_access.itinerary_save_input_mapper import ItinerarySaveInputMapper
 from api.itinerary.data_access.itinerary_transportation_input import ItineraryTransportationInput
 from api.itinerary.wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
@@ -72,7 +74,7 @@ def Test_MapGuardiansTalkInputs_TestTimes_ExpectNormalizedInputs() -> None:
 
 
 def Test_MapItinerarySaveInput_TestWireFields_ExpectSaveInput() -> None:
-   visit_date = '2026-06-15'
+   visit_date = DateValues.date_key_string( date( 2026, 6, 15 ) )
    arrival_time = '09:30'
    departure_time = '17:00'
    exhibit = AFRICA_SAVANNA

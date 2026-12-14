@@ -38,6 +38,12 @@ export class JsUnitTestStyle {
       'tests/scripts/visitDates/visitDateFormatter.test.mjs',
    ]);
 
+   static DATE_KEY_RE = /(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/g;
+
+   static DATE_KEY_ORACLES = new Set([
+      'tests/scripts/visitDates/visitDateValidator.test.mjs',
+   ]);
+
    static FIXTURE_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
    static FIXTURE_SQL_RE = /\b(?:SELECT|INSERT|UPDATE|DELETE|FROM|VALUES)\b/i;
@@ -776,6 +782,62 @@ export class JsUnitTestStyle {
       return violations;
    }
 
+   static dateKeyIsReal(text) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+
+      if (!match) {
+         return false;
+      }
+
+      const year = Number(match[1]);
+      const month = Number(match[2]);
+      const day = Number(match[3]);
+      const value = new Date(year, month - 1, day);
+
+      return value.getFullYear() === year
+         && value.getMonth() === month - 1
+         && value.getDate() === day;
+   }
+
+   static checkDateKeys(relativePath, source) {
+      if (this.DATE_KEY_ORACLES.has(relativePath)) {
+         return [];
+      }
+
+      let program;
+
+      try {
+         program = this.parseModule(source);
+      } catch {
+         return [];
+      }
+
+      const violations = [];
+      const pattern = new RegExp(this.DATE_KEY_RE.source, 'g');
+
+      this.walk(program, node => {
+         this.displayClockPieces(node).forEach(piece => {
+            pattern.lastIndex = 0;
+
+            for (const match of piece.value.matchAll(pattern)) {
+               if (!this.dateKeyIsReal(match[0])) {
+                  continue;
+               }
+
+               const line = piece.line + piece.value.slice(0, match.index).split('\n').length - 1;
+               violations.push(FormatString.formatString(LintStrings.lint.messages.handwrittenDateKey, {
+                  path: relativePath,
+                  line,
+                  value: JSON.stringify(match[0]),
+                  helper: 'VisitDateValidator.isoDateString',
+               }));
+            }
+         });
+      });
+
+      return violations;
+   }
+
    static checkRepeatedFixtureLiterals(relativePath, source) {
       let program;
 
@@ -918,6 +980,7 @@ export class JsUnitTestStyle {
 
       violations.push(...this.checkDisplayClocks(relativePath, source));
       violations.push(...this.checkDisplayDates(relativePath, source));
+      violations.push(...this.checkDateKeys(relativePath, source));
       violations.push(...this.checkRepeatedFixtureLiterals(relativePath, source));
 
       this.extractTestTitles(source).forEach(({ title, index }) => {

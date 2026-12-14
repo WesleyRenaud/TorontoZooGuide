@@ -8,14 +8,15 @@ from api.drinking_fountains.data_access.drinking_fountain_record import Drinking
 from api.drinking_fountains.data_access.drinking_fountain_status_record import DrinkingFountainStatusRecord
 from api.drinking_fountains.domain.drinking_fountain_builder import DrinkingFountainBuilder
 from api.drinking_fountains.status.drinking_fountain_status_builder import DrinkingFountainStatusBuilder
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
 
 VISIT_DATE = date( 2026, 6, 15 )
 OUTSIDE_VISIT_DATE = date( 2026, 7, 1 )
 CLOSED_MESSAGE = 'Closed for testing.'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 
 
 def Test_BuildClosedStatus_TestEmptyMessage_ExpectDefaultGuestStatusMessage() -> None:

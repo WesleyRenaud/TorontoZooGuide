@@ -15,7 +15,7 @@ def Test_ParseEndDate_TestMissingEndDate_ExpectMaxDate() -> None:
 
 
 def Test_ParseEndDate_TestExplicitDate_ExpectParsedDate() -> None:
-   value = '2026-06-30'
+   value = DateValues.date_key_string( date( 2026, 6, 30 ) )
 
    parsed = OpeningScheduleDateResolver.parse_end_date( value )
 

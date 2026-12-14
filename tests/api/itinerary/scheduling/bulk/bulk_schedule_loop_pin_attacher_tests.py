@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 import pytest
@@ -121,7 +122,7 @@ def _itinerary(
       guardians_talks: list[ GuardiansTalk ] | None = None,
       wild_encounters: list[ WildEncounter ] | None = None ) -> Itinerary:
    return ItineraryBuilder.build(
-      date='2026-06-20',
+      date=DateValues.date_key_string( date( 2026, 6, 20 ) ),
       selected_exhibits=[],
       animals=[],
       attractions=[],

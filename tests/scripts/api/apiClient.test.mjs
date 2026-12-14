@@ -3,6 +3,7 @@ import { afterEach, test } from 'node:test';
 
 import { ApiClient } from '../../../scripts/api/apiClient.js';
 import { ApiClientHelper } from '../../../scripts/api/apiClientHelper.js';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 function _mockResponse({
    ok = true,
@@ -25,7 +26,7 @@ afterEach(() => {
 
 test('Test_PostJson_TestValidPayload_ExpectParsedResponse', async () => {
    const url = '/set-itinerary';
-   const date = '2026-06-15';
+   const date = VisitDateValidator.isoDateString(2026, 6, 15);
    const animal = 'African Lion';
    const data = {
       date,

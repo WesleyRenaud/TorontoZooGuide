@@ -3,6 +3,7 @@ import { ItineraryErrorType } from '../../../scripts/shared/enums/itineraryError
 import { installDomTestHooks } from './domTestSetup.mjs';
 import { mockJsonResponse } from './fetchMock.mjs';
 import { createLocalStorageMock } from './localStorageMock.mjs';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 export const MOCK_ERROR_TYPES = Object.freeze({
    SUCCESS: ItineraryErrorType.SUCCESS,
@@ -26,7 +27,7 @@ export const MOCK_ERROR_TYPES = Object.freeze({
 export { mockJsonResponse };
 
 export function mockScheduleItemFetch({
-   serverDate = '2026-06-15',
+   serverDate = VisitDateValidator.isoDateString(2026, 6, 15),
    routes = {},
 } = {}) {
    return async (url, options = {}) => {

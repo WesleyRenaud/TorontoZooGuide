@@ -5,6 +5,7 @@ import { OccurrenceFilterController } from '../../../../scripts/consoleOperation
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const LOAD_FAILED = 'load failed';
 
@@ -12,7 +13,7 @@ installDomTestHooks();
 
 
 test('Test_CreateOccurrenceFilterController_TestSingleTime_ExpectAutoSelect', async () => {
-   const date = '2026-06-15';
+   const date = VisitDateValidator.isoDateString(2026, 6, 15);
    const time = ZooClockTimeHelper.displayString(10, 0);
    const dateEl = document.createElement('select');
    const timeEl = document.createElement('select');

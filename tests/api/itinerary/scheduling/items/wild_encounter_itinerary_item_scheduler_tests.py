@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 import sqlite3
 
@@ -21,7 +22,7 @@ from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEnco
 
 AFRICAN_RAINFOREST = 'African Rainforest'
 BACTRIAN_CAMELS = 'Bactrian Camels'
-DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 TIME_15_30 = '15:30'
 TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
@@ -172,7 +173,7 @@ def Test_Schedule_TestEncounterAfterDeparture_ExpectCoverForActivity(
    monkeypatch.setattr(
       'api.itinerary.scheduling.items.wild_encounter_itinerary_item_scheduler.ItineraryProvider.fetch_saved_itinerary',
       lambda conn: SavedItinerary(
-         date_value='2026-06-15',
+         date_value=DateValues.date_key_string( date( 2026, 6, 15 ) ),
          arrival_time=TIME_9_30_AM,
          departure_time=TIME_12_00_PM,
       ) )

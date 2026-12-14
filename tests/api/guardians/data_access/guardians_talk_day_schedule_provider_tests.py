@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
@@ -20,9 +21,9 @@ TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 TALK_NAME = 'African Lion'
 TALK_LOCATION = 'Africa Savanna'
 STATION_COORD = 0.0
-WEDNESDAY_VISIT_DATE = '2026-06-17'
-THURSDAY_VISIT_DATE = '2026-06-18'
-ADDED_OCCURRENCE_DATE = '2026-06-15'
+WEDNESDAY_VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 17 ) )
+THURSDAY_VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 18 ) )
+ADDED_OCCURRENCE_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 ADDED_TALK_TIME = DateValues.display_time_string( time( 11, 0 ) )
 
 
@@ -37,8 +38,8 @@ def _schedule_record(
       x_coord=STATION_COORD,
       y_coord=STATION_COORD,
       maximum_duration=30,
-      schedule_start_date='2026-06-01',
-      schedule_end_date='2026-06-30',
+      schedule_start_date=DateValues.date_key_string( date( 2026, 6, 1 ) ),
+      schedule_end_date=DateValues.date_key_string( date( 2026, 6, 30 ) ),
       monday=False,
       tuesday=False,
       wednesday=wednesday,

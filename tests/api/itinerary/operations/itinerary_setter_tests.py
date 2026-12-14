@@ -16,6 +16,7 @@ from api.itinerary.operations.itinerary_save_warning_checker import ItinerarySav
 from api.itinerary.operations.itinerary_save_zoo_hours_validator import ItinerarySaveZooHoursValidator
 from api.itinerary.operations.itinerary_setter import ItinerarySetter
 from api.itinerary.results.itinerary_save_result import ItinerarySaveResult
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
@@ -36,7 +37,7 @@ ZOO_HOURS_ERROR = ItinerarySaveResult(
    itinerary=ItineraryBuilder.empty() )
 
 VISIT_DATE = date( 2026, 6, 22 )
-OLD_VISIT_DATE = '2026-06-20'
+OLD_VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 20 ) )
 ARRIVAL_TIME = '09:30'
 DEPARTURE_TIME = '17:00'
 

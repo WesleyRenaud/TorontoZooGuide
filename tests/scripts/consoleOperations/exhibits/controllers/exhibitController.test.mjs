@@ -7,6 +7,7 @@ import { ExhibitController } from '../../../../../scripts/consoleOperations/exhi
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
 const KIDS_ZOO = 'Kids Zoo';
 
@@ -96,7 +97,7 @@ test('Test_CreateExhibitClosedForSeasonController_TestWiring_ExpectLoadOptions',
 
 test('Test_CreateExhibitClosedForSeasonController_TestSubmitClosedStatus_ExpectSeasonPayload', async (t) => {
    const exhibit = KIDS_ZOO;
-   const startDate = '2026-10-19';
+   const startDate = VisitDateValidator.isoDateString(2026, 10, 19);
    const capture = _captureClosedForm();
    const originalSet = ConsoleOperationsClient.setExhibitClosed;
    ConsoleOperationsClient.setExhibitClosed = async (payload) => payload;

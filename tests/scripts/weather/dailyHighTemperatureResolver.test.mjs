@@ -5,10 +5,10 @@ import { WeatherClient } from '../../../scripts/api/weatherClient.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 import { DailyHighTemperatureResolver } from '../../../scripts/weather/dailyHighTemperatureResolver.js';
 
-const DATE_2026_06_16 = '2026-06-16';
+const DATE_2026_06_16 = VisitDateValidator.isoDateString(2026, 6, 16);
 const TORONTO_OFFSET_SECONDS = -14400;
 
-const DATE = '2026-06-15';
+const DATE = VisitDateValidator.isoDateString(2026, 6, 15);
 
 
 function _slot(localDate, localHour, tempMax) {
@@ -55,7 +55,7 @@ test('Test_IsTodayDate_TestToday_ExpectTrue', () => {
 
 
 test('Test_IsTodayDate_TestFutureDate_ExpectFalse', () => {
-   const date = '2099-01-01';
+   const date = VisitDateValidator.isoDateString(2099, 1, 1);
 
    const isToday = DailyHighTemperatureResolver.isTodayDate(date);
 
@@ -75,7 +75,7 @@ test('Test_ToLocalISODate_TestUtcMidnight_ExpectPreviousLocalDate', () => {
 test('Test_GetForecastHigh_TestLocalDateSlots_ExpectHighestForLocalDate', () => {
    const afternoonTemp = 20;
    const forecast = _forecast([
-      _slot('2026-06-14', 20, 25),
+      _slot(VisitDateValidator.isoDateString(2026, 6, 14), 20, 25),
       _slot(DATE, 8, 10),
       _slot(DATE, 14, afternoonTemp),
       _slot(DATE_2026_06_16, 14, 30),

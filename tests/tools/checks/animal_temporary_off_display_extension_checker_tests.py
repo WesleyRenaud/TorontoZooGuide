@@ -7,14 +7,15 @@ from typing import NamedTuple
 
 import pytest
 
+from api.shared.date_values import DateValues
 from tools.checks.animal_temporary_off_display_extension_checker import AnimalTemporaryOffDisplayExtensionChecker as CHECKER
 from tools.checks.check_exit_code import CheckExitCode
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
-DATE_2026_11_20 = '2026-11-20'
+DATE_2026_11_20 = DateValues.date_key_string( date( 2026, 11, 20 ) )
 FEMALE_HERD = 'Female Herd'
-LAPSED = '2026-12-01'
+LAPSED = DateValues.date_key_string( date( 2026, 12, 1 ) )
 
 class OffDisplayWindow( NamedTuple ):
    start: str
@@ -27,10 +28,10 @@ class StatusKey( NamedTuple ):
 
 
 TODAY = date( 2026, 12, 3 )
-SOON = '2026-12-08'
-TOMORROW = '2026-12-04'
-HORIZON = '2026-12-10'
-BEYOND = '2026-12-17'
+SOON = DateValues.date_key_string( date( 2026, 12, 8 ) )
+TOMORROW = DateValues.date_key_string( date( 2026, 12, 4 ) )
+HORIZON = DateValues.date_key_string( date( 2026, 12, 10 ) )
+BEYOND = DateValues.date_key_string( date( 2026, 12, 17 ) )
 STARTED = LAPSED
 SNOW_LEOPARD = 'Snow Leopard'
 BETTONG = 'Brush-tailed Bettong'
@@ -48,7 +49,7 @@ CANADIAN = 'Canadian Domain'
 AFRICA = 'Africa Savanna'
 INDO_MALAYA = 'Indo-Malaya Pavilion'
 CLOSURE = 'Indoor Orangutan Habitat Closure'
-CLOSURE_START = '2026-05-13'
+CLOSURE_START = DateValues.date_key_string( date( 2026, 5, 13 ) )
 LISTED = {
    EURASIA: [ SNOW_LEOPARD ],
    AUSTRALASIA: [ BETTONG ],

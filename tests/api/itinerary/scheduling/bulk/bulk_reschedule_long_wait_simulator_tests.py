@@ -26,8 +26,8 @@ from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEnco
 AFRICAN_LION = 'African Lion'
 AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
 AFRICA_SAVANNA = 'Africa Savanna'
-DATE_2026_06_14 = '2026-06-14'
-DATE_2026_06_15 = '2026-06-15'
+DATE_2026_06_14 = DateValues.date_key_string( date( 2026, 6, 14 ) )
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 SLENDER_TAILED_MEERKAT = 'Slender-Tailed Meerkat'
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )

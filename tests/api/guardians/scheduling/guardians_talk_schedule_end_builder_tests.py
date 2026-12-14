@@ -14,7 +14,7 @@ from api.shared.date_values import DateValues
 TALK_NAME = 'African Lion'
 TALK_LOCATION = 'Africa Savanna'
 TALK_TIME = DateValues.display_time_string( time( 10, 0 ) )
-SCHEDULE_END_DATE = '2026-06-30'
+SCHEDULE_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 FROZEN_TODAY = date( 2026, 6, 15 )
 
 

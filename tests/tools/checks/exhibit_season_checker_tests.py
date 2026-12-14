@@ -15,12 +15,12 @@ from tools.checks.exhibit_detail_image import ExhibitDetailImage
 from tools.checks.exhibit_season_checker import ExhibitSeasonChecker
 from tools.checks.website_page import WebsitePage
 
-DATE_2026_11_01 = '2026-11-01'
-DATE_2026_11_11 = '2026-11-11'
-DATE_2026_11_20 = '2026-11-20'
-DATE_2026_11_22 = '2026-11-22'
-DATE_2026_11_30 = '2026-11-30'
-DATE_2027_03_31 = '2027-03-31'
+DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
+DATE_2026_11_11 = DateValues.date_key_string( date( 2026, 11, 11 ) )
+DATE_2026_11_20 = DateValues.date_key_string( date( 2026, 11, 20 ) )
+DATE_2026_11_22 = DateValues.date_key_string( date( 2026, 11, 22 ) )
+DATE_2026_11_30 = DateValues.date_key_string( date( 2026, 11, 30 ) )
+DATE_2027_03_31 = DateValues.date_key_string( date( 2027, 3, 31 ) )
 TURKEY_VULTURE = 'Turkey Vulture'
 TURKEY_VULTURE_2 = 'Turkey vulture'
 
@@ -266,7 +266,7 @@ def Test_CheckSchedules_TestClosedBeyondTheWindow_ExpectShortened(
       MAYAN,
       ExhibitMonths( 4, 10 ),
       [ TURKEY_VULTURE ],
-      ExhibitSeasonStatus( 1, '2026-10-01', '2027-06-30', 1 ),
+      ExhibitSeasonStatus( 1, DateValues.date_key_string( date( 2026, 10, 1 ) ), DateValues.date_key_string( date( 2027, 6, 30 ) ), 1 ),
    )
    _install_page( monkeypatch, [ TURKEY_VULTURE_2 ] )
 
@@ -289,7 +289,7 @@ def Test_CheckSchedules_TestOpenBeyondTheWindow_ExpectShortened(
       CANADIAN,
       ExhibitMonths( 4, 11 ),
       [ 'Moose', 'Bison' ],
-      ExhibitSeasonStatus( 0, '2026-04-01', '2026-12-31', 0 ),
+      ExhibitSeasonStatus( 0, DateValues.date_key_string( date( 2026, 4, 1 ) ), DateValues.date_key_string( date( 2026, 12, 31 ) ), 0 ),
    )
    _install_page( monkeypatch, [ 'Moose' ] )
 
@@ -310,7 +310,7 @@ def Test_CheckSchedules_TestExpiredOpenWebStillOpen_ExpectReopened(
       MAYAN,
       ExhibitMonths( 4, 10 ),
       [ 'Capybara', TURKEY_VULTURE ],
-      ExhibitSeasonStatus( 0, '2026-04-29', '2026-10-31', 0 ),
+      ExhibitSeasonStatus( 0, DateValues.date_key_string( date( 2026, 4, 29 ) ), DateValues.date_key_string( date( 2026, 10, 31 ) ), 0 ),
    )
    _install_page( monkeypatch, [ 'Capybara' ] )
 
@@ -319,7 +319,7 @@ def Test_CheckSchedules_TestExpiredOpenWebStillOpen_ExpectReopened(
    assert result == 0
    assert CheckReport.text( 'checks.setOpenForSeasonFrom' ) in output
    assert DateValues.display_date_string( date( 2026, 11, 25 ) ) in output
-   assert _status( database ) == ExhibitSeasonStatus( 0, DATE_2026_11_11, '2026-11-25', 0 )
+   assert _status( database ) == ExhibitSeasonStatus( 0, DATE_2026_11_11, DateValues.date_key_string( date( 2026, 11, 25 ) ), 0 )
    assert _animal_ends( database ) == []
 
 

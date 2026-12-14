@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.itinerary.conflicts.itinerary_unschedule_requirements_finder import ItineraryUnscheduleRequirementsFinder
@@ -17,7 +18,7 @@ TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 def _saved() -> SavedItinerary:
    return SavedItinerary(
-      date_value='2026-06-15',
+      date_value=DateValues.date_key_string( date( 2026, 6, 15 ) ),
       arrival_time=TIME_9_30_AM,
       departure_time=TIME_5_00_PM,
       animal_rows=[

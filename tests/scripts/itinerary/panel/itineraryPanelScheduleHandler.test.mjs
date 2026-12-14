@@ -8,6 +8,7 @@ import { TransportationScheduleItemKey } from '../../../../scripts/itinerary/sel
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const eventType = 'lunch';
 const itineraryConfig = {
@@ -29,7 +30,7 @@ const animalKey = [species, exhibit].join(ScheduleItemKeySeparator.VALUE);
 
 test('Test_OpenScheduleItemModule_TestOptions_ExpectForwarded', () => {
    const calls = [];
-   const visitDate = '2026-06-15';
+   const visitDate = VisitDateValidator.isoDateString(2026, 6, 15);
    const itinerary = { date: visitDate };
    const eventTypes = [eventType];
    const onScheduled = () => {};

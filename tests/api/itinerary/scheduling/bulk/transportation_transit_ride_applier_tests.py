@@ -33,7 +33,7 @@ from api.walk_graph.walk_graph_adjacency_builder import WalkGraphAdjacencyBuilde
 
 AMUR_TIGER = 'Amur Tiger'
 CANADIAN_DOMAIN = 'Canadian Domain'
-DATE_2026_07_11 = '2026-07-11'
+DATE_2026_07_11 = DateValues.date_key_string( date( 2026, 7, 11 ) )
 EURASIA_WILDS = 'Eurasia Wilds'
 POLAR_BEAR = 'Polar Bear'
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )

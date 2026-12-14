@@ -17,6 +17,7 @@ from api.drinking_fountains.status.drinking_fountain_closed_status import Drinki
 from api.drinking_fountains.status.drinking_fountain_status_builder import DrinkingFountainStatusBuilder
 from api.models.drinking_fountain import DrinkingFountain
 from api.shared.calendar_dates import CalendarDates
+from api.shared.date_values import DateValues
 
 class SavedFountainStatus( NamedTuple ):
    is_closed: bool
@@ -29,8 +30,8 @@ VISIT_DAY = 15
 VISIT_MONTH = 'June'
 VISIT_YEAR = 2026
 VISIT_DATE = date( 2026, 6, 15 )
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Closed for the season.'
 STATUS_LIKELIHOOD = 0.0
 

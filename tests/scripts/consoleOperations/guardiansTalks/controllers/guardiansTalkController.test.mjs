@@ -14,8 +14,9 @@ import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
-const DATE_2026_01_01 = '2026-01-01';
+const DATE_2026_01_01 = VisitDateValidator.isoDateString(2026, 1, 1);
 const KEEPER_TALK = 'Keeper Talk';
 const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
 

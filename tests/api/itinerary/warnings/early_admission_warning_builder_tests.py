@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date
+
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
 import pytest
 
@@ -10,7 +12,7 @@ from api.shared.enums import ItineraryErrorType
 from api.types import Types
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
-DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 TIME_09_00 = '09:00'
 TIME_09_15 = '09:15'
 TIME_09_30 = '09:30'
@@ -26,7 +28,7 @@ EARLY_ADMISSION_HOURS = ZooHoursRecord(
 )
 
 STANDARD_HOURS = ZooHoursRecord(
-   operating_date='2026-06-15',
+   operating_date=DateValues.date_key_string( date( 2026, 6, 15 ) ),
    early_admission_time=None,
    open_time=TIME_09_30,
    last_admission_time=TIME_18_00,

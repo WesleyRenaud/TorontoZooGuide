@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import date
 from datetime import time
 import sqlite3
 from typing import NamedTuple
@@ -28,8 +29,8 @@ from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
 AUSTRALASIA_OUTDOOR = 'Australasia Outdoor'
-DATE_2026_06_15 = '2026-06-15'
-DATE_2026_06_20 = '2026-06-20'
+DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
+DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_15_AM = DateValues.display_time_string( time( 10, 15 ) )

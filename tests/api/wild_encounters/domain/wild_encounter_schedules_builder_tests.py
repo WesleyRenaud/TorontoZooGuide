@@ -8,8 +8,8 @@ from api.wild_encounters.data_access.wild_encounter_schedule_listing_record impo
 from api.wild_encounters.domain.wild_encounter_schedule import WildEncounterSchedule
 from api.wild_encounters.domain.wild_encounter_schedules_builder import WildEncounterSchedulesBuilder
 
-DATE_2026_11_01 = '2026-11-01'
-DATE_2026_11_05 = '2026-11-05'
+DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
+DATE_2026_11_05 = DateValues.date_key_string( date( 2026, 11, 5 ) )
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 
 GIRAFFE = 'Giraffe'
@@ -46,7 +46,7 @@ def _monday_schedule() -> WildEncounterSchedule:
 def Test_Build_TestListings_ExpectNameDatesAndWeekdays() -> None:
    schedules = WildEncounterSchedulesBuilder.build( [
       _record( GIRAFFE, DATE_2026_11_01, DATE_2026_11_05, monday=True ),
-      _record( 'Kangaroo', '2026-11-02', None, sunday=True ),
+      _record( 'Kangaroo', DateValues.date_key_string( date( 2026, 11, 2 ) ), None, sunday=True ),
    ] )
 
    assert schedules == [

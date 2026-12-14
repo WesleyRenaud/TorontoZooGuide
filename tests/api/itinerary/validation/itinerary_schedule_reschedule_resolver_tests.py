@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -29,7 +30,7 @@ AFRICA_SAVANNA = 'Africa Savanna'
 GREVYS_ZEBRA = "Grevy's Zebra"
 CONSERVATION_CAROUSEL = 'Conservation Carousel'
 GRIZZLY_BEAR = 'Grizzly Bear'
-VISIT_DATE = '2026-06-15'
+VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 DEFAULT_ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
 DEFAULT_DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 ANIMAL_DURATION_MINUTES = 8

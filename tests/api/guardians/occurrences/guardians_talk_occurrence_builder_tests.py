@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from datetime import time
 
 from api.guardians.occurrences.guardians_talk_occurrence_builder import GuardiansTalkOccurrenceBuilder
@@ -8,7 +9,7 @@ from api.shared.date_values import DateValues
 
 TALK_NAME = 'African Lion'
 TALK_LOCATION = 'Africa Savanna'
-OCCURRENCE_DATE = '2026-06-15'
+OCCURRENCE_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 TALK_TIME = DateValues.display_time_string( time( 10, 0 ) )
 
 

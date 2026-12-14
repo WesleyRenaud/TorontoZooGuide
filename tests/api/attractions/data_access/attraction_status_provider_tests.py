@@ -1,21 +1,23 @@
 from __future__ import annotations
 
+from datetime import date
 import sqlite3
 
 import pytest
 
 from api.attractions.data_access.attraction_status_provider import AttractionStatusProvider
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
 CLOSED_UNTIL_SPRING = 'Closed until spring.'
-DATE_2026_10_01 = '2026-10-01'
+DATE_2026_10_01 = DateValues.date_key_string( date( 2026, 10, 1 ) )
 
 ATTRACTION = 'Conservation Carousel'
 OTHER_ATTRACTION = 'Zoomobile'
 CLOSED_MESSAGE = 'The Conservation Carousel is closed for the season.'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-30'
-TODAY = '2026-11-02'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
+TODAY = DateValues.date_key_string( date( 2026, 11, 2 ) )
 
 ATTRACTION_STATUS_SCHEMA = """
 CREATE TABLE AttractionStatus (

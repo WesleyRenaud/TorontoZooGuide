@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+from datetime import date
 from fnmatch import fnmatch
 import keyword
 from pathlib import Path
@@ -37,6 +38,10 @@ class PythonUnitTestStyle():
       r'(?<![A-Za-z])(?:January|February|March|April|May|June|July|August|'
       r'September|October|November|December) \d{1,2}, \d{4}' )
    DISPLAY_DATE_ORACLES = frozenset( {
+      'tests/api/shared/date_values_tests.py',
+   } )
+   DATE_KEY_RE = re.compile( r'(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)' )
+   DATE_KEY_ORACLES = frozenset( {
       'tests/api/shared/date_values_tests.py',
    } )
    FIXTURE_DATE_RE = re.compile( r'^\d{4}-\d{2}-\d{2}$' )
@@ -716,6 +721,52 @@ class PythonUnitTestStyle():
 
 
    @classmethod
+   def date_key_is_real( cls, text: str ) -> bool:
+      year_text, month_text, day_text = text.split( '-' )
+
+      try:
+         value = date( int( year_text ), int( month_text ), int( day_text ) )
+      except ValueError:
+         return False
+
+      return value.isoformat() == text
+
+
+   @classmethod
+   def check_date_keys( cls, test_path: Path, tree: ast.AST ) -> list[ str ]:
+      display_path = cls.get_display_path( test_path )
+
+      if display_path in cls.DATE_KEY_ORACLES:
+         return []
+
+      skipped = cls.docstring_constant_ids( tree )
+      violations: list[ str ] = []
+
+      for node in ast.walk( tree ):
+         if (
+               not isinstance( node, ast.Constant )
+               or not isinstance( node.value, str )
+               or id( node ) in skipped ):
+            continue
+
+         for match in cls.DATE_KEY_RE.finditer( node.value ):
+            key = match.group( 0 )
+
+            if not cls.date_key_is_real( key ):
+               continue
+
+            line = node.lineno + node.value.count( '\n', 0, match.start() )
+            violations.append( AppStringProvider.format(
+               'lint.messages.handwrittenDateKey',
+               path=display_path,
+               line=line,
+               value=repr( key ),
+               helper='DateValues.date_key_string' ) )
+
+      return violations
+
+
+   @classmethod
    def check_repeated_fixture_literals( cls, test_path: Path, tree: ast.AST ) -> list[ str ]:
       display_path = cls.get_display_path( test_path )
       grouped: dict[ str, list[ ast.Constant ] ] = {}
@@ -896,6 +947,7 @@ class PythonUnitTestStyle():
 
          violations.extend( cls.check_display_clocks( path, tree ) )
          violations.extend( cls.check_display_dates( path, tree ) )
+         violations.extend( cls.check_date_keys( path, tree ) )
          violations.extend( cls.check_repeated_fixture_literals( path, tree ) )
          violations.extend( cls.check_test_function_names( path, tree ) )
          violations.extend( cls.check_test_spacing( path, file_texts[ path ], tree ) )

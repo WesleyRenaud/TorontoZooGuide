@@ -8,6 +8,7 @@ import { ItineraryTimeView } from '../../../../../scripts/itinerary/panel/compon
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
 const CLEAR_ARRIVAL = 'Clear arrival';
 const CLEAR_DEPARTURE = 'Clear departure';
@@ -31,7 +32,7 @@ test('Test_MakeDayPlannerControls_TestArrivalAndDeparture_ExpectWiredInputs', ()
    const originalArrivalError = DayPlannerScheduleController.resolveArrivalTimeValidationError;
    const originalDepartureError = DayPlannerScheduleController.resolveDepartureTimeValidationError;
    const originalTimeInput = ItineraryTimeView.makeItineraryTimeInput;
-   const visitDate = '2026-06-01';
+   const visitDate = VisitDateValidator.isoDateString(2026, 6, 1);
    const arrivalTime = '10:00';
    const departureTime = '16:00';
    const arrivalLabel = 'Arrival';

@@ -10,6 +10,7 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICA_SAVANNA = 'Africa Savanna';
 const LOAD_FAILED = 'load failed';
@@ -49,7 +50,7 @@ test('Test_CreateEntityAlertFormController_TestShowAndSubmitSuccess_ExpectStatus
 
    const species = 'Lion';
    const exhibit = 'Savanna';
-   const startDate = '2026-06-01';
+   const startDate = VisitDateValidator.isoDateString(2026, 6, 1);
    const message = 'Behind glass';
    const panelEl = { id: 'alert-panel' };
    const formValues = {

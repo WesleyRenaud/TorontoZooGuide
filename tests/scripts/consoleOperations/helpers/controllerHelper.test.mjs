@@ -8,8 +8,8 @@ import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateVali
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
-const DATE_2026_06_10 = '2026-06-10';
-const DATE_2026_06_20 = '2026-06-20';
+const DATE_2026_06_10 = VisitDateValidator.isoDateString(2026, 6, 10);
+const DATE_2026_06_20 = VisitDateValidator.isoDateString(2026, 6, 20);
 
 installDomTestHooks();
 
@@ -199,7 +199,7 @@ test('Test_ReloadOptions_TestLoadSucceeds_ExpectPopulatedAndReset', async () => 
 
 test('Test_ValidateOptionalDateRange_TestEmptyEnd_ExpectNull', () => {
    const original = VisitDateValidator.resolveOptionalStartDate;
-   const startDate = '2026-06-15';
+   const startDate = VisitDateValidator.isoDateString(2026, 6, 15);
    VisitDateValidator.resolveOptionalStartDate = (value) => value || startDate;
 
    using cleanup = deferCleanup(() => {

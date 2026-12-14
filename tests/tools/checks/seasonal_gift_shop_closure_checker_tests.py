@@ -15,7 +15,7 @@ from tools.checks.website_page import WebsitePage
 
 CLOSED_FOR_THE_SEASON = 'Closed For The Season'
 CLOSED_FOR_THE_SEASON_2 = 'Closed for the Season'
-DATE_2027_03_31 = '2027-03-31'
+DATE_2027_03_31 = DateValues.date_key_string( date( 2027, 3, 31 ) )
 DISCOVERY_ZONE = 'Discovery Zone'
 DISCOVERY_ZONE_2 = '  Discovery Zone'
 OPEN_DAILY = 'Open Daily'
@@ -460,7 +460,7 @@ def Test_CheckSchedules_TestDifferentGiftShopsClosed_ExpectBothCorrected(
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) in output
    assert DateValues.display_date_string( date( 2026, 3, 22 ) ) in output
    assert _season_row( database, KIOSK ) == None
-   assert _season_row( database, ZOOTIQUE ) == SeasonClosure( 1, RAMP_UP.isoformat(), '2026-03-22', 1 )
+   assert _season_row( database, ZOOTIQUE ) == SeasonClosure( 1, RAMP_UP.isoformat(), DateValues.date_key_string( date( 2026, 3, 22 ) ), 1 )
    assert CheckReport.category_line( 'checks.closedForSeasonReturningSoon', 1 ) in output
    assert CheckReport.category_line( 'checks.closedForSeasonAppOnly', 1 ) in output
 
@@ -494,7 +494,7 @@ def Test_CheckSchedules_TestSeasonEndToday_ExpectExtendedOneWeek(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   start = '2026-11-08'
+   start = DateValues.date_key_string( date( 2026, 11, 8 ) )
    _write_database(
       database,
       [ KIOSK ],
@@ -511,7 +511,7 @@ def Test_CheckSchedules_TestSeasonEndToday_ExpectExtendedOneWeek(
    assert result == 0
    assert CheckReport.text( 'checks.extendedClosedForSeasonThrough' ) in output
    assert DateValues.display_date_string( date( 2027, 5, 8 ) ) in output
-   assert _season_row( database, KIOSK ) == SeasonClosure( 1, start, '2027-05-08', 1 )
+   assert _season_row( database, KIOSK ) == SeasonClosure( 1, start, DateValues.date_key_string( date( 2027, 5, 8 ) ), 1 )
 
 
 def Test_CheckSchedules_TestNoUntilMonth_ExpectCrash(

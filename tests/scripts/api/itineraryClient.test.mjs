@@ -10,13 +10,14 @@ import { ItinerarySaveIssueItemType } from '../../../scripts/shared/enums/itiner
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../scripts/shared/enums/scheduleItemKind.js';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICAN_LION_AFRICA_SAVANNA = 'African Lion||Africa Savanna';
 const AFRICAN_RAINFOREST = 'African Rainforest';
 const CONSERVATION_CAROUSEL = 'Conservation Carousel';
-const DATE_2026_06_15 = '2026-06-15';
-const DATE_2026_06_20 = '2026-06-20';
+const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
+const DATE_2026_06_20 = VisitDateValidator.isoDateString(2026, 6, 20);
 const TIME_09_00 = '09:00';
 const TIME_09_30 = '09:30';
 const TIME_09_45 = '09:45';
@@ -392,7 +393,7 @@ test('Test_SetItineraryArrivalTimeRequest_TestSuppressedWarnings_ExpectNormalize
 
 
 test('Test_SetItineraryRequest_TestAdjustments_ExpectNormalized', async () => {
-   const date = '2026-06-22';
+   const date = VisitDateValidator.isoDateString(2026, 6, 22);
    const previousArrivalTime = TIME_09_00;
    const arrivalTime = TIME_09_30;
    const departureTime = TIME_17_00;

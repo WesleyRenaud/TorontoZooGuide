@@ -35,6 +35,7 @@ export class LintStrings {
          repeatedFixtureLiteral: '{path}:{line}: {value} is repeated; define it once at the top of the file',
          handwrittenDisplayClock: '{path}:{line}: {value} is a display clock; build it with {helper}',
          handwrittenDisplayDate: '{path}:{line}: {value} is a display date; build it with {helper}',
+         handwrittenDateKey: '{path}:{line}: {value} is a date key; build it with {helper}',
          noTryBlocks: '{path}:{line}: test files must not use try blocks. Use pytest.raises for expected errors and fixtures or context managers for teardown.',
          noNestedClass: '{path}:{line}: do not define class {name} inside {testName}',
          noNestedMethod: '{path}:{line}: do not define method {name} inside {testName}',

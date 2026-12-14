@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+from datetime import date
+
 from api.shared.closure_override_fields_builder import ClosureOverrideFieldsBuilder
+from api.shared.date_values import DateValues
 
 
 LOCATION_NAME = 'Africa Restaurant'
-START_DATE = '2026-06-01'
-END_DATE = '2026-06-07'
+START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
+END_DATE = DateValues.date_key_string( date( 2026, 6, 7 ) )
 CUSTOM_MESSAGE = 'Closed for a private event.'
 
 

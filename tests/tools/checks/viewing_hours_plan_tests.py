@@ -10,8 +10,8 @@ from api.shared.date_values import DateValues
 from tools.checks.viewing_hours import ViewingHours
 from tools.checks.viewing_hours_plan import ViewingHoursPlan
 
-DATE_2026_10_20 = '2026-10-20'
-DATE_2026_11_01 = '2026-11-01'
+DATE_2026_10_20 = DateValues.date_key_string( date( 2026, 10, 20 ) )
+DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
@@ -92,9 +92,9 @@ def Test_Build_TestNewTrimExtendAndRemove_ExpectMonthWindow() -> None:
    ]
    stored = [
       _stored( HIPPO, PAVILION, DATE_2026_10_20, None, TIME_10_30_AM, TIME_2_30_PM ),
-      _stored( CAMEL, EURASIA, DATE_2026_11_01, '2026-11-20', TIME_10_00_AM, TIME_2_00_PM ),
-      _stored( WOMBAT, AUSTRALASIA, None, '2027-01-01', DateValues.display_time_string( time( 8, 0 ) ), TIME_10_00_AM ),
-      _stored( GIRAFFE, SAVANNA, DATE_2026_11_01, '2026-12-01', TIME_11_00_AM, TIME_1_00_PM ),
+      _stored( CAMEL, EURASIA, DATE_2026_11_01, DateValues.date_key_string( date( 2026, 11, 20 ) ), TIME_10_00_AM, TIME_2_00_PM ),
+      _stored( WOMBAT, AUSTRALASIA, None, DateValues.date_key_string( date( 2027, 1, 1 ) ), DateValues.display_time_string( time( 8, 0 ) ), TIME_10_00_AM ),
+      _stored( GIRAFFE, SAVANNA, DATE_2026_11_01, DateValues.date_key_string( date( 2026, 12, 1 ) ), TIME_11_00_AM, TIME_1_00_PM ),
    ]
 
    plan = ViewingHoursPlan.build( website, stored, TODAY )

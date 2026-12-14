@@ -390,7 +390,7 @@ def Test_CheckSchedules_TestWebsiteOnly_ExpectSavedUntilMonthEnd(
 
    assert result == 0
    assert _corrected( 'Warthog', AFRICA_SAVANNA, NOVEMBER_2_2026, APRIL_30_2027 ) in output
-   assert row == ( 1, TODAY.isoformat(), '2027-04-30', 1, '' )
+   assert row == ( 1, TODAY.isoformat(), DateValues.date_key_string( date( 2027, 4, 30 ) ), 1, '' )
 
 
 def Test_CheckSchedules_TestRampDownMatch_ExpectNoIssues(

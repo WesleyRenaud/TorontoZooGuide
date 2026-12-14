@@ -7,21 +7,22 @@ from typing import NamedTuple
 
 import pytest
 
+from api.shared.date_values import DateValues
 from api.updates.domain.update_type import UpdateType
 from tools.checks.check_report import CheckReport
 from tools.checks.closure_update_checker import ClosureUpdateChecker
 from tools.checks.website_page import WebsitePage
 
-DATE_2026_05_01 = '2026-05-01'
-DATE_2026_05_02 = '2026-05-02'
-DATE_2026_05_03 = '2026-05-03'
-DATE_2026_05_13 = '2026-05-13'
-DATE_2026_06_01 = '2026-06-01'
-DATE_2026_11_10 = '2026-11-10'
-DATE_2026_11_11 = '2026-11-11'
-DATE_2026_11_20 = '2026-11-20'
-DATE_2026_12_11 = '2026-12-11'
-DATE_2027_06_01 = '2027-06-01'
+DATE_2026_05_01 = DateValues.date_key_string( date( 2026, 5, 1 ) )
+DATE_2026_05_02 = DateValues.date_key_string( date( 2026, 5, 2 ) )
+DATE_2026_05_03 = DateValues.date_key_string( date( 2026, 5, 3 ) )
+DATE_2026_05_13 = DateValues.date_key_string( date( 2026, 5, 13 ) )
+DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
+DATE_2026_11_10 = DateValues.date_key_string( date( 2026, 11, 10 ) )
+DATE_2026_11_11 = DateValues.date_key_string( date( 2026, 11, 11 ) )
+DATE_2026_11_20 = DateValues.date_key_string( date( 2026, 11, 20 ) )
+DATE_2026_12_11 = DateValues.date_key_string( date( 2026, 12, 11 ) )
+DATE_2027_06_01 = DateValues.date_key_string( date( 2027, 6, 1 ) )
 FENNEC_FOX = 'Fennec fox'
 GIFT_SHOP_PATH = 'Gift shop path'
 INDOOR_ORANGUTAN_HABITAT_CLOSURE = 'Indoor Orangutan Habitat Closure'
@@ -244,7 +245,7 @@ def Test_CheckSchedules_TestDifferentWording_ExpectReplacementAndMovedAnimal(
       'The shop path is closed.',
       UpdateType.CLOSURE.value,
       DATE_2026_06_01,
-      '2026-12-01',
+      DateValues.date_key_string( date( 2026, 12, 1 ) ),
    )
    insert_animal(
       database_path,
