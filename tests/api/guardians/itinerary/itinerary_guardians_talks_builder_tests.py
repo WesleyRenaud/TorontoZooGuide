@@ -3,6 +3,7 @@ from __future__ import annotations
 from api.guardians.itinerary.itinerary_guardians_talks_builder import ItineraryGuardiansTalksBuilder
 from api.itinerary.data_access.itinerary_guardians_talk_record import ItineraryGuardiansTalkRecord
 from api.models.guardians_talk import GuardiansTalk
+from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
 TIME_10_00_AM = '10:00 AM'
@@ -13,7 +14,7 @@ TIME_2_00_PM = '2:00 PM'
 LION_TALK = 'Lion Talk'
 ZEBRA_TALK = 'Zebra Talk'
 SAVED_START = '11:00 AM'
-SAVED_END = '11:30 AM'
+SAVED_END = DateValues.add_minutes_to_time( SAVED_START, 30 )
 
 
 def _guardians_talk(

@@ -14,6 +14,7 @@ from api.models import Animal
 from api.models import Itinerary
 from api.models.itinerary_transportation import ItineraryTransportation
 from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
+from api.shared.date_values import DateValues
 from api.shared.enums import Position, ScheduleItemKind
 from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.data_access.walk_graph_provider import WalkGraphProvider
@@ -37,7 +38,7 @@ LION_WALK_NODE_ID = 'n-2001'
 ONBOARD_NODE_ID = 'n-onboard'
 OFFBOARD_NODE_ID = 'n-offboard'
 ATTRACTION_MODE_START_TIME = '11:00 AM'
-ATTRACTION_MODE_END_TIME = '11:30 AM'
+ATTRACTION_MODE_END_TIME = DateValues.add_minutes_to_time( ATTRACTION_MODE_START_TIME, 30 )
 
 UNSCHEDULED_LION = Animal(
    species=AFRICAN_LION,
