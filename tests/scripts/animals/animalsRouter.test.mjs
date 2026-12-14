@@ -75,6 +75,119 @@ function _restoreRouterStubs(originals) {
 }
 
 
+function _createListWithHeading(headingText) {
+   const headingEl = {
+      textContent: headingText,
+      classList: {
+         contains: (className) => className === 'sr-only',
+      },
+   };
+
+   return {
+      headingEl,
+      listEl: { previousElementSibling: headingEl },
+   };
+}
+
+
+test('Test_CreateAnimalsRouter_TestDrillDownAndBack_ExpectHeadingNamesSelectedRegion', async () => {
+   const renders = { regions: [], exhibits: [], animals: [], detail: [] };
+   let listHandlers;
+   let detailHandlers;
+   const regionsHeadingText = 'regions-heading';
+   const region = { name: 'Africa', hasExhibits: true };
+   const exhibitName = `${region.name}-exhibit`;
+   const { headingEl, listEl } = _createListWithHeading(regionsHeadingText);
+   const originals = _installRouterStubs({
+      renders,
+      setListHandlers: (handlers) => { listHandlers = handlers; },
+      setDetailHandlers: (handlers) => { detailHandlers = handlers; },
+   });
+
+   using cleanup = deferCleanup(() => {
+      _restoreRouterStubs(originals);
+   });
+
+   const router = AnimalsRouter.createAnimalsRouter({ listEl });
+   await router.start();
+   await _flush();
+
+   assert.equal(headingEl.textContent, regionsHeadingText);
+
+   listHandlers.onRegionSelected(region);
+   await _flush();
+
+   assert.equal(headingEl.textContent, region.name);
+
+   listHandlers.onExhibitSelected(exhibitName);
+   await _flush();
+
+   assert.equal(headingEl.textContent, region.name);
+
+   listHandlers.onAnimalSelected('Lion');
+   await _flush();
+
+   assert.equal(headingEl.textContent, region.name);
+
+   detailHandlers.onBack();
+   await _flush();
+   listHandlers.onBack();
+   await _flush();
+
+   assert.equal(headingEl.textContent, region.name);
+
+   listHandlers.onBack();
+   await _flush();
+
+   assert.equal(headingEl.textContent, regionsHeadingText);
+});
+
+
+test('Test_CreateAnimalsRouter_TestRegionWithoutExhibits_ExpectHeadingNamesSelectedRegion', async () => {
+   const renders = { regions: [], exhibits: [], animals: [], detail: [] };
+   let listHandlers;
+   const regionsHeadingText = 'regions-heading';
+   const region = { name: 'Australasia', hasExhibits: false };
+   const { headingEl, listEl } = _createListWithHeading(regionsHeadingText);
+   const originals = _installRouterStubs({
+      renders,
+      setListHandlers: (handlers) => { listHandlers = handlers; },
+      setDetailHandlers: () => {},
+   });
+
+   using cleanup = deferCleanup(() => {
+      _restoreRouterStubs(originals);
+   });
+
+   const router = AnimalsRouter.createAnimalsRouter({ listEl });
+   await router.start();
+   await _flush();
+
+   listHandlers.onRegionSelected(region);
+   await _flush();
+
+   assert.equal(headingEl.textContent, region.name);
+
+   listHandlers.onBack();
+   await _flush();
+
+   assert.equal(headingEl.textContent, regionsHeadingText);
+});
+
+
+test('Test_FindPageHeading_TestPreviousSiblingNotScreenReaderOnly_ExpectNull', () => {
+   const listEl = {
+      previousElementSibling: {
+         classList: {
+            contains: () => false,
+         },
+      },
+   };
+
+   assert.equal(AnimalsRouter.findPageHeading(listEl), null);
+});
+
+
 test('Test_CreateAnimalsRouter_TestStart_ExpectRegions', async () => {
    const renders = { regions: [], exhibits: [], animals: [], detail: [] };
    let listHandlers;
