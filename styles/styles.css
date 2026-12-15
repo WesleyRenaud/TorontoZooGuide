@@ -676,7 +676,7 @@ body > .console-operations-page {
    border: 0.75px solid #5e960059;
    border-radius: 2.5px;
    background-color: transparent;
-   color: var(--color-brand-primary);
+   color: var(--color-brand-primary-dark);
    font-family: var(--font-family-base);
    font-size: 9.6px;
    font-weight: 800;
