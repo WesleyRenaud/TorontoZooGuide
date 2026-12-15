@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
 
 from api_test_support.json_handler_test_double import JsonHandlerTestDouble
 from api_test_support.patch_coordinator import patch_coordinator_with_stub
@@ -19,6 +20,8 @@ from api.shared.enums.position import Position
 from api.types import Types
 from api.updates.controllers.update_controller import UpdateController
 from api.updates.coordinators.update_coordinator import UpdateCoordinator
+from api.updates.domain.update_image_lookup import UpdateImageLookup
+from tools.checks.asset_key_normalizer import AssetKeyNormalizer
 
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 DATE_2026_07_15 = DateValues.date_key_string( date( 2026, 7, 15 ) )
@@ -84,7 +87,35 @@ def Test_GetUpdates_TestHttpRequest_ExpectMapsVisitDateAndReturnsUpdates(
    result = response_json( handler )
 
    assert handler.statuses == [ 200 ]
-   assert result[ 'updates' ] == [ update.to_dict() ]
+   expected = update.to_dict()
+   expected[ 'has_image' ] = False
+
+   assert result[ 'updates' ] == [ expected ]
+
+
+def Test_GetUpdates_TestUpdateImageFileExists_ExpectHasImageTrue(
+      stub_update_coordinator: StubUpdateCoordinator,
+      tmp_path: Path,
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   ( tmp_path / AssetKeyNormalizer.file_name( UPDATE_TITLE ) ).write_bytes( b'' )
+   monkeypatch.setattr( UpdateImageLookup, 'FOLDER', tmp_path )
+
+   handler = make_handler(
+      '/get-updates',
+      {
+         'day': VISIT_DAY,
+         'month': VISIT_MONTH,
+         'year': VISIT_YEAR,
+      }
+   )
+
+   server.HttpRequestHandler.do_POST( handler )
+
+   result = response_json( handler )
+   expected = _sample_update().to_dict()
+   expected[ 'has_image' ] = True
+
+   assert result[ 'updates' ] == [ expected ]
 
 
 def Test_GetActiveUpdateOptions_TestDirectCall_ExpectWritesUnexpiredUpdates(
@@ -93,9 +124,12 @@ def Test_GetActiveUpdateOptions_TestDirectCall_ExpectWritesUnexpiredUpdates(
 
    UpdateController.get_active_update_options( handler )
 
+   expected = _sample_update().to_dict()
+   expected[ 'has_image' ] = False
+
    assert handler.statuses == [ 200 ]
    assert handler.json_response() == {
-      'updates': [ _sample_update().to_dict() ],
+      'updates': [ expected ],
    }
 
 

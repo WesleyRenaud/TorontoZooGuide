@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from ..types import Types
-from ..updates.domain.update_image_lookup import UpdateImageLookup
 
 
 class Update:
@@ -33,5 +32,4 @@ class Update:
          'type': self.update_type,
          'start_date': self.start_date,
          'end_date': self.end_date,
-         'has_image': UpdateImageLookup.has_image( self.title )
       }
