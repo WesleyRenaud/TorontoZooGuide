@@ -197,7 +197,7 @@ def Test_FindSavedItineraryScheduleItemRow_TestEventType_ExpectEventRow() -> Non
 def Test_FindSavedItineraryScheduleItemRow_TestWildEncounterKey_ExpectMatchingStart() -> None:
    encounter_name = AFRICAN_RAINFOREST
    start_time = TIME_3_30_PM
-   key_start_time = '15:30'
+   key_start_time = DateValues.time_key_string( time( 15, 30 ) )
    duration_minutes = 45
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    encounter_row = ItineraryWildEncounterRecord(
@@ -230,7 +230,7 @@ def Test_FindSavedItineraryScheduleItemRow_TestWildEncounterDifferentStart_Expec
    encounter_name = AFRICAN_RAINFOREST
    start_time = TIME_3_30_PM
    duration_minutes = 45
-   other_start_time = '14:00'
+   other_start_time = DateValues.time_key_string( time( 14, 0 ) )
    encounter_row = ItineraryWildEncounterRecord(
       wild_encounter=encounter_name,
       start_time=start_time,

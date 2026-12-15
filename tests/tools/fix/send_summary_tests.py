@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 from email.message import EmailMessage
 from pathlib import Path
 import sys
@@ -142,7 +143,7 @@ Seasonal off-display check for { DateValues.date_key_string( date( 2026, 11, 4 )
 Zoo Hours check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.
 
 { CheckReport.category_line( 'checks.websiteOnly', 1 ) }
-  { DateValues.date_key_string( date( 2027, 1, 1 ) ) } to { DateValues.date_key_string( date( 2027, 3, 12 ) ) } (71 days): open 09:30, last admission 15:30, close 16:30
+  { DateValues.date_key_string( date( 2027, 1, 1 ) ) } to { DateValues.date_key_string( date( 2027, 3, 12 ) ) } (71 days): open { DateValues.time_key_string( time( 9, 30 ) ) }, last admission { DateValues.time_key_string( time( 15, 30 ) ) }, close { DateValues.time_key_string( time( 16, 30 ) ) }
     Website: daily
 
 { CheckReport.category_line( 'checks.appOnly', 0 ) }

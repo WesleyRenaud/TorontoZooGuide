@@ -40,9 +40,9 @@ const AFRICAN_LION = 'African Lion';
 const AMUR_TIGER = 'Amur Tiger';
 const ARCTIC_WOLF = 'Arctic Wolf';
 const EURASIA_WILDS = 'Eurasia Wilds';
-const TIME_10_00 = '10:00';
+const TIME_10_00 = ZooClockTimeHelper.timeKeyString(10, 0);
 const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
-const TIME_11_00 = '11:00';
+const TIME_11_00 = ZooClockTimeHelper.timeKeyString(11, 0);
 const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
 
 const visitDate = VisitDateValidator.isoDateString(2026, 6, 15);
@@ -607,7 +607,7 @@ test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryI
 test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryItemConfirmsBeforeSchedulingAWildEncounter_ExpectOk', async () => {
    const requests = [];
    const encounterName = 'African Rainforest';
-   const startTime = '14:00';
+   const startTime = ZooClockTimeHelper.timeKeyString(14, 0);
 
    globalThis.fetch = async (url, options = {}) => {
       if (url === '/get-itinerary-date') {
@@ -1176,8 +1176,8 @@ test('Test_ScheduleSelectedItineraryItem_TestMissingVisitDate_ExpectDateSavedThe
       if (url === '/get-zoo-hours') {
          return mockJsonResponse({
             hours: {
-               openTime: '09:30',
-               closeTime: '19:00',
+               openTime: ZooClockTimeHelper.timeKeyString(9, 30),
+               closeTime: ZooClockTimeHelper.timeKeyString(19, 0),
             },
          });
       }

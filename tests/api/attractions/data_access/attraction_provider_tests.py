@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -19,11 +20,11 @@ DATE_2026_07_01 = DateValues.date_key_string( date( 2026, 7, 1 ) )
 DATE_2026_07_07 = DateValues.date_key_string( date( 2026, 7, 7 ) )
 DATE_2026_09_30 = DateValues.date_key_string( date( 2026, 9, 30 ) )
 LEARN_MORE = 'Learn more'
-TIME_09_30 = '09:30'
-TIME_10_00 = '10:00'
-TIME_11_00 = '11:00'
-TIME_16_00 = '16:00'
-TIME_17_00 = '17:00'
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
+TIME_10_00 = DateValues.time_key_string( time( 10, 0 ) )
+TIME_11_00 = DateValues.time_key_string( time( 11, 0 ) )
+TIME_16_00 = DateValues.time_key_string( time( 16, 0 ) )
+TIME_17_00 = DateValues.time_key_string( time( 17, 0 ) )
 TUNDRA_TREK = 'Tundra Trek'
 WEEKDAYS_ONLY = 'Weekdays only'
 
@@ -278,7 +279,7 @@ def Test_FetchAttractionRecords_TestHoursOutsideVisitDate_ExpectNullHours(
          DateValues.date_key_string( date( 2026, 1, 1 ) ),
          DateValues.date_key_string( date( 2026, 3, 31 ) ),
          TIME_10_00,
-         '15:00',
+         DateValues.time_key_string( time( 15, 0 ) ),
          TIME_10_00,
          TIME_16_00,
       ),
@@ -319,7 +320,7 @@ def Test_FetchAttractionRecordForCalendarDay_TestOpenEndedHours_ExpectJoinedHour
             )
             VALUES ( ?, ?, NULL, ?, ?, ?, ? );
       """,
-      ( CAROUSEL, DATE_2026_06_01, TIME_11_00, TIME_17_00, TIME_10_00, '18:00' ),
+      ( CAROUSEL, DATE_2026_06_01, TIME_11_00, TIME_17_00, TIME_10_00, DateValues.time_key_string( time( 18, 0 ) ) ),
    )
    attraction_provider_conn.commit()
 

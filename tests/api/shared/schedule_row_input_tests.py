@@ -7,7 +7,7 @@ from api.shared.enums.position import Position
 from api.shared.schedule_row_input import ScheduleRowInput
 from api.shared.value_conversion import ValueConversion
 
-TIME_14_00 = '14:00'
+TIME_14_00 = DateValues.time_key_string( time( 14, 0 ) )
 
 WIRE_ROW = {
    'time': TIME_14_00,
@@ -74,7 +74,7 @@ def Test_ParseRows_TestInvalidAndDuplicateRows_ExpectKeepsFirstValidTimeOnly() -
 
 def Test_ParseRows_TestEquivalentTimeFormats_ExpectDistinctCanonicalTimesOnly() -> None:
    first_time = DateValues.display_time_string( time( 15, 30 ) )
-   equivalent_time = '15:30'
+   equivalent_time = DateValues.time_key_string( time( 15, 30 ) )
    later_distinct_time = TIME_14_00
    rows = ScheduleRowInput.parse_rows( [
       {

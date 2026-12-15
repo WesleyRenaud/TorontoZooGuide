@@ -84,7 +84,7 @@ ZEBRA_TALK = "Grevy's Zebra"
 CAMEL_TALK = 'Bactrian Camel'
 ZEBRA_TALK_KEY = GuardiansTalkScheduleItemKey(
    name=ZEBRA_TALK,
-   start_time='12:00' )
+   start_time=DateValues.time_key_string( time( 12, 0 ) ) )
 
 SHIFT_APPLIER_SCHEMA = """
 CREATE TABLE ItineraryAnimal (

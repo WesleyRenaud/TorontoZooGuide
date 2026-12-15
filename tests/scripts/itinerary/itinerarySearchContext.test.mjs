@@ -6,6 +6,7 @@ import { ItinerarySearchContext } from '../../../scripts/itinerary/itinerarySear
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 import { mockJsonResponse } from '../helpers/fetchMock.mjs';
 import { createLocalStorageMock } from '../helpers/localStorageMock.mjs';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 installDomTestHooks({
    before: () => {
@@ -35,8 +36,8 @@ test('Test_GetItineraryDateSearchContext_TestStoredDate_ExpectContext', async ()
 
 
 test('Test_GetItineraryDateSearchContext_TestNoStoredDate_ExpectEffectiveDate', async () => {
-   const openTime = '09:30';
-   const closeTime = '19:00';
+   const openTime = ZooClockTimeHelper.timeKeyString(9, 30);
+   const closeTime = ZooClockTimeHelper.timeKeyString(19, 0);
    globalThis.fetch = async (url) => {
       if (url === '/get-zoo-hours') {
          return mockJsonResponse({

@@ -7,8 +7,8 @@ import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.j
 
 
 test('Test_SortScheduledOccurrencesByStartTime_TestRows_ExpectOrdered', () => {
-   const first = { name: 'African Lion Talk', start_time: '09:00' };
-   const second = { name: 'Zoomobile', start_time: '13:00' };
+   const first = { name: 'African Lion Talk', start_time: ZooClockTimeHelper.timeKeyString(9, 0) };
+   const second = { name: 'Zoomobile', start_time: ZooClockTimeHelper.timeKeyString(13, 0) };
    const untimed = { name: 'Conservation Carousel', start_time: '' };
    const rows = [second, first, untimed];
 
@@ -50,9 +50,9 @@ test('Test_SortScheduledOccurrencesByStartTime_TestSelectorRows_ExpectSortedBySt
 
 test('Test_SortScheduledOccurrencesByStartTime_TestCustomTimeField_ExpectSortedAndUnparsedLast', () => {
    const missing = { name: 'Missing Time' };
-   const morning = { name: 'Morning', time: '10:00' };
+   const morning = { name: 'Morning', time: ZooClockTimeHelper.timeKeyString(10, 0) };
    const badTime = { name: 'Bad Time', time: 'soon' };
-   const afternoon = { name: 'Afternoon', time: '14:00' };
+   const afternoon = { name: 'Afternoon', time: ZooClockTimeHelper.timeKeyString(14, 0) };
    const rows = [missing, morning, badTime, afternoon];
 
    const sorted = ScheduledOccurrenceSorter.sortScheduledOccurrencesByStartTime(

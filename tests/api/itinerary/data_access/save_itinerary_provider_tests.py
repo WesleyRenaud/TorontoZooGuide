@@ -22,11 +22,11 @@ from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
 MASAI_GIRAFFE = 'Masai Giraffe'
-TIME_10_00 = '10:00'
-TIME_11_00 = '11:00'
+TIME_10_00 = DateValues.time_key_string( time( 10, 0 ) )
+TIME_11_00 = DateValues.time_key_string( time( 11, 0 ) )
 TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
 TIME_11_45_AM = DateValues.display_time_string( time( 11, 45 ) )
-TIME_12_00 = '12:00'
+TIME_12_00 = DateValues.time_key_string( time( 12, 0 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 
 KANGAROO = 'Kangaroo'
@@ -165,7 +165,7 @@ def _empty_validated() -> ValidatedItinerary:
 def Test_SaveItineraryWildEncounters_Test24HourStartTime_ExpectDisplayFormat(
       save_provider_conn: sqlite3.Connection ) -> None:
    encounter_name = 'Grizzly Bear'
-   start_time = '13:00'
+   start_time = DateValues.time_key_string( time( 13, 0 ) )
    duration_minutes = 45
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    wild_encounters = [
@@ -265,7 +265,7 @@ def Test_SaveItineraryWildEncounters_TestKangarooAt330Pm_ExpectPersistedActiveRo
 def Test_SaveItineraryWildEncounters_TestScheduledEncounter_ExpectDisplayFormat(
       save_provider_conn: sqlite3.Connection ) -> None:
    encounter_name = 'African Rainforest'
-   start_time = '14:00'
+   start_time = DateValues.time_key_string( time( 14, 0 ) )
    duration_minutes = 45
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
    wild_encounters = [

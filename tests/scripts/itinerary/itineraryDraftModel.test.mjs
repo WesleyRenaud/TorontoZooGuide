@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { ItineraryDraftModel } from '../../../scripts/itinerary/itineraryDraftModel.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 const DATE_2026_09_08 = VisitDateValidator.isoDateString(2026, 9, 8);
 
@@ -52,7 +53,7 @@ test('Test_NormalizeItineraryDate_TestNull_ExpectEmpty', () => {
 
 
 test('Test_NormalizeItineraryTime_TestString_ExpectString', () => {
-   const time = '09:00';
+   const time = ZooClockTimeHelper.timeKeyString(9, 0);
 
    const normalized = ItineraryDraftModel.normalizeItineraryTime(time);
 

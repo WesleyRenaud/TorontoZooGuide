@@ -32,9 +32,9 @@ CREATE TABLE ZooHours (
 """
 
 VISIT_DATE = date( 2026, 6, 22 )
-OPEN_TIME = '09:30'
-LAST_ADMISSION_TIME = '17:00'
-CLOSE_TIME = '18:00'
+OPEN_TIME = DateValues.time_key_string( time( 9, 30 ) )
+LAST_ADMISSION_TIME = DateValues.time_key_string( time( 17, 0 ) )
+CLOSE_TIME = DateValues.time_key_string( time( 18, 0 ) )
 ITINERARY_CONTEXT = {
    'animal_coordinator': AnimalCoordinator,
    'attraction_coordinator': AttractionCoordinator,
@@ -94,7 +94,7 @@ def Test_Validate_TestDepartureAfterClose_ExpectOutOfBounds(
    save_input = ItinerarySaveInput(
       date=VISIT_DATE,
       arrival_time=OPEN_TIME,
-      departure_time='19:00',
+      departure_time=DateValues.time_key_string( time( 19, 0 ) ),
    )
    _stub_saved_itinerary_transportation( monkeypatch, saved_itinerary )
 
@@ -158,7 +158,7 @@ def Test_Validate_TestArrivalBeforeOpen_ExpectOutOfBounds(
    )
    save_input = ItinerarySaveInput(
       date=VISIT_DATE,
-      arrival_time='08:00',
+      arrival_time=DateValues.time_key_string( time( 8, 0 ) ),
       departure_time=LAST_ADMISSION_TIME,
    )
    _stub_saved_itinerary_transportation( monkeypatch, saved_itinerary )

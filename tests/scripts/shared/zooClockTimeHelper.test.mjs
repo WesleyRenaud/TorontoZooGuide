@@ -4,10 +4,24 @@ import test from 'node:test';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 
+test('Test_TimeKeyString_TestHoursAndMinutes_ExpectKey', () => {
+   const key = ZooClockTimeHelper.timeKeyString(9, 30);
+
+   assert.equal(key, '09:30');
+});
+
+
+test('Test_TimeKeyString_TestWithSeconds_ExpectSecondsKept', () => {
+   const key = ZooClockTimeHelper.timeKeyString(9, 30, 15);
+
+   assert.equal(key, '09:30:15');
+});
+
+
 test('Test_ParseMinutes_TestTwentyFourHour_ExpectMinutes', () => {
    const hours = 9;
    const minutes = 30;
-   const time = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+   const time = ZooClockTimeHelper.timeKeyString(hours, minutes);
 
    const parsed = ZooClockTimeHelper.parseMinutes(time);
 
@@ -19,7 +33,7 @@ test('Test_ParseMinutes_TestTwentyFourHourWithSeconds_ExpectFractionalMinutes', 
    const hours = 9;
    const minutes = 30;
    const seconds = 30;
-   const time = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+   const time = ZooClockTimeHelper.timeKeyString(hours, minutes, seconds);
 
    const parsed = ZooClockTimeHelper.parseMinutes(time);
 
@@ -129,7 +143,7 @@ test('Test_FormatDisplay_TestAfternoonDisplay_ExpectSame', () => {
 test('Test_FormatDisplay_TestAfternoonTwentyFourHour_ExpectTwelveHour', () => {
    const hours = 15;
    const minutes = 30;
-   const time = `${hours}:${String(minutes).padStart(2, '0')}`;
+   const time = ZooClockTimeHelper.timeKeyString(hours, minutes);
 
    const display = ZooClockTimeHelper.formatDisplay(time);
 
@@ -140,7 +154,7 @@ test('Test_FormatDisplay_TestAfternoonTwentyFourHour_ExpectTwelveHour', () => {
 test('Test_FormatDisplay_TestMorningTwentyFourHour_ExpectTwelveHour', () => {
    const hours = 10;
    const minutes = 0;
-   const time = `${hours}:${String(minutes).padStart(2, '0')}`;
+   const time = ZooClockTimeHelper.timeKeyString(hours, minutes);
 
    const display = ZooClockTimeHelper.formatDisplay(time);
 
@@ -152,7 +166,7 @@ test('Test_FormatDisplay_TestMorningWithSeconds_ExpectMinutesOnly', () => {
    const hours = 9;
    const minutes = 30;
    const seconds = 45;
-   const time = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+   const time = ZooClockTimeHelper.timeKeyString(hours, minutes, seconds);
 
    const display = ZooClockTimeHelper.formatDisplay(time);
 
@@ -181,7 +195,7 @@ test('Test_FormatDisplay_TestNonTime_ExpectNull', () => {
 test('Test_FormatClockTime_TestMorningTwentyFourHour_ExpectTwelveHour', () => {
    const hours = 9;
    const minutes = 30;
-   const time = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+   const time = ZooClockTimeHelper.timeKeyString(hours, minutes);
 
    const display = ZooClockTimeHelper.formatClockTime(time);
 
@@ -193,7 +207,7 @@ test('Test_FormatClockTime_TestMorningWithSeconds_ExpectSecondsKept', () => {
    const hours = 9;
    const minutes = 30;
    const seconds = 30;
-   const time = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+   const time = ZooClockTimeHelper.timeKeyString(hours, minutes, seconds);
 
    const display = ZooClockTimeHelper.formatClockTime(time);
 
@@ -207,7 +221,7 @@ test('Test_FormatClockTime_TestMorningWithSeconds_ExpectSecondsKept', () => {
 test('Test_FormatClockTime_TestEveningTwentyFourHour_ExpectTwelveHour', () => {
    const hours = 19;
    const minutes = 0;
-   const time = `${hours}:${String(minutes).padStart(2, '0')}`;
+   const time = ZooClockTimeHelper.timeKeyString(hours, minutes);
 
    const display = ZooClockTimeHelper.formatClockTime(time);
 

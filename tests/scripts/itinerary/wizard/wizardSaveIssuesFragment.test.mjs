@@ -5,9 +5,10 @@ import { WizardSaveIssuesFragment } from '../../../../scripts/itinerary/wizard/w
 import { Strings } from '../../../../scripts/strings.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_13_00 = '13:00';
-const TIME_13_45 = '13:45';
+const TIME_13_00 = ZooClockTimeHelper.timeKeyString(13, 0);
+const TIME_13_45 = ZooClockTimeHelper.timeKeyString(13, 45);
 const savedItinerary = {
    date: VisitDateValidator.isoDateString(2026, 6, 15),
    animals: [{ species: 'African Lion', exhibit: 'Africa Savanna' }],

@@ -8,10 +8,11 @@ import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 import { mockJsonResponse } from '../helpers/fetchMock.mjs';
 import { createLocalStorageMock } from '../helpers/localStorageMock.mjs';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
-const TIME_09_30 = '09:30';
-const TIME_19_00 = '19:00';
+const TIME_09_30 = ZooClockTimeHelper.timeKeyString(9, 30);
+const TIME_19_00 = ZooClockTimeHelper.timeKeyString(19, 0);
 
 installDomTestHooks({
    before: () => {

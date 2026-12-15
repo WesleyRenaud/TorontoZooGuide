@@ -10,13 +10,13 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
-TIME_00_15 = '00:15'
-TIME_08_45 = '08:45'
-TIME_09_30 = '09:30'
-TIME_10_00 = '10:00'
-TIME_17_00 = '17:00'
-TIME_18_00 = '18:00'
-TIME_19_00 = '19:00'
+TIME_00_15 = DateValues.time_key_string( time( 0, 15 ) )
+TIME_08_45 = DateValues.time_key_string( time( 8, 45 ) )
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
+TIME_10_00 = DateValues.time_key_string( time( 10, 0 ) )
+TIME_17_00 = DateValues.time_key_string( time( 17, 0 ) )
+TIME_18_00 = DateValues.time_key_string( time( 18, 0 ) )
+TIME_19_00 = DateValues.time_key_string( time( 19, 0 ) )
 
 ZOO_HOURS = ZooHoursRecord(
    operating_date=DateValues.date_key_string( date( 2026, 6, 15 ) ),
@@ -28,7 +28,7 @@ ZOO_HOURS = ZooHoursRecord(
 
 EARLY_ADMISSION_ZOO_HOURS = ZooHoursRecord(
    operating_date=DateValues.date_key_string( date( 2026, 6, 20 ) ),
-   early_admission_time='09:00',
+   early_admission_time=DateValues.time_key_string( time( 9, 0 ) ),
    open_time=TIME_09_30,
    last_admission_time=TIME_18_00,
    close_time=TIME_19_00,
@@ -86,7 +86,7 @@ def Test_EarliestAllowedArrivalMinutes_TestInvalidFixedStart_ExpectSkipped(
 
 
 def Test_ValidateForZooHours_TestBeforeOpen_ExpectOutOfBounds() -> None:
-   minutes_before_open = DateValues.time_value_in_minutes( '00:30' )
+   minutes_before_open = DateValues.time_value_in_minutes( DateValues.time_key_string( time( 0, 30 ) ) )
    arrival_time = DateValues.subtract_minutes_from_time(
       ZOO_HOURS.open_time,
       minutes_before_open )

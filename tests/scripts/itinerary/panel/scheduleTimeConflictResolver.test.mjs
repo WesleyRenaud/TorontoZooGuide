@@ -7,9 +7,10 @@ import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/iti
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_13_00 = '13:00';
-const TIME_13_45 = '13:45';
+const TIME_13_00 = ZooClockTimeHelper.timeKeyString(13, 0);
+const TIME_13_45 = ZooClockTimeHelper.timeKeyString(13, 45);
 const firstEncounter = {
    name: 'From Howls to Honks',
    start_time: TIME_13_00,
@@ -28,8 +29,8 @@ const secondEncounter = {
 
 const thirdEncounter = {
    name: 'Savanna Safari',
-   start_time: '14:00',
-   end_time: '14:30',
+   start_time: ZooClockTimeHelper.timeKeyString(14, 0),
+   end_time: ZooClockTimeHelper.timeKeyString(14, 30),
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
    meeting_spot: 'Wild Encounter - Penguin Meeting Spot',
 };

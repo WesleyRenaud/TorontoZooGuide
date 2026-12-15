@@ -3,13 +3,14 @@ import test from 'node:test';
 
 import { WizardDraft } from '../../../../scripts/itinerary/wizard/wizardDraft.js';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICA_SAVANNA = 'Africa Savanna';
 
 test('Test_BuildWizardDraft_TestDateChange_ExpectTimesPreserved', () => {
-   const arrivalTime = '09:15';
-   const departureTime = '17:00';
+   const arrivalTime = ZooClockTimeHelper.timeKeyString(9, 15);
+   const departureTime = ZooClockTimeHelper.timeKeyString(17, 0);
    const animal = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const attraction = 'Conservation Carousel';
    const currentDate = VisitDateValidator.isoDateString(2026, 6, 13);

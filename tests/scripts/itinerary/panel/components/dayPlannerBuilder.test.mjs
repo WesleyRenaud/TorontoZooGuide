@@ -49,17 +49,17 @@ const POLAR_BEAR = 'Polar Bear';
 const PURE_TRANSPORTATIONS_SHOULD_NOT_EXPOSE_UNSCHEDULE = 'pure transportations should not expose unschedule';
 const RIDE_THE_RAILS = 'Ride the rails';
 const RING_TAILED_LEMUR = 'Ring-Tailed Lemur';
-const TIME_09_30 = '09:30';
-const TIME_09_45 = '09:45';
+const TIME_09_30 = ZooClockTimeHelper.timeKeyString(9, 30);
+const TIME_09_45 = ZooClockTimeHelper.timeKeyString(9, 45);
 const TIME_10_34_AM = ZooClockTimeHelper.displayString(10, 34);
 const TIME_10_49_AM = ZooClockTimeHelper.displayString(10, 49);
 const TIME_11_04_AM = ZooClockTimeHelper.displayString(11, 4);
 const TIME_11_19_AM = ZooClockTimeHelper.displayString(11, 19);
-const TIME_17_00 = '17:00';
-const TIME_17_15 = '17:15';
-const TIME_18_00 = '18:00';
-const TIME_18_30 = '18:30';
-const TIME_19_00 = '19:00';
+const TIME_17_00 = ZooClockTimeHelper.timeKeyString(17, 0);
+const TIME_17_15 = ZooClockTimeHelper.timeKeyString(17, 15);
+const TIME_18_00 = ZooClockTimeHelper.timeKeyString(18, 0);
+const TIME_18_30 = ZooClockTimeHelper.timeKeyString(18, 30);
+const TIME_19_00 = ZooClockTimeHelper.timeKeyString(19, 0);
 const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
 const TIME_1_15_PM = ZooClockTimeHelper.displayString(13, 15);
 const TIME_1_30_PM = ZooClockTimeHelper.displayString(13, 30);
@@ -117,7 +117,7 @@ test('Test_MakeDayPlannerPreview_TestArgs_ExpectDelegatesToView', () => {
 
 
 test('Test_MakeDayPlannerPreview_TestEarlyAdmissionAvailable_ExpectEarlyAndOpenLabels', () => {
-   const earlyAdmissionTime = '09:00';
+   const earlyAdmissionTime = ZooClockTimeHelper.timeKeyString(9, 0);
    const openTime = TIME_09_30;
    const zooHours = {
       date: DATE_2026_06_20,
@@ -1205,7 +1205,7 @@ test('Test_Day_TestDayPlannerRendersScheduledDurationAsALarger_ExpectOk', () => 
          closeTime: TIME_19_00,
       },
       {
-         arrivalTime: '11:35',
+         arrivalTime: ZooClockTimeHelper.timeKeyString(11, 35),
          departureTime: TIME_17_15,
          itineraryConfig: TEST_ITINERARY_CONFIG,
          ...EMPTY_ITINERARY,
@@ -1256,8 +1256,8 @@ test('Test_Day_TestDayPlannerKeepsShortScheduledVisitsReadable_ExpectOk', () => 
             {
                species: RING_TAILED_LEMUR,
                exhibit: 'Australasia',
-               start_time: '12:00',
-               end_time: '12:08',
+               start_time: ZooClockTimeHelper.timeKeyString(12, 0),
+               end_time: ZooClockTimeHelper.timeKeyString(12, 8),
             },
          ],
       },

@@ -9,11 +9,12 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const CLEAR_ARRIVAL = 'Clear arrival';
 const CLEAR_DEPARTURE = 'Clear departure';
-const TIME_09_00 = '09:00';
-const TIME_18_00 = '18:00';
+const TIME_09_00 = ZooClockTimeHelper.timeKeyString(9, 0);
+const TIME_18_00 = ZooClockTimeHelper.timeKeyString(18, 0);
 
 function _createElement(tag, className, text) {
    const el = document.createElement(tag);
@@ -33,8 +34,8 @@ test('Test_MakeDayPlannerControls_TestArrivalAndDeparture_ExpectWiredInputs', ()
    const originalDepartureError = DayPlannerScheduleController.resolveDepartureTimeValidationError;
    const originalTimeInput = ItineraryTimeView.makeItineraryTimeInput;
    const visitDate = VisitDateValidator.isoDateString(2026, 6, 1);
-   const arrivalTime = '10:00';
-   const departureTime = '16:00';
+   const arrivalTime = ZooClockTimeHelper.timeKeyString(10, 0);
+   const departureTime = ZooClockTimeHelper.timeKeyString(16, 0);
    const arrivalLabel = 'Arrival';
    const departureLabel = 'Departure';
    const arrivalError = 'arrival bad';

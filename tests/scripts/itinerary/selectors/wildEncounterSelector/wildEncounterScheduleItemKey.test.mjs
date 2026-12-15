@@ -7,8 +7,8 @@ import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/sched
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AMUR_TIGER = 'Amur Tiger';
-const TIME_11_30 = '11:30';
-const TIME_12_00 = '12:00';
+const TIME_11_30 = ZooClockTimeHelper.timeKeyString(11, 30);
+const TIME_12_00 = ZooClockTimeHelper.timeKeyString(12, 0);
 const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
 const TIME_1_30_PM = ZooClockTimeHelper.displayString(13, 30);
 

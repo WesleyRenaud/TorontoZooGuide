@@ -36,8 +36,8 @@ TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 
 SAVE_INPUT = ItinerarySaveInput(
    date=date( 2026, 6, 15 ),
-   arrival_time='08:30',
-   departure_time='17:00',
+   arrival_time=DateValues.time_key_string( time( 8, 30 ) ),
+   departure_time=DateValues.time_key_string( time( 17, 0 ) ),
 )
 
 VALIDATED_ITINERARY = ValidatedItinerary(

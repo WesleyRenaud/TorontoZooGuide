@@ -25,7 +25,7 @@ from api.shared.enums.opening_schedule_overlap_error_type import OpeningSchedule
 from api.shared.enums.position import Position
 from api.types import Types
 
-TIME_10_00 = '10:00'
+TIME_10_00 = DateValues.time_key_string( time( 10, 0 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_3_00_PM = DateValues.display_time_string( time( 15, 0 ) )
@@ -52,7 +52,7 @@ GUARDIANS_TALK_SCHEDULE_ROWS = [
       'sunday': False,
    },
    {
-      'time': '11:00',
+      'time': DateValues.time_key_string( time( 11, 0 ) ),
       'monday': False,
       'tuesday': False,
       'wednesday': True,
@@ -62,7 +62,7 @@ GUARDIANS_TALK_SCHEDULE_ROWS = [
       'sunday': False,
    },
    {
-      'time': '12:00',
+      'time': DateValues.time_key_string( time( 12, 0 ) ),
       'monday': False,
       'tuesday': False,
       'wednesday': False,

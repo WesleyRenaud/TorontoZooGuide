@@ -32,8 +32,8 @@ MASAI_GIRAFFE = 'Masai Giraffe'
 ALDABRA_TORTOISE = 'Aldabra Tortoise'
 OUTDOOR_ENCLOSURE = 'Outdoor'
 GIRAFFE_HOUSE = 'Giraffe House'
-ARRIVAL_TIME = '09:30'
-DEPARTURE_TIME = '17:00'
+ARRIVAL_TIME = DateValues.time_key_string( time( 9, 30 ) )
+DEPARTURE_TIME = DateValues.time_key_string( time( 17, 0 ) )
 ANIMAL_DURATION_MINUTES = 8
 
 

@@ -58,7 +58,7 @@ SCHEDULE_START = TODAY
 SCHEDULE_END = date( 2026, 11, 4 )
 CLOCK = DateValues.display_time_string( time( 11, 0 ) )
 REGION = 'Africa'
-WEBSITE_CLOCK = '11:00'
+WEBSITE_CLOCK = DateValues.time_key_string( time( 11, 0 ) )
 OTHER_CLOCK = '2:00'
 SCHEMA = """
 CREATE TABLE WildEncounter (

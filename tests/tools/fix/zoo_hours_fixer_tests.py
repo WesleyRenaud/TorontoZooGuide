@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 from pathlib import Path
 import sqlite3
 
@@ -11,9 +12,9 @@ from tools.checks.check_report import CheckReport
 from tools.fix.zoo_hours_fixer import ZooHoursFixer
 
 DATE_2026_11_03 = DateValues.date_key_string( date( 2026, 11, 3 ) )
-TIME_09_30 = '09:30'
-TIME_15_30 = '15:30'
-TIME_16_30 = '16:30'
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
+TIME_15_30 = DateValues.time_key_string( time( 15, 30 ) )
+TIME_16_30 = DateValues.time_key_string( time( 16, 30 ) )
 
 SCHEMA = """
 CREATE TABLE ZooHours (
@@ -33,7 +34,7 @@ WINTER = ZooHours(
 )
 EARLY = ZooHours(
    date=DATE_2026_11_03,
-   early_admission_time='09:00',
+   early_admission_time=DateValues.time_key_string( time( 9, 0 ) ),
    open_time=TIME_09_30,
    last_admission_time=TIME_15_30,
    close_time=TIME_16_30,
@@ -42,8 +43,8 @@ EXTRA = ZooHours(
    date=DateValues.date_key_string( date( 2026, 11, 4 ) ),
    early_admission_time=None,
    open_time=TIME_09_30,
-   last_admission_time='17:00',
-   close_time='18:00',
+   last_admission_time=DateValues.time_key_string( time( 17, 0 ) ),
+   close_time=DateValues.time_key_string( time( 18, 0 ) ),
 )
 
 

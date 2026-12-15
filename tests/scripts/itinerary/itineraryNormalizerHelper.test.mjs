@@ -4,6 +4,7 @@ import test from 'node:test';
 import { ItineraryNormalizerHelper } from '../../../scripts/itinerary/itineraryNormalizerHelper.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 
 test('Test_NormalizeItinerarySource_TestMissing_ExpectEmptyCollections', () => {
@@ -29,8 +30,8 @@ test('Test_NormalizeItinerarySource_TestMissing_ExpectEmptyCollections', () => {
 
 test('Test_NormalizeItinerarySource_TestCollections_ExpectNormalizedItems', () => {
    const date = VisitDateValidator.isoDateString(2026, 9, 8);
-   const arrivalTime = '09:00';
-   const departureTime = '17:00';
+   const arrivalTime = ZooClockTimeHelper.timeKeyString(9, 0);
+   const departureTime = ZooClockTimeHelper.timeKeyString(17, 0);
    const exhibit = 'African Savanna';
    const species = 'African Lion';
    const attraction = 'Conservation Carousel';

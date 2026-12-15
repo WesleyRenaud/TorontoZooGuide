@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 from api.itinerary.data_access.itinerary_save_input_mapper import ItinerarySaveInputMapper
 from api.itinerary.data_access.itinerary_transportation_input import ItineraryTransportationInput
@@ -12,7 +13,7 @@ from api.shared.enums.transportation_name import TransportationName
 AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
 GREVY_S_ZEBRA = "Grevy's Zebra"
-TIME_12_00 = '12:00'
+TIME_12_00 = DateValues.time_key_string( time( 12, 0 ) )
 
 def Test_MapNamedStrings_TestWhitespaceAndEmpty_ExpectTrimmedNonEmpty() -> None:
    savanna = AFRICA_SAVANNA
@@ -75,14 +76,14 @@ def Test_MapGuardiansTalkInputs_TestTimes_ExpectNormalizedInputs() -> None:
 
 def Test_MapItinerarySaveInput_TestWireFields_ExpectSaveInput() -> None:
    visit_date = DateValues.date_key_string( date( 2026, 6, 15 ) )
-   arrival_time = '09:30'
-   departure_time = '17:00'
+   arrival_time = DateValues.time_key_string( time( 9, 30 ) )
+   departure_time = DateValues.time_key_string( time( 17, 0 ) )
    exhibit = AFRICA_SAVANNA
    attraction = 'Conservation Carousel'
    talk_name = GREVY_S_ZEBRA
    talk_start_time = TIME_12_00
    encounter_name = 'African Rainforest'
-   encounter_start_time = '14:00'
+   encounter_start_time = DateValues.time_key_string( time( 14, 0 ) )
    transportation = TransportationName.ZOOMOBILE
    species = AFRICAN_LION
    selected_exhibits = [ f' { exhibit } ' ]

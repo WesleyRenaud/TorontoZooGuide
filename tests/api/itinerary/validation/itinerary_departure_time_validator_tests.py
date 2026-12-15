@@ -1,15 +1,16 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 from api.itinerary.validation.itinerary_departure_time_validator import ItineraryDepartureTimeValidator
 from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
-TIME_09_30 = '09:30'
-TIME_18_00 = '18:00'
-TIME_19_00 = '19:00'
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
+TIME_18_00 = DateValues.time_key_string( time( 18, 0 ) )
+TIME_19_00 = DateValues.time_key_string( time( 19, 0 ) )
 
 ZOO_HOURS = ZooHoursRecord(
    operating_date=DateValues.date_key_string( date( 2026, 6, 15 ) ),
@@ -21,7 +22,7 @@ ZOO_HOURS = ZooHoursRecord(
 
 EARLY_ADMISSION_ZOO_HOURS = ZooHoursRecord(
    operating_date=DateValues.date_key_string( date( 2026, 6, 20 ) ),
-   early_admission_time='09:00',
+   early_admission_time=DateValues.time_key_string( time( 9, 0 ) ),
    open_time=TIME_09_30,
    last_admission_time=TIME_18_00,
    close_time=TIME_19_00,
@@ -31,13 +32,13 @@ JUNE_22_ZOO_HOURS = ZooHoursRecord(
    operating_date=DateValues.date_key_string( date( 2026, 6, 22 ) ),
    early_admission_time=None,
    open_time=TIME_09_30,
-   last_admission_time='17:00',
+   last_admission_time=DateValues.time_key_string( time( 17, 0 ) ),
    close_time=TIME_18_00,
 )
 
 
 def Test_ValidateForZooHours_TestBeforeOpen_ExpectOutOfBounds() -> None:
-   minutes_before_open = DateValues.time_value_in_minutes( '00:30' )
+   minutes_before_open = DateValues.time_value_in_minutes( DateValues.time_key_string( time( 0, 30 ) ) )
    departure_time = DateValues.subtract_minutes_from_time(
       ZOO_HOURS.open_time,
       minutes_before_open )
@@ -88,7 +89,7 @@ def Test_ValidateForZooHours_TestNoArrival_ExpectSuccess() -> None:
 
 
 def Test_ValidateForZooHours_TestEarlyAdmissionWindow_ExpectSuccess() -> None:
-   minutes_after_early_admission = DateValues.time_value_in_minutes( '00:08' )
+   minutes_after_early_admission = DateValues.time_value_in_minutes( DateValues.time_key_string( time( 0, 8 ) ) )
    departure_time = DateValues.add_minutes_to_time(
       EARLY_ADMISSION_ZOO_HOURS.early_admission_time,
       minutes_after_early_admission )
@@ -103,7 +104,7 @@ def Test_ValidateForZooHours_TestEarlyAdmissionWindow_ExpectSuccess() -> None:
 
 
 def Test_ValidateForZooHours_TestBeforeEarlyAdmission_ExpectOutOfBounds() -> None:
-   minutes_before_early_admission = DateValues.time_value_in_minutes( '00:01' )
+   minutes_before_early_admission = DateValues.time_value_in_minutes( DateValues.time_key_string( time( 0, 1 ) ) )
    departure_time = DateValues.subtract_minutes_from_time(
       EARLY_ADMISSION_ZOO_HOURS.early_admission_time,
       minutes_before_early_admission )
@@ -118,7 +119,7 @@ def Test_ValidateForZooHours_TestBeforeEarlyAdmission_ExpectOutOfBounds() -> Non
 
 
 def Test_ValidateForZooHours_TestAfterClose_ExpectOutOfBounds() -> None:
-   minutes_after_close = DateValues.time_value_in_minutes( '00:15' )
+   minutes_after_close = DateValues.time_value_in_minutes( DateValues.time_key_string( time( 0, 15 ) ) )
    departure_time = DateValues.add_minutes_to_time(
       ZOO_HOURS.close_time,
       minutes_after_close )

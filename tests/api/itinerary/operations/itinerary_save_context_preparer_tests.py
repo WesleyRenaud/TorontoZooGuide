@@ -30,8 +30,8 @@ TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 SAVE_INPUT = ItinerarySaveInput(
    date=date( 2026, 6, 22 ),
-   arrival_time='09:30',
-   departure_time='17:00',
+   arrival_time=DateValues.time_key_string( time( 9, 30 ) ),
+   departure_time=DateValues.time_key_string( time( 17, 0 ) ),
    animals=[ ItineraryAnimalInput( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA ) ],
 )
 

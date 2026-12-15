@@ -12,7 +12,7 @@ TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 def Test_UniqueSorted_TestDuplicateAndMixedFormats_ExpectNormalizedAscendingTimes() -> None:
    earlier = DateValues.display_time_string( time( 14, 0 ) )
    later = DateValues.display_time_string( time( 15, 30 ) )
-   times = [ later, '15:30', earlier, '14:00', 'not-a-time' ]
+   times = [ later, DateValues.time_key_string( time( 15, 30 ) ), earlier, DateValues.time_key_string( time( 14, 0 ) ), 'not-a-time' ]
    canonical_times = [
       DateValues.normalize_schedule_time( earlier ),
       DateValues.normalize_schedule_time( later ),

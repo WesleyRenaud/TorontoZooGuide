@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 import pytest
 
@@ -27,8 +28,8 @@ EXHIBIT_LIKELY_CLOSED_MESSAGE = 'Exhibit likely closed.'
 SPECIES_LIKELY_OFF_DISPLAY_MESSAGE = 'Species likely off display.'
 SCHEDULE_START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 SCHEDULE_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
-DAILY_START_TIME = '09:00'
-DAILY_END_TIME = '11:00'
+DAILY_START_TIME = DateValues.time_key_string( time( 9, 0 ) )
+DAILY_END_TIME = DateValues.time_key_string( time( 11, 0 ) )
 SPECIES = 'African Lion'
 EXHIBIT = 'Africa Savanna'
 TEMP = 20.0

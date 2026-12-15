@@ -32,7 +32,7 @@ AFRICAN_LION = 'African Lion'
 AFRICA_SAVANNA = 'Africa Savanna'
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
-TIME_10_00 = '10:00'
+TIME_10_00 = DateValues.time_key_string( time( 10, 0 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
@@ -253,7 +253,7 @@ def Test_Schedule_TestRejectedEarlyAdmissionStart_ExpectRequestedTimeNotAvailabl
    result = ListedItineraryItemScheduler.schedule(
       scheduler_conn,
       SCHEDULE_ITEM_KEY,
-      ParsedScheduleTimeOptions( start_time='09:00', duration_minutes=None ),
+      ParsedScheduleTimeOptions( start_time=DateValues.time_key_string( time( 9, 0 ) ), duration_minutes=None ),
       itinerary_context=ITINERARY_CONTEXT,
       confirming_schedule_item_not_on_itinerary=False )
 

@@ -16,11 +16,11 @@ const INDIAN_PEAFOWL = 'Indian Peafowl';
 const LUZON_BLEEDING_HEART_DOVE = 'Luzon Bleeding-Heart Dove';
 const RED_LEGGED_SERIEMA = 'Red-Legged Seriema';
 const RED_PANDA = 'Red Panda';
-const TIME_10_00 = '10:00';
-const TIME_10_30 = '10:30';
-const TIME_16_00 = '16:00';
-const TIME_16_30 = '16:30';
-const TIME_16_55 = '16:55';
+const TIME_10_00 = ZooClockTimeHelper.timeKeyString(10, 0);
+const TIME_10_30 = ZooClockTimeHelper.timeKeyString(10, 30);
+const TIME_16_00 = ZooClockTimeHelper.timeKeyString(16, 0);
+const TIME_16_30 = ZooClockTimeHelper.timeKeyString(16, 30);
+const TIME_16_55 = ZooClockTimeHelper.timeKeyString(16, 55);
 const TIME_9_30 = '9:30';
 
 function _minutes(clockTime) {
@@ -329,11 +329,11 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestOverlappingFullVisits_Expec
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestTailOrphan_ExpectMerged', () => {
    const anchorMinutes = _minutes(TIME_16_30);
-   const firstStart = _minutes('16:45');
+   const firstStart = _minutes(ZooClockTimeHelper.timeKeyString(16, 45));
    const firstDuration = 10;
    const secondStart = _minutes(TIME_16_55);
    const secondDuration = 2;
-   const slotEndMinutes = _minutes('17:00');
+   const slotEndMinutes = _minutes(ZooClockTimeHelper.timeKeyString(17, 0));
    const monkey = BLACK_HANDED_SPIDER_MONKEY;
    const withSlotEnd = (item, endMinutes) => ({ ...item, slotEndMinutes: endMinutes });
 
@@ -353,7 +353,7 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestTailOrphan_ExpectMerged', (
 
 
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestIsolatedShortVisit_ExpectMinHeight', () => {
-   const beforeStart = _minutes('15:30');
+   const beforeStart = _minutes(ZooClockTimeHelper.timeKeyString(15, 30));
    const startMinutes = _minutes(TIME_16_00);
    const afterStart = _minutes(TIME_16_30);
    const durationMinutes = 2;

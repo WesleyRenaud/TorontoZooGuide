@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 from api.shared.date_values import DateValues
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
@@ -9,14 +10,14 @@ from api.zoo_hours.domain.zoo_hours_builder import ZooHoursBuilder
 DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 DATE_2026_06_22 = DateValues.date_key_string( date( 2026, 6, 22 ) )
 DATE_2026_12_25 = DateValues.date_key_string( date( 2026, 12, 25 ) )
-TIME_09_00 = '09:00'
-TIME_09_30 = '09:30'
-TIME_11_00 = '11:00'
-TIME_15_00 = '15:00'
-TIME_16_00 = '16:00'
-TIME_17_00 = '17:00'
-TIME_18_00 = '18:00'
-TIME_19_00 = '19:00'
+TIME_09_00 = DateValues.time_key_string( time( 9, 0 ) )
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
+TIME_11_00 = DateValues.time_key_string( time( 11, 0 ) )
+TIME_15_00 = DateValues.time_key_string( time( 15, 0 ) )
+TIME_16_00 = DateValues.time_key_string( time( 16, 0 ) )
+TIME_17_00 = DateValues.time_key_string( time( 17, 0 ) )
+TIME_18_00 = DateValues.time_key_string( time( 18, 0 ) )
+TIME_19_00 = DateValues.time_key_string( time( 19, 0 ) )
 
 JUNE_20_RECORD = ZooHoursRecord(
    operating_date=DATE_2026_06_20,

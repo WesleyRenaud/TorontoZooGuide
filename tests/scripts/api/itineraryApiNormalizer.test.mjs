@@ -11,12 +11,13 @@ import { ItineraryErrorType } from '../../../scripts/shared/enums/itineraryError
 import { ScheduleItemKind } from '../../../scripts/shared/enums/scheduleItemKind.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 const DATE_2026_09_08 = VisitDateValidator.isoDateString(2026, 9, 8);
-const TIME_09_00 = '09:00';
-const TIME_09_15 = '09:15';
-const TIME_10_00 = '10:00';
-const TIME_17_00 = '17:00';
+const TIME_09_00 = ZooClockTimeHelper.timeKeyString(9, 0);
+const TIME_09_15 = ZooClockTimeHelper.timeKeyString(9, 15);
+const TIME_10_00 = ZooClockTimeHelper.timeKeyString(10, 0);
+const TIME_17_00 = ZooClockTimeHelper.timeKeyString(17, 0);
 
 test('Test_NormalizeItineraryEvent_TestFields_ExpectTrimmed', () => {
    const eventType = 'arrival';
@@ -43,7 +44,7 @@ test('Test_NormalizeItineraryEvents_TestBlankTypes_ExpectFiltered', () => {
    const startTime = TIME_09_00;
    const endTime = TIME_09_15;
    const arrival = { event_type: eventType, start_time: startTime, end_time: endTime };
-   const blank = { event_type: '', start_time: TIME_10_00, end_time: '10:15' };
+   const blank = { event_type: '', start_time: TIME_10_00, end_time: ZooClockTimeHelper.timeKeyString(10, 15) };
 
    const events = ItineraryApiNormalizer.normalizeItineraryEvents([arrival, blank]);
 
@@ -122,7 +123,7 @@ test('Test_NormalizeZooHoursResponse_TestHours_ExpectNormalized', () => {
    const date = DATE_2026_09_08;
    const earlyAdmissionTime = TIME_09_00;
    const openTime = TIME_10_00;
-   const lastAdmissionTime = '16:00';
+   const lastAdmissionTime = ZooClockTimeHelper.timeKeyString(16, 0);
    const closeTime = TIME_17_00;
    const response = {
       hours: {
@@ -170,7 +171,7 @@ test('Test_MapScheduleItemKeyToWire_TestString_ExpectTrimmed', () => {
 
 test('Test_MapScheduleItemKeyToWire_TestWildEncounterKey_ExpectWire', () => {
    const name = 'Red Panda';
-   const startTime = '13:00';
+   const startTime = ZooClockTimeHelper.timeKeyString(13, 0);
    const key = new WildEncounterScheduleItemKey(name, startTime);
 
    const wire = ItineraryApiNormalizer.mapScheduleItemKeyToWire(
@@ -250,8 +251,8 @@ test('Test_NormalizeItineraryResult_TestStatusAndItinerary_ExpectResult', () => 
 
 test('Test_MapScheduleItemKeyToWire_TestGuardiansTalkKey_ExpectWire', () => {
    const name = 'Amur Tiger';
-   const startTime = '11:30';
-   const endTime = '12:00';
+   const startTime = ZooClockTimeHelper.timeKeyString(11, 30);
+   const endTime = ZooClockTimeHelper.timeKeyString(12, 0);
    const key = new GuardiansTalkScheduleItemKey(name, startTime, endTime);
 
    const wire = ItineraryApiNormalizer.mapScheduleItemKeyToWire(

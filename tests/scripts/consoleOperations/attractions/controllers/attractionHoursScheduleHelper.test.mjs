@@ -3,9 +3,10 @@ import test from 'node:test';
 
 import { AttractionHoursScheduleHelper } from '../../../../../scripts/consoleOperations/attractions/controllers/attractionHoursScheduleHelper.js';
 import { DayPlannerScheduleController } from '../../../../../scripts/itinerary/panel/dayPlannerScheduleController.js';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_09_00 = '09:00';
-const TIME_17_00 = '17:00';
+const TIME_09_00 = ZooClockTimeHelper.timeKeyString(9, 0);
+const TIME_17_00 = ZooClockTimeHelper.timeKeyString(17, 0);
 
 test('Test_TimePairIsOrdered_TestOrderedTimes_ExpectTrue', () => {
    const startTime = TIME_09_00;

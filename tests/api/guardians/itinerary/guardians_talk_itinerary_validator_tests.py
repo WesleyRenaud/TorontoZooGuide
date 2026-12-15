@@ -10,8 +10,8 @@ from api.shared.enums.position import Position
 
 AFRICAN_LION = 'African Lion'
 AMUR_TIGER = 'Amur Tiger'
-TIME_15_00 = '15:00'
-TIME_15_30 = '15:30'
+TIME_15_00 = DateValues.time_key_string( time( 15, 0 ) )
+TIME_15_30 = DateValues.time_key_string( time( 15, 30 ) )
 
 CARIBOU_TALK = 'Caribou'
 
@@ -37,8 +37,8 @@ DAY_SCHEDULE = [
 def Test_ValidateForItinerary_TestCaseInsensitiveNames_ExpectSortedMatches() -> None:
    result = GuardiansTalkItineraryValidator.validate_for_itinerary(
       [
-         ItineraryGuardiansTalkInput( name=' african lion ', start_time='10:00' ),
-         ItineraryGuardiansTalkInput( name='AMUR TIGER', start_time='09:00' ),
+         ItineraryGuardiansTalkInput( name=' african lion ', start_time=DateValues.time_key_string( time( 10, 0 ) ) ),
+         ItineraryGuardiansTalkInput( name='AMUR TIGER', start_time=DateValues.time_key_string( time( 9, 0 ) ) ),
       ],
       DAY_SCHEDULE )
 

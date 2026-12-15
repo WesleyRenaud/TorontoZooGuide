@@ -29,7 +29,7 @@ const _zooHours = {
 const _earlyArrivalTime = ZooClockTimeHelper.displayString(8, 44);
 const _earlyEncounterItinerary = {
    arrivalTime: _earlyArrivalTime,
-   wildEncounters: [{ start_time: '08:45' }],
+   wildEncounters: [{ start_time: ZooClockTimeHelper.timeKeyString(8, 45) }],
 };
 
 function _createStubPicker() {

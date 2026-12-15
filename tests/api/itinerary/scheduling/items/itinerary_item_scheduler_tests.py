@@ -147,7 +147,7 @@ def Test_Schedule_TestEventKey_ExpectEventSchedulerCalled(
    result = ItineraryItemScheduler.schedule(
       item_scheduler_conn,
       ItineraryEventType.LUNCH,
-      start_time='12:00',
+      start_time=DateValues.time_key_string( time( 12, 0 ) ),
       duration_minutes=40,
       animal_coordinator=AnimalCoordinator,
       attraction_coordinator=AttractionCoordinator,
@@ -185,7 +185,7 @@ def Test_Schedule_TestAnimalKey_ExpectListedSchedulerCalled(
    result = ItineraryItemScheduler.schedule(
       item_scheduler_conn,
       ANIMAL_KEY,
-      start_time='14:00',
+      start_time=DateValues.time_key_string( time( 14, 0 ) ),
       animal_coordinator=AnimalCoordinator,
       attraction_coordinator=AttractionCoordinator,
       guardians_coordinator=GuardiansCoordinator,
@@ -222,7 +222,7 @@ def Test_Schedule_TestAttractionKey_ExpectAttractionSchedulerCalled(
    result = ItineraryItemScheduler.schedule(
       item_scheduler_conn,
       ATTRACTION_KEY,
-      start_time='11:00',
+      start_time=DateValues.time_key_string( time( 11, 0 ) ),
       duration_minutes=20,
       animal_coordinator=AnimalCoordinator,
       attraction_coordinator=AttractionCoordinator,

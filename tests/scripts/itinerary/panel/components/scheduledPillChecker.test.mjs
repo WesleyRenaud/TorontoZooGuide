@@ -12,12 +12,12 @@ const AFRICAN_LION = 'African Lion';
 const LAKE_MALAWI_CICHLID = 'Lake Malawi Cichlid';
 const MARABOU_STORK_SAVANNA_OVERLOOK = 'Marabou Stork • Savanna Overlook';
 const MASAI_GIRAFFE = 'Masai Giraffe';
-const TIME_10_00 = '10:00';
+const TIME_10_00 = ZooClockTimeHelper.timeKeyString(10, 0);
 const TIME_9_30 = '9:30';
 
 test('Test_GetScheduledItemEndMinutes_TestParsedEnd_ExpectEndMinutes', () => {
    const startMinutes = ZooClockTimeHelper.parseMinutes(TIME_10_00);
-   const endMinutes = ZooClockTimeHelper.parseMinutes('10:15');
+   const endMinutes = ZooClockTimeHelper.parseMinutes(ZooClockTimeHelper.timeKeyString(10, 15));
    const scheduledItem = {
       startMinutes,
       maximumDuration: 8,

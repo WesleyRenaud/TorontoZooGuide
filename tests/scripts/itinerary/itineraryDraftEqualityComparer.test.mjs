@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { ItineraryDraftEqualityComparer } from '../../../scripts/itinerary/itineraryDraftEqualityComparer.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICA_SAVANNA = 'Africa Savanna';
 const AMUR_TIGER = 'Amur Tiger';
 const GRANT_S_ZEBRA = "Grant's Zebra";
-const TIME_09_00 = '09:00';
-const TIME_17_00 = '17:00';
+const TIME_09_00 = ZooClockTimeHelper.timeKeyString(9, 0);
+const TIME_17_00 = ZooClockTimeHelper.timeKeyString(17, 0);
 
 test('Test_AreDraftValuesEqual_TestSameNumber_ExpectTrue', () => {
    const value = 1;
@@ -204,7 +205,7 @@ test('Test_AreItineraryDraftSaveItemSelectionsEqual_TestDifferentArrival_ExpectF
       guardiansTalks: [],
       wildEncounters: [],
    };
-   const changedArrival = '10:00';
+   const changedArrival = ZooClockTimeHelper.timeKeyString(10, 0);
 
    const equal = ItineraryDraftEqualityComparer.areItineraryDraftSaveItemSelectionsEqual(
       base,
@@ -225,7 +226,7 @@ test('Test_AreItineraryDraftSaveItemSelectionsEqual_TestDifferentDeparture_Expec
       guardiansTalks: [],
       wildEncounters: [],
    };
-   const changedDeparture = '18:00';
+   const changedDeparture = ZooClockTimeHelper.timeKeyString(18, 0);
 
    const equal = ItineraryDraftEqualityComparer.areItineraryDraftSaveItemSelectionsEqual(
       base,

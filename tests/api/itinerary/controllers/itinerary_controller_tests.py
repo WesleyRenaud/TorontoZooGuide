@@ -39,9 +39,9 @@ from api.shared.itinerary_config_builder import ItineraryConfigBuilder
 from api.types import Types
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
-TIME_09_30 = '09:30'
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
-TIME_17_00 = '17:00'
+TIME_17_00 = DateValues.time_key_string( time( 17, 0 ) )
 
 ANIMAL_EXHIBIT = 'Africa Savanna'
 ANIMAL_SPECIES = 'African Lion'
@@ -469,7 +469,7 @@ def Test_ScheduleItineraryItem_TestHttpRequest_ExpectMapsPayload(
       stub_itinerary_coordinator: StubItineraryCoordinator ) -> None:
    item_type = ScheduleItemKind.ANIMAL.item_type
    key = ViewingSpotNameKey.wire( ANIMAL_SPECIES, ANIMAL_EXHIBIT )
-   start_time = '14:00'
+   start_time = DateValues.time_key_string( time( 14, 0 ) )
    duration_minutes = 20
    confirming_schedule_item_not_on_itinerary = True
    confirming_attraction_outside_operating_hours = True
@@ -551,7 +551,7 @@ def Test_GetItineraryDate_TestHttpRequest_ExpectDatePayload(
 
 def Test_SetItineraryDepartureTime_TestHttpRequest_ExpectMappedDeparture(
       stub_itinerary_coordinator: StubItineraryCoordinator ) -> None:
-   departure_time = '16:30'
+   departure_time = DateValues.time_key_string( time( 16, 30 ) )
    confirming_short_visit = True
    expected_result = ItineraryTimeSetResult(
       itinerary=Itinerary(
@@ -656,7 +656,7 @@ def Test_SetItinerary_TestSaveResultAdjustments_ExpectResponseAdjustments(
       stub_itinerary_coordinator: StubItineraryCoordinator,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    visit_date = DateValues.date_key_string( date( 2026, 6, 22 ) )
-   requested_arrival_time = '09:15'
+   requested_arrival_time = DateValues.time_key_string( time( 9, 15 ) )
    previous_arrival_time = DateValues.display_time_string( time( 9, 15 ) )
    adjusted_arrival_value = TIME_09_30
    itinerary_arrival_time = DateValues.display_time_string( time( 9, 30 ) )

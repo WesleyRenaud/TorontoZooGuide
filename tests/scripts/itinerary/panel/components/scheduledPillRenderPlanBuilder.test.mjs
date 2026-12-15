@@ -8,7 +8,7 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineLayoutConstants.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_10_00 = '10:00';
+const TIME_10_00 = ZooClockTimeHelper.timeKeyString(10, 0);
 
 test('Test_AppendRenderGroup_TestAnchor_ExpectGrouped', () => {
    const startMinutes = ZooClockTimeHelper.parseMinutes(TIME_10_00);
@@ -82,7 +82,7 @@ test('Test_CompareRenderGroupsForDisplay_TestLaterColumn_ExpectAfter', () => {
 
 test('Test_AssignLayoutUnitsByRenderAnchor_TestUnits_ExpectMap', () => {
    const morningStart = ZooClockTimeHelper.parseMinutes(TIME_10_00);
-   const laterStart = ZooClockTimeHelper.parseMinutes('11:00');
+   const laterStart = ZooClockTimeHelper.parseMinutes(ZooClockTimeHelper.timeKeyString(11, 0));
    const slotMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
    const morningUnit = {
       startMinutes: morningStart,

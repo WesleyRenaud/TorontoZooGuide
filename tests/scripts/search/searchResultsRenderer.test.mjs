@@ -156,8 +156,8 @@ test('Test_ResultsView_TestResultsViewRenderSearchResultsFormatsWildEncounterSub
          type: ItemType.WILD_ENCOUNTER,
          name: 'From Howls to Honks',
          meeting_spot: meetingSpot,
-         start_time: '13:00',
-         end_time: '13:30',
+         start_time: ZooClockTimeHelper.timeKeyString(13, 0),
+         end_time: ZooClockTimeHelper.timeKeyString(13, 30),
       },
    ]);
    const subtitle = _findDescendant(

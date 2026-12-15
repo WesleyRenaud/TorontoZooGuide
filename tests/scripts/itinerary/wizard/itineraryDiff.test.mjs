@@ -8,6 +8,7 @@ import { ItineraryDiff } from '../../../../scripts/itinerary/wizard/itineraryDif
 import { WizardDiffPresenter } from '../../../../scripts/itinerary/wizard/diff/wizardDiffPresenter.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICAN_RAINFOREST = 'African Rainforest';
@@ -15,11 +16,11 @@ const AFRICA_SAVANNA = 'Africa Savanna';
 const AMUR_TIGER = 'Amur Tiger';
 const CONSERVATION_CAROUSEL = 'Conservation Carousel';
 const SPOTTED_HYENA = 'Spotted Hyena';
-const TIME_09_08 = '09:08';
-const TIME_13_00 = '13:00';
-const TIME_13_30 = '13:30';
-const TIME_16_30 = '16:30';
-const TIME_16_45 = '16:45';
+const TIME_09_08 = ZooClockTimeHelper.timeKeyString(9, 8);
+const TIME_13_00 = ZooClockTimeHelper.timeKeyString(13, 0);
+const TIME_13_30 = ZooClockTimeHelper.timeKeyString(13, 30);
+const TIME_16_30 = ZooClockTimeHelper.timeKeyString(16, 30);
+const TIME_16_45 = ZooClockTimeHelper.timeKeyString(16, 45);
 const _animalVisibilityChangeThreshold = 20;
 
 function _draft(overrides = {}) {
@@ -174,7 +175,7 @@ test('Test_BuildItineraryDiff_TestLostTimes_ExpectUnscheduled', () => {
             {
                species: lionSpecies,
                exhibit,
-               start_time: '09:00',
+               start_time: ZooClockTimeHelper.timeKeyString(9, 0),
                end_time: TIME_09_08,
             },
          ],
@@ -182,7 +183,7 @@ test('Test_BuildItineraryDiff_TestLostTimes_ExpectUnscheduled', () => {
             {
                name: carouselName,
                start_time: TIME_09_08,
-               end_time: '09:16',
+               end_time: ZooClockTimeHelper.timeKeyString(9, 16),
             },
          ],
       }),
@@ -261,7 +262,7 @@ test('Test_BuildItineraryDiff_TestDeletedEncounters_ExpectNotUnscheduled', () =>
             {
                name: encounterName,
                start_time: TIME_13_00,
-               end_time: '13:45',
+               end_time: ZooClockTimeHelper.timeKeyString(13, 45),
             },
          ],
       }),

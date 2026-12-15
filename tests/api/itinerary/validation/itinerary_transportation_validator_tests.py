@@ -182,7 +182,7 @@ def Test_Validate_TestScheduleOutsideVisitWindow_ExpectClearedLegs(
       added_as_attraction=True )
    arrival_after_ride = DateValues.add_minutes_to_time(
       SAVED_ROW.start_time,
-      DateValues.time_value_in_minutes( '01:00' ) )
+      DateValues.time_value_in_minutes( DateValues.time_key_string( time( 1, 0 ) ) ) )
 
    diffs = ItineraryTransportationValidator.validate(
       AttractionCoordinator,

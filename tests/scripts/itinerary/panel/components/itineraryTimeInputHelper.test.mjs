@@ -3,10 +3,11 @@ import test from 'node:test';
 
 import { ItineraryTimeInputHelper } from '../../../../../scripts/itinerary/panel/components/itineraryTimeInputHelper.js';
 import { ItineraryItemFormatter } from '../../../../../scripts/itinerary/panel/itineraryItemFormatter.js';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 
 test('Test_ReadPickerTimeValue_TestDateString_ExpectFormattedClock', () => {
-   const dateStr = '13:05';
+   const dateStr = ZooClockTimeHelper.timeKeyString(13, 5);
    const inputEl = { value: '' };
 
    const clockTime = ItineraryTimeInputHelper.readPickerTimeValue(null, dateStr, inputEl);
@@ -16,9 +17,9 @@ test('Test_ReadPickerTimeValue_TestDateString_ExpectFormattedClock', () => {
 
 
 test('Test_ReadPickerTimeValue_TestInstanceInput_ExpectFormattedClock', () => {
-   const instanceValue = '09:00';
+   const instanceValue = ZooClockTimeHelper.timeKeyString(9, 0);
    const instance = { input: { value: instanceValue } };
-   const inputEl = { value: '10:00' };
+   const inputEl = { value: ZooClockTimeHelper.timeKeyString(10, 0) };
 
    const clockTime = ItineraryTimeInputHelper.readPickerTimeValue(instance, '', inputEl);
 
@@ -27,7 +28,7 @@ test('Test_ReadPickerTimeValue_TestInstanceInput_ExpectFormattedClock', () => {
 
 
 test('Test_ReadPickerTimeValue_TestInputElement_ExpectFormattedClock', () => {
-   const inputValue = '16:30';
+   const inputValue = ZooClockTimeHelper.timeKeyString(16, 30);
    const inputEl = { value: inputValue };
 
    const clockTime = ItineraryTimeInputHelper.readPickerTimeValue(null, '', inputEl);

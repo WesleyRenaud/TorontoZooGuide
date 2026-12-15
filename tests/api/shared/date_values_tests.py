@@ -20,12 +20,12 @@ DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 JUNE_15_2026 = 'June 15, 2026'
 LEFT_RIGHT_EXPECTED = 'left, right, expected'
 TEXT_1_45_30_PM = '1:45:30 PM'
-TIME_09_30 = '09:30'
-TIME_10_00 = '10:00'
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
+TIME_10_00 = DateValues.time_key_string( time( 10, 0 ) )
 TIME_10_00_AM = '10:00 AM'
 TIME_10_15_AM = '10:15 AM'
 TIME_10_30_AM = '10:30 AM'
-TIME_13_45 = '13:45'
+TIME_13_45 = DateValues.time_key_string( time( 13, 45 ) )
 TIME_1_00_PM = '1:00 PM'
 TIME_1_45_PM = '1:45 PM'
 TIME_2_00_PM = '2:00 PM'
@@ -62,7 +62,7 @@ def freeze_database_today( monkeypatch: pytest.MonkeyPatch ) -> Callable[ [ date
       ( date( 2026, 6, 15 ), date( 2026, 6, 15 ) ),
       ( datetime( 2026, 6, 15, 9, 30 ), date( 2026, 6, 15 ) ),
       ( DATE_2026_06_15, date( 2026, 6, 15 ) ),
-      ( f'{ DateValues.date_key_string( date( 2026, 6, 15 ) ) } 09:30', date( 2026, 6, 15 ) )
+      ( f'{ DateValues.date_key_string( date( 2026, 6, 15 ) ) } { DateValues.time_key_string( time( 9, 30 ) ) }', date( 2026, 6, 15 ) )
    ]
 )
 def Test_ParseDateValue( value: Types.DateInput, expected: date | None ) -> None:
@@ -137,7 +137,7 @@ def Test_ParseDateValue_TestUnsupportedFormat_ExpectValueError() -> None:
       ( '1:00pm', TIME_1_00_PM ),
       ( '1:00PM', TIME_1_00_PM ),
       ( TIME_13_45, TIME_1_45_PM ),
-      ( '13:45:30', TEXT_1_45_30_PM ),
+      ( DateValues.time_key_string( time( 13, 45, 30 ) ), TEXT_1_45_30_PM ),
       ( TIME_10_00, TIME_10_00_AM ),
       ( 'not-a-time', None ),
    ]
@@ -160,7 +160,7 @@ def Test_normalize_schedule_time(
       ( '1:00pm', TIME_1_00_PM ),
       ( '1:00PM', TIME_1_00_PM ),
       ( TIME_13_45, TIME_1_45_PM ),
-      ( '13:45:30', TEXT_1_45_30_PM ),
+      ( DateValues.time_key_string( time( 13, 45, 30 ) ), TEXT_1_45_30_PM ),
       ( TIME_10_00, TIME_10_00_AM ),
       ( 'not-a-time', None ),
    ]
@@ -178,8 +178,8 @@ def Test_normalize_itinerary_schedule_time(
    [
       ( [], [] ),
       ( [ TIME_2_00_PM, TIME_3_30_PM ], [ TIME_2_00_PM, TIME_3_30_PM ] ),
-      ( [ TIME_3_30_PM, '15:30', TIME_2_00_PM ], [ TIME_3_30_PM, TIME_2_00_PM ] ),
-      ( [ TIME_1_00_PM, 'not-a-time', '13:00' ], [ TIME_1_00_PM ] ),
+      ( [ TIME_3_30_PM, DateValues.time_key_string( time( 15, 30 ) ), TIME_2_00_PM ], [ TIME_3_30_PM, TIME_2_00_PM ] ),
+      ( [ TIME_1_00_PM, 'not-a-time', DateValues.time_key_string( time( 13, 0 ) ) ], [ TIME_1_00_PM ] ),
    ]
 )
 def Test_normalize_unique_schedule_times(
@@ -206,6 +206,18 @@ def Test_normalize_schedule_time_key(
    time_key = DateValues.normalize_schedule_time_key( value )
 
    assert time_key == expected
+
+
+def Test_TimeKeyString_TestHoursAndMinutes_ExpectKey() -> None:
+   key = DateValues.time_key_string( time( 9, 30 ) )
+
+   assert key == '09:30'
+
+
+def Test_TimeKeyString_TestWithSeconds_ExpectSecondsKept() -> None:
+   key = DateValues.time_key_string( time( 9, 30, 15 ) )
+
+   assert key == '09:30:15'
 
 
 def Test_DisplayTimeString_TestOnTheHour_ExpectDisplayClock() -> None:
@@ -247,7 +259,7 @@ def Test_TimeValueInSeconds_TestNone_ExpectNone() -> None:
 def Test_TimeValueInSeconds_TestHoursAndMinutes_ExpectSeconds() -> None:
    hours = 9
    minutes = 30
-   value = time( hours, minutes ).strftime( '%H:%M' )
+   value = DateValues.time_key_string( time( hours, minutes ) )
 
    seconds = DateValues.time_value_in_seconds( value )
 
@@ -258,7 +270,7 @@ def Test_TimeValueInSeconds_TestHoursMinutesSeconds_ExpectSeconds() -> None:
    hours = 9
    minutes = 30
    extra_seconds = 30
-   value = time( hours, minutes, extra_seconds ).strftime( '%H:%M:%S' )
+   value = DateValues.time_key_string( time( hours, minutes, extra_seconds ) )
 
    seconds = DateValues.time_value_in_seconds( value )
 

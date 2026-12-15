@@ -5,7 +5,7 @@ from datetime import time
 from api.shared.date_values import DateValues
 from api.wild_encounters.scheduling.wild_encounter_schedule_row_input import WildEncounterScheduleRowInput
 
-TIME_14_00 = '14:00'
+TIME_14_00 = DateValues.time_key_string( time( 14, 0 ) )
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
 
@@ -49,7 +49,7 @@ def Test_ParseRows_TestEquivalentTimeFormats_ExpectDistinctEncounterTimes() -> N
          'sunday': False,
       },
       {
-         'time': '15:30',
+         'time': DateValues.time_key_string( time( 15, 30 ) ),
          'monday': True,
          'tuesday': False,
          'wednesday': False,

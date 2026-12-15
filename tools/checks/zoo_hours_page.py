@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import calendar
 from datetime import date
+from datetime import time
 from datetime import timedelta
 from html import unescape
 import re
@@ -44,7 +45,12 @@ class ZooHoursPage():
       if meridian == 'am' and parsed_hour == 12:
          parsed_hour = 0
 
-      return f'{ str( parsed_hour ).zfill( 2 ) }:{ str( parsed_minute ).zfill( 2 ) }'
+      if (
+            parsed_hour >= DateValues.HOURS_PER_DAY
+            or parsed_minute >= DateValues.MINUTES_PER_HOUR ):
+         return f'{ str( parsed_hour ).zfill( 2 ) }:{ str( parsed_minute ).zfill( 2 ) }'
+
+      return DateValues.time_key_string( time( parsed_hour, parsed_minute ) )
 
 
    @classmethod
@@ -60,7 +66,7 @@ class ZooHoursPage():
 
       shifted = DateValues.subtract_minutes_from_time( clock, minutes )
       parsed = DateValues.parse_time_value( shifted )
-      return f'{ str( parsed.hour ).zfill( 2 ) }:{ str( parsed.minute ).zfill( 2 ) }'
+      return DateValues.time_key_string( parsed )
 
 
    @classmethod

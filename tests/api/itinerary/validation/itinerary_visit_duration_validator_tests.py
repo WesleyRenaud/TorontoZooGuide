@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.validation.itinerary_visit_duration_validator import ItineraryVisitDurationValidator
 from api.shared.calendar_dates import DateValues
 from api.shared.constants import Constants
 
-TIME_09_30 = '09:30'
-TIME_17_00 = '17:00'
-TIME_18_00 = '18:00'
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
+TIME_17_00 = DateValues.time_key_string( time( 17, 0 ) )
+TIME_18_00 = DateValues.time_key_string( time( 18, 0 ) )
 
 def Test_IsShorterThanMinimum_TestBelowMinimum_ExpectTrue() -> None:
    arrival = TIME_09_30
@@ -28,7 +30,7 @@ def Test_IsShorterThanMinimum_TestAboveMinimum_ExpectFalse() -> None:
    departure_minutes = (
       DateValues.time_value_in_minutes( arrival )
       + Constants.MIN_ITINERARY_VISIT_DURATION_MINUTES
-      + DateValues.time_value_in_minutes( '00:30' ) )
+      + DateValues.time_value_in_minutes( DateValues.time_key_string( time( 0, 30 ) ) ) )
    departure = DateValues.schedule_time_key_from_minutes( departure_minutes )
 
    shorter = ItineraryVisitDurationValidator.is_shorter_than_minimum(
@@ -53,7 +55,7 @@ def Test_IsShorterThanMinimum_TestExactMinimum_ExpectNotShorter() -> None:
 
 
 def Test_IsShorterThanMinimum_TestLateAfternoonHalfHour_ExpectTrue() -> None:
-   arrival = '16:30'
+   arrival = DateValues.time_key_string( time( 16, 30 ) )
    departure = TIME_17_00
 
    shorter = ItineraryVisitDurationValidator.is_shorter_than_minimum(
@@ -64,7 +66,7 @@ def Test_IsShorterThanMinimum_TestLateAfternoonHalfHour_ExpectTrue() -> None:
 
 
 def Test_IsShorterThanMinimum_TestLateAfternoonFortyFiveMinutes_ExpectTrue() -> None:
-   arrival = '17:15'
+   arrival = DateValues.time_key_string( time( 17, 15 ) )
    departure = TIME_18_00
 
    shorter = ItineraryVisitDurationValidator.is_shorter_than_minimum(
@@ -76,7 +78,7 @@ def Test_IsShorterThanMinimum_TestLateAfternoonFortyFiveMinutes_ExpectTrue() -> 
 
 def Test_IsShorterThanMinimum_TestMorningTwoHours_ExpectFalse() -> None:
    arrival = TIME_09_30
-   departure = '11:30'
+   departure = DateValues.time_key_string( time( 11, 30 ) )
 
    shorter = ItineraryVisitDurationValidator.is_shorter_than_minimum(
       arrival,

@@ -10,6 +10,7 @@ import { Strings } from '../../../../scripts/strings.js';
 import { TimelineLayoutConstants } from '../../../../scripts/shared/timelineLayoutConstants.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const DATE_2026_06_20 = VisitDateValidator.isoDateString(2026, 6, 20);
 
@@ -95,15 +96,15 @@ test('Test_MakeDayPlannerPreview_TestPendingFeedback_ExpectBelowButtons', () => 
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
          date: DATE_2026_06_20,
-         openTime: '09:30',
-         closeTime: '19:00',
+         openTime: ZooClockTimeHelper.timeKeyString(9, 30),
+         closeTime: ZooClockTimeHelper.timeKeyString(19, 0),
       },
       {
          animals: [{
             species: 'Amur Tiger',
             exhibit: 'Eurasia Wilds',
-            start_time: '10:00',
-            end_time: '10:30',
+            start_time: ZooClockTimeHelper.timeKeyString(10, 0),
+            end_time: ZooClockTimeHelper.timeKeyString(10, 30),
          }],
          attractions: [],
          guardiansTalks: [],

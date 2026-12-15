@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
@@ -22,10 +23,10 @@ VISIT_YEAR = 2026
 def _sample_zoo_hours() -> ZooHours:
    return ZooHours(
       date=DateValues.date_key_string( date( 2026, 6, 20 ) ),
-      early_admission_time='09:00',
-      open_time='09:30',
-      last_admission_time='18:00',
-      close_time='19:00' )
+      early_admission_time=DateValues.time_key_string( time( 9, 0 ) ),
+      open_time=DateValues.time_key_string( time( 9, 30 ) ),
+      last_admission_time=DateValues.time_key_string( time( 18, 0 ) ),
+      close_time=DateValues.time_key_string( time( 19, 0 ) ) )
 
 
 @pytest.fixture

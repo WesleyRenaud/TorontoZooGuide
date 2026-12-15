@@ -6,6 +6,7 @@ import { SpeciesExhibitKey } from '../../../../../scripts/itinerary/speciesExhib
 import { ItemKey } from '../../../../../scripts/itinerary/wizard/diff/itemKey.js';
 import { ItineraryAdjustmentType } from '../../../../../scripts/shared/enums/itineraryAdjustmentType.js';
 import { Strings } from '../../../../../scripts/strings.js';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const CONSERVATION_CAROUSEL = 'Conservation Carousel';
@@ -41,8 +42,8 @@ test('Test_HasRemovedItemsPopupContent_TestAdjustments_ExpectTrue', () => {
    const hasContent = RemovedItemsPopupSectionBuilder.hasRemovedItemsPopupContent({
       adjustments: [{
          type: ItineraryAdjustmentType.ARRIVAL_TIME_ADJUSTED,
-         previousValue: '09:00',
-         value: '09:30',
+         previousValue: ZooClockTimeHelper.timeKeyString(9, 0),
+         value: ZooClockTimeHelper.timeKeyString(9, 30),
       }],
    });
 

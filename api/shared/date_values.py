@@ -19,6 +19,8 @@ class DateValues:
    SECONDS_PER_DAY = HOURS_PER_DAY * SECONDS_PER_HOUR
    DISPLAY_TIME_FORMAT = '%I:%M %p'
    DISPLAY_TIME_WITH_SECONDS_FORMAT = '%I:%M:%S %p'
+   TIME_KEY_FORMAT = '%H:%M'
+   TIME_KEY_WITH_SECONDS_FORMAT = '%H:%M:%S'
 
 
    @staticmethod
@@ -38,10 +40,10 @@ class DateValues:
          return None
 
       for fmt in (
-         '%H:%M:%S',
-         '%H:%M',
-         '%I:%M %p',
-         '%I:%M:%S %p',
+         DateValues.TIME_KEY_WITH_SECONDS_FORMAT,
+         DateValues.TIME_KEY_FORMAT,
+         DateValues.DISPLAY_TIME_FORMAT,
+         DateValues.DISPLAY_TIME_WITH_SECONDS_FORMAT,
          '%I:%M%p',
          '%I:%M:%S%p',
       ):
@@ -62,6 +64,16 @@ class DateValues:
          else DateValues.DISPLAY_TIME_WITH_SECONDS_FORMAT )
 
       return value.strftime( clock_format ).lstrip( '0' )
+
+
+   @staticmethod
+   def time_key_string( value: time ) -> str:
+      clock_format = (
+         DateValues.TIME_KEY_FORMAT
+         if value.second == 0
+         else DateValues.TIME_KEY_WITH_SECONDS_FORMAT )
+
+      return value.strftime( clock_format )
 
 
    @staticmethod

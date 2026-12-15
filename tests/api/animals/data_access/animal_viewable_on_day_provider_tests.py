@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -22,8 +23,8 @@ MORNING_ONLY = 'Morning only.'
 OFF_DISPLAY = 'Off display.'
 OUTDOOR_CLOSED = 'Outdoor closed.'
 OUTDOOR_YARD = 'Outdoor Yard'
-TIME_09_00 = '09:00'
-TIME_11_00 = '11:00'
+TIME_09_00 = DateValues.time_key_string( time( 9, 0 ) )
+TIME_11_00 = DateValues.time_key_string( time( 11, 0 ) )
 
 SPECIES = 'Amur Tiger'
 OTHER_SPECIES = 'Snow Leopard'

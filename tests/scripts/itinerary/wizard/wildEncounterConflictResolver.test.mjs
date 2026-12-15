@@ -6,13 +6,14 @@ import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/schedule
 import { ScheduleConflictChecker } from '../../../../scripts/itinerary/wizard/scheduleConflictChecker.js';
 import { WildEncounterConflictResolver } from '../../../../scripts/itinerary/wizard/wildEncounterConflictResolver.js';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICA_SAVANNA = 'Africa Savanna';
-const TIME_13_00 = '13:00';
-const TIME_13_45 = '13:45';
-const TIME_14_00 = '14:00';
-const TIME_14_30 = '14:30';
+const TIME_13_00 = ZooClockTimeHelper.timeKeyString(13, 0);
+const TIME_13_45 = ZooClockTimeHelper.timeKeyString(13, 45);
+const TIME_14_00 = ZooClockTimeHelper.timeKeyString(14, 0);
+const TIME_14_30 = ZooClockTimeHelper.timeKeyString(14, 30);
 const WILD_ENCOUNTER_PENGUIN_MEETING_SPOT = 'Wild Encounter - Penguin Meeting Spot';
 const firstEncounter = {
    name: 'From Howls to Honks',
@@ -41,7 +42,7 @@ const thirdEncounter = {
 const fourthEncounter = {
    name: 'Guardians of Gorillas',
    start_time: TIME_14_30,
-   end_time: '15:00',
+   end_time: ZooClockTimeHelper.timeKeyString(15, 0),
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
    meeting_spot: WILD_ENCOUNTER_PENGUIN_MEETING_SPOT,
 };
@@ -211,7 +212,7 @@ test('Test_BuildItineraryWithSelectedConflictResolutions_TestOmitsScheduleTimesF
    };
    const talk = {
       name: talkName,
-      start_time: '13:30',
+      start_time: ZooClockTimeHelper.timeKeyString(13, 30),
       end_time: TIME_14_00,
       item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
       location,

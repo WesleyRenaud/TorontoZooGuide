@@ -103,17 +103,17 @@ LION_SPECIES = 'African Lion'
 LION_EXHIBIT = 'Africa Savanna'
 LION_TALK = LION_SPECIES
 RHINO_ENCOUNTER = 'White Rhinoceros'
-LION_START_TIME = '10:00'
+LION_START_TIME = DateValues.time_key_string( time( 10, 0 ) )
 LION_DURATION_MINUTES = 8
 LION_END_TIME = DateValues.add_minutes_to_time(
    LION_START_TIME,
    LION_DURATION_MINUTES )
-CAROUSEL_START_TIME = '11:00'
+CAROUSEL_START_TIME = DateValues.time_key_string( time( 11, 0 ) )
 CAROUSEL_DURATION_MINUTES = 20
 CAROUSEL_END_TIME = DateValues.add_minutes_to_time(
    CAROUSEL_START_TIME,
    CAROUSEL_DURATION_MINUTES )
-LUNCH_START_TIME = '12:00'
+LUNCH_START_TIME = DateValues.time_key_string( time( 12, 0 ) )
 LUNCH_DURATION_MINUTES = 40
 LUNCH_END_TIME = DateValues.add_minutes_to_time(
    LUNCH_START_TIME,

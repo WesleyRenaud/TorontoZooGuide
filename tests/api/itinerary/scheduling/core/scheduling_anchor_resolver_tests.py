@@ -7,7 +7,7 @@ from api.itinerary.scheduling.core.scheduling_anchor_resolver import SchedulingA
 from api.shared.calendar_dates import DateValues
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
-TIME_09_00 = '09:00'
+TIME_09_00 = DateValues.time_key_string( time( 9, 0 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
@@ -15,9 +15,9 @@ TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 ZOO_HOURS = ZooHoursRecord(
    operating_date=DateValues.date_key_string( date( 2026, 6, 20 ) ),
    early_admission_time=TIME_09_00,
-   open_time='09:30',
-   last_admission_time='18:00',
-   close_time='19:00',
+   open_time=DateValues.time_key_string( time( 9, 30 ) ),
+   last_admission_time=DateValues.time_key_string( time( 18, 0 ) ),
+   close_time=DateValues.time_key_string( time( 19, 0 ) ),
 )
 
 

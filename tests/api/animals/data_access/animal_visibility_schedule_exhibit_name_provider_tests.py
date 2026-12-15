@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -66,8 +67,8 @@ def _insert_schedule(
          exhibit,
          start_date,
          end_date,
-         '09:00',
-         '11:00',
+         DateValues.time_key_string( time( 9, 0 ) ),
+         DateValues.time_key_string( time( 11, 0 ) ),
          'Limited viewing.',
       ) )
    conn.commit()

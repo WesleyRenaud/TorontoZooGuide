@@ -4,7 +4,7 @@ import test from 'node:test';
 import { ScheduledOccurrenceTimeModel } from '../../../scripts/itinerary/scheduledOccurrenceTimeModel.js';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_13_00 = '13:00';
+const TIME_13_00 = ZooClockTimeHelper.timeKeyString(13, 0);
 
 test('Test_BuildScheduledOccurrenceTimeRange_TestStartOnly_ExpectDisplay', () => {
    const startTime = TIME_13_00;
@@ -18,7 +18,7 @@ test('Test_BuildScheduledOccurrenceTimeRange_TestStartOnly_ExpectDisplay', () =>
 
 test('Test_BuildScheduledOccurrenceTimeRange_TestRange_ExpectDisplay', () => {
    const startTime = TIME_13_00;
-   const endTime = '13:30';
+   const endTime = ZooClockTimeHelper.timeKeyString(13, 30);
    const occurrence = { start_time: startTime, end_time: endTime };
 
    const display = ScheduledOccurrenceTimeModel.buildScheduledOccurrenceTimeRange(occurrence);

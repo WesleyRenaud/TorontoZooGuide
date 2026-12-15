@@ -125,7 +125,7 @@ def Test_Resolve_TestRequestedOverlap_ExpectRequestedTimeNotAvailable(
       SAVED_ITINERARY,
       ( DateValues.time_value_in_seconds( DAY_OPEN ), DateValues.time_value_in_seconds( DAY_CLOSE ) ),
       DURATION_SECONDS,
-      start_time='10:00',
+      start_time=DateValues.time_key_string( time( 10, 0 ) ),
       itinerary_context={} )
 
    assert slot is None

@@ -8,6 +8,7 @@ import { ItineraryAdjustmentType } from '../../../../../scripts/shared/enums/iti
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICA_SAVANNA = 'Africa Savanna';
@@ -30,8 +31,8 @@ test('Test_HasRemovedItemsPopupContent_TestRemovedAnimals_ExpectTrue', () => {
 
 
 test('Test_BuildRemovedItemsPopupSections_TestAdjustmentAndUnscheduled_ExpectSections', () => {
-   const previousValue = '09:00';
-   const value = '09:30';
+   const previousValue = ZooClockTimeHelper.timeKeyString(9, 0);
+   const value = ZooClockTimeHelper.timeKeyString(9, 30);
    const species = AFRICAN_LION;
    const exhibit = AFRICA_SAVANNA;
 
