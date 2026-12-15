@@ -10,6 +10,7 @@ from .check_main import CheckMain
 from .seasonal_attraction_in_app_not_on_website_checker import SeasonalAttractionInAppNotOnWebsiteChecker
 from .seasonal_attraction_ramp_down_on_website_not_in_app_checker import SeasonalAttractionRampDownOnWebsiteNotInAppChecker
 from .seasonal_attraction_ramp_up_on_website_not_in_app_checker import SeasonalAttractionRampUpOnWebsiteNotInAppChecker
+from .seasonal_closure_run import SeasonalClosureRun
 
 
 class SeasonalAttractionClosureChecker():
@@ -22,10 +23,12 @@ class SeasonalAttractionClosureChecker():
 
    @classmethod
    def check_schedules( cls, database: Path, today: date ) -> int:
-      return (
-         SeasonalAttractionRampDownOnWebsiteNotInAppChecker.check_schedules( database, today )
-         + SeasonalAttractionRampUpOnWebsiteNotInAppChecker.check_schedules( database, today )
-         + SeasonalAttractionInAppNotOnWebsiteChecker.check_schedules( database, today )
+      return SeasonalClosureRun.check(
+         database,
+         today,
+         SeasonalAttractionRampDownOnWebsiteNotInAppChecker.check_schedules,
+         SeasonalAttractionRampUpOnWebsiteNotInAppChecker.check_schedules,
+         SeasonalAttractionInAppNotOnWebsiteChecker.check_schedules,
       )
 
 
