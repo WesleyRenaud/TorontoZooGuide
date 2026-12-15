@@ -48,11 +48,11 @@ export class HoverTooltipPositioner {
       const padding = HoverTooltipPositioner.length(
          HoverTooltipPositioner.HOVER_TOOLTIP_POSITION.viewportPadding
       ) * scale;
-      const width = tooltipRect.width * scale;
-      const height = tooltipRect.height * scale;
-      const anchorX = (markerRect.left + markerRect.width / 2) * scale;
-      const anchorTop = markerRect.top * scale;
-      const anchorBottom = markerRect.bottom * scale;
+      const width = tooltipRect.width;
+      const height = tooltipRect.height;
+      const anchorX = markerRect.left + markerRect.width / 2;
+      const anchorTop = markerRect.top;
+      const anchorBottom = markerRect.bottom;
 
       let x = anchorX - width / 2;
       let y = anchorTop - height - arrowSize;

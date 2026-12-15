@@ -41,6 +41,17 @@ function _withPageZoom(zoomText, closestResult) {
 }
 
 
+function _installScaledTooltip(zoomText) {
+   const installed = _withPageZoom(zoomText, {});
+   installed.hoverTooltipEl.classList = { toggle() {} };
+   installed.hoverTooltipEl.style.setProperty = (name, value) => {
+      installed.hoverTooltipEl.style[name] = value;
+   };
+
+   return installed;
+}
+
+
 test('Test_IsTooltipVisible_TestBlock_ExpectTrue', () => {
    const hoverTooltipEl = { style: { display: 'block' } };
 
@@ -143,26 +154,36 @@ test('Test_CalculateTooltipPosition_TestNearTop_ExpectFlippedBelow', () => {
 });
 
 
-test('Test_CalculateTooltipPosition_TestPageZoom_ExpectLayoutAnchor', () => {
+test('Test_CalculateAndApplyTooltipPosition_TestScaledPage_ExpectMarkerAnchor', () => {
    _installTooltipUnit(1);
    const width = 1920;
    const height = 1080;
    globalThis.window = { ...(globalThis.window || {}), innerWidth: width, innerHeight: height };
-   const zoom = 2;
-   const markerRect = { left: 190, top: 150, width: 20, height: 12 };
+   const zoomText = '2';
+   const zoom = Number(zoomText);
+   const markerRect = { left: 380, top: 300, width: 40, height: 24 };
    const anchorX = markerRect.left + markerRect.width / 2;
-   const tooltipRect = { width: 80, height: 40 };
-   const arrowSize = HoverTooltipPositioner.HOVER_TOOLTIP_POSITION.arrowSize;
+   const tooltipRect = { width: 160, height: 80 };
+   const arrowSize = HoverTooltipPositioner.HOVER_TOOLTIP_POSITION.arrowSize * zoom;
+   const installed = _installScaledTooltip(zoomText);
+
+   using cleanup = deferCleanup(() => {
+      installed.restore();
+   });
 
    const position = HoverTooltipPositioner.calculateTooltipPosition(
       markerRect,
       tooltipRect,
       zoom
    );
+   HoverTooltipPositioner.applyTooltipPosition(installed.hoverTooltipEl, position);
 
-   assert.equal(position.x / zoom, anchorX - tooltipRect.width / 2);
-   assert.equal(position.y / zoom, markerRect.top - tooltipRect.height - arrowSize);
-   assert.equal(position.arrowLeft, tooltipRect.width / 2 - arrowSize);
+   assert.equal(installed.hoverTooltipEl.style.left, `${(anchorX - tooltipRect.width / 2) / zoom}px`);
+   assert.equal(
+      installed.hoverTooltipEl.style.top,
+      `${(markerRect.top - tooltipRect.height - arrowSize) / zoom}px`
+   );
+   assert.equal(position.arrowLeft, tooltipRect.width / zoom / 2 - arrowSize / zoom);
    assert.equal(position.below, false);
 });
 
