@@ -1,12 +1,21 @@
 from __future__ import annotations
 
 from ..coordinators.update_coordinator import UpdateCoordinator
+from ..domain.update_image_lookup import UpdateImageLookup
 from ...json_request_handler import JsonRequestHandler
+from ...models.update import Update
 from ...shared.api_error_response_applier import ApiErrorResponseApplier
 from ...shared.enums.api_error_type import ApiErrorType
 
 
 class UpdateController():
+   @staticmethod
+   def _update_to_dict( update: Update ) -> dict[ str, object ]:
+      update_dict = update.to_dict()
+      update_dict[ 'has_image' ] = UpdateImageLookup.has_image( update.title )
+      return update_dict
+
+
    @staticmethod
    def get_updates( handler: JsonRequestHandler ) -> None:
       data = handler._read_json_body()
@@ -17,7 +26,7 @@ class UpdateController():
          year=data.get( 'year' ) )
 
       handler._write_json( {
-         'updates': [ update.to_dict() for update in updates ],
+         'updates': [ UpdateController._update_to_dict( update ) for update in updates ],
       } )
 
 
@@ -26,7 +35,7 @@ class UpdateController():
       updates = UpdateCoordinator.get_unexpired_updates()
 
       handler._write_json( {
-         'updates': [ update.to_dict() for update in updates ],
+         'updates': [ UpdateController._update_to_dict( update ) for update in updates ],
       } )
 
 
