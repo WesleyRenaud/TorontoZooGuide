@@ -5,6 +5,7 @@ import { ItineraryShape } from '../../../scripts/itinerary/itineraryShape.js';
 import { WildEncounterScheduleItemKey } from '../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterScheduleItemKey.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const AFRICAN_RAINFOREST = 'African Rainforest';
@@ -14,13 +15,13 @@ const CONSERVATION_CAROUSEL = 'Conservation Carousel';
 const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 const DATE_2026_08_17 = VisitDateValidator.isoDateString(2026, 8, 17);
 const MASAI_GIRAFFE = 'Masai Giraffe';
-const TIME_09_30 = '09:30';
-const TIME_12_00 = '12:00';
-const TIME_12_40 = '12:40';
-const TIME_13_00 = '13:00';
-const TIME_13_45 = '13:45';
-const TIME_14_00 = '14:00';
-const TIME_17_00 = '17:00';
+const TIME_09_30 = ZooClockTimeHelper.timeKeyString(9, 30);
+const TIME_12_00 = ZooClockTimeHelper.timeKeyString(12, 0);
+const TIME_12_40 = ZooClockTimeHelper.timeKeyString(12, 40);
+const TIME_13_00 = ZooClockTimeHelper.timeKeyString(13, 0);
+const TIME_13_45 = ZooClockTimeHelper.timeKeyString(13, 45);
+const TIME_14_00 = ZooClockTimeHelper.timeKeyString(14, 0);
+const TIME_17_00 = ZooClockTimeHelper.timeKeyString(17, 0);
 const ZOO_SHUTTLE = 'Zoo Shuttle';
 
 test('Test_CreateEmptyItineraryDraft_TestDefault_ExpectEmptyShape', () => {

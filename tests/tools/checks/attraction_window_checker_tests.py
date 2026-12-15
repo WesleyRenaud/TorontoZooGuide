@@ -33,10 +33,10 @@ SPLASH = 'Splash Island'
 STRONG_10_00AM_4_30PM_STRONG = '<strong>10:00am - 4:30pm</strong>'
 STRONG_WEATHER_PERMITTING_STRONG = '<strong>Weather Permitting</strong>'
 STRONG_WEEKDAYS_10_00AM_4_00PM_WEEKENDS_HOLIDAYS_1 = '<strong>Weekdays: 10:00am - 4:00pm Weekends/Holidays: 10:00am - 5:30pm</strong>'
-TIME_09_00 = '09:00'
+TIME_09_00 = DateValues.time_key_string( time( 9, 0 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
-TIME_19_00 = '19:00'
+TIME_19_00 = DateValues.time_key_string( time( 19, 0 ) )
 TIME_4_00_PM = DateValues.display_time_string( time( 16, 0 ) )
 TIME_4_30_PM = DateValues.display_time_string( time( 16, 30 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
@@ -297,13 +297,13 @@ def _write_hours(
          ( name, SEASON_END, *days, holidays ),
       )
    connection.executemany(
-      """   INSERT INTO ZooHours (
+      f"""   INSERT INTO ZooHours (
                OPERATING_DATE,
                EARLY_ADMISSION_TIME,
                OPEN_TIME,
                LAST_ADMISSION_TIME,
                CLOSE_TIME
-            ) VALUES ( ?, '08:30', '09:00', '18:00', '19:00' )
+            ) VALUES ( ?, '{ DateValues.time_key_string( time( 8, 30 ) ) }', '{ DateValues.time_key_string( time( 9, 0 ) ) }', '{ DateValues.time_key_string( time( 18, 0 ) ) }', '{ DateValues.time_key_string( time( 19, 0 ) ) }' )
       """,
       [ ( DateValues.date_key_string( date( 2026, 9, 1 ) ), ), ( DateValues.date_key_string( date( 2026, 9, 5 ) ), ) ],
    )
@@ -362,18 +362,18 @@ def _prepare_christmas( database: Path ) -> None:
       """
    )
    connection.executemany(
-      """   INSERT INTO ZooHours (
+      f"""   INSERT INTO ZooHours (
                OPERATING_DATE,
                EARLY_ADMISSION_TIME,
                OPEN_TIME,
                LAST_ADMISSION_TIME,
                CLOSE_TIME
-            ) VALUES ( ?, '08:30', ?, '18:00', ? )
+            ) VALUES ( ?, '{ DateValues.time_key_string( time( 8, 30 ) ) }', ?, '{ DateValues.time_key_string( time( 18, 0 ) ) }', ? )
       """,
       [
          ( DATE_2026_11_16, TIME_09_00, TIME_19_00 ),
          ( DateValues.date_key_string( date( 2026, 11, 21 ) ), TIME_09_00, TIME_19_00 ),
-         ( DateValues.date_key_string( date( 2026, 12, 25 ) ), '11:00', '16:00' ),
+         ( DateValues.date_key_string( date( 2026, 12, 25 ) ), DateValues.time_key_string( time( 11, 0 ) ), DateValues.time_key_string( time( 16, 0 ) ) ),
          ( DATE_2026_12_26, TIME_09_00, TIME_19_00 ),
          ( DateValues.date_key_string( date( 2026, 12, 28 ) ), TIME_09_00, TIME_19_00 ),
       ],
@@ -740,7 +740,7 @@ def Test_CheckSchedules_TestShorterZooHours_ExpectEndBeforeThatDay(
                OPEN_TIME,
                LAST_ADMISSION_TIME,
                CLOSE_TIME
-            ) VALUES ( '{ DateValues.date_key_string( date( 2026, 10, 10 ) ) }', '08:30', '11:00', '14:00', '15:00' )
+            ) VALUES ( '{ DateValues.date_key_string( date( 2026, 10, 10 ) ) }', '{ DateValues.time_key_string( time( 8, 30 ) ) }', '{ DateValues.time_key_string( time( 11, 0 ) ) }', '{ DateValues.time_key_string( time( 14, 0 ) ) }', '{ DateValues.time_key_string( time( 15, 0 ) ) }' )
       """
    )
    connection.commit()

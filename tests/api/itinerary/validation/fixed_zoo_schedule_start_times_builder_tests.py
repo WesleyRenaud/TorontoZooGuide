@@ -13,11 +13,11 @@ from api.itinerary.validation.fixed_zoo_schedule_start_times_builder import Fixe
 from api.itinerary.wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
 from api.shared.calendar_dates import DateValues
 
-TIME_09_30 = '09:30'
-TIME_12_00 = '12:00'
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
+TIME_12_00 = DateValues.time_key_string( time( 12, 0 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
-TIME_14_00 = '14:00'
-TIME_17_00 = '17:00'
+TIME_14_00 = DateValues.time_key_string( time( 14, 0 ) )
+TIME_17_00 = DateValues.time_key_string( time( 17, 0 ) )
 TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
@@ -90,7 +90,7 @@ def Test_FromSaveInput_TestTalksAndEncounters_ExpectStartTimes() -> None:
 
 
 def Test_Merge_TestMultipleGroups_ExpectConcatenated() -> None:
-   morning = [ '10:00' ]
+   morning = [ DateValues.time_key_string( time( 10, 0 ) ) ]
    afternoon = [ TIME_12_00, TIME_14_00 ]
 
    merged = FixedZooScheduleStartTimesBuilder.merge( morning, afternoon )
@@ -101,7 +101,7 @@ def Test_Merge_TestMultipleGroups_ExpectConcatenated() -> None:
 def Test_FromSaveInput_TestPreOpenWildEncounter_ExpectStartTime() -> None:
    encounter = WildEncounterScheduleItemKey(
       name=AFRICAN_RAINFOREST,
-      start_time='08:45' )
+      start_time=DateValues.time_key_string( time( 8, 45 ) ) )
    save_input = ItinerarySaveInput(
       date=VISIT_DATE,
       arrival_time=encounter.start_time,

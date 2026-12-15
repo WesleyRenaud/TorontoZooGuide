@@ -3,8 +3,9 @@ import test from 'node:test';
 
 import { DayPlannerScheduleController } from '../../../../scripts/itinerary/panel/dayPlannerScheduleController.js';
 import { DayPlannerScheduleHelper } from '../../../../scripts/itinerary/panel/dayPlannerScheduleHelper.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_10_00 = '10:00';
+const TIME_10_00 = ZooClockTimeHelper.timeKeyString(10, 0);
 
 test('Test_IsTimeWithinBounds_TestInside_ExpectTrue', () => {
    const timeValue = TIME_10_00;
@@ -18,7 +19,7 @@ test('Test_IsTimeWithinBounds_TestInside_ExpectTrue', () => {
 
 
 test('Test_IsTimeWithinBounds_TestBeforeMinimum_ExpectFalse', () => {
-   const timeValue = '08:00';
+   const timeValue = ZooClockTimeHelper.timeKeyString(8, 0);
    const bounds = { minMinutes: 9 * 60, maxMinutes: 17 * 60 };
 
    const isWithin = DayPlannerScheduleHelper.isTimeWithinBounds(timeValue, bounds);

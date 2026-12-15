@@ -8,17 +8,18 @@ import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { MOCK_ERROR_TYPES } from '../../helpers/scheduleItemActionsTestSetup.mjs';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const BULK_SCHEDULE_FAILED = 'Bulk schedule failed';
 const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 const FAILED_TO_FETCH = 'Failed to fetch';
-const TIME_09_30 = '09:30';
-const TIME_10_00 = '10:00';
-const TIME_10_30 = '10:30';
-const TIME_17_00 = '17:00';
+const TIME_09_30 = ZooClockTimeHelper.timeKeyString(9, 30);
+const TIME_10_00 = ZooClockTimeHelper.timeKeyString(10, 0);
+const TIME_10_30 = ZooClockTimeHelper.timeKeyString(10, 30);
+const TIME_17_00 = ZooClockTimeHelper.timeKeyString(17, 0);
 const ZOO_HOURS = {
-   open: '09:00',
-   close: '19:00',
+   open: ZooClockTimeHelper.timeKeyString(9, 0),
+   close: ZooClockTimeHelper.timeKeyString(19, 0),
 };
 
 const ITINERARY_CONFIG = {

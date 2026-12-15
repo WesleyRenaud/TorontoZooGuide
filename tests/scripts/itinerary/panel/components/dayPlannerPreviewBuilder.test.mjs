@@ -14,8 +14,8 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
-const TIME_10_00 = '10:00';
-const TIME_10_30 = '10:30';
+const TIME_10_00 = ZooClockTimeHelper.timeKeyString(10, 0);
+const TIME_10_30 = ZooClockTimeHelper.timeKeyString(10, 30);
 const TIME_9_30 = '9:30';
 
 function _createElement(tag, className, text) {

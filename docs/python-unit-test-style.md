@@ -67,6 +67,11 @@ A date key (`2026-11-01`, including one inside a longer phrase) is built with
 assert. A date that is not a real calendar day (`2026-02-30`, `2026-13-01`)
 stays written out.
 
+A time key (`09:30`, `09:30:15`, including one inside a longer phrase) is
+built with `DateValues.time_key_string`. The tests for that method keep the
+literal they assert. A value that is not a real clock (`25:00`) stays written
+out.
+
 Any other single-line phrase may appear as a literal only once in a test
 file. That one occurrence is a module-level constant, placed with the other
 file constants before helpers and tests. Every

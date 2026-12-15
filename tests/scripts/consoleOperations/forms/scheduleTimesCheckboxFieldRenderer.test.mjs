@@ -4,6 +4,7 @@ import test from 'node:test';
 import { ScheduleTimesCheckboxFieldRenderer } from '../../../../scripts/consoleOperations/forms/scheduleTimesCheckboxFieldRenderer.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 installDomTestHooks();
 
@@ -21,7 +22,7 @@ test('Test_RenderScheduleTimesListMessage_TestMessage_ExpectPlaceholder', () => 
 
 
 test('Test_RenderSingleSelectedScheduleTime_TestTime_ExpectSingleRow', () => {
-   const time = '10:00';
+   const time = ZooClockTimeHelper.timeKeyString(10, 0);
    const listEl = document.createElement('div');
 
    ScheduleTimesCheckboxFieldRenderer.renderSingleSelectedScheduleTime(listEl, time);

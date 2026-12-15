@@ -5,6 +5,7 @@ import { ScheduledTimelineView } from '../../../../../scripts/itinerary/panel/co
 import { ScheduledPillPresenter } from '../../../../../scripts/itinerary/panel/scheduledPillPresenter.js';
 import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineLayoutConstants.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 const TUNDRA_GRILL = 'Tundra Grill';
@@ -36,9 +37,9 @@ test('Test_MakeScheduledPill_TestLongerVisit_ExpectExtendedLayout', () => {
 test('Test_MakeScheduledPill_TestGroupedItems_ExpectNoTimeRange', () => {
    const gibbon = 'White-Handed Gibbon';
    const snake = 'Tentacled Snake';
-   const startTime = '10:31:30';
+   const startTime = ZooClockTimeHelper.timeKeyString(10, 31, 30);
    const durationMinutes = TimelineLayoutConstants.EXTENDED_SCHEDULED_PILL_MINUTES + 6;
-   const endTime = '10:36:30';
+   const endTime = ZooClockTimeHelper.timeKeyString(10, 36, 30);
    const groupItems = [
       {
          label: gibbon,
@@ -47,7 +48,7 @@ test('Test_MakeScheduledPill_TestGroupedItems_ExpectNoTimeRange', () => {
       },
       {
          label: snake,
-         startTime: '10:27:30',
+         startTime: ZooClockTimeHelper.timeKeyString(10, 27, 30),
          endTime: startTime,
       },
    ];

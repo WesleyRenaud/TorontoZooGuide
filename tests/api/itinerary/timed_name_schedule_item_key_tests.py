@@ -10,14 +10,14 @@ from api.itinerary.timed_name_schedule_item_key import TimedNameScheduleItemKey
 from api.itinerary.wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
 from api.shared.calendar_dates import DateValues
 
-TIME_13_00 = '13:00'
+TIME_13_00 = DateValues.time_key_string( time( 13, 0 ) )
 
 OTTER_FEED = 'Otter Feed'
 
 
 def Test_FromWire_TestStartAndEndTime_ExpectNormalizedKey() -> None:
    start_time = TIME_13_00
-   end_time = '13:45'
+   end_time = DateValues.time_key_string( time( 13, 45 ) )
    wire = ScheduleItemKeySeparator.VALUE.join(
       [ OTTER_FEED, start_time, end_time ] )
    normalized_start = DateValues.normalize_schedule_time( start_time )

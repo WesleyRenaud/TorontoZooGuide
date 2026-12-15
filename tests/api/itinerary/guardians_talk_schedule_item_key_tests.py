@@ -9,9 +9,9 @@ from api.itinerary.guardians_talk_schedule_item_key import GuardiansTalkSchedule
 from api.itinerary.schedule_item_key_separator import ScheduleItemKeySeparator
 from api.shared.calendar_dates import DateValues
 
-TIME_10_00 = '10:00'
+TIME_10_00 = DateValues.time_key_string( time( 10, 0 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
-TIME_10_30 = '10:30'
+TIME_10_30 = DateValues.time_key_string( time( 10, 30 ) )
 TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
 
 GORILLA_TALK = 'Gorilla Guardians'
@@ -109,7 +109,7 @@ def Test_FromWire_TestInvalidEndTime_ExpectNone() -> None:
 def Test_FromWires_TestMixedEntries_ExpectValidKeysOnly() -> None:
    start_time = TIME_10_00
    other_name = 'Rhino Talk'
-   other_start = '11:00'
+   other_start = DateValues.time_key_string( time( 11, 0 ) )
    wires = [
       ScheduleItemKeySeparator.VALUE.join( [ GORILLA_TALK, start_time ] ),
       '',

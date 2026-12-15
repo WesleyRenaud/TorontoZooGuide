@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { ItineraryDraftSaveNormalizer } from '../../../scripts/itinerary/itineraryDraftSaveNormalizer.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 const CONSERVATION_CAROUSEL = 'Conservation Carousel';
 
@@ -91,11 +92,11 @@ test('Test_IsAttractionAddedAsAttraction_TestFalse_ExpectFalse', () => {
 
 test('Test_NormalizeGuardiansTalkListForSave_TestTalks_ExpectNamedOnly', () => {
    const name = 'Lion Talk';
-   const startTime = '11:00';
-   const endTime = '11:30';
+   const startTime = ZooClockTimeHelper.timeKeyString(11, 0);
+   const endTime = ZooClockTimeHelper.timeKeyString(11, 30);
    const talks = [
       { name: `  ${name}  `, start_time: startTime, end_time: endTime },
-      { name: '', start_time: '12:00' },
+      { name: '', start_time: ZooClockTimeHelper.timeKeyString(12, 0) },
    ];
 
    const normalized = ItineraryDraftSaveNormalizer.normalizeGuardiansTalkListForSave(talks);

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 from api.itinerary.data_access.itinerary_date_mapper import ItineraryDateMapper
 from api.itinerary.data_access.itinerary_date_record import ItineraryDateRecord
@@ -9,8 +10,8 @@ from api.shared.date_values import DateValues
 
 def Test_MapRecord_TestRow_ExpectNormalizedDateRecord() -> None:
    itinerary_date = DateValues.date_key_string( date( 2026, 6, 15 ) )
-   arrival_time = '09:30'
-   departure_time = '17:00'
+   arrival_time = DateValues.time_key_string( time( 9, 30 ) )
+   departure_time = DateValues.time_key_string( time( 17, 0 ) )
    row = {
       'ITINERARY_DATE': itinerary_date,
       'ARRIVAL_TIME': arrival_time,

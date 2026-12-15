@@ -7,26 +7,27 @@ import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/iti
 import { ScheduleConflictChecker } from '../../../../scripts/itinerary/wizard/scheduleConflictChecker.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { createDomNode } from '../../helpers/domNodeMock.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_13_00 = '13:00';
+const TIME_13_00 = ZooClockTimeHelper.timeKeyString(13, 0);
 const greatBarrierReef = {
    name: 'Great Barrier Reef',
    start_time: TIME_13_00,
-   end_time: '13:20',
+   end_time: ZooClockTimeHelper.timeKeyString(13, 20),
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
 };
 
 const grizzly = {
    name: 'Grizzly Bear',
    start_time: TIME_13_00,
-   end_time: '13:45',
+   end_time: ZooClockTimeHelper.timeKeyString(13, 45),
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
 };
 
 const africanLionTalk = {
    name: 'African Lion',
-   start_time: '13:30',
-   end_time: '14:00',
+   start_time: ZooClockTimeHelper.timeKeyString(13, 30),
+   end_time: ZooClockTimeHelper.timeKeyString(14, 0),
    item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
    location: 'Africa Savanna',
 };

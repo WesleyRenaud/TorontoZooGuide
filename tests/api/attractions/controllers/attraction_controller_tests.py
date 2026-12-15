@@ -24,7 +24,7 @@ from api.shared.enums.opening_schedule_overlap_error_type import OpeningSchedule
 from api.shared.enums.position import Position
 from api.types import Types
 
-TIME_09_30 = '09:30'
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 ATTRACTION_NAME = 'Conservation Carousel'
@@ -60,11 +60,11 @@ def _hours_time_bounds() -> AttractionHoursScheduleTimeBounds:
    return AttractionHoursScheduleTimeBounds(
       weekday=AttractionHoursTimeBounds(
          open_time=TIME_09_30,
-         close_time='18:00',
+         close_time=DateValues.time_key_string( time( 18, 0 ) ),
          operating_date=WEEKDAY_OPERATING_DATE ),
       weekend_holiday=AttractionHoursTimeBounds(
          open_time=TIME_09_30,
-         close_time='19:00',
+         close_time=DateValues.time_key_string( time( 19, 0 ) ),
          operating_date=WEEKEND_OPERATING_DATE ) )
 
 

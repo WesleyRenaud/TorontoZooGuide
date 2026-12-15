@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from datetime import time
+
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
 from api.itinerary.guardians_talk_schedule_item_key import GuardiansTalkScheduleItemKey
 from api.itinerary.scheduling.items.schedule_item_key_mapper import ScheduleItemKeyMapper
 from api.itinerary.transportation_schedule_item_key import TransportationScheduleItemKey
 from api.itinerary.wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
+from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryEventType
 from api.shared.enums import ScheduleItemKind
 from api.shared.enums.transportation_name import TransportationName
@@ -104,7 +107,7 @@ def Test_FromWire_TestTransportationAttractionKey_ExpectAttractionMode() -> None
 
 
 def Test_FromWire_TestGuardiansTalkKey_ExpectGuardiansTalkScheduleItemKey() -> None:
-   talk_wire = 'Gorilla Guardians||10:00'
+   talk_wire = f'Gorilla Guardians||{ DateValues.time_key_string( time( 10, 0 ) ) }'
 
    schedule_item_key = ScheduleItemKeyMapper.from_wire(
       ScheduleItemKind.GUARDIANS_TALK.item_type,
@@ -114,7 +117,7 @@ def Test_FromWire_TestGuardiansTalkKey_ExpectGuardiansTalkScheduleItemKey() -> N
 
 
 def Test_FromWire_TestWildEncounterKey_ExpectWildEncounterScheduleItemKey() -> None:
-   encounter_wire = 'African Rainforest||14:00'
+   encounter_wire = f'African Rainforest||{ DateValues.time_key_string( time( 14, 0 ) ) }'
 
    schedule_item_key = ScheduleItemKeyMapper.from_wire(
       ScheduleItemKind.WILD_ENCOUNTER.item_type,

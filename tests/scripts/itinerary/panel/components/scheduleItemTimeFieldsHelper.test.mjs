@@ -4,6 +4,7 @@ import test from 'node:test';
 import { ScheduleItemTimeFieldsHelper } from '../../../../../scripts/itinerary/panel/components/scheduleItemTimeFieldsHelper.js';
 import { ItineraryItemFormatter } from '../../../../../scripts/itinerary/panel/itineraryItemFormatter.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 installDomTestHooks();
 
@@ -22,7 +23,7 @@ test('Test_CreateFieldLabel_TestText_ExpectLabel', () => {
 
 
 test('Test_ReadPickerTimeValue_TestDateString_ExpectFormattedClock', () => {
-   const dateStr = '13:05';
+   const dateStr = ZooClockTimeHelper.timeKeyString(13, 5);
    const inputEl = { value: '' };
 
    const clockTime = ScheduleItemTimeFieldsHelper.readPickerTimeValue(null, dateStr, inputEl);

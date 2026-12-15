@@ -5,11 +5,12 @@ import { DayPlannerScheduleController } from '../../../../scripts/itinerary/pane
 import { DayPlannerTimelineRenderer } from '../../../../scripts/itinerary/panel/dayPlannerTimelineRenderer.js';
 import { ItineraryEventTypes } from '../../../../scripts/itinerary/itineraryEventTypes.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_16_00 = '16:00';
+const TIME_16_00 = ZooClockTimeHelper.timeKeyString(16, 0);
 
 test('Test_BuildItineraryTimeMarkers_TestArrivalDeparture_ExpectMarkers', () => {
-   const arrivalTime = '10:00';
+   const arrivalTime = ZooClockTimeHelper.timeKeyString(10, 0);
    const departureTime = TIME_16_00;
    const arrivalLabel = 'Arrive';
    const departureLabel = 'Depart';

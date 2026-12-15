@@ -217,7 +217,7 @@ def Test_AcceptItinerary_TestZeroLikelihoodAndDeletedItems_ExpectDeclinedRemoved
    kept_talk = 'Amur Tiger'
    talk_start_time = DateValues.display_time_string( time( 10, 0 ) )
    talk_duration_minutes = 30
-   kept_talk_start_time = '11:00'
+   kept_talk_start_time = DateValues.time_key_string( time( 11, 0 ) )
    kept_talk_duration_minutes = 30
    deleted_encounter = 'African Rainforest'
    kept_encounter = 'Kangaroo'

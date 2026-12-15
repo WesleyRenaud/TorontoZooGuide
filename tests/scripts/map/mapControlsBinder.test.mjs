@@ -9,6 +9,7 @@ import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidat
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 
@@ -288,7 +289,7 @@ test('Test_InitMapDatePicker_TestCallbacks_ExpectFlatpickrOptions', () => {
    const optionsSeen = [];
    const specificDayChanges = [];
    const blurs = [];
-   const floor = new Date(`${VisitDateValidator.isoDateString(2026, 6, 1)}T12:00:00`);
+   const floor = new Date(`${VisitDateValidator.isoDateString(2026, 6, 1)}T12:${ZooClockTimeHelper.timeKeyString(0, 0)}`);
    const iso = DATE_2026_06_15;
 
    VisitDateValidator.getToday = () => floor;
@@ -330,8 +331,8 @@ test('Test_InitMapDatePicker_TestTodayFloor_ExpectEarliestNoon', () => {
    const originalToday = VisitDateValidator.getToday;
    const originalBlur = MapControlsBinder.blurMapDateInput;
    const optionsSeen = [];
-   const earliestSelectableNoon = new Date(`${VisitDateValidator.isoDateString(2026, 7, 1)}T12:00:00`);
-   VisitDateValidator.getToday = () => new Date(`${VisitDateValidator.isoDateString(2026, 6, 1)}T12:00:00`);
+   const earliestSelectableNoon = new Date(`${VisitDateValidator.isoDateString(2026, 7, 1)}T12:${ZooClockTimeHelper.timeKeyString(0, 0)}`);
+   VisitDateValidator.getToday = () => new Date(`${VisitDateValidator.isoDateString(2026, 6, 1)}T12:${ZooClockTimeHelper.timeKeyString(0, 0)}`);
    MapControlsBinder.blurMapDateInput = () => {};
    VisitDateAdapter.initVisitDateFlatpickr = (input, options) => {
       optionsSeen.push({ input, options });
@@ -496,7 +497,7 @@ test('Test_InitMapControls_TestWired_ExpectRefetchAndEvents', () => {
       includeClosedGiftShopsCheckbox: null,
       includeClosedAttractionsCheckbox: null,
       transportationRouteRadios: [radio],
-      earliestSelectableNoon: new Date(`${VisitDateValidator.isoDateString(2026, 6, 1)}T12:00:00`),
+      earliestSelectableNoon: new Date(`${VisitDateValidator.isoDateString(2026, 6, 1)}T12:${ZooClockTimeHelper.timeKeyString(0, 0)}`),
       onUpdate: (...args) => updates.push(['onUpdate', ...args]),
    });
    pickerOptions.onSpecificDayChange(iso);
@@ -583,7 +584,7 @@ test('Test_InitMapDatePicker_TestKeyboardState_ExpectFocusOnChangeAndClose', () 
 
    MapControlsBinder.initMapDatePicker({ focus: () => events.push('focus') }, {
       mapPreset: { value: Strings.map.presetIds.specificDay },
-      earliestSelectableNoon: new Date(`${VisitDateValidator.isoDateString(2026, 6, 1)}T12:00:00`),
+      earliestSelectableNoon: new Date(`${VisitDateValidator.isoDateString(2026, 6, 1)}T12:${ZooClockTimeHelper.timeKeyString(0, 0)}`),
       keyboardState: { returnFocus: true },
       onSpecificDayChange: () => events.push('change'),
    });

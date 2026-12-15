@@ -343,7 +343,7 @@ def Test_NeedsReschedule_TestDateChangeShorterCloseCutsOffEveningAnimal_ExpectTr
       departure_time=DateValues.display_time_string( time( 20, 0 ) ),
       animal_start=DateValues.display_time_string( time( 18, 30 ) ) )
    validated = _validated()
-   requested_departure_time = '18:00'
+   requested_departure_time = DateValues.time_key_string( time( 18, 0 ) )
 
    needs_reschedule = ItineraryScheduleRescheduleResolver.needs_reschedule(
       saved,

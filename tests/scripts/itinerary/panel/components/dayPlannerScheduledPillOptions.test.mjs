@@ -6,6 +6,7 @@ import { DayPlannerScheduledPillOptionsBuilder } from '../../../../../scripts/it
 import { ScheduledPillChecker } from '../../../../../scripts/itinerary/panel/components/scheduledPillChecker.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
+import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
 const AFRICAN_LION = 'African Lion';
 
@@ -51,8 +52,8 @@ test('Test_BuildGroupedScheduledPillItems_TestItems_ExpectMappedGroup', () => {
    const originalSort = ScheduledPillChecker.sortScheduledItemsForGroupDisplay;
    const originalBuild = DayPlannerScheduledPillOptionsBuilder.buildScheduledPillMenuItems;
    const species = AFRICAN_LION;
-   const startTime = '10:00';
-   const endTime = '11:00';
+   const startTime = ZooClockTimeHelper.timeKeyString(10, 0);
+   const endTime = ZooClockTimeHelper.timeKeyString(11, 0);
    const menuItems = [{ label: 'Unschedule' }];
    const clickResult = 'clicked';
    const items = [{

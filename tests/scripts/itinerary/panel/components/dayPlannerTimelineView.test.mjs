@@ -343,7 +343,7 @@ test('Test_TimelineSlotRowHeightFraction_TestNaN_ExpectOne', () => {
 
 
 test('Test_MakeTimelineRow_TestSpan_ExpectCssVars', () => {
-   const label = ZooClockTimeHelper.formatClockTime('09:30');
+   const label = ZooClockTimeHelper.formatClockTime(ZooClockTimeHelper.timeKeyString(9, 30));
    const slotSpanMinutes = 45;
 
    const [timeCell, gridLine] = DayPlannerTimelineView.makeTimelineRow(label, slotSpanMinutes);
@@ -435,7 +435,7 @@ test('Test_AppendScheduledItems_TestEventBlockAndPill_ExpectAppends', () => {
          items: [{
             useBlock: false,
             label: talkLabel,
-            item: { start_time: '11:00', end_time: '11:30' },
+            item: { start_time: ZooClockTimeHelper.timeKeyString(11, 0), end_time: ZooClockTimeHelper.timeKeyString(11, 30) },
          }],
       },
    ]);

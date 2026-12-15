@@ -58,8 +58,8 @@ const LATE_ANIMAL = 'Late Animal';
 const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
 const MORNING_ATTRACTION = 'Morning Attraction';
 const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
-const TIME_11_00 = '11:00';
-const TIME_14_00 = '14:00';
+const TIME_11_00 = ZooClockTimeHelper.timeKeyString(11, 0);
+const TIME_14_00 = ZooClockTimeHelper.timeKeyString(14, 0);
 const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
 const TIME_1_30_PM = ZooClockTimeHelper.displayString(13, 30);
 const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
@@ -502,9 +502,9 @@ test('Test_UnscheduledListRows_TestAnimalsAndAttractions_ExpectScheduleAndRemove
    const planner = DayPlannerBuilder.makeDayPlannerPreview(
       {
          date: VisitDateValidator.isoDateString(2026, 6, 20),
-         openTime: '09:30',
-         lastAdmissionTime: '18:00',
-         closeTime: '19:00',
+         openTime: ZooClockTimeHelper.timeKeyString(9, 30),
+         lastAdmissionTime: ZooClockTimeHelper.timeKeyString(18, 0),
+         closeTime: ZooClockTimeHelper.timeKeyString(19, 0),
       },
       {
          guardiansTalks: [
@@ -888,8 +888,8 @@ test('Test_AnimalRows_TestScheduledStartTimes_ExpectOmitted', () => {
       {
          species: AFRICAN_LION,
          exhibit: AFRICA_SAVANNA,
-         start_time: '14:28',
-         end_time: '14:36',
+         start_time: ZooClockTimeHelper.timeKeyString(14, 28),
+         end_time: ZooClockTimeHelper.timeKeyString(14, 36),
       },
    ]);
    const [attractionRow] = ItineraryPanelRowsBuilder.buildAttractionRows([
@@ -946,7 +946,7 @@ test('Test_BuildGuardiansAndWildRows_TestScheduleMetadata_ExpectRendered', () =>
       {
          name: AMUR_TIGER,
          location: EURASIA_WILDS,
-         start_time: '13:30',
+         start_time: ZooClockTimeHelper.timeKeyString(13, 30),
          end_time: TIME_14_00,
       },
    ]);
@@ -955,7 +955,7 @@ test('Test_BuildGuardiansAndWildRows_TestScheduleMetadata_ExpectRendered', () =>
          name: AFRICAN_RAINFOREST,
          meeting_spot: WILD_ENCOUNTER_AFRICA_MEETING_SPOT,
          start_time: TIME_14_00,
-         end_time: '14:45',
+         end_time: ZooClockTimeHelper.timeKeyString(14, 45),
       },
    ]);
 
@@ -1037,12 +1037,12 @@ test('Test_ScheduledItemRowBuilders_TestStartTime_ExpectSorted', () => {
       {
          name: AFTERNOON_ATTRACTION,
          start_time: TIME_14_00,
-         end_time: '14:30',
+         end_time: ZooClockTimeHelper.timeKeyString(14, 30),
       },
       {
          name: MORNING_ATTRACTION,
          start_time: TIME_11_00,
-         end_time: '11:30',
+         end_time: ZooClockTimeHelper.timeKeyString(11, 30),
       },
    ]);
    const talkRows = ItineraryPanelRowsBuilder.buildGuardiansRows([

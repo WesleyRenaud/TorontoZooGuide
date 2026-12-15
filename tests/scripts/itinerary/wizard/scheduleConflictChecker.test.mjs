@@ -4,16 +4,17 @@ import test from 'node:test';
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { ScheduleConflictChecker } from '../../../../scripts/itinerary/wizard/scheduleConflictChecker.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const LATER_TIGER_TALK = 'Later Tiger Talk';
-const TIME_13_00 = '13:00';
-const TIME_13_15 = '13:15';
-const TIME_13_20 = '13:20';
-const TIME_13_30 = '13:30';
-const TIME_13_45 = '13:45';
-const TIME_14_00 = '14:00';
-const TIME_14_15 = '14:15';
-const TIME_14_30 = '14:30';
+const TIME_13_00 = ZooClockTimeHelper.timeKeyString(13, 0);
+const TIME_13_15 = ZooClockTimeHelper.timeKeyString(13, 15);
+const TIME_13_20 = ZooClockTimeHelper.timeKeyString(13, 20);
+const TIME_13_30 = ZooClockTimeHelper.timeKeyString(13, 30);
+const TIME_13_45 = ZooClockTimeHelper.timeKeyString(13, 45);
+const TIME_14_00 = ZooClockTimeHelper.timeKeyString(14, 0);
+const TIME_14_15 = ZooClockTimeHelper.timeKeyString(14, 15);
+const TIME_14_30 = ZooClockTimeHelper.timeKeyString(14, 30);
 const greatBarrierReef = {
    name: 'Great Barrier Reef',
    start_time: TIME_13_00,
@@ -53,8 +54,8 @@ const amurTigerTalk = {
 
 const gibbonTalk = {
    name: 'White-Handed Gibbon',
-   start_time: '13:10',
-   end_time: '13:40',
+   start_time: ZooClockTimeHelper.timeKeyString(13, 10),
+   end_time: ZooClockTimeHelper.timeKeyString(13, 40),
    item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
    location: 'Indo-Malaya',
 };

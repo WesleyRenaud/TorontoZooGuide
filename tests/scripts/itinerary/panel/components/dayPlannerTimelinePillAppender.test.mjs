@@ -81,7 +81,7 @@ test('Test_AppendItineraryTimeMarkers_TestArrivalSlot_ExpectAppended', () => {
    const { gridLine } = _makeTimelineGridLine();
    const label = 'Arrival';
    const kind = 'arrival';
-   const anchorSlotMinutes = ZooClockTimeHelper.parseMinutes('12:00');
+   const anchorSlotMinutes = ZooClockTimeHelper.parseMinutes(ZooClockTimeHelper.timeKeyString(12, 0));
    const markersByAnchorSlot = new Map([
       [anchorSlotMinutes, [{
          label,

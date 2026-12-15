@@ -19,12 +19,12 @@ import {
 const AFRICA_SAVANNA = 'Africa Savanna';
 const FRONT_COURTYARD = 'Front Courtyard';
 const MORNINGS_IN_MALAYSIA = 'Mornings in Malaysia';
-const TIME_09_00 = '09:00';
-const TIME_09_30 = '09:30';
+const TIME_09_00 = ZooClockTimeHelper.timeKeyString(9, 0);
+const TIME_09_30 = ZooClockTimeHelper.timeKeyString(9, 30);
 const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
-const TIME_17_00 = '17:00';
-const TIME_18_00 = '18:00';
-const TIME_19_00 = '19:00';
+const TIME_17_00 = ZooClockTimeHelper.timeKeyString(17, 0);
+const TIME_18_00 = ZooClockTimeHelper.timeKeyString(18, 0);
+const TIME_19_00 = ZooClockTimeHelper.timeKeyString(19, 0);
 const TIME_5_00_PM = ZooClockTimeHelper.displayString(17, 0);
 const TIME_6_15_PM = ZooClockTimeHelper.displayString(18, 15);
 const TIME_8_45_AM = ZooClockTimeHelper.displayString(8, 45);
@@ -44,7 +44,7 @@ test('Test_FormatClockTime_TestMorning_ExpectDisplayTime', () => {
 
 
 test('Test_FormatClockTime_TestWithSeconds_ExpectDisplayTime', () => {
-   const clockTime = '09:30:30';
+   const clockTime = ZooClockTimeHelper.timeKeyString(9, 30, 30);
 
    const formatted = ItineraryItemFormatter.formatClockTime(clockTime);
 
@@ -90,7 +90,7 @@ test('Test_ParseClockTimeMinutes_TestHoursMinutes_ExpectMinutes', () => {
 
 
 test('Test_ParseClockTimeMinutes_TestHoursMinutesSeconds_ExpectFractionalMinutes', () => {
-   const clockTime = '09:30:30';
+   const clockTime = ZooClockTimeHelper.timeKeyString(9, 30, 30);
 
    const minutes = DayPlannerScheduleController.parseClockTimeMinutes(clockTime);
 
@@ -832,7 +832,7 @@ test('Test_NormalizeWildEncounterListForSave_TestWireAndBlank_ExpectWire', () =>
 
 
 test('Test_FindTimelineAnchorSlot_TestPrecedingHalfHour_ExpectAnchored', () => {
-   const startTime = '11:35';
+   const startTime = ZooClockTimeHelper.timeKeyString(11, 35);
    const startMinutes = DayPlannerScheduleController.parseClockTimeMinutes(startTime);
    const slotStarts = DayPlannerScheduleController.buildHalfHourSlotStarts(9 * 60 + 30, 19 * 60);
    const closeMinutes = 19 * 60;

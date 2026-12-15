@@ -4,6 +4,7 @@ import test from 'node:test';
 import { ItineraryPathModel } from '../../../scripts/itinerary/itineraryPathModel.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../scripts/shared/enums/scheduleItemKind.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 
 test('Test_ResolveItineraryPath_TestOptionsPath_ExpectOptionsPath', () => {
@@ -38,8 +39,8 @@ test('Test_ResolveItineraryPath_TestMissing_ExpectEmptyPath', () => {
 test('Test_NormalizeItineraryPath_TestParts_ExpectNormalizedCollections', () => {
    const itemKey = 'lion';
    const walkNodeId = 'n1';
-   const startTime = '10:00';
-   const endTime = '10:30';
+   const startTime = ZooClockTimeHelper.timeKeyString(10, 0);
+   const endTime = ZooClockTimeHelper.timeKeyString(10, 30);
    const fromItemKey = 'a';
    const toItemKey = 'b';
    const fromNodeId = 'n1';

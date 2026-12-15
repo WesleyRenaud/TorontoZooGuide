@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 import sqlite3
 
 import pytest
@@ -38,8 +39,8 @@ ZOO_HOURS_ERROR = ItinerarySaveResult(
 
 VISIT_DATE = date( 2026, 6, 22 )
 OLD_VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 20 ) )
-ARRIVAL_TIME = '09:30'
-DEPARTURE_TIME = '17:00'
+ARRIVAL_TIME = DateValues.time_key_string( time( 9, 30 ) )
+DEPARTURE_TIME = DateValues.time_key_string( time( 17, 0 ) )
 
 
 def _save_context( conn: sqlite3.Connection ) -> ItinerarySaveContext:

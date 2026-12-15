@@ -3,13 +3,14 @@ import test from 'node:test';
 
 import { ItineraryPathNormalizer } from '../../../scripts/itinerary/itineraryPathNormalizer.js';
 import { ScheduleItemKind } from '../../../scripts/shared/enums/scheduleItemKind.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 
 test('Test_NormalizeItineraryPathStop_TestFields_ExpectNormalized', () => {
    const itemKey = 'African Lion|African Savanna';
    const walkNodeId = 'node-1';
-   const startTime = '10:00';
-   const endTime = '10:30';
+   const startTime = ZooClockTimeHelper.timeKeyString(10, 0);
+   const endTime = ZooClockTimeHelper.timeKeyString(10, 30);
    const stop = {
       schedule_item_kind: `  ${ScheduleItemKind.ANIMAL.kind}  `,
       item_key: `  ${itemKey}  `,

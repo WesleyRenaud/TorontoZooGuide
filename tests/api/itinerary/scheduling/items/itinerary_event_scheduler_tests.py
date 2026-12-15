@@ -168,7 +168,7 @@ def Test_Schedule_TestLunchAfterDeparture_ExpectCoverForActivity(
    result = ItineraryEventScheduler.schedule(
       scheduler_conn,
       event_type=ItineraryEventType.LUNCH,
-      time_options=ParsedScheduleTimeOptions( start_time='15:30', duration_minutes=None ),
+      time_options=ParsedScheduleTimeOptions( start_time=DateValues.time_key_string( time( 15, 30 ) ), duration_minutes=None ),
       itinerary_context=ITINERARY_CONTEXT )
 
    assert result.status == ItineraryErrorType.SUCCESS

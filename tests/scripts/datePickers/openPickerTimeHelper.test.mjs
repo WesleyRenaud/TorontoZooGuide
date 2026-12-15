@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { ConsoleDateFactory } from '../../../scripts/datePickers/consoleDateFactory.js';
 import { OpenPickerTimeHelper } from '../../../scripts/datePickers/openPickerTimeHelper.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 
 test('Test_GetPickerDateFormat_TestConfigured_ExpectFormat', () => {
@@ -94,12 +95,12 @@ test('Test_ReadTimeFromPickerControls_Test24HourValues_ExpectFormatted', () => {
       hourElement: { value: '9' },
       minuteElement: { value: '05' },
       config: { time_24hr: true },
-      formatDate: (_date, format) => `formatted:${format}:09:05`,
+      formatDate: (_date, format) => `formatted:${format}:${ZooClockTimeHelper.timeKeyString(9, 5)}`,
    };
 
    const time = OpenPickerTimeHelper.readTimeFromPickerControls(instance, dateFormat);
 
-   assert.equal(time, `formatted:${dateFormat}:09:05`);
+   assert.equal(time, `formatted:${dateFormat}:${ZooClockTimeHelper.timeKeyString(9, 5)}`);
 });
 
 

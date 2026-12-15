@@ -23,7 +23,7 @@ from api.types import Types
 from api.wild_encounters.controllers.wild_encounter_controller import WildEncounterController
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
-TIME_14_00 = '14:00'
+TIME_14_00 = DateValues.time_key_string( time( 14, 0 ) )
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
 

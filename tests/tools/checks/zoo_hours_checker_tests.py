@@ -17,19 +17,19 @@ from tools.checks.zoo_hours_checker import ZooHoursChecker as zoo_hours_checker
 from tools.checks.zoo_hours_page import ZooHoursPage
 
 NOW_THROUGH_TUESDAY_NOVEMBER_3_2026 = f'Now Through - { DateValues.format_display_weekday( date( 2026, 11, 3 ) ) }'
-TIME_09_30 = '09:30'
-TIME_11_00 = '11:00'
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
+TIME_11_00 = DateValues.time_key_string( time( 11, 0 ) )
 TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
 TIME_4_30_PM = DateValues.display_time_string( time( 16, 30 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
 TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
-TIME_14_00 = '14:00'
-TIME_15_00 = '15:00'
-TIME_15_30 = '15:30'
-TIME_16_00 = '16:00'
-TIME_16_30 = '16:30'
+TIME_14_00 = DateValues.time_key_string( time( 14, 0 ) )
+TIME_15_00 = DateValues.time_key_string( time( 15, 0 ) )
+TIME_15_30 = DateValues.time_key_string( time( 15, 30 ) )
+TIME_16_00 = DateValues.time_key_string( time( 16, 0 ) )
+TIME_16_30 = DateValues.time_key_string( time( 16, 30 ) )
 
 class ZooHoursRow( NamedTuple ):
    day: date
@@ -244,7 +244,7 @@ def Test_CheckLists_TestAppOnly_ExpectAppMiss(
       database,
       [
          ZooHoursRow( TODAY, *WINTER ),
-         ZooHoursRow( date( 2026, 11, 4 ), None, TIME_09_30, '17:00', '18:00' ),
+         ZooHoursRow( date( 2026, 11, 4 ), None, TIME_09_30, DateValues.time_key_string( time( 17, 0 ) ), DateValues.time_key_string( time( 18, 0 ) ) ),
       ],
    )
    _install_page( monkeypatch, _page( NOW_THROUGH_TUESDAY_NOVEMBER_3_2026 ) )
@@ -265,7 +265,7 @@ def Test_CheckLists_TestDifferentHours_ExpectUpdated(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ ZooHoursRow( TODAY, '09:00', TIME_09_30, TIME_15_30, TIME_16_30 ) ] )
+   _write_database( database, [ ZooHoursRow( TODAY, DateValues.time_key_string( time( 9, 0 ) ), TIME_09_30, TIME_15_30, TIME_16_30 ) ] )
    _install_page( monkeypatch, _page( NOW_THROUGH_TUESDAY_NOVEMBER_3_2026 ) )
 
    result, output = _check( database, TODAY, capsys )

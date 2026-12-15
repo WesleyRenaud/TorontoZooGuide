@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 import pytest
 
@@ -9,8 +10,8 @@ from api.itinerary.validation.itinerary_attraction_validator import ItineraryAtt
 from api.shared.date_values import DateValues
 
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
-TIME_09_30 = '09:30'
-TIME_17_00 = '17:00'
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
+TIME_17_00 = DateValues.time_key_string( time( 17, 0 ) )
 
 VISIT_DATE = date( 2026, 6, 15 )
 CAROUSEL = 'Conservation Carousel'

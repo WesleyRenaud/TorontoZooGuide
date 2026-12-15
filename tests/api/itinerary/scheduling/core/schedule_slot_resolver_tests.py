@@ -7,7 +7,7 @@ from api.itinerary.scheduling.core.time_block import TimeBlock
 from api.shared.calendar_dates import DateValues
 from api.shared.duration_values import DurationValues
 
-TIME_10_00 = '10:00'
+TIME_10_00 = DateValues.time_key_string( time( 10, 0 ) )
 
 ANCHOR_TIME = DateValues.display_time_string( time( 9, 30 ) )
 DAY_END_TIME = DateValues.display_time_string( time( 17, 0 ) )

@@ -44,6 +44,12 @@ export class JsUnitTestStyle {
       'tests/scripts/visitDates/visitDateValidator.test.mjs',
    ]);
 
+   static TIME_KEY_RE = /(?<!\d)(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?![:\d]| ?[AaPp][Mm])/g;
+
+   static TIME_KEY_ORACLES = new Set([
+      'tests/scripts/shared/zooClockTimeHelper.test.mjs',
+   ]);
+
    static FIXTURE_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
    static FIXTURE_SQL_RE = /\b(?:SELECT|INSERT|UPDATE|DELETE|FROM|VALUES)\b/i;
@@ -838,6 +844,41 @@ export class JsUnitTestStyle {
       return violations;
    }
 
+   static checkTimeKeys(relativePath, source) {
+      if (this.TIME_KEY_ORACLES.has(relativePath)) {
+         return [];
+      }
+
+      let program;
+
+      try {
+         program = this.parseModule(source);
+      } catch {
+         return [];
+      }
+
+      const violations = [];
+      const pattern = new RegExp(this.TIME_KEY_RE.source, 'g');
+
+      this.walk(program, node => {
+         this.displayClockPieces(node).forEach(piece => {
+            pattern.lastIndex = 0;
+
+            for (const match of piece.value.matchAll(pattern)) {
+               const line = piece.line + piece.value.slice(0, match.index).split('\n').length - 1;
+               violations.push(FormatString.formatString(LintStrings.lint.messages.handwrittenTimeKey, {
+                  path: relativePath,
+                  line,
+                  value: JSON.stringify(match[0]),
+                  helper: 'ZooClockTimeHelper.timeKeyString',
+               }));
+            }
+         });
+      });
+
+      return violations;
+   }
+
    static checkRepeatedFixtureLiterals(relativePath, source) {
       let program;
 
@@ -981,6 +1022,7 @@ export class JsUnitTestStyle {
       violations.push(...this.checkDisplayClocks(relativePath, source));
       violations.push(...this.checkDisplayDates(relativePath, source));
       violations.push(...this.checkDateKeys(relativePath, source));
+      violations.push(...this.checkTimeKeys(relativePath, source));
       violations.push(...this.checkRepeatedFixtureLiterals(relativePath, source));
 
       this.extractTestTitles(source).forEach(({ title, index }) => {

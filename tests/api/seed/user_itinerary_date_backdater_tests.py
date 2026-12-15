@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 from datetime import timedelta
 from pathlib import Path
 import runpy
@@ -30,7 +31,7 @@ def backdater_conn( tmp_path: Path ) -> sqlite3.Connection:
    conn.executescript( BACKDATER_SCHEMA )
    conn.execute(
       f"""   INSERT INTO ItineraryDate ( ITINERARY_DATE, ARRIVAL_TIME, DEPARTURE_TIME )
-            VALUES ( '{ DateValues.date_key_string( date( 2026, 6, 15 ) ) }', '09:30', '16:00' );
+            VALUES ( '{ DateValues.date_key_string( date( 2026, 6, 15 ) ) }', '{ DateValues.time_key_string( time( 9, 30 ) ) }', '{ DateValues.time_key_string( time( 16, 0 ) ) }' );
       """ )
    conn.commit()
 

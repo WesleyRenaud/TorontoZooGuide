@@ -19,11 +19,11 @@ import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateV
 
 const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 const DATE_2026_09_11 = VisitDateValidator.isoDateString(2026, 9, 11);
-const TIME_09_30 = '09:30';
-const TIME_16_30 = '16:30';
-const TIME_19_00 = '19:00';
+const TIME_09_30 = ZooClockTimeHelper.timeKeyString(9, 30);
+const TIME_16_30 = ZooClockTimeHelper.timeKeyString(16, 30);
+const TIME_19_00 = ZooClockTimeHelper.timeKeyString(19, 0);
 const _MORNING_SLOT = ZooClockTimeHelper.parseMinutes('9:30');
-const _NEXT_SLOT = ZooClockTimeHelper.parseMinutes('10:00');
+const _NEXT_SLOT = ZooClockTimeHelper.parseMinutes(ZooClockTimeHelper.timeKeyString(10, 0));
 
 installDomTestHooks();
 
@@ -240,9 +240,9 @@ test('Test_MakeDayPlannerPreview_TestSlots_ExpectTimelineAndLists', () => {
    const root = DayPlannerView.makeDayPlannerPreview(
       {
          date: DATE_2026_06_15,
-         earlyAdmissionTime: '09:00',
+         earlyAdmissionTime: ZooClockTimeHelper.timeKeyString(9, 0),
          openTime: TIME_09_30,
-         lastAdmissionTime: '18:00',
+         lastAdmissionTime: ZooClockTimeHelper.timeKeyString(18, 0),
          closeTime: TIME_19_00,
       },
       { itineraryConfig: { visitBoundaryEventTypes: {} } },

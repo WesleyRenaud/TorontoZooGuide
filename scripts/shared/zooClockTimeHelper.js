@@ -67,6 +67,17 @@ export class ZooClockTimeHelper {
       return `${hours12}:${minuteLabel} ${period}`;
    }
 
+   static timeKeyString(hours, minutes, seconds = 0) {
+      const hourText = String(hours).padStart(2, '0');
+      const minuteText = String(minutes).padStart(2, '0');
+
+      if (seconds > 0) {
+         return `${hourText}:${minuteText}:${String(seconds).padStart(2, '0')}`;
+      }
+
+      return `${hourText}:${minuteText}`;
+   }
+
    static formatDisplay(timeValue) {
       const minutes = ZooClockTimeHelper.parseMinutes(timeValue);
 

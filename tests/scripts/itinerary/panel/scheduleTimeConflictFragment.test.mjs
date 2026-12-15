@@ -10,19 +10,20 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const firstEncounter = {
    name: 'From Howls to Honks',
-   start_time: '13:00',
-   end_time: '13:45',
+   start_time: ZooClockTimeHelper.timeKeyString(13, 0),
+   end_time: ZooClockTimeHelper.timeKeyString(13, 45),
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
    meeting_spot: 'Wild Encounter - Mayan Temple Meeting Spot',
 };
 
 const secondEncounter = {
    name: 'Great Barrier Reef',
-   start_time: '14:00',
-   end_time: '14:30',
+   start_time: ZooClockTimeHelper.timeKeyString(14, 0),
+   end_time: ZooClockTimeHelper.timeKeyString(14, 30),
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
    meeting_spot: 'Wild Encounter - Eurasia Meeting Spot',
 };

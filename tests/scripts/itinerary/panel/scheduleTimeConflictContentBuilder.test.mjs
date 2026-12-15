@@ -19,8 +19,8 @@ import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 const TEXT_1_00_PM_1_30_PM = `${ZooClockTimeHelper.displayString(13, 0)} – ${ZooClockTimeHelper.displayString(13, 30)}`;
 const wildItem = {
    name: 'From Howls to Honks',
-   start_time: '13:00',
-   end_time: '13:45',
+   start_time: ZooClockTimeHelper.timeKeyString(13, 0),
+   end_time: ZooClockTimeHelper.timeKeyString(13, 45),
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
    meeting_spot: 'Mayan Temple',
    link: '/w',
@@ -28,8 +28,8 @@ const wildItem = {
 
 const talkItem = {
    name: 'African Lion',
-   start_time: '14:00',
-   end_time: '14:30',
+   start_time: ZooClockTimeHelper.timeKeyString(14, 0),
+   end_time: ZooClockTimeHelper.timeKeyString(14, 30),
    item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
    location: 'Africa Savanna',
 };

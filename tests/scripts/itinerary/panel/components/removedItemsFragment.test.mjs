@@ -14,8 +14,8 @@ const AFRICAN_LION = 'African Lion';
 const AFRICA_SAVANNA = 'Africa Savanna';
 const CONSERVATION_CAROUSEL = 'Conservation Carousel';
 const ITIN_PANEL_ITEM_ITIN_PANEL_THUMB = '.itin-panel-item .itin-panel-thumb';
-const TIME_09_00 = '09:00';
-const TIME_09_08 = '09:08';
+const TIME_09_00 = ZooClockTimeHelper.timeKeyString(9, 0);
+const TIME_09_08 = ZooClockTimeHelper.timeKeyString(9, 8);
 const _removedAnimal = {
    species: AFRICAN_LION,
    exhibit: AFRICA_SAVANNA,
@@ -268,7 +268,7 @@ test('Test_RemovedItemsPopup_TestArrivalAdjustments_ExpectRendered', () => {
             type: 'arrivalTimeAdjusted',
             field: 'arrivalTime',
             previousValue: TIME_09_00,
-            value: '09:30',
+            value: ZooClockTimeHelper.timeKeyString(9, 30),
             reason: 'arrivalOutsideAdmissionHours',
          },
       ],
@@ -302,8 +302,8 @@ test('Test_RemovedItemsPopup_TestDepartureAdjustments_ExpectRendered', () => {
          {
             type: 'departureTimeAdjusted',
             field: 'departureTime',
-            previousValue: '18:30',
-            value: '18:00',
+            previousValue: ZooClockTimeHelper.timeKeyString(18, 30),
+            value: ZooClockTimeHelper.timeKeyString(18, 0),
             reason: 'departureOutsideOperatingHours',
          },
       ],
@@ -346,7 +346,7 @@ test('Test_RemovedItemsPopup_TestUnscheduledItems_ExpectRendered', () => {
             {
                name: CONSERVATION_CAROUSEL,
                start_time: TIME_09_08,
-               end_time: '09:16',
+               end_time: ZooClockTimeHelper.timeKeyString(9, 16),
             },
          ],
       },

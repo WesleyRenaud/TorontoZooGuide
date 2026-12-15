@@ -16,7 +16,7 @@ const CONSERVATION_CAROUSEL = 'Conservation Carousel';
 const GRIZZLY_BEAR = 'Grizzly Bear';
 const RED_PANDA = 'Red Panda';
 const SNOW_LEOPARD = 'Snow Leopard';
-const TIME_10_00 = '10:00';
+const TIME_10_00 = ZooClockTimeHelper.timeKeyString(10, 0);
 const TIME_9_30 = '9:30';
 
 function _minutes(clockTime) {

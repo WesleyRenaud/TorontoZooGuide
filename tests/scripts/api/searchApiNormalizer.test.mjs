@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { SearchApiNormalizer } from '../../../scripts/api/searchApiNormalizer.js';
 import { ValueNormalizer } from '../../../scripts/api/valueNormalizer.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 
 test('Test_NormalizeAttractionRow_TestFlagsAndTimes_ExpectNormalized', () => {
@@ -12,7 +13,7 @@ test('Test_NormalizeAttractionRow_TestFlagsAndTimes_ExpectNormalized', () => {
    const isAlsoTransportation = true;
    const routeDurationMinutes = '12';
    const infoLink = 'https://example.com';
-   const openTime = '10:00';
+   const openTime = ZooClockTimeHelper.timeKeyString(10, 0);
    const region = 'Canada';
    const row = {
       name: `  ${name}  `,
@@ -47,7 +48,7 @@ test('Test_NormalizeAttractionRow_TestFlagsAndTimes_ExpectNormalized', () => {
 test('Test_NormalizeGuardiansTalkRow_TestLinkedAnimals_ExpectNormalized', () => {
    const name = 'Lion Talk';
    const location = 'Theatre';
-   const startTime = '11:00';
+   const startTime = ZooClockTimeHelper.timeKeyString(11, 0);
    const species = 'African Lion';
    const exhibit = 'African Savanna';
    const row = {
@@ -71,7 +72,7 @@ test('Test_NormalizeGuardiansTalkRow_TestLinkedAnimals_ExpectNormalized', () => 
 test('Test_NormalizeWildEncounterRow_TestFields_ExpectNormalized', () => {
    const name = 'Red Panda';
    const meetingSpot = 'Pavilion';
-   const startTime = '13:00';
+   const startTime = ZooClockTimeHelper.timeKeyString(13, 0);
    const row = {
       name: `  ${name}  `,
       meeting_spot: `  ${meetingSpot}  `,
@@ -95,8 +96,8 @@ test('Test_NormalizeTransportationRow_TestFlags_ExpectNormalized', () => {
    const freeWithAdmission = true;
    const isAlsoAttraction = false;
    const infoLink = null;
-   const openTime = '09:00';
-   const closeTime = '17:00';
+   const openTime = ZooClockTimeHelper.timeKeyString(9, 0);
+   const closeTime = ZooClockTimeHelper.timeKeyString(17, 0);
    const row = {
       name: `  ${name}  `,
       free_with_admission: freeWithAdmission,

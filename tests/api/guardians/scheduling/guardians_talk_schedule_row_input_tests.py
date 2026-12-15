@@ -7,7 +7,7 @@ from api.shared.date_values import DateValues
 
 
 WIRE_ROW = {
-   'time': '10:00',
+   'time': DateValues.time_key_string( time( 10, 0 ) ),
    'monday': True,
    'tuesday': False,
    'wednesday': True,
@@ -42,7 +42,7 @@ def Test_FromWire_TestValidRow_ExpectMapsTalkTimeField() -> None:
 def Test_ParseRows_TestMultipleTimes_ExpectDistinctTalkTimes() -> None:
    rows = GuardiansTalkScheduleRowInput.parse_rows( [
       {
-         'time': '14:00',
+         'time': DateValues.time_key_string( time( 14, 0 ) ),
          'monday': True,
          'tuesday': False,
          'wednesday': False,
@@ -52,7 +52,7 @@ def Test_ParseRows_TestMultipleTimes_ExpectDistinctTalkTimes() -> None:
          'sunday': False,
       },
       {
-         'time': '15:30',
+         'time': DateValues.time_key_string( time( 15, 30 ) ),
          'monday': True,
          'tuesday': False,
          'wednesday': False,

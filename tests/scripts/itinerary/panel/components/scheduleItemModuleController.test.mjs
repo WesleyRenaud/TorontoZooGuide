@@ -19,7 +19,7 @@ import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHe
 
 const AMUR_TIGER = 'Amur Tiger';
 const GIANT_PANDA = 'Giant Panda';
-const TIME_10_30 = '10:30';
+const TIME_10_30 = ZooClockTimeHelper.timeKeyString(10, 30);
 const _EVENT_TYPES = ['lunch', 'break'];
 const _STRINGS = {
    emptyResults: 'No results',

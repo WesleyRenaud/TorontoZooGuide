@@ -10,11 +10,12 @@ import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
+import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const visitDate = VisitDateValidator.isoDateString(2026, 6, 15);
 const zooHours = {
-   open: '09:00',
-   close: '19:00',
+   open: ZooClockTimeHelper.timeKeyString(9, 0),
+   close: ZooClockTimeHelper.timeKeyString(19, 0),
 };
 const populatedItinerary = {
    date: visitDate,

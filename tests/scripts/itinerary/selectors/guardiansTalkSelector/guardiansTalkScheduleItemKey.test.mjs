@@ -8,8 +8,8 @@ import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHe
 
 const AMUR_TIGER = 'Amur Tiger';
 const MASAI_GIRAFFE = 'Masai Giraffe';
-const TIME_11_30 = '11:30';
-const TIME_12_00 = '12:00';
+const TIME_11_30 = ZooClockTimeHelper.timeKeyString(11, 30);
+const TIME_12_00 = ZooClockTimeHelper.timeKeyString(12, 0);
 
 test('Test_FromWire_TestNameStartAndEnd_ExpectKey', () => {
    const name = AMUR_TIGER;

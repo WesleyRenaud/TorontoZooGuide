@@ -34,8 +34,8 @@ DAY_SCHEDULE = [
 def Test_ValidateForItinerary_TestCaseInsensitiveNames_ExpectSortedMatches() -> None:
    result = WildEncounterItineraryValidator.validate_for_itinerary(
       [
-         WildEncounterScheduleItemKey( name=' kangaroo ', start_time='09:00' ),
-         WildEncounterScheduleItemKey( name='AFRICAN RAINFOREST', start_time='14:00' ),
+         WildEncounterScheduleItemKey( name=' kangaroo ', start_time=DateValues.time_key_string( time( 9, 0 ) ) ),
+         WildEncounterScheduleItemKey( name='AFRICAN RAINFOREST', start_time=DateValues.time_key_string( time( 14, 0 ) ) ),
       ],
       DAY_SCHEDULE )
 
@@ -51,7 +51,7 @@ def Test_ValidateForItinerary_TestCaseInsensitiveNames_ExpectSortedMatches() -> 
 def Test_ValidateForItinerary_TestPreOpenEncounterTime_ExpectPreservedStartTime() -> None:
    result = WildEncounterItineraryValidator.validate_for_itinerary(
       [
-         WildEncounterScheduleItemKey( name=AFRICAN_RAINFOREST, start_time='08:45' ),
+         WildEncounterScheduleItemKey( name=AFRICAN_RAINFOREST, start_time=DateValues.time_key_string( time( 8, 45 ) ) ),
       ],
       [
          WildEncounter(

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
 import pytest
@@ -13,11 +14,11 @@ from api.types import Types
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
 DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
-TIME_09_00 = '09:00'
-TIME_09_15 = '09:15'
-TIME_09_30 = '09:30'
-TIME_18_00 = '18:00'
-TIME_19_00 = '19:00'
+TIME_09_00 = DateValues.time_key_string( time( 9, 0 ) )
+TIME_09_15 = DateValues.time_key_string( time( 9, 15 ) )
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
+TIME_18_00 = DateValues.time_key_string( time( 18, 0 ) )
+TIME_19_00 = DateValues.time_key_string( time( 19, 0 ) )
 
 EARLY_ADMISSION_HOURS = ZooHoursRecord(
    operating_date=DATE_2026_06_20,

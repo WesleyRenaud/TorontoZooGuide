@@ -23,7 +23,7 @@ from api.shared.enums import ItineraryErrorType
 AMERICAS_PAVILION = 'Americas Pavilion'
 DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 NORTH_AMERICAN_RIVER_OTTER = 'North American River Otter'
-TIME_14_00 = '14:00'
+TIME_14_00 = DateValues.time_key_string( time( 14, 0 ) )
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 TIME_2_15_PM = DateValues.display_time_string( time( 14, 15 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )

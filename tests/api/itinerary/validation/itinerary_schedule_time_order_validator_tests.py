@@ -1,9 +1,12 @@
 from __future__ import annotations
 
-from api.itinerary.validation.itinerary_schedule_time_order_validator import ItineraryScheduleTimeOrderValidator
+from datetime import time
 
-TIME_10_00 = '10:00'
-TIME_17_00 = '17:00'
+from api.itinerary.validation.itinerary_schedule_time_order_validator import ItineraryScheduleTimeOrderValidator
+from api.shared.date_values import DateValues
+
+TIME_10_00 = DateValues.time_key_string( time( 10, 0 ) )
+TIME_17_00 = DateValues.time_key_string( time( 17, 0 ) )
 
 def Test_DepartureFollowsArrival_TestArrivalUnset_ExpectTrue() -> None:
    arrival = TIME_10_00

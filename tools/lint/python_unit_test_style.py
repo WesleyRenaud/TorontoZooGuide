@@ -44,6 +44,11 @@ class PythonUnitTestStyle():
    DATE_KEY_ORACLES = frozenset( {
       'tests/api/shared/date_values_tests.py',
    } )
+   TIME_KEY_RE = re.compile(
+      r'(?<!\d)(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?![:\d]| ?[AaPp][Mm])' )
+   TIME_KEY_ORACLES = frozenset( {
+      'tests/api/shared/date_values_tests.py',
+   } )
    FIXTURE_DATE_RE = re.compile( r'^\d{4}-\d{2}-\d{2}$' )
    FIXTURE_SQL_RE = re.compile(
       r'\b(?:SELECT|INSERT|UPDATE|DELETE|FROM|VALUES)\b',
@@ -767,6 +772,35 @@ class PythonUnitTestStyle():
 
 
    @classmethod
+   def check_time_keys( cls, test_path: Path, tree: ast.AST ) -> list[ str ]:
+      display_path = cls.get_display_path( test_path )
+
+      if display_path in cls.TIME_KEY_ORACLES:
+         return []
+
+      skipped = cls.docstring_constant_ids( tree )
+      violations: list[ str ] = []
+
+      for node in ast.walk( tree ):
+         if (
+               not isinstance( node, ast.Constant )
+               or not isinstance( node.value, str )
+               or id( node ) in skipped ):
+            continue
+
+         for match in cls.TIME_KEY_RE.finditer( node.value ):
+            line = node.lineno + node.value.count( '\n', 0, match.start() )
+            violations.append( AppStringProvider.format(
+               'lint.messages.handwrittenTimeKey',
+               path=display_path,
+               line=line,
+               value=repr( match.group( 0 ) ),
+               helper='DateValues.time_key_string' ) )
+
+      return violations
+
+
+   @classmethod
    def check_repeated_fixture_literals( cls, test_path: Path, tree: ast.AST ) -> list[ str ]:
       display_path = cls.get_display_path( test_path )
       grouped: dict[ str, list[ ast.Constant ] ] = {}
@@ -948,6 +982,7 @@ class PythonUnitTestStyle():
          violations.extend( cls.check_display_clocks( path, tree ) )
          violations.extend( cls.check_display_dates( path, tree ) )
          violations.extend( cls.check_date_keys( path, tree ) )
+         violations.extend( cls.check_time_keys( path, tree ) )
          violations.extend( cls.check_repeated_fixture_literals( path, tree ) )
          violations.extend( cls.check_test_function_names( path, tree ) )
          violations.extend( cls.check_test_spacing( path, file_texts[ path ], tree ) )

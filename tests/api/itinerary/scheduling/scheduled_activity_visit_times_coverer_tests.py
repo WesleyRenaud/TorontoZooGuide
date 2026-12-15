@@ -9,12 +9,12 @@ from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.itinerary.scheduling.scheduled_activity_visit_times_coverer import ScheduledActivityVisitTimesCoverer
 from api.shared.date_values import DateValues
 
-TIME_09_00 = '09:00'
-TIME_10_00 = '10:00'
-TIME_11_00 = '11:00'
-TIME_11_30 = '11:30'
+TIME_09_00 = DateValues.time_key_string( time( 9, 0 ) )
+TIME_10_00 = DateValues.time_key_string( time( 10, 0 ) )
+TIME_11_00 = DateValues.time_key_string( time( 11, 0 ) )
+TIME_11_30 = DateValues.time_key_string( time( 11, 30 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
-TIME_17_00 = '17:00'
+TIME_17_00 = DateValues.time_key_string( time( 17, 0 ) )
 TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
 TIME_4_15_PM = DateValues.display_time_string( time( 16, 15 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )

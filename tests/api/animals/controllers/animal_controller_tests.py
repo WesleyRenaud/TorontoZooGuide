@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 from api_test_support.json_handler_test_double import JsonHandlerTestDouble
 from api_test_support.patch_coordinator import patch_coordinator_with_stub
@@ -36,8 +37,8 @@ OFF_DISPLAY_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 OFF_DISPLAY_MESSAGE = 'Unavailable.'
 VISIBILITY_SCHEDULE_START_DATE = OFF_DISPLAY_START_DATE
 VISIBILITY_SCHEDULE_END_DATE = OFF_DISPLAY_END_DATE
-VISIBILITY_SCHEDULE_DAILY_START_TIME = '09:00'
-VISIBILITY_SCHEDULE_DAILY_END_TIME = '10:00'
+VISIBILITY_SCHEDULE_DAILY_START_TIME = DateValues.time_key_string( time( 9, 0 ) )
+VISIBILITY_SCHEDULE_DAILY_END_TIME = DateValues.time_key_string( time( 10, 0 ) )
 VISIBILITY_SCHEDULE_MESSAGE = 'Morning only.'
 VIEWING_ALERT_START_DATE = OFF_DISPLAY_START_DATE
 VIEWING_ALERT_END_DATE = OFF_DISPLAY_END_DATE

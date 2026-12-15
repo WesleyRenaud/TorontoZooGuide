@@ -9,15 +9,15 @@ import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_08_45 = '08:45';
-const TIME_09_00 = '09:00';
-const TIME_09_30 = '09:30';
-const TIME_10_00 = '10:00';
-const TIME_10_30 = '10:30';
-const TIME_11_00 = '11:00';
-const TIME_15_30 = '15:30';
-const TIME_16_00 = '16:00';
-const TIME_19_00 = '19:00';
+const TIME_08_45 = ZooClockTimeHelper.timeKeyString(8, 45);
+const TIME_09_00 = ZooClockTimeHelper.timeKeyString(9, 0);
+const TIME_09_30 = ZooClockTimeHelper.timeKeyString(9, 30);
+const TIME_10_00 = ZooClockTimeHelper.timeKeyString(10, 0);
+const TIME_10_30 = ZooClockTimeHelper.timeKeyString(10, 30);
+const TIME_11_00 = ZooClockTimeHelper.timeKeyString(11, 0);
+const TIME_15_30 = ZooClockTimeHelper.timeKeyString(15, 30);
+const TIME_16_00 = ZooClockTimeHelper.timeKeyString(16, 0);
+const TIME_19_00 = ZooClockTimeHelper.timeKeyString(19, 0);
 const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
 
 installDomTestHooks();
@@ -26,7 +26,7 @@ installDomTestHooks();
 test('Test_ParseClockTimeMinutes_TestHoursMinutes_ExpectMinutes', () => {
    const hour = 9;
    const minute = 30;
-   const clockTime = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+   const clockTime = ZooClockTimeHelper.timeKeyString(hour, minute);
 
    const minutes = DayPlannerScheduleController.parseClockTimeMinutes(clockTime);
 
@@ -38,7 +38,7 @@ test('Test_ParseClockTimeMinutes_TestHoursMinutesSeconds_ExpectFractionalMinutes
    const hour = 9;
    const minute = 30;
    const second = 30;
-   const clockTime = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`;
+   const clockTime = ZooClockTimeHelper.timeKeyString(hour, minute, second);
 
    const minutes = DayPlannerScheduleController.parseClockTimeMinutes(clockTime);
 
@@ -125,7 +125,7 @@ test('Test_FormatMinutesAsScheduleTimeKey_TestMinutes_ExpectKey', () => {
 
    const key = DayPlannerScheduleController.formatMinutesAsScheduleTimeKey(minutes);
 
-   assert.equal(key, `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`);
+   assert.equal(key, ZooClockTimeHelper.timeKeyString(hour, minute));
 });
 
 
@@ -229,7 +229,7 @@ test('Test_ResolveDayPlannerTimelineStartMinutes_TestEmpty_ExpectNull', () => {
 
 test('Test_BuildArrivalTimeBounds_TestHours_ExpectBounds', () => {
    const earlyAdmissionTime = TIME_09_00;
-   const lastAdmissionTime = '18:00';
+   const lastAdmissionTime = ZooClockTimeHelper.timeKeyString(18, 0);
    const hours = {
       earlyAdmissionTime,
       openTime: TIME_09_30,
@@ -264,7 +264,7 @@ test('Test_BuildArrivalTimeBounds_TestEarlyWildEncounter_ExpectFloorAtEncounterS
 
 
 test('Test_BuildArrivalTimeBounds_TestSavedArrivalBeforeOpen_ExpectFloorAtSavedArrival', () => {
-   const arrivalTime = '08:44';
+   const arrivalTime = ZooClockTimeHelper.timeKeyString(8, 44);
    const hours = {
       openTime: TIME_09_30,
       lastAdmissionTime: TIME_15_30,
@@ -421,7 +421,7 @@ test('Test_ResolveArrivalTimeValidationError_TestOutOfBounds_ExpectArrivalError'
    });
 
    const error = DayPlannerScheduleController.resolveArrivalTimeValidationError(
-      '08:00',
+      ZooClockTimeHelper.timeKeyString(8, 0),
       {},
       TIME_16_00,
       { arrivalTimeInvalid }
@@ -444,7 +444,7 @@ test('Test_ResolveArrivalTimeValidationError_TestOrder_ExpectOrderError', () => 
    });
 
    const error = DayPlannerScheduleController.resolveArrivalTimeValidationError(
-      '17:00',
+      ZooClockTimeHelper.timeKeyString(17, 0),
       {},
       TIME_16_00,
       { timeOrderInvalid }
@@ -489,7 +489,7 @@ test('Test_ResolveDepartureTimeValidationError_TestOutOfBounds_ExpectDepartureEr
    });
 
    const error = DayPlannerScheduleController.resolveDepartureTimeValidationError(
-      '20:00',
+      ZooClockTimeHelper.timeKeyString(20, 0),
       {},
       TIME_10_00,
       { departureTimeInvalid }

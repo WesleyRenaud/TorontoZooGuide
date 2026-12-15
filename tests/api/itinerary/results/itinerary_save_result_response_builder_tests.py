@@ -23,7 +23,7 @@ ARRIVAL_ADJUSTMENT = ItineraryAdjustment(
    type=ItineraryAdjustmentType.ARRIVAL_TIME_ADJUSTED,
    field='arrivalTime',
    previous_value=DateValues.display_time_string( time( 9, 15 ) ),
-   value='09:30',
+   value=DateValues.time_key_string( time( 9, 30 ) ),
    reason=ItineraryAdjustmentReason.ARRIVAL_OUTSIDE_ADMISSION_HOURS,
 )
 

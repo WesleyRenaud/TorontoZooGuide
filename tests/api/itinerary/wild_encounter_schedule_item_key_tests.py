@@ -9,11 +9,11 @@ from api.itinerary.wild_encounter_schedule_item_key import WildEncounterSchedule
 from api.shared.calendar_dates import DateValues
 
 AFRICAN_RAINFOREST = 'African Rainforest'
-TIME_13_00 = '13:00'
-TIME_13_45 = '13:45'
-TIME_14_00 = '14:00'
-TIME_15_30 = '15:30'
-TIME_16_15 = '16:15'
+TIME_13_00 = DateValues.time_key_string( time( 13, 0 ) )
+TIME_13_45 = DateValues.time_key_string( time( 13, 45 ) )
+TIME_14_00 = DateValues.time_key_string( time( 14, 0 ) )
+TIME_15_30 = DateValues.time_key_string( time( 15, 30 ) )
+TIME_16_15 = DateValues.time_key_string( time( 16, 15 ) )
 TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
 
 def Test_FromWire_TestMissingTime_ExpectNone() -> None:
@@ -92,7 +92,7 @@ def Test_FromWires_TestMixedEntries_ExpectValidKeysOnly() -> None:
    start_time = TIME_13_00
    end_time = TIME_13_45
    other_name = 'Capybara'
-   other_start = '11:00'
+   other_start = DateValues.time_key_string( time( 11, 0 ) )
    wires = [
       ScheduleItemKeySeparator.VALUE.join( [ name, start_time, end_time ] ),
       '',

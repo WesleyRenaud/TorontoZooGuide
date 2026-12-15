@@ -17,11 +17,11 @@ from api.shared.enums import ItineraryAdjustmentType
 from api.shared.enums.position import Position
 from api.zoo_hours.data_access.zoo_hours_record import ZooHoursRecord
 
-TIME_09_00 = '09:00'
-TIME_09_30 = '09:30'
-TIME_17_00 = '17:00'
-TIME_18_00 = '18:00'
-TIME_19_00 = '19:00'
+TIME_09_00 = DateValues.time_key_string( time( 9, 0 ) )
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
+TIME_17_00 = DateValues.time_key_string( time( 17, 0 ) )
+TIME_18_00 = DateValues.time_key_string( time( 18, 0 ) )
+TIME_19_00 = DateValues.time_key_string( time( 19, 0 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_6_30_PM = DateValues.display_time_string( time( 18, 30 ) )
 TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )

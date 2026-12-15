@@ -5,8 +5,9 @@ import { VisitDateResolver } from '../../../scripts/itinerary/visitDateResolver.
 
 import { makeNoonDate } from '../helpers/visitDateMock.mjs';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
-const TIME_19_00 = '19:00';
+const TIME_19_00 = ZooClockTimeHelper.timeKeyString(19, 0);
 const today = makeNoonDate(2026, 5, 15);
 const tomorrow = makeNoonDate(2026, 5, 16);
 

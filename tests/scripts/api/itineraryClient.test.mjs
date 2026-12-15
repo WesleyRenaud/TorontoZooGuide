@@ -18,10 +18,10 @@ const AFRICAN_RAINFOREST = 'African Rainforest';
 const CONSERVATION_CAROUSEL = 'Conservation Carousel';
 const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 const DATE_2026_06_20 = VisitDateValidator.isoDateString(2026, 6, 20);
-const TIME_09_00 = '09:00';
-const TIME_09_30 = '09:30';
-const TIME_09_45 = '09:45';
-const TIME_17_00 = '17:00';
+const TIME_09_00 = ZooClockTimeHelper.timeKeyString(9, 0);
+const TIME_09_30 = ZooClockTimeHelper.timeKeyString(9, 30);
+const TIME_09_45 = ZooClockTimeHelper.timeKeyString(9, 45);
+const TIME_17_00 = ZooClockTimeHelper.timeKeyString(17, 0);
 const TIME_5_00_PM = ZooClockTimeHelper.displayString(17, 0);
 const TIME_9_30_AM = ZooClockTimeHelper.displayString(9, 30);
 
@@ -448,7 +448,7 @@ test('Test_SetItineraryRequest_TestAdjustments_ExpectNormalized', async () => {
 
 
 test('Test_SetItineraryArrivalTimeRequest_TestShortVisit_ExpectWarning', async () => {
-   const arrivalTime = '11:35';
+   const arrivalTime = ZooClockTimeHelper.timeKeyString(11, 35);
    const status = ItineraryErrorType.ARRIVAL_DEPARTURE_TOO_CLOSE;
    const confirmingShortVisit = true;
    globalThis.fetch = async () => mockJsonResponse({
@@ -473,13 +473,13 @@ test('Test_AcceptItineraryRequest_TestResponse_ExpectNormalized', async () => {
    const status = ItineraryErrorType.SUCCESS;
    const code = ItineraryErrorType.WILD_ENCOUNTER_TIME_CONFLICT;
    const rainforest = AFRICAN_RAINFOREST;
-   const rainforestStart = '14:00';
-   const rainforestEnd = '14:45';
+   const rainforestStart = ZooClockTimeHelper.timeKeyString(14, 0);
+   const rainforestEnd = ZooClockTimeHelper.timeKeyString(14, 45);
    const rainforestSpot = 'Wild Encounter - Africa Meeting Spot';
    const rainforestLink = 'https://www.torontozoo.com/tickets/weafricarainforest';
    const kangaroo = 'Kangaroo';
-   const kangarooStart = '14:30';
-   const kangarooEnd = '15:15';
+   const kangarooStart = ZooClockTimeHelper.timeKeyString(14, 30);
+   const kangarooEnd = ZooClockTimeHelper.timeKeyString(15, 15);
    const kangarooSpot = 'Wild Encounter - Eurasia Meeting Spot';
    const kangarooLink = 'https://www.torontozoo.com/tickets/wekangaroo';
    const url = '/accept-itinerary';
@@ -619,8 +619,8 @@ test('Test_GetZooHoursRequest_TestResponse_ExpectNormalized', async () => {
    const date = DATE_2026_06_20;
    const earlyAdmissionTime = TIME_09_00;
    const openTime = TIME_09_30;
-   const lastAdmissionTime = '18:00';
-   const closeTime = '19:00';
+   const lastAdmissionTime = ZooClockTimeHelper.timeKeyString(18, 0);
+   const closeTime = ZooClockTimeHelper.timeKeyString(19, 0);
    const url = '/get-zoo-hours';
    const request = { day, month, year };
    globalThis.fetch = async (requestedUrl, options) => {

@@ -11,7 +11,7 @@ from api.shared.calendar_dates import DateValues
 from api.shared.constants import Constants
 from api.shared.enums import ItineraryErrorType
 
-TIME_09_30 = '09:30'
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
 
 @pytest.fixture
 def stub_no_suppressed_status( monkeypatch: pytest.MonkeyPatch ) -> None:

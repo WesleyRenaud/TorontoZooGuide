@@ -33,11 +33,11 @@ const AFRICAN_SAVANNA = 'African Savanna';
 const AFRICA_SAVANNA = 'Africa Savanna';
 const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 const DATE_2026_06_20 = VisitDateValidator.isoDateString(2026, 6, 20);
-const TIME_09_00 = '09:00';
-const TIME_09_30 = '09:30';
-const TIME_14_00 = '14:00';
-const TIME_14_30 = '14:30';
-const TIME_14_45 = '14:45';
+const TIME_09_00 = ZooClockTimeHelper.timeKeyString(9, 0);
+const TIME_09_30 = ZooClockTimeHelper.timeKeyString(9, 30);
+const TIME_14_00 = ZooClockTimeHelper.timeKeyString(14, 0);
+const TIME_14_30 = ZooClockTimeHelper.timeKeyString(14, 30);
+const TIME_14_45 = ZooClockTimeHelper.timeKeyString(14, 45);
 
 installItineraryServiceTestHooks();
 
@@ -195,7 +195,7 @@ test('Test_GetZooHours_TestValidDate_ExpectHours', async () => {
    const month = 'JUN';
    const year = 2026;
    const openTime = TIME_09_30;
-   const closeTime = '19:00';
+   const closeTime = ZooClockTimeHelper.timeKeyString(19, 0);
    VisitDateValidator.getMonth = () => month;
    VisitDateValidator.getDay = () => day;
    VisitDateValidator.getYear = () => year;
@@ -828,7 +828,7 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryConfirmsBef
    const requests = [];
    const date = DATE_2026_06_15;
    const talkName = AFRICAN_LION;
-   const startTime = '10:00';
+   const startTime = ZooClockTimeHelper.timeKeyString(10, 0);
    const itineraryConfig = {
       itinerary_error_types: {
          SUCCESS: 'success',
@@ -907,7 +907,7 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryConfirmsBef
 test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryReturnsCancelledWhenGuardiansTalkReschedule_ExpectOk', async () => {
    const date = DATE_2026_06_15;
    const talkName = 'Arctic Wolf';
-   const startTime = '11:00';
+   const startTime = ZooClockTimeHelper.timeKeyString(11, 0);
    const errorType = ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS;
    const issueItem = {
       name: talkName,
@@ -1164,7 +1164,7 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryDoesNotDiff
    const date = DATE_2026_06_15;
    const talkName = 'Highland Cattle';
    const encounterName = 'Grizzly Bear';
-   const encounterStart = '13:00';
+   const encounterStart = ZooClockTimeHelper.timeKeyString(13, 0);
    const itineraryConfig = {
       itinerary_error_types: {
          SUCCESS: 'success',
@@ -1216,14 +1216,14 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryDoesNotDiff
                      name: talkName,
                      item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
                      start_time: encounterStart,
-                     end_time: '13:30',
+                     end_time: ZooClockTimeHelper.timeKeyString(13, 30),
                      location: 'Eurasia Wilds',
                   },
                   {
                      name: encounterName,
                      item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
                      start_time: encounterStart,
-                     end_time: '13:45',
+                     end_time: ZooClockTimeHelper.timeKeyString(13, 45),
                      meeting_spot: 'Wild Encounter - Americas Meeting Spot',
                   },
                ],
@@ -1654,7 +1654,7 @@ test('Test_ItineraryServiceTime_TestItineraryServiceTimeSetItineraryArrivalTimeC
 test('Test_ItineraryServiceTime_TestItineraryServiceTimeSetItineraryDepartureTimeConfirmsShortVisitWarningBeforeRetrying_ExpectOk', async () => {
    const requests = [];
    const date = DATE_2026_06_20;
-   const departureTime = '16:00';
+   const departureTime = ZooClockTimeHelper.timeKeyString(16, 0);
    ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
       suppressedErrorTypes: [],
    });
@@ -2090,7 +2090,7 @@ test('Test_ItineraryServiceTime_TestDepartureTimeDropsTalkSameDate_ExpectDispatc
    const requestedUrls = [];
    const date = DATE_2026_06_15;
    const arrivalTime = TIME_09_30;
-   const departureTime = '16:15';
+   const departureTime = ZooClockTimeHelper.timeKeyString(16, 15);
    window.dispatchEvent = (event) => {
       if (event.type === 'tzg:itineraryUpdated') {
          updates.push(event.detail.itinerary);

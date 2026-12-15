@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 from datetime import date
+from datetime import time
 
 from api.itinerary.data_access.itinerary_save_input import ItinerarySaveInput
+from api.shared.date_values import DateValues
 
-TIME_09_30 = '09:30'
-TIME_17_00 = '17:00'
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
+TIME_17_00 = DateValues.time_key_string( time( 17, 0 ) )
 
 def Test_Month_TestSaveInput_ExpectJune() -> None:
    visit_date = date( 2026, 6, 15 )

@@ -34,8 +34,8 @@ AFRICAN_LION = 'African Lion'
 AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
 AFRICA_SAVANNA = 'Africa Savanna'
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
-TIME_09_30 = '09:30'
-TIME_17_00 = '17:00'
+TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
+TIME_17_00 = DateValues.time_key_string( time( 17, 0 ) )
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
 TIME_2_45_PM = DateValues.display_time_string( time( 14, 45 ) )
@@ -73,7 +73,7 @@ def _save_context(
       conn=conn,
       save_input=save_input or ItinerarySaveInput(
          date=date( 2026, 6, 15 ),
-         arrival_time='09:00',
+         arrival_time=DateValues.time_key_string( time( 9, 0 ) ),
          departure_time=TIME_17_00,
       ),
       validated_itinerary=validated_itinerary,

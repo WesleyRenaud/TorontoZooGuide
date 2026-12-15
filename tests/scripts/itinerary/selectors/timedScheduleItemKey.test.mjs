@@ -7,7 +7,7 @@ import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/schedule
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 const OTTER_FEED = 'Otter Feed';
-const TIME_11_30 = '11:30';
+const TIME_11_30 = ZooClockTimeHelper.timeKeyString(11, 30);
 const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
 const TIME_1_30_PM = ZooClockTimeHelper.displayString(13, 30);
 
