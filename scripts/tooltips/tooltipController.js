@@ -230,8 +230,8 @@ export class TooltipController {
          markerEl.addEventListener('mousemove', () => {
             hover.move();
          });
-         markerEl.addEventListener('mouseleave', () => {
-            hover.hide();
+         markerEl.addEventListener('mouseleave', (event) => {
+            hover.leave(event);
          });
       }
 

@@ -279,6 +279,7 @@ test('Test_CreateTooltipController_TestAttachAndHover_ExpectHandlers', () => {
       show(text, event) { this.shows.push([text, event]); },
       move(event) { this.moves.push(event); },
       hide() { this.hides += 1; },
+      leave() { this.hide(); },
    };
    const items = [{ type: ItemType.ANIMAL, species: hoverText }];
 
