@@ -48,4 +48,5 @@ test('Test_FocusMarker_TestMarker_ExpectZoomCenterAndTooltip', () => {
    assert.equal(centers.length, 2);
    assert.equal(opens.length, Position.SECOND);
    assert.equal(jumps.length, Position.SECOND);
+   assert.deepEqual(opens[Position.FIRST][Position.THIRD], { moveFocus: true });
 });
