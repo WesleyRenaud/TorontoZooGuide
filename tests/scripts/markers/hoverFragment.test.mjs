@@ -26,7 +26,7 @@ function _installTooltipUnit() {
 
 function _markerAt(top) {
    return {
-      getBoundingClientRect: () => ({ left: 40, top, width: 20, height: 12 }),
+      getBoundingClientRect: () => ({ left: 40, right: 60, top, bottom: top + 12, width: 20, height: 12 }),
    };
 }
 
@@ -51,6 +51,31 @@ function _pressKey(key) {
 }
 
 
+const _MARKER_TOP = 70;
+const _POINTER_IN_GAP = { clientX: 50, clientY: 66 };
+const _POINTER_ON_LABEL = { clientX: 50, clientY: 50 };
+const _POINTER_OUTSIDE = { clientX: 200, clientY: 200 };
+
+
+let _pointerMoveHandler = null;
+let _watchingPointer = false;
+
+
+function _labelAboveMarker() {
+   return {
+      style: { display: 'none' },
+      textContent: '',
+      getBoundingClientRect: () => ({ left: 20, right: 80, top: 42, bottom: 62, width: 60, height: 20 }),
+   };
+}
+
+
+function _movePointer(point) {
+   if (!_pointerMoveHandler) return;
+   _pointerMoveHandler(point);
+}
+
+
 beforeEach(() => {
    _installTooltipUnit();
    globalThis.window = { innerWidth: 500, innerHeight: 400 };
@@ -59,6 +84,16 @@ beforeEach(() => {
       if (type === 'keydown') {
          _keydownHandler = handler;
       }
+      if (type === 'pointermove') {
+         _pointerMoveHandler = handler;
+         _watchingPointer = true;
+      }
+   };
+   document.removeEventListener = (type, handler) => {
+      if (type === 'pointermove' && _pointerMoveHandler === handler) {
+         _pointerMoveHandler = null;
+         _watchingPointer = false;
+      }
    };
    _hoverTooltipEl = _createHoverTooltipEl();
    _hover = HoverFragment.createHoverTooltip(_hoverTooltipEl);
@@ -66,6 +101,8 @@ beforeEach(() => {
 
 
 afterEach(() => {
+   _pointerMoveHandler = null;
+   _watchingPointer = false;
    document.addEventListener = _originalAddEventListener;
    _keydownHandler = null;
 });
@@ -165,4 +202,95 @@ test('Test_CreateHoverTooltip_TestOtherKey_ExpectStillVisible', () => {
    _pressKey('Enter');
 
    assert.equal(_hoverTooltipEl.style.display, 'block');
+});
+
+
+test('Test_CreateHoverTooltip_TestLeaveIntoLabel_ExpectStaysVisible', () => {
+   _hoverTooltipEl = _labelAboveMarker();
+   _hover = HoverFragment.createHoverTooltip(_hoverTooltipEl);
+   _hover.show(AFRICAN_LION, _markerAt(_MARKER_TOP));
+
+   _hover.leave(_POINTER_IN_GAP);
+   _movePointer(_POINTER_ON_LABEL);
+
+   assert.equal(_hoverTooltipEl.style.display, 'block');
+   assert.equal(_watchingPointer, true);
+});
+
+
+test('Test_CreateHoverTooltip_TestLeaveAway_ExpectHidden', () => {
+   _hoverTooltipEl = _labelAboveMarker();
+   _hover = HoverFragment.createHoverTooltip(_hoverTooltipEl);
+   _hover.show(AFRICAN_LION, _markerAt(_MARKER_TOP));
+
+   _hover.leave(_POINTER_OUTSIDE);
+
+   assert.equal(_hoverTooltipEl.style.display, 'none');
+   assert.equal(_watchingPointer, false);
+});
+
+
+test('Test_CreateHoverTooltip_TestPointerLeavesLabel_ExpectHiddenAndListenerRemoved', () => {
+   _hoverTooltipEl = _labelAboveMarker();
+   _hover = HoverFragment.createHoverTooltip(_hoverTooltipEl);
+   _hover.show(AFRICAN_LION, _markerAt(_MARKER_TOP));
+   _hover.leave(_POINTER_IN_GAP);
+
+   _movePointer(_POINTER_OUTSIDE);
+
+   assert.equal(_hoverTooltipEl.style.display, 'none');
+   assert.equal(_watchingPointer, false);
+});
+
+
+test('Test_CreateHoverTooltip_TestHideWhileWatching_ExpectListenerRemoved', () => {
+   _hoverTooltipEl = _labelAboveMarker();
+   _hover = HoverFragment.createHoverTooltip(_hoverTooltipEl);
+   _hover.show(AFRICAN_LION, _markerAt(_MARKER_TOP));
+   _hover.leave(_POINTER_IN_GAP);
+   _hover.leave(_POINTER_ON_LABEL);
+
+   _hover.hide();
+
+   assert.equal(_hoverTooltipEl.style.display, 'none');
+   assert.equal(_watchingPointer, false);
+});
+
+
+test('Test_CreateHoverTooltip_TestOtherMarkerShownOverLabel_ExpectKeepsLabel', () => {
+   _hoverTooltipEl = _labelAboveMarker();
+   _hover = HoverFragment.createHoverTooltip(_hoverTooltipEl);
+   _hover.show(AFRICAN_LION, _markerAt(_MARKER_TOP));
+   _hover.leave(_POINTER_IN_GAP);
+
+   _hover.show(AFRICAN_LION, _markerAt(_MARKER_TOP + 20));
+   _movePointer(_POINTER_ON_LABEL);
+
+   assert.equal(_hoverTooltipEl.style.display, 'block');
+   assert.equal(_watchingPointer, true);
+});
+
+
+test('Test_CreateHoverTooltip_TestSameMarkerShownAgain_ExpectStopsWatching', () => {
+   _hoverTooltipEl = _labelAboveMarker();
+   _hover = HoverFragment.createHoverTooltip(_hoverTooltipEl);
+   const markerEl = _markerAt(_MARKER_TOP);
+   _hover.show(AFRICAN_LION, markerEl);
+   _hover.leave(_POINTER_IN_GAP);
+
+   _hover.show(AFRICAN_LION, markerEl);
+
+   assert.equal(_hoverTooltipEl.style.display, 'block');
+   assert.equal(_watchingPointer, false);
+});
+
+
+test('Test_CreateHoverTooltip_TestLeaveWhenHidden_ExpectStaysHidden', () => {
+   _hoverTooltipEl = _labelAboveMarker();
+   _hover = HoverFragment.createHoverTooltip(_hoverTooltipEl);
+
+   _hover.leave(_POINTER_IN_GAP);
+
+   assert.equal(_hoverTooltipEl.style.display, 'none');
+   assert.equal(_watchingPointer, false);
 });
