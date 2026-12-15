@@ -3,7 +3,6 @@ from __future__ import annotations
 import argparse
 from datetime import date
 from pathlib import Path
-import sys
 
 from api.app_string_provider import AppStringProvider
 from api.database_connection_provider import DatabaseConnectionProvider
@@ -13,7 +12,7 @@ from api.shared.date_span import DateSpan
 from api.shared.date_values import DateValues
 from api.zoo_hours.coordinators.zoo_hours_coordinator import ZooHoursCoordinator
 from .check_args_parser import CheckArgsParser
-from .check_exit_code import CheckExitCode
+from .check_main import CheckMain
 from .check_report import CheckReport
 from tools.fix.zoo_hours_fixer import ZooHoursFixer
 from .website_page import WebsitePage
@@ -260,25 +259,7 @@ class ZooHoursChecker():
 
    @classmethod
    def main( cls ) -> int:
-      args = cls.parse_args()
-
-      if not args.database.exists():
-         print(
-            AppStringProvider.format( 'checks.couldNotFindDatabase' ),
-            file=sys.stderr,
-         )
-         return CheckExitCode.COULD_NOT_FINISH
-
-      try:
-         issues = cls.check_lists( args.database, DateValues.today() )
-      except RuntimeError as error:
-         print( error, file=sys.stderr )
-         return CheckExitCode.COULD_NOT_FINISH
-
-      if issues:
-         return CheckExitCode.DIFFERENCES
-
-      return CheckExitCode.CLEAR
+      return CheckMain.run( cls.check_lists )
 
 
 if __name__ == '__main__':

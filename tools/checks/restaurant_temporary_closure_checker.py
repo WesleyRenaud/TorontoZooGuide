@@ -3,16 +3,14 @@ from __future__ import annotations
 import argparse
 from datetime import date
 from pathlib import Path
-import sys
 
 from api.app_string_provider import AppStringProvider
 from api.database_connection_provider import DatabaseConnectionProvider
 from api.restaurants.data_access.restaurant_provider import RestaurantProvider
-from api.shared.date_values import DateValues
 from api.shared.enums.item_type import ItemType
 from api.types import Types
 from .check_args_parser import CheckArgsParser
-from .check_exit_code import CheckExitCode
+from .check_main import CheckMain
 from .restaurant_detail_image import RestaurantDetailImage
 from .temporary_closure_change import TemporaryClosureChange
 from .temporary_closure_check import TemporaryClosureCheck
@@ -78,25 +76,7 @@ class RestaurantTemporaryClosureChecker():
 
    @classmethod
    def main( cls ) -> int:
-      args = cls.parse_args()
-
-      if not args.database.exists():
-         print(
-            AppStringProvider.format( 'checks.couldNotFindDatabase' ),
-            file=sys.stderr,
-         )
-         return CheckExitCode.COULD_NOT_FINISH
-
-      try:
-         issues = cls.check_schedules( args.database, DateValues.today() )
-      except RuntimeError as error:
-         print( error, file=sys.stderr )
-         return CheckExitCode.COULD_NOT_FINISH
-
-      if issues:
-         return CheckExitCode.DIFFERENCES
-
-      return CheckExitCode.CLEAR
+      return CheckMain.run( cls.check_schedules )
 
 
 if __name__ == '__main__':

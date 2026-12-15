@@ -4,16 +4,14 @@ import argparse
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
-import sys
 
 from api.app_string_provider import AppStringProvider
 from api.database_connection_provider import DatabaseConnectionProvider
 from api.models import Update
 from api.request_connection_provider import RequestConnectionProvider
-from api.shared.date_values import DateValues
 from api.updates.coordinators.update_coordinator import UpdateCoordinator
 from .check_args_parser import CheckArgsParser
-from .check_exit_code import CheckExitCode
+from .check_main import CheckMain
 from .check_report import CheckReport
 from .closure_update import ClosureUpdate
 from .closure_update_builder import ClosureUpdateBuilder
@@ -98,25 +96,7 @@ class ClosureUpdateChecker():
 
    @classmethod
    def main( cls ) -> int:
-      args = cls.parse_args()
-
-      if not args.database.exists():
-         print(
-            AppStringProvider.format( 'checks.couldNotFindDatabase' ),
-            file=sys.stderr,
-         )
-         return CheckExitCode.COULD_NOT_FINISH
-
-      try:
-         issues = cls.check_schedules( args.database, DateValues.today() )
-      except RuntimeError as error:
-         print( error, file=sys.stderr )
-         return CheckExitCode.COULD_NOT_FINISH
-
-      if issues:
-         return CheckExitCode.DIFFERENCES
-
-      return CheckExitCode.CLEAR
+      return CheckMain.run( cls.check_schedules )
 
 
 if __name__ == '__main__':
