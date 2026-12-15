@@ -6,18 +6,12 @@ from pathlib import Path
 
 from api.app_string_provider import AppStringProvider
 from api.attractions.data_access.attraction_provider import AttractionProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.shared.enums.item_type import ItemType
-from api.types import Types
 from .attraction_detail_image import AttractionDetailImage
 from .check_args_parser import CheckArgsParser
 from .check_main import CheckMain
-from .temporary_closure_change import TemporaryClosureChange
-from .temporary_closure_check import TemporaryClosureCheck
-from .temporary_closure_plan import TemporaryClosurePlan
-from .temporary_closure_reader import TemporaryClosureReader
+from .temporary_closure_run import TemporaryClosureRun
 from tools.fix.attraction_temporary_closure_fixer import AttractionTemporaryClosureFixer
-from .website_page import WebsitePage
 
 
 class AttractionTemporaryClosureChecker():
@@ -29,49 +23,18 @@ class AttractionTemporaryClosureChecker():
 
 
    @classmethod
-   def stored(
-         cls,
-         connection: Types.Connection ) -> list[ TemporaryClosureChange ]:
-      rows = []
-
-      for record in AttractionProvider.fetch_attraction_schedule_override_records( connection ):
-         if not record.is_closed:
-            continue
-
-         rows.append( TemporaryClosureChange(
-            record.attraction,
-            record.override_message or '',
-            ItemType.ATTRACTION,
-            TemporaryClosurePlan.as_date( record.override_start_date ),
-            TemporaryClosurePlan.as_date( record.override_end_date ),
-            AttractionDetailImage.source( record.attraction ),
-         ) )
-
-      return rows
-
-
-   @classmethod
    def check_schedules( cls, database: Path, today: date ) -> int:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-
-      try:
-         names = AttractionProvider.fetch_attraction_names( connection )
-         stored = cls.stored( connection )
-      finally:
-         connection.close()
-
-      notices = TemporaryClosureReader.read(
-         WebsitePage.fetch_text( WebsitePage.url( WebsitePage.ALERTS ) ),
-         {
-            name: AttractionDetailImage.source( name )
-            for name in names
-         },
-         ItemType.ATTRACTION,
+      return TemporaryClosureRun.check(
+         database,
          today,
+         AttractionProvider.fetch_attraction_names,
+         AttractionProvider.fetch_attraction_schedule_override_records,
+         'attraction',
+         ItemType.ATTRACTION,
+         AttractionDetailImage.source,
+         AttractionTemporaryClosureFixer.apply,
+         'temporaryAttraction',
       )
-      plan = TemporaryClosurePlan.build( notices, stored, today )
-      AttractionTemporaryClosureFixer.apply( database, plan )
-      return TemporaryClosureCheck.run( 'temporaryAttraction', plan, today )
 
 
    @classmethod
