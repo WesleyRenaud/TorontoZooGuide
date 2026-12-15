@@ -7,7 +7,7 @@ from pathlib import Path
 from api.app_string_provider import AppStringProvider
 from .check_args_parser import CheckArgsParser
 from .check_main import CheckMain
-from .check_report import CheckReport
+from .seasonal_app_only_run import SeasonalAppOnlyRun
 from .seasonal_restaurant_comparison import SeasonalRestaurantComparison
 from tools.fix.seasonal_restaurant_open_fixer import SeasonalRestaurantOpenFixer
 
@@ -22,18 +22,15 @@ class SeasonalRestaurantInAppNotOnWebsiteChecker():
 
    @classmethod
    def check_schedules( cls, database: Path, today: date ) -> int:
-      restaurants = SeasonalRestaurantComparison.load_seasonal_restaurants( database )
-      listings = SeasonalRestaurantComparison.fetch_closed_for_season_restaurants( today )
-      lines = SeasonalRestaurantOpenFixer.fix(
+      return SeasonalAppOnlyRun.check(
          database,
-         SeasonalRestaurantComparison.app_only( listings, restaurants, today ),
+         today,
+         SeasonalRestaurantComparison.load_seasonal_restaurants,
+         SeasonalRestaurantComparison.fetch_closed_for_season_restaurants,
+         SeasonalRestaurantComparison.app_only,
+         SeasonalRestaurantOpenFixer.fix,
+         'seasonalRestaurant',
       )
-
-      print( CheckReport.heading( 'seasonalRestaurant', today ) )
-      print()
-      CheckReport.print_category( 'checks.closedForSeasonAppOnly', lines )
-      corrected = CheckReport.text( 'checks.setOpenForSeason' )
-      return sum( corrected not in line for line in lines )
 
 
    @classmethod
