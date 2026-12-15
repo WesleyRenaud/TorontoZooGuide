@@ -5,19 +5,13 @@ from datetime import date
 from pathlib import Path
 
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.restaurants.data_access.restaurant_provider import RestaurantProvider
 from api.shared.enums.item_type import ItemType
-from api.types import Types
 from .check_args_parser import CheckArgsParser
 from .check_main import CheckMain
 from .restaurant_detail_image import RestaurantDetailImage
-from .temporary_closure_change import TemporaryClosureChange
-from .temporary_closure_check import TemporaryClosureCheck
-from .temporary_closure_plan import TemporaryClosurePlan
-from .temporary_closure_reader import TemporaryClosureReader
+from .temporary_closure_run import TemporaryClosureRun
 from tools.fix.restaurant_temporary_closure_fixer import RestaurantTemporaryClosureFixer
-from .website_page import WebsitePage
 
 
 class RestaurantTemporaryClosureChecker():
@@ -29,49 +23,18 @@ class RestaurantTemporaryClosureChecker():
 
 
    @classmethod
-   def stored(
-         cls,
-         connection: Types.Connection ) -> list[ TemporaryClosureChange ]:
-      rows = []
-
-      for record in RestaurantProvider.fetch_restaurant_schedule_override_records( connection ):
-         if not record.is_closed:
-            continue
-
-         rows.append( TemporaryClosureChange(
-            record.restaurant,
-            record.override_message or '',
-            ItemType.RESTAURANT,
-            TemporaryClosurePlan.as_date( record.override_start_date ),
-            TemporaryClosurePlan.as_date( record.override_end_date ),
-            RestaurantDetailImage.source( record.restaurant ),
-         ) )
-
-      return rows
-
-
-   @classmethod
    def check_schedules( cls, database: Path, today: date ) -> int:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-
-      try:
-         names = RestaurantProvider.fetch_restaurant_names( connection )
-         stored = cls.stored( connection )
-      finally:
-         connection.close()
-
-      notices = TemporaryClosureReader.read(
-         WebsitePage.fetch_text( WebsitePage.url( WebsitePage.ALERTS ) ),
-         {
-            name: RestaurantDetailImage.source( name )
-            for name in names
-         },
-         ItemType.RESTAURANT,
+      return TemporaryClosureRun.check(
+         database,
          today,
+         RestaurantProvider.fetch_restaurant_names,
+         RestaurantProvider.fetch_restaurant_schedule_override_records,
+         'restaurant',
+         ItemType.RESTAURANT,
+         RestaurantDetailImage.source,
+         RestaurantTemporaryClosureFixer.apply,
+         'temporaryRestaurant',
       )
-      plan = TemporaryClosurePlan.build( notices, stored, today )
-      RestaurantTemporaryClosureFixer.apply( database, plan )
-      return TemporaryClosureCheck.run( 'temporaryRestaurant', plan, today )
 
 
    @classmethod
