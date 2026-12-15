@@ -27,12 +27,6 @@ class SeasonWindow( NamedTuple ):
    end: str | None
 
 
-class SeasonCurve( NamedTuple ):
-   scheduled_date: date
-   yesterday_value: float
-   today_value: float
-
-
 class PageCard( NamedTuple ):
    href: str
    title: str
@@ -77,14 +71,6 @@ CREATE TABLE GiftShopStatus (
    CLOSED_END         DATE,
    CLOSED_FOR_SEASON  BOOL NOT NULL
 );
-
-CREATE TABLE AnimalDaySeasonalViewabilityMultiplier (
-   SPECIES  TEXT NOT NULL,
-   EXHIBIT  TEXT NOT NULL,
-   MONTH    INTEGER NOT NULL,
-   DAY      INTEGER NOT NULL,
-   VALUE    FLOAT NOT NULL
-);
 """
 
 
@@ -93,8 +79,7 @@ CREATE TABLE AnimalDaySeasonalViewabilityMultiplier (
 def _write_database(
       path: Path,
       gift_shops: list[ str ],
-      closed_for_season: list[ SeasonWindow ],
-      curves: list[ SeasonCurve ] ) -> None:
+      closed_for_season: list[ SeasonWindow ] ) -> None:
    connection = sqlite3.connect( path )
    connection.executescript( SCHEMA )
    connection.executemany(
@@ -116,31 +101,6 @@ def _write_database(
                ) VALUES ( ?, 1, ?, ?, 1 )
          """,
          ( name, start, end ),
-      )
-
-   for scheduled_date, yesterday_value, today_value in curves:
-      yesterday = scheduled_date - timedelta( days=1 )
-      connection.execute(
-         """   INSERT INTO AnimalDaySeasonalViewabilityMultiplier (
-                  SPECIES,
-                  EXHIBIT,
-                  MONTH,
-                  DAY,
-                  VALUE
-               ) VALUES ( ?, ?, ?, ?, ? )
-         """,
-         ( ZOOTIQUE, 'Africa', yesterday.month, yesterday.day, yesterday_value ),
-      )
-      connection.execute(
-         """   INSERT INTO AnimalDaySeasonalViewabilityMultiplier (
-                  SPECIES,
-                  EXHIBIT,
-                  MONTH,
-                  DAY,
-                  VALUE
-               ) VALUES ( ?, ?, ?, ?, ? )
-         """,
-         ( ZOOTIQUE, 'Africa', scheduled_date.month, scheduled_date.day, today_value ),
       )
 
    connection.commit()
@@ -213,7 +173,6 @@ def Test_CheckSchedules_TestRampDownWebsiteOnly_ExpectClosedForSeason(
       database,
       [ KIOSK ],
       [],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -245,7 +204,6 @@ def Test_CheckSchedules_TestCardWithoutLink_ExpectUnmatchedReported(
       database,
       [ KIOSK ],
       [ SeasonWindow( KIOSK, TODAY.isoformat(), None ) ],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -273,7 +231,6 @@ def Test_CheckSchedules_TestCommentedClosedCard_ExpectIgnored(
       database,
       [ KIOSK, ZOOTIQUE ],
       [],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -307,7 +264,6 @@ def Test_CheckSchedules_TestUnknownWebsiteCard_ExpectReported(
       database,
       [ ZOOTIQUE ],
       [],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -334,7 +290,6 @@ def Test_CheckSchedules_TestRampDownAppOnly_ExpectOpenedAndClosed(
          SeasonWindow( OUTPOST, TODAY.isoformat(), None ),
          SeasonWindow( ZOOTIQUE, None, ended.isoformat() ),
       ],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -366,7 +321,6 @@ def Test_CheckSchedules_TestOpenThroughPastDate_ExpectWebsiteSeason(
       database,
       [ KIOSK ],
       [ SeasonWindow( KIOSK, TODAY.isoformat(), None ) ],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -393,7 +347,6 @@ def Test_CheckSchedules_TestOpenThroughToday_ExpectOpenedForSeason(
       database,
       [ KIOSK ],
       [ SeasonWindow( KIOSK, through_today.isoformat(), None ) ],
-      [ SeasonCurve( through_today, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -421,7 +374,6 @@ def Test_CheckSchedules_TestRampDownMatch_ExpectNoIssues(
       database,
       [ KIOSK ],
       [ SeasonWindow( KIOSK, TODAY.isoformat(), None ) ],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -444,7 +396,6 @@ def Test_CheckSchedules_TestDifferentGiftShopsClosed_ExpectBothCorrected(
       database,
       [ KIOSK, ZOOTIQUE ],
       [ SeasonWindow( KIOSK, RAMP_UP.isoformat(), None ) ],
-      [ SeasonCurve( RAMP_UP, 0.5, 1.0 ) ],
    )
    _install_page(
       monkeypatch,
@@ -474,7 +425,6 @@ def Test_CheckSchedules_TestClosedOnSteadyDate_ExpectNoIssues(
       database,
       [ KIOSK ],
       [ SeasonWindow( KIOSK, STEADY.isoformat(), None ) ],
-      [ SeasonCurve( STEADY, 1.0, 1.0 ) ],
    )
    _install_page(
       monkeypatch,
@@ -499,7 +449,6 @@ def Test_CheckSchedules_TestSeasonEndToday_ExpectExtendedOneWeek(
       database,
       [ KIOSK ],
       [ SeasonWindow( KIOSK, start, APRIL.isoformat() ) ],
-      [ SeasonCurve( APRIL, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -522,7 +471,6 @@ def Test_CheckSchedules_TestNoUntilMonth_ExpectCrash(
       database,
       [ ZOOTIQUE ],
       [],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,

@@ -19,7 +19,6 @@ DATE_2026_11_08 = DateValues.date_key_string( date( 2026, 11, 8 ) )
 DATE_2027_04_30 = DateValues.date_key_string( date( 2027, 4, 30 ) )
 DATE_2027_05_08 = DateValues.date_key_string( date( 2027, 5, 8 ) )
 DATE_2027_05_20 = DateValues.date_key_string( date( 2027, 5, 20 ) )
-DISCOVERY_ZONE = 'Discovery Zone'
 FACE_PAINTING_BODY_ART_AND_HENNA = 'Face Painting, Body Art, and Henna!'
 MAY_8_2027 = DateValues.display_date_string( date( 2027, 5, 8 ) )
 OPEN_DAILY = 'Open Daily'
@@ -34,12 +33,6 @@ class SeasonWindow( NamedTuple ):
    name: str
    start: str | None
    end: str | None
-
-
-class SeasonCurve( NamedTuple ):
-   scheduled_date: date
-   yesterday_value: float
-   today_value: float
 
 
 class PageCard( NamedTuple ):
@@ -91,14 +84,6 @@ CREATE TABLE AttractionStatus (
    CLOSED_FOR_SEASON  BOOL NOT NULL,
    PRIMARY KEY ( ATTRACTION )
 );
-
-CREATE TABLE AnimalDaySeasonalViewabilityMultiplier (
-   SPECIES  TEXT NOT NULL,
-   EXHIBIT  TEXT NOT NULL,
-   MONTH    INTEGER NOT NULL,
-   DAY      INTEGER NOT NULL,
-   VALUE    FLOAT NOT NULL
-);
 """
 
 
@@ -107,8 +92,7 @@ CREATE TABLE AnimalDaySeasonalViewabilityMultiplier (
 def _write_database(
       path: Path,
       attractions: list[ AttractionLink ],
-      closed_for_season: list[ SeasonWindow ],
-      curves: list[ SeasonCurve ] ) -> None:
+      closed_for_season: list[ SeasonWindow ] ) -> None:
    connection = sqlite3.connect( path )
    connection.executescript( SCHEMA )
    connection.executemany(
@@ -130,31 +114,6 @@ def _write_database(
                ) VALUES ( ?, 1, ?, ?, 1 )
          """,
          ( name, start, end ),
-      )
-
-   for scheduled_date, yesterday_value, today_value in curves:
-      yesterday = scheduled_date - timedelta( days=1 )
-      connection.execute(
-         """   INSERT INTO AnimalDaySeasonalViewabilityMultiplier (
-                  SPECIES,
-                  EXHIBIT,
-                  MONTH,
-                  DAY,
-                  VALUE
-               ) VALUES ( ?, ?, ?, ?, ? )
-         """,
-         ( SPLASH, DISCOVERY_ZONE, yesterday.month, yesterday.day, yesterday_value ),
-      )
-      connection.execute(
-         """   INSERT INTO AnimalDaySeasonalViewabilityMultiplier (
-                  SPECIES,
-                  EXHIBIT,
-                  MONTH,
-                  DAY,
-                  VALUE
-               ) VALUES ( ?, ?, ?, ?, ? )
-         """,
-         ( SPLASH, DISCOVERY_ZONE, scheduled_date.month, scheduled_date.day, today_value ),
       )
 
    connection.commit()
@@ -221,7 +180,6 @@ def Test_CheckSchedules_TestRampDownWebsiteOnly_ExpectClosedForSeason(
       database,
       [ AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ],
       [],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -253,7 +211,6 @@ def Test_CheckSchedules_TestMayWebsiteClosed_ExpectClosedForOneWeek(
       database,
       [ AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ],
       [],
-      [ SeasonCurve( may, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -282,7 +239,6 @@ def Test_CheckSchedules_TestApril30SeasonEnd_ExpectExtendedOneWeek(
       database,
       [ AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ],
       [ SeasonWindow( SPLASH, start, april.isoformat() ) ],
-      [ SeasonCurve( april, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -309,7 +265,6 @@ def Test_CheckSchedules_TestMayAfterMissedApril30_ExpectSameWeek(
       database,
       [ AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ],
       [ SeasonWindow( SPLASH, start, DATE_2027_04_30 ) ],
-      [ SeasonCurve( may, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -335,7 +290,6 @@ def Test_CheckSchedules_TestClosedWithinAWeek_ExpectExtendedOneWeek(
       database,
       [ AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ],
       [ SeasonWindow( SPLASH, start, end.isoformat() ) ],
-      [ SeasonCurve( april, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -362,7 +316,6 @@ def Test_CheckSchedules_TestClosedPastTomorrow_ExpectUnchanged(
       database,
       [ AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ],
       [ SeasonWindow( SPLASH, start, DATE_2027_05_20 ) ],
-      [ SeasonCurve( april, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -386,7 +339,6 @@ def Test_CheckSchedules_TestAllowedWebsiteOnlyAttraction_ExpectNoIssues(
       database,
       [],
       [],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -409,7 +361,6 @@ def Test_CheckSchedules_TestUnmatchedWebsiteTitle_ExpectWebsiteMiss(
       database,
       [],
       [],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -438,7 +389,6 @@ def Test_CheckSchedules_TestSharedLink_ExpectBothLocationsCovered(
          SeasonWindow( FRONT_GATES, TODAY.isoformat(), None ),
          SeasonWindow( TUNDRA, TODAY.isoformat(), None ),
       ],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -470,7 +420,6 @@ def Test_CheckSchedules_TestSharedLinkOneLocation_ExpectClosedForSeason(
          AttractionLink( TUNDRA, FACE_PAINTING_LINK ),
       ],
       [ SeasonWindow( FRONT_GATES, TODAY.isoformat(), None ) ],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -510,7 +459,6 @@ def Test_CheckSchedules_TestRampDownAppOnly_ExpectOpenedAndClosed(
          SeasonWindow( KANGAROO, TODAY.isoformat(), None ),
          SeasonWindow( CLIMB, ended.isoformat(), ended.isoformat() ),
       ],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -542,7 +490,6 @@ def Test_CheckSchedules_TestOpenThroughPastDate_ExpectWebsiteSeason(
       database,
       [ AttractionLink( KANGAROO, 'https://www.torontozoo.com/tz/kangaroo' ) ],
       [ SeasonWindow( KANGAROO, TODAY.isoformat(), None ) ],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -569,7 +516,6 @@ def Test_CheckSchedules_TestOpenThroughToday_ExpectOpenedForSeason(
       database,
       [ AttractionLink( KANGAROO, 'https://www.torontozoo.com/tz/kangaroo' ) ],
       [ SeasonWindow( KANGAROO, through_today.isoformat(), None ) ],
-      [ SeasonCurve( through_today, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -597,7 +543,6 @@ def Test_CheckSchedules_TestRampDownMatch_ExpectNoIssues(
       database,
       [ AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ) ],
       [ SeasonWindow( SPLASH, TODAY.isoformat(), None ) ],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
@@ -623,7 +568,6 @@ def Test_CheckSchedules_TestDifferentAttractionsClosed_ExpectBothCorrected(
          AttractionLink( KANGAROO, 'https://www.torontozoo.com/tz/kangaroo' ),
       ],
       [ SeasonWindow( SPLASH, TODAY.isoformat(), None ) ],
-      [ SeasonCurve( TODAY, 0.5, 1.0 ) ],
    )
    _install_page(
       monkeypatch,
@@ -652,7 +596,6 @@ def Test_CheckSchedules_TestNoUntilMonth_ExpectCrash(
       database,
       [ AttractionLink( carousel, 'https://www.torontozoo.com/tz/carousel' ) ],
       [],
-      [ SeasonCurve( TODAY, 1.0, 0.5 ) ],
    )
    _install_page(
       monkeypatch,
