@@ -22,12 +22,6 @@ class OffSeasonAnimal( NamedTuple ):
    scope: str | None
 
 
-class SeasonCurve( NamedTuple ):
-   scheduled_date: date
-   yesterday_value: float
-   today_value: float
-
-
 class SeasonClosure( NamedTuple ):
    species: str
    start: str | None
@@ -59,14 +53,6 @@ CREATE TABLE AnimalStatus (
    OFF_DISPLAY_START       DATE,
    OFF_DISPLAY_END         DATE,
    OFF_DISPLAY_FOR_SEASON  BOOL NOT NULL
-);
-
-CREATE TABLE AnimalDaySeasonalViewabilityMultiplier (
-   SPECIES  TEXT NOT NULL,
-   EXHIBIT  TEXT NOT NULL,
-   MONTH    INTEGER NOT NULL,
-   DAY      INTEGER NOT NULL,
-   VALUE    FLOAT NOT NULL
 );
 
 CREATE TABLE Exhibit (
@@ -103,7 +89,6 @@ def _write_database(
       path: Path,
       species: list[ str ],
       off_season: list[ OffSeasonAnimal ],
-      curves: list[ SeasonCurve ],
       closures: list[ SeasonClosure ] | None = None,
       home_exhibit: str = AFRICA_SAVANNA,
       until_month: int = 4 ) -> None:
@@ -150,31 +135,6 @@ def _write_database(
                ) VALUES ( ?, ?, 1, ?, ?, ?, 1 )
          """,
          ( name, AFRICA_SAVANNA, name, start, end ),
-      )
-
-   for scheduled_date, yesterday_value, today_value in curves:
-      yesterday = scheduled_date - timedelta( days=1 )
-      connection.execute(
-         """   INSERT INTO AnimalDaySeasonalViewabilityMultiplier (
-                  SPECIES,
-                  EXHIBIT,
-                  MONTH,
-                  DAY,
-                  VALUE
-               ) VALUES ( ?, ?, ?, ?, ? )
-         """,
-         ( STORK, AFRICA_SAVANNA, yesterday.month, yesterday.day, yesterday_value ),
-      )
-      connection.execute(
-         """   INSERT INTO AnimalDaySeasonalViewabilityMultiplier (
-                  SPECIES,
-                  EXHIBIT,
-                  MONTH,
-                  DAY,
-                  VALUE
-               ) VALUES ( ?, ?, ?, ?, ? )
-         """,
-         ( STORK, AFRICA_SAVANNA, scheduled_date.month, scheduled_date.day, today_value ),
       )
 
    for exhibit, start, end, closed_for_season in closures:
@@ -251,7 +211,6 @@ def Test_CheckSchedules_TestRampDownAppOnly_ExpectAppMiss(
          OffSeasonAnimal( STORK, today.isoformat(), None ),
          OffSeasonAnimal( TORTOISE, None, ended.isoformat() ),
       ],
-      [ SeasonCurve( today, 1.0, 0.5 ) ],
    )
    _install_page( monkeypatch, _page( [] ) )
 
@@ -280,7 +239,6 @@ def Test_CheckSchedules_TestRampDownMatch_ExpectNoIssues(
       database,
       [ STORK ],
       [ OffSeasonAnimal( STORK, STEADY.isoformat(), None ) ],
-      [ SeasonCurve( STEADY, 1.0, 0.5 ) ],
    )
    _install_page( monkeypatch, _page( [ MARABOU_STORK ] ) )
 
@@ -305,7 +263,6 @@ def Test_CheckSchedules_TestDifferentAnimalsOffDisplay_ExpectAppMiss(
       database,
       [ STORK, TORTOISE ],
       [ OffSeasonAnimal( STORK, STEADY.isoformat(), None ) ],
-      [],
    )
    _install_page( monkeypatch, _page( [ TORTOISE ] ) )
 
@@ -332,7 +289,6 @@ def Test_CheckSchedules_TestMarchStorkOffInApp_ExpectAppMiss(
       database,
       [ 'Zebra', STORK ],
       [ OffSeasonAnimal( STORK, today.isoformat(), None ) ],
-      [],
    )
    _install_page( monkeypatch, _page( [ 'Zebra' ] ) )
 
@@ -354,7 +310,7 @@ def Test_CheckSchedules_TestFebruary_ExpectCompared(
       capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   _write_database( database, [ 'Zebra' ], [], [] )
+   _write_database( database, [ 'Zebra' ], [] )
    _install_page( monkeypatch, _page( [ 'Zebra' ] ) )
 
    result, output = _check( database, date( 2026, 2, 1 ), capsys )
@@ -373,7 +329,6 @@ def Test_CheckSchedules_TestOffDisplayOnSteadyDate_ExpectNoAppMiss(
       database,
       [ STORK ],
       [ OffSeasonAnimal( STORK, STEADY.isoformat(), None ) ],
-      [ SeasonCurve( STEADY, 1.0, 1.0 ) ],
    )
    _install_page( monkeypatch, _page( [ MARABOU_STORK ] ) )
 
@@ -393,7 +348,6 @@ def Test_CheckSchedules_TestNovember_ExpectOpened(
       database,
       [ STORK ],
       [ OffSeasonAnimal( STORK, TODAY.isoformat(), None ) ],
-      [],
    )
    _install_page( monkeypatch, _page( [] ) )
 
