@@ -2,6 +2,7 @@ import { ItineraryMapController } from './itineraryMapController.js';
 import { ItineraryService } from './itineraryService.js';
 import { MapFactory } from '../map/mapFactory.js';
 import { MapStageController } from '../map/mapStageController.js';
+import { VisitDateValidator } from '../visitDates/visitDateValidator.js';
 
 export class ItineraryMapControllerBootstrap {
    static ITINERARY_MAP_FILTERS = Object.freeze({
@@ -14,12 +15,13 @@ export class ItineraryMapControllerBootstrap {
    });
 
    static getTodayISO() {
-      const date = new Date();
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
+      const today = VisitDateValidator.getToday();
 
-      return `${year}-${month}-${day}`;
+      return VisitDateValidator.isoDateString(
+         today.getFullYear(),
+         today.getMonth() + 1,
+         today.getDate()
+      );
    }
 
    static getItineraryMapElements() {
