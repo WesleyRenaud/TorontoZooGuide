@@ -6,9 +6,9 @@ from pathlib import Path
 
 from .animal_catalogue import AnimalCatalogue
 from api.app_string_provider import AppStringProvider
+from .catalogue_list_run import CatalogueListRun
 from .check_args_parser import CheckArgsParser
 from .check_main import CheckMain
-from .check_report import CheckReport
 
 
 class AnimalWebsiteCatalogueNotInAppChecker():
@@ -17,15 +17,21 @@ class AnimalWebsiteCatalogueNotInAppChecker():
       return CheckArgsParser.parse( AppStringProvider.format( 'reports.animalList.description' ) )
 
 
+   @staticmethod
+   def lines( database: Path, _today: date ) -> list[ str ]:
+      app_listings, website_listings = AnimalCatalogue.listings( database )
+      return AnimalCatalogue.missing_labels( website_listings, app_listings )
+
+
    @classmethod
    def check_lists( cls, database: Path, today: date ) -> int:
-      app_listings, website_listings = AnimalCatalogue.listings( database )
-      website_only = AnimalCatalogue.missing_labels( website_listings, app_listings )
-
-      print( CheckReport.heading( 'animalList', today ) )
-      print()
-      CheckReport.print_category( 'checks.websiteCatalogueNotInApp', website_only )
-      return len( website_only )
+      return CatalogueListRun.check(
+         database,
+         today,
+         cls.lines,
+         'animalList',
+         'checks.websiteCatalogueNotInApp',
+      )
 
 
    @classmethod
