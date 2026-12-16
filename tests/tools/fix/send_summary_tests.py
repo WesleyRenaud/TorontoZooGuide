@@ -140,7 +140,7 @@ CLEAR_REPORT = f"""Wild encounter schedule check for { DateValues.date_key_strin
 
 { CheckReport.category_line( 'checks.scheduledOnWebsiteOnly', 0 ) }
 
-Seasonal off-display check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }. The seasonal curves are not ramping down, so off-display flags were not compared.
+Seasonal off display check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }. The seasonal curves are not ramping down, so off display flags were not compared.
 Zoo Hours check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.
 
 { CheckReport.category_line( 'checks.websiteOnly', 1 ) }
@@ -672,7 +672,7 @@ def Test_RenderHtml_TestFixedAndCatalogueMiss_ExpectGreenFixAndDangerMiss() -> N
    photo = AnimalDetailImage.source( AFRICA_SAVANNA, 'Tiger' )
    body = textwrap.dedent(
       f"""\
-      Seasonal off-display check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.
+      Seasonal off display check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.
 
       { CheckReport.category_line( 'checks.offForSeasonAppOnly', 1 ) }
         { AppStringProvider.format( 'format.middleDotPair', first='Warthog', second='Africa Savanna' ) }
