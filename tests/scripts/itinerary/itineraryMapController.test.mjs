@@ -39,11 +39,14 @@ test('Test_InitItineraryMap_TestRuntime_ExpectCached', () => {
    ItineraryMapController.itineraryMapRuntime = null;
    ItineraryMapControllerBootstrap.createItineraryMapRuntime = () => ({ id: runtimeId });
    ItineraryMapControllerBootstrap.bindItineraryMapEvents = () => async () => {};
+   const originalDocument = globalThis.document;
+   globalThis.document = { getElementById: () => null, querySelector: () => null };
 
    using cleanup = deferCleanup(() => {
       ItineraryMapController.itineraryMapRuntime = originalRuntime;
       ItineraryMapControllerBootstrap.createItineraryMapRuntime = originalCreate;
       ItineraryMapControllerBootstrap.bindItineraryMapEvents = originalBind;
+      globalThis.document = originalDocument;
    });
 
    const first = ItineraryMapController.initItineraryMap();
