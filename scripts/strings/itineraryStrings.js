@@ -57,7 +57,7 @@ export class ItineraryStrings {
             `The ${species} may be off display on your visit date. Do you still want to add it to your itinerary?`
          ),
          animalOffDisplayLowLikelihoodMessage: (species, threshold, likelihood) => (
-            `The ${species} has a viewing likelihood below ${threshold}% (${likelihood}) for your visit date and may be off display. Do you still want to add it to your itinerary?`
+            `The ${species} is below ${threshold}% likely to be on display (${likelihood}) on your visit date. Do you still want to add it to your itinerary?`
          ),
          addAsTransportationTitle: 'Add as Transportation?',
          addAsTransportationMessage: transportationName => (
@@ -387,7 +387,7 @@ export class ItineraryStrings {
          defaultSubtitle: 'Search and add items to your plan.',
          guardiansTalkSubtitle: 'Search and add talks to your plan.',
          includeOffDisplayAnimals: 'Include off-display animals',
-         lowVisibilityHint: 'Very low chance of seeing this animal',
+         lowVisibilityHint: 'Very low chance this animal is on display',
          noResultsStatus: 'No results',
          oneResultStatus: '1 result',
          resultsStatus: '{count} results',
