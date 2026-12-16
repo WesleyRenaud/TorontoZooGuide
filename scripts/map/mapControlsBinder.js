@@ -170,6 +170,20 @@ export class MapControlsBinder {
 
       FlatpickrActivationBinder.install(mapDateInput, () => fp);
 
+      if (fp && fp.config) {
+         const closeMapDatePickerOnEscape = (event) => {
+            if (event.key === 'Escape') {
+               fp.close();
+            }
+         };
+         FlatpickrActivationBinder.appendHook(fp, 'onOpen', () => {
+            document.addEventListener('keydown', closeMapDatePickerOnEscape);
+         });
+         FlatpickrActivationBinder.appendHook(fp, 'onClose', () => {
+            document.removeEventListener('keydown', closeMapDatePickerOnEscape);
+         });
+      }
+
       const refetch = () => MapControlsBinder.updateMapForCurrentControls({
          mapPreset,
          mapDateInput,
