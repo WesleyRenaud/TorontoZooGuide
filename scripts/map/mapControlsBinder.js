@@ -1,3 +1,4 @@
+import { FlatpickrActivationBinder } from '../datePickers/flatpickrActivationBinder.js';
 import { PointerFocusMarker } from '../shared/pointerFocusMarker.js';
 import { Strings } from '../strings.js';
 import { VisitDateAdapter } from '../visitDates/visitDateAdapter.js';
@@ -26,14 +27,12 @@ export class MapControlsBinder {
       MapControlsBinder.blurMapDateInput(mapDateInput);
    }
 
-   static openMapDatePickerFromKeyboard(fp, keyboardState) {
+   static focusMapDatePickerDay(fp, keyboardState) {
       keyboardState.returnFocus = true;
 
       if (!fp) {
          return;
       }
-
-      fp.open();
 
       const dayToFocus = fp.selectedDateElem ?? fp.todayDateElem;
       dayToFocus?.focus();
@@ -51,6 +50,13 @@ export class MapControlsBinder {
       mapDateInput.style.display = MapControlsBinder.isSpecificDayPreset(mapPreset)
          ? 'inline-block'
          : 'none';
+
+      if (MapControlsBinder.isSpecificDayPreset(mapPreset)) {
+         mapDateInput.disabled = false;
+         return;
+      }
+
+      mapDateInput.disabled = true;
    }
 
    static updateMapForCurrentControls({
@@ -162,6 +168,8 @@ export class MapControlsBinder {
          },
       });
 
+      FlatpickrActivationBinder.install(mapDateInput, () => fp);
+
       const refetch = () => MapControlsBinder.updateMapForCurrentControls({
          mapPreset,
          mapDateInput,
@@ -195,7 +203,6 @@ export class MapControlsBinder {
 
          event.preventDefault();
          keyboardState.returnFocus = false;
-         fp?.open();
       });
 
       mapDateInput.addEventListener('keydown', (event) => {
@@ -208,7 +215,7 @@ export class MapControlsBinder {
 
          event.preventDefault();
          event.stopPropagation();
-         MapControlsBinder.openMapDatePickerFromKeyboard(fp, keyboardState);
+         MapControlsBinder.focusMapDatePickerDay(fp, keyboardState);
       });
 
       MapControlsBinder.bindChangeListeners([
