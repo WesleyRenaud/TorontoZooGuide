@@ -3,7 +3,6 @@ from __future__ import annotations
 from pathlib import Path
 
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.events.coordinators.event_coordinator import EventCoordinator
 from api.models import Event
 from api.request_connection_provider import RequestConnectionProvider
@@ -56,15 +55,9 @@ class ZooEventFixer():
       if len( missing ) == 0 and len( extra ) == 0:
          return ZooEventFixResult( [], [] )
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          saved = cls.add( missing )
          removed = cls.remove( extra )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
       changed = len( saved ) + len( removed )
 

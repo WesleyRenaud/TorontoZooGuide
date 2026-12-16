@@ -8,7 +8,6 @@ from .animal_catalogue import AnimalCatalogue
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from .check_args_parser import CheckArgsParser
 from .check_main import CheckMain
@@ -34,17 +33,11 @@ class ViewingHoursChecker():
    def placements(
          cls,
          database: Path ) -> ViewingHourPlacements:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return ViewingHourPlacements(
             AnimalCoordinator.get_animal_species_exhibits(),
             AnimalCoordinator.get_animal_visibility_schedules(),
          )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

@@ -3,7 +3,6 @@ from __future__ import annotations
 from pathlib import Path
 
 from api.attractions.coordinators.attraction_coordinator import AttractionCoordinator
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from tools.checks.check_report import CheckReport
 from tools.checks.temporary_closure_change import TemporaryClosureChange
@@ -26,14 +25,8 @@ class AttractionTemporaryClosureFixer():
       if plan.count() == 0:
          return
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          for change in plan.ended + plan.added + plan.extended:
             cls.save( change )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
       CheckReport.note_fixed( plan.count() )

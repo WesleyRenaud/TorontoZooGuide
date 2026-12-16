@@ -4,7 +4,6 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import unquote
 
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from api.restaurants.coordinators.restaurant_coordinator import RestaurantCoordinator
 from api.restaurants.domain.seasonal_restaurant import SeasonalRestaurant
@@ -136,14 +135,8 @@ class SeasonalRestaurantComparison():
 
    @classmethod
    def load_seasonal_restaurants( cls, database: Path ) -> list[ SeasonalRestaurant ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return RestaurantCoordinator.get_seasonal_restaurants()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

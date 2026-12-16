@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.giftshops.coordinators.gift_shop_coordinator import GiftShopCoordinator
 from api.request_connection_provider import RequestConnectionProvider
 from tools.checks.check_report import CheckReport
@@ -31,10 +30,7 @@ class SeasonalGiftShopOpenFixer():
       if names == []:
          return []
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          lines = []
 
          for name in names:
@@ -43,6 +39,3 @@ class SeasonalGiftShopOpenFixer():
 
          CheckReport.note_fixed( len( lines ) )
          return lines
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()

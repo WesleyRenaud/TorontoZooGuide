@@ -4,7 +4,6 @@ from datetime import date
 from pathlib import Path
 
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from api.shared.date_values import DateValues
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
@@ -31,14 +30,8 @@ class WildEncounterComparison():
 
    @classmethod
    def load_records( cls, database: Path ) -> list[ WildEncounterRecord ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ) as connection:
          return WildEncounterProvider.fetch_wild_encounter_records( connection )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod
@@ -82,14 +75,8 @@ class WildEncounterComparison():
 
    @classmethod
    def load_schedules( cls, database: Path ) -> list[ WildEncounterSchedule ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return WildEncounterCoordinator.get_wild_encounter_schedules()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

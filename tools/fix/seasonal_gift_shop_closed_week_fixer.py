@@ -3,7 +3,6 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.giftshops.coordinators.gift_shop_coordinator import GiftShopCoordinator
 from api.giftshops.domain.seasonal_gift_shop import SeasonalGiftShop
 from api.request_connection_provider import RequestConnectionProvider
@@ -50,10 +49,7 @@ class SeasonalGiftShopClosedWeekFixer():
       if names == []:
          return []
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          gift_shops = {
             gift_shop.name: gift_shop
             for gift_shop in GiftShopCoordinator.get_seasonal_gift_shops()
@@ -74,6 +70,3 @@ class SeasonalGiftShopClosedWeekFixer():
 
          CheckReport.note_fixed( len( lines ) )
          return lines
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()

@@ -27,15 +27,11 @@ class ZoomobileRouteChecker():
 
    @classmethod
    def schedules( cls, database: Path ) -> list[ TransportationCurrentRouteSchedule ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-
-      try:
+      with DatabaseConnectionProvider.connect( database ) as connection:
          return TransportationRouteScheduleProvider.fetch_transportation_route_schedules(
             connection,
             TransportationName.ZOOMOBILE.value,
          )
-      finally:
-         connection.close()
 
 
    @classmethod

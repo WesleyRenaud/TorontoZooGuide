@@ -5,6 +5,7 @@ import sqlite3
 
 from api_test_support.seeded_database import SeededDatabase
 from api_test_support.test_places import TestPlaces
+import pytest
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.database_connection_provider import DatabaseConnectionProvider
@@ -89,6 +90,34 @@ def Test_AttachItinerary_TestMemoryDatabase_ExpectNoOp() -> None:
    DatabaseConnectionProvider.close( conn )
 
    assert schemas == { 'main' }
+
+
+def Test_Connect_TestAnimalsPath_ExpectClosedAfterUse( tmp_path: Path ) -> None:
+   animals_path = tmp_path / 'animals.db'
+   sqlite3.connect( animals_path ).close()
+
+   with DatabaseConnectionProvider.connect( animals_path ) as connection:
+      schemas = {
+         row[ Position.SECOND ]
+         for row in connection.execute( PRAGMA_DATABASE_LIST )
+      }
+
+   with pytest.raises( sqlite3.ProgrammingError ):
+      connection.execute( PRAGMA_DATABASE_LIST )
+
+   assert DatabaseConnectionProvider.ITINERARY_SCHEMA in schemas
+
+
+def Test_Connect_TestRaisedError_ExpectClosed( tmp_path: Path ) -> None:
+   animals_path = tmp_path / 'animals.db'
+   sqlite3.connect( animals_path ).close()
+
+   with pytest.raises( RuntimeError ):
+      with DatabaseConnectionProvider.connect( animals_path ) as connection:
+         raise RuntimeError( 'closed' )
+
+   with pytest.raises( sqlite3.ProgrammingError ):
+      connection.execute( PRAGMA_DATABASE_LIST )
 
 
 def Test_AttachItinerary_TestAlreadyAttached_ExpectIdempotent(

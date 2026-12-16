@@ -7,7 +7,6 @@ from pathlib import Path
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.animals.domain.seasonal_off_display_animal import SeasonalOffDisplayAnimal
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.exhibits.coordinators.exhibit_coordinator import ExhibitCoordinator
 from api.exhibits.domain.seasonal_exhibit import SeasonalExhibit
 from api.request_connection_provider import RequestConnectionProvider
@@ -74,26 +73,14 @@ class AnimalOffForSeasonRampDownOnWebsiteNotInAppChecker():
 
    @classmethod
    def load_off_display_animals( cls, database: Path ) -> list[ SeasonalOffDisplayAnimal ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return AnimalCoordinator.get_seasonal_off_display_animals()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod
    def load_seasonal_exhibits( cls, database: Path ) -> list[ SeasonalExhibit ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return ExhibitCoordinator.get_seasonal_exhibits()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

@@ -6,7 +6,6 @@ from pathlib import Path
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.animals.domain.closure_linked_off_display_animals import ClosureLinkedOffDisplayAnimals
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from api.shared.date_values import DateValues
 from api.updates.coordinators.update_coordinator import UpdateCoordinator
@@ -75,10 +74,7 @@ class AnimalClosureOffDisplayExtensionFixer():
       if groups == []:
          return []
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          lines = []
 
          for group in groups:
@@ -95,6 +91,3 @@ class AnimalClosureOffDisplayExtensionFixer():
 
          CheckReport.note_fixed( len( lines ) )
          return sorted( lines, key=str.casefold )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()

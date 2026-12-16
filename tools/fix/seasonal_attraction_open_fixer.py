@@ -4,7 +4,6 @@ from pathlib import Path
 
 from api.app_string_provider import AppStringProvider
 from api.attractions.coordinators.attraction_coordinator import AttractionCoordinator
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from tools.checks.attraction_detail_image import AttractionDetailImage
 from tools.checks.check_report import CheckReport
@@ -33,10 +32,7 @@ class SeasonalAttractionOpenFixer():
       if names == []:
          return []
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          lines = []
 
          for name in names:
@@ -45,6 +41,3 @@ class SeasonalAttractionOpenFixer():
 
          CheckReport.note_fixed( len( lines ) )
          return lines
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()

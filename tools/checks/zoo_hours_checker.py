@@ -5,7 +5,6 @@ from datetime import date
 from pathlib import Path
 
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.models import ZooHours
 from api.request_connection_provider import RequestConnectionProvider
 from api.shared.date_span import DateSpan
@@ -37,14 +36,8 @@ class ZooHoursChecker():
 
    @classmethod
    def load_hours( cls, database: Path, today: date ) -> list[ ZooHours ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return ZooHoursCoordinator.get_zoo_hours_on_or_after( today )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

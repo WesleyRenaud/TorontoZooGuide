@@ -12,7 +12,6 @@ from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
 from api.animals.search.species_exhibit_key import SpeciesExhibitKey
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from .check_exit_code import CheckExitCode
 from .check_report import CheckReport
@@ -132,14 +131,8 @@ class AnimalCatalogue():
 
    @classmethod
    def load_species( cls, database: Path ) -> list[ AnimalSpeciesExhibit ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return AnimalCoordinator.get_animal_species_exhibits()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

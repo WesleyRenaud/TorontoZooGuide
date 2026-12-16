@@ -54,13 +54,9 @@ class TemporaryClosureRun():
          image: Callable[ [ str ], str ],
          apply: Callable[ [ Path, TemporaryClosurePlan ], None ],
          report: str ) -> int:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-
-      try:
+      with DatabaseConnectionProvider.connect( database ) as connection:
          listed = names( connection )
          stored = cls.stored( records( connection ), place, kind, image )
-      finally:
-         connection.close()
 
       notices = TemporaryClosureReader.read(
          WebsitePage.fetch_text( WebsitePage.url( WebsitePage.ALERTS ) ),

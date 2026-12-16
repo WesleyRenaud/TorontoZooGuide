@@ -7,7 +7,6 @@ import re
 
 from .animal_detail_image import AnimalDetailImage
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.guardians.cancellations.guardians_talk_cancellation_input import GuardiansTalkCancellationInput
 from api.guardians.coordinators.guardians_coordinator import GuardiansCoordinator
 from api.guardians.data_access.guardians_talk_animal_provider import GuardiansTalkAnimalProvider
@@ -108,18 +107,12 @@ class GuardiansTalkComparison():
 
    @classmethod
    def load_talks( cls, database: Path ) -> LoadedGuardiansTalks:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return LoadedGuardiansTalks(
             talks=GuardiansCoordinator.get_guardians_talk_details(),
             schedules=GuardiansCoordinator.get_guardians_talk_schedule_records(),
             cancellations=GuardiansCoordinator.get_guardians_talk_cancellations(),
          )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod
@@ -277,14 +270,8 @@ class GuardiansTalkComparison():
 
    @classmethod
    def load_animals( cls, database: Path ) -> list[ GuardiansTalkAnimalRecord ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ) as connection:
          return GuardiansTalkAnimalProvider.fetch_records( connection )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

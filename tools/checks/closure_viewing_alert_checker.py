@@ -6,7 +6,6 @@ from pathlib import Path
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from api.updates.coordinators.update_coordinator import UpdateCoordinator
 from .check_args_parser import CheckArgsParser
@@ -31,10 +30,7 @@ class ClosureViewingAlertChecker():
          cls,
          database: Path,
          today: date ) -> ClosureViewingAlertLoad:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return ClosureViewingAlertLoad(
             UpdateCoordinator.get_current_closures( today ),
             AnimalCoordinator.get_animal_species_exhibits(),
@@ -42,9 +38,6 @@ class ClosureViewingAlertChecker():
             AnimalCoordinator.get_animal_viewing_alerts(),
             AnimalCoordinator.get_animal_enclosures(),
          )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

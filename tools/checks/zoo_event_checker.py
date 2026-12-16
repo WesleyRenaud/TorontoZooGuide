@@ -5,7 +5,6 @@ from datetime import date
 from pathlib import Path
 
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.events.coordinators.event_coordinator import EventCoordinator
 from api.models import Event
 from api.request_connection_provider import RequestConnectionProvider
@@ -27,14 +26,8 @@ class ZooEventChecker():
 
    @classmethod
    def load( cls, database: Path ) -> list[ Event ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return EventCoordinator.get_events()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

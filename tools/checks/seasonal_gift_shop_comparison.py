@@ -3,7 +3,6 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.giftshops.coordinators.gift_shop_coordinator import GiftShopCoordinator
 from api.giftshops.domain.seasonal_gift_shop import SeasonalGiftShop
 from api.request_connection_provider import RequestConnectionProvider
@@ -116,14 +115,8 @@ class SeasonalGiftShopComparison():
 
    @classmethod
    def load_seasonal_gift_shops( cls, database: Path ) -> list[ SeasonalGiftShop ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return GiftShopCoordinator.get_seasonal_gift_shops()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

@@ -6,7 +6,6 @@ from pathlib import Path
 import re
 
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.drinking_fountains.coordinators.drinking_fountain_coordinator import DrinkingFountainCoordinator
 from api.drinking_fountains.domain.seasonal_drinking_fountains import SeasonalDrinkingFountains
 from api.request_connection_provider import RequestConnectionProvider
@@ -76,14 +75,8 @@ class SeasonalDrinkingFountainClosureChecker():
 
    @classmethod
    def load_seasonal_drinking_fountains( cls, database: Path ) -> SeasonalDrinkingFountains:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return DrinkingFountainCoordinator.get_seasonal_drinking_fountains()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod
