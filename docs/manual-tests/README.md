@@ -74,7 +74,7 @@ Content lives in the `.json` files below. Run them all from [`index.html`](index
 | MAP-03 | [json](map/MAP-03-type-filters-and-search.json) | Type filter + animal search |
 | MAP-04 | [json](map/MAP-04-markers-likelihood-stacks.json) | Likelihood tints, stacks, carousel |
 | MAP-05 | [json](map/MAP-05-tooltips-and-species-overlay.json) | Tooltips + More Info overlay |
-| MAP-06 | [json](map/MAP-06-off-display-and-closed-toggles.json) | Include off-display / closed toggles |
+| MAP-06 | [json](map/MAP-06-off-display-and-closed-toggles.json) | Include off display / closed toggles |
 | MAP-07 | [json](map/MAP-07-zoomobile-routes.json) | Zoomobile route radios |
 | MAP-08 | [json](map/MAP-08-updates-and-events.json) | Updates and Events |
 | MAP-09 | [json](map/MAP-09-view-on-map-from-animals.json) | **View on Map** from Animals |

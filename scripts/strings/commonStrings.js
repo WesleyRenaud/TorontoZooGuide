@@ -90,6 +90,7 @@ export class CommonStrings {
       description: 'Description',
       encounterTime: 'Encounter time',
       encounterTimes: 'Encounter times',
+      includeOffDisplayAnimals: 'Include off display animals',
       talkTimes: 'Talk times',
       endDate: 'End date',
       lastDay: 'Last day',

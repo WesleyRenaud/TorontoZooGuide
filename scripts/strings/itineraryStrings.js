@@ -386,7 +386,6 @@ export class ItineraryStrings {
          defaultTitle: 'Add Items',
          defaultSubtitle: 'Search and add items to your plan.',
          guardiansTalkSubtitle: 'Search and add talks to your plan.',
-         includeOffDisplayAnimals: 'Include off-display animals',
          lowVisibilityHint: 'Very low chance this animal is on display',
          noResultsStatus: 'No results',
          oneResultStatus: '1 result',

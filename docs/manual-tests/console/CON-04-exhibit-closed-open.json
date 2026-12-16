@@ -29,7 +29,7 @@
     {
       "number": 5,
       "name": "Itinerary impact",
-      "do": "From the bottom nav, open **Itinerary**. Build/edit for today. In the animal picker, leave **Include off-display animals** unchecked and search for a **Canadian Domain** animal (e.g. **Wood Bison**). Then enable **Include off-display animals** and try adding that animal.",
+      "do": "From the bottom nav, open **Itinerary**. Build/edit for today. In the animal picker, leave **Include off display animals** unchecked and search for a **Canadian Domain** animal (e.g. **Wood Bison**). Then enable **Include off display animals** and try adding that animal.",
       "expect": "With include off, the animal does not appear in results. With include on, it appears; adding it shows **Animal May Be Off Display**."
     },
     {
@@ -47,8 +47,8 @@
     {
       "number": 8,
       "name": "Itinerary normal",
-      "do": "Return to **Itinerary** for today. With **Include off-display animals** unchecked, search for **Wood Bison** (or another **Canadian Domain** animal) and add it.",
-      "expect": "Animal appears in results without needing include-off-display; adding does not show **Animal May Be Off Display**."
+      "do": "Return to **Itinerary** for today. With **Include off display animals** unchecked, search for **Wood Bison** (or another **Canadian Domain** animal) and add it.",
+      "expect": "Animal appears in results without needing include off display; adding does not show **Animal May Be Off Display**."
     }
   ]
 }

@@ -40,7 +40,7 @@ def Test_Format_TestGuestStatusTemplate_ExpectResolvedMessage() -> None:
 
    result = AppStringProvider.format( key, species=species )
 
-   assert result == f'The { species } is temporarily off-display.'
+   assert result == f'The { species } is temporarily off display.'
 
 
 def Test_Format_TestUnknownKey_ExpectKeyError() -> None:

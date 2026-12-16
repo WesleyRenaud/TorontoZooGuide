@@ -3,7 +3,7 @@
 export class GuestStatusStrings {
    static guestStatus = {
       animals: {
-         temporarilyOffDisplay: 'The {species} is temporarily off-display.',
+         temporarilyOffDisplay: 'The {species} is temporarily off display.',
          offDisplayForSeason: 'The {species} is off display for the season.',
          viewingAlert: 'The {species} may be less visible than usual at this time.',
          canBeSeen: 'The {species} can be seen {place}.',

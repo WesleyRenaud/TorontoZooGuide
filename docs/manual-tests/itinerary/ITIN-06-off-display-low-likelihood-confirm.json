@@ -16,8 +16,8 @@
     },
     {
       "number": 3,
-      "name": "Include off-display",
-      "do": "Enable **Include off-display animals**.",
+      "name": "Include off display",
+      "do": "Enable **Include off display animals**.",
       "expect": "Toggle is on."
     },
     {

@@ -51,7 +51,7 @@ export class AnimalSelectorRenderer {
       checkbox.checked = false;
 
       const text = document.createElement('span');
-      text.textContent = Strings.itinerary.selectors.includeOffDisplayAnimals;
+      text.textContent = Strings.labels.includeOffDisplayAnimals;
 
       checkbox.addEventListener('change', () => {
          onChange?.(checkbox.checked);
