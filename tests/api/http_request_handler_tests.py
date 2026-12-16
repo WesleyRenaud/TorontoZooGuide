@@ -34,11 +34,13 @@ def Test_SendFile_TestMapPage_ExpectRendersPinKey() -> None:
    assert '<title>{}</title>'.format( title ) in content
    assert '{{ site.titles.map }}' not in content
    assert 'class="map-pin-key"' in content
-   assert 'Less likely' in content
-   assert 'More likely' in content
+   assert 'Less likely on display' in content
+   assert 'More likely on display' in content
+   assert 'aria-label="Less likely on display, More likely on display"' in content
+   assert 'Pin colors' not in content
    assert 'Number of animals on one pin' not in content
    assert 'map-pin-key-count' not in content
-   assert '{{ map.pinKey.lessLikely }}' not in content
+   assert '{{ map.pinKey.less }}' not in content
 
 
 def Test_SendFile_TestAnimalsPage_ExpectRendersSharedHtmlStrings() -> None:
