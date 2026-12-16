@@ -6,9 +6,9 @@ from pathlib import Path
 
 from api.app_string_provider import AppStringProvider
 from .attraction_catalogue import AttractionCatalogue
+from .catalogue_list_run import CatalogueListRun
 from .check_args_parser import CheckArgsParser
 from .check_main import CheckMain
-from .check_report import CheckReport
 
 
 class WebsiteAttractionNotInAppChecker():
@@ -19,23 +19,29 @@ class WebsiteAttractionNotInAppChecker():
       )
 
 
-   @classmethod
-   def check_lists( cls, database: Path, today: date ) -> int:
+   @staticmethod
+   def lines( database: Path, _today: date ) -> list[ str ]:
       app_listings = AttractionCatalogue.app_listings(
          AttractionCatalogue.load_attractions( database )
       )
       website_listings = AttractionCatalogue.website_listings(
          AttractionCatalogue.fetch_website_attractions()
       )
-      website_only = [
+      return [
          AttractionCatalogue.website_line( listing )
          for listing in AttractionCatalogue.missing_listings( website_listings, app_listings )
       ]
 
-      print( CheckReport.heading( 'attractionList', today ) )
-      print()
-      CheckReport.print_category( 'checks.websiteOnly', website_only )
-      return len( website_only )
+
+   @classmethod
+   def check_lists( cls, database: Path, today: date ) -> int:
+      return CatalogueListRun.check(
+         database,
+         today,
+         cls.lines,
+         'attractionList',
+         'checks.websiteOnly',
+      )
 
 
    @classmethod

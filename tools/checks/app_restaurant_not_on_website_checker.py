@@ -5,9 +5,9 @@ from datetime import date
 from pathlib import Path
 
 from api.app_string_provider import AppStringProvider
+from .catalogue_list_run import CatalogueListRun
 from .check_args_parser import CheckArgsParser
 from .check_main import CheckMain
-from .check_report import CheckReport
 from .restaurant_catalogue import RestaurantCatalogue
 
 
@@ -19,16 +19,22 @@ class AppRestaurantNotOnWebsiteChecker():
       )
 
 
-   @classmethod
-   def check_lists( cls, database: Path, today: date ) -> int:
+   @staticmethod
+   def lines( database: Path, today: date ) -> list[ str ]:
       restaurants = RestaurantCatalogue.load_restaurants( database, today )
       cards = RestaurantCatalogue.fetch_website_restaurants()
-      app_only = RestaurantCatalogue.app_only_lines( cards, restaurants )
+      return RestaurantCatalogue.app_only_lines( cards, restaurants )
 
-      print( CheckReport.heading( 'restaurantList', today ) )
-      print()
-      CheckReport.print_category( 'checks.appOnly', app_only )
-      return len( app_only )
+
+   @classmethod
+   def check_lists( cls, database: Path, today: date ) -> int:
+      return CatalogueListRun.check(
+         database,
+         today,
+         cls.lines,
+         'restaurantList',
+         'checks.appOnly',
+      )
 
 
    @classmethod
