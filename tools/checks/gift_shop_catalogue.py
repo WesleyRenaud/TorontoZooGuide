@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.giftshops.coordinators.gift_shop_coordinator import GiftShopCoordinator
 from api.request_connection_provider import RequestConnectionProvider
 from .check_report import CheckReport
@@ -24,14 +23,8 @@ class GiftShopCatalogue():
 
    @classmethod
    def load_gift_shops( cls, database: Path ) -> list[ GiftShopListing ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          names = GiftShopCoordinator.get_gift_shop_names()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
       return [
          GiftShopListing( name=name )

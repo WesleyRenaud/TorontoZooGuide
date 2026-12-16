@@ -88,13 +88,9 @@ class ExhibitTemporaryClosureChecker():
 
    @classmethod
    def check_schedules( cls, database: Path, today: date ) -> int:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-
-      try:
+      with DatabaseConnectionProvider.connect( database ) as connection:
          names = ExhibitProvider.fetch_exhibit_names( connection )
          stored = cls.stored( connection )
-      finally:
-         connection.close()
 
       page = WebsitePage.fetch_text( WebsitePage.url( WebsitePage.ALERTS ) )
       plan = TemporaryClosurePlan.build(

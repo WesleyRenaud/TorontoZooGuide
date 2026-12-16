@@ -3,7 +3,6 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from api.restaurants.coordinators.restaurant_coordinator import RestaurantCoordinator
 from api.restaurants.domain.seasonal_restaurant import SeasonalRestaurant
@@ -50,10 +49,7 @@ class SeasonalRestaurantClosedWeekFixer():
       if names == []:
          return []
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          restaurants = {
             restaurant.name: restaurant
             for restaurant in RestaurantCoordinator.get_seasonal_restaurants()
@@ -74,6 +70,3 @@ class SeasonalRestaurantClosedWeekFixer():
 
          CheckReport.note_fixed( len( lines ) )
          return lines
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()

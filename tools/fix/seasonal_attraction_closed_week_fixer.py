@@ -6,7 +6,6 @@ from pathlib import Path
 from api.app_string_provider import AppStringProvider
 from api.attractions.coordinators.attraction_coordinator import AttractionCoordinator
 from api.attractions.domain.seasonal_attraction import SeasonalAttraction
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from api.shared.date_values import DateValues
 from tools.checks.attraction_detail_image import AttractionDetailImage
@@ -46,10 +45,7 @@ class SeasonalAttractionClosedWeekFixer():
       if names == []:
          return []
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          attractions = {
             attraction.name: attraction
             for attraction in AttractionCoordinator.get_seasonal_attractions()
@@ -70,6 +66,3 @@ class SeasonalAttractionClosedWeekFixer():
 
          CheckReport.note_fixed( len( lines ) )
          return lines
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()

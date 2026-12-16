@@ -7,7 +7,6 @@ from pathlib import Path
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.animals.domain.temporary_off_display_animal import TemporaryOffDisplayAnimal
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from api.shared.calendar_dates import CalendarDates
 from .check_args_parser import CheckArgsParser
@@ -28,14 +27,8 @@ class AnimalTemporaryOffDisplayExtensionChecker():
 
    @classmethod
    def load_animals( cls, database: Path ) -> list[ TemporaryOffDisplayAnimal ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return AnimalCoordinator.get_temporary_off_display_extension_animals()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

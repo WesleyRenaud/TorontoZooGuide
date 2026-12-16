@@ -3,7 +3,6 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from api.restaurants.coordinators.restaurant_coordinator import RestaurantCoordinator
 from api.shared.calendar_dates import CalendarDates
@@ -46,10 +45,7 @@ class SeasonalRestaurantClosedUntilMonthFixer():
       if names == []:
          return []
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          lines = []
 
          for name in names:
@@ -60,6 +56,3 @@ class SeasonalRestaurantClosedUntilMonthFixer():
 
          CheckReport.note_fixed( len( lines ) )
          return lines
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()

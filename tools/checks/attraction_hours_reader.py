@@ -371,12 +371,8 @@ class AttractionHoursReader():
 
    @classmethod
    def load( cls, database: Path ) -> list[ AttractionHoursScheduleRecord ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-
-      try:
+      with DatabaseConnectionProvider.connect( database ) as connection:
          return AttractionHoursScheduleProvider.fetch_hours_schedule_records( connection )
-      finally:
-         connection.close()
 
 
    @classmethod
@@ -519,9 +515,7 @@ class AttractionHoursReader():
          database: Path,
          span: DateSpan,
          hours: AttractionHours ) -> list[ DateSpan ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-
-      try:
+      with DatabaseConnectionProvider.connect( database ) as connection:
          return AttractionHoursScheduleTimeBoundsBuilder.fitting_spans(
             connection,
             span,
@@ -532,8 +526,6 @@ class AttractionHoursReader():
                weekend_holiday_end_time=hours.weekend_closes,
             ),
          )
-      finally:
-         connection.close()
 
 
    @classmethod

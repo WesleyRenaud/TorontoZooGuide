@@ -5,7 +5,6 @@ from pathlib import Path
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.animals.domain.temporary_off_display_animal import TemporaryOffDisplayAnimal
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from tools.checks.check_report import CheckReport
 from tools.fix.animal_closure_off_display_extension_fixer import AnimalClosureOffDisplayExtensionFixer
@@ -21,10 +20,7 @@ class AnimalTemporaryOffDisplayExtensionFixer():
       if animals == []:
          return []
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          for animal in animals:
             AnimalCoordinator.extend_off_display_end(
                species=animal.species,
@@ -43,6 +39,3 @@ class AnimalTemporaryOffDisplayExtensionFixer():
          ]
          CheckReport.note_fixed( len( lines ) )
          return sorted( lines, key=str.casefold )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()

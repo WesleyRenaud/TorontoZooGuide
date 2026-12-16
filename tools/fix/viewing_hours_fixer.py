@@ -3,7 +3,6 @@ from __future__ import annotations
 from pathlib import Path
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from tools.checks.check_report import CheckReport
 from tools.checks.viewing_hours_plan import ViewingHoursPlan
@@ -38,14 +37,8 @@ class ViewingHoursFixer():
       if plan.count() == 0:
          return
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          cls.save( plan )
          cls.remove( plan )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
       CheckReport.note_fixed( plan.count() )

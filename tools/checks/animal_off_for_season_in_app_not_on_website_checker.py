@@ -8,7 +8,6 @@ from .animal_detail_image import AnimalDetailImage
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.animals.domain.seasonal_off_display_animal import SeasonalOffDisplayAnimal
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from .check_args_parser import CheckArgsParser
 from .check_main import CheckMain
@@ -51,14 +50,8 @@ class AnimalOffForSeasonInAppNotOnWebsiteChecker():
 
    @classmethod
    def load_off_display_animals( cls, database: Path ) -> list[ SeasonalOffDisplayAnimal ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return AnimalCoordinator.get_seasonal_off_display_animals()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod
@@ -82,10 +75,7 @@ class AnimalOffForSeasonInAppNotOnWebsiteChecker():
       if names == []:
          return []
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          lines = []
 
          for name in names:
@@ -103,9 +93,6 @@ class AnimalOffForSeasonInAppNotOnWebsiteChecker():
 
          CheckReport.note_fixed( len( names ) )
          return sorted( lines, key=str.casefold )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

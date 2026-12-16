@@ -5,7 +5,6 @@ from datetime import date
 from pathlib import Path
 
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.exhibits.coordinators.exhibit_coordinator import ExhibitCoordinator
 from api.exhibits.domain.exhibit_season import ExhibitSeason
 from api.exhibits.domain.exhibit_season_status import ExhibitSeasonStatus
@@ -31,38 +30,20 @@ class ExhibitSeasonChecker():
 
    @classmethod
    def seasons( cls, database: Path ) -> list[ ExhibitSeason ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return ExhibitCoordinator.get_exhibit_seasons()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod
    def species_by_exhibit( cls, database: Path ) -> list[ ExhibitSpecies ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return ExhibitCoordinator.get_species_by_exhibit()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod
    def statuses( cls, database: Path ) -> list[ ExhibitSeasonStatus ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return ExhibitCoordinator.get_season_statuses()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

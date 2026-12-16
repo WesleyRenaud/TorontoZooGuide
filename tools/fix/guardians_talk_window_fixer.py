@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.guardians.coordinators.guardians_coordinator import GuardiansCoordinator
 from api.guardians.data_access.guardians_talk_schedule_provider import GuardiansTalkScheduleProvider
 from api.guardians.data_access.guardians_talk_schedule_record import GuardiansTalkScheduleRecord
@@ -121,14 +120,8 @@ class GuardiansTalkWindowFixer():
          cls,
          database: Path,
          correction: GuardiansTalkWindowCorrection ) -> str:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          cls.write( correction )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
       CheckReport.note_fixed( 1 )
       return cls.detail( correction )

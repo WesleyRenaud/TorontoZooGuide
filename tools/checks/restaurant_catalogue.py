@@ -4,7 +4,6 @@ from datetime import date
 from pathlib import Path
 import re
 
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.models import Restaurant
 from api.request_connection_provider import RequestConnectionProvider
 from api.restaurants.coordinators.restaurant_coordinator import RestaurantCoordinator
@@ -55,19 +54,13 @@ class RestaurantCatalogue():
 
    @classmethod
    def load_restaurants( cls, database: Path, today: date ) -> list[ Restaurant ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return RestaurantCoordinator.get_restaurants(
             day=today.day,
             month=today.month,
             year=today.year,
             include_closed_restaurants=True,
          )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

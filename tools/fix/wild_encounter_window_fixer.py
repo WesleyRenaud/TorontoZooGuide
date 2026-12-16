@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from api.shared.date_values import DateValues
 from api.shared.schedule_row_input import SCHEDULE_ROW_WEEKDAY_KEYS
@@ -82,14 +81,8 @@ class WildEncounterWindowFixer():
          cls,
          database: Path,
          correction: EncounterScheduleCorrection ) -> str:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          cls.write( correction )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
       CheckReport.note_fixed( 1 )
       return cls.detail( correction )

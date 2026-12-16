@@ -28,12 +28,8 @@ class GiftShopWindowChecker():
 
    @classmethod
    def load_schedules( cls, database: Path ) -> list[ GiftShopScheduleRecord ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-
-      try:
+      with DatabaseConnectionProvider.connect( database ) as connection:
          return GiftShopProvider.fetch_gift_shop_schedule_records( connection )
-      finally:
-         connection.close()
 
 
    @classmethod
@@ -54,12 +50,8 @@ class GiftShopWindowChecker():
 
    @classmethod
    def load_months( cls, database: Path ) -> dict[ str, PeakMonths ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-
-      try:
+      with DatabaseConnectionProvider.connect( database ) as connection:
          return GiftShopProvider.fetch_peak_months( connection )
-      finally:
-         connection.close()
 
 
    @classmethod

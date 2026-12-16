@@ -28,12 +28,8 @@ class RestroomNoticeChecker():
 
    @classmethod
    def records( cls, database: Path ) -> list[ RestroomRecord ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-
-      try:
+      with DatabaseConnectionProvider.connect( database ) as connection:
          return RestroomProvider.fetch_restroom_records( connection )
-      finally:
-         connection.close()
 
 
    @classmethod

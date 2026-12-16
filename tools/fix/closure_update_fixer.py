@@ -4,7 +4,6 @@ from pathlib import Path
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.animals.domain.closure_linked_off_display_animal import ClosureLinkedOffDisplayAnimal
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from api.shared.text_values import TextValues
 from api.updates.coordinators.update_coordinator import UpdateCoordinator
@@ -130,16 +129,10 @@ class ClosureUpdateFixer():
       if plan.count() == 0:
          return
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          revised = cls.add( plan.added )
          animals = AnimalCoordinator.get_closure_linked_off_display_animals()
          cls.retire( plan.ended, plan.added, revised, animals )
          cls.extend( plan.extended + plan.trimmed )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
       CheckReport.note_fixed( plan.count() )

@@ -5,7 +5,6 @@ from datetime import date
 from pathlib import Path
 
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.models import Update
 from api.request_connection_provider import RequestConnectionProvider
 from api.updates.coordinators.update_coordinator import UpdateCoordinator
@@ -30,14 +29,8 @@ class ClosureUpdateChecker():
 
    @classmethod
    def active_updates( cls, database: Path, today: date ) -> list[ Update ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return UpdateCoordinator.get_active_updates( today )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

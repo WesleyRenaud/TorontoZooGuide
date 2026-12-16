@@ -8,7 +8,6 @@ from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
 from api.animals.domain.enclosure_off_display_status import EnclosureOffDisplayStatus
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from .check_args_parser import CheckArgsParser
 from .check_main import CheckMain
@@ -28,26 +27,14 @@ class AnimalTemporaryOffDisplayOnWebsiteNotInAppChecker():
 
    @classmethod
    def load_enclosures( cls, database: Path ) -> list[ AnimalSpeciesExhibit ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return AnimalCoordinator.get_animal_species_exhibits()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod
    def load_statuses( cls, database: Path ) -> list[ EnclosureOffDisplayStatus ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return AnimalCoordinator.get_off_display_enclosure_statuses()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

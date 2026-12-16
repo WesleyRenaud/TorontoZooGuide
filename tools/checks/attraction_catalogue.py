@@ -6,7 +6,6 @@ import re
 from api.app_string_provider import AppStringProvider
 from api.attractions.coordinators.attraction_coordinator import AttractionCoordinator
 from api.attractions.domain.attraction_info_link import AttractionInfoLink
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from .attraction_card import AttractionCard
 from .attraction_detail_image import AttractionDetailImage
@@ -64,14 +63,8 @@ class AttractionCatalogue():
 
    @classmethod
    def load_attractions( cls, database: Path ) -> list[ AttractionInfoLink ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return AttractionCoordinator.get_attraction_info_links()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

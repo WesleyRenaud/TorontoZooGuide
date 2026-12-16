@@ -29,15 +29,11 @@ class StationClosureChecker():
 
    @classmethod
    def records( cls, database: Path ) -> list[ TransportationStationStatusRecord ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-
-      try:
+      with DatabaseConnectionProvider.connect( database ) as connection:
          return TransportationStationStatusProvider.fetch_transportation_station_status_records(
             connection,
             TransportationName.ZOOMOBILE.value,
          )
-      finally:
-         connection.close()
 
 
    @classmethod

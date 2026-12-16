@@ -4,7 +4,6 @@ from datetime import date
 from pathlib import Path
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.exhibits.coordinators.exhibit_coordinator import ExhibitCoordinator
 from api.request_connection_provider import RequestConnectionProvider
 from tools.checks.check_report import CheckReport
@@ -26,10 +25,7 @@ class ExhibitSeasonFixer():
 
    @classmethod
    def apply( cls, database: Path, exhibit: str, window: ExhibitWindow ) -> str:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          if window.closed:
             ExhibitCoordinator.set_exhibit_as_closed(
                exhibit,
@@ -40,9 +36,6 @@ class ExhibitSeasonFixer():
             cls.set_animals_off_display( exhibit, window.start, window.end )
          else:
             ExhibitCoordinator.set_exhibit_as_open( exhibit, window.start, window.end )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
       CheckReport.note_fixed( 1 )
       return cls.line( exhibit, window )
@@ -50,14 +43,8 @@ class ExhibitSeasonFixer():
 
    @classmethod
    def align_animals( cls, database: Path, exhibit: str, start: date, end: date ) -> None:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          cls.set_animals_off_display( exhibit, start, end )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

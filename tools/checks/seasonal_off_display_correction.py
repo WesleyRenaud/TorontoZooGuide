@@ -6,7 +6,6 @@ from pathlib import Path
 from .animal_detail_image import AnimalDetailImage
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from api.shared.calendar_dates import CalendarDates
 from api.shared.date_values import DateValues
@@ -62,10 +61,7 @@ class SeasonalOffDisplayCorrection():
       if website_only == []:
          return []
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          enclosures = AnimalCoordinator.get_enclosure_off_display_months()
          lines: list[ str ] = []
          fixed_names: set[ str ] = set()
@@ -101,6 +97,3 @@ class SeasonalOffDisplayCorrection():
 
          CheckReport.note_fixed( len( fixed_names ) )
          return sorted( lines, key=str.casefold )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()

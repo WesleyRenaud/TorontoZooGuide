@@ -31,22 +31,14 @@ class AttractionWindowChecker():
 
    @classmethod
    def load_schedules( cls, database: Path ) -> list[ AttractionScheduleRecord ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-
-      try:
+      with DatabaseConnectionProvider.connect( database ) as connection:
          return AttractionProvider.fetch_attraction_schedule_records( connection )
-      finally:
-         connection.close()
 
 
    @classmethod
    def load_months( cls, database: Path ) -> dict[ str, PeakMonths ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-
-      try:
+      with DatabaseConnectionProvider.connect( database ) as connection:
          return AttractionProvider.fetch_peak_months( connection )
-      finally:
-         connection.close()
 
 
    @classmethod

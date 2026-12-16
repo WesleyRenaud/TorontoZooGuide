@@ -5,7 +5,6 @@ from pathlib import Path
 
 from api.app_string_provider import AppStringProvider
 from api.attractions.coordinators.attraction_coordinator import AttractionCoordinator
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from api.shared.calendar_dates import CalendarDates
 from api.shared.date_values import DateValues
@@ -42,10 +41,7 @@ class SeasonalAttractionClosedUntilMonthFixer():
       if names == []:
          return []
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          lines = []
 
          for name in names:
@@ -56,6 +52,3 @@ class SeasonalAttractionClosedUntilMonthFixer():
 
          CheckReport.note_fixed( len( lines ) )
          return lines
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()

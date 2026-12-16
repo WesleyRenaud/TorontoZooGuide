@@ -30,24 +30,14 @@ class RestaurantWindowChecker():
 
    @classmethod
    def load_names( cls, database: Path ) -> list[ str ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return RestaurantCoordinator.get_restaurant_names()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod
    def load_schedules( cls, database: Path ) -> list[ RestaurantScheduleRecord ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-
-      try:
+      with DatabaseConnectionProvider.connect( database ) as connection:
          return RestaurantProvider.fetch_restaurant_schedule_records( connection )
-      finally:
-         connection.close()
 
 
    @classmethod
@@ -68,12 +58,8 @@ class RestaurantWindowChecker():
 
    @classmethod
    def load_months( cls, database: Path ) -> dict[ str, PeakMonths ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-
-      try:
+      with DatabaseConnectionProvider.connect( database ) as connection:
          return RestaurantProvider.fetch_peak_months( connection )
-      finally:
-         connection.close()
 
 
    @classmethod

@@ -5,7 +5,6 @@ from pathlib import Path
 
 from api.attractions.coordinators.attraction_coordinator import AttractionCoordinator
 from api.attractions.domain.seasonal_attraction import SeasonalAttraction
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from .attraction_catalogue import AttractionCatalogue
 from .attraction_listing import AttractionListing
@@ -120,14 +119,8 @@ class SeasonalAttractionComparison():
 
    @classmethod
    def load_seasonal_attractions( cls, database: Path ) -> list[ SeasonalAttraction ]:
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          return AttractionCoordinator.get_seasonal_attractions()
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
 
    @classmethod

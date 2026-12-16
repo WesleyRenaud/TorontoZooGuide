@@ -5,7 +5,6 @@ from pathlib import Path
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.animals.status.animal_viewing_alert import AnimalViewingAlert
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from tools.checks.check_report import CheckReport
 from tools.checks.closure_viewing_alert import ClosureViewingAlert
@@ -57,15 +56,9 @@ class ClosureViewingAlertFixer():
       if len( alerts ) == 0 and len( removals ) == 0:
          return ClosureViewingAlertFixResult( [], [] )
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          saved = cls.save( alerts )
          removed = cls.remove( removals )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
       changed = len( saved ) + len( removed )
 

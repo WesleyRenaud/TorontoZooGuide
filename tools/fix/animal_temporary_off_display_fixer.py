@@ -6,7 +6,6 @@ from pathlib import Path
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
 from api.app_string_provider import AppStringProvider
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from api.shared.calendar_dates import CalendarDates
 from api.shared.date_values import DateValues
@@ -46,10 +45,7 @@ class AnimalTemporaryOffDisplayFixer():
          return []
 
       end = CalendarDates.one_week_later( today )
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          lines = []
 
          for enclosure in enclosures:
@@ -71,6 +67,3 @@ class AnimalTemporaryOffDisplayFixer():
 
          CheckReport.note_fixed( len( lines ) )
          return lines
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()

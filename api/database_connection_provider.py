@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Generator
+from contextlib import contextmanager
 from pathlib import Path
 import sqlite3
 
@@ -29,6 +31,19 @@ class DatabaseConnectionProvider():
          return
 
       conn.close()
+
+
+   @classmethod
+   @contextmanager
+   def connect(
+         cls,
+         database: str | Path = DEFAULT_PATH ) -> Generator[ Types.Connection, None, None ]:
+      connection = cls.open( str( database ) )
+
+      try:
+         yield connection
+      finally:
+         cls.close( connection )
 
 
    @classmethod

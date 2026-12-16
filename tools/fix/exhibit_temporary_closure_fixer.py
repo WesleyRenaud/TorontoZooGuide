@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from api.database_connection_provider import DatabaseConnectionProvider
 from api.exhibits.coordinators.exhibit_coordinator import ExhibitCoordinator
 from api.request_connection_provider import RequestConnectionProvider
 from tools.checks.check_report import CheckReport
@@ -36,17 +35,11 @@ class ExhibitTemporaryClosureFixer():
       if plan.count() == 0:
          return
 
-      connection = DatabaseConnectionProvider.open( str( database ) )
-      RequestConnectionProvider.set( connection )
-
-      try:
+      with RequestConnectionProvider.connect( database ):
          for change in plan.ended:
             cls.open( change )
 
          for change in plan.added + plan.extended:
             cls.close( change )
-      finally:
-         RequestConnectionProvider.clear()
-         connection.close()
 
       CheckReport.note_fixed( plan.count() )
