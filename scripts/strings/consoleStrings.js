@@ -316,7 +316,7 @@ export class ConsoleStrings {
       couldNotCreateEvent: 'Could not create event.',
       noAnimalFoundWithSpecies: 'No animal found with species "{species}".',
       noOffDisplayEntryFound: (
-         'No off-display entry found for "{species}" in "{exhibit}".'
+         'No off display entry found for "{species}" in "{exhibit}".'
       ),
       couldNotSetLimitedViewingSchedule: (
          'Could not set limited viewing schedule for "{species}" in "{exhibit}".'

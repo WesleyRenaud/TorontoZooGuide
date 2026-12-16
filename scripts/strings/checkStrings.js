@@ -191,7 +191,7 @@ export class CheckStrings {
       },
       closureOffDisplay: {
          description: 'Compare animals off display on the Toronto Zoo alerts page that are linked to a closure update with the animals off display in the app.',
-         kind: 'Closure off-display',
+         kind: 'Closure off display',
       },
       closureUpdate: {
          description: 'Copy closure notices from the Toronto Zoo alerts page into the app and keep them active for a month.',
@@ -273,7 +273,7 @@ export class CheckStrings {
       },
       seasonalOffDisplay: {
          description: 'Compare animals off display for the season on the Toronto Zoo alerts page with the animals off display for the season in the app.',
-         kind: 'Seasonal off-display',
+         kind: 'Seasonal off display',
          section: 'Animals off display',
       },
       seasonalRestaurant: {
@@ -283,7 +283,7 @@ export class CheckStrings {
       },
       temporaryOffDisplay: {
          description: 'Compare animals temporarily off display on the Toronto Zoo alerts page with the animals off display in the app.',
-         kind: 'Temporary off-display',
+         kind: 'Temporary off display',
       },
       viewingHours: {
          description: 'Copy daily animal viewing hours from featured Toronto Zoo pages and keep them active for a month.',
