@@ -224,11 +224,11 @@
                </div>
 
                <div class="map-view-tools">
-                  <aside class="map-pin-key" aria-label="{{ map.pinKey.label }}">
+                  <aside class="map-pin-key" aria-label="{{ map.pinKey.less }}, {{ map.pinKey.more }}">
                      <div class="map-pin-key-likelihood">
                         <span class="map-pin-key-bar" aria-hidden="true"></span>
-                        <span>{{ map.pinKey.lessLikely }}</span>
-                        <span class="map-pin-key-more">{{ map.pinKey.moreLikely }}</span>
+                        <span>{{ map.pinKey.less }}</span>
+                        <span class="map-pin-key-more">{{ map.pinKey.more }}</span>
                      </div>
                   </aside>
                   <p id="mapViewKeyboardHint" class="sr-only">{{ map.viewControls.keyboardHint }}</p>

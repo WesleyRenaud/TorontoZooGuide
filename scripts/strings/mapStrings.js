@@ -71,9 +71,8 @@ export class MapStrings {
          specificDay: 'specific-day',
       },
       pinKey: {
-         label: 'Pin colors',
-         lessLikely: 'Less likely',
-         moreLikely: 'More likely',
+         less: 'Less likely on display',
+         more: 'More likely on display',
       },
       searchAnimals: 'Search animals',
       events: {
