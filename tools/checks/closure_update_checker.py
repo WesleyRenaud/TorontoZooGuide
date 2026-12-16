@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import argparse
-from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 
@@ -12,7 +11,7 @@ from api.request_connection_provider import RequestConnectionProvider
 from api.updates.coordinators.update_coordinator import UpdateCoordinator
 from .check_args_parser import CheckArgsParser
 from .check_main import CheckMain
-from .check_report import CheckReport
+from .closure_notice_run import ClosureNoticeRun
 from .closure_update import ClosureUpdate
 from .closure_update_builder import ClosureUpdateBuilder
 from .closure_update_plan import ClosureUpdatePlan
@@ -54,44 +53,43 @@ class ClosureUpdateChecker():
 
 
    @classmethod
-   def lines_for(
-         cls,
-         updates: list[ ClosureUpdate ],
-         line: Callable[ [ ClosureUpdate ], str ] ) -> list[ str ]:
-      ordered = sorted( updates, key=lambda update: update.title.casefold() )
-      return [ line( update ) for update in ordered ]
-
-
-   @classmethod
-   def remaining( cls, lines: list[ str ] ) -> int:
-      phrases = (
-         CheckReport.text( 'checks.setUpdateFor' ),
-         CheckReport.text( 'checks.setUpdateFrom' ),
-         CheckReport.text( 'checks.endedUpdate' ),
-         CheckReport.text( 'checks.extendedUpdateThrough' ),
-         CheckReport.text( 'checks.trimmedUpdateThrough' ),
-      )
-
-      return sum(
-         all( phrase not in line for phrase in phrases )
-         for line in lines
-      )
-
-
-   @classmethod
    def check_schedules( cls, database: Path, today: date ) -> int:
-      plan = cls.plan( database, today )
-      ClosureUpdateFixer.apply( database, plan )
-      added = cls.lines_for( plan.added, ClosureUpdate.added_line )
-      ended = cls.lines_for( plan.ended, ClosureUpdate.ended_line )
-      extended = cls.lines_for( plan.extended, ClosureUpdate.extended_line )
-      trimmed = cls.lines_for( plan.trimmed, ClosureUpdate.trimmed_line )
-      print( CheckReport.heading( 'closureUpdate', today ) )
-      print()
-      CheckReport.print_category( 'checks.websiteOnly', added )
-      CheckReport.print_category( 'checks.appOnly', ended )
-      CheckReport.print_category( 'checks.windowsDoNotAlign', extended + trimmed )
-      return cls.remaining( added + ended + extended + trimmed )
+      return ClosureNoticeRun.check(
+         database,
+         today,
+         cls.plan,
+         ClosureUpdateFixer.apply,
+         lambda built: ClosureNoticeRun.lines(
+            built.added,
+            lambda update: update.title,
+            ClosureUpdate.added_line,
+         ),
+         lambda built: ClosureNoticeRun.lines(
+            built.ended,
+            lambda update: update.title,
+            ClosureUpdate.ended_line,
+         ),
+         lambda built: (
+            ClosureNoticeRun.lines(
+               built.extended,
+               lambda update: update.title,
+               ClosureUpdate.extended_line,
+            )
+            + ClosureNoticeRun.lines(
+               built.trimmed,
+               lambda update: update.title,
+               ClosureUpdate.trimmed_line,
+            )
+         ),
+         [
+            'checks.setUpdateFor',
+            'checks.setUpdateFrom',
+            'checks.endedUpdate',
+            'checks.extendedUpdateThrough',
+            'checks.trimmedUpdateThrough',
+         ],
+         'closureUpdate',
+      )
 
 
    @classmethod
