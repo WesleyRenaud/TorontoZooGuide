@@ -6,7 +6,7 @@ from typing import Self
 from ...shared.text_values import TextValues
 
 
-@dataclass( frozen=True )
+@dataclass( frozen=True, order=True )
 class SpeciesExhibitKey:
    species: str
    exhibit: str
