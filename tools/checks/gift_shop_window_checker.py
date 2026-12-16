@@ -11,13 +11,11 @@ from api.giftshops.data_access.gift_shop_schedule_record import GiftShopSchedule
 from api.shared.peak_months import PeakMonths
 from .check_args_parser import CheckArgsParser
 from .check_main import CheckMain
-from .check_report import CheckReport
 from .gift_shop_card import GiftShopCard
 from .gift_shop_catalogue import GiftShopCatalogue
 from .gift_shop_listing import GiftShopListing
-from .opening_window import OpeningWindow
+from .opening_window_run import OpeningWindowRun
 from tools.fix.gift_shop_window_fixer import GiftShopWindowFixer
-from .weekday_window import WeekdayWindow
 
 
 class GiftShopWindowChecker():
@@ -65,76 +63,21 @@ class GiftShopWindowChecker():
 
 
    @classmethod
-   def report_lines(
-         cls,
-         database: Path,
-         name: str,
-         status: str | None,
-         schedules: list[ GiftShopScheduleRecord ],
-         today: date,
-         months: PeakMonths ) -> list[ str ]:
-      pattern = WeekdayWindow.parse( status )
-
-      if pattern == None:
-         return []
-
-      replacement = OpeningWindow.replacement(
-         pattern,
-         OpeningWindow.covering( schedules, name, today, 'gift_shop' ),
-         today,
-         months,
-      )
-
-      if replacement == None:
-         return []
-
-      return [
-         CheckReport.join_lines( [
-            GiftShopCatalogue.app_line( name ),
-            GiftShopWindowFixer.apply( database, name, replacement ),
-         ] ),
-      ]
-
-
-   @classmethod
-   def lines( cls, database: Path, today: date ) -> list[ str ]:
-      listings = GiftShopCatalogue.load_gift_shops( database )
-      schedules = cls.load_schedules( database )
-      months = cls.load_months( database )
-      seen: set[ str ] = set()
-      lines: list[ str ] = []
-
-      for card in GiftShopCatalogue.fetch_website_gift_shops():
-         for name in cls.listed_names( card, listings ):
-            if name in seen:
-               continue
-
-            seen.add( name )
-            lines.extend(
-               cls.report_lines(
-                  database,
-                  name,
-                  card.status,
-                  schedules,
-                  today,
-                  months.get( name, PeakMonths() ),
-               )
-            )
-
-      return sorted( lines, key=str.casefold )
-
-
-   @classmethod
    def check_schedules( cls, database: Path, today: date ) -> int:
-      lines = cls.lines( database, today )
-      CheckReport.report_category(
-         'giftShopWindow',
+      return OpeningWindowRun.check(
+         database,
          today,
-         OpeningWindow.compared_note( today ),
-         'checks.windowsDoNotAlign',
-         lines,
+         GiftShopCatalogue.load_gift_shops,
+         GiftShopCatalogue.fetch_website_gift_shops,
+         cls.listed_names,
+         cls.load_schedules,
+         cls.load_months,
+         lambda card: card.status,
+         'gift_shop',
+         GiftShopCatalogue.app_line,
+         GiftShopWindowFixer.apply,
+         'giftShopWindow',
       )
-      return sum( OpeningWindow.unfixed( line ) for line in lines )
 
 
    @classmethod
