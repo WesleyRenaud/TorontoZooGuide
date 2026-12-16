@@ -855,3 +855,30 @@ def Test_CheckSchedules_TestIndoorEnclosure_ExpectOnlyThatHabitat(
       StoredAlert( SUMATRAN_ORANGUTAN, INDO_MALAYA_PAVILION, sentence, DATE_2026_12_13 ),
    ]
 
+
+def Test_Choose_TestSeveralAnimals_ExpectSortedBySpeciesAndExhibit() -> None:
+   alerts = ClosureViewingAlert.choose(
+      [
+         notice(
+            THE_POLAR_BEAR_HABITAT_IS_CLOSED,
+            '',
+            DATE_2026_11_13,
+            DATE_2026_12_13,
+         ),
+         notice(
+            THE_POLAR_BEAR_HABITAT_IS_CLOSED.replace( POLAR_BEAR.lower(), RED_PANDA.lower() ),
+            '',
+            DATE_2026_11_13,
+            DATE_2026_12_13,
+         ),
+      ],
+      [
+         home( POLAR_BEAR, TUNDRA_TREK ),
+         home( RED_PANDA, EURASIA_WILDS ),
+      ],
+      [],
+      [],
+      TODAY,
+   )
+
+   assert [ alert.species for alert in alerts ] == sorted( [ POLAR_BEAR, RED_PANDA ], key=str.casefold )
