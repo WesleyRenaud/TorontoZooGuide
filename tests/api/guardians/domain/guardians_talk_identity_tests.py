@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.guardians.domain.guardians_talk_identity import GuardiansTalkIdentity
 from api.itinerary.schedule_item_key_separator import ScheduleItemKeySeparator
 
-AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
-GIRAFFE_HOUSE = 'Giraffe House'
-MASAI_GIRAFFE = 'Masai Giraffe'
+AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
+GIRAFFE_HOUSE = TestPlaces.exhibits.GIRAFFE_HOUSE
+MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE
 
 def Test_EnclosureName_TestNamedEnclosure_ExpectStrippedName() -> None:
    enclosure_name = ' Giraffe House '
@@ -59,7 +61,7 @@ def Test_Matches_TestDifferentEnclosure_ExpectFalse() -> None:
       GIRAFFE_HOUSE,
       other_talk_name=MASAI_GIRAFFE,
       other_location=AFRICAN_RAINFOREST_PAVILION,
-      other_enclosure_name='Outdoor',
+      other_enclosure_name=TestPlaces.enclosures.OUTDOOR,
    )
 
    assert matches is False

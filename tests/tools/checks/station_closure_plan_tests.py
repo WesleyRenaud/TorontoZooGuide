@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
+
 from api.shared.date_values import DateValues
 from api.transportation.data_access.transportation_station_status_record import TransportationStationStatusRecord
 from tools.checks.station_closure import StationClosure
@@ -12,8 +14,8 @@ DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
 DATE_2026_12_01 = DateValues.date_key_string( date( 2026, 12, 1 ) )
 
 TODAY = date( 2026, 11, 14 )
-EURASIA = 'Eurasia Zoomobile Station'
-TUNDRA = 'Tundra Zoomobile Station'
+EURASIA = TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION
+TUNDRA = TestPlaces.transportation.TUNDRA_ZOOMOBILE_STATION
 MESSAGE = 'The Eurasia Zoomobile stop is closed at this time.'
 SRT = (
    'The Scarborough Rapid Transit (SRT) car at the Tundra Zoomobile Station '

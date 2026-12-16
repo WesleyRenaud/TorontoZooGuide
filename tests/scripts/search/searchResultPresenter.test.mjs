@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { DetailImageBuilder } from '../../../scripts/assets/detailImageBuilder.js';
 import { ResultRenderer } from '../../../scripts/itinerary/selectors/base/resultRenderer.js';
 import { StoredSelectionNormalizer } from '../../../scripts/itinerary/selectors/base/storedSelectionNormalizer.js';
@@ -16,7 +17,7 @@ installDomTestHooks();
 test('Test_BuildSearchDetailImageSrc_TestDirectory_ExpectDetailBuilder', () => {
    const original = DetailImageBuilder.buildDetailImageSrc;
    const directory = 'animals';
-   const name = 'African Lion';
+   const name = TestPlaces.animals.AFRICAN_LION;
    DetailImageBuilder.buildDetailImageSrc = (imageDirectory, imageName, options) => ({
       directory: imageDirectory,
       name: imageName,

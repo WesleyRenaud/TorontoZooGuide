@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -12,8 +13,8 @@ from api.transportation.data_access.transportation_station_status_provider impor
 from api.transportation.status.transportation_station_closed_status import TransportationStationClosedStatus
 
 
-STATION = 'Africa Zoomobile Station'
-OTHER_STATION = 'Main Zoomobile Station'
+STATION = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
+OTHER_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
 CLOSED_MESSAGE = 'Station closed.'
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { DraftStore } from '../../../../scripts/itinerary/draftStore.js';
 import { ItineraryShape } from '../../../../scripts/itinerary/itineraryShape.js';
 import { ItineraryWizardDraftMutator } from '../../../../scripts/itinerary/wizard/itineraryWizardDraftMutator.js';
@@ -66,7 +67,7 @@ test('Test_AssignWizardDraft_TestNormalized_ExpectCopiedArrays', () => {
    const attraction = 'Carousel';
    const talk = { name: 'Talk' };
    const encounter = { name: 'Encounter' };
-   const transportation = { name: 'Zoomobile' };
+   const transportation = { name: TestPlaces.transportation.ZOOMMOBILE };
    const station = { name: 'Station' };
    const normalized = {
       date,

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.transportation.transportation_day_loop import TransportationDayLoop
@@ -12,9 +13,9 @@ from api.shared.enums.transportation_name import TransportationName
 
 
 VISIT_DATE = date( 2026, 6, 15 )
-MAIN = 'Main Zoomobile Station'
-CANADA = 'Canadian Domain Zoomobile Station'
-AFRICA = 'Africa Zoomobile Station'
+MAIN = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
+AFRICA = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
 
 SUMMER_LOOP = TransportationDayLoop(
    transportation=TransportationName.ZOOMOBILE,

@@ -2,17 +2,18 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.data_access.animal_enclosure_exhibit_name_provider import AnimalEnclosureExhibitNameProvider
 from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
 
 
-LION = 'African Lion'
+LION = TestPlaces.animals.AFRICAN_LION
 CAMEL = 'Bactrian Camel'
-SAVANNA = 'Africa Savanna'
-EURASIA = 'Eurasia Wilds'
-CANADIAN_DOMAIN = 'Canadian Domain'
+SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+EURASIA = TestPlaces.exhibits.EURASIA_WILDS
+CANADIAN_DOMAIN = TestPlaces.exhibits.CANADIAN_DOMAIN
 
 ENCLOSURE_SCHEMA = """
 CREATE TABLE Enclosure (

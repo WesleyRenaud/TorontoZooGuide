@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { SearchApiNormalizer } from '../../../scripts/api/searchApiNormalizer.js';
 import { SearchClient } from '../../../scripts/api/searchClient.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
-const AFRICAN_LION = 'African Lion';
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 
 function _mockResponse(text = '{}') {
    return {

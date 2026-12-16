@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ControllerHelper } from '../../../../scripts/consoleOperations/helpers/controllerHelper.js';
 import { PanelNavigator } from '../../../../scripts/consoleOperations/shell/panelNavigator.js';
 import { Strings } from '../../../../scripts/strings.js';
@@ -175,7 +176,7 @@ test('Test_LoadOptionsAndShowPanel_TestError_ExpectErrorStatus', async () => {
 
 
 test('Test_ReloadOptions_TestLoadSucceeds_ExpectPopulatedAndReset', async () => {
-   const exhibit = 'Africa Savanna';
+   const exhibit = TestPlaces.exhibits.AFRICA_SAVANNA;
    const loaded = [exhibit];
    const targetEl = { id: 'exhibit' };
    const populated = [];

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { TransportationStationNameResolver } from '../../../../../scripts/itinerary/selectors/transportationSelector/transportationStationNameResolver.js';
 import { TransportationSelectorModel } from '../../../../../scripts/itinerary/selectors/transportationSelector/transportationSelectorModel.js';
 import { ItineraryTransportationStationRole } from '../../../../../scripts/shared/enums/itineraryTransportationStationRole.js';
@@ -65,7 +66,7 @@ test('Test_BoardingStationNames_TestStations_ExpectOnboarding', () => {
       ItineraryTransportationStationRole.offboardingRoleValues = originalOff;
    });
 
-   const names = TransportationStationNameResolver.boardingStationNames({ name: 'Zoomobile' });
+   const names = TransportationStationNameResolver.boardingStationNames({ name: TestPlaces.transportation.ZOOMMOBILE });
 
    assert.deepEqual(names, [board]);
 });
@@ -92,7 +93,7 @@ test('Test_OffboardingStationNames_TestStations_ExpectOffboarding', () => {
       ItineraryTransportationStationRole.offboardingRoleValues = originalOff;
    });
 
-   const names = TransportationStationNameResolver.offboardingStationNames({ name: 'Zoomobile' });
+   const names = TransportationStationNameResolver.offboardingStationNames({ name: TestPlaces.transportation.ZOOMMOBILE });
 
    assert.deepEqual(names, [exit]);
 });
@@ -138,7 +139,7 @@ test('Test_FallbackStationNames_TestMainStation_ExpectHub', () => {
 
 
 test('Test_CreateStoredTransportationFromString_TestName_ExpectStored', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
 
    const stored = TransportationStationNameResolver.createStoredTransportationFromString(name);
 
@@ -162,7 +163,7 @@ test('Test_CreateStoredTransportationFromString_TestBlank_ExpectNull', () => {
 
 test('Test_CreateStoredTransportationFromObject_TestFields_ExpectStored', () => {
    const id = 'z1';
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const subtitle = 'Loop';
    const infoLink = 'https://example.com';
    const imageSrc = 'img.png';

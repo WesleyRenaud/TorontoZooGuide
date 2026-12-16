@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
@@ -30,9 +31,9 @@ from api.shared.enums import ItineraryAdjustmentType
 from api.shared.enums import ItineraryErrorType, Position
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
-AFRICAN_LION = 'African Lion'
-AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
 TIME_17_00 = DateValues.time_key_string( time( 17, 0 ) )
@@ -43,12 +44,12 @@ TIME_3_00_PM = DateValues.display_time_string( time( 15, 0 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
-TUNDRA_TREK = 'Tundra Trek'
-WILD_ENCOUNTER_AFRICA_MEETING_SPOT = 'Wild Encounter - Africa Meeting Spot'
+TUNDRA_TREK = TestPlaces.exhibits.TUNDRA_TREK
+WILD_ENCOUNTER_AFRICA_MEETING_SPOT = TestPlaces.encounters.WILD_ENCOUNTER_AFRICA_MEETING_SPOT
 
 TURTLE_TALK = 'Nile Soft-Shelled Turtle'
 RHINO_ENCOUNTER = 'Guardians of White Rhinos'
-PRE_OPEN_ENCOUNTER = 'African Rainforest'
+PRE_OPEN_ENCOUNTER = TestPlaces.exhibits.AFRICAN_RAINFOREST
 PRE_OPEN_ENCOUNTER_TIME = DateValues.display_time_string( time( 8, 45 ) )
 
 CONTROLLER_KWARGS = {
@@ -188,7 +189,7 @@ def Test_Commit_TestOverrideTrimsTalk_ExpectSavedWithTrimmedTalk(
       ],
       wild_encounters=[
          WildEncounterDiff(
-            name='Grizzly Bear',
+            name=TestPlaces.animals.GRIZZLY_BEAR,
             is_deleted=False,
             start_time=DateValues.display_time_string( time( 13, 0 ) ),
             end_time=DateValues.display_time_string( time( 13, 45 ) ),

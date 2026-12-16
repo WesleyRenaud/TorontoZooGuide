@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.accept_itinerary_provider import AcceptItineraryProvider
@@ -12,10 +13,10 @@ from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
-AFRICAN_LION = 'African Lion'
-AFRICAN_PENGUIN = 'African Penguin'
-AFRICA_SAVANNA = 'Africa Savanna'
-CONSERVATION_CAROUSEL = 'Conservation Carousel'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICAN_PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 SPOTTED_HYENA = 'Spotted Hyena'
 
 ACCEPT_ITINERARY_SCHEMA = """
@@ -214,12 +215,12 @@ def Test_AcceptItinerary_TestZeroLikelihoodAndDeletedItems_ExpectDeclinedRemoved
    carousel = CONSERVATION_CAROUSEL
    greenhouse = 'Greenhouse'
    deleted_talk = AFRICAN_LION
-   kept_talk = 'Amur Tiger'
+   kept_talk = TestPlaces.animals.AMUR_TIGER
    talk_start_time = DateValues.display_time_string( time( 10, 0 ) )
    talk_duration_minutes = 30
    kept_talk_start_time = DateValues.time_key_string( time( 11, 0 ) )
    kept_talk_duration_minutes = 30
-   deleted_encounter = 'African Rainforest'
+   deleted_encounter = TestPlaces.exhibits.AFRICAN_RAINFOREST
    kept_encounter = 'Kangaroo'
    encounter_start_time = DateValues.display_time_string( time( 14, 0 ) )
    encounter_duration_minutes = 45
@@ -332,9 +333,9 @@ def Test_AcceptItinerary_TestZeroLikelihoodAndDeletedItems_ExpectDeclinedRemoved
 def Test_AcceptItinerary_TestBelowMinLikelihoodAnimals_ExpectDeclinedRemoved(
       accept_itinerary_conn: sqlite3.Connection ) -> None:
    declined_species = SPOTTED_HYENA
-   kept_species = 'Masai Giraffe'
+   kept_species = TestPlaces.animals.MASAI_GIRAFFE
    exhibit = AFRICA_SAVANNA
-   enclosure_name = 'Giraffe House'
+   enclosure_name = TestPlaces.exhibits.GIRAFFE_HOUSE
    _insert_animal(
       accept_itinerary_conn,
       species=declined_species,

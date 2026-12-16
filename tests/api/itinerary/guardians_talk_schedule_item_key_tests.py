@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_guardians_talk_record import ItineraryGuardiansTalkRecord
@@ -66,7 +67,7 @@ def Test_FromWire_TestEmptyTime_ExpectNone() -> None:
 def Test_FromWire_TestEnclosure_ExpectEnclosureKept() -> None:
    start_time = TIME_10_00
    end_time = TIME_10_30
-   enclosure_name = 'Giraffe House'
+   enclosure_name = TestPlaces.exhibits.GIRAFFE_HOUSE
    wire = ScheduleItemKeySeparator.VALUE.join(
       [ GORILLA_TALK, start_time, end_time, enclosure_name ] )
    normalized_start = DateValues.normalize_schedule_time( start_time )
@@ -86,7 +87,7 @@ def Test_FromWire_TestEnclosure_ExpectEnclosureKept() -> None:
 def Test_FromWire_TestInvalidEnclosureEndTime_ExpectNone() -> None:
    start_time = TIME_10_00
    end_time = 'bad'
-   enclosure_name = 'Outdoor'
+   enclosure_name = TestPlaces.enclosures.OUTDOOR
    wire = ScheduleItemKeySeparator.VALUE.join(
       [ GORILLA_TALK, start_time, end_time, enclosure_name ] )
 
@@ -186,7 +187,7 @@ def Test_PostInit_TestInvalidEndTime_ExpectValueError() -> None:
 
 
 def Test_FromRow_TestEnclosure_ExpectEnclosureKept() -> None:
-   enclosure_name = 'Outdoor'
+   enclosure_name = TestPlaces.enclosures.OUTDOOR
    record = ItineraryGuardiansTalkRecord(
       talk_name=GORILLA_TALK,
       start_time=TIME_10_00,
@@ -246,7 +247,7 @@ def Test_Equality_TestNonKey_ExpectNotImplemented() -> None:
 
 def Test_ToWire_TestEnclosureWithoutEndTime_ExpectBlankEndSlot() -> None:
    start_time = TIME_10_00_AM
-   enclosure_name = 'Outdoor'
+   enclosure_name = TestPlaces.enclosures.OUTDOOR
    key = GuardiansTalkScheduleItemKey(
       name=GORILLA_TALK,
       start_time=start_time,

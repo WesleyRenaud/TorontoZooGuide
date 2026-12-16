@@ -2,12 +2,14 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
+
 from api.app_string_provider import AppStringProvider
 from api.restaurants.status.restaurant_status_builder import RestaurantStatusBuilder
 from api.shared.date_values import DateValues
 
 
-RESTAURANT_NAME = 'Africa Restaurant'
+RESTAURANT_NAME = TestPlaces.restaurants.AFRICA_RESTAURANT
 CLOSURE_START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 CLOSURE_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 CUSTOM_CLOSED_MESSAGE = 'Closed for maintenance.'

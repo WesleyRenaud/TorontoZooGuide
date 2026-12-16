@@ -3,12 +3,14 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.guardians.cancellations.guardians_talk_cancellation_builder import GuardiansTalkCancellationBuilder
 from api.shared.date_values import DateValues
 
 
-TALK_NAME = 'African Lion'
-TALK_LOCATION = 'Africa Savanna'
+TALK_NAME = TestPlaces.animals.AFRICAN_LION
+TALK_LOCATION = TestPlaces.exhibits.AFRICA_SAVANNA
 CANCELLATION_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 TALK_TIME = DateValues.display_time_string( time( 10, 0 ) )
 

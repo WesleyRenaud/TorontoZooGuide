@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -12,8 +13,8 @@ from tools.checks.check_report import CheckReport
 from tools.checks.exhibit_temporary_closure_checker import ExhibitTemporaryClosureChecker
 from tools.checks.website_page import WebsitePage
 
-AMERICAS_PAVILION = 'Americas Pavilion'
-CANADIAN_DOMAIN = 'Canadian Domain'
+AMERICAS_PAVILION = TestPlaces.exhibits.AMERICAS_PAVILION
+CANADIAN_DOMAIN = TestPlaces.exhibits.CANADIAN_DOMAIN
 DATE_2026_10_01 = DateValues.date_key_string( date( 2026, 10, 1 ) )
 DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
 DATE_2026_11_10 = DateValues.date_key_string( date( 2026, 11, 10 ) )
@@ -52,8 +53,8 @@ CREATE TABLE ExhibitStatus (
 NAMES = [
    AMERICAS_PAVILION,
    CANADIAN_DOMAIN,
-   'Eurasia Wilds',
-   'Tundra Trek',
+   TestPlaces.exhibits.EURASIA_WILDS,
+   TestPlaces.exhibits.TUNDRA_TREK,
 ]
 
 

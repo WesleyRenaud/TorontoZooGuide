@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -106,7 +107,7 @@ def insert_animal(
                OFF_DISPLAY_END, CLOSURE_UPDATE_TITLE, CLOSURE_UPDATE_START
             ) VALUES (?, ?, 1, 0, ?, ?, ?)
       """,
-      ( species, 'Indo-Malaya Pavilion', DATE_2026_11_20, title, start ),
+      ( species, TestPlaces.exhibits.INDO_MALAYA_PAVILION, DATE_2026_11_20, title, start ),
    )
    connection.commit()
    connection.close()

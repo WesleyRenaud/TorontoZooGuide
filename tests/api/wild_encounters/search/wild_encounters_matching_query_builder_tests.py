@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.models.wild_encounter import WildEncounter
 from api.wild_encounters.search.wild_encounters_matching_query_builder import WildEncountersMatchingQueryBuilder
 
 
-WILD_ENCOUNTER_NAME = 'African Rainforest'
+WILD_ENCOUNTER_NAME = TestPlaces.exhibits.AFRICAN_RAINFOREST
 OTHER_ENCOUNTER_NAME = 'Kangaroo'
 
 

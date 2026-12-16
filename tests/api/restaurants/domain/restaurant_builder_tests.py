@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
+
 from api.restaurants.data_access.restaurant_closure_record import RestaurantClosureRecord
 from api.restaurants.data_access.restaurant_record import RestaurantRecord
 from api.restaurants.data_access.restaurant_schedule_override_record import RestaurantScheduleOverrideRecord
@@ -16,7 +18,7 @@ from api.shared.peak_months import PeakMonths
 DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
 THE_AFRICA_RESTAURANT_IS_CLOSED_FOR_THE_SEASON = 'The Africa Restaurant is closed for the season.'
 
-RESTAURANT_NAME = 'Africa Restaurant'
+RESTAURANT_NAME = TestPlaces.restaurants.AFRICA_RESTAURANT
 OTHER_RESTAURANT_NAME = 'Beavertails'
 CUSTOM_CLOSED_MESSAGE = 'Closed for testing.'
 CLOSURE_OVERRIDE_MESSAGE = 'Closed this weekend.'

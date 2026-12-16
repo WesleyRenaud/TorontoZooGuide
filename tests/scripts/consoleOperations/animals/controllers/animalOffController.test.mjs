@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOperationsClient.js';
 import { ApiErrorMessageResolver } from '../../../../../scripts/consoleOperations/apiErrorMessageResolver.js';
 import { AnimalExhibitAutofillController } from '../../../../../scripts/consoleOperations/animals/controllers/animalExhibitAutofillController.js';
@@ -393,8 +394,8 @@ test('Test_CreateAnimalOffDisplayController_TestHideAndCancel_ExpectPanelHidden'
 test('Test_CreateAnimalOffDisplayForSeasonController_TestSubmitSuccess_ExpectSeasonPayloadAndStatus', async (t) => {
    const statuses = [];
    const payloads = [];
-   const species = 'Marabou Stork';
-   const exhibit = 'Africa Savanna';
+   const species = TestPlaces.animals.MARABOU_STORK;
+   const exhibit = TestPlaces.exhibits.AFRICA_SAVANNA;
    const viewingScopes = ['White Rhino Viewing'];
    const startDate = VisitDateValidator.isoDateString(2026, 10, 5);
    const originals = _installBaseStubs({ statuses, viewingScopes });

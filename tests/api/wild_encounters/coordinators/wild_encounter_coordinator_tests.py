@@ -5,6 +5,7 @@ from datetime import date
 from datetime import time
 from typing import cast
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_wild_encounter_record import ItineraryWildEncounterRecord
@@ -40,7 +41,7 @@ DATE_2026_09_16 = DateValues.date_key_string( date( 2026, 9, 16 ) )
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_3_00_PM = DateValues.display_time_string( time( 15, 0 ) )
 
-WILD_ENCOUNTER_NAME = 'African Rainforest'
+WILD_ENCOUNTER_NAME = TestPlaces.exhibits.AFRICAN_RAINFOREST
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 ENCOUNTER_TIME = DateValues.display_time_string( time( 14, 0 ) )

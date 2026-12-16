@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ItineraryDraftModel } from '../../../scripts/itinerary/itineraryDraftModel.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
@@ -71,7 +72,7 @@ test('Test_NormalizeItineraryTime_TestNumber_ExpectEmpty', () => {
 
 
 test('Test_CloneItineraryItems_TestArray_ExpectShallowCopy', () => {
-   const items = [{ name: 'Zoomobile' }];
+   const items = [{ name: TestPlaces.transportation.ZOOMMOBILE }];
 
    const cloned = ItineraryDraftModel.cloneItineraryItems(items);
 

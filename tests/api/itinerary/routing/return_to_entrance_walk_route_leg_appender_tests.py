@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.routing.itinerary_stop import ENTRANCE_ITEM_KEY
@@ -48,7 +49,7 @@ ENTRANCE_ANCHOR = WalkRouteAnchor(
 
 LION_ITEM_KEY = ViewingSpotNameKey.wire(
    species='Lion',
-   exhibit='Africa Savanna' )
+   exhibit=TestPlaces.exhibits.AFRICA_SAVANNA )
 
 
 def Test_Append_TestAlreadyAtEntrance_ExpectNoLegAppended() -> None:

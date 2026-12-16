@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.itinerary.scheduling.core.guest_item_schedule_status_checker import GuestItemScheduleStatusChecker
 from api.models import Animal
@@ -11,8 +13,8 @@ from api.models import Itinerary
 from api.models import ItineraryTransportation
 from api.shared.date_values import DateValues
 
-AFRICA_SAVANNA = 'Africa Savanna'
-CONSERVATION_CAROUSEL = 'Conservation Carousel'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
 
 VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 20 ) )
@@ -20,15 +22,15 @@ ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
 DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 
 SCHEDULED_LION = Animal(
-   species='African Lion',
+   species=TestPlaces.animals.AFRICAN_LION,
    exhibit=AFRICA_SAVANNA,
    start_time=DateValues.display_time_string( time( 10, 0 ) ),
    end_time=TIME_10_30_AM,
 )
 
 UNSCHEDULED_CHEETAH = Animal(
-   species='Cheetah',
-   exhibit='Indo-Malaya Outdoor',
+   species=TestPlaces.animals.CHEETAH,
+   exhibit=TestPlaces.exhibits.INDO_MALAYA_OUTDOOR,
 )
 
 UNSCHEDULED_CAROUSEL = Attraction(
@@ -44,27 +46,27 @@ SCHEDULED_CAROUSEL = Attraction(
 )
 
 UNSCHEDULED_ZOOMOBILE = ItineraryTransportation(
-   name='Zoomobile',
+   name=TestPlaces.transportation.ZOOMMOBILE,
    added_as_attraction=True,
 )
 
 BULK_EVALUATED_ZOOMOBILE = ItineraryTransportation(
-   name='Zoomobile',
+   name=TestPlaces.transportation.ZOOMMOBILE,
    added_as_attraction=False,
    bulk_transit_evaluated=True,
 )
 
 SCHEDULED_ZOOMOBILE = ItineraryTransportation(
-   name='Zoomobile',
+   name=TestPlaces.transportation.ZOOMMOBILE,
    added_as_attraction=True,
    start_time=DateValues.display_time_string( time( 11, 30 ) ),
    end_time=DateValues.display_time_string( time( 12, 45 ) ),
 )
 
 SCHEDULED_PENGUIN = Animal(
-   species='African Penguin',
+   species=TestPlaces.animals.AFRICAN_PENGUIN,
    exhibit=AFRICA_SAVANNA,
-   enclosure_name='Outdoor',
+   enclosure_name=TestPlaces.enclosures.OUTDOOR,
    start_time=TIME_10_30_AM,
    end_time=DateValues.display_time_string( time( 10, 35 ) ),
 )
@@ -136,9 +138,9 @@ def Test_HasUnscheduledGuestItems_TestFullyScheduledGuestItems_ExpectFalse() -> 
 
 def Test_HasUnscheduledGuestItems_TestTransportationOnlyAnimal_ExpectFalse() -> None:
    giraffe = Animal(
-      species='Masai Giraffe',
+      species=TestPlaces.animals.MASAI_GIRAFFE,
       exhibit=AFRICA_SAVANNA,
-      enclosure_name='Outdoor',
+      enclosure_name=TestPlaces.enclosures.OUTDOOR,
       added_by_transportation=True )
    itinerary = _itinerary(
       animals=[

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { afterEach, beforeEach } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { CreateScheduledOccurrenceSelector } from '../../../../scripts/itinerary/selectors/createScheduledOccurrenceSelector.js';
 import { StoredSelectionNormalizer } from '../../../../scripts/itinerary/selectors/base/storedSelectionNormalizer.js';
 import { ScheduledOccurrencePresenter } from '../../../../scripts/itinerary/scheduledOccurrencePresenter.js';
@@ -24,7 +25,7 @@ import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
-const AMERICAS_PAVILION = 'Americas Pavilion';
+const AMERICAS_PAVILION = TestPlaces.exhibits.AMERICAS_PAVILION;
 const NEW_WORLD_PRIMATES = 'New World Primates';
 const TIME_11_30_AM = ZooClockTimeHelper.displayString(11, 30);
 const TIME_12_00_PM = ZooClockTimeHelper.displayString(12, 0);

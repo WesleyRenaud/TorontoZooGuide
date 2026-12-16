@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from unittest.mock import MagicMock
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.walk_graph.data_access.enclosure_viewing_walk_node_provider import EnclosureViewingWalkNodeProvider
@@ -12,12 +13,12 @@ from api.walk_graph.viewing_spot_walk_node_id_resolver import ViewingSpotWalkNod
 
 ALDABRA_TORTOISE = 'Aldabra Tortoise'
 
-AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
+AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
 
 TORTOISE_OUTDOOR: EnclosureViewingWalkNode = {
    'species': ALDABRA_TORTOISE,
    'exhibit': AFRICAN_RAINFOREST_PAVILION,
-   'enclosure_type': 'Outdoor',
+   'enclosure_type': TestPlaces.enclosures.OUTDOOR,
    'x': 47.091,
    'y': 66.261,
    'walk_node_id': 'v-9001',
@@ -30,8 +31,8 @@ ENCLOSURE_VIEWING_ROWS = [
    {
       'species': ALDABRA_TORTOISE,
       'exhibit': AFRICAN_RAINFOREST_PAVILION,
-      'name': 'Outdoor',
-      'enclosure_type': 'Outdoor',
+      'name': TestPlaces.enclosures.OUTDOOR,
+      'enclosure_type': TestPlaces.enclosures.OUTDOOR,
       'x_coord': 47.091,
       'y_coord': 66.261,
    },
@@ -64,7 +65,7 @@ def Test_Resolve_TestOutdoorEnclosureName_ExpectWalkNodeId(
    result = ViewingSpotWalkNodeIdResolver.resolve(
       ALDABRA_TORTOISE,
       AFRICAN_RAINFOREST_PAVILION,
-      'Outdoor' )
+      TestPlaces.enclosures.OUTDOOR )
 
    assert result == 'v-9001'
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { AnimalDisplayStatusControllerFactory } from '../../../../scripts/consoleOperations/forms/animalDisplayStatusControllerFactory.js';
 import { AnimalViewingScopeController } from '../../../../scripts/consoleOperations/animals/controllers/animalViewingScopeController.js';
 import { ApiErrorMessageResolver } from '../../../../scripts/consoleOperations/apiErrorMessageResolver.js';
@@ -14,8 +15,8 @@ import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICA_SAVANNA = 'Africa Savanna';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
 const BAD_DATES = 'bad dates';
 const MALE_HERD = 'Male Herd';
 const MUTATION_FAILED = 'mutation failed';

@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.wild_encounters.data_access.wild_encounter_meeting_spot_loop_pin_provider import WildEncounterMeetingSpotLoopPinProvider
 from api.wild_encounters.data_access.wild_encounter_meeting_spot_loop_pin_record import WildEncounterMeetingSpotLoopPinRecord
 
-KANGAROO_SPOT = 'Wild Encounter - Eurasia Meeting Spot'
+KANGAROO_SPOT = TestPlaces.encounters.WILD_ENCOUNTER_EURASIA_MEETING_SPOT
 OTTER_SPOT = 'Wild Encounter - Americas Meeting Spot'
 UNPINNED_SPOT = 'Wild Encounter - Unpinned Meeting Spot'
 EURASIA_LOOP = 'eurasia'
@@ -51,7 +52,7 @@ def _insert_meeting_spot(
             )
             VALUES ( ?, ?, ?, ?, ?, ? );
       """,
-      ( name, 1.0, 2.0, loop_id, loop_viewing_spot_index, 'Eurasia Wilds' ),
+      ( name, 1.0, 2.0, loop_id, loop_viewing_spot_index, TestPlaces.exhibits.EURASIA_WILDS ),
    )
 
 def Test_FetchMeetingSpotLoopPinsByName_TestEmpty_ExpectEmptyDict(

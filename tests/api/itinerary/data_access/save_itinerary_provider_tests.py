@@ -5,6 +5,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.save_itinerary_provider import SaveItineraryProvider
@@ -21,7 +22,7 @@ from api.shared.enums import ItineraryEventType
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
-MASAI_GIRAFFE = 'Masai Giraffe'
+MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE
 TIME_10_00 = DateValues.time_key_string( time( 10, 0 ) )
 TIME_11_00 = DateValues.time_key_string( time( 11, 0 ) )
 TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
@@ -40,9 +41,9 @@ ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
 DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 AFRICA = 'Africa'
 AMERICAS = 'Americas'
-CAROUSEL = 'Conservation Carousel'
-LION = 'African Lion'
-SAVANNA = 'Africa Savanna'
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
+LION = TestPlaces.animals.AFRICAN_LION
+SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 SAVE_PROVIDER_SCHEMA = """
 CREATE TABLE ItineraryDate (
    ITINERARY_DATE       TEXT,
@@ -164,7 +165,7 @@ def _empty_validated() -> ValidatedItinerary:
 
 def Test_SaveItineraryWildEncounters_Test24HourStartTime_ExpectDisplayFormat(
       save_provider_conn: sqlite3.Connection ) -> None:
-   encounter_name = 'Grizzly Bear'
+   encounter_name = TestPlaces.animals.GRIZZLY_BEAR
    start_time = DateValues.time_key_string( time( 13, 0 ) )
    duration_minutes = 45
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
@@ -174,7 +175,7 @@ def Test_SaveItineraryWildEncounters_Test24HourStartTime_ExpectDisplayFormat(
          is_deleted=False,
          start_time=start_time,
          end_time=end_time,
-         meeting_spot='Americas Pavilion',
+         meeting_spot=TestPlaces.exhibits.AMERICAS_PAVILION,
          link='https://example.com/grizzly' ),
    ]
    cur = save_provider_conn.cursor()
@@ -238,7 +239,7 @@ def Test_SaveItineraryWildEncounters_TestKangarooAt330Pm_ExpectPersistedActiveRo
          is_deleted=False,
          start_time=KANGAROO_ENCOUNTER_TIME,
          end_time=KANGAROO_END_TIME,
-         meeting_spot='Wild Encounter - Eurasia Meeting Spot',
+         meeting_spot=TestPlaces.encounters.WILD_ENCOUNTER_EURASIA_MEETING_SPOT,
          link='https://example.test/kangaroo' ),
    ]
    cur = save_provider_conn.cursor()
@@ -264,7 +265,7 @@ def Test_SaveItineraryWildEncounters_TestKangarooAt330Pm_ExpectPersistedActiveRo
 
 def Test_SaveItineraryWildEncounters_TestScheduledEncounter_ExpectDisplayFormat(
       save_provider_conn: sqlite3.Connection ) -> None:
-   encounter_name = 'African Rainforest'
+   encounter_name = TestPlaces.exhibits.AFRICAN_RAINFOREST
    start_time = DateValues.time_key_string( time( 14, 0 ) )
    duration_minutes = 45
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
@@ -395,7 +396,7 @@ def Test_SaveItineraryDate_TestVisitWindow_ExpectPersistedRow(
 
 def Test_SaveItineraryAnimals_TestScheduledAnimal_ExpectPersistedRow(
       save_provider_conn: sqlite3.Connection ) -> None:
-   enclosure_name = 'Outdoor'
+   enclosure_name = TestPlaces.enclosures.OUTDOOR
    start_time = TIME_10_00
    duration_minutes = 8
    end_time = DateValues.add_minutes_to_time( start_time, duration_minutes )
@@ -441,7 +442,7 @@ def Test_SaveItineraryAnimals_TestScheduledAnimal_ExpectPersistedRow(
 def Test_SaveValidatedItinerary_TestExistingTransportationAnimal_ExpectPromotedToGuest(
       save_provider_conn: sqlite3.Connection ) -> None:
    species = MASAI_GIRAFFE
-   enclosure_name = 'Outdoor'
+   enclosure_name = TestPlaces.enclosures.OUTDOOR
    old_likelihood = 80
    new_likelihood = 65
    start_time = TIME_10_00
@@ -513,7 +514,7 @@ def Test_SaveItineraryAnimals_TestUnrelatedTransportationAnimal_ExpectUnrelatedR
             )
             VALUES ( ?, ?, ?, ?, ? );
       """,
-      ( MASAI_GIRAFFE, SAVANNA, 'Outdoor', 80, 1 ) )
+      ( MASAI_GIRAFFE, SAVANNA, TestPlaces.enclosures.OUTDOOR, 80, 1 ) )
    save_provider_conn.commit()
 
    cur = save_provider_conn.cursor()
@@ -523,7 +524,7 @@ def Test_SaveItineraryAnimals_TestUnrelatedTransportationAnimal_ExpectUnrelatedR
          AnimalDiff(
             species=LION,
             exhibit=SAVANNA,
-            enclosure_name='Outdoor',
+            enclosure_name=TestPlaces.enclosures.OUTDOOR,
             old_likelihood=None,
             new_likelihood=100,
             is_added=True,
@@ -541,7 +542,7 @@ def Test_SaveItineraryAnimals_TestUnrelatedTransportationAnimal_ExpectUnrelatedR
               AND EXHIBIT = ?
               AND ENCLOSURE_NAME = ?;
       """,
-      ( MASAI_GIRAFFE, SAVANNA, 'Outdoor' ),
+      ( MASAI_GIRAFFE, SAVANNA, TestPlaces.enclosures.OUTDOOR ),
    ).fetchone()
 
    lion_row = save_provider_conn.execute(

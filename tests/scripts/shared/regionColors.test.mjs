@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ScheduledTimelineView } from '../../../scripts/itinerary/panel/components/scheduledTimelineView.js';
 import { RegionColors } from '../../../scripts/shared/regionColors.js';
 import {
@@ -8,8 +9,8 @@ import {
    installPanelRowsTestHooks,
 } from '../helpers/panelRowsTestSetup.mjs';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICA_SAVANNA = 'Africa Savanna';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
 const FRONT_COURTYARD = 'Front Courtyard';
 const WILDLIFE_SCIENCE_CAMPUS = 'Wildlife Science Campus';
 
@@ -26,7 +27,7 @@ test('Test_ResolveRegionNameForExhibit_TestAfricaSavanna_ExpectAfrica', () => {
 
 
 test('Test_ResolveRegionNameForExhibit_TestAmericasRuins_ExpectAmericas', () => {
-   const exhibit = 'Americas Outdoor Mayan Temple Ruins';
+   const exhibit = TestPlaces.exhibits.AMERICAS_OUTDOOR_MAYAN_TEMPLE_RUINS;
 
    const region = RegionColors.resolveRegionNameForExhibit(exhibit);
 
@@ -35,7 +36,7 @@ test('Test_ResolveRegionNameForExhibit_TestAmericasRuins_ExpectAmericas', () => 
 
 
 test('Test_ResolveRegionNameForExhibit_TestKidsZoo_ExpectDiscoveryZone', () => {
-   const exhibit = 'Kids Zoo';
+   const exhibit = TestPlaces.exhibits.KIDS_ZOO;
 
    const region = RegionColors.resolveRegionNameForExhibit(exhibit);
 
@@ -98,7 +99,7 @@ test('Test_ResolveRegionColorSlug_TestBlank_ExpectEmpty', () => {
 
 
 test('Test_ResolveRegionColorSlugForExhibit_TestCanadianDomain_ExpectSlug', () => {
-   const exhibit = 'Canadian Domain';
+   const exhibit = TestPlaces.exhibits.CANADIAN_DOMAIN;
 
    const slug = RegionColors.resolveRegionColorSlugForExhibit(exhibit);
 
@@ -140,7 +141,7 @@ test('Test_ResolveRegionColorSlugForScheduledItem_TestExhibit_ExpectSlug', () =>
 test('Test_ResolveRegionColorSlugForScheduledItem_TestFrontCourtyard_ExpectSlug', () => {
    const region = FRONT_COURTYARD;
    const item = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       region,
    };
 
@@ -164,7 +165,7 @@ test('Test_ResolveRegionColorSlugForScheduledItem_TestWildlifeCampus_ExpectSlug'
 
 
 test('Test_ResolveRegionColorSlugForScheduledItem_TestLocation_ExpectSlug', () => {
-   const location = 'Australasia Pavilion';
+   const location = TestPlaces.exhibits.AUSTRALASIA_PAVILION;
    const item = {
       name: 'Komodo Dragon',
       location,

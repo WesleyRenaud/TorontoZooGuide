@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.wild_encounters.domain.wild_encounter_name_filter import WildEncounterNameFilter
 
-AFRICAN_RAINFOREST = 'African Rainforest'
+AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST
 
 def Test_ShouldReturnEmpty_TestBlankName_ExpectTrue() -> None:
    name = ''

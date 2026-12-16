@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
@@ -23,9 +24,9 @@ from api.shared.enums import ItineraryErrorType
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
-AFRICAN_LION = 'African Lion'
-AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 DATE_2026_06_14 = DateValues.date_key_string( date( 2026, 6, 14 ) )
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 SLENDER_TAILED_MEERKAT = 'Slender-Tailed Meerkat'

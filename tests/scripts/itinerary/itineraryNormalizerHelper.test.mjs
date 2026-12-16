@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ItineraryNormalizerHelper } from '../../../scripts/itinerary/itineraryNormalizerHelper.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
@@ -33,11 +34,11 @@ test('Test_NormalizeItinerarySource_TestCollections_ExpectNormalizedItems', () =
    const arrivalTime = ZooClockTimeHelper.timeKeyString(9, 0);
    const departureTime = ZooClockTimeHelper.timeKeyString(17, 0);
    const exhibit = 'African Savanna';
-   const species = 'African Lion';
-   const attraction = 'Conservation Carousel';
-   const talkName = 'Lion Talk';
-   const wildEncounter = 'Red Panda';
-   const transportation = 'Zoomobile';
+   const species = TestPlaces.animals.AFRICAN_LION;
+   const attraction = TestPlaces.attractions.CONSERVATION_CAROUSEL;
+   const talkName = TestPlaces.talks.LION_TALK;
+   const wildEncounter = TestPlaces.animals.RED_PANDA;
+   const transportation = TestPlaces.transportation.ZOOMMOBILE;
    const station = 'Main Station';
    const eventType = 'arrival';
    const source = {

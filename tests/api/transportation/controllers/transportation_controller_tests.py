@@ -8,6 +8,7 @@ from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
 from api_test_support.post_handler import response_json
 from api_test_support.stub_transportation_coordinator import StubTransportationCoordinator
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api import database_connection_provider as connection
@@ -25,7 +26,7 @@ from api.transportation.coordinators.transportation_coordinator import Transport
 from api.types import Types
 
 
-STATION_NAME = 'Africa Zoomobile Station'
+STATION_NAME = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
 ROUTE_NAME = 'summer'
 VISIT_MONTH = 'June'
 VISIT_DAY = 15

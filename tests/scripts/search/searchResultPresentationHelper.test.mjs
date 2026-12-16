@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { SearchResultPresentationHelper } from '../../../scripts/search/searchResultPresentationHelper.js';
 
 
 test('Test_BuildNamedResultPresentation_TestNamedRow_ExpectTitle', () => {
    const fallbackTitle = 'Fallback';
-   const name = 'Lion Talk';
+   const name = TestPlaces.talks.LION_TALK;
    const presentation = SearchResultPresentationHelper.buildNamedResultPresentation(
       fallbackTitle,
       (row) => row.location

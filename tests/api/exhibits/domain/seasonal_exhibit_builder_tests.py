@@ -2,15 +2,17 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
+
 from api.exhibits.data_access.exhibit_closure_record import ExhibitClosureRecord
 from api.exhibits.domain.seasonal_exhibit import SeasonalExhibit
 from api.exhibits.domain.seasonal_exhibit_builder import SeasonalExhibitBuilder
 from api.shared.date_values import DateValues
 
-AFRICA_SAVANNA = 'Africa Savanna'
-TUNDRA_TREK = 'Tundra Trek'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+TUNDRA_TREK = TestPlaces.exhibits.TUNDRA_TREK
 
-KIDS_ZOO = 'Kids Zoo'
+KIDS_ZOO = TestPlaces.exhibits.KIDS_ZOO
 
 
 def Test_Build_TestClosures_ExpectExhibitNameStatusAndDates() -> None:

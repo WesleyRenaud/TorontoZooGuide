@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { WizardSaveIssuesFragment } from '../../../../scripts/itinerary/wizard/wizardSaveIssuesFragment.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
@@ -11,11 +12,11 @@ const TIME_13_00 = ZooClockTimeHelper.timeKeyString(13, 0);
 const TIME_13_45 = ZooClockTimeHelper.timeKeyString(13, 45);
 const savedItinerary = {
    date: VisitDateValidator.isoDateString(2026, 6, 15),
-   animals: [{ species: 'African Lion', exhibit: 'Africa Savanna' }],
+   animals: [{ species: TestPlaces.animals.AFRICAN_LION, exhibit: TestPlaces.exhibits.AFRICA_SAVANNA }],
    saveIssues: [{
       type: 'wildEncounterTimeConflict',
       items: [{
-         name: 'From Howls to Honks',
+         name: TestPlaces.encounters.FROM_HOWLS_TO_HONKS,
          start_time: TIME_13_00,
          end_time: TIME_13_45,
       }],
@@ -23,7 +24,7 @@ const savedItinerary = {
 };
 
 const selectedEncounter = {
-   name: 'From Howls to Honks',
+   name: TestPlaces.encounters.FROM_HOWLS_TO_HONKS,
    start_time: TIME_13_00,
    end_time: TIME_13_45,
 };

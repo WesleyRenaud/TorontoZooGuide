@@ -2,16 +2,18 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
 from api.models.wild_encounter import WildEncounter
 from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.wild_encounters.itinerary.wild_encounter_itinerary_validator import WildEncounterItineraryValidator
 
-AFRICAN_RAINFOREST = 'African Rainforest'
+AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST
 TIME_8_45_AM = DateValues.display_time_string( time( 8, 45 ) )
-WILD_ENCOUNTER_AFRICA_MEETING_SPOT = 'Wild Encounter - Africa Meeting Spot'
-WILD_ENCOUNTER_EURASIA_MEETING_SPOT = 'Wild Encounter - Eurasia Meeting Spot'
+WILD_ENCOUNTER_AFRICA_MEETING_SPOT = TestPlaces.encounters.WILD_ENCOUNTER_AFRICA_MEETING_SPOT
+WILD_ENCOUNTER_EURASIA_MEETING_SPOT = TestPlaces.encounters.WILD_ENCOUNTER_EURASIA_MEETING_SPOT
 
 KANGAROO_ENCOUNTER_TIME = DateValues.display_time_string( time( 15, 30 ) )
 

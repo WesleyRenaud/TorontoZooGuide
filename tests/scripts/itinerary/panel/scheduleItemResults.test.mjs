@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ScheduleItemResults } from '../../../../scripts/itinerary/panel/scheduleItemResults.js';
 import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
@@ -12,9 +13,9 @@ import {
    teardownDocument,
 } from '../../helpers/domMock.mjs';
 
-const AMUR_TIGER = 'Amur Tiger';
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
-const EURASIA_WILDS = 'Eurasia Wilds';
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
+const EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS;
 const NO_MATCHING_ITEMS = 'No matching items';
 
 function _findSelectButton(row) {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { RegionSelector } from '../../../../scripts/itinerary/selectors/regionSelector.js';
 import { RegionSelectorView } from '../../../../scripts/itinerary/selectors/regionSelectorView.js';
 import { RegionStore } from '../../../../scripts/itinerary/selectors/regionSelector/regionStore.js';
@@ -14,8 +15,8 @@ import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
 import { clickExhibitToggle, clickRegionToggle } from '../../helpers/regionSelectorDom.mjs';
 import { mockRegionSelectorFetch } from '../../helpers/fetchMock.mjs';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICA_SAVANNA = 'Africa Savanna';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
 
 async function _flushAsyncWork() {
    await new Promise((resolve) => {
@@ -64,7 +65,7 @@ test('Test_CreateItineraryRegionSelectorController_TestUnchangedExhibits_ExpectS
 
 test('Test_CreateItineraryRegionSelectorController_TestReselectExhibit_ExpectRebuild', async () => {
    const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
-   const penguin = { species: 'African Penguin', exhibit: AFRICA_SAVANNA };
+   const penguin = { species: TestPlaces.animals.AFRICAN_PENGUIN, exhibit: AFRICA_SAVANNA };
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion]));
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([lion.exhibit]));
    globalThis.fetch = mockRegionSelectorFetch({
@@ -154,7 +155,7 @@ test('Test_Prev_TestToggledExhibit_ExpectRebuiltAnimals', async () => {
    const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const beaver = {
       species: 'American Beaver',
-      exhibit: 'Americas Outdoor Mayan Temple Ruins',
+      exhibit: TestPlaces.exhibits.AMERICAS_OUTDOOR_MAYAN_TEMPLE_RUINS,
    };
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion]));
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([lion.exhibit]));

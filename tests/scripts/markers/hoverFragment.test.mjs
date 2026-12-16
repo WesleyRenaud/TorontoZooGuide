@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test, { afterEach, beforeEach } from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { HoverFragment } from '../../../scripts/markers/hoverFragment.js';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 function _installTooltipUnit() {
    globalThis.document = {

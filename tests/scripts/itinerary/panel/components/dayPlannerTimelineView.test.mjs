@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { DayPlannerTimelineView } from '../../../../../scripts/itinerary/panel/components/dayPlannerTimelineView.js';
 import { DayPlannerScheduledPillOptions } from '../../../../../scripts/itinerary/panel/components/dayPlannerScheduledPillOptions.js';
 import { DayPlannerTimelinePillAppender } from '../../../../../scripts/itinerary/panel/components/dayPlannerTimelinePillAppender.js';
@@ -16,8 +17,8 @@ import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 
-const AFRICAN_LION = 'African Lion';
-const AMUR_TIGER = 'Amur Tiger';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
 
 installDomTestHooks();
 
@@ -259,7 +260,7 @@ test('Test_ResolveRenderGroupLabelClick_TestAttraction_ExpectNull', () => {
    const attraction = {
       items: [{
          scheduleItemKind: ScheduleItemKind.ATTRACTION.itemType,
-         item: { name: 'Conservation Carousel' },
+         item: { name: TestPlaces.attractions.CONSERVATION_CAROUSEL },
       }],
    };
 
@@ -451,7 +452,7 @@ test('Test_AppendScheduledItems_TestTalkLocation_ExpectAustralasiaColor', () => 
    const row = _makeEventCardRow();
    const item = {
       name: 'Komodo Dragon',
-      location: 'Australasia Pavilion',
+      location: TestPlaces.exhibits.AUSTRALASIA_PAVILION,
    };
 
    DayPlannerTimelineView.appendScheduledItems(gridLine, [{

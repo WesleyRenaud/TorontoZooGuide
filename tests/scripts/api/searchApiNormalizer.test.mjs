@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { SearchApiNormalizer } from '../../../scripts/api/searchApiNormalizer.js';
 import { ValueNormalizer } from '../../../scripts/api/valueNormalizer.js';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 
 test('Test_NormalizeAttractionRow_TestFlagsAndTimes_ExpectNormalized', () => {
-   const name = 'Conservation Carousel';
+   const name = TestPlaces.attractions.CONSERVATION_CAROUSEL;
    const freeWithAdmission = true;
    const isClosed = false;
    const isAlsoTransportation = true;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { AssetKeyNormalizer } from '../../../scripts/assets/assetKeyNormalizer.js';
 import { TransportationRouteControlsBuilder } from '../../../scripts/map/transportationRouteControlsBuilder.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
@@ -11,7 +12,7 @@ installDomTestHooks();
 
 
 test('Test_RadioGroupName_TestTransportation_ExpectNormalized', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
 
    const groupName = TransportationRouteControlsBuilder.radioGroupName(name);
 

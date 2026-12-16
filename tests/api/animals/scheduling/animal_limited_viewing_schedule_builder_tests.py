@@ -3,13 +3,15 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.animals.scheduling.animal_limited_viewing_schedule_builder import AnimalLimitedViewingScheduleBuilder
 from api.app_string_provider import AppStringProvider
 from api.shared.calendar_dates import DateValues
 
 
-SPECIES = 'Western Lowland Gorilla'
-EXHIBIT = 'African Rainforest Pavilion'
+SPECIES = TestPlaces.animals.WESTERN_LOWLAND_GORILLA
+EXHIBIT = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 DAILY_START_TIME = DateValues.time_key_string( time( 10, 0 ) )

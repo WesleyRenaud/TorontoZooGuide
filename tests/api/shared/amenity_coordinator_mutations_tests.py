@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
+
 from api.restaurants.scheduling.restaurant_opening_schedule import RestaurantOpeningSchedule
 from api.restaurants.scheduling.restaurant_schedule_override import RestaurantScheduleOverride
 from api.shared.amenity_coordinator_mutations import AmenityCoordinatorMutations
@@ -9,7 +11,7 @@ from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
 
-AMENITY_NAME = 'Africa Restaurant'
+AMENITY_NAME = TestPlaces.restaurants.AFRICA_RESTAURANT
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Closed for testing.'

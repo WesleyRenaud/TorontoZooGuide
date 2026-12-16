@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { MarkerHelper } from '../../../scripts/markers/markerHelper.js';
 import { MarkerTypeRenderer } from '../../../scripts/markers/markerTypeRenderer.js';
 import { MarkerVisualHelper } from '../../../scripts/markers/markerVisualHelper.js';
@@ -8,7 +9,7 @@ import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 test('Test_ApplyMarkerVisual_TestMissingMarker_ExpectNoOp', () => {
    const originalReset = MarkerVisualHelper.resetMarkerVisual;

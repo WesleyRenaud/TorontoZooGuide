@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_exhibit_provider import ItineraryExhibitProvider
 from api.itinerary.data_access.itinerary_save_input_mapper import ItinerarySaveInputMapper
 
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
 EXHIBIT_PROVIDER_SCHEMA = """
 CREATE TABLE ItineraryExhibit (
@@ -51,7 +52,7 @@ def Test_SaveItineraryExhibits_TestSelectedExhibits_ExpectPersistedRows(
 def Test_FetchItineraryExhibits_TestSavedExhibits_ExpectOrderedNames(
       exhibit_provider_conn: sqlite3.Connection ) -> None:
    selected_exhibits = [
-      'Americas Outdoor Mayan Temple Ruins',
+      TestPlaces.exhibits.AMERICAS_OUTDOOR_MAYAN_TEMPLE_RUINS,
       AFRICA_SAVANNA,
    ]
    cur = exhibit_provider_conn.cursor()

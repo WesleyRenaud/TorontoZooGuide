@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { AttractionHoursController } from '../../../../../scripts/consoleOperations/attractions/controllers/attractionHoursController.js';
 import { OpeningScheduleChecker } from '../../../../../scripts/consoleOperations/forms/openingScheduleChecker.js';
 import { OpeningScheduleOverlapFragment } from '../../../../../scripts/consoleOperations/forms/openingScheduleOverlapFragment.js';
@@ -12,7 +13,7 @@ import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 const DATE_2026_07_29 = VisitDateValidator.isoDateString(2026, 7, 29);
 const DATE_2026_09_07 = VisitDateValidator.isoDateString(2026, 9, 7);
 const DATE_2026_10_25 = VisitDateValidator.isoDateString(2026, 10, 25);

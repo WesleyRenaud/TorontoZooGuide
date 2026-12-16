@@ -2,13 +2,15 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.models.attraction_diff import AttractionDiff
 from api.shared.date_values import DateValues
 
 
 def Test_ToDict_TestFields_ExpectFrontendShape() -> None:
    diff = AttractionDiff(
-      name='Conservation Carousel',
+      name=TestPlaces.attractions.CONSERVATION_CAROUSEL,
       old_likelihood=70,
       new_likelihood=50,
       start_time=DateValues.display_time_string( time( 11, 0 ) ),

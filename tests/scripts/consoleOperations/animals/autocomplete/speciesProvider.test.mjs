@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { AnimalsClient } from '../../../../../scripts/api/animalsClient.js';
 import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOperationsClient.js';
 import { SpeciesProvider } from '../../../../../scripts/consoleOperations/animals/autocomplete/speciesProvider.js';
@@ -8,8 +9,8 @@ import { SpeciesSourceNormalizer } from '../../../../../scripts/consoleOperation
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
-const AFRICA_SAVANNA = 'Africa Savanna';
-const MARABOU_STORK = 'Marabou Stork';
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const MARABOU_STORK = TestPlaces.animals.MARABOU_STORK;
 
 test('Test_CreateAnimalSpeciesSource_TestEmptyExhibit_ExpectCachedAllSpecies', async () => {
    const lion = 'Lion';

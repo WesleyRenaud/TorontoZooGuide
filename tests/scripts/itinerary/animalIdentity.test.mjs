@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { AnimalIdentity } from '../../../scripts/itinerary/animalIdentity.js';
 import { ScheduleItemKeySeparator } from '../../../scripts/itinerary/scheduleItemKeySeparator.js';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICAN_PENGUIN = 'African Penguin';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const GIRAFFE_HOUSE = 'Giraffe House';
-const MASAI_GIRAFFE = 'Masai Giraffe';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICAN_PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const GIRAFFE_HOUSE = TestPlaces.exhibits.GIRAFFE_HOUSE;
+const MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE;
 
 test('Test_NormalizeAnimalIdentityFields_TestWhitespace_ExpectTrimmed', () => {
    const species = AFRICAN_LION;

@@ -2,11 +2,13 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.guardians.scheduling.guardians_talk_day_schedule_finder import GuardiansTalkDayScheduleFinder
 from api.models.guardians_talk import GuardiansTalk
 from api.shared.date_values import DateValues
 
-AFRICAN_LION = 'African Lion'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
 
 STATION_COORD = 0.0
 TALK_TIME = DateValues.display_time_string( time( 10, 0 ) )
@@ -20,7 +22,7 @@ def _talk(
       enclosure_name: str | None = None ) -> GuardiansTalk:
    return GuardiansTalk(
       name=name,
-      location='Africa Savanna',
+      location=TestPlaces.exhibits.AFRICA_SAVANNA,
       x_coord=STATION_COORD,
       y_coord=STATION_COORD,
       start_time=start_time,
@@ -79,14 +81,14 @@ def Test_FindOnDaySchedule_TestWrongStartTime_ExpectNone() -> None:
 
 
 def Test_FindOnDaySchedule_TestDifferentEnclosure_ExpectNone() -> None:
-   enclosure_name = 'Outdoor'
+   enclosure_name = TestPlaces.enclosures.OUTDOOR
    day_schedule = [ _talk( enclosure_name=enclosure_name ) ]
 
    match = GuardiansTalkDayScheduleFinder.find_on_day_schedule(
       day_schedule,
       AFRICAN_LION,
       start_time=TALK_TIME,
-      enclosure_name='Giraffe House' )
+      enclosure_name=TestPlaces.exhibits.GIRAFFE_HOUSE )
 
    assert match is None
 

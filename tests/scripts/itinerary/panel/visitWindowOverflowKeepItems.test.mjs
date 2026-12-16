@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { VisitWindowOverflowKeepItems } from '../../../../scripts/itinerary/panel/visitWindowOverflowKeepItems.js';
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
@@ -8,8 +9,8 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
 
-const TALK_NAME = 'African Lion';
-const ATTRACTION_NAME = 'Splash Island';
+const TALK_NAME = TestPlaces.animals.AFRICAN_LION;
+const ATTRACTION_NAME = TestPlaces.attractions.SPLASH_ISLAND;
 
 const talkItem = {
    name: TALK_NAME,

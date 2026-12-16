@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { RowBuildersHelper } from '../../../../scripts/itinerary/panel/rowBuildersHelper.js';
 
 
 test('Test_NormalizeItems_TestNames_ExpectMapped', () => {
-   const africanLion = 'African Lion';
-   const snowLeopard = 'Snow Leopard';
+   const africanLion = TestPlaces.animals.AFRICAN_LION;
+   const snowLeopard = TestPlaces.animals.SNOW_LEOPARD;
    const items = [africanLion, snowLeopard];
 
    const normalized = RowBuildersHelper.normalizeItems(items, (item) => item.toUpperCase());

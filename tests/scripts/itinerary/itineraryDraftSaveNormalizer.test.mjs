@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ItineraryDraftSaveNormalizer } from '../../../scripts/itinerary/itineraryDraftSaveNormalizer.js';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 
 test('Test_NormalizeTransportationNameForSave_TestString_ExpectTrimmedName', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const value = `  ${name}  `;
 
    const normalized = ItineraryDraftSaveNormalizer.normalizeTransportationNameForSave(value);

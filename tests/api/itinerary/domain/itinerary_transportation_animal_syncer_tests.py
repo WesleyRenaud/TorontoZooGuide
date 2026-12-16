@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_provider import ItineraryProvider
@@ -15,7 +16,7 @@ from api.shared.enums.position import Position
 from api.transportation.data_access.transportation_animal_provider import TransportationAnimalProvider
 from api.transportation.data_access.transportation_animal_record import TransportationAnimalRecord
 
-CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station'
+CANADIAN_DOMAIN_ZOOMOBILE_STATION = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_10_AM = DateValues.display_time_string( time( 10, 10 ) )
 
@@ -67,19 +68,19 @@ CREATE TABLE TransportationAnimal (
 """
 
 GIRAFFE = TransportationAnimalRecord(
-   transportation='Zoomobile',
+   transportation=TestPlaces.transportation.ZOOMMOBILE,
    from_station=CANADIAN_DOMAIN_ZOOMOBILE_STATION,
-   to_station='Africa Zoomobile Station',
-   species='Masai Giraffe',
-   exhibit='Africa Savanna',
-   enclosure_name='Outdoor',
+   to_station=TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION,
+   species=TestPlaces.animals.MASAI_GIRAFFE,
+   exhibit=TestPlaces.exhibits.AFRICA_SAVANNA,
+   enclosure_name=TestPlaces.enclosures.OUTDOOR,
 )
 ZEBRA = TransportationAnimalRecord(
-   transportation='Zoomobile',
-   from_station='Main Zoomobile Station',
+   transportation=TestPlaces.transportation.ZOOMMOBILE,
+   from_station=TestPlaces.transportation.MAIN_ZOOMOBILE_STATION,
    to_station=CANADIAN_DOMAIN_ZOOMOBILE_STATION,
-   species="Grevy's Zebra",
-   exhibit='Canadian Domain',
+   species=TestPlaces.animals.GREVYS_ZEBRA,
+   exhibit=TestPlaces.exhibits.CANADIAN_DOMAIN,
    enclosure_name='Savanna Grasslands',
 )
 
@@ -270,7 +271,7 @@ def Test_FetchAll_TestDuplicateEnclosure_ExpectPrimaryKeyRejectsSecondRow(
          (
             GIRAFFE.transportation,
             GIRAFFE.to_station,
-            'Tundra Zoomobile Station',
+            TestPlaces.transportation.TUNDRA_ZOOMOBILE_STATION,
             GIRAFFE.species,
             GIRAFFE.exhibit,
             GIRAFFE.enclosure_name,
@@ -454,8 +455,8 @@ def Test_Apply_TestUnknownCatalogTransportationAnimal_ExpectDeleted(
    _insert_animal(
       sync_conn,
       species='Unknown Bird',
-      exhibit='African Rainforest',
-      enclosure_name='Indoor',
+      exhibit=TestPlaces.exhibits.AFRICAN_RAINFOREST,
+      enclosure_name=TestPlaces.enclosures.INDOOR,
       added_by_transportation=1,
       new_likelihood=40 )
    sync_conn.commit()
@@ -544,7 +545,7 @@ def Test_PromoteSavedAnimals_TestGuestRow_ExpectKept(
 def Test_PromoteSavedAnimals_TestUnrelatedAnimal_ExpectTransportationRowKept(
       sync_conn: sqlite3.Connection ) -> None:
    saved_animal = AnimalDiff(
-      species='African Lion',
+      species=TestPlaces.animals.AFRICAN_LION,
       exhibit=GIRAFFE.exhibit,
       enclosure_name=GIRAFFE.enclosure_name,
       old_likelihood=None,

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { AssetKeyNormalizer } from '../../../scripts/assets/assetKeyNormalizer.js';
 import { DetailImageBuilder } from '../../../scripts/assets/detailImageBuilder.js';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 test('Test_BuildDetailImageSrc_TestNamedAsset_ExpectNormalizedPath', () => {
    const kind = 'restaurants';

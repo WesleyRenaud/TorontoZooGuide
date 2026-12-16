@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.search.viewing_spot_key_builder import ViewingSpotKeyBuilder
@@ -18,14 +19,14 @@ from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.shared.calendar_dates import DateValues
 from api.shared.enums import Position, ScheduleItemKind
 
-AFRICA_SAVANNA = 'Africa Savanna'
-AMERICAS_PAVILION = 'Americas Pavilion'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+AMERICAS_PAVILION = TestPlaces.exhibits.AMERICAS_PAVILION
 TIME_11_05_AM = DateValues.display_time_string( time( 11, 5 ) )
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
 TIME_3_00_PM = DateValues.display_time_string( time( 15, 0 ) )
 TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
-TUNDRA_TREK = 'Tundra Trek'
+TUNDRA_TREK = TestPlaces.exhibits.TUNDRA_TREK
 
 CARIBOU_TALK = 'Caribou'
 CARIBOU_LINK = GuardiansTalkAnimalRecord(
@@ -53,8 +54,8 @@ DELETED_CARIBOU_TALK = GuardiansTalkDiff(
    location=TUNDRA_TREK,
 )
 
-PENGUIN_TALK = 'African Penguin'
-LION_TALK = 'African Lion'
+PENGUIN_TALK = TestPlaces.animals.AFRICAN_PENGUIN
+LION_TALK = TestPlaces.animals.AFRICAN_LION
 LION_TALK_START_TIME = DateValues.display_time_string( time( 11, 0 ) )
 LION_TALK_END_TIME = DateValues.add_minutes_to_time( LION_TALK_START_TIME, 30 )
 OTTER_TALK = 'North American River Otter'
@@ -62,14 +63,14 @@ OTTER_TALK = 'North American River Otter'
 PENGUIN_INDOOR_ROW = ItineraryAnimalRecord(
    species=PENGUIN_TALK,
    exhibit=AFRICA_SAVANNA,
-   enclosure_name='Indoor',
+   enclosure_name=TestPlaces.enclosures.INDOOR,
    new_likelihood=100,
 )
 
 PENGUIN_OUTDOOR_ROW = ItineraryAnimalRecord(
    species=PENGUIN_TALK,
    exhibit=AFRICA_SAVANNA,
-   enclosure_name='Outdoor',
+   enclosure_name=TestPlaces.enclosures.OUTDOOR,
    new_likelihood=100,
 )
 
@@ -90,14 +91,14 @@ LION_LINK = GuardiansTalkAnimalRecord(
 OTTER_OUTDOOR_ROW = ItineraryAnimalRecord(
    species=OTTER_TALK,
    exhibit=AMERICAS_PAVILION,
-   enclosure_name='Outdoor',
+   enclosure_name=TestPlaces.enclosures.OUTDOOR,
    new_likelihood=100,
 )
 
 OTTER_INDOOR_ROW = ItineraryAnimalRecord(
    species=OTTER_TALK,
    exhibit=AMERICAS_PAVILION,
-   enclosure_name='Indoor',
+   enclosure_name=TestPlaces.enclosures.INDOOR,
    new_likelihood=100,
 )
 
@@ -140,7 +141,7 @@ def _penguin_loop_pin() -> LoopSchedulePin:
    return LoopSchedulePin(
       loop_id='africa_savanna_canadian_domain',
       viewing_spot_index=1,
-      stop=_talk_stop( name=PENGUIN_TALK, enclosure_name='Outdoor' ),
+      stop=_talk_stop( name=PENGUIN_TALK, enclosure_name=TestPlaces.enclosures.OUTDOOR ),
       start_seconds=DateValues.time_value_in_seconds( LION_TALK_START_TIME ),
       end_seconds=DateValues.time_value_in_seconds( LION_TALK_END_TIME ),
    )
@@ -162,7 +163,7 @@ def _otter_loop_pin() -> LoopSchedulePin:
       viewing_spot_index=11,
       stop=ItineraryStop(
          schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-         item_key=GuardiansTalkIdentity.item_key( OTTER_TALK, 'Indoor' ),
+         item_key=GuardiansTalkIdentity.item_key( OTTER_TALK, TestPlaces.enclosures.INDOOR ),
          walk_node_ids=( 'v-0001', ),
          is_fixed_time=True,
          start_time=TIME_2_00_PM,
@@ -200,7 +201,7 @@ def penguin_coverer_conn() -> sqlite3.Connection:
          AFRICA_SAVANNA,
          PENGUIN_TALK,
          AFRICA_SAVANNA,
-         'Outdoor',
+         TestPlaces.enclosures.OUTDOOR,
       ),
    )
    conn.executemany(
@@ -216,8 +217,8 @@ def penguin_coverer_conn() -> sqlite3.Connection:
             VALUES ( ?, ?, ?, 100, 0, NULL, NULL );
       """,
       [
-         ( PENGUIN_TALK, AFRICA_SAVANNA, 'Indoor' ),
-         ( PENGUIN_TALK, AFRICA_SAVANNA, 'Outdoor' ),
+         ( PENGUIN_TALK, AFRICA_SAVANNA, TestPlaces.enclosures.INDOOR ),
+         ( PENGUIN_TALK, AFRICA_SAVANNA, TestPlaces.enclosures.OUTDOOR ),
       ],
    )
    conn.commit()
@@ -290,7 +291,7 @@ def otter_coverer_conn() -> sqlite3.Connection:
          AMERICAS_PAVILION,
          OTTER_TALK,
          AMERICAS_PAVILION,
-         'Indoor',
+         TestPlaces.enclosures.INDOOR,
       ),
    )
    conn.executemany(
@@ -306,8 +307,8 @@ def otter_coverer_conn() -> sqlite3.Connection:
             VALUES ( ?, ?, ?, 100, 0, NULL, NULL );
       """,
       [
-         ( OTTER_TALK, AMERICAS_PAVILION, 'Outdoor' ),
-         ( OTTER_TALK, AMERICAS_PAVILION, 'Indoor' ),
+         ( OTTER_TALK, AMERICAS_PAVILION, TestPlaces.enclosures.OUTDOOR ),
+         ( OTTER_TALK, AMERICAS_PAVILION, TestPlaces.enclosures.INDOOR ),
       ],
    )
    conn.commit()
@@ -395,7 +396,7 @@ def Test_KeysToCover_TestPenguinOutdoorLoopPin_ExpectOutdoorRowOnly(
       ViewingSpotKeyBuilder.from_values(
          PENGUIN_TALK,
          AFRICA_SAVANNA,
-         'Outdoor' ),
+         TestPlaces.enclosures.OUTDOOR ),
    }
 
 
@@ -424,11 +425,11 @@ def Test_ApplyAndRestore_TestPenguinOutdoor_ExpectIndoorUntouched(
       ).fetchall()
    }
 
-   assert rows_by_enclosure[ 'Outdoor' ][ 'COVERED_BY_TALK' ] == 1
-   assert rows_by_enclosure[ 'Outdoor' ][ 'START_TIME' ] == LION_TALK_START_TIME
-   assert rows_by_enclosure[ 'Outdoor' ][ 'END_TIME' ] == LION_TALK_END_TIME
-   assert rows_by_enclosure[ 'Indoor' ][ 'COVERED_BY_TALK' ] == 0
-   assert rows_by_enclosure[ 'Indoor' ][ 'START_TIME' ] is None
+   assert rows_by_enclosure[ TestPlaces.enclosures.OUTDOOR ][ 'COVERED_BY_TALK' ] == 1
+   assert rows_by_enclosure[ TestPlaces.enclosures.OUTDOOR ][ 'START_TIME' ] == LION_TALK_START_TIME
+   assert rows_by_enclosure[ TestPlaces.enclosures.OUTDOOR ][ 'END_TIME' ] == LION_TALK_END_TIME
+   assert rows_by_enclosure[ TestPlaces.enclosures.INDOOR ][ 'COVERED_BY_TALK' ] == 0
+   assert rows_by_enclosure[ TestPlaces.enclosures.INDOOR ][ 'START_TIME' ] is None
 
    cur = penguin_coverer_conn.cursor()
    restored = GuardiansTalkAnimalCoverer.restore_after_removed(
@@ -443,13 +444,13 @@ def Test_ApplyAndRestore_TestPenguinOutdoor_ExpectIndoorUntouched(
          ItineraryAnimalRecord(
             species=PENGUIN_TALK,
             exhibit=AFRICA_SAVANNA,
-            enclosure_name='Indoor',
+            enclosure_name=TestPlaces.enclosures.INDOOR,
             covered_by_talk=False,
          ),
          ItineraryAnimalRecord(
             species=PENGUIN_TALK,
             exhibit=AFRICA_SAVANNA,
-            enclosure_name='Outdoor',
+            enclosure_name=TestPlaces.enclosures.OUTDOOR,
             covered_by_talk=True,
             start_time=LION_TALK_START_TIME,
             end_time=LION_TALK_END_TIME,
@@ -460,7 +461,7 @@ def Test_ApplyAndRestore_TestPenguinOutdoor_ExpectIndoorUntouched(
    cur.close()
 
    assert len( restored.animals ) == 1
-   assert restored.animals[ Position.FIRST ].enclosure_name == 'Outdoor'
+   assert restored.animals[ Position.FIRST ].enclosure_name == TestPlaces.enclosures.OUTDOOR
    assert restored.replacement_end_seconds == DateValues.time_value_in_seconds( TIME_11_05_AM )
 
    rows_by_enclosure = {
@@ -473,10 +474,10 @@ def Test_ApplyAndRestore_TestPenguinOutdoor_ExpectIndoorUntouched(
       ).fetchall()
    }
 
-   assert rows_by_enclosure[ 'Outdoor' ][ 'COVERED_BY_TALK' ] == 0
-   assert rows_by_enclosure[ 'Outdoor' ][ 'START_TIME' ] == LION_TALK_START_TIME
-   assert rows_by_enclosure[ 'Outdoor' ][ 'END_TIME' ] == TIME_11_05_AM
-   assert rows_by_enclosure[ 'Indoor' ][ 'COVERED_BY_TALK' ] == 0
+   assert rows_by_enclosure[ TestPlaces.enclosures.OUTDOOR ][ 'COVERED_BY_TALK' ] == 0
+   assert rows_by_enclosure[ TestPlaces.enclosures.OUTDOOR ][ 'START_TIME' ] == LION_TALK_START_TIME
+   assert rows_by_enclosure[ TestPlaces.enclosures.OUTDOOR ][ 'END_TIME' ] == TIME_11_05_AM
+   assert rows_by_enclosure[ TestPlaces.enclosures.INDOOR ][ 'COVERED_BY_TALK' ] == 0
 
 
 def Test_KeysToCover_TestOtterIndoorLoopPin_ExpectIndoorRowOnly(
@@ -491,7 +492,7 @@ def Test_KeysToCover_TestOtterIndoorLoopPin_ExpectIndoorRowOnly(
       ViewingSpotKeyBuilder.from_values(
          OTTER_TALK,
          AMERICAS_PAVILION,
-         'Indoor' ),
+         TestPlaces.enclosures.INDOOR ),
    }
 
 
@@ -520,11 +521,11 @@ def Test_ApplyAndRestore_TestOtterIndoor_ExpectOutdoorUntouched(
       ).fetchall()
    }
 
-   assert rows_by_enclosure[ 'Indoor' ][ 'COVERED_BY_TALK' ] == 1
-   assert rows_by_enclosure[ 'Indoor' ][ 'START_TIME' ] == TIME_2_00_PM
-   assert rows_by_enclosure[ 'Indoor' ][ 'END_TIME' ] == TIME_2_30_PM
-   assert rows_by_enclosure[ 'Outdoor' ][ 'COVERED_BY_TALK' ] == 0
-   assert rows_by_enclosure[ 'Outdoor' ][ 'START_TIME' ] is None
+   assert rows_by_enclosure[ TestPlaces.enclosures.INDOOR ][ 'COVERED_BY_TALK' ] == 1
+   assert rows_by_enclosure[ TestPlaces.enclosures.INDOOR ][ 'START_TIME' ] == TIME_2_00_PM
+   assert rows_by_enclosure[ TestPlaces.enclosures.INDOOR ][ 'END_TIME' ] == TIME_2_30_PM
+   assert rows_by_enclosure[ TestPlaces.enclosures.OUTDOOR ][ 'COVERED_BY_TALK' ] == 0
+   assert rows_by_enclosure[ TestPlaces.enclosures.OUTDOOR ][ 'START_TIME' ] is None
 
 
 def Test_KeysToCover_TestAfricanLionLoopPin_ExpectLionRowOnly(

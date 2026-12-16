@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from urllib.parse import quote
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
@@ -11,10 +12,10 @@ from tools.checks.check_exit_code import CheckExitCode
 from tools.checks.website_page import WebsitePage
 
 
-LION = 'African Lion'
+LION = TestPlaces.animals.AFRICAN_LION
 
 
-def _page( names: list[ str ], exhibit: str = 'Africa Savanna' ) -> str:
+def _page( names: list[ str ], exhibit: str = TestPlaces.exhibits.AFRICA_SAVANNA ) -> str:
    parts = [ f'<h1>{ exhibit }</h1><a href="/animals/africa">Africa</a>' ]
 
    for name in names:
@@ -29,7 +30,7 @@ def Test_SameName_TestWebsiteHerdAlias_ExpectWoodBison() -> None:
 
 
 def Test_SameName_TestDifferentSpecies_ExpectDifferent() -> None:
-   assert not AnimalCatalogue.same_name( LION, 'Sumatran Orangutan' )
+   assert not AnimalCatalogue.same_name( LION, TestPlaces.animals.SUMATRAN_ORANGUTAN )
 
 
 def Test_ParseWebsiteAnimals_TestHeadingWithBreak_ExpectExhibitName() -> None:
@@ -40,7 +41,7 @@ def Test_ParseWebsiteAnimals_TestHeadingWithBreak_ExpectExhibitName() -> None:
    assert listings == [
       AnimalSpeciesExhibit(
          species=LION,
-         exhibit='Americas Outdoor Mayan Temple Ruins',
+         exhibit=TestPlaces.exhibits.AMERICAS_OUTDOOR_MAYAN_TEMPLE_RUINS,
       ),
    ]
 

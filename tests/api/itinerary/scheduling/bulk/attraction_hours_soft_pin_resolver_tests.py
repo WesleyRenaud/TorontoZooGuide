@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -16,7 +17,7 @@ from api.shared.enums.position import Position
 from api.shared.operating_hours import OperatingHours
 
 DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
-SPLASH_ISLAND = 'Splash Island'
+SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
@@ -69,7 +70,7 @@ def Test_AttachToWindows_TestOverlappingPins_ExpectFilteredByWindow() -> None:
    soft_pin = AttractionHoursSoftPin(
       loop_id='zoomobile',
       viewing_spot_index=0,
-      attraction_name='Zoomobile',
+      attraction_name=TestPlaces.transportation.ZOOMMOBILE,
       open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
    morning = ItineraryScheduleWindow(
@@ -90,9 +91,9 @@ def Test_AttachToWindows_TestOverlappingPins_ExpectFilteredByWindow() -> None:
 def Test_LoopIdByAttractionName_TestMixedStops_ExpectMappedAttractionLoop() -> None:
    animal = ItineraryAnimalRecord(
       species='Capybara',
-      exhibit='Americas Outdoor Mayan Temple Ruins' )
+      exhibit=TestPlaces.exhibits.AMERICAS_OUTDOOR_MAYAN_TEMPLE_RUINS )
    attraction = ItineraryAttractionRecord(
-      attraction='Zoomobile',
+      attraction=TestPlaces.transportation.ZOOMMOBILE,
       old_likelihood=None,
       new_likelihood=100 )
 
@@ -102,18 +103,18 @@ def Test_LoopIdByAttractionName_TestMixedStops_ExpectMappedAttractionLoop() -> N
          _loop_unit( 'zoomobile', [ animal, attraction ] ),
       ] )
 
-   assert loop_ids == { 'Zoomobile': 'zoomobile' }
+   assert loop_ids == { TestPlaces.transportation.ZOOMMOBILE: 'zoomobile' }
 
 
 def Test_StopsBefore_TestUnknownLoop_ExpectEmpty() -> None:
    soft_pin = AttractionHoursSoftPin(
       loop_id='unknown-loop',
       viewing_spot_index=2,
-      attraction_name='Zoomobile',
+      attraction_name=TestPlaces.transportation.ZOOMMOBILE,
       open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
    attraction = ItineraryAttractionRecord(
-      attraction='Zoomobile',
+      attraction=TestPlaces.transportation.ZOOMMOBILE,
       old_likelihood=None,
       new_likelihood=100 )
 
@@ -130,7 +131,7 @@ def Test_Resolve_TestAttractionNotOnLoop_ExpectEmpty() -> None:
       object(),
       attractions=[
          ItineraryAttractionRecord(
-            attraction='Zoomobile',
+            attraction=TestPlaces.transportation.ZOOMMOBILE,
             old_likelihood=None,
             new_likelihood=100 ),
       ],

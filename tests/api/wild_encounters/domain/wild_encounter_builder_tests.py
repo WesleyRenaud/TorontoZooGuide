@@ -1,15 +1,17 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.wild_encounters.data_access.wild_encounter_record import WildEncounterRecord
 from api.wild_encounters.domain.wild_encounter_builder import WildEncounterBuilder
 
-GIRAFFE_FEEDING = 'Giraffe Feeding'
+GIRAFFE_FEEDING = TestPlaces.encounters.GIRAFFE_FEEDING
 ZEBRA_ENCOUNTER = 'Zebra Encounter'
 
 STATION_COORD = 0.0
 
 
-def _encounter_record( *, name: str, meeting_spot: str = 'Africa Savanna' ) -> WildEncounterRecord:
+def _encounter_record( *, name: str, meeting_spot: str = TestPlaces.exhibits.AFRICA_SAVANNA ) -> WildEncounterRecord:
    return WildEncounterRecord(
       name=name,
       meeting_spot=meeting_spot,

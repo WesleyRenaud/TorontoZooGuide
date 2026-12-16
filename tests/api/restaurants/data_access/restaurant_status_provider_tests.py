@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.restaurants.data_access.restaurant_status_provider import RestaurantStatusProvider
@@ -12,7 +13,7 @@ from api.shared.enums.position import Position
 CLOSED_UNTIL_SPRING = 'Closed until spring.'
 DATE_2026_10_01 = DateValues.date_key_string( date( 2026, 10, 1 ) )
 
-RESTAURANT = 'Africa Restaurant'
+RESTAURANT = TestPlaces.restaurants.AFRICA_RESTAURANT
 OTHER_RESTAURANT = 'Beavertails'
 CLOSED_MESSAGE = 'The Africa Restaurant is closed for the season.'
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )

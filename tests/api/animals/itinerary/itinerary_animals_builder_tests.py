@@ -2,20 +2,22 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.animals.itinerary.itinerary_animals_builder import ItineraryAnimalsBuilder
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.models.animal import Animal
 from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
-AFRICAN_LION = 'African Lion'
-AFRICAN_PENGUIN = 'African Penguin'
-AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
-AFRICA_SAVANNA = 'Africa Savanna'
-INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICAN_PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN
+AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+INDO_MALAYA_OUTDOOR = TestPlaces.exhibits.INDO_MALAYA_OUTDOOR
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
-WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla'
+WESTERN_LOWLAND_GORILLA = TestPlaces.animals.WESTERN_LOWLAND_GORILLA
 
 def _animal(
       *,
@@ -71,14 +73,14 @@ def Test_Build_TestEmptyInputs_ExpectEmpty() -> None:
 def Test_Build_TestFiltersToSavedSpots_ExpectOnlyMatchingAnimals() -> None:
    viewable_animals = [
       _animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA ),
-      _animal( species=AFRICAN_PENGUIN, exhibit=AFRICA_SAVANNA, enclosure_name='Outdoor' ),
-      _animal( species='Masai Giraffe', exhibit=AFRICA_SAVANNA ),
+      _animal( species=AFRICAN_PENGUIN, exhibit=AFRICA_SAVANNA, enclosure_name=TestPlaces.enclosures.OUTDOOR ),
+      _animal( species=TestPlaces.animals.MASAI_GIRAFFE, exhibit=AFRICA_SAVANNA ),
    ]
    saved_animals = [
       _saved_animal(
          species=AFRICAN_PENGUIN,
          exhibit=AFRICA_SAVANNA,
-         enclosure_name='Outdoor' ),
+         enclosure_name=TestPlaces.enclosures.OUTDOOR ),
       _saved_animal(
          species=AFRICAN_LION,
          exhibit=AFRICA_SAVANNA ),
@@ -91,14 +93,14 @@ def Test_Build_TestFiltersToSavedSpots_ExpectOnlyMatchingAnimals() -> None:
 
 def Test_Build_TestSortsBySpecies_ExpectSortedOrder() -> None:
    viewable_animals = [
-      _animal( species=AFRICAN_PENGUIN, exhibit=AFRICA_SAVANNA, enclosure_name='Outdoor' ),
+      _animal( species=AFRICAN_PENGUIN, exhibit=AFRICA_SAVANNA, enclosure_name=TestPlaces.enclosures.OUTDOOR ),
       _animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA ),
    ]
    saved_animals = [
       _saved_animal(
          species=AFRICAN_PENGUIN,
          exhibit=AFRICA_SAVANNA,
-         enclosure_name='Outdoor' ),
+         enclosure_name=TestPlaces.enclosures.OUTDOOR ),
       _saved_animal(
          species=AFRICAN_LION,
          exhibit=AFRICA_SAVANNA ),
@@ -114,13 +116,13 @@ def Test_Build_TestSortsBySpecies_ExpectSortedOrder() -> None:
 
 def Test_Build_TestSameSpeciesMultipleExhibits_ExpectBothRows() -> None:
    viewable_animals = [
-      _animal( species='Cheetah', exhibit=AFRICA_SAVANNA ),
-      _animal( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR ),
+      _animal( species=TestPlaces.animals.CHEETAH, exhibit=AFRICA_SAVANNA ),
+      _animal( species=TestPlaces.animals.CHEETAH, exhibit=INDO_MALAYA_OUTDOOR ),
       _animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA ),
    ]
    saved_animals = [
-      _saved_animal( species='Cheetah', exhibit=AFRICA_SAVANNA ),
-      _saved_animal( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR ),
+      _saved_animal( species=TestPlaces.animals.CHEETAH, exhibit=AFRICA_SAVANNA ),
+      _saved_animal( species=TestPlaces.animals.CHEETAH, exhibit=INDO_MALAYA_OUTDOOR ),
    ]
 
    animals = ItineraryAnimalsBuilder.build( viewable_animals, saved_animals )
@@ -128,10 +130,10 @@ def Test_Build_TestSameSpeciesMultipleExhibits_ExpectBothRows() -> None:
    assert [
       ( animal.species, animal.exhibit )
       for animal in animals
-      if animal.species == 'Cheetah'
+      if animal.species == TestPlaces.animals.CHEETAH
    ] == [
-      ( 'Cheetah', AFRICA_SAVANNA ),
-      ( 'Cheetah', INDO_MALAYA_OUTDOOR ),
+      ( TestPlaces.animals.CHEETAH, AFRICA_SAVANNA ),
+      ( TestPlaces.animals.CHEETAH, INDO_MALAYA_OUTDOOR ),
    ]
 
 
@@ -140,16 +142,16 @@ def Test_Build_TestIndoorAndOutdoorGorillas_ExpectBothSpots() -> None:
       _animal(
          species=WESTERN_LOWLAND_GORILLA,
          exhibit=AFRICAN_RAINFOREST_PAVILION,
-         enclosure_name='Indoor',
-         enclosure_type='Indoor',
+         enclosure_name=TestPlaces.enclosures.INDOOR,
+         enclosure_type=TestPlaces.enclosures.INDOOR,
          x_coord=47.487,
          y_coord=62.703,
          likelihood=100 ),
       _animal(
          species=WESTERN_LOWLAND_GORILLA,
          exhibit=AFRICAN_RAINFOREST_PAVILION,
-         enclosure_name='Outdoor',
-         enclosure_type='Outdoor',
+         enclosure_name=TestPlaces.enclosures.OUTDOOR,
+         enclosure_type=TestPlaces.enclosures.OUTDOOR,
          x_coord=48.951,
          y_coord=59.856,
          likelihood=100 ),
@@ -159,12 +161,12 @@ def Test_Build_TestIndoorAndOutdoorGorillas_ExpectBothSpots() -> None:
       _saved_animal(
          species=WESTERN_LOWLAND_GORILLA,
          exhibit=AFRICAN_RAINFOREST_PAVILION,
-         enclosure_name='Indoor',
+         enclosure_name=TestPlaces.enclosures.INDOOR,
          old_likelihood=100 ),
       _saved_animal(
          species=WESTERN_LOWLAND_GORILLA,
          exhibit=AFRICAN_RAINFOREST_PAVILION,
-         enclosure_name='Outdoor',
+         enclosure_name=TestPlaces.enclosures.OUTDOOR,
          old_likelihood=100 ),
    ]
 
@@ -180,8 +182,8 @@ def Test_Build_TestIndoorAndOutdoorGorillas_ExpectBothSpots() -> None:
       ( gorilla.exhibit, gorilla.enclosure_type, gorilla.x_coord, gorilla.y_coord )
       for gorilla in gorillas
    ] ) == [
-      ( AFRICAN_RAINFOREST_PAVILION, 'Indoor', 47.487, 62.703 ),
-      ( AFRICAN_RAINFOREST_PAVILION, 'Outdoor', 48.951, 59.856 ),
+      ( AFRICAN_RAINFOREST_PAVILION, TestPlaces.enclosures.INDOOR, 47.487, 62.703 ),
+      ( AFRICAN_RAINFOREST_PAVILION, TestPlaces.enclosures.OUTDOOR, 48.951, 59.856 ),
    ]
    assert all( gorilla.likelihood == 100 for gorilla in gorillas )
    assert all( gorilla.old_likelihood == 100 for gorilla in gorillas )
@@ -199,7 +201,7 @@ def Test_Build_TestAppliesSavedSchedule_ExpectTimesAndFlags() -> None:
          is_added=True,
          covered_by_talk=True,
          added_by_transportation=True,
-         transportation='Zoomobile',
+         transportation=TestPlaces.transportation.ZOOMMOBILE,
          start_time=TIME_10_00_AM,
          end_time=TIME_10_08_AM ),
    ]
@@ -211,7 +213,7 @@ def Test_Build_TestAppliesSavedSchedule_ExpectTimesAndFlags() -> None:
    assert lion.is_added is True
    assert lion.covered_by_talk is True
    assert lion.added_by_transportation is True
-   assert lion.transportation == 'Zoomobile'
+   assert lion.transportation == TestPlaces.transportation.ZOOMMOBILE
    assert lion.start_time == TIME_10_00_AM
    assert lion.end_time == TIME_10_08_AM
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { WizardFinalizer } from '../../../../scripts/itinerary/wizard/wizardFinalizer.js';
 import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
@@ -8,8 +9,8 @@ import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICA_SAVANNA = 'Africa Savanna';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
 const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 
 installDomTestHooks({

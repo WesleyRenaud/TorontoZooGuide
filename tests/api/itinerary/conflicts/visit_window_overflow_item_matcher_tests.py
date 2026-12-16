@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.conflicts.visit_window_overflow_item_matcher import VisitWindowOverflowItemMatcher
 from api.itinerary.conflicts.visit_window_overflow_keep_item import VisitWindowOverflowKeepItem
 from api.itinerary.results.itinerary_save_issue_item import ItinerarySaveIssueItem
@@ -11,8 +13,8 @@ from api.shared.enums import ItineraryVisitWindowOverflowEnd
 
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
-TALK_NAME = 'African Lion'
-ATTRACTION_NAME = 'Splash Island'
+TALK_NAME = TestPlaces.animals.AFRICAN_LION
+ATTRACTION_NAME = TestPlaces.attractions.SPLASH_ISLAND
 
 
 def _talk_item() -> ItinerarySaveIssueItem:

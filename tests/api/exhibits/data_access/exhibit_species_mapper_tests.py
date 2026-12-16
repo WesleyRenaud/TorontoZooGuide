@@ -1,14 +1,15 @@
 from __future__ import annotations
 
 from api_test_support.sqlite_row import make_row
+from api_test_support.test_places import TestPlaces
 
 from api.exhibits.data_access.exhibit_species_mapper import ExhibitSpeciesMapper
 from api.exhibits.domain.exhibit_species import ExhibitSpecies
 from api.types import Types
 
 
-MAYAN = 'Americas Outdoor Mayan Temple Ruins'
-CANADIAN = 'Canadian Domain'
+MAYAN = TestPlaces.exhibits.AMERICAS_OUTDOOR_MAYAN_TEMPLE_RUINS
+CANADIAN = TestPlaces.exhibits.CANADIAN_DOMAIN
 VULTURE = 'Turkey Vulture'
 CAPYBARA = 'Capybara'
 MOOSE = 'Moose'

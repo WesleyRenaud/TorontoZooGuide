@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.guardians.data_access.guardians_talk_day_schedule_provider import GuardiansTalkDayScheduleProvider
@@ -18,8 +19,8 @@ from api.types import Types
 TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 
-TALK_NAME = 'African Lion'
-TALK_LOCATION = 'Africa Savanna'
+TALK_NAME = TestPlaces.animals.AFRICAN_LION
+TALK_LOCATION = TestPlaces.exhibits.AFRICA_SAVANNA
 STATION_COORD = 0.0
 WEDNESDAY_VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 17 ) )
 THURSDAY_VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 18 ) )

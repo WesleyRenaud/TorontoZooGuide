@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.conflicts.itinerary_unschedule_change_applier import ItineraryUnscheduleChangeApplier
 from api.itinerary.conflicts.itinerary_unschedule_requirements import ItineraryUnscheduleRequirements
 from api.itinerary.data_access.validated_itinerary import ValidatedItinerary
@@ -23,8 +25,8 @@ def _validated_with_scheduled_guest_items() -> ValidatedItinerary:
       departure_time=DateValues.display_time_string( time( 17, 0 ) ),
       animals=[
          AnimalDiff(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=TestPlaces.animals.AFRICAN_LION,
+            exhibit=TestPlaces.exhibits.AFRICA_SAVANNA,
             old_likelihood=100,
             new_likelihood=100,
             start_time=DateValues.display_time_string( time( 14, 30 ) ),
@@ -32,7 +34,7 @@ def _validated_with_scheduled_guest_items() -> ValidatedItinerary:
       ],
       attractions=[
          AttractionDiff(
-            name='Conservation Carousel',
+            name=TestPlaces.attractions.CONSERVATION_CAROUSEL,
             old_likelihood=100,
             new_likelihood=100,
             start_time=DateValues.display_time_string( time( 11, 0 ) ),
@@ -75,7 +77,7 @@ def Test_Apply_TestEncounterOverlap_ExpectGuestSchedulesCleared() -> None:
             is_deleted=False,
             start_time=DateValues.display_time_string( time( 14, 0 ) ),
             end_time=TIME_2_45_PM,
-            meeting_spot='Wild Encounter - Africa Meeting Spot',
+            meeting_spot=TestPlaces.encounters.WILD_ENCOUNTER_AFRICA_MEETING_SPOT,
             link='https://example.com/rhino' ),
       ],
    )
@@ -98,7 +100,7 @@ def Test_Apply_TestTalkOverlap_ExpectGuestSchedulesCleared() -> None:
             is_deleted=False,
             start_time=TIME_12_00_PM,
             end_time=TIME_12_30_PM,
-            location='African Rainforest Pavilion' ),
+            location=TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION ),
       ],
       encounters=[],
    )

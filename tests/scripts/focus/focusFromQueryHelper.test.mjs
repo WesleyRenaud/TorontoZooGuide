@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { FocusFromQueryHelper } from '../../../scripts/focus/focusFromQueryHelper.js';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 test('Test_GetFocusRequestFromQuery_TestSpeciesAndExhibit_ExpectRequest', () => {
    const species = AFRICAN_LION;

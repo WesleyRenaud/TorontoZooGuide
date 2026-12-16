@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { AnimalPresenter } from '../../../../../scripts/itinerary/wizard/diff/animalPresenter.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 
-const AFRICAN_LION = 'African Lion';
-const AMUR_TIGER = 'Amur Tiger';
-const MASAI_GIRAFFE = 'Masai Giraffe';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
+const MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE;
 
 test('Test_BuildAnimalVisibilityChanges_TestReducedAndImproved_ExpectBuckets', () => {
    const lion = AFRICAN_LION;

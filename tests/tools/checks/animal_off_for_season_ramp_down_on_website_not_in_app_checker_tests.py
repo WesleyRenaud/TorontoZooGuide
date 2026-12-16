@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.app_string_provider import AppStringProvider
@@ -14,10 +15,10 @@ from tools.checks.animal_off_for_season_ramp_down_on_website_not_in_app_checker 
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 APRIL_30_2027 = DateValues.display_date_string( date( 2027, 4, 30 ) )
 HARRIS_S_HAWK = "Harris's hawk"
-KIDS_ZOO = 'Kids Zoo'
+KIDS_ZOO = TestPlaces.exhibits.KIDS_ZOO
 MARABOU_STORK = 'Marabou stork'
 NOVEMBER_2_2026 = DateValues.display_date_string( date( 2026, 11, 2 ) )
 
@@ -39,7 +40,7 @@ class CheckResult( NamedTuple ):
    output: str
 
 
-STORK = 'Marabou Stork'
+STORK = TestPlaces.animals.MARABOU_STORK
 TORTOISE = 'African Spurred Tortoise'
 HAWK = "Harris's Hawk"
 TODAY = date( 2026, 11, 2 )
@@ -258,7 +259,7 @@ def Test_CheckSchedules_TestMayanTempleWebsiteSection_ExpectVultureOffDisplay(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
    vulture = 'Turkey Vulture'
-   exhibit = 'Americas Outdoor Mayan Temple Ruins'
+   exhibit = TestPlaces.exhibits.AMERICAS_OUTDOOR_MAYAN_TEMPLE_RUINS
    _write_database(
       database,
       [ vulture ],

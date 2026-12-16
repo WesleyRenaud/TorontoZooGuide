@@ -8,6 +8,7 @@ import sys
 import textwrap
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.app_string_provider import AppStringProvider
@@ -25,8 +26,8 @@ from tools.checks.paths import Paths
 from tools.fix.send_summary import SendSummary as send_summary
 import tools.fix.send_summary as send_summary_module
 
-AFRICA_SAVANNA = 'Africa Savanna'
-AMERICAS_PAVILION = 'Americas Pavilion'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+AMERICAS_PAVILION = TestPlaces.exhibits.AMERICAS_PAVILION
 ANIMAL_LIST = 'Animal list'
 ATTRACTIONS_CLOSED_FOR_THE_SEASON = 'Attractions closed for the season'
 CLOSURE_UPDATES = '>Closure Updates<'
@@ -36,13 +37,13 @@ DATE_2027_01_01 = DateValues.date_key_string( date( 2027, 1, 1 ) )
 GIFT_SHOPS = '>Gift Shops<'
 GIFT_SHOPS_CLOSED_FOR_THE_SEASON = 'Gift shops closed for the season'
 GUARDIANS_TALKS = 'Guardians Talks'
-KIDS_ZOO = 'Kids Zoo'
+KIDS_ZOO = TestPlaces.exhibits.KIDS_ZOO
 LOGIN_FAILED = 'login failed'
 POLAR_BEAR = 'Polar Bear'
 RESTAURANTS_CLOSED_FOR_THE_SEASON = 'Restaurants closed for the season'
 SNACK_HUT = 'Snack Hut'
-SNOW_LEOPARD = 'Snow Leopard'
-SPLASH_ISLAND = 'Splash Island'
+SNOW_LEOPARD = TestPlaces.animals.SNOW_LEOPARD
+SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND
 WILD_ENCOUNTERS = '>Wild Encounters<'
 ZOO_HOURS = 'Zoo Hours'
 
@@ -221,7 +222,7 @@ def Test_RenderHtml_TestAnimalCatalogAndOffDisplay_ExpectOneSection() -> None:
    assert '<img ' not in html
    assert html.index( '>Animals<' ) < html.index( WILD_ENCOUNTERS )
    assert html.index( WILD_ENCOUNTERS ) < html.index( POLAR_BEAR )
-   assert html.index( WILD_ENCOUNTERS ) < html.index( 'Marabou Stork' )
+   assert html.index( WILD_ENCOUNTERS ) < html.index( TestPlaces.animals.MARABOU_STORK )
    assert html.index( WILD_ENCOUNTERS ) < html.index( 'Capybara' )
 
 
@@ -304,7 +305,7 @@ def Test_RenderHtml_TestSplitAnimalCatalog_ExpectBothSides() -> None:
 
 
 def Test_EmbedLocalImages_TestAppPhoto_ExpectShortContentId() -> None:
-   photo = AnimalDetailImage.source( AFRICA_SAVANNA, 'Red Panda' )
+   photo = AnimalDetailImage.source( AFRICA_SAVANNA, TestPlaces.animals.RED_PANDA )
    embedded = CheckEmailRenderer.embed_local_images(
       f'<img src="{ CheckEmailRenderer.image_src( photo ) }">'
    )
@@ -574,7 +575,7 @@ def Test_RenderHtml_TestAllAnimalErrorsFixed_ExpectGreenTotal() -> None:
 
 
 def Test_RenderHtml_TestViewingAlertFixed_ExpectGreenCountAndPhoto() -> None:
-   photo = AnimalDetailImage.source( 'Tundra Trek', POLAR_BEAR )
+   photo = AnimalDetailImage.source( TestPlaces.exhibits.TUNDRA_TREK, POLAR_BEAR )
    title = CheckReport.text( 'checks.animalAlerts' )
    body = textwrap.dedent(
       f"""\

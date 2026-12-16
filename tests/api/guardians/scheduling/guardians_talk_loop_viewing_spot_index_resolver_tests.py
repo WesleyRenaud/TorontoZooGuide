@@ -1,16 +1,18 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.guardians.data_access.guardians_talk_animal_record import GuardiansTalkAnimalRecord
 from api.guardians.scheduling.guardians_talk_loop_viewing_spot_index_resolver import GuardiansTalkLoopViewingSpotIndexResolver
 from api.walk_graph.domain.master_route_loop import MasterRouteLoop
 from api.walk_graph.domain.master_route_loop import ONE_WAY_LOOP_TRAVERSAL
 from api.walk_graph.domain.viewing_spot_reference import ViewingSpotReference
 
-AFRICAN_LION = 'African Lion'
-AFRICAN_PENGUIN = 'African Penguin'
-AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
-AFRICA_SAVANNA = 'Africa Savanna'
-WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICAN_PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN
+AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+WESTERN_LOWLAND_GORILLA = TestPlaces.animals.WESTERN_LOWLAND_GORILLA
 
 AFRICA_SAVANNA_LOOP = MasterRouteLoop(
    loop_id='africa_savanna_canadian_domain',
@@ -24,23 +26,23 @@ AFRICA_SAVANNA_LOOP = MasterRouteLoop(
       ViewingSpotReference(
          species=AFRICAN_PENGUIN,
          exhibit=AFRICA_SAVANNA,
-         name='Outdoor' ),
+         name=TestPlaces.enclosures.OUTDOOR ),
       ViewingSpotReference(
          species=AFRICAN_PENGUIN,
          exhibit=AFRICA_SAVANNA,
-         name='Indoor' ),
+         name=TestPlaces.enclosures.INDOOR ),
    ],
 )
 
 RAINFOREST_LOOP = MasterRouteLoop(
    loop_id='african_rainforest_giraffe',
-   name='African Rainforest',
+   name=TestPlaces.exhibits.AFRICAN_RAINFOREST,
    traversal=ONE_WAY_LOOP_TRAVERSAL,
    viewing_spots=[
       ViewingSpotReference(
          species=WESTERN_LOWLAND_GORILLA,
          exhibit=AFRICAN_RAINFOREST_PAVILION,
-         name='Indoor' ),
+         name=TestPlaces.enclosures.INDOOR ),
    ],
 )
 
@@ -49,7 +51,7 @@ PENGUIN_OUTDOOR_LINK = GuardiansTalkAnimalRecord(
    location=AFRICA_SAVANNA,
    species=AFRICAN_PENGUIN,
    exhibit=AFRICA_SAVANNA,
-   enclosure_name='Outdoor',
+   enclosure_name=TestPlaces.enclosures.OUTDOOR,
 )
 
 
@@ -75,7 +77,7 @@ def Test_Resolve_TestLinkedIndoorGorilla_ExpectIndoorIndex() -> None:
             location=AFRICAN_RAINFOREST_PAVILION,
             species=WESTERN_LOWLAND_GORILLA,
             exhibit=AFRICAN_RAINFOREST_PAVILION,
-            enclosure_name='Indoor',
+            enclosure_name=TestPlaces.enclosures.INDOOR,
          ),
       ],
    )
@@ -119,7 +121,7 @@ def Test_Resolve_TestLinkedEnclosureBeforeTalkNameMatch_ExpectOutdoorNotIndoor()
             location=AFRICA_SAVANNA,
             species=AFRICAN_PENGUIN,
             exhibit=AFRICA_SAVANNA,
-            enclosure_name='Indoor',
+            enclosure_name=TestPlaces.enclosures.INDOOR,
          ),
       ],
    )

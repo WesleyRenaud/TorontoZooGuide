@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.data_access.animal_viewability_record import AnimalViewabilityRecord
@@ -30,8 +31,8 @@ SCHEDULE_START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 SCHEDULE_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 DAILY_START_TIME = DateValues.time_key_string( time( 9, 0 ) )
 DAILY_END_TIME = DateValues.time_key_string( time( 11, 0 ) )
-SPECIES = 'African Lion'
-EXHIBIT = 'Africa Savanna'
+SPECIES = TestPlaces.animals.AFRICAN_LION
+EXHIBIT = TestPlaces.exhibits.AFRICA_SAVANNA
 TEMP = 20.0
 SIGMA = 2
 
@@ -371,7 +372,7 @@ def Test_BuildViewableAnimalFromRecord_TestOffDisplay_ExpectZeroLikelihoodAndMes
       off_display_message=OFF_DISPLAY_MESSAGE,
       off_display_start=SCHEDULE_START_DATE,
       off_display_end=SCHEDULE_END_DATE,
-      enclosure_type='Outdoor',
+      enclosure_type=TestPlaces.enclosures.OUTDOOR,
       min_temperature=0,
       animal_day_seasonal_multiplier=1.0,
       exhibit_day_seasonal_availability_multiplier=1.0 )
@@ -420,7 +421,7 @@ def Test_BuildViewableAnimalFromRecord_TestExpiredOffDisplayForSeason_ExpectNoSe
       off_display_start=SCHEDULE_START_DATE,
       off_display_end=SCHEDULE_END_DATE,
       is_off_display_for_season=1,
-      enclosure_type='Outdoor',
+      enclosure_type=TestPlaces.enclosures.OUTDOOR,
       min_temperature=0,
       animal_day_seasonal_multiplier=1.0,
       exhibit_day_seasonal_availability_multiplier=1.0 )
@@ -444,7 +445,7 @@ def Test_BuildViewableAnimalFromRecord_TestClosedExhibit_ExpectZeroLikelihoodAnd
       closed_message=CLOSED_MESSAGE,
       closed_start=SCHEDULE_START_DATE,
       closed_end=SCHEDULE_END_DATE,
-      enclosure_type='Indoor' )
+      enclosure_type=TestPlaces.enclosures.INDOOR )
    monkeypatch.setattr( ViewingWalkNodeIdApplier, 'apply', lambda _animal: None )
 
    animal = AnimalViewabilityBuilder.build_viewable_animal_from_record(
@@ -468,7 +469,7 @@ def Test_BuildViewableAnimalFromRecord_TestExhibitClosedForSeason_ExpectSeasonFl
       closed_start=SCHEDULE_START_DATE,
       closed_end=SCHEDULE_END_DATE,
       is_off_display_for_season=1,
-      enclosure_type='Indoor' )
+      enclosure_type=TestPlaces.enclosures.INDOOR )
    monkeypatch.setattr( ViewingWalkNodeIdApplier, 'apply', lambda _animal: None )
 
    animal = AnimalViewabilityBuilder.build_viewable_animal_from_record(
@@ -492,7 +493,7 @@ def Test_BuildViewableAnimalFromRecord_TestExhibitClosedForSeasonAfterEndDate_Ex
       closed_start=SCHEDULE_START_DATE,
       closed_end=SCHEDULE_END_DATE,
       is_off_display_for_season=1,
-      enclosure_type='Indoor' )
+      enclosure_type=TestPlaces.enclosures.INDOOR )
    monkeypatch.setattr( ViewingWalkNodeIdApplier, 'apply', lambda _animal: None )
 
    animal = AnimalViewabilityBuilder.build_viewable_animal_from_record(
@@ -511,7 +512,7 @@ def Test_BuildViewableAnimalFromRecord_TestLimitedViewingAndAlert_ExpectFlagsAnd
    record = _make_animal_viewability_record(
       species=SPECIES,
       exhibit=EXHIBIT,
-      enclosure_type='Indoor',
+      enclosure_type=TestPlaces.enclosures.INDOOR,
       schedule_start_date=SCHEDULE_START_DATE,
       schedule_end_date=SCHEDULE_END_DATE,
       daily_start_time=DAILY_START_TIME,
@@ -546,7 +547,7 @@ def Test_BuildViewableAnimalFromRecord_TestZoomobileOnly_ExpectFlagCopied(
    record = _make_animal_viewability_record(
       species=SPECIES,
       exhibit=EXHIBIT,
-      enclosure_type='Outdoor',
+      enclosure_type=TestPlaces.enclosures.OUTDOOR,
       is_zoomobile_only=True,
       animal_day_seasonal_multiplier=1.0,
       exhibit_day_seasonal_availability_multiplier=1.0 )
@@ -566,7 +567,7 @@ def Test_BuildViewableAnimalFromRecord_TestUnknownExhibitMultiplierZero_ExpectEx
    record = _make_animal_viewability_record(
       species=SPECIES,
       exhibit=EXHIBIT,
-      enclosure_type='Indoor',
+      enclosure_type=TestPlaces.enclosures.INDOOR,
       exhibit_day_seasonal_availability_multiplier=0,
       animal_day_seasonal_multiplier=1.0 )
    monkeypatch.setattr( ViewingWalkNodeIdApplier, 'apply', lambda _animal: None )
@@ -592,7 +593,7 @@ def Test_BuildViewableAnimalFromRecord_TestSeasonallyOffDisplayMessage_ExpectSea
    record = _make_animal_viewability_record(
       species=SPECIES,
       exhibit=EXHIBIT,
-      enclosure_type='Outdoor',
+      enclosure_type=TestPlaces.enclosures.OUTDOOR,
       min_temperature=100,
       animal_day_seasonal_multiplier=0,
       exhibit_day_seasonal_availability_multiplier=1.0,
@@ -618,7 +619,7 @@ def Test_BuildViewableAnimalFromRecord_TestZeroLikelihoodWithoutSeasonalMessage_
    record = _make_animal_viewability_record(
       species=SPECIES,
       exhibit=EXHIBIT,
-      enclosure_type='Outdoor',
+      enclosure_type=TestPlaces.enclosures.OUTDOOR,
       animal_day_seasonal_multiplier=0,
       exhibit_day_seasonal_availability_multiplier=1.0 )
    monkeypatch.setattr( ViewingWalkNodeIdApplier, 'apply', lambda _animal: None )

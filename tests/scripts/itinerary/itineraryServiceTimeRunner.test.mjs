@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ItineraryErrorTypes } from '../../../scripts/itinerary/itineraryErrorTypes.js';
 import { ItineraryNormalizer } from '../../../scripts/itinerary/itineraryNormalizer.js';
 import { ItineraryService } from '../../../scripts/itinerary/itineraryService.js';
@@ -29,7 +30,7 @@ test('Test_RequestConfirmedItineraryTimeChange_TestBuildConfirmationOptions_Expe
    const timeValue = TIME_09_00_AM;
    const confirmationOptions = { confirmingShortVisit: false };
    const confirmingVisitWindowOverflow = true;
-   const keptVisitWindowOverflowItems = [{ name: 'African Lion' }];
+   const keptVisitWindowOverflowItems = [{ name: TestPlaces.animals.AFRICAN_LION }];
    const errorType = ItineraryErrorType.SUCCESS;
 
    const result = await ItineraryServiceTimeRunner.requestConfirmedItineraryTimeChange({

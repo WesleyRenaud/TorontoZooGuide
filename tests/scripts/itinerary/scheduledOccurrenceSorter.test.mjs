@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ScheduledOccurrenceSorter } from '../../../scripts/itinerary/scheduledOccurrenceSorter.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
@@ -8,8 +9,8 @@ import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.j
 
 test('Test_SortScheduledOccurrencesByStartTime_TestRows_ExpectOrdered', () => {
    const first = { name: 'African Lion Talk', start_time: ZooClockTimeHelper.timeKeyString(9, 0) };
-   const second = { name: 'Zoomobile', start_time: ZooClockTimeHelper.timeKeyString(13, 0) };
-   const untimed = { name: 'Conservation Carousel', start_time: '' };
+   const second = { name: TestPlaces.transportation.ZOOMMOBILE, start_time: ZooClockTimeHelper.timeKeyString(13, 0) };
+   const untimed = { name: TestPlaces.attractions.CONSERVATION_CAROUSEL, start_time: '' };
    const rows = [second, first, untimed];
 
    const sorted = ScheduledOccurrenceSorter.sortScheduledOccurrencesByStartTime(rows);
@@ -35,7 +36,7 @@ test('Test_SortScheduledOccurrencesByStartTime_TestSelectorRows_ExpectSortedBySt
    const rhinos = { name: 'Guardians of White Rhinos', start_time: ZooClockTimeHelper.displayString(14, 0) };
    const capybara = { name: 'Capybara', start_time: ZooClockTimeHelper.displayString(13, 30) };
    const armadillos = { name: 'Ballin\' with the Armadillos', start_time: ZooClockTimeHelper.displayString(11, 0) };
-   const howls = { name: 'From Howls to Honks', start_time: ZooClockTimeHelper.displayString(13, 0) };
+   const howls = { name: TestPlaces.encounters.FROM_HOWLS_TO_HONKS, start_time: ZooClockTimeHelper.displayString(13, 0) };
    const rows = [kangaroo, rhinos, capybara, armadillos, howls];
 
    const sorted = ScheduledOccurrenceSorter.sortScheduledOccurrencesByStartTime(rows);

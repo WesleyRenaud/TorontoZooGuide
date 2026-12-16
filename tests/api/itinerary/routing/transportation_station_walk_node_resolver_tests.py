@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.routing.transportation_station_walk_node_resolver import TransportationStationWalkNodeResolver
@@ -12,7 +13,7 @@ from api.walk_graph.domain.walk_graph import WalkGraph
 from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 
 
-MAIN_STATION = 'Main Zoomobile Station'
+MAIN_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
 NEAR_NODE_ID = 'n-1'
 FAR_NODE_ID = 'n-2'
 STATION_RECORD = TransportationStationRecord(

@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -33,15 +34,15 @@ TIME_8_00_AM = DateValues.display_time_string( time( 8, 0 ) )
 TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 
 LION = ItineraryAnimalRecord(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=TestPlaces.animals.AFRICAN_LION,
+   exhibit=TestPlaces.exhibits.AFRICA_SAVANNA,
    old_likelihood=None,
    new_likelihood=100,
 )
 
 CHEETAH = ItineraryAnimalRecord(
-   species='Cheetah',
-   exhibit='Indo-Malaya Outdoor',
+   species=TestPlaces.animals.CHEETAH,
+   exhibit=TestPlaces.exhibits.INDO_MALAYA_OUTDOOR,
    old_likelihood=None,
    new_likelihood=100,
 )

@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { MarkerHoverTextFormatter } from '../../../scripts/markers/markerHoverTextFormatter.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../scripts/strings.js';
 
-const AFRICAN_LION = 'African Lion';
-const LION_TALK = 'Lion Talk';
-const RED_PANDA = 'Red Panda';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const LION_TALK = TestPlaces.talks.LION_TALK;
+const RED_PANDA = TestPlaces.animals.RED_PANDA;
 
 test('Test_ReadItemText_TestField_ExpectValue', () => {
    const title = 'Restroom';
@@ -42,7 +43,7 @@ test('Test_FormatCountedHoverText_TestSingle_ExpectTitle', () => {
 
 test('Test_FormatCountedHoverText_TestMultiple_ExpectMoreCount', () => {
    const name = AFRICAN_LION;
-   const items = [{ name }, { name: 'Amur Tiger' }];
+   const items = [{ name }, { name: TestPlaces.animals.AMUR_TIGER }];
 
    const text = MarkerHoverTextFormatter.formatCountedHoverText(items, (item) => item.name);
 

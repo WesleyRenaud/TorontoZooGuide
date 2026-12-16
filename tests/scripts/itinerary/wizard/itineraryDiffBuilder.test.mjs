@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ItineraryDiffBuilder } from '../../../../scripts/itinerary/wizard/itineraryDiffBuilder.js';
 import { TransportationSelectorModel } from '../../../../scripts/itinerary/selectors/transportationSelector/transportationSelectorModel.js';
 import { RemovedItems } from '../../../../scripts/itinerary/wizard/diff/removedItems.js';
@@ -18,7 +19,7 @@ test('Test_ValidatedAttractionPresenceItems_TestTransportAsAttraction_ExpectIncl
    const original = TransportationSelectorModel.isTransportationAddedAsAttraction;
    TransportationSelectorModel.isTransportationAddedAsAttraction = (row) => row.addedAsAttraction;
    const carousel = { name: 'Carousel' };
-   const zoomobile = { name: 'Zoomobile', addedAsAttraction: true };
+   const zoomobile = { name: TestPlaces.transportation.ZOOMMOBILE, addedAsAttraction: true };
    const shuttle = { name: 'Shuttle', addedAsAttraction: false };
    const validated = {
       attractions: [carousel],
@@ -161,7 +162,7 @@ test('Test_BuildAnimalVisibilityDiff_TestDelegation_ExpectCalls', () => {
 
 test('Test_BuildUnscheduledItems_TestAnimalsAndAttractions_ExpectBuckets', () => {
    const lion = {
-      species: 'African Lion',
+      species: TestPlaces.animals.AFRICAN_LION,
       exhibit: 'Savanna',
       start_time: TIME_10_00_AM,
       end_time: TIME_11_00_AM,

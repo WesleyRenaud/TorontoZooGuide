@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_walk_route_provider import ItineraryWalkRouteProvider
@@ -19,9 +20,9 @@ from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 ENTRANCE_ITEM_KEY = 'entrance'
 ENTRANCE_NODE_ID = 'n-1'
 LION_NODE_ID = 'n-2'
-LION_SPECIES = 'African Lion'
-LION_EXHIBIT = 'Africa Savanna'
-LION_ENCLOSURE = 'Outdoor'
+LION_SPECIES = TestPlaces.animals.AFRICAN_LION
+LION_EXHIBIT = TestPlaces.exhibits.AFRICA_SAVANNA
+LION_ENCLOSURE = TestPlaces.enclosures.OUTDOOR
 LION_ITEM_KEY = ViewingSpotNameKey.wire(
    species=LION_SPECIES,
    exhibit=LION_EXHIBIT,

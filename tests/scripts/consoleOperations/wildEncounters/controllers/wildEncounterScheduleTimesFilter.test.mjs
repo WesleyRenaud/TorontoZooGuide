@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ScheduleTimesCheckboxField } from '../../../../../scripts/consoleOperations/forms/scheduleTimesCheckboxField.js';
 import { WildEncounterScheduleTimesFilter } from '../../../../../scripts/consoleOperations/wildEncounters/controllers/wildEncounterScheduleTimesFilter.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
@@ -9,7 +10,7 @@ import { ConsoleScheduleTimesCheckboxFieldBuilder } from '../../../../../scripts
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
-const AFRICAN_RAINFOREST = 'African Rainforest';
+const AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST;
 const ENCOUNTER_TIMES = 'Encounter times';
 const TIME_1_30_AM = ZooClockTimeHelper.displayString(1, 30);
 const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);

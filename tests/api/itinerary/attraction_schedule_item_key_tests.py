@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
 
 
-CAROUSEL = 'Conservation Carousel'
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 
 
 def Test_FromWire_TestName_ExpectAttractionKey() -> None:

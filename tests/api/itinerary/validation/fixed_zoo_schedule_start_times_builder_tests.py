@@ -4,6 +4,8 @@ from datetime import date
 from datetime import time
 from unittest.mock import Mock
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_guardians_talk_input import ItineraryGuardiansTalkInput
 from api.itinerary.data_access.itinerary_guardians_talk_record import ItineraryGuardiansTalkRecord
 from api.itinerary.data_access.itinerary_save_input import ItinerarySaveInput
@@ -23,8 +25,8 @@ TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
 VISIT_DATE = date( 2026, 6, 15 )
-GREVYS_ZEBRA = "Grevy's Zebra"
-AFRICAN_RAINFOREST = 'African Rainforest'
+GREVYS_ZEBRA = TestPlaces.animals.GREVYS_ZEBRA
+AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST
 TALK_DURATION_MINUTES = 30
 ENCOUNTER_DURATION_MINUTES = 45
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { MarkerHelper } from '../../../scripts/markers/markerHelper.js';
 import { BannerSynchronizer } from '../../../scripts/tooltips/bannerSynchronizer.js';
 import { CarouselView } from '../../../scripts/tooltips/carouselView.js';
@@ -14,7 +15,7 @@ import { Strings } from '../../../scripts/strings.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 const CLOSED_TODAY = 'Closed today';
 const PEAKS_CAFE = 'Peaks Cafe';
 const RESTROOM_CLOSED = 'Restroom closed';
@@ -335,7 +336,7 @@ test('Test_CreateTooltipController_TestNonClickable_ExpectNoOpen', () => {
 test('Test_CreateTooltipController_TestClickableMarker_ExpectButtonSemantics', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = document.createElement('div');
-   const hoverText = 'Australasia Pavilion';
+   const hoverText = TestPlaces.exhibits.AUSTRALASIA_PAVILION;
    const items = [{ type: ItemType.PAVILION, name: hoverText }];
 
    using cleanup = deferCleanup(() => {

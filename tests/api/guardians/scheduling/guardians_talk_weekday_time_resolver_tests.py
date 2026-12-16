@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.guardians.data_access.guardians_talk_schedule_record import GuardiansTalkScheduleRecord
 from api.guardians.scheduling.guardians_talk_weekday_time_resolver import GuardiansTalkWeekdayTimeResolver
 from api.shared.date_values import DateValues
@@ -17,8 +19,8 @@ def _schedule_record(
       monday: bool = True,
       tuesday: bool = False ) -> GuardiansTalkScheduleRecord:
    return GuardiansTalkScheduleRecord(
-      name='African Lion',
-      location='Africa Savanna',
+      name=TestPlaces.animals.AFRICAN_LION,
+      location=TestPlaces.exhibits.AFRICA_SAVANNA,
       x_coord=STATION_COORD,
       y_coord=STATION_COORD,
       maximum_duration=30,

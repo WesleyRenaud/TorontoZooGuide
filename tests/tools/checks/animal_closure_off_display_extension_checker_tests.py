@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.app_string_provider import AppStringProvider
@@ -30,11 +31,11 @@ TODAY = date( 2026, 11, 8 )
 LAST_DAY = DateValues.date_key_string( date( 2026, 11, 8 ) )
 LATER = DateValues.date_key_string( date( 2026, 11, 12 ) )
 EXTENDED = date( 2026, 12, 8 )
-EXHIBIT = 'Indo-Malaya Pavilion'
-ORANGUTAN = 'Sumatran Orangutan'
+EXHIBIT = TestPlaces.exhibits.INDO_MALAYA_PAVILION
+ORANGUTAN = TestPlaces.animals.SUMATRAN_ORANGUTAN
 GIBBON = 'White-Handed Gibbon'
 TAPIR = 'Malayan Tapir'
-PANDA = 'Red Panda'
+PANDA = TestPlaces.animals.RED_PANDA
 SEASONAL = 'Binturong'
 ORANGUTAN_UPDATE = 'Indoor Orangutan Habitat Closure'
 ORANGUTAN_START = DateValues.date_key_string( date( 2026, 5, 13 ) )
@@ -87,7 +88,7 @@ def _database( path: Path ) -> None:
       ( GIBBON, EXHIBIT, 1, GIBBON_HABITAT, LATER, 0, ORANGUTAN_UPDATE, ORANGUTAN_START ),
       ( TAPIR, EXHIBIT, 0, TAPIR_HABITAT, LAST_DAY, 0, ORANGUTAN_UPDATE, ORANGUTAN_START ),
       ( SEASONAL, EXHIBIT, 1, SEASONAL_HABITAT, LAST_DAY, 1, ORANGUTAN_UPDATE, ORANGUTAN_START ),
-      ( PANDA, 'Eurasia Wilds', 1, PANDA_HABITAT, LAST_DAY, 0, EURASIA_UPDATE, EURASIA_START ),
+      ( PANDA, TestPlaces.exhibits.EURASIA_WILDS, 1, PANDA_HABITAT, LAST_DAY, 0, EURASIA_UPDATE, EURASIA_START ),
    )
 
    for species, exhibit, off_display, scope, end, for_season, title, start in rows:

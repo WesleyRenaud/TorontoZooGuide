@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from unittest.mock import MagicMock
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.models.animal import Animal
@@ -13,12 +14,12 @@ from api.walk_graph.viewing_walk_node_id_applier import ViewingWalkNodeIdApplier
 
 ALDABRA_TORTOISE = 'Aldabra Tortoise'
 
-AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
+AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
 
 TORTOISE_OUTDOOR: EnclosureViewingWalkNode = {
    'species': ALDABRA_TORTOISE,
    'exhibit': AFRICAN_RAINFOREST_PAVILION,
-   'enclosure_type': 'Outdoor',
+   'enclosure_type': TestPlaces.enclosures.OUTDOOR,
    'x': 47.091,
    'y': 66.261,
    'walk_node_id': 'v-9001',
@@ -31,8 +32,8 @@ ENCLOSURE_VIEWING_ROWS = [
    {
       'species': ALDABRA_TORTOISE,
       'exhibit': AFRICAN_RAINFOREST_PAVILION,
-      'name': 'Outdoor',
-      'enclosure_type': 'Outdoor',
+      'name': TestPlaces.enclosures.OUTDOOR,
+      'enclosure_type': TestPlaces.enclosures.OUTDOOR,
       'x_coord': 47.091,
       'y_coord': 66.261,
    },
@@ -62,7 +63,7 @@ def Test_Apply_TestOutdoorAldabraTortoise_ExpectViewingWalkNodeId(
    animal = Animal(
       species=ALDABRA_TORTOISE,
       exhibit=AFRICAN_RAINFOREST_PAVILION,
-      enclosure_name='Outdoor',
+      enclosure_name=TestPlaces.enclosures.OUTDOOR,
       x_coord=47.091,
       y_coord=66.261 )
 

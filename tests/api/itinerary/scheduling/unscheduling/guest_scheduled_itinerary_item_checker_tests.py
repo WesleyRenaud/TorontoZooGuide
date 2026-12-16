@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from api.itinerary.data_access.itinerary_event_record import ItineraryEventRecord
@@ -13,8 +15,8 @@ from api.itinerary.scheduling.unscheduling.guest_scheduled_itinerary_item_checke
 from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryEventType
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_11_20_AM = DateValues.display_time_string( time( 11, 20 ) )
 
@@ -88,7 +90,7 @@ def Test_HasItems_TestScheduledAttraction_ExpectTrue() -> None:
       departure_time=DEPARTURE_TIME,
       attraction_rows=[
          ItineraryAttractionRecord(
-            attraction='Conservation Carousel',
+            attraction=TestPlaces.attractions.CONSERVATION_CAROUSEL,
             old_likelihood=None,
             new_likelihood=100,
             start_time=TIME_11_00_AM,
@@ -108,7 +110,7 @@ def Test_HasItems_TestScheduledTransportation_ExpectTrue() -> None:
       departure_time=DEPARTURE_TIME,
       transportation_rows=[
          ItineraryTransportationRecord(
-            transportation='Zoomobile',
+            transportation=TestPlaces.transportation.ZOOMMOBILE,
             old_likelihood=None,
             new_likelihood=100,
             added_as_attraction=True,

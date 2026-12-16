@@ -4,13 +4,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import positionValues from '../../../../shared/enums/position.json' with { type: 'json' };
 
-const AFRICAN_LION = 'African Lion';
-const AMUR_TIGER = 'Amur Tiger';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
 const KOMODO_DRAGON = 'Komodo Dragon';
-const SNOW_LEOPARD = 'Snow Leopard';
+const SNOW_LEOPARD = TestPlaces.animals.SNOW_LEOPARD;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 
 

@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -18,8 +19,8 @@ from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
@@ -44,8 +45,8 @@ SCHEDULE_ITEM_KEY = ViewingSpotNameKey(
 )
 
 MISSING_ITEM_KEY = ViewingSpotNameKey(
-   species='Cheetah',
-   exhibit='Indo-Malaya Outdoor',
+   species=TestPlaces.animals.CHEETAH,
+   exhibit=TestPlaces.exhibits.INDO_MALAYA_OUTDOOR,
 )
 
 ITINERARY_CONTEXT: dict[ str, object ] = {}

@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.guardians.coordinators.guardians_coordinator import GuardiansCoordinator
@@ -20,7 +21,7 @@ from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 
-AMERICAS_PAVILION = 'Americas Pavilion'
+AMERICAS_PAVILION = TestPlaces.exhibits.AMERICAS_PAVILION
 DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 NORTH_AMERICAN_RIVER_OTTER = 'North American River Otter'
 TIME_14_00 = DateValues.time_key_string( time( 14, 0 ) )

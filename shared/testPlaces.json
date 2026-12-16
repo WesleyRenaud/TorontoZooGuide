@@ -1,0 +1,66 @@
+{
+   "animals": {
+      "AFRICAN_LION": "African Lion",
+      "AFRICAN_PENGUIN": "African Penguin",
+      "AMUR_TIGER": "Amur Tiger",
+      "CHEETAH": "Cheetah",
+      "GREVYS_ZEBRA": "Grevy's Zebra",
+      "GRIZZLY_BEAR": "Grizzly Bear",
+      "MARABOU_STORK": "Marabou Stork",
+      "MASAI_GIRAFFE": "Masai Giraffe",
+      "RED_PANDA": "Red Panda",
+      "SNOW_LEOPARD": "Snow Leopard",
+      "SUMATRAN_ORANGUTAN": "Sumatran Orangutan",
+      "WESTERN_GREY_KANGAROO": "Western Grey Kangaroo",
+      "WESTERN_LOWLAND_GORILLA": "Western Lowland Gorilla"
+   },
+   "attractions": {
+      "CONSERVATION_CAROUSEL": "Conservation Carousel",
+      "KANGAROO_WALK_THRU": "Kangaroo Walk-Thru",
+      "SPLASH_ISLAND": "Splash Island"
+   },
+   "encounters": {
+      "FROM_HOWLS_TO_HONKS": "From Howls to Honks",
+      "GIRAFFE_ENCOUNTER": "Giraffe Encounter",
+      "GIRAFFE_FEEDING": "Giraffe Feeding",
+      "WILD_ENCOUNTER_AFRICA_MEETING_SPOT": "Wild Encounter - Africa Meeting Spot",
+      "WILD_ENCOUNTER_EURASIA_MEETING_SPOT": "Wild Encounter - Eurasia Meeting Spot"
+   },
+   "enclosures": {
+      "INDOOR": "Indoor",
+      "OUTDOOR": "Outdoor"
+   },
+   "exhibits": {
+      "AFRICA_SAVANNA": "Africa Savanna",
+      "AFRICAN_RAINFOREST": "African Rainforest",
+      "AFRICAN_RAINFOREST_PAVILION": "African Rainforest Pavilion",
+      "AMERICAS_OUTDOOR_MAYAN_TEMPLE_RUINS": "Americas Outdoor Mayan Temple Ruins",
+      "AMERICAS_PAVILION": "Americas Pavilion",
+      "AUSTRALASIA_OUTDOOR": "Australasia Outdoor",
+      "AUSTRALASIA_PAVILION": "Australasia Pavilion",
+      "CANADIAN_DOMAIN": "Canadian Domain",
+      "EURASIA_WILDS": "Eurasia Wilds",
+      "GIRAFFE_HOUSE": "Giraffe House",
+      "INDO_MALAYA_OUTDOOR": "Indo-Malaya Outdoor",
+      "INDO_MALAYA_PAVILION": "Indo-Malaya Pavilion",
+      "KIDS_ZOO": "Kids Zoo",
+      "TUNDRA_TREK": "Tundra Trek"
+   },
+   "giftShops": {
+      "ZOOTIQUE": "Zootique"
+   },
+   "restaurants": {
+      "AFRICA_RESTAURANT": "Africa Restaurant"
+   },
+   "talks": {
+      "LION_TALK": "Lion Talk"
+   },
+   "transportation": {
+      "AFRICA_ZOOMOBILE_STATION": "Africa Zoomobile Station",
+      "CANADIAN_DOMAIN_ZOOMOBILE_STATION": "Canadian Domain Zoomobile Station",
+      "EURASIA_ZOOMOBILE_STATION": "Eurasia Zoomobile Station",
+      "MAIN_ZOOMOBILE_STATION": "Main Zoomobile Station",
+      "TUNDRA_ZOOMOBILE_STATION": "Tundra Zoomobile Station",
+      "ZOOMMOBILE": "Zoomobile"
+   }
+}

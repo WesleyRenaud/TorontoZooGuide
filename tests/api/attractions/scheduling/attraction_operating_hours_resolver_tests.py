@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.attractions.data_access.attraction_provider import AttractionProvider
@@ -11,7 +12,7 @@ from api.attractions.scheduling.attraction_operating_hours_resolver import Attra
 from api.shared.date_values import DateValues
 from api.shared.operating_hours import OperatingHours
 
-CONSERVATION_CAROUSEL = 'Conservation Carousel'
+CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 LEARN_MORE = 'Learn more'
 
 WEEKDAY_VISIT_DATE = date( 2026, 6, 15 )

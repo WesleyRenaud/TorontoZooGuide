@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -25,12 +26,12 @@ DATE_2026_08_31 = DateValues.date_key_string( date( 2026, 8, 31 ) )
 UPDATED_ENCOUNTER_HOURS = 'Updated encounter hours.'
 
 KANGAROO = 'Kangaroo'
-MEETING_SPOT = 'Wild Encounter - Eurasia Meeting Spot'
+MEETING_SPOT = TestPlaces.encounters.WILD_ENCOUNTER_EURASIA_MEETING_SPOT
 LINK = 'https://example.test/kangaroo'
 MAXIMUM_DURATION = 45
 X_COORD = 0.0
 Y_COORD = 0.0
-REGION = 'Eurasia Wilds'
+REGION = TestPlaces.exhibits.EURASIA_WILDS
 KANGAROO_ENCOUNTER_TIME = DateValues.display_time_string( time( 15, 30 ) )
 SECOND_ENCOUNTER_TIME = DateValues.display_time_string( time( 11, 0 ) )
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )

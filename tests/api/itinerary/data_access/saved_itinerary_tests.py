@@ -3,13 +3,15 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_transportation_record import ItineraryTransportationRecord
 from api.itinerary.data_access.saved_itinerary import SavedItinerary
 from api.shared.date_values import DateValues
 from api.shared.enums.transportation_name import TransportationName
 
 
-LION_TALK = 'African Lion'
+LION_TALK = TestPlaces.animals.AFRICAN_LION
 RHINO_ENCOUNTER = 'White Rhinoceros'
 
 

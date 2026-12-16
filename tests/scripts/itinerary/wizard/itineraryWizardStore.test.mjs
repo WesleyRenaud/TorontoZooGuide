@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ItineraryWizardStore } from '../../../../scripts/itinerary/wizard/itineraryWizardStore.js';
 import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { StorageKeys } from '../../../../scripts/itinerary/storageKeys.js';
@@ -8,12 +9,12 @@ import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICA_SAVANNA = 'Africa Savanna';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
 const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 const DATE_2026_06_20 = VisitDateValidator.isoDateString(2026, 6, 20);
-const EURASIA_WILDS = 'Eurasia Wilds';
-const RED_PANDA = 'Red Panda';
+const EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS;
+const RED_PANDA = TestPlaces.animals.RED_PANDA;
 const _animalsKey = 'animals';
 
 beforeEach(() => {
@@ -194,7 +195,7 @@ test('Test_HasUnsavedChanges_TestHasUnsavedChangesIsTrueWhenClearingANonEmpty_Ex
 
 
 test('Test_Hydrates_TestHydratesAlsoTransportationAttractionsWhenOpeningWizardState_ExpectOk', () => {
-   const transportationName = 'Zoomobile';
+   const transportationName = TestPlaces.transportation.ZOOMMOBILE;
    const transportation = { name: transportationName, added_as_attraction: true };
    const attraction = {
       name: transportationName,

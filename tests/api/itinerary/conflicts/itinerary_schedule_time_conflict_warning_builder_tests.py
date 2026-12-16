@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.conflicts.itinerary_schedule_time_conflict_warning_builder import ItineraryScheduleTimeConflictWarningBuilder
 from api.itinerary.conflicts.schedule_time_conflict_issue_finder import ScheduleTimeConflictIssueFinder
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
@@ -13,8 +15,8 @@ from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.shared.enums.position import Position
 
-AFRICAN_RAINFOREST = 'African Rainforest'
-GREVY_S_ZEBRA = "Grevy's Zebra"
+AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST
+GREVY_S_ZEBRA = TestPlaces.animals.GREVYS_ZEBRA
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 TIME_12_15_PM = DateValues.display_time_string( time( 12, 15 ) )
 TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
@@ -50,17 +52,17 @@ def Test_Build_TestOverlappingWithoutOverride_ExpectConflictResult() -> None:
 
 def Test_Build_TestOverlappingWithoutOverride_ExpectFullIssueDict() -> None:
    talk = GuardiansTalkDiff(
-      name='African Lion',
+      name=TestPlaces.animals.AFRICAN_LION,
       is_deleted=False,
       start_time=TIME_2_00_PM,
       end_time=DateValues.display_time_string( time( 14, 30 ) ),
-      location='Africa Savanna' )
+      location=TestPlaces.exhibits.AFRICA_SAVANNA )
    encounter = WildEncounterDiff(
       name=AFRICAN_RAINFOREST,
       is_deleted=False,
       start_time=TIME_2_00_PM,
       end_time=TIME_2_45_PM,
-      meeting_spot='Wild Encounter - Africa Meeting Spot',
+      meeting_spot=TestPlaces.encounters.WILD_ENCOUNTER_AFRICA_MEETING_SPOT,
       link='https://www.torontozoo.com/tickets/weafricarainforest' )
    expected_issue = ItineraryResultReason(
       code=ItineraryErrorType.WILD_ENCOUNTER_TIME_CONFLICT,

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from api.itinerary.data_access.itinerary_transportation_record import ItineraryTransportationRecord
@@ -8,11 +10,11 @@ from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
 
-SPLASH_ISLAND = 'Splash Island'
-CAROUSEL = 'Conservation Carousel'
+SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 LION = ItineraryAnimalRecord(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=TestPlaces.animals.AFRICAN_LION,
+   exhibit=TestPlaces.exhibits.AFRICA_SAVANNA,
    old_likelihood=None,
    new_likelihood=100,
 )

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { TransportationSelectorModel } from '../../../../../scripts/itinerary/selectors/transportationSelector/transportationSelectorModel.js';
 import { TransportationStationNameResolver } from '../../../../../scripts/itinerary/selectors/transportationSelector/transportationStationNameResolver.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
@@ -8,13 +9,13 @@ import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleIt
 import { Strings } from '../../../../../scripts/strings.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
-const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
+const MAIN_ZOOMOBILE_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION;
 const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
 const TIME_4_00_PM = ZooClockTimeHelper.displayString(16, 0);
 
 test('Test_IsTransitTransportationHandledForDayPlanner_TestBulkEvaluated_ExpectTrue', () => {
    const row = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction: false,
       bulk_transit_evaluated: true,
       legs: [],
@@ -28,7 +29,7 @@ test('Test_IsTransitTransportationHandledForDayPlanner_TestBulkEvaluated_ExpectT
 
 test('Test_IsTransitTransportationHandledForDayPlanner_TestNotEvaluated_ExpectFalse', () => {
    const row = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction: false,
       bulk_transit_evaluated: false,
       legs: [],
@@ -42,7 +43,7 @@ test('Test_IsTransitTransportationHandledForDayPlanner_TestNotEvaluated_ExpectFa
 
 test('Test_BuildTransportationStationsLine_TestPureTransport_ExpectEmpty', () => {
    const row = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction: false,
       main_station: MAIN_ZOOMOBILE_STATION,
       legs: [],
@@ -57,7 +58,7 @@ test('Test_BuildTransportationStationsLine_TestPureTransport_ExpectEmpty', () =>
 test('Test_BuildTransportationStationsLine_TestAttraction_ExpectRoundTrip', () => {
    const station = MAIN_ZOOMOBILE_STATION;
    const row = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction: true,
       main_station: station,
       legs: [],
@@ -116,10 +117,10 @@ test('Test_IsScheduleItemTransportationRow_TestAttractionKind_ExpectFalse', () =
 
 
 test('Test_MakeTransportationSelection_TestScheduledLegs_ExpectStationsSubtitle', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const infoLink = 'https://example.com/zoomobile';
    const fromStation = MAIN_ZOOMOBILE_STATION;
-   const toStation = 'Canadian Domain Zoomobile Station';
+   const toStation = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION;
    const row = {
       name,
       info_link: infoLink,
@@ -146,7 +147,7 @@ test('Test_MakeTransportationSelection_TestScheduledLegs_ExpectStationsSubtitle'
 
 
 test('Test_MakeTransportationSelection_TestNoLegs_ExpectCostAndHoursSubtitle', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const openTime = TIME_10_00_AM;
    const closeTime = TIME_4_00_PM;
    const row = {
@@ -204,7 +205,7 @@ test('Test_ShouldConfirmAddAsTransportation_TestPureTransportation_ExpectFalse',
 
 
 test('Test_BuildAddAsTransportationMessage_TestZoomobile_ExpectBulkSchedulingCopy', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const row = { name };
 
    const message = TransportationSelectorModel.buildAddAsTransportationMessage(row);
@@ -214,7 +215,7 @@ test('Test_BuildAddAsTransportationMessage_TestZoomobile_ExpectBulkSchedulingCop
 
 
 test('Test_MigrateStoredTransportations_TestStringAndObject_ExpectNormalized', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const subtitle = MAIN_ZOOMOBILE_STATION;
    const items = [
       name,
@@ -256,7 +257,7 @@ test('Test_GetTransportationScheduleItemKey_TestBlankName_ExpectEmpty', () => {
 
 test('Test_IsTransportationScheduled_TestLegs_ExpectTrue', () => {
    const row = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       legs: [{ from_station: 'A', to_station: 'B' }],
    };
 
@@ -268,7 +269,7 @@ test('Test_IsTransportationScheduled_TestLegs_ExpectTrue', () => {
 
 test('Test_IsTransitTransportationHandledForDayPlanner_TestAttractionWindow_ExpectTrue', () => {
    const row = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction: true,
       start_time: TIME_10_00_AM,
       end_time: ZooClockTimeHelper.displayString(10, 30),
@@ -283,7 +284,7 @@ test('Test_IsTransitTransportationHandledForDayPlanner_TestAttractionWindow_Expe
 test('Test_BuildTransportationStationsLine_TestSingleStation_ExpectStation', () => {
    const station = 'Main Station';
    const row = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction: false,
       legs: [{ from_station: station, to_station: '' }],
    };

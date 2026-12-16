@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import datetime
 
+from api_test_support.test_places import TestPlaces
+
 from api.app_string_provider import AppStringProvider
 from api.giftshops.data_access.gift_shop_closure_record import GiftShopClosureRecord
 from api.giftshops.status.gift_shop_season_closure_builder import GiftShopSeasonClosureBuilder
@@ -10,7 +12,7 @@ from api.shared.date_values import DateValues
 
 DATE_2027_04_01 = DateValues.date_key_string( date( 2027, 4, 1 ) )
 
-GIFT_SHOP_NAME = 'Zootique'
+GIFT_SHOP_NAME = TestPlaces.gift_shops.ZOOTIQUE
 CUSTOM_MESSAGE = 'Closed until the shop reopens in spring.'
 START_DATE = DateValues.date_key_string( date( 2026, 11, 2 ) )
 VISIT_DATE = date( 2026, 11, 2 )

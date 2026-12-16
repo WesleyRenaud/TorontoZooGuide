@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.scheduling.items.attraction_or_transportation_duration_resolver import AttractionOrTransportationDurationResolver
@@ -17,7 +18,7 @@ CREATE TABLE Attraction (
 );
 """
 
-CAROUSEL = 'Conservation Carousel'
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 CAROUSEL_DURATION_MINUTES = 12
 
 

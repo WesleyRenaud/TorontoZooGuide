@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ItinerarySearchContext } from '../../../../scripts/itinerary/itinerarySearchContext.js';
 import { SelectorControllerFactory } from '../../../../scripts/itinerary/selectors/selectorControllerFactory.js';
 import { TransportationSelector } from '../../../../scripts/itinerary/selectors/transportationSelector.js';
@@ -24,7 +25,7 @@ test('Test_CreateItineraryTransportationSelectorController_TestWiring_ExpectFact
       captured = options;
       return controllerResult;
    };
-   const zoomobile = { name: 'Zoomobile' };
+   const zoomobile = { name: TestPlaces.transportation.ZOOMMOBILE };
 
    using cleanup = deferCleanup(() => {
       SelectorControllerFactory.createItinerarySelectorController = original;
@@ -119,7 +120,7 @@ test('Test_OnBeforeToggleAdd_TestAlreadySelected_ExpectProceed', () => {
 
    TransportationSelector.createItineraryTransportationSelectorController();
    captured.onBeforeToggleAdd({
-      row: { name: 'Zoomobile' },
+      row: { name: TestPlaces.transportation.ZOOMMOBILE },
       isSelected: true,
       proceed: () => { proceeded += 1; },
    });
@@ -155,7 +156,7 @@ test('Test_OnBeforeToggleAdd_TestAdding_ExpectPrompt', () => {
 
    TransportationSelector.createItineraryTransportationSelectorController();
    captured.onBeforeToggleAdd({
-      row: { name: 'Zoomobile' },
+      row: { name: TestPlaces.transportation.ZOOMMOBILE },
       isSelected: false,
       proceed: () => {},
    });

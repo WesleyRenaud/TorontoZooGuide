@@ -8,6 +8,7 @@ from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
 from api_test_support.post_handler import response_json
 from api_test_support.stub_wild_encounter_coordinator import StubWildEncounterCoordinator
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api import database_connection_provider as connection
@@ -27,7 +28,7 @@ TIME_14_00 = DateValues.time_key_string( time( 14, 0 ) )
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
 
-WILD_ENCOUNTER_NAME = 'African Rainforest'
+WILD_ENCOUNTER_NAME = TestPlaces.exhibits.AFRICAN_RAINFOREST
 VISIT_MONTH = 'June'
 VISIT_DAY = 15
 VISIT_YEAR = 2026

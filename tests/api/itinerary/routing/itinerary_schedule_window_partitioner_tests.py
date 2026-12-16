@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.routing.itinerary_schedule_window import ItineraryScheduleWindow
 from api.itinerary.routing.itinerary_schedule_window_partitioner import ItineraryScheduleWindowPartitioner
 from api.itinerary.routing.itinerary_stop import ItineraryStop
@@ -60,7 +62,7 @@ MIDMORNING_RHINO_ENCOUNTER_STOP = ItineraryStop(
 
 AFRICAN_LION_TALK_STOP = ItineraryStop(
    schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-   item_key='African Lion',
+   item_key=TestPlaces.animals.AFRICAN_LION,
    walk_node_ids=[ 'v-0436' ],
    is_fixed_time=True,
    start_time=ARRIVAL_TIME,
@@ -69,7 +71,7 @@ AFRICAN_LION_TALK_STOP = ItineraryStop(
 
 ZEBRA_TALK_STOP = ItineraryStop(
    schedule_item_kind=ScheduleItemKind.GUARDIANS_TALK,
-   item_key="Grevy's Zebra",
+   item_key=TestPlaces.animals.GREVYS_ZEBRA,
    walk_node_ids=[ 'v-0018' ],
    is_fixed_time=True,
    start_time=DateValues.display_time_string( time( 12, 0 ) ),
@@ -89,7 +91,7 @@ BACTRIAN_CAMELS_ENCOUNTER_STOP = ItineraryStop(
    schedule_item_kind=ScheduleItemKind.WILD_ENCOUNTER,
    item_key='Bactrian Camels',
    walk_node_ids=[ 'v-0100' ],
-   meeting_spot='Wild Encounter - Eurasia Meeting Spot',
+   meeting_spot=TestPlaces.encounters.WILD_ENCOUNTER_EURASIA_MEETING_SPOT,
    is_fixed_time=True,
    start_time=DateValues.display_time_string( time( 15, 30 ) ),
    end_time=DateValues.display_time_string( time( 16, 0 ) ),

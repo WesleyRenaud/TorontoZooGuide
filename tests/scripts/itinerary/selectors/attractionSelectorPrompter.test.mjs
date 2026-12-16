@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { AttractionSelectorPrompter } from '../../../../scripts/itinerary/selectors/attractionSelectorPrompter.js';
 import { AttractionSelectorModel } from '../../../../scripts/itinerary/selectors/attractionSelector/attractionSelectorModel.js';
 import { ConfirmFragment } from '../../../../scripts/itinerary/panel/components/confirmFragment.js';
@@ -44,7 +45,7 @@ test('Test_PromptForAlsoTransportationAttractionSelection_TestRow_ExpectPopup', 
       AttractionSelectorModel.buildAlsoTransportationAttractionMessage = originalMessage;
    });
 
-   AttractionSelectorPrompter.promptForAlsoTransportationAttractionSelection({ name: 'Zoomobile' }, () => {});
+   AttractionSelectorPrompter.promptForAlsoTransportationAttractionSelection({ name: TestPlaces.transportation.ZOOMMOBILE }, () => {});
 
    assert.equal(
       calls.at(Position.FIRST).title,

@@ -6,6 +6,7 @@ from typing import NamedTuple
 
 from api_test_support.recorded_closure import RecordedClosure
 from api_test_support.recorded_opening_schedule import RecordedOpeningSchedule
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.app_string_provider import AppStringProvider
@@ -31,7 +32,7 @@ from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttra
 from api.models.attraction import Attraction
 from api.shared.date_values import DateValues
 
-ATTRACTION_NAME = 'Conservation Carousel'
+ATTRACTION_NAME = TestPlaces.attractions.CONSERVATION_CAROUSEL
 DATE_2026_11_02 = DateValues.date_key_string( date( 2026, 11, 2 ) )
 THE_CONSERVATION_CAROUSEL_IS_CLOSED_FOR_THE_SEASON = 'The Conservation Carousel is closed for the season.'
 TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )

@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { AttractionSelectorModel } from '../../../../../scripts/itinerary/selectors/attractionSelector/attractionSelectorModel.js';
 import { AttractionSelectorStoredAttractionFactory } from '../../../../../scripts/itinerary/selectors/attractionSelector/attractionSelectorStoredAttractionFactory.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 
 const carouselRow = {
    name: CONSERVATION_CAROUSEL,
@@ -120,7 +121,7 @@ test('Test_MakeAttractionSelection_TestCarousel_ExpectSelection', () => {
 
 
 test('Test_MakeAttractionSelection_TestAlsoTransportation_ExpectAddedAsAttraction', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const row = {
       name,
       is_also_transportation: true,
@@ -211,7 +212,7 @@ test('Test_ShouldConfirmAlsoTransportationAttraction_TestCarousel_ExpectFalse', 
 
 
 test('Test_BuildClosedAttractionMessage_TestZoomobile_ExpectNamedCopy', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const row = { name };
 
    const message = AttractionSelectorModel.buildClosedAttractionMessage(row);
@@ -235,7 +236,7 @@ test('Test_BuildClosedAttractionMessage_TestMissingName_ExpectFallback', () => {
 
 
 test('Test_BuildAlsoTransportationAttractionMessage_TestZoomobile_ExpectExplainsModes', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const row = { name };
 
    const message = AttractionSelectorModel.buildAlsoTransportationAttractionMessage(row);
@@ -248,7 +249,7 @@ test('Test_BuildAlsoTransportationAttractionMessage_TestZoomobile_ExpectExplains
 
 
 test('Test_MigrateStoredAttractions_TestStringAndObject_ExpectNormalized', () => {
-   const zoomobile = 'Zoomobile';
+   const zoomobile = TestPlaces.transportation.ZOOMMOBILE;
    const carousel = CONSERVATION_CAROUSEL;
    const subtitle = 'Seasonal';
    const infoLink = 'https://example.com';

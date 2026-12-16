@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { DayPlannerScheduledItems } from '../../../../scripts/itinerary/panel/dayPlannerScheduledItems.js';
 import { DayPlannerScheduledPillOptions } from '../../../../scripts/itinerary/panel/components/dayPlannerScheduledPillOptions.js';
 import { GuardiansTalkScheduleItemKey } from '../../../../scripts/itinerary/selectors/guardiansTalkSelector/guardiansTalkScheduleItemKey.js';
@@ -13,17 +14,17 @@ import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemK
 import { TransportationScheduleItemKey } from '../../../../scripts/itinerary/selectors/transportationSelector/transportationScheduleItemKey.js';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 const AFRICAN_LION_AFRICA_SAVANNA = 'African Lion||Africa Savanna';
-const AFRICAN_PENGUIN = 'African Penguin';
-const AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const AFRICA_ZOOMOBILE_STATION = 'Africa Zoomobile Station';
-const CANADIAN_DOMAIN = 'Canadian Domain';
-const CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station';
-const EURASIA_ZOOMOBILE_STATION = 'Eurasia Zoomobile Station';
-const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
-const MASAI_GIRAFFE = 'Masai Giraffe';
+const AFRICAN_PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN;
+const AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const AFRICA_ZOOMOBILE_STATION = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION;
+const CANADIAN_DOMAIN = TestPlaces.exhibits.CANADIAN_DOMAIN;
+const CANADIAN_DOMAIN_ZOOMOBILE_STATION = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION;
+const EURASIA_ZOOMOBILE_STATION = TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION;
+const MAIN_ZOOMOBILE_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION;
+const MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE;
 const TIME_10_34_AM = ZooClockTimeHelper.displayString(10, 34);
 const TIME_10_49_AM = ZooClockTimeHelper.displayString(10, 49);
 const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
@@ -38,8 +39,8 @@ const TIME_3_00_PM = ZooClockTimeHelper.displayString(15, 0);
 const TIME_9_00_AM = ZooClockTimeHelper.displayString(9, 0);
 const TIME_9_20_AM = ZooClockTimeHelper.displayString(9, 20);
 const TIME_9_30_AM = ZooClockTimeHelper.displayString(9, 30);
-const TUNDRA_ZOOMOBILE_STATION = 'Tundra Zoomobile Station';
-const WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla';
+const TUNDRA_ZOOMOBILE_STATION = TestPlaces.transportation.TUNDRA_ZOOMOBILE_STATION;
+const WESTERN_LOWLAND_GORILLA = TestPlaces.animals.WESTERN_LOWLAND_GORILLA;
 
 installDomTestHooks();
 
@@ -47,9 +48,9 @@ test('Test_ResolveScheduledPillOptions_TestPureTransportations_ExpectHideUnsched
    const options = DayPlannerScheduledPillOptions.resolveScheduledPillOptions(
       {
          scheduleItemKind: ScheduleItemKind.TRANSPORTATION.itemType,
-         scheduleItemKey: new TransportationScheduleItemKey('Zoomobile', false).toWire(),
+         scheduleItemKey: new TransportationScheduleItemKey(TestPlaces.transportation.ZOOMMOBILE, false).toWire(),
          item: {
-            name: 'Zoomobile',
+            name: TestPlaces.transportation.ZOOMMOBILE,
             added_as_attraction: false,
             start_time: TIME_2_30_PM,
             end_time: TIME_3_00_PM,
@@ -75,9 +76,9 @@ test('Test_ResolveScheduledPillOptions_TestAddedAsAttraction_ExpectKeepUnschedul
    const options = DayPlannerScheduledPillOptions.resolveScheduledPillOptions(
       {
          scheduleItemKind: ScheduleItemKind.TRANSPORTATION.itemType,
-         scheduleItemKey: new TransportationScheduleItemKey('Zoomobile', true).toWire(),
+         scheduleItemKey: new TransportationScheduleItemKey(TestPlaces.transportation.ZOOMMOBILE, true).toWire(),
          item: {
-            name: 'Zoomobile',
+            name: TestPlaces.transportation.ZOOMMOBILE,
             added_as_attraction: true,
             start_time: TIME_2_30_PM,
             end_time: TIME_3_00_PM,
@@ -101,7 +102,7 @@ test('Test_ResolveGroupedScheduledPillOptions_TestGroupedPills_ExpectMergedMenus
    const options = DayPlannerScheduledPillOptions.resolveGroupedScheduledPillOptions(
       [
          makeScheduledItem(AFRICAN_LION, 570),
-         makeScheduledItem('Cheetah', 570),
+         makeScheduledItem(TestPlaces.animals.CHEETAH, 570),
       ],
       {
          onUnscheduleItineraryItem: () => {},
@@ -199,7 +200,7 @@ test('Test_ResolveScheduledPillOptions_TestAnimalsAndTalks_ExpectRemove', () => 
    }]);
 
    const amurTigerTalkKey = new GuardiansTalkScheduleItemKey(
-      'Amur Tiger',
+      TestPlaces.animals.AMUR_TIGER,
       ZooClockTimeHelper.displayString(13, 30),
       TIME_2_00_PM
    ).toWire();
@@ -235,14 +236,14 @@ test('Test_BuildScheduledItemRowsContext_TestSeparateViewingSpots_ExpectDistinct
             {
                species: WESTERN_LOWLAND_GORILLA,
                exhibit: AFRICAN_RAINFOREST_PAVILION,
-               enclosure_name: 'Indoor',
+               enclosure_name: TestPlaces.enclosures.INDOOR,
                start_time: TIME_9_30_AM,
                end_time: ZooClockTimeHelper.displayString(9, 35),
             },
             {
                species: WESTERN_LOWLAND_GORILLA,
                exhibit: AFRICAN_RAINFOREST_PAVILION,
-               enclosure_name: 'Outdoor',
+               enclosure_name: TestPlaces.enclosures.OUTDOOR,
                start_time: ZooClockTimeHelper.displayString(9, 40),
                end_time: ZooClockTimeHelper.displayString(9, 45),
             },
@@ -283,7 +284,7 @@ test('Test_BuildScheduledItemRowsContext_TestCoveredByTalk_ExpectOmitPillKeepSch
                covered_by_talk: true,
             },
             {
-               species: 'Cheetah',
+               species: TestPlaces.animals.CHEETAH,
                exhibit: AFRICA_SAVANNA,
                enclosure_name: null,
                start_time: ZooClockTimeHelper.displayString(11, 40),
@@ -303,7 +304,7 @@ test('Test_BuildScheduledItemRowsContext_TestCoveredByTalk_ExpectOmitPillKeepSch
       .filter((item) => item.scheduleItemKind === ScheduleItemKind.ANIMAL.itemType);
 
    assert.equal(animalItems.length, 1);
-   assert.equal(animalItems[Position.FIRST].item.species, 'Cheetah');
+   assert.equal(animalItems[Position.FIRST].item.species, TestPlaces.animals.CHEETAH);
    assert.equal(context.scheduledAnimalIndexes.size, 2);
 });
 
@@ -329,7 +330,7 @@ test('Test_BuildScheduledItemRowsContext_TestStationRange_ExpectRendered', () =>
          wildEncounters: [],
          transportations: [
             {
-               name: 'Zoomobile',
+               name: TestPlaces.transportation.ZOOMMOBILE,
                added_as_attraction: false,
                bulk_transit_evaluated: true,
                start_time: TIME_2_30_PM,
@@ -361,8 +362,8 @@ test('Test_BuildScheduledItemRowsContext_TestStationRange_ExpectRendered', () =>
       ));
 
    assert.equal(transportationItems.length, 1);
-   assert.equal(transportationItems[Position.FIRST].label, 'Zoomobile');
-   assert.equal(transportationItems[Position.FIRST].scheduleItemKey, new TransportationScheduleItemKey('Zoomobile', false).toWire());
+   assert.equal(transportationItems[Position.FIRST].label, TestPlaces.transportation.ZOOMMOBILE);
+   assert.equal(transportationItems[Position.FIRST].scheduleItemKey, new TransportationScheduleItemKey(TestPlaces.transportation.ZOOMMOBILE, false).toWire());
    assert.equal(context.scheduledTransportationIndexes.size, 1);
    assert.match(
       allTextFor(transportationItems[Position.FIRST].row),
@@ -380,7 +381,7 @@ test('Test_BuildScheduledItemRowsContext_TestDiscontinuousRides_ExpectSplitPills
          wildEncounters: [],
          transportations: [
             {
-               name: 'Zoomobile',
+               name: TestPlaces.transportation.ZOOMMOBILE,
                added_as_attraction: false,
                bulk_transit_evaluated: true,
                start_time: TIME_9_00_AM,
@@ -469,7 +470,7 @@ test('Test_BuildScheduledItemRowsContext_TestTrimmedGuardiansTalk_ExpectSchedule
          wildEncounters: [
             {
                name: MASAI_GIRAFFE,
-               meeting_spot: 'Wild Encounter - Africa Meeting Spot',
+               meeting_spot: TestPlaces.encounters.WILD_ENCOUNTER_AFRICA_MEETING_SPOT,
                start_time: TIME_11_30_AM,
                end_time: TIME_12_15_PM,
                maximum_duration: 45,
@@ -527,7 +528,7 @@ test('Test_BuildScheduledItemRowsContext_TestDeletedWildEncounters_ExpectOmitted
          wildEncounters: [
             {
                name: 'Kangaroo',
-               meeting_spot: 'Wild Encounter - Eurasia Meeting Spot',
+               meeting_spot: TestPlaces.encounters.WILD_ENCOUNTER_EURASIA_MEETING_SPOT,
                start_time: ZooClockTimeHelper.displayString(15, 30),
                end_time: ZooClockTimeHelper.displayString(16, 15),
                maximum_duration: 45,
@@ -553,7 +554,7 @@ test('Test_BuildScheduledItemRowsContext_TestDeletedGuardiansTalks_ExpectOmitted
          guardiansTalks: [
             {
                name: 'North American River Otter',
-               location: 'Americas Pavilion',
+               location: TestPlaces.exhibits.AMERICAS_PAVILION,
                start_time: TIME_2_00_PM,
                end_time: ZooClockTimeHelper.displayString(14, 15),
                maximum_duration: 15,
@@ -576,11 +577,11 @@ test('Test_BuildScheduledItemRowsContext_TestTalksAttractionsAndFilters_ExpectRo
    const context = DayPlannerScheduledItems.buildScheduledItemRowsContext(
       {
          animals: [
-            { species: 'Cheetah', exhibit: AFRICA_SAVANNA },
+            { species: TestPlaces.animals.CHEETAH, exhibit: AFRICA_SAVANNA },
          ],
          attractions: [
             {
-               name: 'Conservation Carousel',
+               name: TestPlaces.attractions.CONSERVATION_CAROUSEL,
                start_time: TIME_11_00_AM,
                end_time: ZooClockTimeHelper.displayString(11, 20),
             },
@@ -605,7 +606,7 @@ test('Test_BuildScheduledItemRowsContext_TestTalksAttractionsAndFilters_ExpectRo
          ],
          transportations: [
             {
-               name: 'Zoomobile',
+               name: TestPlaces.transportation.ZOOMMOBILE,
                added_as_attraction: true,
             },
          ],

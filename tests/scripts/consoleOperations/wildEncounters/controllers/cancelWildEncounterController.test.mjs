@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { CancelWildEncounterController } from '../../../../../scripts/consoleOperations/wildEncounters/controllers/cancelWildEncounterController.js';
 import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOperationsClient.js';
 import { ApiErrorMessageResolver } from '../../../../../scripts/consoleOperations/apiErrorMessageResolver.js';
@@ -37,7 +38,7 @@ test('Test_CreateCancelWildEncounterOccurrenceController_TestShowAndSubmitSucces
    ConsoleStatusPresenter.setStatus = (...args) => {
       statuses.push(args);
    };
-   const wildEncounter = 'Giraffe Encounter';
+   const wildEncounter = TestPlaces.encounters.GIRAFFE_ENCOUNTER;
    const date = DATE_2026_07_01;
    const times = [TIME_11_00_AM];
    ControllerHelper.getFieldValue = (el) => el?.value ?? '';

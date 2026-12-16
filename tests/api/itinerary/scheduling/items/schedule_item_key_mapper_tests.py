@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
 from api.itinerary.guardians_talk_schedule_item_key import GuardiansTalkScheduleItemKey
 from api.itinerary.scheduling.items.schedule_item_key_mapper import ScheduleItemKeyMapper
@@ -71,7 +73,7 @@ def Test_FromWire_TestEventTypeAsItemType_ExpectLunchEvent() -> None:
 
 
 def Test_FromWire_TestAttractionKey_ExpectAttractionScheduleItemKey() -> None:
-   attraction_name = 'Conservation Carousel'
+   attraction_name = TestPlaces.attractions.CONSERVATION_CAROUSEL
 
    schedule_item_key = ScheduleItemKeyMapper.from_wire(
       'attractions',

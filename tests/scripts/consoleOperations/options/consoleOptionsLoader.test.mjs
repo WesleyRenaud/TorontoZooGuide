@@ -1,18 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ConsoleOperationsClient } from '../../../../scripts/api/consoleOperationsClient.js';
 import { ConsoleOptionsLoader } from '../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { ConsoleOptionsLoaderHelper } from '../../../../scripts/consoleOperations/options/consoleOptionsLoaderHelper.js';
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICA_SAVANNA = 'Africa Savanna';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
 const ENTRANCE_RESTROOM = 'Entrance Restroom';
-const EURASIA_WILDS = 'Eurasia Wilds';
-const KIDS_ZOO = 'Kids Zoo';
-const MARABOU_STORK = 'Marabou Stork';
+const EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS;
+const KIDS_ZOO = TestPlaces.exhibits.KIDS_ZOO;
+const MARABOU_STORK = TestPlaces.animals.MARABOU_STORK;
 const WHITE_RHINO_VIEWING = 'White Rhino Viewing';
 
 async function _withCachedLoader(run) {
@@ -94,7 +95,7 @@ test('Test_LoadGiftShops_TestDelegation_ExpectCachedLoaderArgs', async () => {
 
 
 test('Test_LoadClosedForSeasonAttractions_TestClientResult_ExpectAttractions', async () => {
-   const attractions = ['Conservation Carousel'];
+   const attractions = [TestPlaces.attractions.CONSERVATION_CAROUSEL];
    const originalGet = ConsoleOperationsClient.getClosedForSeasonAttractionNames;
    ConsoleOperationsClient.getClosedForSeasonAttractionNames = async () => ({ attractions });
 
@@ -109,7 +110,7 @@ test('Test_LoadClosedForSeasonAttractions_TestClientResult_ExpectAttractions', a
 
 
 test('Test_LoadClosedForSeasonRestaurants_TestClientResult_ExpectRestaurants', async (t) => {
-   const restaurants = ['Africa Restaurant'];
+   const restaurants = [TestPlaces.restaurants.AFRICA_RESTAURANT];
    const originalGet = ConsoleOperationsClient.getClosedForSeasonRestaurantNames;
    ConsoleOperationsClient.getClosedForSeasonRestaurantNames = async () => ({ restaurants });
    t.after(() => {
@@ -123,7 +124,7 @@ test('Test_LoadClosedForSeasonRestaurants_TestClientResult_ExpectRestaurants', a
 
 
 test('Test_LoadClosedForSeasonGiftShops_TestClientResult_ExpectGiftShops', async (t) => {
-   const giftShops = ['Zootique'];
+   const giftShops = [TestPlaces.giftShops.ZOOTIQUE];
    const originalGet = ConsoleOperationsClient.getClosedForSeasonGiftShopNames;
    ConsoleOperationsClient.getClosedForSeasonGiftShopNames = async () => ({ gift_shops: giftShops });
    t.after(() => {
@@ -173,7 +174,7 @@ test('Test_LoadWildEncounters_TestDelegation_ExpectCachedLoaderArgs', async () =
 
 
 test('Test_LoadClosedExhibits_TestClientResult_ExpectExhibits', async () => {
-   const exhibits = ['Canadian Domain', KIDS_ZOO];
+   const exhibits = [TestPlaces.exhibits.CANADIAN_DOMAIN, KIDS_ZOO];
    const originalGet = ConsoleOperationsClient.getClosedExhibitOptions;
    const payloads = [];
    ConsoleOperationsClient.getClosedExhibitOptions = async (payload) => {
@@ -242,7 +243,7 @@ test('Test_LoadAlertRestrooms_TestClientResult_ExpectRestrooms', async () => {
 
 
 test('Test_LoadClosedTransportationStations_TestClientResult_ExpectStations', async () => {
-   const stations = ['Africa Zoomobile Station', 'Main Zoomobile Station'];
+   const stations = [TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION, TestPlaces.transportation.MAIN_ZOOMOBILE_STATION];
    const originalGet = ConsoleOperationsClient.getClosedTransportationStationOptions;
    ConsoleOperationsClient.getClosedTransportationStationOptions = async () => ({
       transportation_stations: stations,
@@ -300,11 +301,11 @@ test('Test_LoadOffDisplayExhibits_TestSpecies_ExpectExhibits', async () => {
 
 
 test('Test_LoadOffDisplayViewingScopes_TestClientResult_ExpectScopes', async () => {
-   const species = 'Sumatran Orangutan';
-   const exhibit = 'Indo-Malaya Pavilion';
+   const species = TestPlaces.animals.SUMATRAN_ORANGUTAN;
+   const exhibit = TestPlaces.exhibits.INDO_MALAYA_PAVILION;
    const viewingScopes = [
-      { enclosureName: 'Indoor', label: 'Indoor' },
-      { enclosureName: 'Outdoor', label: 'Outdoor' },
+      { enclosureName: TestPlaces.enclosures.INDOOR, label: TestPlaces.enclosures.INDOOR },
+      { enclosureName: TestPlaces.enclosures.OUTDOOR, label: TestPlaces.enclosures.OUTDOOR },
    ];
    const originalGet = ConsoleOperationsClient.getOffDisplayViewingScopeOptions;
    const payloads = [];
@@ -366,7 +367,7 @@ test('Test_LoadVisibilityScheduleExhibits_TestSpecies_ExpectExhibits', async () 
 
 
 test('Test_LoadScheduledWildEncounters_TestClientResult_ExpectEncounters', async () => {
-   const encounters = ['Giraffe Encounter', 'Kangaroo Encounter'];
+   const encounters = [TestPlaces.encounters.GIRAFFE_ENCOUNTER, 'Kangaroo Encounter'];
    const originalGet = ConsoleOperationsClient.getWildEncounterScheduleOptions;
    ConsoleOperationsClient.getWildEncounterScheduleOptions = async () => ({
       wild_encounters: encounters,

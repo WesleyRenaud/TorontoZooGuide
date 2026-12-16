@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.attractions.coordinators.attraction_coordinator import AttractionCoordinator
@@ -14,7 +15,7 @@ TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
 TIME_17_00 = DateValues.time_key_string( time( 17, 0 ) )
 
 VISIT_DATE = date( 2026, 6, 15 )
-CAROUSEL = 'Conservation Carousel'
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 GREENHOUSE = 'Greenhouse'
 CAROUSEL_LIKELIHOOD = 0
 GREENHOUSE_LIKELIHOOD = 100

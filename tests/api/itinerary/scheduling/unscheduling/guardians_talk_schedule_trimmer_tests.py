@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.scheduling.unscheduling.guardians_talk_schedule_trimmer import GuardiansTalkScheduleTrimmer
@@ -10,9 +11,9 @@ from api.models.wild_encounter_diff import WildEncounterDiff
 from api.shared.calendar_dates import DateValues
 from api.shared.enums.position import Position
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
-GRIZZLY_BEAR = 'Grizzly Bear'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+GRIZZLY_BEAR = TestPlaces.animals.GRIZZLY_BEAR
 TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
 TIME_1_30_PM = DateValues.display_time_string( time( 13, 30 ) )
 TIME_1_45_PM = DateValues.display_time_string( time( 13, 45 ) )
@@ -50,11 +51,11 @@ def Test_Apply_TestEarlierTalkPrecedence_ExpectLaterTalkShifted() -> None:
       end_time=TIME_2_00_PM,
       location=AFRICA_SAVANNA )
    second_talk = GuardiansTalkDiff(
-      name='Amur Tiger',
+      name=TestPlaces.animals.AMUR_TIGER,
       is_deleted=False,
       start_time=TIME_1_45_PM,
       end_time=TIME_2_15_PM,
-      location='Eurasia Wilds' )
+      location=TestPlaces.exhibits.EURASIA_WILDS )
 
    trimmed_talks = GuardiansTalkScheduleTrimmer.apply(
       [ first_talk, second_talk ],

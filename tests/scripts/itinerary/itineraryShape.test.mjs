@@ -1,20 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ItineraryShape } from '../../../scripts/itinerary/itineraryShape.js';
 import { WildEncounterScheduleItemKey } from '../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterScheduleItemKey.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICAN_RAINFOREST = 'African Rainforest';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const AMUR_TIGER = 'Amur Tiger';
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 const DATE_2026_08_17 = VisitDateValidator.isoDateString(2026, 8, 17);
-const MASAI_GIRAFFE = 'Masai Giraffe';
+const MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE;
 const TIME_09_30 = ZooClockTimeHelper.timeKeyString(9, 30);
 const TIME_12_00 = ZooClockTimeHelper.timeKeyString(12, 0);
 const TIME_12_40 = ZooClockTimeHelper.timeKeyString(12, 40);
@@ -199,7 +200,7 @@ test('Test_IsItineraryEmptyDraft_TestEvents_ExpectNonEmpty', () => {
 
 
 test('Test_IsItineraryEmptyDraft_TestAddedAsAttractionTransportation_ExpectNonEmpty', () => {
-   const transportations = [{ name: 'Zoomobile', added_as_attraction: true }];
+   const transportations = [{ name: TestPlaces.transportation.ZOOMMOBILE, added_as_attraction: true }];
 
    const isEmpty = ItineraryShape.isItineraryEmptyDraft({ transportations });
 
@@ -258,7 +259,7 @@ test('Test_ToSetItineraryPayload_TestCanonicalShapes_ExpectSaveApiShape', () => 
    const africanLion = AFRICAN_LION;
    const africaSavanna = AFRICA_SAVANNA;
    const masaiGiraffe = MASAI_GIRAFFE;
-   const giraffeHouse = 'Giraffe House';
+   const giraffeHouse = TestPlaces.exhibits.GIRAFFE_HOUSE;
    const conservationCarousel = CONSERVATION_CAROUSEL;
    const greenhouse = 'Greenhouse';
    const rainforest = AFRICAN_RAINFOREST;

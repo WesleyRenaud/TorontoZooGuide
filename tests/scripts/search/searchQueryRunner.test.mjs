@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { SearchClient } from '../../../scripts/api/searchClient.js';
 import { SearchBuilder } from '../../../scripts/search/searchBuilder.js';
 import { SearchQueryRunner } from '../../../scripts/search/searchQueryRunner.js';
@@ -11,7 +12,7 @@ import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 installDomTestHooks();
 

@@ -7,6 +7,7 @@ from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
 from api_test_support.post_handler import response_json
 from api_test_support.stub_restaurant_coordinator import StubRestaurantCoordinator
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api import database_connection_provider as connection
@@ -22,7 +23,7 @@ from api.shared.enums.position import Position
 from api.types import Types
 
 
-RESTAURANT_NAME = 'Africa Restaurant'
+RESTAURANT_NAME = TestPlaces.restaurants.AFRICA_RESTAURANT
 OTHER_RESTAURANT_NAME = 'Beavertails'
 VISIT_MONTH = 'June'
 VISIT_DAY = 15

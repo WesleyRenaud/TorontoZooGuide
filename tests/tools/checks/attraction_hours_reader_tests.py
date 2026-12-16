@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -9,7 +10,7 @@ from tools.checks.attraction_hours_reader import AttractionHoursReader
 
 OPEN_DAILY = 'Open Daily'
 OPEN_WEEKENDS_HOLIDAYS = 'Open Weekends & Holidays'
-SPLASH_ISLAND = 'Splash Island'
+SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND
 STRONG_10_00AM_4_30PM_STRONG_STRONG_WEATHER_PERMIT = '<strong>10:00am - 4:30pm</strong><strong>Weather Permitting</strong>'
 STRONG_10_30AM_6_00PM_STRONG = '<strong>10:30am - 6:00pm</strong>'
 STRONG_DURING_ZOO_HOURS_STRONG = '<strong>During Zoo Hours</strong>'
@@ -33,7 +34,7 @@ def _card( title: str, status: str, extra: str = '' ) -> str:
 
 def Test_Parse_TestLabeledWeekdayAndWeekend_ExpectBothPairs() -> None:
    card = _card(
-      'Zoomobile',
+      TestPlaces.transportation.ZOOMMOBILE,
       OPEN_DAILY,
       '<strong>Weekdays: 10:00am - 4:00pm Weekends/Holidays: 10:00am - 5:30pm</strong>',
    )
@@ -118,7 +119,7 @@ def Test_Parse_TestWordTo_ExpectWeekendSpan() -> None:
 
 
 def Test_Parse_TestDuringZooHours_ExpectHeaderPairs() -> None:
-   card = _card( 'Kids Zoo', OPEN_DAILY, STRONG_DURING_ZOO_HOURS_STRONG )
+   card = _card( TestPlaces.exhibits.KIDS_ZOO, OPEN_DAILY, STRONG_DURING_ZOO_HOURS_STRONG )
    page = 'Weekdays: 9:30am - 4:30pm Weekends: 9:30am - 6:00pm' + card
    hours = AttractionHoursReader.parse( card, page )
 
@@ -142,14 +143,14 @@ def Test_Parse_TestDailyHeader_ExpectBothPairs() -> None:
 
 
 def Test_Parse_TestWeatherPermitting_ExpectNoHours() -> None:
-   card = _card( 'Zoomobile', OPEN_DAILY, STRONG_WEATHER_PERMITTING_STRONG )
+   card = _card( TestPlaces.transportation.ZOOMMOBILE, OPEN_DAILY, STRONG_WEATHER_PERMITTING_STRONG )
 
    assert AttractionHoursReader.parse( card, card ) == None
 
 
 def Test_Parse_TestTimesMayVary_ExpectNoHours() -> None:
    card = _card(
-      'Kangaroo Walk-Thru',
+      TestPlaces.attractions.KANGAROO_WALK_THRU,
       OPEN_WEEKENDS_HOLIDAYS,
       '<strong>Times May Vary</strong>',
    )
@@ -210,7 +211,7 @@ def Test_Published_TestTourDescription_ExpectWeekendHours( monkeypatch: pytest.M
       classmethod( tour_description ),
    )
    card = _card(
-      'Conservation Carousel',
+      TestPlaces.attractions.CONSERVATION_CAROUSEL,
       OPEN_WEEKENDS_HOLIDAYS,
       STRONG_WEATHER_PERMITTING_STRONG,
    )

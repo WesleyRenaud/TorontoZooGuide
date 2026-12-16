@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.models.itinerary_transportation_station import ItineraryTransportationStation
 from api.shared.enums.item_type import ItemType
 from api.shared.enums.itinerary_transportation_station_role import ItineraryTransportationStationRole
@@ -7,8 +9,8 @@ from api.shared.enums.itinerary_transportation_station_role import ItineraryTran
 
 def Test_ToDict_TestMainStation_ExpectSerializedFields() -> None:
    station = ItineraryTransportationStation(
-      name='Main Zoomobile Station',
-      transportation='Zoomobile',
+      name=TestPlaces.transportation.MAIN_ZOOMOBILE_STATION,
+      transportation=TestPlaces.transportation.ZOOMMOBILE,
       role=ItineraryTransportationStationRole.ONBOARDING,
       description='Main station',
       x_coord=1.0,

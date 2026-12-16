@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ItineraryNormalizer } from '../../../scripts/itinerary/itineraryNormalizer.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
@@ -15,7 +16,7 @@ test('Test_NormalizeItinerary_TestWithConfig_ExpectActiveAndConfig', () => {
       suppressedErrorTypes: [],
    };
    const date = DATE_2026_06_15;
-   const animal = { species: 'Amur Tiger', exhibit: 'Tundra Trek' };
+   const animal = { species: TestPlaces.animals.AMUR_TIGER, exhibit: TestPlaces.exhibits.TUNDRA_TREK };
 
    const normalized = ItineraryNormalizer.normalizeItinerary({
       date,

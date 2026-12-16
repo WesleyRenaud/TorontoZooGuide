@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_default_duration_provider import ItineraryDefaultDurationProvider
@@ -30,11 +31,11 @@ CREATE TABLE ItineraryEventDefault (
 );
 """
 
-LION_SPECIES = 'African Lion'
-LION_EXHIBIT = 'Africa Savanna'
-LION_ENCLOSURE = 'Outdoor'
+LION_SPECIES = TestPlaces.animals.AFRICAN_LION
+LION_EXHIBIT = TestPlaces.exhibits.AFRICA_SAVANNA
+LION_ENCLOSURE = TestPlaces.enclosures.OUTDOOR
 LION_DURATION_MINUTES = 0.5
-SPLASH_ISLAND = 'Splash Island'
+SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND
 SPLASH_ISLAND_DURATION_MINUTES = 15
 LUNCH_DURATION_MINUTES = 30
 

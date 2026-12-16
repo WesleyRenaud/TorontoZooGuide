@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { DayPlannerScheduledPillOptionsBuilder } from '../../../../../scripts/itinerary/panel/components/dayPlannerScheduledPillOptionsBuilder.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleItemKind.js';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 test('Test_FlattenScheduledItemsForPillGroup_TestClusters_ExpectFlat', () => {
    const lion = { id: 'african-lion' };
@@ -85,7 +86,7 @@ test('Test_MergeScheduledPillMenuItems_TestGroup_ExpectCombined', () => {
       [{
          scheduleItemKind: ScheduleItemKind.ATTRACTION.itemType,
          scheduleItemKey: 'carousel',
-         item: { name: 'Conservation Carousel' },
+         item: { name: TestPlaces.attractions.CONSERVATION_CAROUSEL },
       }],
       {
          onRemoveItineraryItem: () => {},

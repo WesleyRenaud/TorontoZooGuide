@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ItineraryValidationPresenter } from '../../../scripts/itinerary/itineraryValidationPresenter.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const AMUR_TIGER = 'Amur Tiger';
-const TUNDRA_TREK = 'Tundra Trek';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
+const TUNDRA_TREK = TestPlaces.exhibits.TUNDRA_TREK;
 
 test('Test_MaxStoredLikelihood_TestValues_ExpectMax', () => {
    const first = 10;
@@ -108,7 +109,7 @@ test('Test_BuildRemovedAnimals_TestBelowMin_ExpectVisibilityFields', () => {
    const animals = [
       { species, exhibit, likelihood, old_likelihood: oldLikelihood },
       { species: AMUR_TIGER, exhibit: TUNDRA_TREK, likelihood: 50, old_likelihood: oldLikelihood },
-      { species: 'Grizzly Bear', exhibit: 'Canadian Domain', likelihood },
+      { species: TestPlaces.animals.GRIZZLY_BEAR, exhibit: TestPlaces.exhibits.CANADIAN_DOMAIN, likelihood },
    ];
 
    const removed = ItineraryValidationPresenter.buildRemovedAnimals(animals, minLikelihood);
@@ -145,14 +146,14 @@ test('Test_BuildReducedAndImprovedVisibilityAnimals_TestDirection_ExpectBuckets'
       reducedAnimal,
       improvedAnimal,
       {
-         species: 'Snow Leopard',
-         exhibit: 'Eurasia Wilds',
+         species: TestPlaces.animals.SNOW_LEOPARD,
+         exhibit: TestPlaces.exhibits.EURASIA_WILDS,
          likelihood: 5,
          old_likelihood: 80,
          is_added: false,
       },
       {
-         species: 'Masai Giraffe',
+         species: TestPlaces.animals.MASAI_GIRAFFE,
          exhibit: AFRICA_SAVANNA,
          likelihood: 70,
          old_likelihood: 40,
@@ -195,7 +196,7 @@ test('Test_BuildAddedAnimals_TestFlag_ExpectAddedOnly', () => {
 test('Test_BuildRemovedAttractions_TestBelowMin_ExpectRemoved', () => {
    const minLikelihood = 10;
    const attractions = [
-      { name: 'Conservation Carousel', likelihood: 2, old_likelihood: 40 },
+      { name: TestPlaces.attractions.CONSERVATION_CAROUSEL, likelihood: 2, old_likelihood: 40 },
    ];
 
    const removed = ItineraryValidationPresenter.buildRemovedAttractions(
@@ -208,8 +209,8 @@ test('Test_BuildRemovedAttractions_TestBelowMin_ExpectRemoved', () => {
 
 
 test('Test_BuildRemovedScheduledItems_TestDeletedFlag_ExpectFiltered', () => {
-   const deleted = { name: 'Lion Talk', is_deleted: true };
-   const kept = { name: 'Zoomobile', is_deleted: false };
+   const deleted = { name: TestPlaces.talks.LION_TALK, is_deleted: true };
+   const kept = { name: TestPlaces.transportation.ZOOMMOBILE, is_deleted: false };
    const items = [deleted, kept];
 
    const removed = ItineraryValidationPresenter.buildRemovedScheduledItems(items);

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ItemView } from '../../../../scripts/itinerary/panel/components/itemView.js';
 import { RowBuilder } from '../../../../scripts/itinerary/panel/rowBuilder.js';
 import { RowPresenter } from '../../../../scripts/itinerary/panel/rowPresenter.js';
@@ -8,20 +9,20 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 
 installDomTestHooks();
 
 
 test('Test_BuildUniqueAnimals_TestDuplicates_ExpectMergedLikelihood', () => {
-   const species = 'African Lion';
+   const species = TestPlaces.animals.AFRICAN_LION;
    const exhibit = 'Savanna';
    const firstLikelihood = 40;
    const secondLikelihood = 80;
    const animals = [
       { species, exhibit, likelihood: firstLikelihood },
       { species, exhibit, likelihood: secondLikelihood },
-      { species: 'Amur Tiger', exhibit: 'Eurasia', likelihood: 50 },
+      { species: TestPlaces.animals.AMUR_TIGER, exhibit: 'Eurasia', likelihood: 50 },
    ];
 
    const unique = RowBuilder.buildUniqueAnimals(animals);

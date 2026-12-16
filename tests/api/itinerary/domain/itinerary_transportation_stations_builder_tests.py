@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.domain.itinerary_transportation_stations_builder import ItineraryTransportationStationsBuilder
@@ -24,7 +25,7 @@ AFRICA = 'Africa'
 AMERICAS = 'Americas'
 EURASIA = 'Eurasia'
 INDO_MALAYA = 'Indo-Malaya'
-CANADIAN_DOMAIN = 'Canadian Domain'
+CANADIAN_DOMAIN = TestPlaces.exhibits.CANADIAN_DOMAIN
 AFRICA_RECORD = TransportationStationRecord(
    name=AFRICA,
    description='Africa station',

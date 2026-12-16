@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from api.itinerary.data_access.itinerary_transportation_record import ItineraryTransportationRecord
@@ -11,11 +13,11 @@ from api.itinerary.scheduling.bulk.bulk_schedule_stop_selector import BulkSchedu
 from api.shared.date_values import DateValues
 from api.shared.enums.transportation_name import TransportationName
 
-AFRICAN_LION = 'African Lion'
-AFRICAN_PENGUIN = 'African Penguin'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICAN_PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 ALDABRA_TORTOISE = 'Aldabra Tortoise'
-AUSTRALASIA_PAVILION = 'Australasia Pavilion'
+AUSTRALASIA_PAVILION = TestPlaces.exhibits.AUSTRALASIA_PAVILION
 DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
@@ -24,8 +26,8 @@ TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
-CAROUSEL = 'Conservation Carousel'
-AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
+AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
 ALDABRA_INDOOR_ENCLOSURE = 'Ring-Tailed Lemur Enclosure'
 
 
@@ -43,14 +45,14 @@ def _saved() -> SavedItinerary:
             start_time=TIME_10_00_AM,
             end_time=TIME_10_08_AM ),
          ItineraryAnimalRecord(
-            species='Cheetah',
-            exhibit='Indo-Malaya Outdoor',
+            species=TestPlaces.animals.CHEETAH,
+            exhibit=TestPlaces.exhibits.INDO_MALAYA_OUTDOOR,
             old_likelihood=None,
             new_likelihood=100 ),
          ItineraryAnimalRecord(
-            species='Masai Giraffe',
+            species=TestPlaces.animals.MASAI_GIRAFFE,
             exhibit=AFRICA_SAVANNA,
-            enclosure_name='Outdoor',
+            enclosure_name=TestPlaces.enclosures.OUTDOOR,
             old_likelihood=None,
             new_likelihood=100,
             added_by_transportation=True ),
@@ -122,7 +124,7 @@ def Test_Animals_TestAllGuestAnimals_ExpectTransportationOnlyOmitted() -> None:
       for animal in BulkScheduleStopSelector.animals(
          _saved(),
          only_previously_scheduled=False )
-   ] == [ AFRICAN_LION, 'Cheetah' ]
+   ] == [ AFRICAN_LION, TestPlaces.animals.CHEETAH ]
 
 
 def Test_Transportations_TestAttractionModeOnly_ExpectAttractionModeRows() -> None:
@@ -150,7 +152,7 @@ def Test_StopsMatchingPrevious_TestPreviouslyScheduledSpecies_ExpectPostSaveRows
          ItineraryAnimalRecord(
             species=ALDABRA_TORTOISE,
             exhibit=AUSTRALASIA_PAVILION,
-            enclosure_name='Outdoor',
+            enclosure_name=TestPlaces.enclosures.OUTDOOR,
             old_likelihood=None,
             new_likelihood=100,
             start_time=TIME_10_00_AM,
@@ -165,7 +167,7 @@ def Test_StopsMatchingPrevious_TestPreviouslyScheduledSpecies_ExpectPostSaveRows
          ItineraryAnimalRecord(
             species=ALDABRA_TORTOISE,
             exhibit=AUSTRALASIA_PAVILION,
-            enclosure_name='Indoor',
+            enclosure_name=TestPlaces.enclosures.INDOOR,
             old_likelihood=None,
             new_likelihood=100 ),
       ],
@@ -176,7 +178,7 @@ def Test_StopsMatchingPrevious_TestPreviouslyScheduledSpecies_ExpectPostSaveRows
    assert [
       ( animal.species, animal.enclosure_name )
       for animal in stops
-   ] == [ ( ALDABRA_TORTOISE, 'Indoor' ) ]
+   ] == [ ( ALDABRA_TORTOISE, TestPlaces.enclosures.INDOOR ) ]
 
 
 def Test_StopsMatchingPrevious_TestLionScheduledPenguinNot_ExpectLionOnly() -> None:
@@ -195,7 +197,7 @@ def Test_StopsMatchingPrevious_TestLionScheduledPenguinNot_ExpectLionOnly() -> N
          ItineraryAnimalRecord(
             species=AFRICAN_PENGUIN,
             exhibit=AFRICA_SAVANNA,
-            enclosure_name='Outdoor',
+            enclosure_name=TestPlaces.enclosures.OUTDOOR,
             old_likelihood=None,
             new_likelihood=100 ),
       ],
@@ -213,7 +215,7 @@ def Test_StopsMatchingPrevious_TestLionScheduledPenguinNot_ExpectLionOnly() -> N
          ItineraryAnimalRecord(
             species=AFRICAN_PENGUIN,
             exhibit=AFRICA_SAVANNA,
-            enclosure_name='Outdoor',
+            enclosure_name=TestPlaces.enclosures.OUTDOOR,
             old_likelihood=None,
             new_likelihood=100 ),
       ],
@@ -233,7 +235,7 @@ def Test_StopsMatchingPrevious_TestAldabraRainforestOutdoorToIndoor_ExpectIndoor
          ItineraryAnimalRecord(
             species=ALDABRA_TORTOISE,
             exhibit=AFRICAN_RAINFOREST_PAVILION,
-            enclosure_name='Outdoor',
+            enclosure_name=TestPlaces.enclosures.OUTDOOR,
             old_likelihood=None,
             new_likelihood=100,
             start_time=TIME_10_00_AM,
@@ -314,7 +316,7 @@ def Test_Stops_TestAllGuestStops_ExpectAnimalsAttractionsAndTransportation() -> 
       for stop in stops
    ] == [
       ( AFRICAN_LION, None, None ),
-      ( 'Cheetah', None, None ),
+      ( TestPlaces.animals.CHEETAH, None, None ),
       ( None, CAROUSEL, None ),
       ( None, TransportationName.ZOOMOBILE, TransportationName.ZOOMOBILE ),
    ]

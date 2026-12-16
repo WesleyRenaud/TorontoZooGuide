@@ -6,6 +6,7 @@ from typing import Any
 from typing import NamedTuple
 
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.guardians.data_access.guardians_talk_schedule_provider import GuardiansTalkScheduleProvider
@@ -28,8 +29,8 @@ class TrimCall( NamedTuple ):
    schedule: GuardiansTalkScheduleInput
 
 
-TALK_NAME = 'African Lion'
-TALK_LOCATION = 'Africa Savanna'
+TALK_NAME = TestPlaces.animals.AFRICAN_LION
+TALK_LOCATION = TestPlaces.exhibits.AFRICA_SAVANNA
 TALK_TIME = DateValues.display_time_string( time( 10, 0 ) )
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )

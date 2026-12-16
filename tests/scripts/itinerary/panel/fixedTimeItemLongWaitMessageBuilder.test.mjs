@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { FixedTimeItemLongWaitMessageBuilder } from '../../../../scripts/itinerary/panel/fixedTimeItemLongWaitMessageBuilder.js';
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const AMUR_TIGER = 'Amur Tiger';
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
 
 test('Test_ResolveItemTypeMeta_TestGuardiansTalk_ExpectMeta', () => {
    const item = { item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK };
@@ -66,7 +67,7 @@ test('Test_IsLongWaitIssue_TestOtherType_ExpectFalse', () => {
 
 test('Test_LongWaitItems_TestIssues_ExpectFlattened', () => {
    const firstTalk = { itemName: AMUR_TIGER };
-   const secondTalk = { itemName: 'Snow Leopard' };
+   const secondTalk = { itemName: TestPlaces.animals.SNOW_LEOPARD };
    const issues = [
       {
          type: ItineraryErrorType.FIXED_TIME_ITEM_LONG_WAIT,

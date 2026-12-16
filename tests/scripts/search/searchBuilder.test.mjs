@@ -1,18 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { SearchBuilder } from '../../../scripts/search/searchBuilder.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { ScheduleItemKind } from '../../../scripts/shared/enums/scheduleItemKind.js';
 
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 
 test('Test_FlattenSearchRows_TestNormalizedGroups_ExpectTypedRows', () => {
-   const lion = { species: 'African Lion' };
-   const shop = { name: 'Zootique' };
+   const lion = { species: TestPlaces.animals.AFRICAN_LION };
+   const shop = { name: TestPlaces.giftShops.ZOOTIQUE };
    const carousel = { name: CONSERVATION_CAROUSEL };
-   const talk = { name: 'Amur Tiger' };
-   const encounter = { name: 'African Rainforest' };
+   const talk = { name: TestPlaces.animals.AMUR_TIGER };
+   const encounter = { name: TestPlaces.exhibits.AFRICAN_RAINFOREST };
    const response = {
       [ScheduleItemKind.ANIMAL.itemType]: [lion],
       gift_shops: [shop],

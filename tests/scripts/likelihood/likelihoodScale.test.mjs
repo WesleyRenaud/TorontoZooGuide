@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { LikelihoodScale } from '../../../scripts/likelihood/likelihoodScale.js';
 
 
@@ -41,7 +42,7 @@ test('Test_ClampLikelihood_TestAboveMaximum_ExpectMax', () => {
 
 
 test('Test_ClampLikelihood_TestNonNumeric_ExpectMin', () => {
-   const likelihood = 'African Lion';
+   const likelihood = TestPlaces.animals.AFRICAN_LION;
 
    const clamped = LikelihoodScale.clampLikelihood(likelihood);
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { LikelihoodPresenter } from '../../../../../scripts/likelihood/likelihoodPresenter.js';
 import { AnimalSelectorModel } from '../../../../../scripts/itinerary/selectors/animalSelector/animalSelectorModel.js';
 import { AnimalSelectorStoredAnimalFactory } from '../../../../../scripts/itinerary/selectors/animalSelector/animalSelectorStoredAnimalFactory.js';
@@ -10,17 +11,17 @@ import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/sched
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION;
 const AFRICAN_SAVANNA = 'African Savanna';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const MARABOU_STORK = 'Marabou Stork';
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const MARABOU_STORK = TestPlaces.animals.MARABOU_STORK;
 const RED_RIVER_HOG = 'Red River Hog';
-const WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla';
+const WESTERN_LOWLAND_GORILLA = TestPlaces.animals.WESTERN_LOWLAND_GORILLA;
 const WHITE_RHINO_VIEWING = 'White Rhino Viewing';
 
 test('Test_GetAnimalEnclosureName_TestIndoor_ExpectName', () => {
-   const enclosureName = 'Indoor';
+   const enclosureName = TestPlaces.enclosures.INDOOR;
    const row = { enclosure_name: enclosureName };
 
    const name = AnimalSelectorModel.getAnimalEnclosureName(row);
@@ -30,7 +31,7 @@ test('Test_GetAnimalEnclosureName_TestIndoor_ExpectName', () => {
 
 
 test('Test_GetAnimalEnclosureName_TestOutdoor_ExpectName', () => {
-   const enclosureName = 'Outdoor';
+   const enclosureName = TestPlaces.enclosures.OUTDOOR;
    const row = { enclosure_name: enclosureName };
 
    const name = AnimalSelectorModel.getAnimalEnclosureName(row);

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.transportation.timed_transportation_leg_expander import TimedTransportationLegExpander
@@ -12,9 +13,9 @@ from api.shared.enums.transportation_name import TransportationName
 
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 
-MAIN = 'Main Zoomobile Station'
-CANADA = 'Canadian Domain Zoomobile Station'
-AFRICA = 'Africa Zoomobile Station'
+MAIN = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
+AFRICA = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
 
 SEGMENTS = [
    TransportationRouteLegSegment( MAIN, CANADA, 20 ),

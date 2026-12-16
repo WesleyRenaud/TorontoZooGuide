@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { beforeEach } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { OfferPastItineraryClearOrRecoverer } from '../../../../scripts/itinerary/pastItinerary/offerPastItineraryClearOrRecoverer.js';
 import {
    PastItineraryPromptTracker,
@@ -8,7 +9,7 @@ import {
 import { makeNoonDate } from '../../helpers/visitDateMock.mjs';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
-const AFRICA_SAVANNA = 'Africa Savanna';
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
 const DATE_2026_01_01 = VisitDateValidator.isoDateString(2026, 1, 1);
 const DATE_2026_06_10 = VisitDateValidator.isoDateString(2026, 6, 10);
 const DATE_2026_06_20 = VisitDateValidator.isoDateString(2026, 6, 20);
@@ -256,7 +257,7 @@ test('Test_OfferPastItineraryClearOrRecovery_TestPastDate_ExpectPrompt', async (
    const mountEl = { replaceChildren() {} };
    const date = DATE_2026_06_10;
    const recoveredDate = DATE_2026_06_20;
-   const animal = { species: 'Cheetah', exhibit: AFRICA_SAVANNA };
+   const animal = { species: TestPlaces.animals.CHEETAH, exhibit: AFRICA_SAVANNA };
    const prompt = 'prompt';
    const recovery = 'recovery';
    const recovered = 'recovered';
@@ -295,7 +296,7 @@ test('Test_OfferPastItineraryClearOrRecovery_TestChooseClear_ExpectCleared', asy
    const calls = [];
    const mountEl = { replaceChildren() {} };
    const date = DATE_2026_06_10;
-   const animal = { species: 'Cheetah', exhibit: AFRICA_SAVANNA };
+   const animal = { species: TestPlaces.animals.CHEETAH, exhibit: AFRICA_SAVANNA };
    const clear = 'clear';
    const cleared = 'cleared';
 
@@ -325,7 +326,7 @@ test('Test_OfferPastItineraryClearOrRecovery_TestChooseClear_ExpectCleared', asy
 
 test('Test_OfferPastItineraryClearOrRecovery_TestCurrent_ExpectNoPrompt', async () => {
    const date = DATE_2026_06_20;
-   const animal = { species: 'Cheetah', exhibit: AFRICA_SAVANNA };
+   const animal = { species: TestPlaces.animals.CHEETAH, exhibit: AFRICA_SAVANNA };
 
    const pastDatePromptShown = await OfferPastItineraryClearOrRecoverer.offerPastItineraryClearOrRecovery({
       itinerary: {

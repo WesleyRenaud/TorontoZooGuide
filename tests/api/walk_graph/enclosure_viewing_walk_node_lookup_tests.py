@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from unittest.mock import MagicMock
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.walk_graph.data_access.enclosure_viewing_walk_node_provider import EnclosureViewingWalkNodeProvider
@@ -10,19 +11,19 @@ from api.walk_graph.domain.enclosure_viewing_walk_node import EnclosureViewingWa
 from api.walk_graph.enclosure_viewing_walk_node_lookup import EnclosureViewingWalkNodeLookup
 
 GREATER_KUDU = 'Greater Kudu'
-GREVY_S_ZEBRA = "Grevy's Zebra"
+GREVY_S_ZEBRA = TestPlaces.animals.GREVYS_ZEBRA
 MISSING_WALK_NODE = 'Missing Walk Node'
 SAVANNA_OVERLOOK = 'Savanna Overlook'
-WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla'
+WESTERN_LOWLAND_GORILLA = TestPlaces.animals.WESTERN_LOWLAND_GORILLA
 
-AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
-AFRICA_SAVANNA = 'Africa Savanna'
-CANADIAN_DOMAIN = 'Canadian Domain'
+AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+CANADIAN_DOMAIN = TestPlaces.exhibits.CANADIAN_DOMAIN
 
 GORILLA_INDOOR: EnclosureViewingWalkNode = {
    'species': WESTERN_LOWLAND_GORILLA,
    'exhibit': AFRICAN_RAINFOREST_PAVILION,
-   'enclosure_type': 'Indoor',
+   'enclosure_type': TestPlaces.enclosures.INDOOR,
    'x': 10.0,
    'y': 20.0,
    'walk_node_id': 'v-1001',
@@ -32,7 +33,7 @@ GORILLA_INDOOR: EnclosureViewingWalkNode = {
 GORILLA_OUTDOOR: EnclosureViewingWalkNode = {
    'species': WESTERN_LOWLAND_GORILLA,
    'exhibit': AFRICAN_RAINFOREST_PAVILION,
-   'enclosure_type': 'Outdoor',
+   'enclosure_type': TestPlaces.enclosures.OUTDOOR,
    'x': 11.0,
    'y': 21.0,
    'walk_node_id': 'v-1002',
@@ -42,7 +43,7 @@ GORILLA_OUTDOOR: EnclosureViewingWalkNode = {
 KUDU_SAVANNA_OUTDOOR_A: EnclosureViewingWalkNode = {
    'species': GREATER_KUDU,
    'exhibit': AFRICA_SAVANNA,
-   'enclosure_type': 'Outdoor',
+   'enclosure_type': TestPlaces.enclosures.OUTDOOR,
    'x': 30.0,
    'y': 40.0,
    'walk_node_id': 'v-2001',
@@ -52,7 +53,7 @@ KUDU_SAVANNA_OUTDOOR_A: EnclosureViewingWalkNode = {
 KUDU_SAVANNA_OUTDOOR_B: EnclosureViewingWalkNode = {
    'species': GREATER_KUDU,
    'exhibit': AFRICA_SAVANNA,
-   'enclosure_type': 'Outdoor',
+   'enclosure_type': TestPlaces.enclosures.OUTDOOR,
    'x': 31.0,
    'y': 41.0,
    'walk_node_id': 'v-2002',
@@ -62,7 +63,7 @@ KUDU_SAVANNA_OUTDOOR_B: EnclosureViewingWalkNode = {
 KUDU_PAVILION_OUTDOOR: EnclosureViewingWalkNode = {
    'species': GREATER_KUDU,
    'exhibit': AFRICAN_RAINFOREST_PAVILION,
-   'enclosure_type': 'Outdoor',
+   'enclosure_type': TestPlaces.enclosures.OUTDOOR,
    'x': 12.0,
    'y': 22.0,
    'walk_node_id': 'v-2003',
@@ -72,7 +73,7 @@ KUDU_PAVILION_OUTDOOR: EnclosureViewingWalkNode = {
 ZEBRA_SAVANNA: EnclosureViewingWalkNode = {
    'species': GREVY_S_ZEBRA,
    'exhibit': AFRICA_SAVANNA,
-   'enclosure_type': 'Outdoor',
+   'enclosure_type': TestPlaces.enclosures.OUTDOOR,
    'x': 50.0,
    'y': 60.0,
    'walk_node_id': 'v-3001',
@@ -82,7 +83,7 @@ ZEBRA_SAVANNA: EnclosureViewingWalkNode = {
 ZEBRA_DOMAIN: EnclosureViewingWalkNode = {
    'species': GREVY_S_ZEBRA,
    'exhibit': CANADIAN_DOMAIN,
-   'enclosure_type': 'Outdoor',
+   'enclosure_type': TestPlaces.enclosures.OUTDOOR,
    'x': 51.0,
    'y': 61.0,
    'walk_node_id': 'v-3002',
@@ -92,7 +93,7 @@ ZEBRA_DOMAIN: EnclosureViewingWalkNode = {
 OSTRICH_SAVANNA: EnclosureViewingWalkNode = {
    'species': 'Ostrich',
    'exhibit': AFRICA_SAVANNA,
-   'enclosure_type': 'Outdoor',
+   'enclosure_type': TestPlaces.enclosures.OUTDOOR,
    'x': 70.0,
    'y': 80.0,
    'walk_node_id': 'v-4001',
@@ -102,7 +103,7 @@ OSTRICH_SAVANNA: EnclosureViewingWalkNode = {
 OSTRICH_PAVILION: EnclosureViewingWalkNode = {
    'species': 'Ostrich',
    'exhibit': AFRICAN_RAINFOREST_PAVILION,
-   'enclosure_type': 'Outdoor',
+   'enclosure_type': TestPlaces.enclosures.OUTDOOR,
    'x': 13.0,
    'y': 23.0,
    'walk_node_id': 'v-4002',
@@ -125,14 +126,14 @@ ENCLOSURE_VIEWING_ROWS = [
    {
       'species': 'Ostrich',
       'exhibit': AFRICA_SAVANNA,
-      'enclosure_type': 'Outdoor',
+      'enclosure_type': TestPlaces.enclosures.OUTDOOR,
       'x_coord': 70.0,
       'y_coord': 80.0,
    },
    {
       'species': 'Ostrich',
       'exhibit': AFRICAN_RAINFOREST_PAVILION,
-      'enclosure_type': 'Outdoor',
+      'enclosure_type': TestPlaces.enclosures.OUTDOOR,
       'x_coord': 13.0,
       'y_coord': 23.0,
       'name': SAVANNA_OVERLOOK,
@@ -195,7 +196,7 @@ def Test_WalkNodeIdByEnclosureName_TestMissingWalkNodeMatch_ExpectSkipped(
          'species': MISSING_WALK_NODE,
          'exhibit': 'Nowhere',
          'name': None,
-         'enclosure_type': 'Outdoor',
+         'enclosure_type': TestPlaces.enclosures.OUTDOOR,
          'x_coord': 99.0,
          'y_coord': 99.0,
       },

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { MapClient } from '../../../scripts/api/mapClient.js';
 import { MapApiFetcher } from '../../../scripts/api/mapApiFetcher.js';
 import { ApiClient } from '../../../scripts/api/apiClient.js';
@@ -322,7 +323,7 @@ test('Test_GetClosedExhibits_TestDelegation_ExpectStringFetcherCall', async () =
 
 
 test('Test_GetTransportationRoute_TestPayload_ExpectNormalized', async () => {
-   const payload = { name: 'Zoomobile' };
+   const payload = { name: TestPlaces.transportation.ZOOMMOBILE };
    const url = '/get-transportation-route';
    ApiClient.postJson = async (postedUrl, postedPayload) => ({ url: postedUrl, payload: postedPayload });
    MapApiFetcher.normalizeRouteResponse = (response) => ({ route: response });

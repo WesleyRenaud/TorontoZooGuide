@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.transportation_day_loop_provider import TransportationDayLoopProvider
@@ -13,9 +14,9 @@ from api.shared.enums.transportation_name import TransportationName
 
 WINTER_ROUTE = 'winter'
 SUMMER_ROUTE = 'summer'
-MAIN = 'Main Zoomobile Station'
-CANADA = 'Canadian Domain Zoomobile Station'
-AFRICA = 'Africa Zoomobile Station'
+MAIN = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
+AFRICA = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
 MAIN_TO_CANADA_MINUTES = 20
 CANADA_TO_AFRICA_MINUTES = 10
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { makeScheduledItem } from '../../../helpers/scheduledPillTestSetup.mjs';
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ScheduledPillChecker } from '../../../../../scripts/itinerary/panel/components/scheduledPillChecker.js';
 import { ScheduledPillRenderBuilder } from '../../../../../scripts/itinerary/panel/components/scheduledPillRenderBuilder.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
@@ -15,7 +16,7 @@ const GREATER_ONE_HORNED_RHINOCEROS = 'Greater One-Horned Rhinoceros';
 const INDIAN_PEAFOWL = 'Indian Peafowl';
 const LUZON_BLEEDING_HEART_DOVE = 'Luzon Bleeding-Heart Dove';
 const RED_LEGGED_SERIEMA = 'Red-Legged Seriema';
-const RED_PANDA = 'Red Panda';
+const RED_PANDA = TestPlaces.animals.RED_PANDA;
 const TIME_10_00 = ZooClockTimeHelper.timeKeyString(10, 0);
 const TIME_10_30 = ZooClockTimeHelper.timeKeyString(10, 30);
 const TIME_16_00 = ZooClockTimeHelper.timeKeyString(16, 0);
@@ -62,7 +63,7 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestShortVisits_ExpectClustered
 
    const groupsByAnchor = ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor([
       makeScheduledItem(capybara, startMinutes, 2, startMinutes),
-      makeScheduledItem('Cheetah', startMinutes + 2, 2, startMinutes),
+      makeScheduledItem(TestPlaces.animals.CHEETAH, startMinutes + 2, 2, startMinutes),
    ]);
 
    assert.equal(groupsByAnchor.get(startMinutes)?.length, 1);
@@ -82,7 +83,7 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestSameViewingStop_ExpectGroup
    const secondStart = _minutes(TIME_10_30);
    const durationMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
    const viewingWalkNodeId = 'v-0652';
-   const penguin = 'African Penguin';
+   const penguin = TestPlaces.animals.AFRICAN_PENGUIN;
 
    const groupsByAnchor = ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor([
       makeScheduledItem(penguin, firstStart, durationMinutes, firstStart, viewingWalkNodeId),
@@ -128,7 +129,7 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestDifferentStops_ExpectSepara
    const firstStart = _minutes(TIME_10_00);
    const secondStart = _minutes(TIME_10_30);
    const durationMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
-   const gorilla = 'Western Lowland Gorilla';
+   const gorilla = TestPlaces.animals.WESTERN_LOWLAND_GORILLA;
 
    const groupsByAnchor = ScheduledPillRenderBuilder.planScheduledPillRenderGroupsByAnchor([
       makeScheduledItem(gorilla, firstStart, durationMinutes, firstStart, 'v-0247'),
@@ -145,7 +146,7 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestDifferentStops_ExpectSepara
 test('Test_PlanScheduledPillRenderGroupsByAnchor_TestConsecutiveBuckets_ExpectVisible', () => {
    const startMinutes = _minutes(TIME_16_30);
    const owl = 'Eurasian Eagle Owl';
-   const stork = 'Marabou Stork';
+   const stork = TestPlaces.animals.MARABOU_STORK;
    const flamingo = 'American Flamingo';
    const monkey = BLACK_HANDED_SPIDER_MONKEY;
    const capybara = 'Capybara';
@@ -187,7 +188,7 @@ test('Test_PlanScheduledPillRenderGroupsByAnchor_TestNoGap_ExpectConsecutive', (
       makeScheduledItem(BIGHEAD_CARP, secondStart, 4, secondStart),
       makeScheduledItem('Crocodile Lizard', secondStart + 4, 4, secondStart),
       makeScheduledItem(LUZON_BLEEDING_HEART_DOVE, secondStart + 8, 4, secondStart),
-      makeScheduledItem('Sumatran Orangutan', secondStart + 12, slotSpanMinutes, secondStart),
+      makeScheduledItem(TestPlaces.animals.SUMATRAN_ORANGUTAN, secondStart + 12, slotSpanMinutes, secondStart),
       makeScheduledItem('Tentacled Snake', secondStart + 42, 4, secondStart),
       makeScheduledItem('White-Handed Gibbon', secondStart + 46, 4, secondStart),
    ]).get(secondStart) ?? [];

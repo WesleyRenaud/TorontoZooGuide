@@ -1,14 +1,16 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.animals.data_access.animal_viewability_record import AnimalViewabilityRecord
 from api.animals.domain.itinerary_animal_records_filter_builder import ItineraryAnimalRecordsFilterBuilder
 
 
 ANIMAL_SPECIES = 'Asian Wild Horse'
-ANIMAL_EXHIBIT = 'Eurasia Wilds'
+ANIMAL_EXHIBIT = TestPlaces.exhibits.EURASIA_WILDS
 WALKABLE_ENCLOSURE_NAME = 'Shady Acres'
 ZOOMOBILE_ONLY_ENCLOSURE_NAME = 'Eurasia Drive Thru'
-ENCLOSURE_TYPE = 'Outdoor'
+ENCLOSURE_TYPE = TestPlaces.enclosures.OUTDOOR
 
 
 def _make_animal_viewability_record(

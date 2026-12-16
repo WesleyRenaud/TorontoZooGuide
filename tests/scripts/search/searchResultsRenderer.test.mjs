@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { SearchResultsRenderer } from '../../../scripts/search/searchResultsRenderer.js';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 import { ResultsStatus } from '../../../scripts/shared/resultsStatus.js';
@@ -12,7 +13,7 @@ import { Position } from '../../../scripts/shared/enums/position.js';
 import { NewTabLink } from '../../../scripts/shared/newTabLink.js';
 import { createDomNode, installDocument, installTestWindow, teardownDocument } from '../helpers/domMock.mjs';
 
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 
 afterEach(() => {
    teardownDocument();
@@ -49,7 +50,7 @@ function _makeResultsWithStatus() {
 
 test('Test_ResultsView_TestResultsViewRenderSearchResultsShowsThumbnailsForAnimalsAndAttractions_ExpectOk', () => {
    installDocument();
-   const species = 'African Lion';
+   const species = TestPlaces.animals.AFRICAN_LION;
    const exhibit = 'African Savanna';
    const attraction = CONSERVATION_CAROUSEL;
    const resultsEl = createDomNode('div', 'animal-search-results');

@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { SpeciesLinkTitleBuilder } from '../../../scripts/animals/speciesLinkTitleBuilder.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { NewTabLink } from '../../../scripts/shared/newTabLink.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 installDomTestHooks();
 
@@ -63,7 +64,7 @@ test('Test_CreateAnimalTitleLinkElement_TestEnclosureSuffix_ExpectFormattedTitle
 
 
 test('Test_CreateSpeciesLinkTitleElement_TestHref_ExpectNewTabAnchor', () => {
-   const text = 'Conservation Carousel';
+   const text = TestPlaces.attractions.CONSERVATION_CAROUSEL;
    const href = 'https://example.test/carousel';
    const className = 'itin-panel-name';
 

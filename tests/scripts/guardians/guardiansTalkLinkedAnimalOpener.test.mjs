@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { AnimalsClient } from '../../../scripts/api/animalsClient.js';
 import { GuardiansTalkLinkedAnimalOpener } from '../../../scripts/guardians/guardiansTalkLinkedAnimalOpener.js';
 import { SpeciesFragment } from '../../../scripts/overlays/speciesFragment.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 const AFRICAN_SAVANNA = 'African Savanna';
 
 test('Test_GetGuardiansTalkLinkedAnimal_TestTalk_ExpectFirst', () => {
@@ -15,7 +16,7 @@ test('Test_GetGuardiansTalkLinkedAnimal_TestTalk_ExpectFirst', () => {
    const talk = {
       linked_animals: [
          first,
-         { species: 'Amur Tiger', exhibit: 'Eurasia' },
+         { species: TestPlaces.animals.AMUR_TIGER, exhibit: 'Eurasia' },
       ],
    };
 

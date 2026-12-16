@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.unschedule_itinerary_item_provider import UnscheduleItineraryItemProvider
@@ -96,11 +97,11 @@ CREATE TABLE ItineraryWildEncounter (
 );
 """
 
-CAROUSEL = 'Conservation Carousel'
-MAIN = 'Main Zoomobile Station'
-CANADA = 'Canadian Domain Zoomobile Station'
-LION_SPECIES = 'African Lion'
-LION_EXHIBIT = 'Africa Savanna'
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
+MAIN = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
+LION_SPECIES = TestPlaces.animals.AFRICAN_LION
+LION_EXHIBIT = TestPlaces.exhibits.AFRICA_SAVANNA
 LION_TALK = LION_SPECIES
 RHINO_ENCOUNTER = 'White Rhinoceros'
 LION_START_TIME = DateValues.time_key_string( time( 10, 0 ) )

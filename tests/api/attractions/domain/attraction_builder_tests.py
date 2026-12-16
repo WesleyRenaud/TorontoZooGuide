@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.attractions.data_access.attraction_closure_record import AttractionClosureRecord
 from api.attractions.data_access.attraction_record import AttractionRecord
 from api.attractions.data_access.attraction_schedule_override_record import AttractionScheduleOverrideRecord
@@ -17,8 +19,8 @@ from api.shared.peak_months import PeakMonths
 DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
 THE_CONSERVATION_CAROUSEL_IS_CLOSED_FOR_THE_SEASON = 'The Conservation Carousel is closed for the season.'
 
-ATTRACTION_NAME = 'Conservation Carousel'
-TRANSPORTATION_ATTRACTION_NAME = 'Zoomobile'
+ATTRACTION_NAME = TestPlaces.attractions.CONSERVATION_CAROUSEL
+TRANSPORTATION_ATTRACTION_NAME = TestPlaces.transportation.ZOOMMOBILE
 WEEKDAY_START_TIME = DateValues.display_time_string( time( 10, 0 ) )
 WEEKDAY_END_TIME = DateValues.display_time_string( time( 16, 0 ) )
 WEEKEND_START_TIME = DateValues.display_time_string( time( 11, 0 ) )

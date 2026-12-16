@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOperationsClient.js';
 import { EntityClosedFormController } from '../../../../../scripts/consoleOperations/forms/entityClosedFormController.js';
 import { GiftShopController } from '../../../../../scripts/consoleOperations/giftShops/controllers/giftShopController.js';
@@ -40,7 +41,7 @@ test('Test_CreateGiftShopClosedController_TestWiring_ExpectLoadOptions', () => {
 
 
 test('Test_CreateGiftShopClosedController_TestSubmitClosedStatus_ExpectPayload', async () => {
-   const giftShop = 'Zootique';
+   const giftShop = TestPlaces.giftShops.ZOOTIQUE;
    const message = 'x';
    const capture = _captureClosedForm();
    const originalSet = ConsoleOperationsClient.setGiftShopClosed;
@@ -69,7 +70,7 @@ test('Test_CreateGiftShopClosedController_TestSubmitClosedStatus_ExpectPayload',
 
 
 test('Test_CreateGiftShopClosedController_TestSuccessMessage_ExpectCatalogMessage', () => {
-   const giftShop = 'Zootique';
+   const giftShop = TestPlaces.giftShops.ZOOTIQUE;
    const capture = _captureClosedForm();
 
    using cleanup = deferCleanup(() => {
@@ -84,7 +85,7 @@ test('Test_CreateGiftShopClosedController_TestSuccessMessage_ExpectCatalogMessag
 
 
 test('Test_CreateGiftShopClosedForSeasonController_TestSubmit_ExpectSeasonPayload', async (t) => {
-   const giftShop = 'Zootique';
+   const giftShop = TestPlaces.giftShops.ZOOTIQUE;
    const startDate = VisitDateValidator.isoDateString(2026, 11, 2);
    const original = EntityClosedFormController.createEntityClosedFormController;
    const originalSet = ConsoleOperationsClient.setGiftShopClosedForSeason;
@@ -122,7 +123,7 @@ test('Test_CreateGiftShopClosedForSeasonController_TestSubmit_ExpectSeasonPayloa
 
 
 test('Test_CreateGiftShopOpenForSeasonController_TestSubmit_ExpectSeasonList', async (t) => {
-   const giftShop = 'Zootique';
+   const giftShop = TestPlaces.giftShops.ZOOTIQUE;
    const { EntityOpenFormController } = await import(
       '../../../../../scripts/consoleOperations/forms/entityOpenFormController.js'
    );

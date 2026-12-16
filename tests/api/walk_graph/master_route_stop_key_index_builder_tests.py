@@ -1,23 +1,25 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.walk_graph.domain.attraction_route_stop import AttractionRouteStop
 from api.walk_graph.domain.master_route import MasterRoute
 from api.walk_graph.domain.master_route_loop import MasterRouteLoop, TWO_WAY_LOOP_TRAVERSAL
 from api.walk_graph.domain.viewing_spot_reference import ViewingSpotReference
 from api.walk_graph.master_route_stop_key_index_builder import MasterRouteStopKeyIndexBuilder
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
 LION = ViewingSpotReference(
    species=AFRICAN_LION,
    exhibit=AFRICA_SAVANNA,
    name=None )
 GIRAFFE = ViewingSpotReference(
-   species='Masai Giraffe',
+   species=TestPlaces.animals.MASAI_GIRAFFE,
    exhibit=AFRICA_SAVANNA,
    name=None )
-CAROUSEL = AttractionRouteStop( name='Conservation Carousel' )
+CAROUSEL = AttractionRouteStop( name=TestPlaces.attractions.CONSERVATION_CAROUSEL )
 LION_DUPLICATE = ViewingSpotReference(
    species=AFRICAN_LION,
    exhibit=AFRICA_SAVANNA,

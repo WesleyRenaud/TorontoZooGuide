@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.scheduling.bulk.bulk_reschedule_long_wait_simulator import BulkRescheduleLongWaitSimulator
@@ -11,7 +12,7 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType
 
 
-RAINFOREST_ENCOUNTER = 'African Rainforest'
+RAINFOREST_ENCOUNTER = TestPlaces.exhibits.AFRICAN_RAINFOREST
 RHINO_ENCOUNTER = 'Guardians of White Rhinos'
 
 

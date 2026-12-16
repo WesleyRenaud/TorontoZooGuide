@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { DraftStorageHelper } from '../../../scripts/itinerary/draftStorageHelper.js';
 import { DraftStore } from '../../../scripts/itinerary/draftStore.js';
 import { RegionStorageStore } from '../../../scripts/itinerary/selectors/regionSelector/regionStorageStore.js';
@@ -9,8 +10,8 @@ import { StorageKeys } from '../../../scripts/itinerary/storageKeys.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { createLocalStorageMock } from '../helpers/localStorageMock.mjs';
 
-const AFRICAN_LION = 'African Lion';
-const CANADIAN_DOMAIN = 'Canadian Domain';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const CANADIAN_DOMAIN = TestPlaces.exhibits.CANADIAN_DOMAIN;
 
 beforeEach(() => {
    globalThis.localStorage = createLocalStorageMock();
@@ -46,7 +47,7 @@ test('Test_WriteItineraryAnimalDraft_TestAnimals_ExpectNormalizedSaved', () => {
 
 
 test('Test_PruneSelectedExhibitsWithoutAnimals_TestMissing_ExpectFiltered', () => {
-   const keptExhibit = 'African Rainforest';
+   const keptExhibit = TestPlaces.exhibits.AFRICAN_RAINFOREST;
    const droppedExhibit = 'Malayan Woods';
    RegionStorageStore.saveSelectedNames(StorageKeys.SELECTED_EXHIBITS_KEY, [
       keptExhibit,

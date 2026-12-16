@@ -1,16 +1,18 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.transportation.transportation_day_loop import TransportationDayLoop
 from api.itinerary.transportation.transportation_route_leg_segment import TransportationRouteLegSegment
 from api.shared.duration_values import DurationValues
 
 
-MAIN = 'Main Zoomobile Station'
-CANADA = 'Canadian Domain Zoomobile Station'
-AFRICA = 'Africa Zoomobile Station'
+MAIN = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
+AFRICA = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
 
 DAY_LOOP = TransportationDayLoop(
-   transportation='Zoomobile',
+   transportation=TestPlaces.transportation.ZOOMMOBILE,
    route='summer',
    main_station=MAIN,
    legs=[

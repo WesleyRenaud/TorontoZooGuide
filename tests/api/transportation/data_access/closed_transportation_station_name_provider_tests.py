@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -13,9 +14,9 @@ DATE_2026_09_01 = DateValues.date_key_string( date( 2026, 9, 1 ) )
 DATE_2026_09_30 = DateValues.date_key_string( date( 2026, 9, 30 ) )
 
 TODAY = DateValues.date_key_string( date( 2026, 9, 16 ) )
-AFRICA = 'Africa Zoomobile Station'
-EURASIA = 'Eurasia Zoomobile Station'
-MAIN = 'Main Zoomobile Station'
+AFRICA = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
+EURASIA = TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION
+MAIN = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
 OTHER_TRANSPORTATION = 'Other'
 
 TRANSPORTATION_STATION_STATUS_SCHEMA = """

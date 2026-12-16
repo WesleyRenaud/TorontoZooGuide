@@ -3,11 +3,13 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.attractions.status.attraction_hours_schedule_status_builder import AttractionHoursScheduleStatusBuilder
 from api.shared.date_values import DateValues
 
 
-ATTRACTION_NAME = 'Conservation Carousel'
+ATTRACTION_NAME = TestPlaces.attractions.CONSERVATION_CAROUSEL
 SCHEDULE_START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 SCHEDULE_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 WEEKDAY_START_TIME = DateValues.display_time_string( time( 10, 0 ) )

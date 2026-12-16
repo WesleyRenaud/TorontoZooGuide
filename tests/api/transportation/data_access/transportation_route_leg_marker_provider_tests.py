@@ -2,15 +2,16 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.enums.transportation_name import TransportationName
 from api.transportation.data_access.transportation_route_leg_marker_provider import TransportationRouteLegMarkerProvider
 from api.transportation.data_access.transportation_route_leg_marker_record import TransportationRouteLegMarkerRecord
 
-MAIN = 'Main Zoomobile Station'
-CANADA = 'Canadian Domain Zoomobile Station'
-EURASIA = 'Eurasia Zoomobile Station'
+MAIN = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
+EURASIA = TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION
 SUMMER_ROUTE = 'summer'
 MARKER_MAXIMUM = 297
 

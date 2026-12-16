@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.remove_itinerary_item_provider import RemoveItineraryItemProvider
@@ -57,11 +58,11 @@ CREATE TABLE ItineraryEvent (
 );
 """
 
-LION_SPECIES = 'African Lion'
-LION_EXHIBIT = 'Africa Savanna'
-CAROUSEL = 'Conservation Carousel'
+LION_SPECIES = TestPlaces.animals.AFRICAN_LION
+LION_EXHIBIT = TestPlaces.exhibits.AFRICA_SAVANNA
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 GUARDIANS_TALK = LION_SPECIES
-WILD_ENCOUNTER = 'African Rainforest'
+WILD_ENCOUNTER = TestPlaces.exhibits.AFRICAN_RAINFOREST
 LUNCH_START_TIME = DateValues.display_time_string( time( 12, 0 ) )
 LUNCH_DURATION_MINUTES = 30
 LUNCH_END_TIME = DateValues.add_minutes_to_time(

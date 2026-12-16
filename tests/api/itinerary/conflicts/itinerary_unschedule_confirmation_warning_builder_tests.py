@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.conflicts.itinerary_unschedule_confirmation_warning_builder import ItineraryUnscheduleConfirmationWarningBuilder
 from api.itinerary.conflicts.itinerary_unschedule_requirements import ItineraryUnscheduleRequirements
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
@@ -13,14 +15,14 @@ from api.shared.enums import ItineraryErrorType
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 
 ZEBRA_TALK = GuardiansTalkDiff(
-   name="Grevy's Zebra",
+   name=TestPlaces.animals.GREVYS_ZEBRA,
    is_deleted=False,
    start_time=TIME_12_00_PM,
    end_time=DateValues.display_time_string( time( 12, 30 ) ),
-   location='Africa Savanna',
+   location=TestPlaces.exhibits.AFRICA_SAVANNA,
 )
 RAINFOREST = WildEncounterDiff(
-   name='African Rainforest',
+   name=TestPlaces.exhibits.AFRICAN_RAINFOREST,
    is_deleted=False,
    start_time=TIME_12_00_PM,
    end_time=DateValues.display_time_string( time( 12, 45 ) ),

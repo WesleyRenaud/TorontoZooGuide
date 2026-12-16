@@ -7,6 +7,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
@@ -41,16 +42,16 @@ class PageRead( NamedTuple ):
 TODAY = date( 2026, 11, 12 )
 HORIZON = CalendarDates.one_month_later( TODAY )
 HIPPO = 'Pygmy Hippopotamus'
-PAVILION = 'African Rainforest Pavilion'
-GORILLA = 'Western Lowland Gorilla'
+PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
+GORILLA = TestPlaces.animals.WESTERN_LOWLAND_GORILLA
 OTTER = 'North American River Otter'
-AMERICAS = 'Americas Pavilion'
+AMERICAS = TestPlaces.exhibits.AMERICAS_PAVILION
 WOMBAT = 'Southern Hairy-Nosed Wombat'
-AUSTRALASIA = 'Australasia Pavilion'
+AUSTRALASIA = TestPlaces.exhibits.AUSTRALASIA_PAVILION
 CAMEL = 'Bactrian Camel'
-EURASIA = 'Eurasia Wilds'
-GIRAFFE = 'Masai Giraffe'
-SAVANNA = 'Africa Savanna'
+EURASIA = TestPlaces.exhibits.EURASIA_WILDS
+GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE
+SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 KEPT = 'Keep this message.'
 
 SCHEMA = """

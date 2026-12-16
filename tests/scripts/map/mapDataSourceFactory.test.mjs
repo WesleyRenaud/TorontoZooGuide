@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { MapClient } from '../../../scripts/api/mapClient.js';
 import { MapDataSourceFactory } from '../../../scripts/map/mapDataSourceFactory.js';
 import { SourceHelper } from '../../../scripts/map/sourceHelper.js';
@@ -10,7 +11,7 @@ import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 test('Test_CreateNoCacheSource_TestFetchRows_ExpectNoCachePolicy', async () => {
    const rows = [{ id: 1 }];
@@ -181,22 +182,22 @@ test('Test_CreateDataSources_TestStore_ExpectAllKeysAndWiring', async () => {
    const giftShopCtx = {
       ...julyCtx,
       includeClosedGiftShops: false,
-      giftShopsToInclude: ['Zootique'],
+      giftShopsToInclude: [TestPlaces.giftShops.ZOOTIQUE],
    };
    const attractionCtx = {
       ...julyCtx,
       includeClosedAttractions: true,
-      attractionsToInclude: ['Conservation Carousel'],
+      attractionsToInclude: [TestPlaces.attractions.CONSERVATION_CAROUSEL],
       itineraryMode: false,
    };
    const talkCtx = {
       ...julyCtx,
-      guardiansTalksToInclude: ['Amur Tiger'],
+      guardiansTalksToInclude: [TestPlaces.animals.AMUR_TIGER],
       itineraryMode: true,
    };
    const encounterCtx = {
       ...julyCtx,
-      wildEncountersToInclude: ['African Rainforest'],
+      wildEncountersToInclude: [TestPlaces.exhibits.AFRICAN_RAINFOREST],
       itineraryMode: true,
    };
 

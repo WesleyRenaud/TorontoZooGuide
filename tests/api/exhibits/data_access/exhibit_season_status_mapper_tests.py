@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 
 from api_test_support.sqlite_row import make_row
+from api_test_support.test_places import TestPlaces
 
 from api.exhibits.data_access.exhibit_season_status_mapper import ExhibitSeasonStatusMapper
 from api.exhibits.domain.exhibit_season_status import ExhibitSeasonStatus
@@ -10,7 +11,7 @@ from api.shared.date_values import DateValues
 from api.types import Types
 
 
-MAYAN = 'Americas Outdoor Mayan Temple Ruins'
+MAYAN = TestPlaces.exhibits.AMERICAS_OUTDOOR_MAYAN_TEMPLE_RUINS
 
 
 def _row(

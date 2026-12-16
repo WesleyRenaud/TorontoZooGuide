@@ -3,13 +3,15 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.shared.api_error_response_applier import ApiErrorResponseApplier
 from api.shared.api_operation_failure import ApiOperationFailure
 from api.shared.date_values import DateValues
 from api.shared.enums.api_error_type import ApiErrorType
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
 def Test_ApplyError_TestParams_ExpectApiErrorTypeAndParams() -> None:
    response: dict[ str, object ] = { 'success': False }

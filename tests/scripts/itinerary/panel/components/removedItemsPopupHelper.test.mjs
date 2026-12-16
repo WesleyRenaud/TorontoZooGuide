@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { RemovedItemsPopupHelper } from '../../../../../scripts/itinerary/panel/components/removedItemsPopupHelper.js';
 
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 
 test('Test_ToggleKeptItem_TestAdd_ExpectMapUpdated', () => {
    const attractionName = CONSERVATION_CAROUSEL;

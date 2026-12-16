@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
@@ -20,9 +22,9 @@ from api.shared.enums import ItineraryEventType
 from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
-AFRICAN_LION = 'African Lion'
-AFRICAN_RAINFOREST = 'African Rainforest'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
@@ -36,7 +38,7 @@ class _UnknownScheduleItemKey:
 
 
 def Test_FindSavedItineraryScheduleItemRow_TestAnimalKey_ExpectAnimalRow() -> None:
-   species = 'Masai Giraffe'
+   species = TestPlaces.animals.MASAI_GIRAFFE
    exhibit = AFRICA_SAVANNA
    start_time = DateValues.display_time_string( time( 10, 15 ) )
    duration_minutes = 15
@@ -66,7 +68,7 @@ def Test_FindSavedItineraryScheduleItemRow_TestAnimalKey_ExpectAnimalRow() -> No
 
 
 def Test_FindSavedItineraryScheduleItemRow_TestAttractionKey_ExpectAttractionRow() -> None:
-   attraction = 'Conservation Carousel'
+   attraction = TestPlaces.attractions.CONSERVATION_CAROUSEL
    attraction_row = ItineraryAttractionRecord(
       attraction=attraction,
       old_likelihood=None,

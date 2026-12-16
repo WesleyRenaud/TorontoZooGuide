@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { TransportationScheduleItemKey } from '../../../../../scripts/itinerary/selectors/transportationSelector/transportationScheduleItemKey.js';
 import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 
 
 test('Test_FromRow_TestValidFlag_ExpectKey', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const addedAsAttraction = true;
    const row = { name, added_as_attraction: addedAsAttraction };
 
@@ -17,7 +18,7 @@ test('Test_FromRow_TestValidFlag_ExpectKey', () => {
 
 
 test('Test_FromRow_TestMissingFlag_ExpectNull', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const row = { name };
 
    const key = TransportationScheduleItemKey.fromRow(row);
@@ -36,7 +37,7 @@ test('Test_FromRow_TestBlankName_ExpectNull', () => {
 
 
 test('Test_FromWire_TestZero_ExpectNotAttraction', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const attractionFlag = '0';
    const wire = [name, attractionFlag].join(ScheduleItemKeySeparator.VALUE);
 
@@ -47,7 +48,7 @@ test('Test_FromWire_TestZero_ExpectNotAttraction', () => {
 
 
 test('Test_FromWire_TestOne_ExpectAttraction', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const attractionFlag = '1';
    const wire = [name, attractionFlag].join(ScheduleItemKeySeparator.VALUE);
 
@@ -58,7 +59,7 @@ test('Test_FromWire_TestOne_ExpectAttraction', () => {
 
 
 test('Test_FromWire_TestNameOnly_ExpectNull', () => {
-   const wire = 'Zoomobile';
+   const wire = TestPlaces.transportation.ZOOMMOBILE;
 
    const key = TransportationScheduleItemKey.fromWire(wire);
 

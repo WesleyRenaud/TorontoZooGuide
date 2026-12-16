@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { WildEncounterConflictResolutionHelper } from '../../../../scripts/itinerary/wizard/wildEncounterConflictResolutionHelper.js';
 import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
@@ -8,7 +9,7 @@ import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelpe
 
 
 test('Test_ToConflictResolutionDraftItem_TestGuardiansTalk_ExpectNameAndLocation', () => {
-   const name = 'Lion Talk';
+   const name = TestPlaces.talks.LION_TALK;
    const location = 'Theatre';
    const item = {
       item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
@@ -23,7 +24,7 @@ test('Test_ToConflictResolutionDraftItem_TestGuardiansTalk_ExpectNameAndLocation
 
 
 test('Test_ToConflictResolutionDraftItem_TestWildEncounter_ExpectNameAndMeetingSpot', () => {
-   const name = 'Red Panda';
+   const name = TestPlaces.animals.RED_PANDA;
    const meetingSpot = 'Pavilion';
    const item = {
       name,
@@ -46,7 +47,7 @@ test('Test_GetDraftItemName_TestString_ExpectName', () => {
 
 
 test('Test_GetDraftItemName_TestWireKey_ExpectNameOnly', () => {
-   const name = 'African Rainforest';
+   const name = TestPlaces.exhibits.AFRICAN_RAINFOREST;
    const wire = [name, ZooClockTimeHelper.displayString(11, 0), ZooClockTimeHelper.displayString(11, 45)].join(ScheduleItemKeySeparator.VALUE);
 
    const draftName = WildEncounterConflictResolutionHelper.getDraftItemName(wire);
@@ -56,7 +57,7 @@ test('Test_GetDraftItemName_TestWireKey_ExpectNameOnly', () => {
 
 
 test('Test_GetDraftItemName_TestObject_ExpectName', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const item = { name };
 
    const draftName = WildEncounterConflictResolutionHelper.getDraftItemName(item);

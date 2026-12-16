@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
@@ -26,8 +27,8 @@ from api.shared.enums import ItineraryErrorType
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 DATE_2026_06_14 = DateValues.date_key_string( date( 2026, 6, 14 ) )
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
@@ -480,7 +481,7 @@ def Test_Check_TestAttractionWithoutAnimal_ExpectPendingReason(
       warning_checker_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    attraction = AttractionDiff(
-      name='Splash Island',
+      name=TestPlaces.attractions.SPLASH_ISLAND,
       old_likelihood=None,
       new_likelihood=100 )
    reason = ItineraryResultReason(

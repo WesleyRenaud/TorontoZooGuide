@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_guardians_talk_record import ItineraryGuardiansTalkRecord
@@ -26,9 +27,9 @@ from api.shared.enums import ItineraryErrorType, Position
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums.transportation_name import TransportationName
 
-AFRICAN_LION = 'African Lion'
-AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_15_AM = DateValues.display_time_string( time( 10, 15 ) )
@@ -37,11 +38,11 @@ TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
-ZEBRA_TALK = "Grevy's Zebra"
+ZEBRA_TALK = TestPlaces.animals.GREVYS_ZEBRA
 MEERKAT_TALK = 'Slender-Tailed Meerkat'
-RAINFOREST_ENCOUNTER = 'African Rainforest'
-CAROUSEL = 'Conservation Carousel'
-MEETING_SPOT = 'Wild Encounter - Africa Meeting Spot'
+RAINFOREST_ENCOUNTER = TestPlaces.exhibits.AFRICAN_RAINFOREST
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
+MEETING_SPOT = TestPlaces.encounters.WILD_ENCOUNTER_AFRICA_MEETING_SPOT
 
 
 def _validated(

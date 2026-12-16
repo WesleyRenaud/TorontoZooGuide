@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -45,7 +46,7 @@ WINDOW_PREP = BulkScheduleWindowPrep(
       departure_time=TIME_6_00_PM,
       transportation_rows=[
          ItineraryTransportationRecord(
-            transportation='Zoomobile',
+            transportation=TestPlaces.transportation.ZOOMMOBILE,
             old_likelihood=None,
             new_likelihood=100,
             added_as_attraction=False ),
@@ -53,7 +54,7 @@ WINDOW_PREP = BulkScheduleWindowPrep(
       animal_rows=[
          ItineraryAnimalRecord(
             species='Wood Bison',
-            exhibit='Canadian Domain',
+            exhibit=TestPlaces.exhibits.CANADIAN_DOMAIN,
             old_likelihood=None,
             new_likelihood=100,
             start_time=DateValues.display_time_string( time( 11, 0 ) ),

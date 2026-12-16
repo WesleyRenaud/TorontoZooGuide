@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
+
 from api.animals.data_access.animal_off_display_record import AnimalOffDisplayRecord
 from api.animals.domain.seasonal_off_display_animal import SeasonalOffDisplayAnimal
 from api.animals.domain.seasonal_off_display_animal_builder import SeasonalOffDisplayAnimalBuilder
@@ -9,7 +11,7 @@ from api.shared.date_values import DateValues
 
 ON_DISPLAY = 'On Display'
 
-STORK = 'Marabou Stork'
+STORK = TestPlaces.animals.MARABOU_STORK
 
 
 def Test_Build_TestRecords_ExpectAnimalNameStatusAndDates() -> None:

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.routing.transit_ride_endpoint import TransitRideEndpoint
 from api.itinerary.routing.transportation_boarding_station_resolver import TransportationBoardingStationResolver
 from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
@@ -12,10 +14,10 @@ from api.shared.enums.transportation_name import TransportationName
 TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )
 TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
 
-MAIN_STATION = 'Main Zoomobile Station'
-CANADA_STATION = 'Canadian Domain Zoomobile Station'
-AFRICA_STATION = 'Africa Zoomobile Station'
-EURASIA_STATION = 'Eurasia Zoomobile Station'
+MAIN_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA_STATION = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
+AFRICA_STATION = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
+EURASIA_STATION = TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION
 TRANSPORTATION_LEGS = [
    ItineraryTransportationLeg(
       MAIN_STATION,
@@ -32,7 +34,7 @@ TRANSPORTATION_LEGS = [
       TransportationName.ZOOMOBILE,
       False ),
    ItineraryTransportationLeg(
-      'Tundra Zoomobile Station',
+      TestPlaces.transportation.TUNDRA_ZOOMOBILE_STATION,
       EURASIA_STATION,
       TIME_10_30_AM,
       DateValues.display_time_string( time( 10, 45 ) ),

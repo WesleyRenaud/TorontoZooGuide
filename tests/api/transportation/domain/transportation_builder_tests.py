@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.opening_schedule_visit_context import OpeningScheduleVisitContext
@@ -11,7 +13,7 @@ from api.transportation.domain.transportation_builder import TransportationBuild
 from api.transportation.status.transportation_station_status_builder import TransportationStationStatusBuilder
 
 
-STATION_NAME = 'Africa Zoomobile Station'
+STATION_NAME = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
 WEEKDAY_START_TIME = DateValues.display_time_string( time( 10, 0 ) )
 WEEKDAY_END_TIME = DateValues.display_time_string( time( 16, 0 ) )
 WEEKEND_START_TIME = DateValues.display_time_string( time( 11, 0 ) )
@@ -32,10 +34,10 @@ def _visit_context( *, target_date: date, is_weekend_or_holiday: bool ) -> Openi
 
 def _transportation_record() -> TransportationRecord:
    return TransportationRecord(
-      name='Zoomobile',
+      name=TestPlaces.transportation.ZOOMMOBILE,
       is_also_attraction=True,
       free_with_admission=True,
-      description='Zoomobile',
+      description=TestPlaces.transportation.ZOOMMOBILE,
       info_link='https://example.com',
       hyperlink_text='Learn more',
       x_coord=1.0,
@@ -87,4 +89,4 @@ def Test_BuildTransportations_TestRecords_ExpectModels() -> None:
       context )
 
    assert len( transportations ) == 1
-   assert transportations[ Position.FIRST ].name == 'Zoomobile'
+   assert transportations[ Position.FIRST ].name == TestPlaces.transportation.ZOOMMOBILE

@@ -2,14 +2,15 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.data_access.animal_viewing_scope_provider import AnimalViewingScopeProvider
 from api.animals.domain.animal_viewing_scope import AnimalViewingScope
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
-CANADIAN_DOMAIN = 'Canadian Domain'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+CANADIAN_DOMAIN = TestPlaces.exhibits.CANADIAN_DOMAIN
 FEMALE_HERD = 'Female Herd'
 MALE_HERD = 'Male Herd'
 WOOD_BISON = 'Wood Bison'
@@ -58,9 +59,9 @@ def Test_FetchAnimalViewingScopes_TestNamedAndUnnamed_ExpectSortedNames(
             VALUES ( ?, ?, ?, ? );
       """,
       [
-         ( WOOD_BISON, CANADIAN_DOMAIN, FEMALE_HERD, 'Outdoor' ),
-         ( WOOD_BISON, CANADIAN_DOMAIN, MALE_HERD, 'Outdoor' ),
-         ( AFRICAN_LION, AFRICA_SAVANNA, None, 'Outdoor' ),
+         ( WOOD_BISON, CANADIAN_DOMAIN, FEMALE_HERD, TestPlaces.enclosures.OUTDOOR ),
+         ( WOOD_BISON, CANADIAN_DOMAIN, MALE_HERD, TestPlaces.enclosures.OUTDOOR ),
+         ( AFRICAN_LION, AFRICA_SAVANNA, None, TestPlaces.enclosures.OUTDOOR ),
       ],
    )
    viewing_scope_conn.commit()

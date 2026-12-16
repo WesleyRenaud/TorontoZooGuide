@@ -8,6 +8,7 @@ from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
 from api_test_support.post_handler import response_json
 from api_test_support.stub_attraction_coordinator import StubAttractionCoordinator
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api import database_connection_provider as connection
@@ -27,8 +28,8 @@ from api.types import Types
 TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
-ATTRACTION_NAME = 'Conservation Carousel'
-OTHER_ATTRACTION_NAME = 'Zoomobile'
+ATTRACTION_NAME = TestPlaces.attractions.CONSERVATION_CAROUSEL
+OTHER_ATTRACTION_NAME = TestPlaces.transportation.ZOOMMOBILE
 VISIT_MONTH = 'June'
 VISIT_DAY = 15
 VISIT_YEAR = 2026

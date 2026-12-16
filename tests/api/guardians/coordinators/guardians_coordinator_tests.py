@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.guardians.cancellations.guardians_talk_cancellation_input import GuardiansTalkCancellationInput
@@ -38,8 +39,8 @@ from api.types import Types
 DATE_2026_09_16 = DateValues.date_key_string( date( 2026, 9, 16 ) )
 TIME_3_30_PM = DateValues.display_time_string( time( 15, 30 ) )
 
-TALK_NAME = 'African Lion'
-TALK_LOCATION = 'Africa Savanna'
+TALK_NAME = TestPlaces.animals.AFRICAN_LION
+TALK_LOCATION = TestPlaces.exhibits.AFRICA_SAVANNA
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 TALK_TIME = DateValues.display_time_string( time( 10, 0 ) )

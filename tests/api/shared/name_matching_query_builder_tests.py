@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from api_test_support.test_places import TestPlaces
+
 from api.shared.name_matching_query_builder import NameMatchingQueryBuilder
 
 
@@ -12,8 +14,8 @@ class SampleItem():
 
 def _items() -> list[ SampleItem ]:
    return [
-      SampleItem( name='Africa Restaurant' ),
-      SampleItem( name='Zootique' ),
+      SampleItem( name=TestPlaces.restaurants.AFRICA_RESTAURANT ),
+      SampleItem( name=TestPlaces.gift_shops.ZOOTIQUE ),
    ]
 
 

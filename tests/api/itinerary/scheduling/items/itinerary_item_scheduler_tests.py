@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
@@ -27,17 +28,17 @@ from api.shared.enums import ItineraryEventType
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
-AFRICAN_LION = 'African Lion'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 
 ITINERARY_CONTEXT = { 'visit_date_temp': None }
 
 ANIMAL_KEY = ViewingSpotNameKey(
    species=AFRICAN_LION,
-   exhibit='Africa Savanna',
+   exhibit=TestPlaces.exhibits.AFRICA_SAVANNA,
 )
 
-ATTRACTION_KEY = AttractionScheduleItemKey( name='Conservation Carousel' )
+ATTRACTION_KEY = AttractionScheduleItemKey( name=TestPlaces.attractions.CONSERVATION_CAROUSEL )
 
 TALK_KEY = GuardiansTalkScheduleItemKey(
    name=AFRICAN_LION,
@@ -280,7 +281,7 @@ def Test_Schedule_TestWildEncounterKey_ExpectEncounterSchedulerCalled(
       monkeypatch: pytest.MonkeyPatch ) -> None:
 
    encounter_key = WildEncounterScheduleItemKey(
-      name='African Rainforest',
+      name=TestPlaces.exhibits.AFRICAN_RAINFOREST,
       start_time=TIME_2_00_PM,
    )
    parsed_options = ParsedScheduleTimeOptions(

@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { AnimalsApiNormalizer } from '../../../scripts/api/animalsApiNormalizer.js';
 import { AnimalsClient } from '../../../scripts/api/animalsClient.js';
 import { ValueNormalizer } from '../../../scripts/api/valueNormalizer.js';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 const AFRICAN_SAVANNA = 'African Savanna';
-const AFRICA_SAVANNA = 'Africa Savanna';
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
 const MALE_HERD = 'Male Herd';
 
 function _mockResponse(text = '{}') {

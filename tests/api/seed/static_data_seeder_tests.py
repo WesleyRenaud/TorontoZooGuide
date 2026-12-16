@@ -4,21 +4,22 @@ import sqlite3
 from typing import NamedTuple
 
 from api_test_support.sqlite_schema_support import column_names
+from api_test_support.test_places import TestPlaces
 
 from api.seed.migrations.migration_runner import MigrationRunner
 from api.seed.schema_creator import SchemaCreator
 from api.seed.static_data_seeder import StaticDataSeeder
 from api.shared.enums.position import Position
 
-AFRICA_SAVANNA = 'Africa Savanna'
-AFRICA_ZOOMOBILE_STATION = 'Africa Zoomobile Station'
-CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+AFRICA_ZOOMOBILE_STATION = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
+CANADIAN_DOMAIN_ZOOMOBILE_STATION = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
 EURASIA_DRIVE_THRU = 'Eurasia Drive Thru'
-EURASIA_WILDS = 'Eurasia Wilds'
-EURASIA_ZOOMOBILE_STATION = 'Eurasia Zoomobile Station'
+EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS
+EURASIA_ZOOMOBILE_STATION = TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION
 INDO_MALAYA_ZOOMOBILE_STATION = 'Indo-Malaya Zoomobile Station'
-MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station'
-TUNDRA_ZOOMOBILE_STATION = 'Tundra Zoomobile Station'
+MAIN_ZOOMOBILE_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+TUNDRA_ZOOMOBILE_STATION = TestPlaces.transportation.TUNDRA_ZOOMOBILE_STATION
 
 class RouteLeg( NamedTuple ):
    route: str
@@ -97,27 +98,27 @@ EXPECTED_ZOOMOBILE_ROUTE_LEGS = {
 EXPECTED_ZOOMOBILE_TRANSPORTATION_ANIMALS = {
    (
       'Greater One-Horned Rhinoceros',
-      'Indo-Malaya Outdoor',
-      'Outdoor',
+      TestPlaces.exhibits.INDO_MALAYA_OUTDOOR,
+      TestPlaces.enclosures.OUTDOOR,
       MAIN_ZOOMOBILE_STATION,
       CANADIAN_DOMAIN_ZOOMOBILE_STATION,
    ),
    (
-      'Sumatran Orangutan',
-      'Indo-Malaya Pavilion',
-      'Outdoor',
+      TestPlaces.animals.SUMATRAN_ORANGUTAN,
+      TestPlaces.exhibits.INDO_MALAYA_PAVILION,
+      TestPlaces.enclosures.OUTDOOR,
       MAIN_ZOOMOBILE_STATION,
       CANADIAN_DOMAIN_ZOOMOBILE_STATION,
    ),
    (
-      'Masai Giraffe',
+      TestPlaces.animals.MASAI_GIRAFFE,
       AFRICA_SAVANNA,
-      'Outdoor',
+      TestPlaces.enclosures.OUTDOOR,
       MAIN_ZOOMOBILE_STATION,
       CANADIAN_DOMAIN_ZOOMOBILE_STATION,
    ),
    (
-      'Cheetah',
+      TestPlaces.animals.CHEETAH,
       AFRICA_SAVANNA,
       None,
       MAIN_ZOOMOBILE_STATION,
@@ -131,8 +132,8 @@ EXPECTED_ZOOMOBILE_TRANSPORTATION_ANIMALS = {
       AFRICA_ZOOMOBILE_STATION,
    ),
    (
-      "Grevy's Zebra",
-      'Canadian Domain',
+      TestPlaces.animals.GREVYS_ZEBRA,
+      TestPlaces.exhibits.CANADIAN_DOMAIN,
       'Savanna Grasslands',
       CANADIAN_DOMAIN_ZOOMOBILE_STATION,
       AFRICA_ZOOMOBILE_STATION,
@@ -146,14 +147,14 @@ EXPECTED_ZOOMOBILE_TRANSPORTATION_ANIMALS = {
    ),
    (
       'American Flamingo',
-      'Americas Outdoor Mayan Temple Ruins',
+      TestPlaces.exhibits.AMERICAS_OUTDOOR_MAYAN_TEMPLE_RUINS,
       None,
       AFRICA_ZOOMOBILE_STATION,
       TUNDRA_ZOOMOBILE_STATION,
    ),
    (
       'Caribou',
-      'Tundra Trek',
+      TestPlaces.exhibits.TUNDRA_TREK,
       None,
       AFRICA_ZOOMOBILE_STATION,
       TUNDRA_ZOOMOBILE_STATION,

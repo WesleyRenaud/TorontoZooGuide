@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.transportation.transportation_route_leg_orderer import TransportationRouteLegOrderer
@@ -7,11 +8,11 @@ from api.itinerary.transportation.transportation_route_leg_segment import Transp
 from api.shared.enums.position import Position
 
 
-MAIN = 'Main Zoomobile Station'
-CANADA = 'Canadian Domain Zoomobile Station'
-AFRICA = 'Africa Zoomobile Station'
-TUNDRA = 'Tundra Zoomobile Station'
-EURASIA = 'Eurasia Zoomobile Station'
+MAIN = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
+AFRICA = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
+TUNDRA = TestPlaces.transportation.TUNDRA_ZOOMOBILE_STATION
+EURASIA = TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION
 
 SUMMER_LEG_STATIONS = [
    ( MAIN, CANADA ),

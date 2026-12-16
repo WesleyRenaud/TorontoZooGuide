@@ -5,6 +5,7 @@ from datetime import time
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
@@ -28,8 +29,8 @@ from api.shared.enums import ItineraryErrorType
 from api.shared.operating_hours import OperatingHours
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 TIME_10_00 = DateValues.time_key_string( time( 10, 0 ) )
@@ -551,7 +552,7 @@ def Test_WalkNodeIdForListedItem_TestAttractionAlsoTransportation_ExpectTranspor
 
    node_id = ListedItineraryItemScheduler._walk_node_id_for_listed_item(
       scheduler_conn,
-      AttractionScheduleItemKey( name='Zoomobile' ) )
+      AttractionScheduleItemKey( name=TestPlaces.transportation.ZOOMMOBILE ) )
 
    assert node_id == 'n-onboard'
 
@@ -570,7 +571,7 @@ def Test_WalkNodeIdForListedItem_TestAttraction_ExpectAttractionNode(
 
    node_id = ListedItineraryItemScheduler._walk_node_id_for_listed_item(
       scheduler_conn,
-      AttractionScheduleItemKey( name='Conservation Carousel' ) )
+      AttractionScheduleItemKey( name=TestPlaces.attractions.CONSERVATION_CAROUSEL ) )
 
    assert node_id == 'n-carousel'
 

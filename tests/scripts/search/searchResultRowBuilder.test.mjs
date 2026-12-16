@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { SearchResultRowBuilder } from '../../../scripts/search/searchResultRowBuilder.js';
 import { SearchResultPresenter } from '../../../scripts/search/searchResultPresenter.js';
 import { AttractionSelectorModel } from '../../../scripts/itinerary/selectors/attractionSelector/attractionSelectorModel.js';
@@ -13,7 +14,7 @@ import { NewTabLink } from '../../../scripts/shared/newTabLink.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 installDomTestHooks();
 

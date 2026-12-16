@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { WildEncounterTooltipRenderer } from '../../../../scripts/tooltips/renderers/wildEncounterTooltipRenderer.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
@@ -10,7 +11,7 @@ installDomTestHooks();
 
 
 test('Test_CreateCard_TestWildEncounter_ExpectNamedCard', () => {
-   const name = 'Giraffe Encounter';
+   const name = TestPlaces.encounters.GIRAFFE_ENCOUNTER;
    const meetingSpot = 'African Savanna';
 
    const card = WildEncounterTooltipRenderer.createCard({

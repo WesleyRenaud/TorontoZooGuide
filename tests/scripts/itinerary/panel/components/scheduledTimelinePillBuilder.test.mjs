@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ScheduledTimelinePillBuilder } from '../../../../../scripts/itinerary/panel/components/scheduledTimelinePillBuilder.js';
 import { ItineraryPillView } from '../../../../../scripts/itinerary/panel/components/itineraryPillView.js';
 import { OpenTimelineView } from '../../../../../scripts/itinerary/panel/components/openTimelineView.js';
@@ -13,8 +14,8 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
-const AFRICAN_LION = 'African Lion';
-const AMUR_TIGER = 'Amur Tiger';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
 
 installDomTestHooks();
 

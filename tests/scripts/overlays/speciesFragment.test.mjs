@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { SpeciesFragment } from '../../../scripts/overlays/speciesFragment.js';
 import { AnimalsClient } from '../../../scripts/api/animalsClient.js';
 import { SpeciesOverlayBuilder } from '../../../scripts/overlays/speciesOverlayBuilder.js';
@@ -11,9 +12,9 @@ import { createDomNode } from '../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 import { createFetchMock } from '../helpers/fetchMock.mjs';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const AMERICAS_PAVILION = 'Americas Pavilion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const AMERICAS_PAVILION = TestPlaces.exhibits.AMERICAS_PAVILION;
 const GOLDEN_LION_TAMARIN = 'Golden Lion Tamarin';
 const TWO_TOED_SLOTH = 'Two-Toed Sloth';
 const WHITE_FACED_SAKI = 'White-Faced Saki';

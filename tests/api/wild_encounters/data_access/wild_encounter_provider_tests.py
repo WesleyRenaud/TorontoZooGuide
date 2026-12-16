@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.wild_encounters.data_access.wild_encounter_provider import WildEncounterProvider
@@ -9,7 +10,7 @@ from api.wild_encounters.data_access.wild_encounter_provider import WildEncounte
 
 KANGAROO = 'Kangaroo'
 OTTER = 'Otter'
-KANGAROO_SPOT = 'Wild Encounter - Eurasia Meeting Spot'
+KANGAROO_SPOT = TestPlaces.encounters.WILD_ENCOUNTER_EURASIA_MEETING_SPOT
 OTTER_SPOT = 'Wild Encounter - Americas Meeting Spot'
 LINK = 'https://example.test/kangaroo'
 OTTER_LINK = 'https://example.test/otter'
@@ -17,8 +18,8 @@ MAXIMUM_DURATION = 45
 OTTER_DURATION = 30
 X_COORD = 1.5
 Y_COORD = 2.5
-REGION = 'Eurasia Wilds'
-OTTER_REGION = 'Canadian Domain'
+REGION = TestPlaces.exhibits.EURASIA_WILDS
+OTTER_REGION = TestPlaces.exhibits.CANADIAN_DOMAIN
 
 WILD_ENCOUNTER_PROVIDER_SCHEMA = """
 PRAGMA foreign_keys=OFF;

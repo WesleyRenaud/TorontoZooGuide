@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -53,11 +54,11 @@ class CheckResult( NamedTuple ):
    output: str
 
 
-SPLASH = 'Splash Island'
+SPLASH = TestPlaces.attractions.SPLASH_ISLAND
 CLIMB = 'Gorilla Climb Ropes Course'
 FRONT_GATES = 'Face Painting, Caricatures and Henna! - Front Gates'
 TUNDRA = 'Face Painting, Caricatures and Henna! - Tundra Trek'
-KANGAROO = 'Kangaroo Walk-Thru'
+KANGAROO = TestPlaces.attractions.KANGAROO_WALK_THRU
 FACE_PAINTING_LINK = 'https://www.torontozoo.com/tz/facepainting'
 TODAY = date( 2026, 11, 2 )
 UNTIL_MONTHS = {
@@ -348,7 +349,7 @@ def Test_CheckSchedules_TestAllowedWebsiteOnlyAttraction_ExpectNoIssues(
    result, output = _check( database, TODAY, capsys )
 
    assert result == 0
-   assert 'Kids Zoo' not in output
+   assert TestPlaces.exhibits.KIDS_ZOO not in output
    assert CheckReport.category_line( 'checks.closedForSeasonWebsiteOnly', 0 ) in output
 
 
@@ -591,7 +592,7 @@ def Test_CheckSchedules_TestNoUntilMonth_ExpectCrash(
       tmp_path: Path,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
-   carousel = 'Conservation Carousel'
+   carousel = TestPlaces.attractions.CONSERVATION_CAROUSEL
    _write_database(
       database,
       [ AttractionLink( carousel, 'https://www.torontozoo.com/tz/carousel' ) ],

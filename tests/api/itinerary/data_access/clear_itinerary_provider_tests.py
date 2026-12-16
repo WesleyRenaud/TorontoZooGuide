@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.clear_itinerary_provider import ClearItineraryProvider
@@ -140,8 +141,8 @@ CREATE TABLE TransportationAnimal (
 ITINERARY_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
 DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
-LION_SPECIES = 'African Lion'
-LION_EXHIBIT = 'Africa Savanna'
+LION_SPECIES = TestPlaces.animals.AFRICAN_LION
+LION_EXHIBIT = TestPlaces.exhibits.AFRICA_SAVANNA
 SUPPRESSABLE_STATUS = ItineraryErrorType.ARRIVAL_DEPARTURE_TOO_CLOSE
 
 
@@ -218,7 +219,7 @@ def Test_ClearItinerary_TestSavedRows_ExpectProviderReadsEmpty(
 
 def Test_ClearItinerary_TestTransportationAnimal_ExpectRemovedWhenTransportationCleared(
       clear_itinerary_conn: sqlite3.Connection ) -> None:
-   species = 'Masai Giraffe'
+   species = TestPlaces.animals.MASAI_GIRAFFE
    exhibit = LION_EXHIBIT
    added_by_transportation = 1
    clear_itinerary_conn.execute(

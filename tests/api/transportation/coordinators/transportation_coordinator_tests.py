@@ -5,6 +5,7 @@ from datetime import date
 from datetime import time
 from typing import cast
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.models.active_transportation_route import ActiveTransportationRoute
@@ -45,7 +46,7 @@ VISIT_YEAR = 2026
 TARGET_DATE = date( 2026, 6, 15 )
 ROUTE = 'summer'
 QUERY = 'zoo'
-STATION_NAME = 'Main Zoomobile Station'
+STATION_NAME = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Station closed for maintenance.'

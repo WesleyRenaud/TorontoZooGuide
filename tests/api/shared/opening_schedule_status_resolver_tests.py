@@ -3,11 +3,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
+
 from api.shared.date_values import DateValues
 from api.shared.enums.schedule_status import ScheduleStatus
 from api.shared.opening_schedule_status_resolver import OpeningScheduleStatusResolver
 
-AFRICA_RESTAURANT = 'Africa Restaurant'
+AFRICA_RESTAURANT = TestPlaces.restaurants.AFRICA_RESTAURANT
 DATE_2026_01_01 = DateValues.date_key_string( date( 2026, 1, 1 ) )
 DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
 

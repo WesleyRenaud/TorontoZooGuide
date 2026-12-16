@@ -1,22 +1,24 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.routing.walk_travel_time_calculator import WalkTravelTimeCalculator
 from api.shared.calendar_dates import DateValues
 from api.walk_graph.data_access.walk_graph_provider import WalkGraphProvider
 from api.walk_graph.viewing_spot_walk_node_id_resolver import ViewingSpotWalkNodeIdResolver
 
 
-CAROUSEL = 'Conservation Carousel'
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 ANIMAL_KEY = 'African Lion||Africa Savanna'
 
 LION_ITINERARY_ENTRY = {
-   'species': 'African Lion',
-   'exhibit': 'Africa Savanna',
+   'species': TestPlaces.animals.AFRICAN_LION,
+   'exhibit': TestPlaces.exhibits.AFRICA_SAVANNA,
 }
 
 CHEETAH_INDO_MALAYA_ITINERARY_ENTRY = {
-   'species': 'Cheetah',
-   'exhibit': 'Indo-Malaya Outdoor',
+   'species': TestPlaces.animals.CHEETAH,
+   'exhibit': TestPlaces.exhibits.INDO_MALAYA_OUTDOOR,
 }
 
 

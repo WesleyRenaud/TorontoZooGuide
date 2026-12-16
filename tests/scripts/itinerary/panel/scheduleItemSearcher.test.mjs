@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ScheduleItemSearcher } from '../../../../scripts/itinerary/panel/scheduleItemSearcher.js';
 import { ScheduleItemTypes } from '../../../../scripts/itinerary/panel/scheduleItemTypes.js';
 import { ItineraryEventTypes } from '../../../../scripts/itinerary/itineraryEventTypes.js';
@@ -15,12 +16,12 @@ import {
    ScheduleItemKeySeparator,
 } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 
-const AFRICAN_RAINFOREST = 'African Rainforest';
-const AMUR_TIGER = 'Amur Tiger';
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
-const EURASIA_WILDS = 'Eurasia Wilds';
+const AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST;
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
+const EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS;
 const GIANT_PANDA = 'Giant Panda';
-const KIDS_ZOO = 'Kids Zoo';
+const KIDS_ZOO = TestPlaces.exhibits.KIDS_ZOO;
 const POLAR_BEAR = 'Polar Bear';
 const TIGER_TALK = 'Tiger Talk';
 const TIME_14_00 = ZooClockTimeHelper.timeKeyString(14, 0);
@@ -339,7 +340,7 @@ test('Test_ExtractScheduleItemSearchRows_TestAttractionModule_ExpectTaggedAttrac
 
 
 test('Test_ExtractScheduleItemSearchRows_TestTransportationModule_ExpectTagged', () => {
-   const transportationName = 'Zoomobile';
+   const transportationName = TestPlaces.transportation.ZOOMMOBILE;
    const attractionName = CONSERVATION_CAROUSEL;
    const response = {
       transportations: [
@@ -365,7 +366,7 @@ test('Test_ExtractScheduleItemSearchRows_TestTransportationModule_ExpectTagged',
 
 
 test('Test_ExtractScheduleItemSearchRows_TestAttractionAlsoTransportation_ExpectTagged', () => {
-   const transportationName = 'Zoomobile';
+   const transportationName = TestPlaces.transportation.ZOOMMOBILE;
    const attractionName = CONSERVATION_CAROUSEL;
    const response = {
       transportations: [
@@ -408,7 +409,7 @@ test('Test_GetScheduleItemRowKindAndId_TestMixedRows_ExpectResolved', () => {
       scheduleItemKind: 'attractions',
    };
    const transportationRow = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction: false,
       scheduleItemKind: 'transportations',
    };
@@ -430,7 +431,7 @@ test('Test_GetScheduleItemRowKindAndId_TestMixedRows_ExpectResolved', () => {
    assert.equal(ScheduleItemSearcher.getScheduleItemRowKind(wildEncounterRow), 'wild_encounters');
    assert.equal(ScheduleItemSearcher.getScheduleItemRowId(animalRow), 'Tiger||Savanna');
    assert.equal(ScheduleItemSearcher.getScheduleItemRowId(attractionRow), 'Carousel');
-   assert.equal(ScheduleItemSearcher.getScheduleItemRowId(transportationRow), new TransportationScheduleItemKey('Zoomobile', false).toWire());
+   assert.equal(ScheduleItemSearcher.getScheduleItemRowId(transportationRow), new TransportationScheduleItemKey(TestPlaces.transportation.ZOOMMOBILE, false).toWire());
    assert.equal(
       ScheduleItemSearcher.getScheduleItemRowId(guardiansTalkRow),
       GuardiansTalkScheduleItemKey.fromRow(guardiansTalkRow).toWire()
@@ -445,7 +446,7 @@ test('Test_GetScheduleItemRowKindAndId_TestMixedRows_ExpectResolved', () => {
 test('Test_ResolveEffectiveScheduleItemSelection_TestUnsetWithAnimalRow_ExpectAnimal', () => {
    const animalRow = {
       species: 'Pygmy Hippopotamus',
-      exhibit: 'African Rainforest Pavilion',
+      exhibit: TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION,
       scheduleItemKind: 'animals',
    };
 
@@ -465,7 +466,7 @@ test('Test_ResolveEffectiveScheduleItemSelection_TestUnsetWithAnimalRow_ExpectAn
 
 test('Test_ResolveEffectiveScheduleItemSelection_TestUnsetWithTransportationRow_ExpectTransportation', () => {
    const transportationRow = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction: false,
       scheduleItemKind: 'transportations',
    };
@@ -482,7 +483,7 @@ test('Test_BuildItineraryScheduleItemRowIds_TestMixedItinerary_ExpectIdSets', ()
       animals: [{ species: 'Tiger', exhibit: 'Savanna' }],
       attractions: [{ name: 'Carousel' }],
       transportations: [
-         { name: 'Zoomobile', added_as_attraction: true },
+         { name: TestPlaces.transportation.ZOOMMOBILE, added_as_attraction: true },
          { name: ZOO_SHUTTLE, added_as_attraction: false },
       ],
       guardiansTalks: [{ name: AMUR_TIGER, start_time: TIME_1_30_PM }],
@@ -494,9 +495,9 @@ test('Test_BuildItineraryScheduleItemRowIds_TestMixedItinerary_ExpectIdSets', ()
 
    assert.equal(ids.animalIds.has('Tiger||Savanna'), true);
    assert.equal(ids.attractionIds.has('Carousel'), true);
-   assert.equal(ids.attractionIds.has('Zoomobile'), true);
+   assert.equal(ids.attractionIds.has(TestPlaces.transportation.ZOOMMOBILE), true);
    assert.equal(ids.attractionIds.has(ZOO_SHUTTLE), false);
-   assert.equal(ids.transportationIds.has('Zoomobile'), false);
+   assert.equal(ids.transportationIds.has(TestPlaces.transportation.ZOOMMOBILE), false);
    assert.equal(ids.transportationIds.has(ZOO_SHUTTLE), false);
    assert.equal(ids.transportationIds.has('Zoo Shuttle||0'), true);
    assert.equal(
@@ -758,12 +759,12 @@ test('Test_FilterScheduleItemRowsToItinerary_TestOwnedRows_ExpectKept', () => {
 
 test('Test_FilterScheduleItemRowsToItinerary_TestAddedAsAttraction_ExpectAttractionId', () => {
    const zoomobileAsAttractionRow = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction: true,
       scheduleItemKind: 'attractions',
    };
    const zoomobileAsTransportationRow = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction: false,
       scheduleItemKind: 'transportations',
    };
@@ -774,20 +775,20 @@ test('Test_FilterScheduleItemRowsToItinerary_TestAddedAsAttraction_ExpectAttract
    const attractionItinerary = {
       attractions: [],
       transportations: [
-         { name: 'Zoomobile', added_as_attraction: true },
+         { name: TestPlaces.transportation.ZOOMMOBILE, added_as_attraction: true },
       ],
    };
    const transportationItinerary = {
       attractions: [],
       transportations: [
-         { name: 'Zoomobile', added_as_attraction: false },
+         { name: TestPlaces.transportation.ZOOMMOBILE, added_as_attraction: false },
       ],
    };
    const scheduledAttractionItinerary = {
       attractions: [],
       transportations: [
          {
-            name: 'Zoomobile',
+            name: TestPlaces.transportation.ZOOMMOBILE,
             added_as_attraction: true,
             start_time: ZooClockTimeHelper.displayString(10, 0),
          },
@@ -837,12 +838,12 @@ test('Test_TagScheduleItemRow_TestModuleKinds_ExpectTagged', () => {
    const transportationAsAttractionRow = ScheduleItemSearcher.tagScheduleItemRow(
       ScheduleItemKind.TRANSPORTATION.itemType,
       {
-         name: 'Zoomobile',
+         name: TestPlaces.transportation.ZOOMMOBILE,
          added_as_attraction: true,
       }
    );
    const transportationRow = ScheduleItemSearcher.tagScheduleItemRow(ScheduleItemKind.TRANSPORTATION.itemType, {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction: false,
    });
    const guardiansTalkRow = ScheduleItemSearcher.tagScheduleItemRow(ScheduleItemKind.GUARDIANS_TALK.itemType, {
@@ -861,12 +862,12 @@ test('Test_TagScheduleItemRow_TestModuleKinds_ExpectTagged', () => {
       transportationAsAttractionRow.scheduleItemKind,
       ScheduleItemKind.ATTRACTION.itemType
    );
-   assert.equal(ScheduleItemSearcher.getScheduleItemRowId(transportationAsAttractionRow), 'Zoomobile');
+   assert.equal(ScheduleItemSearcher.getScheduleItemRowId(transportationAsAttractionRow), TestPlaces.transportation.ZOOMMOBILE);
    assert.equal(
       transportationRow.scheduleItemKind,
       ScheduleItemKind.TRANSPORTATION.itemType
    );
-   assert.equal(ScheduleItemSearcher.getScheduleItemRowId(transportationRow), new TransportationScheduleItemKey('Zoomobile', false).toWire());
+   assert.equal(ScheduleItemSearcher.getScheduleItemRowId(transportationRow), new TransportationScheduleItemKey(TestPlaces.transportation.ZOOMMOBILE, false).toWire());
    assert.equal(
       guardiansTalkRow.scheduleItemKind,
       ScheduleItemKind.GUARDIANS_TALK.itemType
@@ -915,9 +916,9 @@ test('Test_GetItineraryItemKey_TestModuleKinds_ExpectKeys', () => {
    assert.equal(
       ScheduleItemSearcher.getItineraryItemKey(
          ScheduleItemKind.TRANSPORTATION.itemType,
-         { name: 'Zoomobile', added_as_attraction: false }
+         { name: TestPlaces.transportation.ZOOMMOBILE, added_as_attraction: false }
       ),
-      new TransportationScheduleItemKey('Zoomobile', false).toWire()
+      new TransportationScheduleItemKey(TestPlaces.transportation.ZOOMMOBILE, false).toWire()
    );
    assert.equal(
       ScheduleItemSearcher.getItineraryItemKey(
@@ -984,8 +985,8 @@ test('Test_FilterScheduleItemRowsExcludingScheduledOccurrences_TestUnknownKind_E
 
 
 test('Test_GetItineraryItemKey_TestAnimal_ExpectSpeciesExhibit', () => {
-   const species = 'African Lion';
-   const exhibit = 'Africa Savanna';
+   const species = TestPlaces.animals.AFRICAN_LION;
+   const exhibit = TestPlaces.exhibits.AFRICA_SAVANNA;
    const item = { species, exhibit };
 
    const key = ScheduleItemSearcher.getItineraryItemKey(ScheduleItemKind.ANIMAL.itemType, item);
@@ -995,7 +996,7 @@ test('Test_GetItineraryItemKey_TestAnimal_ExpectSpeciesExhibit', () => {
 
 
 test('Test_GetItineraryItemKey_TestAttraction_ExpectName', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const item = { name };
 
    const key = ScheduleItemSearcher.getItineraryItemKey(ScheduleItemKind.ATTRACTION.itemType, item);
@@ -1005,7 +1006,7 @@ test('Test_GetItineraryItemKey_TestAttraction_ExpectName', () => {
 
 
 test('Test_GetItineraryItemKey_TestTransportationWithoutFlag_ExpectEmpty', () => {
-   const item = { name: 'Zoomobile' };
+   const item = { name: TestPlaces.transportation.ZOOMMOBILE };
 
    const key = ScheduleItemSearcher.getItineraryItemKey(ScheduleItemKind.TRANSPORTATION.itemType, item);
 
@@ -1014,7 +1015,7 @@ test('Test_GetItineraryItemKey_TestTransportationWithoutFlag_ExpectEmpty', () =>
 
 
 test('Test_GetItineraryItemKey_TestTransportation_ExpectWireKey', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const addedAsAttraction = false;
    const item = { name, added_as_attraction: addedAsAttraction };
 
@@ -1054,7 +1055,7 @@ test('Test_GetItineraryItemKey_TestWildEncounterWithoutTime_ExpectNull', () => {
 
 
 test('Test_GetItineraryItemKey_TestWildEncounter_ExpectKey', () => {
-   const name = 'Masai Giraffe';
+   const name = TestPlaces.animals.MASAI_GIRAFFE;
    const startTime = TIME_14_00;
    const item = { name, start_time: startTime };
 

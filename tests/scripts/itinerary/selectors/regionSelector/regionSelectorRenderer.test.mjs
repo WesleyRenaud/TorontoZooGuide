@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { RegionSelectorRenderer } from '../../../../../scripts/itinerary/selectors/regionSelector/regionSelectorRenderer.js';
 import { RegionSelectorRendererHelper } from '../../../../../scripts/itinerary/selectors/regionSelector/regionSelectorRendererHelper.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
@@ -9,7 +10,7 @@ import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 import { dispatchResultsClick } from '../../../helpers/regionSelectorDom.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
-const AFRICA_SAVANNA = 'Africa Savanna';
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
 const INDOOR_RAINFOREST = 'Indoor Rainforest';
 
 installDomTestHooks();
@@ -207,7 +208,7 @@ test('Test_RenderRegionSelectionView_TestFocusedRowRemoved_ExpectNoRowFocused', 
 
    RegionSelectorRenderer.renderRegionSelectionView(
       resultsEl,
-      [{ name: 'Americas', exhibits: ['Americas Pavilion'] }],
+      [{ name: 'Americas', exhibits: [TestPlaces.exhibits.AMERICAS_PAVILION] }],
       new Set()
    );
 

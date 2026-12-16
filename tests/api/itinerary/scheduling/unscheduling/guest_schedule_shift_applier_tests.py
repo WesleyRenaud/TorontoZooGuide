@@ -5,6 +5,7 @@ from datetime import time
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
@@ -29,12 +30,12 @@ from api.shared.enums import ItineraryEventType, Position
 from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
-AFRICAN_LION = 'African Lion'
-AFRICAN_PENGUIN = 'African Penguin'
-AFRICA_SAVANNA = 'Africa Savanna'
-CONSERVATION_CAROUSEL = 'Conservation Carousel'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICAN_PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
-MASAI_GIRAFFE = 'Masai Giraffe'
+MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE
 STATION_A = 'Station A'
 STATION_B = 'Station B'
 STATION_C = 'Station C'
@@ -73,14 +74,14 @@ class ShiftedTimes( NamedTuple ):
 
 
 CHEETAH_KEY = ViewingSpotNameKey(
-   species='Cheetah',
+   species=TestPlaces.animals.CHEETAH,
    exhibit=AFRICA_SAVANNA,
 )
 
 
 ZOOMOBILE_TRANSIT_START = ZOOMOBILE_ATTRACTION_END
 ZOOMOBILE_TRANSIT_ROUTE = 'zoomobile-route'
-ZEBRA_TALK = "Grevy's Zebra"
+ZEBRA_TALK = TestPlaces.animals.GREVYS_ZEBRA
 CAMEL_TALK = 'Bactrian Camel'
 ZEBRA_TALK_KEY = GuardiansTalkScheduleItemKey(
    name=ZEBRA_TALK,
@@ -206,7 +207,7 @@ def _insert_three_animal_schedule(
             )
             VALUES ( ?, ?, NULL, ?, ? );
       """,
-      ( 'Cheetah', AFRICA_SAVANNA, TIME_10_17_AM, TIME_10_32_AM ) )
+      ( TestPlaces.animals.CHEETAH, AFRICA_SAVANNA, TIME_10_17_AM, TIME_10_32_AM ) )
    conn.execute(
       """   INSERT INTO ItineraryAnimal (
                SPECIES,
@@ -217,7 +218,7 @@ def _insert_three_animal_schedule(
             )
             VALUES ( ?, ?, ?, ?, ? );
       """,
-      ( AFRICAN_PENGUIN, AFRICA_SAVANNA, 'Outdoor', penguin_start, penguin_end ) )
+      ( AFRICAN_PENGUIN, AFRICA_SAVANNA, TestPlaces.enclosures.OUTDOOR, penguin_start, penguin_end ) )
    conn.commit()
 
    return SavedItinerary(
@@ -232,7 +233,7 @@ def _insert_three_animal_schedule(
             end_time=TIME_10_15_AM,
          ),
          ItineraryAnimalRecord(
-            species='Cheetah',
+            species=TestPlaces.animals.CHEETAH,
             exhibit=AFRICA_SAVANNA,
             start_time=TIME_10_17_AM,
             end_time=TIME_10_32_AM,
@@ -240,7 +241,7 @@ def _insert_three_animal_schedule(
          ItineraryAnimalRecord(
             species=AFRICAN_PENGUIN,
             exhibit=AFRICA_SAVANNA,
-            enclosure_name='Outdoor',
+            enclosure_name=TestPlaces.enclosures.OUTDOOR,
             start_time=penguin_start,
             end_time=penguin_end,
          ),
@@ -367,7 +368,7 @@ def _insert_adjacent_talk_unschedule_fixture(
             )
             VALUES ( ?, ?, ?, ?, ? );
       """,
-      ( MASAI_GIRAFFE, AFRICA_SAVANNA, 'Outdoor', TIME_1_00_PM, TIME_1_10_PM ) )
+      ( MASAI_GIRAFFE, AFRICA_SAVANNA, TestPlaces.enclosures.OUTDOOR, TIME_1_00_PM, TIME_1_10_PM ) )
    conn.execute(
       """   INSERT INTO ItineraryGuardiansTalk (
                TALK_NAME,
@@ -405,7 +406,7 @@ def _insert_adjacent_talk_unschedule_fixture(
          ItineraryAnimalRecord(
             species=MASAI_GIRAFFE,
             exhibit=AFRICA_SAVANNA,
-            enclosure_name='Outdoor',
+            enclosure_name=TestPlaces.enclosures.OUTDOOR,
             start_time=TIME_1_00_PM,
             end_time=TIME_1_10_PM,
          ),
@@ -559,7 +560,7 @@ def Test_ApplyForUnschedule_TestMiddleAnimal_ExpectLaterItemsShiftedEarlier(
               AND EXHIBIT = ?
               AND ENCLOSURE_NAME = ?;
       """,
-      ( AFRICAN_PENGUIN, AFRICA_SAVANNA, 'Outdoor' ),
+      ( AFRICAN_PENGUIN, AFRICA_SAVANNA, TestPlaces.enclosures.OUTDOOR ),
    ).fetchone()
 
    assert penguin is not None
@@ -590,7 +591,7 @@ def Test_ApplyForUnschedule_TestMiddleAnimalWithDeliberateGap_ExpectGapPreserved
               AND EXHIBIT = ?
               AND ENCLOSURE_NAME = ?;
       """,
-      ( AFRICAN_PENGUIN, AFRICA_SAVANNA, 'Outdoor' ),
+      ( AFRICAN_PENGUIN, AFRICA_SAVANNA, TestPlaces.enclosures.OUTDOOR ),
    ).fetchone()
 
    assert penguin is not None
@@ -667,7 +668,7 @@ def Test_ShiftItemsAfterUnschedule_TestWovenTalkRemoved_ExpectLaterAnimalShifted
             )
             VALUES ( ?, ?, NULL, ?, ? );
       """,
-      ( 'Cheetah', AFRICA_SAVANNA, ZOOMOBILE_ATTRACTION_END, TIME_11_38_AM ) )
+      ( TestPlaces.animals.CHEETAH, AFRICA_SAVANNA, ZOOMOBILE_ATTRACTION_END, TIME_11_38_AM ) )
    shift_applier_conn.commit()
    cur = shift_applier_conn.cursor()
 
@@ -688,7 +689,7 @@ def Test_ShiftItemsAfterUnschedule_TestWovenTalkRemoved_ExpectLaterAnimalShifted
             FROM ItineraryAnimal
             WHERE SPECIES = ? AND EXHIBIT = ?;
       """,
-      ( 'Cheetah', AFRICA_SAVANNA ),
+      ( TestPlaces.animals.CHEETAH, AFRICA_SAVANNA ),
    ).fetchone()
 
    assert cheetah is not None
@@ -718,7 +719,7 @@ def Test_ApplyForUnschedule_TestZebraRemovedWithAdjacentCamel_ExpectGiraffeUnshi
               AND EXHIBIT = ?
               AND ENCLOSURE_NAME = ?;
       """,
-      ( MASAI_GIRAFFE, AFRICA_SAVANNA, 'Outdoor' ),
+      ( MASAI_GIRAFFE, AFRICA_SAVANNA, TestPlaces.enclosures.OUTDOOR ),
    ).fetchone()
 
    assert giraffe is not None
@@ -748,7 +749,7 @@ def Test_ApplyForUnschedule_TestZebraRemovedWithoutReplacement_ExpectGiraffeShif
               AND EXHIBIT = ?
               AND ENCLOSURE_NAME = ?;
       """,
-      ( MASAI_GIRAFFE, AFRICA_SAVANNA, 'Outdoor' ),
+      ( MASAI_GIRAFFE, AFRICA_SAVANNA, TestPlaces.enclosures.OUTDOOR ),
    ).fetchone()
 
    assert giraffe is not None
@@ -832,7 +833,7 @@ def Test_ShiftItemsAfterUnschedule_TestZeroShiftSeconds_ExpectNoop(
             )
             VALUES ( ?, ?, NULL, ?, ? );
       """,
-      ( 'Cheetah', AFRICA_SAVANNA, ZOOMOBILE_ATTRACTION_END, TIME_11_38_AM ) )
+      ( TestPlaces.animals.CHEETAH, AFRICA_SAVANNA, ZOOMOBILE_ATTRACTION_END, TIME_11_38_AM ) )
    shift_applier_conn.commit()
    cur = shift_applier_conn.cursor()
 
@@ -849,7 +850,7 @@ def Test_ShiftItemsAfterUnschedule_TestZeroShiftSeconds_ExpectNoop(
             FROM ItineraryAnimal
             WHERE SPECIES = ? AND EXHIBIT = ?;
       """,
-      ( 'Cheetah', AFRICA_SAVANNA ),
+      ( TestPlaces.animals.CHEETAH, AFRICA_SAVANNA ),
    ).fetchone()
 
    assert cheetah is not None
@@ -869,7 +870,7 @@ def Test_ShiftItemsAfterUnschedule_TestOverlapWithTalk_ExpectNoShift(
             )
             VALUES ( ?, ?, NULL, ?, ? );
       """,
-      ( 'Cheetah', AFRICA_SAVANNA, TIME_12_30_PM, TIME_12_38_PM ) )
+      ( TestPlaces.animals.CHEETAH, AFRICA_SAVANNA, TIME_12_30_PM, TIME_12_38_PM ) )
    shift_applier_conn.execute(
       """   INSERT INTO ItineraryGuardiansTalk (
                TALK_NAME,
@@ -902,7 +903,7 @@ def Test_ShiftItemsAfterUnschedule_TestOverlapWithTalk_ExpectNoShift(
             FROM ItineraryAnimal
             WHERE SPECIES = ? AND EXHIBIT = ?;
       """,
-      ( 'Cheetah', AFRICA_SAVANNA ),
+      ( TestPlaces.animals.CHEETAH, AFRICA_SAVANNA ),
    ).fetchone()
 
    assert cheetah is not None
@@ -1013,7 +1014,7 @@ def Test_ShiftItemsAfterUnschedule_TestWildEncounterOccupied_ExpectNoShift(
             )
             VALUES ( ?, ?, NULL, ?, ? );
       """,
-      ( 'Cheetah', AFRICA_SAVANNA, TIME_1_00_PM, TIME_1_08_PM ) )
+      ( TestPlaces.animals.CHEETAH, AFRICA_SAVANNA, TIME_1_00_PM, TIME_1_08_PM ) )
    shift_applier_conn.execute(
       """   INSERT INTO ItineraryWildEncounter (
                WILD_ENCOUNTER,
@@ -1023,7 +1024,7 @@ def Test_ShiftItemsAfterUnschedule_TestWildEncounterOccupied_ExpectNoShift(
             )
             VALUES ( ?, ?, ?, 0 );
       """,
-      ( 'African Rainforest', TIME_12_30_PM, TIME_1_00_PM ) )
+      ( TestPlaces.exhibits.AFRICAN_RAINFOREST, TIME_12_30_PM, TIME_1_00_PM ) )
    shift_applier_conn.commit()
    cur = shift_applier_conn.cursor()
 
@@ -1044,7 +1045,7 @@ def Test_ShiftItemsAfterUnschedule_TestWildEncounterOccupied_ExpectNoShift(
             FROM ItineraryAnimal
             WHERE SPECIES = ? AND EXHIBIT = ?;
       """,
-      ( 'Cheetah', AFRICA_SAVANNA ),
+      ( TestPlaces.animals.CHEETAH, AFRICA_SAVANNA ),
    ).fetchone()
 
    assert cheetah is not None
@@ -1077,7 +1078,7 @@ def Test_ShiftItemsAfterUnschedule_TestCoveredByTalk_ExpectNotShifted(
             )
             VALUES ( ?, ?, NULL, 0, ?, ? );
       """,
-      ( 'Cheetah', AFRICA_SAVANNA, DateValues.display_time_string( time( 11, 40 ) ), DateValues.display_time_string( time( 11, 48 ) ) ) )
+      ( TestPlaces.animals.CHEETAH, AFRICA_SAVANNA, DateValues.display_time_string( time( 11, 40 ) ), DateValues.display_time_string( time( 11, 48 ) ) ) )
    shift_applier_conn.commit()
    cur = shift_applier_conn.cursor()
 
@@ -1101,7 +1102,7 @@ def Test_ShiftItemsAfterUnschedule_TestCoveredByTalk_ExpectNotShifted(
             FROM ItineraryAnimal
             WHERE SPECIES = ? AND EXHIBIT = ?;
       """,
-      ( 'Cheetah', AFRICA_SAVANNA ),
+      ( TestPlaces.animals.CHEETAH, AFRICA_SAVANNA ),
    ).fetchone()
 
    assert lion is not None
@@ -1228,7 +1229,7 @@ def Test_GuestShiftWouldOverlapFixedActivity_TestTransportationOverlap_ExpectTru
       'fetch_itinerary_transportation_rows',
       lambda conn: [
          ItineraryTransportationRecord(
-            transportation='Zoomobile',
+            transportation=TestPlaces.transportation.ZOOMMOBILE,
             old_likelihood=None,
             new_likelihood=3,
             added_as_attraction=False,
@@ -1340,7 +1341,7 @@ def Test_ShiftGuestScheduledAttractionRows_TestBeforeAnchor_ExpectSkip(
             start_time=TIME_9_00_AM,
             end_time=TIME_9_15_AM ),
          ItineraryAttractionRecord(
-            attraction='Kids Zoo',
+            attraction=TestPlaces.exhibits.KIDS_ZOO,
             old_likelihood=None,
             new_likelihood=100,
             start_time=None,
@@ -1383,7 +1384,7 @@ def Test_ShiftGuestScheduledTransportationRows_TestNoRouteOrBadLeg_ExpectSkip(
       'fetch_itinerary_transportation_rows',
       lambda conn: [
          ItineraryTransportationRecord(
-            transportation='Zoomobile',
+            transportation=TestPlaces.transportation.ZOOMMOBILE,
             old_likelihood=None,
             new_likelihood=3,
             added_as_attraction=False,
@@ -1391,7 +1392,7 @@ def Test_ShiftGuestScheduledTransportationRows_TestNoRouteOrBadLeg_ExpectSkip(
             end_time=ZOOMOBILE_ATTRACTION_END,
             route=None ),
          ItineraryTransportationRecord(
-            transportation='Zoomobile',
+            transportation=TestPlaces.transportation.ZOOMMOBILE,
             old_likelihood=None,
             new_likelihood=3,
             added_as_attraction=True,
@@ -1404,7 +1405,7 @@ def Test_ShiftGuestScheduledTransportationRows_TestNoRouteOrBadLeg_ExpectSkip(
                   to_station='B',
                   start_time=ZOOMOBILE_TRANSIT_END,
                   end_time=TIME_12_30_PM,
-                  transportation='Zoomobile',
+                  transportation=TestPlaces.transportation.ZOOMMOBILE,
                   added_as_attraction=True ),
             ] ),
       ] )
@@ -1503,7 +1504,7 @@ def Test_GuestShiftWouldOverlapFixedActivity_TestUnscheduledAndBeforeAnchor_Expe
       'fetch_itinerary_animal_rows',
       lambda conn: [
          ItineraryAnimalRecord(
-            species='Cheetah',
+            species=TestPlaces.animals.CHEETAH,
             exhibit=AFRICA_SAVANNA,
             start_time=None,
             end_time=None ),
@@ -1535,7 +1536,7 @@ def Test_GuestShiftWouldOverlapFixedActivity_TestUnscheduledAndBeforeAnchor_Expe
       'fetch_itinerary_transportation_rows',
       lambda conn: [
          ItineraryTransportationRecord(
-            transportation='Zoomobile',
+            transportation=TestPlaces.transportation.ZOOMMOBILE,
             old_likelihood=None,
             new_likelihood=1,
             added_as_attraction=True,
@@ -1609,7 +1610,7 @@ def Test_ShiftGuestScheduledAnimalRows_TestUnscheduled_ExpectSkip(
       'fetch_itinerary_animal_rows',
       lambda conn: [
          ItineraryAnimalRecord(
-            species='Cheetah',
+            species=TestPlaces.animals.CHEETAH,
             exhibit=AFRICA_SAVANNA,
             start_time=None,
             end_time=None ),
@@ -1638,7 +1639,7 @@ def Test_ShiftGuestScheduledTransportationRows_TestUnscheduled_ExpectSkip(
       'fetch_itinerary_transportation_rows',
       lambda conn: [
          ItineraryTransportationRecord(
-            transportation='Zoomobile',
+            transportation=TestPlaces.transportation.ZOOMMOBILE,
             old_likelihood=None,
             new_likelihood=1,
             added_as_attraction=True,
@@ -1646,7 +1647,7 @@ def Test_ShiftGuestScheduledTransportationRows_TestUnscheduled_ExpectSkip(
             end_time=None,
             route='summer' ),
          ItineraryTransportationRecord(
-            transportation='Zoomobile',
+            transportation=TestPlaces.transportation.ZOOMMOBILE,
             old_likelihood=None,
             new_likelihood=1,
             added_as_attraction=True,

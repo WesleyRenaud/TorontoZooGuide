@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.conflicts.visit_window_overflow_change_applier import VisitWindowOverflowChangeApplier
@@ -26,7 +27,7 @@ from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums import ItineraryVisitWindowOverflowEnd
 from api.shared.enums.position import Position
 
-AFRICAN_RAINFOREST = 'African Rainforest'
+AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
 TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
@@ -35,8 +36,8 @@ TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 ARRIVAL_TIME = DateValues.display_time_string( time( 11, 0 ) )
 DEPARTURE_TIME = DateValues.display_time_string( time( 13, 0 ) )
 EXPANDED_ARRIVAL_TIME = DateValues.display_time_string( time( 9, 50 ) )
-TALK_NAME = 'African Lion'
-ATTRACTION_NAME = 'Splash Island'
+TALK_NAME = TestPlaces.animals.AFRICAN_LION
+ATTRACTION_NAME = TestPlaces.attractions.SPLASH_ISLAND
 
 
 def _talk_diff() -> GuardiansTalkDiff:

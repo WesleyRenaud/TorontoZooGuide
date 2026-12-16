@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_wild_encounter_record import ItineraryWildEncounterRecord
@@ -20,7 +21,7 @@ from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
-AFRICAN_RAINFOREST = 'African Rainforest'
+AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST
 BACTRIAN_CAMELS = 'Bactrian Camels'
 DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
@@ -52,7 +53,7 @@ BACTRIAN_CAMELS_DIFF = WildEncounterDiff(
    is_deleted=False,
    start_time=TIME_3_30_PM,
    end_time=DateValues.display_time_string( time( 16, 0 ) ),
-   meeting_spot='Wild Encounter - Eurasia Meeting Spot',
+   meeting_spot=TestPlaces.encounters.WILD_ENCOUNTER_EURASIA_MEETING_SPOT,
 )
 
 ENCOUNTER_DIFF = WildEncounterDiff(
@@ -60,7 +61,7 @@ ENCOUNTER_DIFF = WildEncounterDiff(
    is_deleted=False,
    start_time=TIME_3_30_PM,
    end_time=TIME_4_15_PM,
-   meeting_spot='Americas Pavilion',
+   meeting_spot=TestPlaces.exhibits.AMERICAS_PAVILION,
 )
 
 ITINERARY_CONTEXT = {

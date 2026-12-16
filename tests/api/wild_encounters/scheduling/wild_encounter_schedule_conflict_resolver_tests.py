@@ -7,6 +7,7 @@ from typing import Any
 from typing import cast
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -29,7 +30,7 @@ class TrimCall( NamedTuple ):
    schedule: WildEncounterScheduleInput
 
 
-WILD_ENCOUNTER_NAME = 'African Rainforest'
+WILD_ENCOUNTER_NAME = TestPlaces.exhibits.AFRICAN_RAINFOREST
 ENCOUNTER_TIME = DateValues.display_time_string( time( 14, 0 ) )
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )

@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { GuardiansTalkScheduleItemKey } from '../../../../../scripts/itinerary/selectors/guardiansTalkSelector/guardiansTalkScheduleItemKey.js';
 import { WildEncounterScheduleItemKey } from '../../../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterScheduleItemKey.js';
 import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
-const AMUR_TIGER = 'Amur Tiger';
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
 const TIME_11_30 = ZooClockTimeHelper.timeKeyString(11, 30);
 const TIME_12_00 = ZooClockTimeHelper.timeKeyString(12, 0);
 const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);

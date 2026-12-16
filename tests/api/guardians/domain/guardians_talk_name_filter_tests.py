@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.guardians.domain.guardians_talk_name_filter import GuardiansTalkNameFilter
 
-AFRICAN_LION = 'African Lion'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
 
 def Test_ShouldReturnEmpty_TestBlankName_ExpectTrue() -> None:
    name = '   '

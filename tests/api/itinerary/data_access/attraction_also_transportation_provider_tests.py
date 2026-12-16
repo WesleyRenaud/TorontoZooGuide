@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.attraction_also_transportation_provider import AttractionAlsoTransportationProvider
@@ -15,7 +16,7 @@ CREATE TABLE Attraction (
 );
 """
 
-CAROUSEL = 'Conservation Carousel'
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 
 
 @pytest.fixture

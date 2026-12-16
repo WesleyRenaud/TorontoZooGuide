@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_walk_route_stop_mapper import ItineraryWalkRouteStopMapper
 from api.itinerary.data_access.itinerary_walk_route_stop_record import ItineraryWalkRouteStopRecord
 from api.itinerary.routing.itinerary_walk_route_stop import ItineraryWalkRouteStop
@@ -9,8 +11,8 @@ from api.shared.date_values import DateValues
 from api.shared.enums import ScheduleItemKind
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 def Test_MapRecord_TestRow_ExpectStopRecord() -> None:

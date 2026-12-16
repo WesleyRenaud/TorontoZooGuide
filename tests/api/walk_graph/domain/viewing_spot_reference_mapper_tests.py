@@ -1,13 +1,14 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.walk_graph.domain.viewing_spot_reference import ViewingSpotReference
 from api.walk_graph.domain.viewing_spot_reference_mapper import ViewingSpotReferenceMapper
 
-AUSTRALASIA_OUTDOOR = 'Australasia Outdoor'
+AUSTRALASIA_OUTDOOR = TestPlaces.exhibits.AUSTRALASIA_OUTDOOR
 SPECIES_AND_EXHIBIT = 'species and exhibit'
-WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo'
+WESTERN_GREY_KANGAROO = TestPlaces.animals.WESTERN_GREY_KANGAROO
 
 def Test_MapRecord_TestValidAnimal_ExpectViewingSpotReference() -> None:
    species = WESTERN_GREY_KANGAROO

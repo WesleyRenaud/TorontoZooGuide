@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { AnimalDetailViewBuilder } from '../../../scripts/animals/animalDetailViewBuilder.js';
 import { AssetKeyNormalizer } from '../../../scripts/assets/assetKeyNormalizer.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
@@ -8,7 +9,7 @@ import { Strings } from '../../../scripts/strings.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 const AFRICAN_SAVANNA = 'African Savanna';
 
 installDomTestHooks();

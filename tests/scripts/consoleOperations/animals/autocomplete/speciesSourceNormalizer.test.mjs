@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { AnimalsClient } from '../../../../../scripts/api/animalsClient.js';
 import { SpeciesProvider } from '../../../../../scripts/consoleOperations/animals/autocomplete/speciesProvider.js';
 import { SpeciesSourceNormalizer } from '../../../../../scripts/consoleOperations/animals/autocomplete/speciesSourceNormalizer.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
-const AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion';
+const AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION;
 
 test('Test_NormalizeSpeciesList_TestDuplicatesAndWhitespace_ExpectUniqueSorted', () => {
-   const amurTiger = 'Amur Tiger';
-   const africanLion = 'African Lion';
+   const amurTiger = TestPlaces.animals.AMUR_TIGER;
+   const africanLion = TestPlaces.animals.AFRICAN_LION;
    const values = [`  ${amurTiger}  `, africanLion, amurTiger, '', '  ', null];
 
    const species = SpeciesSourceNormalizer.normalizeSpeciesList(values);

@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -14,7 +15,7 @@ DATE_2026_09_30 = DateValues.date_key_string( date( 2026, 9, 30 ) )
 DATE_2026_10_01 = DateValues.date_key_string( date( 2026, 10, 1 ) )
 
 TODAY = DateValues.date_key_string( date( 2026, 9, 16 ) )
-GIRAFFE = 'Giraffe Encounter'
+GIRAFFE = TestPlaces.encounters.GIRAFFE_ENCOUNTER
 KANGAROO = 'Kangaroo Encounter'
 
 WILD_ENCOUNTER_SCHEDULE_SCHEMA = """

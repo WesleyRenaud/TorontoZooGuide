@@ -2,12 +2,14 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
+
 from api.app_string_provider import AppStringProvider
 from api.attractions.status.attraction_status_builder import AttractionStatusBuilder
 from api.shared.date_values import DateValues
 
 
-ATTRACTION_NAME = 'Conservation Carousel'
+ATTRACTION_NAME = TestPlaces.attractions.CONSERVATION_CAROUSEL
 CLOSURE_START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 CLOSURE_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 CUSTOM_CLOSED_MESSAGE = 'Closed for maintenance.'

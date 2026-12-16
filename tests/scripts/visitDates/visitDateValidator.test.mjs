@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 import { VisitDateRuleHelper } from '../../../scripts/visitDates/visitDateRuleHelper.js';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
@@ -56,7 +57,7 @@ test('Test_ParseLocalDate_TestInvalidMonth_ExpectInvalidDate', () => {
 
 
 test('Test_ParseLocalDate_TestRegionName_ExpectInvalidDate', () => {
-   const invalidIso = 'African Rainforest';
+   const invalidIso = TestPlaces.exhibits.AFRICAN_RAINFOREST;
 
    const visitDate = VisitDateValidator.parseLocalDate(invalidIso);
 

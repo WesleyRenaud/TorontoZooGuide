@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ValueNormalizer } from '../../../scripts/api/valueNormalizer.js';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
 
 test('Test_AsArray_TestValidCollection_ExpectSameReference', () => {
-   const animals = [{ species: 'African Lion' }];
+   const animals = [{ species: TestPlaces.animals.AFRICAN_LION }];
 
    const values = ValueNormalizer.asArray(animals);
 
@@ -24,7 +25,7 @@ test('Test_AsArray_TestNull_ExpectEmptyArray', () => {
 
 
 test('Test_AsArray_TestObject_ExpectEmptyArray', () => {
-   const value = { name: 'Conservation Carousel' };
+   const value = { name: TestPlaces.attractions.CONSERVATION_CAROUSEL };
 
    const values = ValueNormalizer.asArray(value);
 
@@ -33,7 +34,7 @@ test('Test_AsArray_TestObject_ExpectEmptyArray', () => {
 
 
 test('Test_AsObject_TestValidObject_ExpectSameReference', () => {
-   const giftShop = { name: 'Zootique' };
+   const giftShop = { name: TestPlaces.giftShops.ZOOTIQUE };
 
    const object = ValueNormalizer.asObject(giftShop);
 
@@ -51,7 +52,7 @@ test('Test_AsObject_TestNull_ExpectEmptyObject', () => {
 
 
 test('Test_AsObject_TestString_ExpectEmptyObject', () => {
-   const value = 'African Rainforest';
+   const value = TestPlaces.exhibits.AFRICAN_RAINFOREST;
 
    const object = ValueNormalizer.asObject(value);
 
@@ -114,7 +115,7 @@ test('Test_AsString_TestText_ExpectSame', () => {
 
 
 test('Test_AsTrimmedString_TestWhitespace_ExpectTrimmed', () => {
-   const name = 'Amur Tiger';
+   const name = TestPlaces.animals.AMUR_TIGER;
    const value = `  ${name}  `;
 
    const trimmed = ValueNormalizer.asTrimmedString(value);

@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
@@ -30,12 +31,12 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType, Position
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
-AFRICAN_LION = 'African Lion'
-AFRICAN_PENGUIN = 'African Penguin'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICAN_PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
-GREVY_S_ZEBRA = "Grevy's Zebra"
+GREVY_S_ZEBRA = TestPlaces.animals.GREVYS_ZEBRA
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
@@ -241,7 +242,7 @@ def Test_Run_TestRemainingStopsFromPacker_ExpectSuccessWithNotEnoughTimeIssue(
       departure_time=None,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='Cheetah',
+            species=TestPlaces.animals.CHEETAH,
             exhibit='Indo-Malaya',
             old_likelihood=None,
             new_likelihood=100,
@@ -257,7 +258,7 @@ def Test_Run_TestRemainingStopsFromPacker_ExpectSuccessWithNotEnoughTimeIssue(
          ItineraryAnimalRecord(
             species=AFRICAN_PENGUIN,
             exhibit=AFRICA_SAVANNA,
-            enclosure_name='Outdoor',
+            enclosure_name=TestPlaces.enclosures.OUTDOOR,
             old_likelihood=None,
             new_likelihood=100,
          ),
@@ -274,7 +275,7 @@ def Test_Run_TestRemainingStopsFromPacker_ExpectSuccessWithNotEnoughTimeIssue(
       selected_exhibits=[],
       animals=[
          Animal(
-            species='Cheetah',
+            species=TestPlaces.animals.CHEETAH,
             exhibit='Indo-Malaya',
             start_time=TIME_9_30_AM,
             end_time=TIME_9_38_AM ),
@@ -284,7 +285,7 @@ def Test_Run_TestRemainingStopsFromPacker_ExpectSuccessWithNotEnoughTimeIssue(
          Animal(
             species=AFRICAN_PENGUIN,
             exhibit=AFRICA_SAVANNA,
-            enclosure_name='Outdoor' ),
+            enclosure_name=TestPlaces.enclosures.OUTDOOR ),
       ],
       attractions=[],
       transportations=[],
@@ -299,7 +300,7 @@ def Test_Run_TestRemainingStopsFromPacker_ExpectSuccessWithNotEnoughTimeIssue(
          ItineraryAnimalRecord(
             species=AFRICAN_PENGUIN,
             exhibit=AFRICA_SAVANNA,
-            enclosure_name='Outdoor',
+            enclosure_name=TestPlaces.enclosures.OUTDOOR,
             old_likelihood=None,
             new_likelihood=100,
          ),

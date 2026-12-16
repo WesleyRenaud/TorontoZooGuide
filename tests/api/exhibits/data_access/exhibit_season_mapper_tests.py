@@ -1,14 +1,15 @@
 from __future__ import annotations
 
 from api_test_support.sqlite_row import make_row
+from api_test_support.test_places import TestPlaces
 
 from api.exhibits.data_access.exhibit_season_mapper import ExhibitSeasonMapper
 from api.exhibits.domain.exhibit_season import ExhibitSeason
 from api.types import Types
 
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
-MAYAN = 'Americas Outdoor Mayan Temple Ruins'
+MAYAN = TestPlaces.exhibits.AMERICAS_OUTDOOR_MAYAN_TEMPLE_RUINS
 
 
 def _row( name: str, open_start: int | None, open_end: int | None ) -> Types.Row:

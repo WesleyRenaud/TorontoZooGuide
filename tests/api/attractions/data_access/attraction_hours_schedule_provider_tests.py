@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.attractions.data_access.attraction_hours_schedule_provider import AttractionHoursScheduleProvider
@@ -21,8 +22,8 @@ DATE_2026_08_31 = DateValues.date_key_string( date( 2026, 8, 31 ) )
 TIME_11_00 = DateValues.time_key_string( time( 11, 0 ) )
 TIME_15_00 = DateValues.time_key_string( time( 15, 0 ) )
 
-ATTRACTION = 'Kids Zoo'
-OTHER_ATTRACTION = 'Splash Island'
+ATTRACTION = TestPlaces.exhibits.KIDS_ZOO
+OTHER_ATTRACTION = TestPlaces.attractions.SPLASH_ISLAND
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 WEEKDAY_START = DateValues.time_key_string( time( 10, 0 ) )

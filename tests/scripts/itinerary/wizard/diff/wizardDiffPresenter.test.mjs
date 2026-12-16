@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { WizardDiffPresenter } from '../../../../../scripts/itinerary/wizard/diff/wizardDiffPresenter.js';
 
-const AFRICAN_LION = 'African Lion';
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 
 test('Test_HasRemovedItems_TestNull_ExpectFalse', () => {
    const collections = null;
@@ -52,7 +53,7 @@ test('Test_HasAddedItems_TestEmptyAnimals_ExpectFalse', () => {
 
 
 test('Test_HasAddedItems_TestAnimals_ExpectTrue', () => {
-   const collections = { animals: [{ species: 'Amur Tiger' }] };
+   const collections = { animals: [{ species: TestPlaces.animals.AMUR_TIGER }] };
 
    const hasAdded = WizardDiffPresenter.hasAddedItems(collections);
 

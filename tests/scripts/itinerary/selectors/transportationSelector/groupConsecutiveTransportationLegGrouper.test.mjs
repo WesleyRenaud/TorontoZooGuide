@@ -1,21 +1,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { GroupConsecutiveTransportationLegGrouper } from '../../../../../scripts/itinerary/selectors/transportationSelector/groupConsecutiveTransportationLegGrouper.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
-const AFRICA_ZOOMOBILE_STATION = 'Africa Zoomobile Station';
-const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
+const AFRICA_ZOOMOBILE_STATION = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION;
+const MAIN_ZOOMOBILE_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION;
 const TIME_10_34_AM = ZooClockTimeHelper.displayString(10, 34);
 const TIME_9_00_AM = ZooClockTimeHelper.displayString(9, 0);
 const TIME_9_20_AM = ZooClockTimeHelper.displayString(9, 20);
 const TIME_9_30_AM = ZooClockTimeHelper.displayString(9, 30);
-const TUNDRA_ZOOMOBILE_STATION = 'Tundra Zoomobile Station';
+const TUNDRA_ZOOMOBILE_STATION = TestPlaces.transportation.TUNDRA_ZOOMOBILE_STATION;
 
 test('Test_GroupConsecutiveTransportationLegSequences_TestTimeGaps_ExpectSplit', () => {
    const mainStation = MAIN_ZOOMOBILE_STATION;
-   const canadianDomain = 'Canadian Domain Zoomobile Station';
+   const canadianDomain = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION;
    const africaStation = AFRICA_ZOOMOBILE_STATION;
    const tundraStation = TUNDRA_ZOOMOBILE_STATION;
    const firstLeg = {

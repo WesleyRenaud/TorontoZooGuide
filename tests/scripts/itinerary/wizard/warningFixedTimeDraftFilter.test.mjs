@@ -1,18 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { WarningFixedTimeDraftFilter } from '../../../../scripts/itinerary/wizard/warningFixedTimeDraftFilter.js';
 import { ItineraryItemFormatter } from '../../../../scripts/itinerary/panel/itineraryItemFormatter.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const MASAI_GIRAFFE = 'Masai Giraffe';
+const MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE;
 const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
 const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
 
 test('Test_FixedTimeOccurrenceKey_TestNameAndTime_ExpectKey', () => {
    const original = ItineraryItemFormatter.formatClockTime;
-   const name = 'Amur Tiger';
+   const name = TestPlaces.animals.AMUR_TIGER;
    const startTime = TIME_11_00_AM;
    ItineraryItemFormatter.formatClockTime = () => startTime;
 

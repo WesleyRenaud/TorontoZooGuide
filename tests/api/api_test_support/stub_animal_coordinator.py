@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from api_test_support.coordinator_call import CoordinatorCall
+from api_test_support.test_places import TestPlaces
 
 from api.animals.domain.animal_viewing_scope import AnimalViewingScope
 from api.models.animal import Animal
@@ -146,8 +147,8 @@ class StubAnimalCoordinator():
          )
       )
       return [
-         AnimalViewingScope.from_enclosure_name( 'Indoor' ),
-         AnimalViewingScope.from_enclosure_name( 'Outdoor' ),
+         AnimalViewingScope.from_enclosure_name( TestPlaces.enclosures.INDOOR ),
+         AnimalViewingScope.from_enclosure_name( TestPlaces.enclosures.OUTDOOR ),
       ]
 
 

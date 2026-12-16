@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { AttractionSelector } from '../../../../scripts/itinerary/selectors/attractionSelector.js';
 import { AttractionSelectorModel } from '../../../../scripts/itinerary/selectors/attractionSelector/attractionSelectorModel.js';
 import { AttractionSelectorRenderer } from '../../../../scripts/itinerary/selectors/attractionSelector/attractionSelectorRenderer.js';
@@ -129,7 +130,7 @@ test('Test_OnBeforeToggleAdd_TestAlsoTransportation_ExpectPrompt', () => {
       mountEl: document.createElement('div'),
    });
    captured.onBeforeToggleAdd({
-      row: { name: 'Zoomobile' },
+      row: { name: TestPlaces.transportation.ZOOMMOBILE },
       isSelected: false,
       proceed: () => proceeds.push('also'),
    });

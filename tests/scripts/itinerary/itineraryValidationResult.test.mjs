@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ItineraryValidationResult } from '../../../scripts/itinerary/itineraryValidationResult.js';
 import { ItineraryDiff } from '../../../scripts/itinerary/wizard/itineraryDiff.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
@@ -13,8 +14,8 @@ test('Test_ApplyItineraryDiffToValidation_TestDiff_ExpectFlags', () => {
       ...existing,
       ...incoming,
    });
-   const unscheduledAnimal = { species: 'African Lion' };
-   const removedAnimal = { species: 'Amur Tiger' };
+   const unscheduledAnimal = { species: TestPlaces.animals.AFRICAN_LION };
+   const removedAnimal = { species: TestPlaces.animals.AMUR_TIGER };
    const adjustment = { type: 'time' };
    const normalizedItinerary = {
       validation: {

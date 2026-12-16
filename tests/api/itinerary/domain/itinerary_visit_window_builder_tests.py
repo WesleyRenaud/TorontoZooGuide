@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.domain.itinerary_visit_window_builder import ItineraryVisitWindowBuilder
@@ -86,14 +87,14 @@ CREATE TABLE TransportationAnimal (
 
 ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
 DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
-LION_SPECIES = 'African Lion'
-LION_EXHIBIT = 'Africa Savanna'
-INDOOR_ENCLOSURE = 'Indoor'
-CHEETAH_SPECIES = 'Cheetah'
-CAROUSEL_NAME = 'Conservation Carousel'
-RAINFOREST_NAME = 'African Rainforest'
-ZOOMOBILE_NAME = 'Zoomobile'
-SPLASH_NAME = 'Splash Island'
+LION_SPECIES = TestPlaces.animals.AFRICAN_LION
+LION_EXHIBIT = TestPlaces.exhibits.AFRICA_SAVANNA
+INDOOR_ENCLOSURE = TestPlaces.enclosures.INDOOR
+CHEETAH_SPECIES = TestPlaces.animals.CHEETAH
+CAROUSEL_NAME = TestPlaces.attractions.CONSERVATION_CAROUSEL
+RAINFOREST_NAME = TestPlaces.exhibits.AFRICAN_RAINFOREST
+ZOOMOBILE_NAME = TestPlaces.transportation.ZOOMMOBILE
+SPLASH_NAME = TestPlaces.attractions.SPLASH_ISLAND
 
 OUTSIDE_LION_START = DateValues.display_time_string( time( 8, 30 ) )
 OUTSIDE_LION_END = DateValues.display_time_string( time( 8, 45 ) )

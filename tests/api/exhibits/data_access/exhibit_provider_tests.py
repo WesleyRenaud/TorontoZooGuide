@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.exhibits.data_access.exhibit_provider import ExhibitProvider
@@ -30,11 +31,11 @@ CREATE TABLE Enclosure (
 
 AFRICA = 'Africa'
 EURASIA = 'Eurasia'
-SAVANNA = 'Africa Savanna'
-RAINFOREST = 'African Rainforest Pavilion'
-LION = 'African Lion'
-PENGUIN = 'African Penguin'
-GORILLA = 'Western Lowland Gorilla'
+SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
+LION = TestPlaces.animals.AFRICAN_LION
+PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN
+GORILLA = TestPlaces.animals.WESTERN_LOWLAND_GORILLA
 
 
 @pytest.fixture

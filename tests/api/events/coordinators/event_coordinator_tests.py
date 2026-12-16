@@ -6,6 +6,7 @@ from pathlib import Path
 
 from api_test_support.frozen_datetime import patch_database_today
 from api_test_support.seeded_database import SeededDatabase
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.events.coordinators.event_coordinator import EventCoordinator
@@ -14,7 +15,7 @@ from api.shared.date_values import DateValues
 
 ACTIVE_OPEN_ENDED_EVENT = 'Active open-ended event'
 ACTIVE_RANGED_EVENT = 'Active ranged event'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 DATE_2026_07_01 = DateValues.date_key_string( date( 2026, 7, 1 ) )
 FUTURE_EVENT = 'Future event'
 SECOND_DESCRIPTION = 'Second description.'
@@ -168,7 +169,7 @@ def Test_GetEventsForVisitDate_TestMixedEventDates_ExpectUpcomingAndExcludesExpi
 
    result = EventCoordinator.create_event(
       name='Expired event',
-      location='Canadian Domain',
+      location=TestPlaces.exhibits.CANADIAN_DOMAIN,
       description='Already ended.',
       link='https://www.torontozoo.com/events/expired',
       start_date=DateValues.date_key_string( date( 2026, 5, 1 ) ),

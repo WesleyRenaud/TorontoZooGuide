@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { MarkerAccessibleNameFormatter } from '../../../scripts/markers/markerAccessibleNameFormatter.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Strings } from '../../../scripts/strings.js';
 
-const AMUR_TIGER = 'Amur Tiger';
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
 const BLACK_TREE_MONITOR = 'Black Tree Monitor';
 const DEMOISELLE_CRANE = 'Demoiselle Crane';
 const PEAKS_CAFE = 'Peaks Cafe';
-const RED_PANDA = 'Red Panda';
-const SPLASH_ISLAND = 'Splash Island';
+const RED_PANDA = TestPlaces.animals.RED_PANDA;
+const SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND;
 
 function _animals(count, firstSpecies = BLACK_TREE_MONITOR) {
    return Array.from({ length: count }, (_, index) => ({

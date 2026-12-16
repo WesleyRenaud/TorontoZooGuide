@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import time
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
+
 from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
 from api.shared.date_values import DateValues
 from tools.checks.website_viewing_hours import WebsiteViewingHours
@@ -17,12 +19,12 @@ class ViewingClock( NamedTuple ):
 
 
 HIPPO = 'Pygmy Hippopotamus'
-PAVILION = 'African Rainforest Pavilion'
-GORILLA = 'Western Lowland Gorilla'
-GIRAFFE = 'Masai Giraffe'
-SAVANNA = 'Africa Savanna'
+PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
+GORILLA = TestPlaces.animals.WESTERN_LOWLAND_GORILLA
+GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE
+SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 OTTER = 'North American River Otter'
-AMERICAS = 'Americas Pavilion'
+AMERICAS = TestPlaces.exhibits.AMERICAS_PAVILION
 HIPPO_SAVANNA = 'River Hippopotamus'
 
 MAPLE = """
@@ -61,7 +63,7 @@ def Test_Schedules_TestDailyFromHeading_ExpectPavilionHours() -> None:
 
 def Test_Schedules_TestSeenDailyWithoutClock_ExpectNoHours() -> None:
    page = '<p>Zorig and family can be seen daily in their Eurasia Wilds habitat.</p>'
-   placements = [ _placement( 'Bactrian Camel', 'Eurasia Wilds' ) ]
+   placements = [ _placement( 'Bactrian Camel', TestPlaces.exhibits.EURASIA_WILDS ) ]
 
    assert _hours( page, 'camel', placements ) == []
 

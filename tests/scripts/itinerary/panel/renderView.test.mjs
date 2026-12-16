@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ItineraryPanelFocus } from '../../../../scripts/itinerary/panel/itineraryPanelFocus.js';
 import { ItineraryPanelView } from '../../../../scripts/itinerary/panel/components/itineraryPanelView.js';
 import { ItineraryPanelViewStore } from '../../../../scripts/itinerary/panel/itineraryPanelViewStore.js';
@@ -19,7 +20,7 @@ const zooHours = {
 };
 const populatedItinerary = {
    date: visitDate,
-   animals: [{ species: 'Amur Tiger', exhibit: 'Eurasia Wilds' }],
+   animals: [{ species: TestPlaces.animals.AMUR_TIGER, exhibit: TestPlaces.exhibits.EURASIA_WILDS }],
    attractions: [],
    guardiansTalks: [],
    wildEncounters: [],

@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.guardians.data_access.guardians_talk_occurrence_provider import GuardiansTalkOccurrenceProvider
@@ -14,8 +15,8 @@ from api.shared.enums.position import Position
 DATE_2026_06_10 = DateValues.date_key_string( date( 2026, 6, 10 ) )
 DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 
-TALK_NAME = 'African Lion'
-LOCATION = 'Africa Savanna'
+TALK_NAME = TestPlaces.animals.AFRICAN_LION
+LOCATION = TestPlaces.exhibits.AFRICA_SAVANNA
 X_COORD = 1.5
 Y_COORD = 2.5
 MAXIMUM_DURATION = 20
@@ -314,11 +315,11 @@ def Test_SaveOccurrence_TestDuplicate_ExpectFalse(
       occurrence_provider_conn: sqlite3.Connection ) -> None:
    GuardiansTalkOccurrenceProvider.save_occurrence(
       occurrence_provider_conn,
-      _occurrence_input( enclosure_name='Outdoor' ) )
+      _occurrence_input( enclosure_name=TestPlaces.enclosures.OUTDOOR ) )
 
    result = GuardiansTalkOccurrenceProvider.save_occurrence(
       occurrence_provider_conn,
-      _occurrence_input( enclosure_name='Outdoor' ) )
+      _occurrence_input( enclosure_name=TestPlaces.enclosures.OUTDOOR ) )
 
    assert result is False
 

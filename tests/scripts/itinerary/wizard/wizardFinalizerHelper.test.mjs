@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ItineraryCardModal } from '../../../../scripts/itinerary/itineraryCardModal.js';
 import { ItineraryShape } from '../../../../scripts/itinerary/itineraryShape.js';
 import { RegionStorageStore } from '../../../../scripts/itinerary/selectors/regionSelector/regionStorageStore.js';
@@ -54,7 +55,7 @@ test('Test_ClearWizardMount_TestNull_ExpectNoOp', () => {
 
 
 test('Test_CreateFinalItineraryDraft_TestNormalize_ExpectNormalized', () => {
-   const animal = { species: 'African Lion' };
+   const animal = { species: TestPlaces.animals.AFRICAN_LION };
    const source = { animals: [animal] };
    const normalize = (value) => ({ ...value, normalized: true });
 
@@ -86,7 +87,7 @@ test('Test_CreateFinalItineraryDraft_TestDefaultNormalizer_ExpectNormalized', ()
 test('Test_SaveFinalItinerary_TestOptions_ExpectSaverCalled', () => {
    const calls = [];
    const finalItinerary = { date: DATE_2026_06_15 };
-   const selectedExhibits = ['African Rainforest'];
+   const selectedExhibits = [TestPlaces.exhibits.AFRICAN_RAINFOREST];
    const originalLoad = RegionStorageStore.loadSelectedNames;
    RegionStorageStore.loadSelectedNames = () => selectedExhibits;
    const saved = 'saved';

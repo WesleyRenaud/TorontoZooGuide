@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.search.species_exhibit_key import SpeciesExhibitKey
@@ -16,12 +17,12 @@ from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType, Position
 
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
-LION_TALK = 'African Lion'
-ZEBRA_TALK = "Grevy's Zebra"
+LION_TALK = TestPlaces.animals.AFRICAN_LION
+ZEBRA_TALK = TestPlaces.animals.GREVYS_ZEBRA
 
 LION_LINK = {
    'species': LION_TALK,

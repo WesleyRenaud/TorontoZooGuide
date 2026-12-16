@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
@@ -24,9 +25,9 @@ from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 from api.walk_graph.map_location_walk_node_lookup import MapLocationWalkNodeLookup
 from api.walk_graph.viewing_walk_node_id_resolver import ViewingWalkNodeIdResolver
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
-AMERICAS_PAVILION = 'Americas Pavilion'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+AMERICAS_PAVILION = TestPlaces.exhibits.AMERICAS_PAVILION
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
 TIME_11_45_AM = DateValues.display_time_string( time( 11, 45 ) )
@@ -39,7 +40,7 @@ ENTRANCE_NODE_ID = 'n-1'
 LION_WALK_NODE_ID = 'n-2001'
 ENCOUNTER_WALK_NODE_ID = 'n-3001'
 
-KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
+KANGAROO_WALK_THRU = TestPlaces.attractions.KANGAROO_WALK_THRU
 WALK_THRU_WALK_NODE_ID = 'n-walk-thru'
 MEETING_SPOT = 'Wild Encounter - Penguin Meeting Spot'
 MISSING_NODE_ID = 'missing-node'
@@ -70,8 +71,8 @@ TEST_GRAPH: WalkGraph = {
 SCHEDULED_LION = Animal(
    species=AFRICAN_LION,
    exhibit=AFRICA_SAVANNA,
-   enclosure_name='Outdoor',
-   enclosure_type='Outdoor',
+   enclosure_name=TestPlaces.enclosures.OUTDOOR,
+   enclosure_type=TestPlaces.enclosures.OUTDOOR,
    x_coord=50.0,
    y_coord=60.0,
    start_time=DateValues.display_time_string( time( 10, 0 ) ),
@@ -99,8 +100,8 @@ ENCOUNTER_MAP_LOCATION = MapLocationWalkNode(
 )
 
 COVERED_KANGAROO = Animal(
-   species='Western Grey Kangaroo',
-   exhibit='Australasia Outdoor',
+   species=TestPlaces.animals.WESTERN_GREY_KANGAROO,
+   exhibit=TestPlaces.exhibits.AUSTRALASIA_OUTDOOR,
    covered_by_talk=True,
    start_time=TIME_11_00_AM,
    end_time=TIME_11_30_AM,

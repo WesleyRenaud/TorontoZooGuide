@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.results.itinerary_save_issue_item import ItinerarySaveIssueItem
 from api.models.attraction_diff import AttractionDiff
 from api.models.guardians_talk_diff import GuardiansTalkDiff
@@ -14,11 +16,11 @@ TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 
 def Test_FromGuardiansTalkDiff_TestTalk_ExpectIssueItemDict() -> None:
    talk = GuardiansTalkDiff(
-      name='African Lion',
+      name=TestPlaces.animals.AFRICAN_LION,
       is_deleted=False,
       start_time=TIME_2_00_PM,
       end_time=DateValues.display_time_string( time( 14, 30 ) ),
-      location='Africa Savanna' )
+      location=TestPlaces.exhibits.AFRICA_SAVANNA )
 
    issue_item = ItinerarySaveIssueItem.from_guardians_talk_diff( talk )
    result = issue_item.to_dict()
@@ -35,7 +37,7 @@ def Test_FromGuardiansTalkDiff_TestTalk_ExpectIssueItemDict() -> None:
 
 def Test_FromAttractionDiff_TestAttraction_ExpectIssueItemDict() -> None:
    attraction = AttractionDiff(
-      name='Splash Island',
+      name=TestPlaces.attractions.SPLASH_ISLAND,
       old_likelihood=None,
       new_likelihood=100,
       start_time=DateValues.display_time_string( time( 12, 0 ) ),
@@ -56,11 +58,11 @@ def Test_FromAttractionDiff_TestAttraction_ExpectIssueItemDict() -> None:
 
 def Test_FromWildEncounterDiff_TestEncounter_ExpectIssueItemDict() -> None:
    encounter = WildEncounterDiff(
-      name='African Rainforest',
+      name=TestPlaces.exhibits.AFRICAN_RAINFOREST,
       is_deleted=False,
       start_time=TIME_2_00_PM,
       end_time=DateValues.display_time_string( time( 14, 45 ) ),
-      meeting_spot='Wild Encounter - Africa Meeting Spot',
+      meeting_spot=TestPlaces.encounters.WILD_ENCOUNTER_AFRICA_MEETING_SPOT,
       link='https://www.torontozoo.com/tickets/weafricarainforest' )
 
    issue_item = ItinerarySaveIssueItem.from_wild_encounter_diff( encounter )

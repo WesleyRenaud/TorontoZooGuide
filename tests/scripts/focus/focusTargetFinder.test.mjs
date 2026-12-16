@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { FocusTargetFinder } from '../../../scripts/focus/focusTargetFinder.js';
 import { FocusTargetFinderHelper } from '../../../scripts/focus/focusTargetFinderHelper.js';
 import { CoordKey } from '../../../scripts/map/coordKey.js';
 import { TooltipRenderer } from '../../../scripts/tooltips/tooltipRenderer.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
-const lion = 'African Lion';
-const tiger = 'Amur Tiger';
+const lion = TestPlaces.animals.AFRICAN_LION;
+const tiger = TestPlaces.animals.AMUR_TIGER;
 
 
 test('Test_CreateFocusMatch_TestRegistryMatch_ExpectTypeAndFn', () => {

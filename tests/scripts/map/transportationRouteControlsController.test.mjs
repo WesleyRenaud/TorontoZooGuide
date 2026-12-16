@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { MapClient } from '../../../scripts/api/mapClient.js';
 import { TransportationRouteControlsController } from '../../../scripts/map/transportationRouteControlsController.js';
 import { Strings } from '../../../scripts/strings.js';
@@ -14,7 +15,7 @@ installDomTestHooks();
 
 test('Test_RenderTransportationRouteControls_TestRoutes_ExpectRadios', () => {
    const container = createDomNode('div');
-   const transportation = 'Zoomobile';
+   const transportation = TestPlaces.transportation.ZOOMMOBILE;
    const summer = 'summer';
    const winter = 'winter';
 
@@ -58,7 +59,7 @@ test('Test_RenderTransportationRouteControls_TestRoutes_ExpectRadios', () => {
 test('Test_RenderTransportationRouteControls_TestMissingContainer_ExpectNoOp', () => {
    const render = () => {
       TransportationRouteControlsController.renderTransportationRouteControls(null, [
-         { name: 'Zoomobile', routes: ['summer'] },
+         { name: TestPlaces.transportation.ZOOMMOBILE, routes: ['summer'] },
       ]);
    };
 
@@ -69,7 +70,7 @@ test('Test_RenderTransportationRouteControls_TestMissingContainer_ExpectNoOp', (
 test('Test_InitTransportationRouteControls_TestRoutes_ExpectRenderedAndReturned', async () => {
    const originalGet = MapClient.getTransportationRoutes;
    const container = createDomNode('div');
-   const transportation = 'Zoomobile';
+   const transportation = TestPlaces.transportation.ZOOMMOBILE;
    const routes = [{ name: transportation, routes: ['summer'] }];
    MapClient.getTransportationRoutes = async () => routes;
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOperationsClient.js';
 import { EntityClosedFormController } from '../../../../../scripts/consoleOperations/forms/entityClosedFormController.js';
 import { GiftShopClosureController } from '../../../../../scripts/consoleOperations/giftShops/controllers/giftShopClosureController.js';
@@ -40,7 +41,7 @@ test('Test_CreateGiftShopClosureOverrideController_TestWiring_ExpectLoadOptions'
 
 
 test('Test_CreateGiftShopClosureOverrideController_TestSubmitClosedStatus_ExpectPayload', async () => {
-   const giftShop = 'Zootique';
+   const giftShop = TestPlaces.giftShops.ZOOTIQUE;
    const message = 'm';
    const capture = _captureClosedForm();
    const originalSet = ConsoleOperationsClient.setGiftShopClosureOverride;
@@ -69,7 +70,7 @@ test('Test_CreateGiftShopClosureOverrideController_TestSubmitClosedStatus_Expect
 
 
 test('Test_CreateGiftShopClosureOverrideController_TestSuccessMessage_ExpectCatalogMessage', () => {
-   const giftShop = 'Zootique';
+   const giftShop = TestPlaces.giftShops.ZOOTIQUE;
    const capture = _captureClosedForm();
 
    using cleanup = deferCleanup(() => {

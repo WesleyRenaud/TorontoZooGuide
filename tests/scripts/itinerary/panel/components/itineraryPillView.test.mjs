@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ItineraryPillView } from '../../../../../scripts/itinerary/panel/components/itineraryPillView.js';
 import { DisclosureBinder } from '../../../../../scripts/shared/disclosureBinder.js';
 import { ItemButtonName } from '../../../../../scripts/shared/itemButtonName.js';
@@ -102,7 +103,7 @@ test('Test_BuildPillMenuNodes_TestAccessible_ExpectHiddenPanel', () => {
 
 test('Test_BuildPillMenuNodes_TestNamedItems_ExpectAriaWithItemName', () => {
    const label = 'Remove';
-   const name = 'African Lion';
+   const name = TestPlaces.animals.AFRICAN_LION;
 
    const { menuPanel } = ItineraryPillView.buildPillMenuNodes('Menu', [{ label, name }]);
 

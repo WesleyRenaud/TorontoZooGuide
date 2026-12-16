@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { AnimalsClient } from '../../../../../scripts/api/animalsClient.js';
 import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOperationsClient.js';
 import { ApiErrorMessageResolver } from '../../../../../scripts/consoleOperations/apiErrorMessageResolver.js';
@@ -305,8 +306,8 @@ test('Test_CreateAnimalOnDisplayForSeasonController_TestShow_ExpectSeasonLoaders
 test('Test_CreateAnimalOnDisplayForSeasonController_TestSubmitSuccess_ExpectSeasonStatus', async (t) => {
    const statuses = [];
    const payloads = [];
-   const species = 'Marabou Stork';
-   const exhibit = 'Africa Savanna';
+   const species = TestPlaces.animals.MARABOU_STORK;
+   const exhibit = TestPlaces.exhibits.AFRICA_SAVANNA;
    const viewingScopes = ['White Rhino Viewing'];
    const originals = _installBaseStubs({ statuses, viewingScopes });
    t.after(() => _restore(originals));

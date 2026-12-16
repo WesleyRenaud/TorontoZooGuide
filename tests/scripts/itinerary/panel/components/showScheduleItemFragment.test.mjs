@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ItineraryPanelFragment } from '../../../../../scripts/itinerary/panel/components/itineraryPanelFragment.js';
 import { ShowScheduleItemFragment } from '../../../../../scripts/itinerary/panel/components/showScheduleItemFragment.js';
 import { ShowScheduleItemModuleHelper } from '../../../../../scripts/itinerary/panel/components/showScheduleItemModuleHelper.js';
@@ -66,7 +67,7 @@ test('Test_ShowScheduleItemModule_TestInitialFocus_ExpectDialogNotFirstField', (
 
 
 test('Test_ShowScheduleItemModule_TestUnscheduledZoomobileAttraction_ExpectPreselected', () => {
-   const rideName = 'Zoomobile';
+   const rideName = TestPlaces.transportation.ZOOMMOBILE;
    const durationMinutes = 75;
 
    ShowScheduleItemFragment.showScheduleItemModule({
@@ -109,10 +110,10 @@ test('Test_ShowScheduleItemModule_TestUnscheduledZoomobileAttraction_ExpectPrese
 
 
 test('Test_ShowScheduleItemModule_TestTransportationStations_ExpectPreselected', () => {
-   const rideName = 'Zoomobile';
+   const rideName = TestPlaces.transportation.ZOOMMOBILE;
    const durationMinutes = 75;
-   const mainStation = 'Main Zoomobile Station';
-   const domainStation = 'Canadian Domain Zoomobile Station';
+   const mainStation = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION;
+   const domainStation = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION;
 
    ShowScheduleItemFragment.showScheduleItemModule({
       eventTypes: ['lunch'],

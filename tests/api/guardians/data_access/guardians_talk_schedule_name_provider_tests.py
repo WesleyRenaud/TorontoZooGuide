@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.guardians.data_access.guardians_talk_schedule_name_provider import GuardiansTalkScheduleNameProvider
@@ -18,10 +19,10 @@ DATE_2026_10_01 = DateValues.date_key_string( date( 2026, 10, 1 ) )
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 
 TODAY = DateValues.date_key_string( date( 2026, 9, 16 ) )
-LION = 'African Lion'
-TIGER = 'Amur Tiger'
-AFRICA = 'Africa Savanna'
-EURASIA = 'Eurasia Wilds'
+LION = TestPlaces.animals.AFRICAN_LION
+TIGER = TestPlaces.animals.AMUR_TIGER
+AFRICA = TestPlaces.exhibits.AFRICA_SAVANNA
+EURASIA = TestPlaces.exhibits.EURASIA_WILDS
 
 GUARDIANS_TALK_SCHEDULE_SCHEMA = """
 CREATE TABLE GuardiansTalkSchedule (
@@ -123,9 +124,9 @@ def Test_FetchScheduledTalkNames_TestCurrentAndFuture_ExpectDistinctSortedTalks(
 
 def Test_FetchScheduledTalkNames_TestSameTalkName_ExpectEnclosureNames(
       guardians_talk_schedule_name_conn: sqlite3.Connection ) -> None:
-   talk_name = 'Masai Giraffe'
-   giraffe_house = 'Giraffe House'
-   outdoor = 'Outdoor'
+   talk_name = TestPlaces.animals.MASAI_GIRAFFE
+   giraffe_house = TestPlaces.exhibits.GIRAFFE_HOUSE
+   outdoor = TestPlaces.enclosures.OUTDOOR
 
    _insert_schedule(
       guardians_talk_schedule_name_conn,

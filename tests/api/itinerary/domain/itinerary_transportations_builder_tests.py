@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_transportation_record import ItineraryTransportationRecord
@@ -21,8 +22,8 @@ from api.transportation.data_access.transportation_station_record import Transpo
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 VISIT_DATE = date( 2026, 6, 15 )
-MAIN_STATION = 'Main Zoomobile Station'
-CANADA_STATION = 'Canadian Domain Zoomobile Station'
+MAIN_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA_STATION = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
 ROUTE_DURATION_MINUTES = 75
 ATTRACTION_X_COORD = 30.0
 ATTRACTION_Y_COORD = 40.0

@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.domain.itinerary_transportation_animal_likelihood_resolver import ItineraryTransportationAnimalLikelihoodResolver
@@ -12,12 +13,12 @@ from api.transportation.data_access.transportation_animal_record import Transpor
 
 
 GIRAFFE_LINK = TransportationAnimalRecord(
-   transportation='Zoomobile',
-   from_station='Canadian Domain Zoomobile Station',
-   to_station='Africa Zoomobile Station',
-   species='Masai Giraffe',
-   exhibit='Africa Savanna',
-   enclosure_name='Outdoor',
+   transportation=TestPlaces.transportation.ZOOMMOBILE,
+   from_station=TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION,
+   to_station=TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION,
+   species=TestPlaces.animals.MASAI_GIRAFFE,
+   exhibit=TestPlaces.exhibits.AFRICA_SAVANNA,
+   enclosure_name=TestPlaces.enclosures.OUTDOOR,
 )
 
 

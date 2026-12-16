@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { EndWildEncounterController } from '../../../../../scripts/consoleOperations/wildEncounters/controllers/endWildEncounterController.js';
 import { EndRecurringScheduleFormController } from '../../../../../scripts/consoleOperations/forms/endRecurringScheduleFormController.js';
 import { ScheduleTimesCheckboxField } from '../../../../../scripts/consoleOperations/forms/scheduleTimesCheckboxField.js';
@@ -13,7 +14,7 @@ import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
-const GIRAFFE_ENCOUNTER = 'Giraffe Encounter';
+const GIRAFFE_ENCOUNTER = TestPlaces.encounters.GIRAFFE_ENCOUNTER;
 const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
 
 installDomTestHooks();

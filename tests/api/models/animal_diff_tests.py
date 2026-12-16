@@ -2,13 +2,15 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.animals.search.species_exhibit_key import SpeciesExhibitKey
 from api.models.animal_diff import AnimalDiff
 from api.shared.date_values import DateValues
 from api.shared.value_conversion import ValueConversion
 
-AMUR_TIGER = 'Amur Tiger'
-EURASIA_WILDS = 'Eurasia Wilds'
+AMUR_TIGER = TestPlaces.animals.AMUR_TIGER
+EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS
 
 def Test_ViewingSpotKey_TestEnclosureName_ExpectNormalizedTuple() -> None:
    diff = AnimalDiff(
@@ -16,7 +18,7 @@ def Test_ViewingSpotKey_TestEnclosureName_ExpectNormalizedTuple() -> None:
       exhibit=EURASIA_WILDS,
       old_likelihood=80,
       new_likelihood=60,
-      enclosure_name='Indoor' )
+      enclosure_name=TestPlaces.enclosures.INDOOR )
    key = SpeciesExhibitKey.from_values( diff.species, diff.exhibit )
 
    result = diff.viewing_spot_key()
@@ -33,7 +35,7 @@ def Test_ToDict_TestFields_ExpectFrontendShape() -> None:
       exhibit=EURASIA_WILDS,
       old_likelihood=80,
       new_likelihood=60,
-      enclosure_name='Indoor',
+      enclosure_name=TestPlaces.enclosures.INDOOR,
       is_added=True,
       covered_by_talk=False,
       start_time=DateValues.display_time_string( time( 10, 0 ) ),

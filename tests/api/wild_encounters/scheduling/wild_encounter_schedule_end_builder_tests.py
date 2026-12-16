@@ -5,13 +5,14 @@ from datetime import date
 from datetime import time
 
 from api_test_support.frozen_datetime import patch_database_today
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
 from api.wild_encounters.scheduling.wild_encounter_schedule_end_builder import WildEncounterScheduleEndBuilder
 
 
-ENCOUNTER_NAME = 'Giraffe Feeding'
+ENCOUNTER_NAME = TestPlaces.encounters.GIRAFFE_FEEDING
 ENCOUNTER_TIME = DateValues.display_time_string( time( 14, 0 ) )
 SCHEDULE_END_DATE = DateValues.date_key_string( date( 2026, 8, 31 ) )
 FROZEN_TODAY = date( 2026, 6, 15 )

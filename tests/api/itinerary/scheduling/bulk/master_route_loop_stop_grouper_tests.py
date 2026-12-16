@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -8,7 +9,7 @@ from api.itinerary.scheduling.bulk.master_route_loop_stop_grouper import MasterR
 from api.shared.enums.position import Position
 from api.walk_graph.master_route_provider import MasterRouteProvider
 
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
 def _animal_record(
       *,
@@ -25,20 +26,20 @@ def _animal_record(
 
 
 AFRICAN_LION = _animal_record(
-   species='African Lion',
+   species=TestPlaces.animals.AFRICAN_LION,
    exhibit=AFRICA_SAVANNA,
 )
 INDO_CHEETAH = _animal_record(
-   species='Cheetah',
-   exhibit='Indo-Malaya Outdoor',
+   species=TestPlaces.animals.CHEETAH,
+   exhibit=TestPlaces.exhibits.INDO_MALAYA_OUTDOOR,
 )
 AFRICAN_PENGUIN = _animal_record(
-   species='African Penguin',
+   species=TestPlaces.animals.AFRICAN_PENGUIN,
    exhibit=AFRICA_SAVANNA,
-   enclosure_name='Outdoor',
+   enclosure_name=TestPlaces.enclosures.OUTDOOR,
 )
 AFRICA_SAVANNA_CHEETAH = _animal_record(
-   species='Cheetah',
+   species=TestPlaces.animals.CHEETAH,
    exhibit=AFRICA_SAVANNA,
 )
 WARTHOG = _animal_record(
@@ -46,9 +47,9 @@ WARTHOG = _animal_record(
    exhibit=AFRICA_SAVANNA,
 )
 MASAI_GIRAFFE = _animal_record(
-   species='Masai Giraffe',
+   species=TestPlaces.animals.MASAI_GIRAFFE,
    exhibit=AFRICA_SAVANNA,
-   enclosure_name='Outdoor',
+   enclosure_name=TestPlaces.enclosures.OUTDOOR,
 )
 UNKNOWN_ANIMAL = _animal_record(
    species='Unknown Animal',

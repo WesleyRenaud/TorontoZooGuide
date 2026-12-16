@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
@@ -17,12 +18,12 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import Position, ScheduleItemKind
 
 
-ZEBRA_TALK = "Grevy's Zebra"
+ZEBRA_TALK = TestPlaces.animals.GREVYS_ZEBRA
 CAMEL_TALK = 'Bactrian Camel'
-AFRICAN_LION_TALK = 'African Lion'
+AFRICAN_LION_TALK = TestPlaces.animals.AFRICAN_LION
 OTTER_TALK = 'North American River Otter'
 BACTRIAN_CAMELS_ENCOUNTER = 'Bactrian Camels'
-EURASIA_MEETING_SPOT = 'Wild Encounter - Eurasia Meeting Spot'
+EURASIA_MEETING_SPOT = TestPlaces.encounters.WILD_ENCOUNTER_EURASIA_MEETING_SPOT
 
 DAY_START_TIME = DateValues.display_time_string( time( 9, 0 ) )
 DAY_END_TIME = DateValues.display_time_string( time( 17, 0 ) )
@@ -95,7 +96,7 @@ def _wild_encounter_stop( *, item_key: str ) -> ItineraryStop:
 def _lion_talk( *, is_deleted: bool = False ) -> GuardiansTalk:
    return GuardiansTalk(
       name=AFRICAN_LION_TALK,
-      location='Africa Savanna',
+      location=TestPlaces.exhibits.AFRICA_SAVANNA,
       x_coord=0.0,
       y_coord=0.0,
       start_time=LION_START_TIME,

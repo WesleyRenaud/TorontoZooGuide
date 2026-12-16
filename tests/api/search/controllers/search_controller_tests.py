@@ -6,6 +6,7 @@ from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
 from api_test_support.post_handler import response_json
 from api_test_support.stub_search_coordinator import StubSearchCoordinator
+from api_test_support.test_places import TestPlaces
 import pytest
 
 import api.http_request_handler as server
@@ -23,8 +24,8 @@ from api.search.coordinators.search_coordinator import SearchCoordinator
 from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
 VISIT_MONTH = 'June'
 VISIT_DAY = 15
@@ -56,30 +57,30 @@ def _sample_search_results() -> dict[ str, list ]:
          Pavilion( name='Africa Pavilion', region='Africa' )
       ],
       'restaurants': [
-         Restaurant( name='Africa Restaurant', location='Africa', sub_location=None )
+         Restaurant( name=TestPlaces.restaurants.AFRICA_RESTAURANT, location='Africa', sub_location=None )
       ],
       'restrooms': [
          Restroom( title='Entrance Restroom' )
       ],
       'gift_shops': [
-         GiftShop( name='Zootique', location='Learning & Engagement Centre' )
+         GiftShop( name=TestPlaces.gift_shops.ZOOTIQUE, location='Learning & Engagement Centre' )
       ],
       'attractions': [
-         Attraction( name='Conservation Carousel', free_with_admission=0 )
+         Attraction( name=TestPlaces.attractions.CONSERVATION_CAROUSEL, free_with_admission=0 )
       ],
       'transportations': [
-         Transportation( name='Zoomobile', open_time=DateValues.display_time_string( time( 10, 0 ) ), close_time=DateValues.display_time_string( time( 16, 0 ) ) )
+         Transportation( name=TestPlaces.transportation.ZOOMMOBILE, open_time=DateValues.display_time_string( time( 10, 0 ) ), close_time=DateValues.display_time_string( time( 16, 0 ) ) )
       ],
       'transportation_stations': [
          TransportationStation(
-            name='Main Zoomobile Station',
+            name=TestPlaces.transportation.MAIN_ZOOMOBILE_STATION,
             description='Station',
             x_coord=1.0,
             y_coord=2.0 )
       ],
       'wild_encounters': [
          WildEncounter(
-            name='African Rainforest',
+            name=TestPlaces.exhibits.AFRICAN_RAINFOREST,
             meeting_spot='Rainforest Pavilion',
             link='https://www.torontozoo.com/wild-encounters/african-rainforest' )
       ],

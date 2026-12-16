@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { SpeciesMatcher } from '../../../../../scripts/consoleOperations/animals/autocomplete/speciesMatcher.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 
-const AFRICAN_LION = 'African Lion';
-const AMUR_TIGER = 'Amur Tiger';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
 const GIANT_PANDA = 'Giant Panda';
-const SNOW_LEOPARD = 'Snow Leopard';
+const SNOW_LEOPARD = TestPlaces.animals.SNOW_LEOPARD;
 const SPECIES = [AFRICAN_LION, AMUR_TIGER, GIANT_PANDA, SNOW_LEOPARD];
 
 

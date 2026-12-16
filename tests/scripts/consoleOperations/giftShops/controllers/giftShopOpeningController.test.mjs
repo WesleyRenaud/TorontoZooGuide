@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOperationsClient.js';
 import { GiftShopOpeningController } from '../../../../../scripts/consoleOperations/giftShops/controllers/giftShopOpeningController.js';
 import { OpeningScheduleChecker } from '../../../../../scripts/consoleOperations/forms/openingScheduleChecker.js';
@@ -28,7 +29,7 @@ function _captureWeeklyForm() {
 
 
 test('Test_CreateGiftShopOpeningScheduleController_TestWiring_ExpectWeeklyForm', () => {
-   const entity = 'Zootique';
+   const entity = TestPlaces.giftShops.ZOOTIQUE;
    const capture = _captureWeeklyForm();
 
    using cleanup = deferCleanup(() => {
@@ -46,7 +47,7 @@ test('Test_CreateGiftShopOpeningScheduleController_TestWiring_ExpectWeeklyForm',
 
 
 test('Test_CreateGiftShopOpeningScheduleController_TestResolveOverlapReplace_ExpectReplaced', async () => {
-   const payload = { giftShop: 'Zootique' };
+   const payload = { giftShop: TestPlaces.giftShops.ZOOTIQUE };
    const capture = _captureWeeklyForm();
    const originalShow = OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog;
    const originalReplace = ConsoleOperationsClient.replaceGiftShopOpeningScheduleOverlaps;
@@ -69,7 +70,7 @@ test('Test_CreateGiftShopOpeningScheduleController_TestResolveOverlapReplace_Exp
 
 
 test('Test_CreateGiftShopOpeningScheduleController_TestResolveOverlapTrim_ExpectTrimmed', async () => {
-   const payload = { giftShop: 'Zootique' };
+   const payload = { giftShop: TestPlaces.giftShops.ZOOTIQUE };
    const capture = _captureWeeklyForm();
    const originalShow = OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog;
    const originalTrim = ConsoleOperationsClient.trimGiftShopOpeningScheduleOverlaps;
@@ -92,7 +93,7 @@ test('Test_CreateGiftShopOpeningScheduleController_TestResolveOverlapTrim_Expect
 
 
 test('Test_CreateGiftShopOpeningScheduleController_TestResolveOverlapCancel_ExpectNull', async () => {
-   const payload = { giftShop: 'Zootique' };
+   const payload = { giftShop: TestPlaces.giftShops.ZOOTIQUE };
    const capture = _captureWeeklyForm();
    const originalShow = OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog;
    OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => null;

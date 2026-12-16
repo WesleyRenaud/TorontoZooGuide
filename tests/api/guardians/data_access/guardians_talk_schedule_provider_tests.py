@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.guardians.data_access.guardians_talk_schedule_provider import GuardiansTalkScheduleProvider
@@ -22,8 +23,8 @@ DATE_2026_08_31 = DateValues.date_key_string( date( 2026, 8, 31 ) )
 DATE_2026_11_02 = DateValues.date_key_string( date( 2026, 11, 2 ) )
 UPDATED_TALK_HOURS = 'Updated talk hours.'
 
-TALK_NAME = 'African Lion'
-LOCATION = 'Africa Savanna'
+TALK_NAME = TestPlaces.animals.AFRICAN_LION
+LOCATION = TestPlaces.exhibits.AFRICA_SAVANNA
 X_COORD = 1.5
 Y_COORD = 2.5
 MAXIMUM_DURATION = 20
@@ -656,7 +657,7 @@ def Test_InsertOrUpdateSchedule_TestSameStartDate_ExpectUpdatesRow(
       schedule_provider_conn: sqlite3.Connection ) -> None:
    GuardiansTalkScheduleProvider.insert_or_update_schedule(
       schedule_provider_conn,
-      _schedule_input( enclosure_name='Outdoor' ) )
+      _schedule_input( enclosure_name=TestPlaces.enclosures.OUTDOOR ) )
    schedule_provider_conn.commit()
 
    GuardiansTalkScheduleProvider.insert_or_update_schedule(
@@ -666,7 +667,7 @@ def Test_InsertOrUpdateSchedule_TestSameStartDate_ExpectUpdatesRow(
          saturday=True,
          sunday=True,
          message=UPDATED_TALK_HOURS,
-         enclosure_name='Outdoor' ) )
+         enclosure_name=TestPlaces.enclosures.OUTDOOR ) )
    schedule_provider_conn.commit()
 
    row = _fetch_schedule_row( schedule_provider_conn, start_date=START_DATE )

@@ -1,19 +1,20 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { MarkerHoverFormatter } from '../../../scripts/markers/markerHoverFormatter.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Strings } from '../../../scripts/strings.js';
 
-const AMERICAS_PAVILION = 'Americas Pavilion';
+const AMERICAS_PAVILION = TestPlaces.exhibits.AMERICAS_PAVILION;
 const AMERICAS_RESTROOM = 'Americas Restroom';
 const FIRST_AID = 'First Aid';
 const PEAKS_CAFE = 'Peaks Cafe';
 const STATION_1 = 'Station 1';
-const TUNDRA_TREK = 'Tundra Trek';
-const africanLion = 'African Lion';
-const amurTiger = 'Amur Tiger';
-const africanRainforest = 'African Rainforest';
+const TUNDRA_TREK = TestPlaces.exhibits.TUNDRA_TREK;
+const africanLion = TestPlaces.animals.AFRICAN_LION;
+const amurTiger = TestPlaces.animals.AMUR_TIGER;
+const africanRainforest = TestPlaces.exhibits.AFRICAN_RAINFOREST;
 
 
 test('Test_BuildHoverText_TestMissing_ExpectEmpty', () => {

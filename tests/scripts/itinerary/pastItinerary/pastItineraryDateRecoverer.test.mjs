@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { PastItineraryDateRecoverer } from '../../../../scripts/itinerary/pastItinerary/pastItineraryDateRecoverer.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../scripts/strings.js';
@@ -38,8 +39,8 @@ test('Test_RecoverPastItineraryDate_TestFinish_ExpectSavesAndCompletes', async (
    };
    const mountId = 'mount';
    const earliestSelectableDate = VisitDateValidator.isoDateString(2026, 9, 10);
-   const animal = { species: 'African Lion' };
-   const selectedExhibits = ['Africa Savanna'];
+   const animal = { species: TestPlaces.animals.AFRICAN_LION };
+   const selectedExhibits = [TestPlaces.exhibits.AFRICA_SAVANNA];
    const itinerary = {
       animals: [animal],
       selectedExhibits,
