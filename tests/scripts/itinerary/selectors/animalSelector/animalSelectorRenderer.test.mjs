@@ -129,7 +129,7 @@ test('Test_RenderIncludeOffDisplayToggle_TestChange_ExpectCallbacks', () => {
    assert.equal(checkbox.checked, false);
    assert.equal(
       label.children.at(Position.SECOND).textContent,
-      Strings.itinerary.selectors.includeOffDisplayAnimals
+      Strings.labels.includeOffDisplayAnimals
    );
    checkbox.checked = true;
    checkbox.listeners.change();

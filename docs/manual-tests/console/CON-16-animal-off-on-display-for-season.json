@@ -36,7 +36,7 @@
       "number": 6,
       "name": "Regular off display keeps likelihood colour",
       "do": "In Console, use **Set animal as off display** for **Cheetah** in **Africa Savanna**, then return to the map with **Include off display animals** enabled.",
-      "expect": "**Cheetah** uses its usual likelihood colour, not winter blue. Only season off-display animals are winter blue."
+      "expect": "**Cheetah** uses its usual likelihood colour, not winter blue. Only season off display animals are winter blue."
     },
     {
       "number": 7,

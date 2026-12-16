@@ -23,7 +23,6 @@ export class MapStrings {
          includeClosedGiftShops: 'Include closed gift shops',
          includeClosedRestaurants: 'Include closed restaurants',
          includeClosedRestrooms: 'Include closed restrooms',
-         includeOffDisplayAnimals: 'Include off display animals',
          showMapLabels: 'Show region/pavilion text',
       },
       mapAria: 'Toronto Zoo Map',

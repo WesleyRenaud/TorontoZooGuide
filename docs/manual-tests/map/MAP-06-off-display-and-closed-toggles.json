@@ -10,7 +10,7 @@
     },
     {
       "number": 2,
-      "name": "Midwinter without off-display animals",
+      "name": "Midwinter without off display animals",
       "do": "Set Specific Map to a midwinter weekday. Keep **Animals** checked in **Filter:**. Search **Warthog** (or **River Hippopotamus**).",
       "expect": "That animal is not on the map while **Include off display animals** is off."
     },
