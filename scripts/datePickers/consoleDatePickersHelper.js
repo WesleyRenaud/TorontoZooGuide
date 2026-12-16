@@ -1,17 +1,26 @@
 import { ValueNormalizer } from '../api/valueNormalizer.js';
+import { FlatpickrActivationBinder } from './flatpickrActivationBinder.js';
 import { FlatpickrAdapter } from './flatpickrAdapter.js';
 
 export class ConsoleDatePickersHelper {
    static DATE_PICKER_OPTIONS = {
       enableTime: false,
       dateFormat: 'Y-m-d',
+      clickOpens: false,
+      allowInput: false,
    };
 
    static initDatePicker(inputEl, options = {}, initFlatpickrFn = FlatpickrAdapter.initFlatpickr) {
-      return initFlatpickrFn(inputEl, {
+      const picker = initFlatpickrFn(inputEl, {
          ...ConsoleDatePickersHelper.DATE_PICKER_OPTIONS,
          ...options,
       });
+
+      if (picker) {
+         FlatpickrActivationBinder.install(inputEl, () => picker);
+      }
+
+      return picker;
    }
 
    static bindEndDateMinDate(
