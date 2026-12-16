@@ -64,6 +64,83 @@ function _initMapControlsWithPicker(mapPreset, mapDateInput, fp) {
 }
 
 
+function _captureDocumentKeydownListeners() {
+   const listeners = [];
+   const originalAdd = document.addEventListener;
+   const originalRemove = document.removeEventListener;
+
+   document.addEventListener = (name, handler) => {
+      if (name === 'keydown') {
+         listeners.push(handler);
+      }
+   };
+   document.removeEventListener = (name, handler) => {
+      const index = listeners.indexOf(handler);
+
+      if (name === 'keydown' && index !== -1) {
+         listeners.splice(index, 1);
+      }
+   };
+
+   const cleanup = deferCleanup(() => {
+      document.addEventListener = originalAdd;
+      document.removeEventListener = originalRemove;
+   });
+
+   return { listeners, cleanup };
+}
+
+
+test('Test_InitMapControls_TestPointerOpen_ExpectDefaultMouseFocusPrevented', () => {
+   const fp = _createMapPickerInstance();
+   const mapPreset = document.createElement('select');
+   mapPreset.value = Strings.map.presetIds.specificDay;
+   const mapDateInput = document.createElement('input');
+   const prevented = [];
+
+   using cleanup = _initMapControlsWithPicker(mapPreset, mapDateInput, fp);
+
+   mapDateInput.listeners.mousedown({
+      button: 0,
+      preventDefault() {
+         prevented.push(true);
+      },
+   });
+
+   assert.deepEqual(prevented, [true]);
+   assert.equal(fp.isOpen, true);
+});
+
+
+test('Test_InitMapControls_TestEscapeAfterPointerOpen_ExpectPickerCloses', () => {
+   const documentKeydown = _captureDocumentKeydownListeners();
+   using documentCleanup = documentKeydown.cleanup;
+   const fp = _createMapPickerInstance();
+   const mapPreset = document.createElement('select');
+   mapPreset.value = Strings.map.presetIds.specificDay;
+   const mapDateInput = document.createElement('input');
+
+   using cleanup = _initMapControlsWithPicker(mapPreset, mapDateInput, fp);
+   const listenersBeforeOpen = documentKeydown.listeners.length;
+
+   mapDateInput.listeners.mousedown({
+      button: 0,
+      preventDefault() {},
+   });
+   const listenersWhileOpen = documentKeydown.listeners.length;
+
+   for (const handler of [...documentKeydown.listeners]) {
+      handler({ key: 'Escape' });
+   }
+
+   assert.equal(listenersBeforeOpen, 0);
+   assert.equal(listenersWhileOpen, 1);
+   assert.equal(fp.isOpen, false);
+   assert.equal(documentKeydown.listeners.length, 0);
+   assert.equal(mapDateInput.getAttribute('aria-expanded'), FlatpickrActivationBinder.EXPANDED_FALSE);
+});
+
+
 test('Test_InitMapControls_TestActivationBinder_ExpectComboboxAttributes', () => {
    const fp = _createMapPickerInstance();
    const mapPreset = document.createElement('select');
