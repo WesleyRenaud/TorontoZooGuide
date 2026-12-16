@@ -13,13 +13,11 @@ from api.restaurants.data_access.restaurant_schedule_record import RestaurantSch
 from api.shared.peak_months import PeakMonths
 from .check_args_parser import CheckArgsParser
 from .check_main import CheckMain
-from .check_report import CheckReport
-from .opening_window import OpeningWindow
+from .opening_window_run import OpeningWindowRun
 from .restaurant_catalogue import RestaurantCatalogue
 from tools.fix.restaurant_window_fixer import RestaurantWindowFixer
 from .website_attraction import WebsiteAttraction
 from .website_page import WebsitePage
-from .weekday_window import WeekdayWindow
 
 
 class RestaurantWindowChecker():
@@ -79,76 +77,21 @@ class RestaurantWindowChecker():
 
 
    @classmethod
-   def report_lines(
-         cls,
-         database: Path,
-         name: str,
-         status: str | None,
-         schedules: list[ RestaurantScheduleRecord ],
-         today: date,
-         months: PeakMonths ) -> list[ str ]:
-      pattern = WeekdayWindow.parse( status )
-
-      if pattern == None:
-         return []
-
-      replacement = OpeningWindow.replacement(
-         pattern,
-         OpeningWindow.covering( schedules, name, today, 'restaurant' ),
-         today,
-         months,
-      )
-
-      if replacement == None:
-         return []
-
-      return [
-         CheckReport.join_lines( [
-            RestaurantCatalogue.app_line( name ),
-            RestaurantWindowFixer.apply( database, name, replacement ),
-         ] ),
-      ]
-
-
-   @classmethod
-   def lines( cls, database: Path, today: date ) -> list[ str ]:
-      names = cls.load_names( database )
-      schedules = cls.load_schedules( database )
-      months = cls.load_months( database )
-      seen: set[ str ] = set()
-      lines: list[ str ] = []
-
-      for card in RestaurantCatalogue.fetch_website_restaurants():
-         for name in cls.listed_names( card, names ):
-            if name in seen:
-               continue
-
-            seen.add( name )
-            lines.extend(
-               cls.report_lines(
-                  database,
-                  name,
-                  card.status,
-                  schedules,
-                  today,
-                  months.get( name, PeakMonths() ),
-               )
-            )
-
-      return sorted( lines, key=str.casefold )
-
-
-   @classmethod
    def check_schedules( cls, database: Path, today: date ) -> int:
-      lines = cls.lines( database, today )
-      CheckReport.report_category(
-         'restaurantWindow',
+      return OpeningWindowRun.check(
+         database,
          today,
-         OpeningWindow.compared_note( today ),
-         'checks.windowsDoNotAlign',
-         lines,
+         cls.load_names,
+         RestaurantCatalogue.fetch_website_restaurants,
+         cls.listed_names,
+         cls.load_schedules,
+         cls.load_months,
+         lambda card: card.status,
+         'restaurant',
+         RestaurantCatalogue.app_line,
+         RestaurantWindowFixer.apply,
+         'restaurantWindow',
       )
-      return sum( OpeningWindow.unfixed( line ) for line in lines )
 
 
    @classmethod
