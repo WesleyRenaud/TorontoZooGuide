@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ItineraryValidationResult } from '../../../../scripts/itinerary/itineraryValidationResult.js';
 import { ItineraryNormalizer } from '../../../../scripts/itinerary/itineraryNormalizer.js';
 import { ItineraryShape } from '../../../../scripts/itinerary/itineraryShape.js';
@@ -10,11 +11,11 @@ import { Position } from '../../../../scripts/shared/enums/position.js';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICAN_RAINFOREST = 'African Rainforest';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const AMUR_TIGER = 'Amur Tiger';
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 const SPOTTED_HYENA = 'Spotted Hyena';
 const TIME_09_08 = ZooClockTimeHelper.timeKeyString(9, 8);
 const TIME_13_00 = ZooClockTimeHelper.timeKeyString(13, 0);
@@ -133,7 +134,7 @@ test('Test_BuildItineraryDiff_TestBackendTalkMerge_ExpectMerged', () => {
 test('Test_BuildItineraryDiff_TestVisibilityDelta_ExpectReducedAndImproved', () => {
    const lion = { species: AFRICAN_LION, likelihood: 90 };
    const tiger = { species: AMUR_TIGER, likelihood: 0.25 };
-   const leopard = { species: 'Snow Leopard', likelihood: 70 };
+   const leopard = { species: TestPlaces.animals.SNOW_LEOPARD, likelihood: 70 };
    const previous = _draft({
       animals: [lion, tiger, leopard],
    });
@@ -370,7 +371,7 @@ test('Test_BuildItineraryDiff_TestDroppedTalksEncounters_ExpectRemoved', () => {
 
 
 test('Test_BuildItineraryDiff_TestMatchingAttraction_ExpectTransportKept', () => {
-   const transportationName = 'Zoomobile';
+   const transportationName = TestPlaces.transportation.ZOOMMOBILE;
    const previous = _draft({
       attractions: [{ name: transportationName, addedAsAttraction: true }],
    });
@@ -390,7 +391,7 @@ test('Test_BuildItineraryDiff_TestMatchingAttraction_ExpectTransportKept', () =>
 
 
 test('Test_BuildItineraryDiff_TestTransportOnly_ExpectAttractionRemoved', () => {
-   const transportationName = 'Zoomobile';
+   const transportationName = TestPlaces.transportation.ZOOMMOBILE;
    const attraction = { name: transportationName, addedAsAttraction: true };
    const previous = _draft({
       attractions: [attraction],
@@ -440,7 +441,7 @@ test('Test_IsValidatedItineraryEmpty_TestAnimals_ExpectFalse', () => {
 
 test('Test_IsValidatedItineraryEmpty_TestTransportations_ExpectFalse', () => {
    const itinerary = _draft({
-      transportations: [{ name: 'Zoomobile' }],
+      transportations: [{ name: TestPlaces.transportation.ZOOMMOBILE }],
    });
 
    const isEmpty = WizardDiffPresenter.isValidatedItineraryEmpty(itinerary);

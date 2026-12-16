@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
@@ -29,8 +30,8 @@ from api.shared.enums.position import Position
 from api.transportation.coordinators.transportation_coordinator import TransportationCoordinator
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
 QUERY = 'lion'
 VISIT_MONTH = 'June'
@@ -42,18 +43,18 @@ TRANSPORTATION_ROUTE = 'summer'
 ANIMAL = Animal( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA, likelihood=100 )
 PAVILION = Pavilion( name='Africa Pavilion', region='Africa' )
 RESTAURANT = Restaurant(
-   name='Africa Restaurant',
+   name=TestPlaces.restaurants.AFRICA_RESTAURANT,
    location='Africa',
    sub_location=None )
 RESTROOM = Restroom( title='Entrance Restroom' )
-GIFT_SHOP = GiftShop( name='Zootique', location='Learning & Engagement Centre' )
-ATTRACTION = Attraction( name='Conservation Carousel', free_with_admission=0 )
+GIFT_SHOP = GiftShop( name=TestPlaces.gift_shops.ZOOTIQUE, location='Learning & Engagement Centre' )
+ATTRACTION = Attraction( name=TestPlaces.attractions.CONSERVATION_CAROUSEL, free_with_admission=0 )
 TRANSPORTATION = Transportation(
-   name='Zoomobile',
+   name=TestPlaces.transportation.ZOOMMOBILE,
    open_time=DateValues.display_time_string( time( 10, 0 ) ),
    close_time=DateValues.display_time_string( time( 16, 0 ) ) )
 TRANSPORTATION_STATION = TransportationStation(
-   name='Main Zoomobile Station',
+   name=TestPlaces.transportation.MAIN_ZOOMOBILE_STATION,
    description='Station',
    x_coord=1.0,
    y_coord=2.0 )
@@ -63,7 +64,7 @@ GUARDIANS_TALK = GuardiansTalk(
    x_coord=1.0,
    y_coord=2.0 )
 WILD_ENCOUNTER = WildEncounter(
-   name='African Rainforest',
+   name=TestPlaces.exhibits.AFRICAN_RAINFOREST,
    meeting_spot='Rainforest Pavilion',
    link='https://www.torontozoo.com/wild-encounters/african-rainforest' )
 

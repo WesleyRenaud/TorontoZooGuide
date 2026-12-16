@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
@@ -22,16 +23,16 @@ HABITAT_SWAP_DATE = date( 2026, 10, 17 )
 HABITAT_SWAP_OLD_DATE = date( 2026, 10, 31 )
 ALDABRA_VISIT_DATE = date( 2026, 7, 20 )
 ALDABRA_OLD_DATE = date( 2026, 7, 19 )
-AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
+AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
 ALDABRA_INDOOR_ENCLOSURE = 'Ring-Tailed Lemur Enclosure'
-AFRICA_SAVANNA = 'Africa Savanna'
-AFRICAN_LION = 'African Lion'
-AFRICAN_PENGUIN = 'African Penguin'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICAN_PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN
 SPOTTED_HYENA = 'Spotted Hyena'
-MASAI_GIRAFFE = 'Masai Giraffe'
+MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE
 ALDABRA_TORTOISE = 'Aldabra Tortoise'
-OUTDOOR_ENCLOSURE = 'Outdoor'
-GIRAFFE_HOUSE = 'Giraffe House'
+OUTDOOR_ENCLOSURE = TestPlaces.enclosures.OUTDOOR
+GIRAFFE_HOUSE = TestPlaces.exhibits.GIRAFFE_HOUSE
 ARRIVAL_TIME = DateValues.time_key_string( time( 9, 30 ) )
 DEPARTURE_TIME = DateValues.time_key_string( time( 17, 0 ) )
 ANIMAL_DURATION_MINUTES = 8

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.models.wild_encounter import WildEncounter
 from api.shared.date_values import DateValues
 from api.wild_encounters.scheduling.wild_encounter_day_schedule_finder import WildEncounterDayScheduleFinder
@@ -19,7 +21,7 @@ def _encounter(
       unavailable_message: str | None = None ) -> WildEncounter:
    return WildEncounter(
       name=name,
-      meeting_spot='Wild Encounter - Eurasia Meeting Spot',
+      meeting_spot=TestPlaces.encounters.WILD_ENCOUNTER_EURASIA_MEETING_SPOT,
       link='https://example.test',
       start_time=start_time,
       end_time=DateValues.display_time_string( time( 16, 15 ) ),

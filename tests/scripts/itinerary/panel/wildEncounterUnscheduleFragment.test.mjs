@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ConfirmFragment } from '../../../../scripts/itinerary/panel/components/confirmFragment.js';
 import { ItineraryItemFormatter } from '../../../../scripts/itinerary/panel/itineraryItemFormatter.js';
 import { WildEncounterUnscheduleFragment } from '../../../../scripts/itinerary/panel/wildEncounterUnscheduleFragment.js';
@@ -10,7 +11,7 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const GIRAFFE_ENCOUNTER = 'Giraffe Encounter';
+const GIRAFFE_ENCOUNTER = TestPlaces.encounters.GIRAFFE_ENCOUNTER;
 const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
 const issueType = ItineraryErrorType.WILD_ENCOUNTER_WILL_UNSCHEDULE_ITEMS;
 

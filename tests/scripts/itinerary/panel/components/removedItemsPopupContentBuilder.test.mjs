@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ItemRowHelper } from '../../../../../scripts/itinerary/panel/components/itemRowHelper.js';
 import { RemovedItemsPopupContentBuilder } from '../../../../../scripts/itinerary/panel/components/removedItemsPopupContentBuilder.js';
 import { RemovedItemsPopupKeepButtonStore } from '../../../../../scripts/itinerary/panel/components/removedItemsPopupKeepButtonStore.js';
@@ -10,7 +11,7 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 const REMOVED_ANIMALS = 'Removed animals';
 const THESE_ANIMALS_LEFT_THE_ITINERARY = 'These animals left the itinerary';
 

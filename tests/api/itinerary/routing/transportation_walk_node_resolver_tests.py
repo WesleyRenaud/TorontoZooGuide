@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_provider import ItineraryProvider
@@ -19,9 +20,9 @@ from api.shared.enums.transportation_name import TransportationName
 
 TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )
 
-MAIN_STATION = 'Main Zoomobile Station'
-CANADA_STATION = 'Canadian Domain Zoomobile Station'
-EURASIA_STATION = 'Eurasia Zoomobile Station'
+MAIN_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA_STATION = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
+EURASIA_STATION = TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION
 ONBOARD_NODE_ID = 'n-onboard'
 OFFBOARD_NODE_ID = 'n-offboard'
 DEFAULT_BOARDING_NODE_ID = 'n-default'

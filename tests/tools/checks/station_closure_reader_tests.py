@@ -3,10 +3,12 @@ from __future__ import annotations
 from datetime import date
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
+
 from tools.checks.station_closure_reader import StationClosureReader
 
-EURASIA_ZOOMOBILE_STATION = 'Eurasia Zoomobile Station'
-TUNDRA_ZOOMOBILE_STATION = 'Tundra Zoomobile Station'
+EURASIA_ZOOMOBILE_STATION = TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION
+TUNDRA_ZOOMOBILE_STATION = TestPlaces.transportation.TUNDRA_ZOOMOBILE_STATION
 
 class StationClosureNotice( NamedTuple ):
    station: str
@@ -170,5 +172,5 @@ def Test_Read_TestPastMonth_ExpectCheckYear() -> None:
    ] )
 
    assert notices == [
-      StationClosureNotice( 'Africa Zoomobile Station', date( 2026, 4, 28 ), date( 2026, 4, 30 ) ),
+      StationClosureNotice( TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION, date( 2026, 4, 28 ), date( 2026, 4, 30 ) ),
    ]

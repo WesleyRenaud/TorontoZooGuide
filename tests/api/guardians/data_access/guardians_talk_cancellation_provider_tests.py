@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.guardians.cancellations.guardians_talk_cancellation_input import GuardiansTalkCancellationInput
@@ -11,8 +12,8 @@ from api.guardians.data_access.guardians_talk_cancellation_provider import Guard
 from api.shared.date_values import DateValues
 
 
-TALK_NAME = 'African Lion'
-LOCATION = 'Africa Savanna'
+TALK_NAME = TestPlaces.animals.AFRICAN_LION
+LOCATION = TestPlaces.exhibits.AFRICA_SAVANNA
 TALK_TIME = DateValues.display_time_string( time( 11, 0 ) )
 SECOND_TALK_TIME = DateValues.display_time_string( time( 14, 0 ) )
 CANCELLATION_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
@@ -111,7 +112,7 @@ def Test_FetchCancellationRecords_TestMatchingTalk_ExpectMappedRecords(
 
 def Test_FetchCancellations_TestSavedRow_ExpectMappedInput(
       cancellation_provider_conn: sqlite3.Connection ) -> None:
-   saved = _cancellation_input( enclosure_name='Outdoor' )
+   saved = _cancellation_input( enclosure_name=TestPlaces.enclosures.OUTDOOR )
    GuardiansTalkCancellationProvider.save_cancellation(
       cancellation_provider_conn,
       saved )
@@ -139,10 +140,10 @@ def Test_SaveCancellation_TestDuplicate_ExpectFalse(
       cancellation_provider_conn: sqlite3.Connection ) -> None:
    GuardiansTalkCancellationProvider.save_cancellation(
       cancellation_provider_conn,
-      _cancellation_input( enclosure_name='Outdoor' ) )
+      _cancellation_input( enclosure_name=TestPlaces.enclosures.OUTDOOR ) )
 
    result = GuardiansTalkCancellationProvider.save_cancellation(
       cancellation_provider_conn,
-      _cancellation_input( enclosure_name='Outdoor' ) )
+      _cancellation_input( enclosure_name=TestPlaces.enclosures.OUTDOOR ) )
 
    assert result is False

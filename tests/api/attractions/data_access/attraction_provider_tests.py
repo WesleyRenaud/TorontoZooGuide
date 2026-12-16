@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.attractions.data_access.attraction_provider import AttractionProvider
@@ -25,7 +26,7 @@ TIME_10_00 = DateValues.time_key_string( time( 10, 0 ) )
 TIME_11_00 = DateValues.time_key_string( time( 11, 0 ) )
 TIME_16_00 = DateValues.time_key_string( time( 16, 0 ) )
 TIME_17_00 = DateValues.time_key_string( time( 17, 0 ) )
-TUNDRA_TREK = 'Tundra Trek'
+TUNDRA_TREK = TestPlaces.exhibits.TUNDRA_TREK
 WEEKDAYS_ONLY = 'Weekdays only'
 
 ATTRACTION_PROVIDER_SCHEMA = """
@@ -82,7 +83,7 @@ CREATE TABLE AttractionScheduleOverride (
 );
 """
 
-CAROUSEL = 'Conservation Carousel'
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 VISIT_DATE = date( 2026, 6, 15 )
 OTHER_DAY = date( 2026, 12, 25 )
 

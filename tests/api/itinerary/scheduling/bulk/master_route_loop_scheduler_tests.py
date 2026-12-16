@@ -4,6 +4,7 @@ from datetime import time
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -31,12 +32,12 @@ from api.walk_graph.data_access.walk_graph_provider import WalkGraphProvider
 from api.walk_graph.domain.walk_graph import WalkGraph
 from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
-CONSERVATION_CAROUSEL = 'Conservation Carousel'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 FACE_PAINTING = 'Face Painting'
 LATER_TALK = 'Later Talk'
-MASAI_GIRAFFE = 'Masai Giraffe'
+MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE
 MORNING_TALK = 'Morning Talk'
 RED_KANGAROO = 'Red Kangaroo'
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
@@ -77,12 +78,12 @@ AMERICAS_NODE_ID = 'n-americas'
 AFRICA_SAVANNA_LOOP_ID = 'africa_savanna'
 ZEBRA_TALK_LOOP_ID = 'africa_savanna_zebra_talk'
 AMERICAS_TALK_LOOP_ID = 'americas_otter_talk'
-SPLASH_ISLAND = 'Splash Island'
+SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND
 TALK_START_SECONDS = DateValues.time_value_in_seconds( TIME_11_00_AM )
 GIRAFFE_DWELL_SECONDS = 8 * 60
 GIRAFFE_APPROACH_SECONDS = 6 * 60
 AMERICAS_APPROACH_SECONDS = 10 * 60
-KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
+KANGAROO_WALK_THRU = TestPlaces.attractions.KANGAROO_WALK_THRU
 AUSTRALASIA_LOOP_ID = 'australasia'
 ZOOMOBILE_LOOP_ID = 'zoomobile'
 KANGAROO_OPEN_SECONDS = DateValues.time_value_in_seconds( TIME_11_00_AM )
@@ -157,7 +158,7 @@ def _zoomobile_soft_pin() -> AttractionHoursSoftPin:
    return AttractionHoursSoftPin(
       loop_id=ZOOMOBILE_LOOP_ID,
       viewing_spot_index=0,
-      attraction_name='Zoomobile',
+      attraction_name=TestPlaces.transportation.ZOOMMOBILE,
       open_seconds=ZOOMOBILE_OPEN_SECONDS,
       close_seconds=ZOOMOBILE_CLOSE_SECONDS )
 
@@ -170,7 +171,7 @@ def _giraffe_prepared_unit() -> PreparedLoopScheduleUnit:
             ItineraryAnimalRecord(
                species=MASAI_GIRAFFE,
                exhibit=AFRICA_SAVANNA,
-               enclosure_name='Outdoor',
+               enclosure_name=TestPlaces.enclosures.OUTDOOR,
                old_likelihood=None,
                new_likelihood=100 ),
          ],
@@ -232,7 +233,7 @@ def Test_WaitFillerPackEndSeconds_TestInactiveSoftPins_ExpectReservedPackEnd() -
    zoomobile = AttractionHoursSoftPin(
       loop_id='zoomobile',
       viewing_spot_index=0,
-      attraction_name='Zoomobile',
+      attraction_name=TestPlaces.transportation.ZOOMMOBILE,
       open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
    schedule_window = ItineraryScheduleWindow(
@@ -310,7 +311,7 @@ def Test_WaitFillerPackEndSeconds_TestSplashOpenDeadline_ExpectZoomobilePackedBe
    zoomobile = AttractionHoursSoftPin(
       loop_id='zoomobile',
       viewing_spot_index=0,
-      attraction_name='Zoomobile',
+      attraction_name=TestPlaces.transportation.ZOOMMOBILE,
       open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
    schedule_window = ItineraryScheduleWindow(
@@ -377,7 +378,7 @@ def Test_DrainCascadedInactiveSoftPinLoopUnits_TestUnreadyUnit_ExpectNoop() -> N
    zoomobile = AttractionHoursSoftPin(
       loop_id='zoomobile',
       viewing_spot_index=0,
-      attraction_name='Zoomobile',
+      attraction_name=TestPlaces.transportation.ZOOMMOBILE,
       open_seconds=DateValues.time_value_in_seconds( TIME_10_00_AM ),
       close_seconds=DateValues.time_value_in_seconds( TIME_6_00_PM ) )
    schedule_window = ItineraryScheduleWindow(
@@ -825,7 +826,7 @@ def Test_Schedule_TestPersistAbort_ExpectShouldAbortPropagated(
    free_animal = ItineraryAnimalRecord(
       species=MASAI_GIRAFFE,
       exhibit=AFRICA_SAVANNA,
-      enclosure_name='Outdoor',
+      enclosure_name=TestPlaces.enclosures.OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    pinned = PreparedLoopScheduleUnit(
@@ -1215,7 +1216,7 @@ def Test_DrainReadySoftPinLoopUnits_TestPartialProgress_ExpectReplacementKept(
       old_likelihood=None,
       new_likelihood=100 )
    cheetah = ItineraryAnimalRecord(
-      species='Cheetah',
+      species=TestPlaces.animals.CHEETAH,
       exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
@@ -1266,7 +1267,7 @@ def Test_KeepPartialPinnedLoopProgress_TestPartialAnimals_ExpectReplacement(
       old_likelihood=None,
       new_likelihood=100 )
    cheetah = ItineraryAnimalRecord(
-      species='Cheetah',
+      species=TestPlaces.animals.CHEETAH,
       exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
@@ -1565,7 +1566,7 @@ def Test_KeepPartialSoftPinLoopProgress_TestPartialStops_ExpectReplacement(
       old_likelihood=None,
       new_likelihood=100 )
    cheetah = ItineraryAnimalRecord(
-      species='Cheetah',
+      species=TestPlaces.animals.CHEETAH,
       exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
@@ -1700,7 +1701,7 @@ def Test_Schedule_TestWaitFillerFreePackThenCascadeSoftPins_ExpectFreeScheduledA
    free_animal = ItineraryAnimalRecord(
       species=MASAI_GIRAFFE,
       exhibit=AFRICA_SAVANNA,
-      enclosure_name='Outdoor',
+      enclosure_name=TestPlaces.enclosures.OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    kangaroo_animal = ItineraryAnimalRecord(
@@ -1710,7 +1711,7 @@ def Test_Schedule_TestWaitFillerFreePackThenCascadeSoftPins_ExpectFreeScheduledA
       new_likelihood=100 )
    zoomobile_animal = ItineraryAnimalRecord(
       species='Zoomobile Rider',
-      exhibit='Zoomobile',
+      exhibit=TestPlaces.transportation.ZOOMMOBILE,
       old_likelihood=None,
       new_likelihood=100 )
    free_unit = PreparedLoopScheduleUnit(
@@ -1825,7 +1826,7 @@ def Test_Schedule_TestWaitFillerFreePackWithHardPin_ExpectLatePlaceSoftPin(
    free_animal = ItineraryAnimalRecord(
       species=MASAI_GIRAFFE,
       exhibit=AFRICA_SAVANNA,
-      enclosure_name='Outdoor',
+      enclosure_name=TestPlaces.enclosures.OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    kangaroo_animal = ItineraryAnimalRecord(
@@ -2698,7 +2699,7 @@ def Test_DrainReadyPinnedLoopUnits_TestPartialProgress_ExpectCursorAdvanced(
       old_likelihood=None,
       new_likelihood=100 )
    cheetah = ItineraryAnimalRecord(
-      species='Cheetah',
+      species=TestPlaces.animals.CHEETAH,
       exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
@@ -2786,7 +2787,7 @@ def Test_DrainReadySoftPinLoopUnits_TestTransportationApproach_ExpectExitNodeUpd
       monkeypatch: pytest.MonkeyPatch ) -> None:
 
    zoomobile_stop = ItineraryTransportationRecord(
-      transportation='Zoomobile',
+      transportation=TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction=True,
       old_likelihood=None,
       new_likelihood=100 )
@@ -2839,7 +2840,7 @@ def Test_DrainReadySoftPinLoopUnits_TestPartialWithApproach_ExpectExitNodeUpdate
       monkeypatch: pytest.MonkeyPatch ) -> None:
 
    zoomobile_stop = ItineraryTransportationRecord(
-      transportation='Zoomobile',
+      transportation=TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction=True,
       old_likelihood=None,
       new_likelihood=100 )
@@ -2912,7 +2913,7 @@ def Test_KeepPartialPinnedLoopProgress_TestReplacementNone_ExpectFalse(
       old_likelihood=None,
       new_likelihood=100 )
    cheetah = ItineraryAnimalRecord(
-      species='Cheetah',
+      species=TestPlaces.animals.CHEETAH,
       exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
@@ -2944,7 +2945,7 @@ def Test_KeepPartialPinnedLoopProgress_TestUnitMissing_ExpectFalse(
       old_likelihood=None,
       new_likelihood=100 )
    cheetah = ItineraryAnimalRecord(
-      species='Cheetah',
+      species=TestPlaces.animals.CHEETAH,
       exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
@@ -2998,7 +2999,7 @@ def Test_KeepPartialSoftPinLoopProgress_TestReplacementNone_ExpectFalse(
       old_likelihood=None,
       new_likelihood=100 )
    cheetah = ItineraryAnimalRecord(
-      species='Cheetah',
+      species=TestPlaces.animals.CHEETAH,
       exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
@@ -3030,7 +3031,7 @@ def Test_KeepPartialSoftPinLoopProgress_TestUnitMissing_ExpectFalse(
       old_likelihood=None,
       new_likelihood=100 )
    cheetah = ItineraryAnimalRecord(
-      species='Cheetah',
+      species=TestPlaces.animals.CHEETAH,
       exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )
@@ -3407,7 +3408,7 @@ def Test_Schedule_TestFreePackThenDrainHardPin_ExpectMidPackDrain(
    free_animal = ItineraryAnimalRecord(
       species=MASAI_GIRAFFE,
       exhibit=AFRICA_SAVANNA,
-      enclosure_name='Outdoor',
+      enclosure_name=TestPlaces.enclosures.OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    free_unit = PreparedLoopScheduleUnit(

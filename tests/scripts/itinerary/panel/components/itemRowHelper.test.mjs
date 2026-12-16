@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ItemRowHelper } from '../../../../../scripts/itinerary/panel/components/itemRowHelper.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
-const AFRICAN_LION = 'African Lion';
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 
 installDomTestHooks();
 

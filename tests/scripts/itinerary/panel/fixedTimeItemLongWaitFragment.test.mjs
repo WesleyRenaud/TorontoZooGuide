@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { FixedTimeItemLongWaitFragment } from '../../../../scripts/itinerary/panel/fixedTimeItemLongWaitFragment.js';
 import { FixedTimeItemLongWaitMessageBuilder } from '../../../../scripts/itinerary/panel/fixedTimeItemLongWaitMessageBuilder.js';
 import { ItineraryErrorTypes } from '../../../../scripts/itinerary/itineraryErrorTypes.js';
@@ -19,7 +20,7 @@ ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
    suppressedErrorTypes: [],
 });
 
-const talkName = 'Amur Tiger';
+const talkName = TestPlaces.animals.AMUR_TIGER;
 const talkTime = ZooClockTimeHelper.displayString(11, 0);
 const talkLongWaitIssue = {
    type: ItineraryErrorType.FIXED_TIME_ITEM_LONG_WAIT,

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { SelectorControllerFactory } from '../../../../scripts/itinerary/selectors/selectorControllerFactory.js';
 import { ItemButtonName } from '../../../../scripts/shared/itemButtonName.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
@@ -9,7 +10,7 @@ import { createDomNode } from '../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { createLocalStorageMock } from '../../helpers/localStorageMock.mjs';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 async function _renderToggleAria(selectorOptions) {
    const elements = _buildStubElements();

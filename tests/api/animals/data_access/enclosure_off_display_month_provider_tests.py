@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.data_access.enclosure_off_display_month_provider import EnclosureOffDisplayMonthProvider
 from api.animals.domain.enclosure_off_display_month import EnclosureOffDisplayMonth
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
 ENCLOSURE_SCHEMA = """
 CREATE TABLE Enclosure (

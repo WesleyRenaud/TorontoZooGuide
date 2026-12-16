@@ -2,13 +2,15 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
+
 from api.app_string_provider import AppStringProvider
 from api.exhibits.data_access.exhibit_closure_record import ExhibitClosureRecord
 from api.exhibits.status.exhibit_status_builder import ExhibitStatusBuilder
 from api.shared.date_values import DateValues
 
 
-EXHIBIT_NAME = 'Africa Savanna'
+EXHIBIT_NAME = TestPlaces.exhibits.AFRICA_SAVANNA
 CUSTOM_CLOSED_MESSAGE = 'Closed for maintenance.'
 CLOSURE_START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 CLOSURE_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
@@ -121,7 +123,7 @@ def Test_ExhibitNamesClosedOnVisitDate_TestMixedRecords_ExpectActiveExhibitsOnly
       closed_message='',
       is_closed_for_season=False )
    eurasia_closure = ExhibitClosureRecord(
-      exhibit='Eurasia Wilds',
+      exhibit=TestPlaces.exhibits.EURASIA_WILDS,
       closed_start=DateValues.date_key_string( date( 2026, 7, 1 ) ),
       closed_end=DateValues.date_key_string( date( 2026, 7, 31 ) ),
       closed_message='',

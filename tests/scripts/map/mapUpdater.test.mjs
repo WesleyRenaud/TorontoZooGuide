@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ClosedExhibitFragment } from '../../../scripts/map/closedExhibitFragment.js';
 import { DateContext } from '../../../scripts/map/dateContext.js';
 import { FocusRequest } from '../../../scripts/map/focusRequest.js';
@@ -138,7 +139,7 @@ test('Test_CreateMapUpdater_TestUpdateMapLayers_ExpectRenderAndFocus', async () 
       onDateContextChange: (ctx) => dateContexts.push(ctx),
    });
 
-   const focus = { type: ItemType.ANIMAL, row: { species: 'African Lion' } };
+   const focus = { type: ItemType.ANIMAL, row: { species: TestPlaces.animals.AFRICAN_LION } };
    await updater.updateMap('today', null, { focus });
 
    assert.equal(dateContexts.length, Position.SECOND);
@@ -163,7 +164,7 @@ test('Test_CreateMapUpdater_TestTransportationRouteNone_ExpectRouteLayersHidden'
          byType: {
             [ItemType.ANIMAL]: [{ species: STORED_LION, type: ItemType.ANIMAL }],
             [ItemType.TRANSPORTATION_STATION]: [
-               { name: 'Main Zoomobile Station', type: ItemType.TRANSPORTATION_STATION },
+               { name: TestPlaces.transportation.MAIN_ZOOMOBILE_STATION, type: ItemType.TRANSPORTATION_STATION },
             ],
             [ItemType.TRANSPORTATION_ROUTE]: [
                { name: 'summer', type: ItemType.TRANSPORTATION_ROUTE },

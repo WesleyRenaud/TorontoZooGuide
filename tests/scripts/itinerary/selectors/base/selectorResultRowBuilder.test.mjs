@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { SelectorResultRowBuilder } from '../../../../../scripts/itinerary/selectors/base/selectorResultRowBuilder.js';
 import { ItemButtonName } from '../../../../../scripts/shared/itemButtonName.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 installDomTestHooks();
 

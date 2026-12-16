@@ -1,26 +1,27 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { TransportationSequenceItems } from '../../../../../scripts/itinerary/selectors/transportationSelector/transportationSequenceItems.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
-const AFRICA_ZOOMOBILE_STATION = 'Africa Zoomobile Station';
-const CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station';
-const EURASIA_ZOOMOBILE_STATION = 'Eurasia Zoomobile Station';
-const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
+const AFRICA_ZOOMOBILE_STATION = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION;
+const CANADIAN_DOMAIN_ZOOMOBILE_STATION = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION;
+const EURASIA_ZOOMOBILE_STATION = TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION;
+const MAIN_ZOOMOBILE_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION;
 const TIME_10_34_AM = ZooClockTimeHelper.displayString(10, 34);
 const TIME_10_49_AM = ZooClockTimeHelper.displayString(10, 49);
 const TIME_11_04_AM = ZooClockTimeHelper.displayString(11, 4);
 const TIME_9_20_AM = ZooClockTimeHelper.displayString(9, 20);
-const TUNDRA_ZOOMOBILE_STATION = 'Tundra Zoomobile Station';
+const TUNDRA_ZOOMOBILE_STATION = TestPlaces.transportation.TUNDRA_ZOOMOBILE_STATION;
 const firstStart = ZooClockTimeHelper.displayString(9, 0);
 const firstEnd = ZooClockTimeHelper.displayString(9, 30);
 const secondStart = ZooClockTimeHelper.displayString(10, 24);
 const secondEnd = ZooClockTimeHelper.displayString(11, 19);
 
 const DISCONTINUOUS_ZOOMOBILE = {
-   name: 'Zoomobile',
+   name: TestPlaces.transportation.ZOOMMOBILE,
    added_as_attraction: false,
    bulk_transit_evaluated: true,
    start_time: firstStart,
@@ -84,7 +85,7 @@ test('Test_BuildTransportationSequenceItems_TestDiscontinuous_ExpectSplit', () =
 test('Test_ExpandTransportationListItems_TestNoLegs_ExpectUnchanged', () => {
    const transportations = [
       {
-         name: 'Zoomobile',
+         name: TestPlaces.transportation.ZOOMMOBILE,
          added_as_attraction: false,
          bulk_transit_evaluated: true,
          legs: [],

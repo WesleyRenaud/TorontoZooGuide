@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { DayPlannerTimelinePillAppender } from '../../../../../scripts/itinerary/panel/components/dayPlannerTimelinePillAppender.js';
 import { OpenTimelineView } from '../../../../../scripts/itinerary/panel/components/openTimelineView.js';
 import { ScheduledTimelineView } from '../../../../../scripts/itinerary/panel/components/scheduledTimelineView.js';
@@ -10,7 +11,7 @@ import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 const TUNDRA_GRILL = 'Tundra Grill';
 
 function _makeTimelineGridLine() {

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.walk_graph.data_access.map_location_walk_node_provider import MapLocationWalkNodeProvider
@@ -8,7 +9,7 @@ from api.walk_graph.domain.map_location_walk_node import MapLocationWalkNode
 from api.walk_graph.map_location_walk_node_lookup import MapLocationWalkNodeLookup
 
 
-KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
+KANGAROO_WALK_THRU = TestPlaces.attractions.KANGAROO_WALK_THRU
 PENGUIN_MEETING_SPOT = 'Wild Encounter - Penguin Meeting Spot'
 
 PENGUIN_ROW = MapLocationWalkNode(

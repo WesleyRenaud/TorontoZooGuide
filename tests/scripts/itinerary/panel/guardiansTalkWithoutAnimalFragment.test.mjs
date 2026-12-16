@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { GuardiansTalkWithoutAnimalFragment } from '../../../../scripts/itinerary/panel/guardiansTalkWithoutAnimalFragment.js';
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 const SHOULD_NOT_CONFIRM = 'should not confirm';
-const WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo';
+const WESTERN_GREY_KANGAROO = TestPlaces.animals.WESTERN_GREY_KANGAROO;
 
 installDomTestHooks();
 

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.routing.itinerary_fixed_time_stop_builder import ItineraryFixedTimeStopBuilder
 from api.itinerary.routing.itinerary_stop import ItineraryStop
 from api.itinerary.scheduling.core.time_block_builder import TimeBlockBuilder
@@ -12,9 +14,9 @@ from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 FIXED_TIME_STOP = ItineraryStop(
    schedule_item_kind=ScheduleItemKind.WILD_ENCOUNTER,
-   item_key='Masai Giraffe',
+   item_key=TestPlaces.animals.MASAI_GIRAFFE,
    walk_node_ids=( 'n-1001', ),
-   meeting_spot='Wild Encounter - Africa Meeting Spot',
+   meeting_spot=TestPlaces.encounters.WILD_ENCOUNTER_AFRICA_MEETING_SPOT,
    is_fixed_time=True,
    start_time=DateValues.display_time_string( time( 11, 0 ) ),
    end_time=DateValues.display_time_string( time( 11, 45 ) ),
@@ -23,8 +25,8 @@ FIXED_TIME_STOP = ItineraryStop(
 UNSCHEDULED_STOP = ItineraryStop(
    schedule_item_kind=ScheduleItemKind.ANIMAL,
    item_key=ViewingSpotNameKey.wire(
-      species='African Lion',
-      exhibit='Africa Savanna' ),
+      species=TestPlaces.animals.AFRICAN_LION,
+      exhibit=TestPlaces.exhibits.AFRICA_SAVANNA ),
    walk_node_ids=( 'n-1002', ),
    start_time=None,
    end_time=None,

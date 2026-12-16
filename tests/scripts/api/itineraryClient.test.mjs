@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ItineraryClient } from '../../../scripts/api/itineraryClient.js';
 import { mockJsonResponse } from '../helpers/fetchMock.mjs';
 import { ItineraryAdjustmentType } from '../../../scripts/shared/enums/itineraryAdjustmentType.js';
@@ -12,10 +13,10 @@ import { ScheduleItemKind } from '../../../scripts/shared/enums/scheduleItemKind
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 const AFRICAN_LION_AFRICA_SAVANNA = 'African Lion||Africa Savanna';
-const AFRICAN_RAINFOREST = 'African Rainforest';
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST;
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 const DATE_2026_06_20 = VisitDateValidator.isoDateString(2026, 6, 20);
 const TIME_09_00 = ZooClockTimeHelper.timeKeyString(9, 0);

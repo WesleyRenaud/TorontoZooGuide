@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.exhibits.coordinators.exhibit_coordinator import ExhibitCoordinator
@@ -30,8 +31,8 @@ VISIT_MONTH = 'June'
 VISIT_YEAR = 2026
 VISIT_DATE = date( 2026, 6, 15 )
 REGION_NAME = 'Africa'
-EXHIBIT_NAME = 'Africa Savanna'
-ANIMAL_NAME = 'African Lion'
+EXHIBIT_NAME = TestPlaces.exhibits.AFRICA_SAVANNA
+ANIMAL_NAME = TestPlaces.animals.AFRICAN_LION
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Closed for habitat work.'

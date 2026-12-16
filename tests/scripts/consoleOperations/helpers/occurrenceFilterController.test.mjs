@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { OccurrenceFilterController } from '../../../../scripts/consoleOperations/helpers/occurrenceFilterController.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
@@ -25,8 +26,8 @@ test('Test_CreateOccurrenceFilterController_TestSingleTime_ExpectAutoSelect', as
       timeEl,
       autoSelectSingleTime: true,
       getSelectionValues: () => ({
-         talk: 'African Lion',
-         location: 'Africa Savanna',
+         talk: TestPlaces.animals.AFRICAN_LION,
+         location: TestPlaces.exhibits.AFRICA_SAVANNA,
       }),
       isSelectionReady: () => true,
       loadOccurrences: async () => ([

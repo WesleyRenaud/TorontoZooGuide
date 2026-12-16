@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -37,8 +38,8 @@ CREATE TABLE TransportationRouteSchedule (
 TRAIN = 'Zoo Train'
 SUMMER = 'summer'
 WINTER = 'winter'
-MAIN = 'Main Zoomobile Station'
-AFRICA = 'Africa Zoomobile Station'
+MAIN = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+AFRICA = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
 TARGET_DATE = date( 2026, 6, 15 )
 
 

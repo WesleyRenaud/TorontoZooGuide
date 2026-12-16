@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { AssetKeyNormalizer } from '../../../../scripts/assets/assetKeyNormalizer.js';
 import { VisitWindowOverflowView } from '../../../../scripts/itinerary/panel/visitWindowOverflowView.js';
 import { ItemButtonName } from '../../../../scripts/shared/itemButtonName.js';
@@ -13,8 +14,8 @@ import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelpe
 
 
 const talkItem = {
-   name: 'African Lion',
-   location: 'Africa Savanna',
+   name: TestPlaces.animals.AFRICAN_LION,
+   location: TestPlaces.exhibits.AFRICA_SAVANNA,
    item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
    start_time: ZooClockTimeHelper.displayString(10, 0),
    end_time: ZooClockTimeHelper.displayString(10, 30),

@@ -5,6 +5,7 @@ from datetime import time
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.attractions.scheduling.attraction_hours_schedule_adjustment import AttractionHoursScheduleAdjustment
@@ -25,8 +26,8 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.shared.operating_hours import OperatingHours
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
@@ -44,7 +45,7 @@ class CommittedTime( NamedTuple ):
    end_time: str
 
 
-SPLASH_ISLAND = 'Splash Island'
+SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND
 VISIT_DATE = date( 2026, 6, 20 )
 WEEKEND_HOURS = OperatingHours.from_schedule_times( TIME_12_00_PM, TIME_5_00_PM )
 assert WEEKEND_HOURS is not None

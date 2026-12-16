@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.guardians.data_access.meet_the_guardians_talk_record import MeetTheGuardiansTalkRecord
 from api.guardians.domain.guardians_talk_builder import GuardiansTalkBuilder
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 ZEBRA_TALK = 'Zebra Talk'
 
 STATION_COORD = 0.0

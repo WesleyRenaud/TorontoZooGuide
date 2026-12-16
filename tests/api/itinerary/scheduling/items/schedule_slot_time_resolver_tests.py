@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.saved_itinerary import SavedItinerary
@@ -18,8 +19,8 @@ from api.shared.calendar_dates import DateValues
 from api.shared.duration_values import DurationValues
 from api.shared.enums import ItineraryErrorType, Position
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )

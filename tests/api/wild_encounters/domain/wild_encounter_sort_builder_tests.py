@@ -2,11 +2,13 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.models.wild_encounter import WildEncounter
 from api.shared.date_values import DateValues
 from api.wild_encounters.domain.wild_encounter_sort_builder import WildEncounterSortBuilder
 
-GIRAFFE_FEEDING = 'Giraffe Feeding'
+GIRAFFE_FEEDING = TestPlaces.encounters.GIRAFFE_FEEDING
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 
 def Test_SortByNameAndStartTime_TestMixedNamesAndTimes_ExpectSortedList() -> None:

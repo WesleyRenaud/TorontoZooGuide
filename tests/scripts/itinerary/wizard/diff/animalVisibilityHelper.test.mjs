@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { AnimalVisibilityHelper } from '../../../../../scripts/itinerary/wizard/diff/animalVisibilityHelper.js';
 
-const AFRICAN_LION = 'African Lion';
-const AMUR_TIGER = 'Amur Tiger';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
 
 test('Test_GetAnimalLikelihood_TestPercent_ExpectFraction', () => {
    const likelihoodPercent = 50;

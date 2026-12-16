@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { CoordinateEditingStore } from '../../../scripts/markers/coordinateEditingStore.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { LikelihoodScale } from '../../../scripts/likelihood/likelihoodScale.js';
@@ -8,7 +9,7 @@ import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 installDomTestHooks();
 
@@ -55,7 +56,7 @@ test('Test_GetMarkerItemName_TestName_ExpectName', () => {
 
 
 test('Test_GetMarkerItemName_TestSpecies_ExpectSpecies', () => {
-   const species = 'Amur Tiger';
+   const species = TestPlaces.animals.AMUR_TIGER;
 
    const itemName = CoordinateEditingStore.getMarkerItemName({ species });
 

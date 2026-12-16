@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.guardians.data_access.guardians_talk_animal_provider import GuardiansTalkAnimalProvider
 from api.shared.enums.position import Position
 
-AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
 PROVIDER_SCHEMA = """
 CREATE TABLE GuardiansTalkAnimal (
@@ -20,9 +21,9 @@ CREATE TABLE GuardiansTalkAnimal (
 );
 """
 
-PENGUIN_TALK = 'African Penguin'
-GORILLA_TALK = 'Western Lowland Gorilla'
-LION_TALK = 'African Lion'
+PENGUIN_TALK = TestPlaces.animals.AFRICAN_PENGUIN
+GORILLA_TALK = TestPlaces.animals.WESTERN_LOWLAND_GORILLA
+LION_TALK = TestPlaces.animals.AFRICAN_LION
 
 
 @pytest.fixture
@@ -46,14 +47,14 @@ def guardians_talk_animal_provider_conn() -> sqlite3.Connection:
             AFRICA_SAVANNA,
             PENGUIN_TALK,
             AFRICA_SAVANNA,
-            'Outdoor',
+            TestPlaces.enclosures.OUTDOOR,
          ),
          (
             GORILLA_TALK,
             AFRICAN_RAINFOREST_PAVILION,
             GORILLA_TALK,
             AFRICAN_RAINFOREST_PAVILION,
-            'Indoor',
+            TestPlaces.enclosures.INDOOR,
          ),
          (
             LION_TALK,
@@ -90,7 +91,7 @@ def Test_FetchAnimalLinks_TestPenguinTalk_ExpectOutdoorEnclosure(
 
    assert len( links ) == 1
    assert links[ Position.FIRST ].species == PENGUIN_TALK
-   assert links[ Position.FIRST ].enclosure_name == 'Outdoor'
+   assert links[ Position.FIRST ].enclosure_name == TestPlaces.enclosures.OUTDOOR
 
 
 def Test_FetchAnimalLinks_TestGorillaTalk_ExpectIndoorEnclosure(
@@ -101,7 +102,7 @@ def Test_FetchAnimalLinks_TestGorillaTalk_ExpectIndoorEnclosure(
 
    assert len( links ) == 1
    assert links[ Position.FIRST ].species == GORILLA_TALK
-   assert links[ Position.FIRST ].enclosure_name == 'Indoor'
+   assert links[ Position.FIRST ].enclosure_name == TestPlaces.enclosures.INDOOR
 
 
 def Test_FetchAnimalLinks_TestLionTalk_ExpectNullEnclosure(

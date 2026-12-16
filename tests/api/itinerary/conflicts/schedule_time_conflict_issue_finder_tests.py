@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.conflicts.schedule_time_conflict_issue_finder import ScheduleTimeConflictIssueFinder
 from api.itinerary.results.itinerary_result_reason import ItineraryResultReason
 from api.itinerary.results.itinerary_save_issue_item import ItinerarySaveIssueItem
@@ -10,10 +12,10 @@ from api.models.wild_encounter_diff import WildEncounterDiff
 from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType, Position
 
-AFRICAN_LION = 'African Lion'
-AFRICAN_RAINFOREST = 'African Rainforest'
-AFRICA_SAVANNA = 'Africa Savanna'
-GREVY_S_ZEBRA = "Grevy's Zebra"
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+GREVY_S_ZEBRA = TestPlaces.animals.GREVYS_ZEBRA
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
 TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
@@ -22,8 +24,8 @@ TIME_1_45_PM = DateValues.display_time_string( time( 13, 45 ) )
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
 TIME_2_45_PM = DateValues.display_time_string( time( 14, 45 ) )
-WILD_ENCOUNTER_AFRICA_MEETING_SPOT = 'Wild Encounter - Africa Meeting Spot'
-WILD_ENCOUNTER_EURASIA_MEETING_SPOT = 'Wild Encounter - Eurasia Meeting Spot'
+WILD_ENCOUNTER_AFRICA_MEETING_SPOT = TestPlaces.encounters.WILD_ENCOUNTER_AFRICA_MEETING_SPOT
+WILD_ENCOUNTER_EURASIA_MEETING_SPOT = TestPlaces.encounters.WILD_ENCOUNTER_EURASIA_MEETING_SPOT
 
 def Test_ScheduleTimeRange_TestInvalidEndBeforeStart_ExpectNone() -> None:
    talk = GuardiansTalkDiff(
@@ -162,7 +164,7 @@ def Test_Find_TestPartialTalkEncounterOverlap_ExpectConflictIssue() -> None:
       end_time=TIME_2_00_PM,
       location=AFRICA_SAVANNA )
    encounter = WildEncounterDiff(
-      name='Grizzly Bear',
+      name=TestPlaces.animals.GRIZZLY_BEAR,
       is_deleted=False,
       start_time=TIME_1_00_PM,
       end_time=TIME_1_45_PM,
@@ -186,7 +188,7 @@ def Test_Find_TestTurtleTalkRhinoEncounterAt1400_ExpectConflictIssue() -> None:
       is_deleted=False,
       start_time=TIME_2_00_PM,
       end_time=TIME_2_30_PM,
-      location='African Rainforest Pavilion' )
+      location=TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION )
    encounter = WildEncounterDiff(
       name='Guardians of White Rhinos',
       is_deleted=False,

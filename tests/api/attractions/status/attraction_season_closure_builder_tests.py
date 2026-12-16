@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import datetime
 
+from api_test_support.test_places import TestPlaces
+
 from api.app_string_provider import AppStringProvider
 from api.attractions.data_access.attraction_closure_record import AttractionClosureRecord
 from api.attractions.status.attraction_season_closure_builder import AttractionSeasonClosureBuilder
@@ -10,7 +12,7 @@ from api.shared.date_values import DateValues
 
 DATE_2027_04_01 = DateValues.date_key_string( date( 2027, 4, 1 ) )
 
-ATTRACTION_NAME = 'Conservation Carousel'
+ATTRACTION_NAME = TestPlaces.attractions.CONSERVATION_CAROUSEL
 CUSTOM_MESSAGE = 'Closed until the ride reopens in spring.'
 START_DATE = DateValues.date_key_string( date( 2026, 11, 2 ) )
 VISIT_DATE = date( 2026, 11, 2 )

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { AssetKeyNormalizer } from '../../../../../scripts/assets/assetKeyNormalizer.js';
 import { ScheduledOccurrencePresenter } from '../../../../../scripts/itinerary/scheduledOccurrencePresenter.js';
 import { ScheduledOccurrenceTimeModel } from '../../../../../scripts/itinerary/scheduledOccurrenceTimeModel.js';
@@ -10,7 +11,7 @@ import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHe
 
 
 const talkRow = {
-   name: 'Amur Tiger',
+   name: TestPlaces.animals.AMUR_TIGER,
    location: 'Eurasia',
    start_time: ZooClockTimeHelper.displayString(11, 0),
    end_time: ZooClockTimeHelper.displayString(11, 20),

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ApiClientHelper } from '../../../scripts/api/apiClientHelper.js';
 
-
 test('Test_BuildJsonRequestOptions_TestPayload_ExpectPostJson', () => {
-   const name = 'African Lion';
+   const name = TestPlaces.animals.AFRICAN_LION;
    const data = { name };
 
    const options = ApiClientHelper.buildJsonRequestOptions(data);

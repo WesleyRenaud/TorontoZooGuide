@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.data_access.animal_viewing_alert_provider import AnimalViewingAlertProvider
@@ -13,8 +14,8 @@ DATE_2026_07_01 = DateValues.date_key_string( date( 2026, 7, 1 ) )
 DATE_2026_07_15 = DateValues.date_key_string( date( 2026, 7, 15 ) )
 UPDATED_ALERT = 'Updated alert.'
 
-SPECIES = 'Amur Tiger'
-EXHIBIT = 'Eurasia Wilds'
+SPECIES = TestPlaces.animals.AMUR_TIGER
+EXHIBIT = TestPlaces.exhibits.EURASIA_WILDS
 ALERT_START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 ALERT_END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'May be difficult to spot.'

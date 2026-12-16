@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -10,12 +11,12 @@ from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 from api.walk_graph.master_route_provider import MasterRouteProvider
 from api.walk_graph.viewing_spot_walk_node_id_resolver import ViewingSpotWalkNodeIdResolver
 
-AFRICA_SAVANNA = 'Africa Savanna'
-INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
-MARABOU_STORK = 'Marabou Stork'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+INDO_MALAYA_OUTDOOR = TestPlaces.exhibits.INDO_MALAYA_OUTDOOR
+MARABOU_STORK = TestPlaces.animals.MARABOU_STORK
 SAVANNA_OVERLOOK = 'Savanna Overlook'
 
-PAVILION = 'African Rainforest Pavilion'
+PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
 
 ENTRANCE_NODE_ID = 'n-1'
 CHEETAH_NODE_ID = 'n-cheetah'
@@ -61,17 +62,17 @@ VULTURE_PAVILION = _animal_record(
    enclosure_name=SAVANNA_OVERLOOK,
 )
 LION = _animal_record(
-   species='African Lion',
+   species=TestPlaces.animals.AFRICAN_LION,
    exhibit=AFRICA_SAVANNA,
 )
 CHEETAH = _animal_record(
-   species='Cheetah',
+   species=TestPlaces.animals.CHEETAH,
    exhibit=INDO_MALAYA_OUTDOOR,
 )
 PENGUIN = _animal_record(
-   species='African Penguin',
+   species=TestPlaces.animals.AFRICAN_PENGUIN,
    exhibit=AFRICA_SAVANNA,
-   enclosure_name='Outdoor',
+   enclosure_name=TestPlaces.enclosures.OUTDOOR,
 )
 
 
@@ -123,7 +124,7 @@ def stub_bulk_schedule_walk_order_dependencies(
       'resolve',
       lambda species, exhibit, enclosure_name=None: (
          CHEETAH_NODE_ID
-         if species == 'Cheetah' and exhibit == INDO_MALAYA_OUTDOOR
+         if species == TestPlaces.animals.CHEETAH and exhibit == INDO_MALAYA_OUTDOOR
          else None ) )
 
 
@@ -132,7 +133,7 @@ def Test_RepresentativeWalkNodeId_TestClosestViewingSpot_ExpectNearestNode(
    result = BulkScheduleWalkOrderBuilder.representative_walk_node_id(
       TEST_GRAPH,
       ENTRANCE_NODE_ID,
-      'Cheetah',
+      TestPlaces.animals.CHEETAH,
       INDO_MALAYA_OUTDOOR )
 
    assert result == CHEETAH_NODE_ID

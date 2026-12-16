@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.schedule_itinerary_item_provider import ScheduleItineraryItemProvider
@@ -57,9 +58,9 @@ CREATE TABLE ItineraryWildEncounter (
 );
 """
 
-CAROUSEL = 'Conservation Carousel'
-LION_SPECIES = 'African Lion'
-LION_EXHIBIT = 'Africa Savanna'
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
+LION_SPECIES = TestPlaces.animals.AFRICAN_LION
+LION_EXHIBIT = TestPlaces.exhibits.AFRICA_SAVANNA
 
 
 @pytest.fixture
@@ -92,7 +93,7 @@ def schedule_item_conn() -> sqlite3.Connection:
 
 def Test_InsertItineraryAnimalSchedule_TestNewAnimal_ExpectInserted(
       schedule_item_conn: sqlite3.Connection ) -> None:
-   species = 'Cheetah'
+   species = TestPlaces.animals.CHEETAH
    exhibit = LION_EXHIBIT
    start_time = DateValues.display_time_string( time( 10, 0 ) )
    duration_minutes = 8

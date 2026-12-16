@@ -7,6 +7,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -25,11 +26,11 @@ DATE_2026_11_16 = DateValues.date_key_string( date( 2026, 11, 16 ) )
 DATE_2026_12_24 = DateValues.date_key_string( date( 2026, 12, 24 ) )
 DATE_2026_12_26 = DateValues.date_key_string( date( 2026, 12, 26 ) )
 DATE_2026_12_31 = DateValues.date_key_string( date( 2026, 12, 31 ) )
-KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
+KANGAROO_WALK_THRU = TestPlaces.attractions.KANGAROO_WALK_THRU
 OPEN_DAILY = 'Open Daily'
 OPEN_WEEKENDS_HOLIDAYS = 'Open Weekends & Holidays'
 SET_THE_ATTRACTION_HOURS = 'Set the attraction hours'
-SPLASH = 'Splash Island'
+SPLASH = TestPlaces.attractions.SPLASH_ISLAND
 STRONG_10_00AM_4_30PM_STRONG = '<strong>10:00am - 4:30pm</strong>'
 STRONG_WEATHER_PERMITTING_STRONG = '<strong>Weather Permitting</strong>'
 STRONG_WEEKDAYS_10_00AM_4_00PM_WEEKENDS_HOLIDAYS_1 = '<strong>Weekdays: 10:00am - 4:00pm Weekends/Holidays: 10:00am - 5:30pm</strong>'
@@ -79,7 +80,7 @@ class CheckResult( NamedTuple ):
    output: str
 
 
-ZOOM = 'Zoomobile'
+ZOOM = TestPlaces.transportation.ZOOMMOBILE
 TODAY = date( 2026, 11, 9 )
 SCHEMA = """
 CREATE TABLE Attraction (
@@ -198,7 +199,7 @@ def _check(
 
 HOURS_DAY = date( 2026, 9, 1 )
 SEASON_END = DateValues.date_key_string( date( 2026, 10, 31 ) )
-ZOOM = 'Zoomobile'
+ZOOM = TestPlaces.transportation.ZOOMMOBILE
 SPLASH = SPLASH
 GREENHOUSE = 'Greenhouse'
 DAILY = [ 1, 1, 1, 1, 1, 1, 1 ]
@@ -398,7 +399,7 @@ def Test_CheckSchedules_TestWeekendHolidayMismatch_ExpectNoEnd(
       monkeypatch,
       _page( [
          PageCard( 'https://www.torontozoo.com/tickets/zoomobile', ZOOM, OPEN_WEEKENDS_HOLIDAYS ),
-         PageCard( 'https://www.torontozoo.com/tz/kidszoo', 'Kids Zoo', OPEN_DAILY ),
+         PageCard( 'https://www.torontozoo.com/tz/kidszoo', TestPlaces.exhibits.KIDS_ZOO, OPEN_DAILY ),
          PageCard( 'https://www.torontozoo.com/tz/splash', SPLASH, CLOSED_FOR_THE_SEASON ),
       ] ),
    )
@@ -692,7 +693,7 @@ def Test_CheckSchedules_TestTourDescription_ExpectWeekendHours(
       tmp_path: Path,
       monkeypatch: pytest.MonkeyPatch,
       capsys: pytest.CaptureFixture[ str ] ) -> None:
-   carousel = 'Conservation Carousel'
+   carousel = TestPlaces.attractions.CONSERVATION_CAROUSEL
    database = tmp_path / 'animals.db'
    _write_hours(
       database,

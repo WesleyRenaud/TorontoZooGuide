@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.guardians.data_access.meet_the_guardians_talk_provider import MeetTheGuardiansTalkProvider
@@ -20,11 +21,11 @@ CREATE TABLE MeetTheGuardiansTalk (
 );
 """
 
-PENGUIN_TALK = 'African Penguin'
-GORILLA_TALK = 'Western Lowland Gorilla'
-LION_TALK = 'African Lion'
-SAVANNA = 'Africa Savanna'
-RAINFOREST = 'African Rainforest Pavilion'
+PENGUIN_TALK = TestPlaces.animals.AFRICAN_PENGUIN
+GORILLA_TALK = TestPlaces.animals.WESTERN_LOWLAND_GORILLA
+LION_TALK = TestPlaces.animals.AFRICAN_LION
+SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
 
 
 @pytest.fixture
@@ -178,9 +179,9 @@ def Test_FetchGuardiansTalkNamesAtLocation_TestMatchingLocation_ExpectNames(
 
 def Test_FetchGuardiansTalkNamesAtLocation_TestSameTalkName_ExpectEnclosureNames(
       meet_the_guardians_talk_provider_conn: sqlite3.Connection ) -> None:
-   talk_name = 'Masai Giraffe'
-   giraffe_house = 'Giraffe House'
-   outdoor = 'Outdoor'
+   talk_name = TestPlaces.animals.MASAI_GIRAFFE
+   giraffe_house = TestPlaces.exhibits.GIRAFFE_HOUSE
+   outdoor = TestPlaces.enclosures.OUTDOOR
 
    _insert_talk(
       meet_the_guardians_talk_provider_conn,

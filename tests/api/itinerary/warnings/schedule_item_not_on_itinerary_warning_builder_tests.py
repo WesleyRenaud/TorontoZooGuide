@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
@@ -16,8 +17,8 @@ from api.shared.date_values import DateValues
 from api.shared.enums import Position
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
-AFRICA_SAVANNA = 'Africa Savanna'
-INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+INDO_MALAYA_OUTDOOR = TestPlaces.exhibits.INDO_MALAYA_OUTDOOR
 
 SAVED = SavedItinerary(
    date_value=DateValues.date_key_string( date( 2026, 6, 15 ) ),
@@ -25,20 +26,20 @@ SAVED = SavedItinerary(
    departure_time=DateValues.display_time_string( time( 17, 0 ) ),
    animal_rows=[
       ItineraryAnimalRecord(
-         species='African Lion',
+         species=TestPlaces.animals.AFRICAN_LION,
          exhibit=AFRICA_SAVANNA,
          old_likelihood=None,
          new_likelihood=100 ),
       ItineraryAnimalRecord(
-         species='African Penguin',
+         species=TestPlaces.animals.AFRICAN_PENGUIN,
          exhibit=AFRICA_SAVANNA,
-         enclosure_name='Outdoor',
+         enclosure_name=TestPlaces.enclosures.OUTDOOR,
          old_likelihood=None,
          new_likelihood=100 ),
    ],
    attraction_rows=[
       ItineraryAttractionRecord(
-         attraction='Conservation Carousel',
+         attraction=TestPlaces.attractions.CONSERVATION_CAROUSEL,
          old_likelihood=None,
          new_likelihood=100 ),
    ],
@@ -79,7 +80,7 @@ def Test_SavedItineraryHasScheduleItem_TestAnimalWithEnclosure_ExpectTrue() -> N
 
 
 def Test_SavedItineraryHasScheduleItem_TestMissingAnimal_ExpectFalse() -> None:
-   key = ViewingSpotNameKey( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR )
+   key = ViewingSpotNameKey( species=TestPlaces.animals.CHEETAH, exhibit=INDO_MALAYA_OUTDOOR )
 
    found = ScheduleItemNotOnItineraryWarningBuilder.saved_itinerary_has_schedule_item(
       SAVED,
@@ -101,7 +102,7 @@ def Test_SavedItineraryHasScheduleItem_TestAttraction_ExpectTrue() -> None:
 
 def Test_IsRequired_TestConfirming_ExpectFalse(
       stub_no_suppressed_status: None ) -> None:
-   key = ViewingSpotNameKey( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR )
+   key = ViewingSpotNameKey( species=TestPlaces.animals.CHEETAH, exhibit=INDO_MALAYA_OUTDOOR )
    confirming_schedule_item_not_on_itinerary = True
 
    required = ScheduleItemNotOnItineraryWarningBuilder.is_required(
@@ -115,7 +116,7 @@ def Test_IsRequired_TestConfirming_ExpectFalse(
 
 def Test_IsRequired_TestMissingItem_ExpectTrue(
       stub_no_suppressed_status: None ) -> None:
-   key = ViewingSpotNameKey( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR )
+   key = ViewingSpotNameKey( species=TestPlaces.animals.CHEETAH, exhibit=INDO_MALAYA_OUTDOOR )
    confirming_schedule_item_not_on_itinerary = False
 
    required = ScheduleItemNotOnItineraryWarningBuilder.is_required(

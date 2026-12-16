@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { AnimalDisplayFormatter } from '../../../scripts/animals/animalDisplayFormatter.js';
 import { TimelineLayoutConstants } from '../../../scripts/shared/timelineLayoutConstants.js';
 
-const MARABOU_STORK = 'Marabou Stork';
+const MARABOU_STORK = TestPlaces.animals.MARABOU_STORK;
 
 test('Test_FormatSpeciesEnclosureLine_TestNullEnclosure_ExpectSpeciesOnly', () => {
    const species = MARABOU_STORK;

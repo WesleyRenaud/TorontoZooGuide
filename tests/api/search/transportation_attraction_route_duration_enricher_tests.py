@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.models.attraction import Attraction
@@ -24,7 +25,7 @@ def Test_EnrichForVisit_TestTransportationAttraction_ExpectRouteDurationMinutes(
          transportation: str,
          target_date: date,
    ) -> int | None:
-      assert transportation == 'Zoomobile'
+      assert transportation == TestPlaces.transportation.ZOOMMOBILE
       assert target_date == VISIT_DATE
       return ROUTE_DURATION_MINUTES
 
@@ -33,9 +34,9 @@ def Test_EnrichForVisit_TestTransportationAttraction_ExpectRouteDurationMinutes(
       minutes )
 
    zoomobile = Attraction(
-      name='Zoomobile',
+      name=TestPlaces.transportation.ZOOMMOBILE,
       free_with_admission=True,
-      description='Zoomobile',
+      description=TestPlaces.transportation.ZOOMMOBILE,
       info_link='https://example.com',
       hyperlink_text=LEARN_MORE,
       x_coord=1.0,
@@ -62,7 +63,7 @@ def Test_Enrich_TestTransportationAttraction_ExpectRouteDurationMinutes(
          transportation: str,
          target_date: date,
    ) -> int | None:
-      assert transportation == 'Zoomobile'
+      assert transportation == TestPlaces.transportation.ZOOMMOBILE
       assert target_date == VISIT_DATE
       return ROUTE_DURATION_MINUTES
 
@@ -71,9 +72,9 @@ def Test_Enrich_TestTransportationAttraction_ExpectRouteDurationMinutes(
       minutes )
 
    zoomobile = Attraction(
-      name='Zoomobile',
+      name=TestPlaces.transportation.ZOOMMOBILE,
       free_with_admission=True,
-      description='Zoomobile',
+      description=TestPlaces.transportation.ZOOMMOBILE,
       info_link='https://example.com',
       hyperlink_text=LEARN_MORE,
       x_coord=1.0,
@@ -81,7 +82,7 @@ def Test_Enrich_TestTransportationAttraction_ExpectRouteDurationMinutes(
       region='Africa',
       is_also_transportation=True )
    carousel = Attraction(
-      name='Conservation Carousel',
+      name=TestPlaces.attractions.CONSERVATION_CAROUSEL,
       free_with_admission=True,
       description='Carousel',
       info_link='https://example.com',

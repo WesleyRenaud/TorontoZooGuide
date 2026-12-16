@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.shared.text_values import TextValues
 
 POLAR_BEAR = 'polar bear'
 
 def Test_NormalizeForMatching_TestMixedCaseAndWhitespace_ExpectLowercaseTrimmed() -> None:
-   name = 'African Lion'
+   name = TestPlaces.animals.AFRICAN_LION
    value = f'  { name }  '
 
    normalized = TextValues.normalize_for_matching( value )

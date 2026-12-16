@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { GuardiansTalkLinkedAnimalOpener } from '../../../../scripts/guardians/guardiansTalkLinkedAnimalOpener.js';
 import { ItineraryItemFormatter } from '../../../../scripts/itinerary/panel/itineraryItemFormatter.js';
 import { ItemRowDescriptionHelper } from '../../../../scripts/itinerary/panel/components/itemRowDescriptionHelper.js';
@@ -39,23 +40,23 @@ import {
 } from '../../helpers/panelRowsTestSetup.mjs';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 const AFRICAN_LION_2 = ' african lion ';
-const AFRICAN_RAINFOREST = 'African Rainforest';
-const AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion';
+const AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST;
+const AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION;
 const AFRICAN_RAINFOREST_WILD_ENCOUNTER = 'African Rainforest Wild Encounter';
-const AFRICA_SAVANNA = 'Africa Savanna';
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
 const AFTERNOON_ATTRACTION = 'Afternoon Attraction';
-const AMUR_TIGER = 'Amur Tiger';
-const CANADIAN_DOMAIN = 'Canadian Domain';
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
+const CANADIAN_DOMAIN = TestPlaces.exhibits.CANADIAN_DOMAIN;
 const CAROUSELS_ARE_TIMELESS_AND_FUN_FOR_ALL_AGES = 'Carousels are timeless and fun for all ages!';
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 const EARLY_ANIMAL = 'Early Animal';
-const EURASIA_WILDS = 'Eurasia Wilds';
+const EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS;
 const GIANT_PANDA = 'Giant Panda';
-const INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor';
+const INDO_MALAYA_OUTDOOR = TestPlaces.exhibits.INDO_MALAYA_OUTDOOR;
 const LATE_ANIMAL = 'Late Animal';
-const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
+const MAIN_ZOOMOBILE_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION;
 const MORNING_ATTRACTION = 'Morning Attraction';
 const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
 const TIME_11_00 = ZooClockTimeHelper.timeKeyString(11, 0);
@@ -65,8 +66,8 @@ const TIME_1_30_PM = ZooClockTimeHelper.displayString(13, 30);
 const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
 const TIME_9_40_AM = ZooClockTimeHelper.displayString(9, 40);
 const TIME_9_45_AM = ZooClockTimeHelper.displayString(9, 45);
-const WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla';
-const WILD_ENCOUNTER_AFRICA_MEETING_SPOT = 'Wild Encounter - Africa Meeting Spot';
+const WESTERN_LOWLAND_GORILLA = TestPlaces.animals.WESTERN_LOWLAND_GORILLA;
+const WILD_ENCOUNTER_AFRICA_MEETING_SPOT = TestPlaces.encounters.WILD_ENCOUNTER_AFRICA_MEETING_SPOT;
 const ZOO_SHUTTLE = 'Zoo Shuttle';
 
 function _captureNamedRowConfig(methodName, items, options) {
@@ -179,7 +180,7 @@ test('Test_BuildAnimalRows_TestConfig_ExpectRowPropsWired', () => {
 
 test('Test_BuildAnimalRows_TestTransportationOnlyAnimals_ExpectOmitted', () => {
    const lion = { species: AFRICAN_LION };
-   const giraffe = { species: 'Masai Giraffe', added_by_transportation: true };
+   const giraffe = { species: TestPlaces.animals.MASAI_GIRAFFE, added_by_transportation: true };
 
    const { captured } = _captureNamedRowConfig('buildAnimalRows', [lion, giraffe]);
 

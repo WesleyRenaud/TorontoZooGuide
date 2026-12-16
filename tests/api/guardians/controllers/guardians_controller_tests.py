@@ -8,6 +8,7 @@ from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
 from api_test_support.post_handler import response_json
 from api_test_support.stub_guardians_coordinator import StubGuardiansCoordinator
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api import database_connection_provider as connection
@@ -30,8 +31,8 @@ TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_3_00_PM = DateValues.display_time_string( time( 15, 0 ) )
 
-TALK_NAME = 'African Lion'
-TALK_LOCATION = 'Africa Savanna'
+TALK_NAME = TestPlaces.animals.AFRICAN_LION
+TALK_LOCATION = TestPlaces.exhibits.AFRICA_SAVANNA
 VISIT_MONTH = 'June'
 VISIT_DAY = 15
 VISIT_YEAR = 2026

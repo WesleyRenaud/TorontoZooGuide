@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { NamedItems } from '../../../../scripts/consoleOperations/options/namedItems.js';
 
 
@@ -14,7 +15,7 @@ test('Test_GetOptionItemName_TestString_ExpectName', () => {
 
 
 test('Test_GetOptionItemName_TestObject_ExpectName', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const item = { name };
 
    const optionName = NamedItems.getOptionItemName(item);

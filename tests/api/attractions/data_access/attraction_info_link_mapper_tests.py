@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 from api_test_support.sqlite_row import make_row
+from api_test_support.test_places import TestPlaces
 
 from api.attractions.data_access.attraction_info_link_mapper import AttractionInfoLinkMapper
 from api.attractions.domain.attraction_info_link import AttractionInfoLink
 
 
-NAME = 'Splash Island'
+NAME = TestPlaces.attractions.SPLASH_ISLAND
 INFO_LINK = 'https://www.torontozoo.com/tz/splash'
 
 

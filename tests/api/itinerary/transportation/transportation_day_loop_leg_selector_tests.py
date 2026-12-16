@@ -1,19 +1,21 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.transportation.transportation_day_loop import TransportationDayLoop
 from api.itinerary.transportation.transportation_day_loop_leg_selector import TransportationDayLoopLegSelector
 from api.itinerary.transportation.transportation_route_leg_segment import TransportationRouteLegSegment
 from api.shared.enums.position import Position
 
 
-MAIN = 'Main Zoomobile Station'
-CANADA = 'Canadian Domain Zoomobile Station'
-AFRICA = 'Africa Zoomobile Station'
-TUNDRA = 'Tundra Zoomobile Station'
-EURASIA = 'Eurasia Zoomobile Station'
+MAIN = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
+AFRICA = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
+TUNDRA = TestPlaces.transportation.TUNDRA_ZOOMOBILE_STATION
+EURASIA = TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION
 
 DAY_LOOP = TransportationDayLoop(
-   transportation='Zoomobile',
+   transportation=TestPlaces.transportation.ZOOMMOBILE,
    route='summer',
    main_station=MAIN,
    legs=[
@@ -66,7 +68,7 @@ def Test_Select_TestBrokenGraph_ExpectEmpty() -> None:
    from_station = CANADA
    to_station = AFRICA
    broken = TransportationDayLoop(
-      transportation='Zoomobile',
+      transportation=TestPlaces.transportation.ZOOMMOBILE,
       route='broken',
       main_station=MAIN,
       legs=[
@@ -85,7 +87,7 @@ def Test_Select_TestWrapPastEndWithoutTarget_ExpectEmpty() -> None:
    from_station = MAIN
    to_station = TUNDRA
    partial = TransportationDayLoop(
-      transportation='Zoomobile',
+      transportation=TestPlaces.transportation.ZOOMMOBILE,
       route='partial',
       main_station=MAIN,
       legs=[

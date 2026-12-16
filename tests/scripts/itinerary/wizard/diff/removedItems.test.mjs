@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { RemovedItems } from '../../../../../scripts/itinerary/wizard/diff/removedItems.js';
 
-const LION_TALK = 'Lion Talk';
+const LION_TALK = TestPlaces.talks.LION_TALK;
 
 test('Test_FindRemovedItemsByField_TestMissingFromValidated_ExpectRemoved', () => {
-   const carousel = { name: 'Conservation Carousel' };
-   const zoomobile = { name: 'Zoomobile' };
+   const carousel = { name: TestPlaces.attractions.CONSERVATION_CAROUSEL };
+   const zoomobile = { name: TestPlaces.transportation.ZOOMMOBILE };
    const blank = { name: '' };
    const field = 'name';
    const previousItems = [carousel, zoomobile, blank];
@@ -36,7 +37,7 @@ test('Test_MergeRemovedItems_TestBackendOnly_ExpectBackend', () => {
 
 
 test('Test_MergeRemovedItems_TestInferredOnly_ExpectInferred', () => {
-   const inferred = [{ name: 'Masai Giraffe' }];
+   const inferred = [{ name: TestPlaces.animals.MASAI_GIRAFFE }];
    const field = 'name';
 
    const merged = RemovedItems.mergeRemovedItems(null, inferred, [], field);

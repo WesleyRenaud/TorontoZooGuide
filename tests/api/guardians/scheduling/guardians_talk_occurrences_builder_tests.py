@@ -6,6 +6,7 @@ from datetime import date
 from datetime import time
 
 from api_test_support.frozen_datetime import patch_database_today
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.guardians.data_access.guardians_talk_cancellation_record import GuardiansTalkCancellationRecord
@@ -14,8 +15,8 @@ from api.guardians.data_access.guardians_talk_schedule_record import GuardiansTa
 from api.guardians.scheduling.guardians_talk_occurrences_builder import GuardiansTalkOccurrencesBuilder
 from api.shared.date_values import DateValues
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 DATE_2026_06_16 = DateValues.date_key_string( date( 2026, 6, 16 ) )
 DATE_2026_06_21 = DateValues.date_key_string( date( 2026, 6, 21 ) )

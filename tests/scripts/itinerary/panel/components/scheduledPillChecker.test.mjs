@@ -2,16 +2,17 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { makeScheduledItem } from '../../../helpers/scheduledPillTestSetup.mjs';
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ScheduledPillChecker } from '../../../../../scripts/itinerary/panel/components/scheduledPillChecker.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineLayoutConstants.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 import { Strings } from '../../../../../scripts/strings.js';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 const LAKE_MALAWI_CICHLID = 'Lake Malawi Cichlid';
 const MARABOU_STORK_SAVANNA_OVERLOOK = 'Marabou Stork • Savanna Overlook';
-const MASAI_GIRAFFE = 'Masai Giraffe';
+const MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE;
 const TIME_10_00 = ZooClockTimeHelper.timeKeyString(10, 0);
 const TIME_9_30 = '9:30';
 
@@ -78,7 +79,7 @@ test('Test_GetScheduledPillVisualBand_TestClusteredSummary_ExpectSpan', () => {
    const band = ScheduledPillChecker.getScheduledPillVisualBand({
       summaryItems: [
          makeScheduledItem('Capybara', firstStart, durationMinutes, firstStart),
-         makeScheduledItem('Cheetah', secondStart, durationMinutes, firstStart),
+         makeScheduledItem(TestPlaces.animals.CHEETAH, secondStart, durationMinutes, firstStart),
       ],
    });
 
@@ -127,7 +128,7 @@ test('Test_FormatScheduledPillGroupLabel_TestTwoAnimals_ExpectCounted', () => {
    const firstLabel = AFRICAN_LION;
    const items = [
       { label: firstLabel },
-      { label: 'Cheetah' },
+      { label: TestPlaces.animals.CHEETAH },
    ];
 
    const groupLabel = ScheduledPillChecker.formatScheduledPillGroupLabel(items);
@@ -180,7 +181,7 @@ test('Test_FormatScheduledPillGroupLabel_TestEmpty_ExpectBlank', () => {
 
 test('Test_SortScheduledItemsForGroupDisplay_TestMaxDuration_ExpectOrdered', () => {
    const giraffe = { label: MASAI_GIRAFFE, maximumDuration: TimelineLayoutConstants.TIMELINE_SLOT_MINUTES };
-   const panda = { label: 'Red Panda', maximumDuration: 8 };
+   const panda = { label: TestPlaces.animals.RED_PANDA, maximumDuration: 8 };
    const cichlid = { label: LAKE_MALAWI_CICHLID, maximumDuration: 2 };
    const items = [cichlid, giraffe, panda];
 

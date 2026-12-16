@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
+
 from api.giftshops.data_access.gift_shop_closure_record import GiftShopClosureRecord
 from api.giftshops.data_access.gift_shop_record import GiftShopRecord
 from api.giftshops.data_access.gift_shop_schedule_override_record import GiftShopScheduleOverrideRecord
@@ -16,7 +18,7 @@ from api.shared.peak_months import PeakMonths
 DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
 THE_ZOOTIQUE_IS_CLOSED_FOR_THE_SEASON = 'The Zootique is closed for the season.'
 
-GIFT_SHOP_NAME = 'Zootique'
+GIFT_SHOP_NAME = TestPlaces.gift_shops.ZOOTIQUE
 OTHER_GIFT_SHOP_NAME = 'Courtyard Kiosk'
 CUSTOM_CLOSED_MESSAGE = 'Closed for testing.'
 CLOSURE_OVERRIDE_MESSAGE = 'Closed this weekend.'

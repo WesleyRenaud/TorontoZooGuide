@@ -1,18 +1,19 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ScheduleItemWithoutAnimalFragment } from '../../../../scripts/itinerary/panel/scheduleItemWithoutAnimalFragment.js';
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const AFRICAN_LION = 'African Lion';
-const KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const KANGAROO_WALK_THRU = TestPlaces.attractions.KANGAROO_WALK_THRU;
 const SHOULD_NOT_CONFIRM = 'should not confirm';
-const SPLASH_ISLAND = 'Splash Island';
+const SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND;
 const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
-const WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo';
+const WESTERN_GREY_KANGAROO = TestPlaces.animals.WESTERN_GREY_KANGAROO;
 
 installDomTestHooks();
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { makeScheduledItem } from '../../../helpers/scheduledPillTestSetup.mjs';
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ScheduledPillChecker } from '../../../../../scripts/itinerary/panel/components/scheduledPillChecker.js';
 import { ScheduledPillLayoutHelper } from '../../../../../scripts/itinerary/panel/components/scheduledPillLayoutHelper.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
@@ -10,12 +11,12 @@ import { TimelineLayoutConstants } from '../../../../../scripts/shared/timelineL
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 import { Strings } from '../../../../../scripts/strings.js';
 
-const AFRICAN_LION = 'African Lion';
-const AMUR_TIGER = 'Amur Tiger';
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
-const GRIZZLY_BEAR = 'Grizzly Bear';
-const RED_PANDA = 'Red Panda';
-const SNOW_LEOPARD = 'Snow Leopard';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
+const GRIZZLY_BEAR = TestPlaces.animals.GRIZZLY_BEAR;
+const RED_PANDA = TestPlaces.animals.RED_PANDA;
+const SNOW_LEOPARD = TestPlaces.animals.SNOW_LEOPARD;
 const TIME_10_00 = ZooClockTimeHelper.timeKeyString(10, 0);
 const TIME_9_30 = '9:30';
 
@@ -54,7 +55,7 @@ test('Test_ClusterShortScheduledItemsForDisplay_TestShortVisits_ExpectGrouped', 
 
    const clusteredItems = ScheduledPillLayoutHelper.clusterShortScheduledItemsForDisplay([
       makeScheduledItem(capybara, startMinutes, 2, startMinutes),
-      makeScheduledItem('Cheetah', startMinutes + 2, 2, startMinutes),
+      makeScheduledItem(TestPlaces.animals.CHEETAH, startMinutes + 2, 2, startMinutes),
       makeScheduledItem(panda, startMinutes + 12, 2, startMinutes),
    ], minDisplayMinutes);
 
@@ -69,7 +70,7 @@ test('Test_ClusterShortScheduledItemsForDisplay_TestShortVisits_ExpectGrouped', 
 
 test('Test_ClusterShortScheduledItemsForDisplay_TestUnderMin_ExpectPullsNext', () => {
    const startMinutes = _minutes(TIME_9_30);
-   const cheetah = 'Cheetah';
+   const cheetah = TestPlaces.animals.CHEETAH;
    const rhino = 'Greater One-Horned Rhinoceros';
 
    const clusteredItems = ScheduledPillLayoutHelper.clusterShortScheduledItemsForDisplay([
@@ -91,7 +92,7 @@ test('Test_ClusterShortScheduledItemsForDisplay_TestReadableVisits_ExpectSeparat
    const startMinutes = _minutes(TIME_9_30);
    const durationMinutes = TimelineLayoutConstants.TIMELINE_SLOT_MINUTES;
    const capybara = 'Capybara';
-   const cheetah = 'Cheetah';
+   const cheetah = TestPlaces.animals.CHEETAH;
    const panda = RED_PANDA;
 
    const clusteredItems = ScheduledPillLayoutHelper.clusterShortScheduledItemsForDisplay([
@@ -110,7 +111,7 @@ test('Test_ClusterShortScheduledItemsForDisplay_TestReadableVisits_ExpectSeparat
 test('Test_ClusterShortScheduledItemsForDisplay_TestMaxDuration_ExpectOrdered', () => {
    const startMinutes = _minutes(TIME_9_30);
    const minDisplayMinutes = 8;
-   const giraffe = 'Masai Giraffe';
+   const giraffe = TestPlaces.animals.MASAI_GIRAFFE;
    const cichlid = 'Lake Malawi Cichlid';
 
    const clusteredItems = ScheduledPillLayoutHelper.clusterShortScheduledItemsForDisplay([

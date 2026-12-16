@@ -5,6 +5,7 @@ from datetime import time
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
@@ -28,9 +29,9 @@ from api.shared.enums import ItineraryEventType
 from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
-CONSERVATION_CAROUSEL = 'Conservation Carousel'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 STATION_A = 'Station A'
 STATION_B = 'Station B'
@@ -445,7 +446,7 @@ def Test_Apply_TestAnimalKey_ExpectDeleteAnimalCalled(
    key = ViewingSpotNameKey(
       species=AFRICAN_LION,
       exhibit=AFRICA_SAVANNA,
-      enclosure_name='Outdoor' )
+      enclosure_name=TestPlaces.enclosures.OUTDOOR )
    monkeypatch.setattr(
       RemoveItineraryItemProvider,
       'delete_itinerary_animal',

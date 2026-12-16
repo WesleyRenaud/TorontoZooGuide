@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { MarkerBuilder } from '../../../scripts/markers/markerBuilder.js';
 import { MarkerHelper } from '../../../scripts/markers/markerHelper.js';
 import { MarkerHoverFormatter } from '../../../scripts/markers/markerHoverFormatter.js';
@@ -17,7 +18,7 @@ test('Test_CreateMarkerElement_TestGroup_ExpectPositionedMarker', () => {
    const originalVisual = MarkerHelper.applyMarkerVisual;
    const originalCreateElement = document.createElement;
    const visualCalls = [];
-   const hoverText = 'African Lion';
+   const hoverText = TestPlaces.animals.AFRICAN_LION;
    const x = 12.5;
    const y = 40;
 

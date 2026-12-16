@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { GuardiansTalkLocationFilter } from '../../../../../scripts/consoleOperations/guardiansTalks/controllers/guardiansTalkLocationFilter.js';
 import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOperationsClient.js';
 import { ConsoleDropdownPopulator } from '../../../../../scripts/consoleOperations/options/consoleDropdownPopulator.js';
@@ -10,11 +11,11 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const GIRAFFE_HOUSE = 'Giraffe House';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const GIRAFFE_HOUSE = TestPlaces.exhibits.GIRAFFE_HOUSE;
 const GREATER_ONE_HORNED_RHINOCEROS = 'Greater One-Horned Rhinoceros';
-const MASAI_GIRAFFE = 'Masai Giraffe';
+const MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE;
 
 installDomTestHooks();
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { DayPlannerScheduleController } from '../../../../scripts/itinerary/panel/dayPlannerScheduleController.js';
 import { DayPlannerTimelineRenderer } from '../../../../scripts/itinerary/panel/dayPlannerTimelineRenderer.js';
 import { DayPlannerTimelineView } from '../../../../scripts/itinerary/panel/components/dayPlannerTimelineView.js';
@@ -16,7 +17,7 @@ import {
    installPanelRowsTestHooks,
 } from '../../helpers/panelRowsTestSetup.mjs';
 
-const AFRICA_SAVANNA = 'Africa Savanna';
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
 const FRONT_COURTYARD = 'Front Courtyard';
 const MORNINGS_IN_MALAYSIA = 'Mornings in Malaysia';
 const TIME_09_00 = ZooClockTimeHelper.timeKeyString(9, 0);
@@ -528,7 +529,7 @@ test('Test_TimelineSlotRowHeightFraction_TestNull_ExpectOne', () => {
 
 
 test('Test_NormalizeAnimal_TestWhitespace_ExpectTrimmed', () => {
-   const species = 'African Lion';
+   const species = TestPlaces.animals.AFRICAN_LION;
    const exhibit = AFRICA_SAVANNA;
    const likelihoodBefore = '0.9';
    const likelihoodAfter = '60';

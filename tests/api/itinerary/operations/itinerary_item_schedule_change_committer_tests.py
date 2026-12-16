@@ -6,6 +6,7 @@ from datetime import time
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
@@ -26,12 +27,12 @@ from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType, Position
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
-AUSTRALASIA_OUTDOOR = 'Australasia Outdoor'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+AUSTRALASIA_OUTDOOR = TestPlaces.exhibits.AUSTRALASIA_OUTDOOR
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
-KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
+KANGAROO_WALK_THRU = TestPlaces.attractions.KANGAROO_WALK_THRU
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_15_AM = DateValues.display_time_string( time( 10, 15 ) )
 TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
@@ -40,7 +41,7 @@ TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 TIME_9_50_AM = DateValues.display_time_string( time( 9, 50 ) )
-WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo'
+WESTERN_GREY_KANGAROO = TestPlaces.animals.WESTERN_GREY_KANGAROO
 
 class ClearedLabels( NamedTuple ):
    cleared: list[ str ]
@@ -54,7 +55,7 @@ class _RestoredGuestScheduleState:
 
 
 CHEETAH_KEY = ViewingSpotNameKey(
-   species='Cheetah',
+   species=TestPlaces.animals.CHEETAH,
    exhibit=AFRICA_SAVANNA,
 )
 
@@ -63,7 +64,7 @@ KANGAROO_WALK_THRU_KEY = AttractionScheduleItemKey(
 )
 
 ZEBRA_TALK_KEY = GuardiansTalkScheduleItemKey(
-   name="Grevy's Zebra",
+   name=TestPlaces.animals.GREVYS_ZEBRA,
    start_time=DateValues.display_time_string( time( 14, 0 ) ),
 )
 
@@ -77,7 +78,7 @@ FULLY_SCHEDULED_ITINERARY = ItineraryBuilder.build(
          start_time=TIME_10_00_AM,
          end_time=TIME_10_15_AM ),
       Animal(
-         species='Cheetah',
+         species=TestPlaces.animals.CHEETAH,
          exhibit=AFRICA_SAVANNA,
          start_time=TIME_10_30_AM,
          end_time=TIME_10_45_AM ),
@@ -101,7 +102,7 @@ INCOMPLETE_ITINERARY = ItineraryBuilder.build(
          start_time=TIME_10_00_AM,
          end_time=TIME_10_15_AM ),
       Animal(
-         species='Cheetah',
+         species=TestPlaces.animals.CHEETAH,
          exhibit=AFRICA_SAVANNA ),
    ],
    attractions=[],

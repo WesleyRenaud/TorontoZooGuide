@@ -4,6 +4,7 @@ from datetime import date
 from pathlib import Path
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.app_string_provider import AppStringProvider
@@ -18,18 +19,18 @@ DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
 TODAY = date( 2026, 11, 8 )
 YESTERDAY = DateValues.date_key_string( date( 2026, 11, 7 ) )
 STILL_OFF = DateValues.date_key_string( date( 2026, 11, 20 ) )
-GORILLA = 'Western Lowland Gorilla'
-ORANGUTAN = 'Sumatran Orangutan'
+GORILLA = TestPlaces.animals.WESTERN_LOWLAND_GORILLA
+ORANGUTAN = TestPlaces.animals.SUMATRAN_ORANGUTAN
 PYTHON = 'Reticulated Python'
 BONYTONGUE = 'Malayan Bonytongue'
 BARB = 'Red-Lined Torpedo Barb'
 BETTONG = 'Brush-Tailed Bettong'
-STORK = 'Marabou Stork'
+STORK = TestPlaces.animals.MARABOU_STORK
 TAPIR = 'Malayan Tapir'
-RAINFOREST = 'African Rainforest Pavilion'
-INDO_MALAYA = 'Indo-Malaya Pavilion'
-AUSTRALASIA = 'Australasia Pavilion'
-AFRICA = 'Africa Savanna'
+RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
+INDO_MALAYA = TestPlaces.exhibits.INDO_MALAYA_PAVILION
+AUSTRALASIA = TestPlaces.exhibits.AUSTRALASIA_PAVILION
+AFRICA = TestPlaces.exhibits.AFRICA_SAVANNA
 CLOSURE = 'Indoor Orangutan Habitat Closure'
 CLOSURE_START = DateValues.date_key_string( date( 2026, 5, 13 ) )
 SCHEMA = """
@@ -54,11 +55,11 @@ def _database( path: Path ) -> None:
    connection.executescript( SCHEMA )
    rows = (
       ( GORILLA, RAINFOREST, 'Habitat', DATE_2026_11_01, STILL_OFF, 0, None, None ),
-      ( ORANGUTAN, INDO_MALAYA, 'Indoor', CLOSURE_START, STILL_OFF, 0, CLOSURE, CLOSURE_START ),
+      ( ORANGUTAN, INDO_MALAYA, TestPlaces.enclosures.INDOOR, CLOSURE_START, STILL_OFF, 0, CLOSURE, CLOSURE_START ),
       ( PYTHON, INDO_MALAYA, 'Reptiles', CLOSURE_START, STILL_OFF, 0, CLOSURE, CLOSURE_START ),
       ( BONYTONGUE, INDO_MALAYA, 'Aquarium', CLOSURE_START, STILL_OFF, 0, CLOSURE, CLOSURE_START ),
       ( BARB, INDO_MALAYA, 'Stream', CLOSURE_START, STILL_OFF, 0, CLOSURE, CLOSURE_START ),
-      ( BETTONG, AUSTRALASIA, 'Outdoor', DateValues.date_key_string( date( 2026, 11, 8 ) ), DateValues.date_key_string( date( 2026, 11, 15 ) ), 0, None, None ),
+      ( BETTONG, AUSTRALASIA, TestPlaces.enclosures.OUTDOOR, DateValues.date_key_string( date( 2026, 11, 8 ) ), DateValues.date_key_string( date( 2026, 11, 15 ) ), 0, None, None ),
       ( STORK, AFRICA, 'Savanna', DATE_2026_11_01, DateValues.date_key_string( date( 2026, 11, 30 ) ), 1, None, None ),
       ( TAPIR, INDO_MALAYA, 'Habitat', DATE_2026_11_01, YESTERDAY, 0, None, None ),
    )

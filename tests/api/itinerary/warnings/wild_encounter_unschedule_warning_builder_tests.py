@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.saved_itinerary import SavedItinerary
 from api.itinerary.data_access.validated_itinerary import ValidatedItinerary
@@ -15,7 +17,7 @@ TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
-RAINFOREST_ENCOUNTER = 'African Rainforest'
+RAINFOREST_ENCOUNTER = TestPlaces.exhibits.AFRICAN_RAINFOREST
 
 
 def _saved() -> SavedItinerary:
@@ -27,8 +29,8 @@ def _saved() -> SavedItinerary:
       departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
-            exhibit='Africa Savanna',
+            species=TestPlaces.animals.AFRICAN_LION,
+            exhibit=TestPlaces.exhibits.AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
             start_time=start_time,

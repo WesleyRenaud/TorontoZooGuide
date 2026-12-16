@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { NewTabLink } from '../../../scripts/shared/newTabLink.js';
 import { FormatString } from '../../../scripts/strings/formatString.js';
 import { Strings } from '../../../scripts/strings.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 const href = 'https://example.test/info';
-const text = 'Conservation Carousel';
+const text = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 
 installDomTestHooks();
 

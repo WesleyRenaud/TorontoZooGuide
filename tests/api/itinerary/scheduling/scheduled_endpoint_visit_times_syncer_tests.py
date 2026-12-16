@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
@@ -18,8 +19,8 @@ from api.shared.duration_values import DurationValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_11_08_AM = DateValues.display_time_string( time( 11, 8 ) )
 TIME_11_40_AM = DateValues.display_time_string( time( 11, 40 ) )
@@ -81,7 +82,7 @@ def _talk_only_itinerary(
       guardians_talks=[
          GuardiansTalk(
             name='Turtle Talk',
-            location='Americas Pavilion',
+            location=TestPlaces.exhibits.AMERICAS_PAVILION,
             x_coord=0,
             y_coord=0,
             start_time=LION_START,
@@ -104,7 +105,7 @@ def _wild_encounter_only_itinerary() -> Itinerary:
       guardians_talks=[],
       wild_encounters=[
          WildEncounter(
-            name='African Rainforest',
+            name=TestPlaces.exhibits.AFRICAN_RAINFOREST,
             meeting_spot='Rainforest Gate',
             link='african-rainforest',
             x_coord=0,
@@ -128,7 +129,7 @@ def _two_animal_itinerary() -> Itinerary:
             start_time=LION_START,
             end_time=LION_END ),
          Animal(
-            species='Cheetah',
+            species=TestPlaces.animals.CHEETAH,
             exhibit=AFRICA_SAVANNA,
             start_time=TIME_11_00_AM,
             end_time=TIME_11_08_AM ),
@@ -175,7 +176,7 @@ def _partially_scheduled_itinerary() -> Itinerary:
             start_time=DateValues.display_time_string( time( 9, 23 ) ),
             end_time=DateValues.display_time_string( time( 9, 31 ) ) ),
          Animal(
-            species='Cheetah',
+            species=TestPlaces.animals.CHEETAH,
             exhibit=AFRICA_SAVANNA ),
       ],
       attractions=[],

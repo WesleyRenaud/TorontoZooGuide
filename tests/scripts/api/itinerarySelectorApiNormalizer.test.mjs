@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ItinerarySelectorApiNormalizer } from '../../../scripts/api/itinerarySelectorApiNormalizer.js';
 
 
 test('Test_NormalizeRegion_TestExhibits_ExpectTrimmedNames', () => {
    const name = 'Americas';
    const mayanTemple = 'Mayan Temple';
-   const australasiaPavilion = 'Australasia Pavilion';
+   const australasiaPavilion = TestPlaces.exhibits.AUSTRALASIA_PAVILION;
    const region = {
       name: `  ${name}  `,
       exhibits: [`  ${mayanTemple}  `, '', `  ${australasiaPavilion}  `],

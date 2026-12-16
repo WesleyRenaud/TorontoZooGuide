@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -48,7 +49,7 @@ def database( path: Path ) -> None:
    connection.executescript( SCHEMA )
    connection.executemany(
       'INSERT INTO TransportationRoute ( TRANSPORTATION, ROUTE ) VALUES ( ?, ? )',
-      [ ( 'Zoomobile', 'summer' ), ( 'Zoomobile', 'winter' ) ],
+      [ ( TestPlaces.transportation.ZOOMMOBILE, 'summer' ), ( TestPlaces.transportation.ZOOMMOBILE, 'winter' ) ],
    )
    connection.commit()
    connection.close()

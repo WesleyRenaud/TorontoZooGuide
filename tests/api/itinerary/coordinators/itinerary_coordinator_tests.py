@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.conflicts.visit_window_overflow_change_applier import VisitWindowOverflowChangeApplier
@@ -50,9 +51,9 @@ ARRIVAL_TIME = DateValues.display_time_string( time( 10, 0 ) )
 DEPARTURE_TIME = DateValues.display_time_string( time( 16, 0 ) )
 WARNING_TYPE = 'arrivalDepartureTooClose'
 VISIT_DATE_TEMP = 22.0
-LION_SPECIES = 'African Lion'
-LION_EXHIBIT = 'Africa Savanna'
-CAROUSEL = 'Conservation Carousel'
+LION_SPECIES = TestPlaces.animals.AFRICAN_LION
+LION_EXHIBIT = TestPlaces.exhibits.AFRICA_SAVANNA
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 
 ITINERARY = Itinerary(
    date=ITINERARY_DATE,

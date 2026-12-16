@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.pavilions.data_access.pavilion_provider import PavilionProvider
@@ -16,8 +17,8 @@ CREATE TABLE Pavilion (
 );
 """
 
-AFRICAN_RAINFOREST = 'African Rainforest Pavilion'
-AMERICAS = 'Americas Pavilion'
+AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
+AMERICAS = TestPlaces.exhibits.AMERICAS_PAVILION
 
 @pytest.fixture
 def pavilion_provider_conn() -> sqlite3.Connection:

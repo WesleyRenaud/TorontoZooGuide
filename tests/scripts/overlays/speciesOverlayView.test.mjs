@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { DetailImageBuilder } from '../../../scripts/assets/detailImageBuilder.js';
 import { SpeciesOverlayView } from '../../../scripts/overlays/speciesOverlayView.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
-const AFRICA_SAVANNA = 'Africa Savanna';
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
 
 function _allText(node) {
    return [
@@ -35,7 +36,7 @@ installDomTestHooks();
 
 
 test('Test_BuildSpeciesContent_TestPopulatedAnimal_ExpectSections', () => {
-   const species = 'African Lion';
+   const species = TestPlaces.animals.AFRICAN_LION;
    const latinName = 'Panthera leo';
    const exhibit = AFRICA_SAVANNA;
    const identification = 'Large cat with a mane';
@@ -68,7 +69,7 @@ test('Test_BuildSpeciesContent_TestPopulatedAnimal_ExpectSections', () => {
 
 
 test('Test_BuildSpeciesContent_TestBlankFields_ExpectOmitted', () => {
-   const species = 'African Penguin';
+   const species = TestPlaces.animals.AFRICAN_PENGUIN;
    const exhibit = AFRICA_SAVANNA;
 
    const fragment = SpeciesOverlayView.buildSpeciesContent({

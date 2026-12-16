@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { CreateSpeciesLinkTitleHelper } from '../../../scripts/animals/createSpeciesLinkTitleHelper.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
-
 
 function _createLinkElement() {
    const classes = new Set();
@@ -37,7 +37,7 @@ function _createLinkElement() {
 
 
 test('Test_ApplyLinkDataset_TestValues_ExpectDatasetWritten', () => {
-   const species = 'African Lion';
+   const species = TestPlaces.animals.AFRICAN_LION;
    const element = _createLinkElement();
 
    CreateSpeciesLinkTitleHelper.applyLinkDataset(element, {

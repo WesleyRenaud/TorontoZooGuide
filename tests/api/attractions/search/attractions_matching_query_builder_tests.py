@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.attractions.search.attractions_matching_query_builder import AttractionsMatchingQueryBuilder
 from api.models.attraction import Attraction
 
 
-CAROUSEL_NAME = 'Conservation Carousel'
-ZOOMOBILE_NAME = 'Zoomobile'
+CAROUSEL_NAME = TestPlaces.attractions.CONSERVATION_CAROUSEL
+ZOOMOBILE_NAME = TestPlaces.transportation.ZOOMMOBILE
 SEARCH_QUERY = 'carousel'
 
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
@@ -26,8 +27,8 @@ from api.walk_graph.representative_walk_node_resolver import RepresentativeWalkN
 from api.walk_graph.shortest_path_calculator import ShortestPathCalculator
 from api.walk_graph.viewing_walk_node_id_resolver import ViewingWalkNodeIdResolver
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
 VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 20 ) )
 ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
@@ -85,8 +86,8 @@ TEST_GRAPH: WalkGraph = {
 UNSCHEDULED_LION = Animal(
    species=AFRICAN_LION,
    exhibit=AFRICA_SAVANNA,
-   enclosure_name='Outdoor',
-   enclosure_type='Outdoor',
+   enclosure_name=TestPlaces.enclosures.OUTDOOR,
+   enclosure_type=TestPlaces.enclosures.OUTDOOR,
    x_coord=10.0,
    y_coord=0.0,
 )
@@ -94,8 +95,8 @@ UNSCHEDULED_LION = Animal(
 SCHEDULED_LION = Animal(
    species=AFRICAN_LION,
    exhibit=AFRICA_SAVANNA,
-   enclosure_name='Outdoor',
-   enclosure_type='Outdoor',
+   enclosure_name=TestPlaces.enclosures.OUTDOOR,
+   enclosure_type=TestPlaces.enclosures.OUTDOOR,
    x_coord=10.0,
    y_coord=0.0,
    start_time=ONBOARD_TIME,
@@ -247,7 +248,7 @@ def Test_Build_TestUnresolvedAnchorNode_ExpectSkipped(
       item_key=ViewingSpotNameKey.wire(
          species='Missing',
          exhibit='Exhibit',
-         enclosure_name='Outdoor' ),
+         enclosure_name=TestPlaces.enclosures.OUTDOOR ),
       walk_node_ids=[],
       start_time=ONBOARD_TIME,
       end_time=ANIMAL_START_TIME )
@@ -345,7 +346,7 @@ def Test_ResolveWalkRouteAnchorNodeId_TestMultiNodeNonAnimal_ExpectRepresentativ
          resolved_walk_node_ids[ Position.FIRST ] ) )
    anchor = WalkRouteAnchor(
       schedule_item_kind=ScheduleItemKind.ATTRACTION,
-      item_key='Splash Island',
+      item_key=TestPlaces.attractions.SPLASH_ISLAND,
       walk_node_ids=walk_node_ids,
       start_time=SCHEDULED_LION.start_time,
       end_time=SCHEDULED_LION.end_time )

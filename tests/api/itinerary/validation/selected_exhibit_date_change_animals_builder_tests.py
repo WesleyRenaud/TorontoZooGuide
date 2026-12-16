@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
@@ -13,16 +14,16 @@ from api.shared.constants import Constants
 from api.shared.enums.position import Position
 
 
-AFRICA_SAVANNA = 'Africa Savanna'
-AMERICAS = 'Americas Outdoor Mayan Temple Ruins'
-AFRICAN_LION = 'African Lion'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+AMERICAS = TestPlaces.exhibits.AMERICAS_OUTDOOR_MAYAN_TEMPLE_RUINS
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
 SPOTTED_HYENA = 'Spotted Hyena'
 CAPYBARA = 'Capybara'
 WHITE_RHINOCEROS = 'White Rhinoceros'
 RIVER_HIPPOPOTAMUS = 'River Hippopotamus'
-AFRICAN_PENGUIN = 'African Penguin'
-OUTDOOR_ENCLOSURE = 'Outdoor'
-INDOOR_ENCLOSURE = 'Indoor'
+AFRICAN_PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN
+OUTDOOR_ENCLOSURE = TestPlaces.enclosures.OUTDOOR
+INDOOR_ENCLOSURE = TestPlaces.enclosures.INDOOR
 JANUARY_15 = date( 2026, 1, 15 )
 JUNE_15 = date( 2026, 6, 15 )
 OCTOBER_17 = date( 2026, 10, 17 )

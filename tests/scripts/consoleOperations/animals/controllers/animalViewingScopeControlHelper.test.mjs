@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { AnimalViewingScopeControlHelper } from '../../../../../scripts/consoleOperations/animals/controllers/animalViewingScopeControlHelper.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
@@ -81,7 +82,7 @@ test('Test_PopulateOptions_TestSingleEnclosure_ExpectFieldHidden', () => {
 
 
 test('Test_PopulateOptions_TestSingleClosedAmongMany_ExpectFieldVisible', () => {
-   const indoor = 'Indoor';
+   const indoor = TestPlaces.enclosures.INDOOR;
    const { fieldEl, gridEl } = _createFieldGrid();
 
    AnimalViewingScopeControlHelper.populateOptions(gridEl, [

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
+
 from api.attractions.data_access.attraction_closure_record import AttractionClosureRecord
 from api.attractions.domain.attraction_info_link import AttractionInfoLink
 from api.attractions.domain.seasonal_attraction import SeasonalAttraction
@@ -9,9 +11,9 @@ from api.attractions.domain.seasonal_attraction_builder import SeasonalAttractio
 from api.shared.date_values import DateValues
 
 GORILLA_CLIMB = 'Gorilla Climb'
-KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
+KANGAROO_WALK_THRU = TestPlaces.attractions.KANGAROO_WALK_THRU
 
-SPLASH = 'Splash Island'
+SPLASH = TestPlaces.attractions.SPLASH_ISLAND
 LINK = 'https://www.torontozoo.com/tz/splash'
 
 

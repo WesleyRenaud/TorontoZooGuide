@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.data_access.animal_off_display_exhibit_name_provider import AnimalOffDisplayExhibitNameProvider
@@ -13,11 +14,11 @@ DATE_2026_09_30 = DateValues.date_key_string( date( 2026, 9, 30 ) )
 DATE_2026_10_01 = DateValues.date_key_string( date( 2026, 10, 1 ) )
 
 TODAY = DateValues.date_key_string( date( 2026, 9, 16 ) )
-LION = 'African Lion'
-TIGER = 'Amur Tiger'
+LION = TestPlaces.animals.AFRICAN_LION
+TIGER = TestPlaces.animals.AMUR_TIGER
 GIRAFFE = 'Giraffe'
-SAVANNA = 'Africa Savanna'
-EURASIA = 'Eurasia Wilds'
+SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+EURASIA = TestPlaces.exhibits.EURASIA_WILDS
 
 ANIMAL_STATUS_SCHEMA = """
 CREATE TABLE AnimalStatus (

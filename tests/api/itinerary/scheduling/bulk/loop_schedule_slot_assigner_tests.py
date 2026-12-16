@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -17,10 +18,10 @@ from api.shared.enums.position import Position
 from api.shared.operating_hours import OperatingHours
 from api.types import Types
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
-INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
-SPLASH_ISLAND = 'Splash Island'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+INDO_MALAYA_OUTDOOR = TestPlaces.exhibits.INDO_MALAYA_OUTDOOR
+SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
@@ -81,7 +82,7 @@ def _seconds( schedule_time: str | None ) -> int:
 def Test_AssignContiguous_TestInterStopTravel_ExpectGapsBetweenSlots() -> None:
    stops = [
       _timed_stop(
-         species='Cheetah',
+         species=TestPlaces.animals.CHEETAH,
          exhibit=INDO_MALAYA_OUTDOOR,
          duration_seconds=300,
          travel_before_seconds=0 ),
@@ -104,7 +105,7 @@ def Test_AssignContiguous_TestInterStopTravel_ExpectGapsBetweenSlots() -> None:
 def Test_AssignContiguous_TestNoTravel_ExpectFlushSlots() -> None:
    stops = [
       _timed_stop(
-         species='Cheetah',
+         species=TestPlaces.animals.CHEETAH,
          exhibit=INDO_MALAYA_OUTDOOR,
          duration_seconds=300,
          travel_before_seconds=0 ),
@@ -131,9 +132,9 @@ def Test_AssignContiguous_TestZeroTravel_ExpectFlushBehavior() -> None:
          duration_seconds=480,
          travel_before_seconds=0 ),
       _timed_stop(
-         species='African Penguin',
+         species=TestPlaces.animals.AFRICAN_PENGUIN,
          exhibit=AFRICA_SAVANNA,
-         enclosure_name='Outdoor',
+         enclosure_name=TestPlaces.enclosures.OUTDOOR,
          duration_seconds=420,
          travel_before_seconds=0 ),
    ]
@@ -149,7 +150,7 @@ def Test_AssignContiguous_TestZeroTravel_ExpectFlushBehavior() -> None:
 def Test_AssignContiguousEndingBy_TestDeadline_ExpectBackwardPackedSlots() -> None:
    stops = [
       _timed_stop(
-         species='Cheetah',
+         species=TestPlaces.animals.CHEETAH,
          exhibit=INDO_MALAYA_OUTDOOR,
          duration_seconds=300,
          travel_before_seconds=0 ),
@@ -227,9 +228,9 @@ def Test_AssignContiguous_TestWarthogBeforeGiraffe_ExpectEndBeforeStart() -> Non
          duration_seconds=300,
          travel_before_seconds=0 ),
       _timed_stop(
-         species='Masai Giraffe',
+         species=TestPlaces.animals.MASAI_GIRAFFE,
          exhibit=AFRICA_SAVANNA,
-         enclosure_name='Outdoor',
+         enclosure_name=TestPlaces.enclosures.OUTDOOR,
          duration_seconds=480,
          travel_before_seconds=120 ),
    ]
@@ -283,7 +284,7 @@ def Test_DurationSecondsForStop_TestUnscheduledAnimal_ExpectDefaultDuration(
 
 def Test_PrepareStops_TestInterStopTravelAndDurations_ExpectTimedStops(
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   first = _animal_record( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR )
+   first = _animal_record( species=TestPlaces.animals.CHEETAH, exhibit=INDO_MALAYA_OUTDOOR )
    second = _animal_record( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA )
    duration_by_stop = {
       id( first ): 300,
@@ -317,7 +318,7 @@ def Test_PrepareStops_TestInterStopTravelAndDurations_ExpectTimedStops(
 
 def Test_PrepareStops_TestMissingDuration_ExpectNone(
       monkeypatch: pytest.MonkeyPatch ) -> None:
-   animal = _animal_record( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR )
+   animal = _animal_record( species=TestPlaces.animals.CHEETAH, exhibit=INDO_MALAYA_OUTDOOR )
 
    monkeypatch.setattr(
       'api.itinerary.scheduling.bulk.loop_schedule_slot_assigner.LoopUnitTravelTimeCalculator.inter_stop_seconds',
@@ -356,7 +357,7 @@ def Test_DefaultDurationSecondsForStop_TestAttraction_ExpectAttractionDefault(
 def Test_DefaultDurationSecondsForStop_TestTransportation_ExpectTransportDefault(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    zoomobile = ItineraryTransportationRecord(
-      transportation='Zoomobile',
+      transportation=TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction=True,
       old_likelihood=None,
       new_likelihood=100 )
@@ -402,7 +403,7 @@ def Test_AssignContiguousRespectingAttractionHours_TestInvalidTimeKey_ExpectEmpt
 def Test_AssignContiguousEndingBy_TestNegativeStart_ExpectNone() -> None:
    stops = [
       _timed_stop(
-         species='Cheetah',
+         species=TestPlaces.animals.CHEETAH,
          exhibit=INDO_MALAYA_OUTDOOR,
          duration_seconds=300,
          travel_before_seconds=0 ),
@@ -419,7 +420,7 @@ def Test_AssignContiguousEndingBy_TestSegmentOverflow_ExpectNone(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    stops = [
       _timed_stop(
-         species='Cheetah',
+         species=TestPlaces.animals.CHEETAH,
          exhibit=INDO_MALAYA_OUTDOOR,
          duration_seconds=300,
          travel_before_seconds=0 ),

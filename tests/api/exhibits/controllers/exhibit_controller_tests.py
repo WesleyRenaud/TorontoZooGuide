@@ -7,6 +7,7 @@ from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
 from api_test_support.post_handler import response_json
 from api_test_support.stub_exhibit_coordinator import StubExhibitCoordinator
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api import database_connection_provider as connection
@@ -21,10 +22,10 @@ from api.types import Types
 
 
 REGION_NAME = 'Africa'
-EXHIBIT_NAME = 'Africa Savanna'
-OTHER_EXHIBIT_NAME = 'Eurasia Wilds'
-ANIMAL_NAME = 'African Lion'
-OTHER_ANIMAL_NAME = 'Amur Tiger'
+EXHIBIT_NAME = TestPlaces.exhibits.AFRICA_SAVANNA
+OTHER_EXHIBIT_NAME = TestPlaces.exhibits.EURASIA_WILDS
+ANIMAL_NAME = TestPlaces.animals.AFRICAN_LION
+OTHER_ANIMAL_NAME = TestPlaces.animals.AMUR_TIGER
 VISIT_MONTH = 'June'
 VISIT_DAY = 15
 VISIT_YEAR = 2026

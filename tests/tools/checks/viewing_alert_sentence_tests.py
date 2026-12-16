@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from tools.checks.viewing_alert_sentence_builder import ViewingAlertSentenceBuilder
 
-INDO_MALAYA_PAVILION = 'Indo-Malaya Pavilion'
+INDO_MALAYA_PAVILION = TestPlaces.exhibits.INDO_MALAYA_PAVILION
 INDO_MALAYA_PAVILION_CONSTRUCTION = 'Indo-Malaya Pavilion Construction'
 POLAR_BEAR = 'Polar Bear'
-SUMATRAN_ORANGUTAN = 'Sumatran Orangutan'
+SUMATRAN_ORANGUTAN = TestPlaces.animals.SUMATRAN_ORANGUTAN
 THE_POLAR_BEAR_UNDERWATER_VIEWING_AREA_IS_CLOSED = 'The polar bear underwater viewing area is closed.'
-TUNDRA_TREK = 'Tundra Trek'
+TUNDRA_TREK = TestPlaces.exhibits.TUNDRA_TREK
 
 def Test_Sentences_TestThreeSentences_ExpectFirstTwo() -> None:
    assert ViewingAlertSentenceBuilder.sentences( 'One. Two. Three.' ) == 'One. Two.'
@@ -54,14 +56,14 @@ def Test_Write_TestIndoorOffDisplay_ExpectViewableOutside() -> None:
       SUMATRAN_ORANGUTAN,
       INDO_MALAYA_PAVILION,
       True,
-      'Indoor',
+      TestPlaces.enclosures.INDOOR,
       INDO_MALAYA_PAVILION_CONSTRUCTION,
       'The Sumatran orangutan indoor habitat and a portion of the '
       'Indo-Malaya Pavilion are closed due to construction. '
       'Both entrances remain open. '
       'Orangutans may not be viewable during this time.',
-      [ 'Indoor', 'Outdoor' ],
-      [ 'Indoor' ],
+      [ TestPlaces.enclosures.INDOOR, TestPlaces.enclosures.OUTDOOR ],
+      [ TestPlaces.enclosures.INDOOR ],
    ).text
 
    assert text == (
@@ -72,8 +74,8 @@ def Test_Write_TestIndoorOffDisplay_ExpectViewableOutside() -> None:
 
 def Test_Write_TestFormerHabitat_ExpectCurrentExhibit() -> None:
    text = ViewingAlertSentenceBuilder.write(
-      'Red Panda',
-      'Africa Savanna',
+      TestPlaces.animals.RED_PANDA,
+      TestPlaces.exhibits.AFRICA_SAVANNA,
       False,
       '',
       'Eurasia Wilds Loop Pathway Closure',
@@ -112,11 +114,11 @@ def Test_Write_TestTwoOfThreeEnclosures_ExpectBothListed() -> None:
       POLAR_BEAR,
       TUNDRA_TREK,
       True,
-      'Indoor',
+      TestPlaces.enclosures.INDOOR,
       'Habitat work',
       'The polar bear habitats are closed due to maintenance.',
-      [ 'Indoor', 'Outdoor', 'Cave' ],
-      [ 'Indoor', 'Outdoor' ],
+      [ TestPlaces.enclosures.INDOOR, TestPlaces.enclosures.OUTDOOR, 'Cave' ],
+      [ TestPlaces.enclosures.INDOOR, TestPlaces.enclosures.OUTDOOR ],
    ).text
 
    assert text == (
@@ -130,11 +132,11 @@ def Test_Write_TestEveryEnclosure_ExpectWholeAnimal() -> None:
       SUMATRAN_ORANGUTAN,
       INDO_MALAYA_PAVILION,
       True,
-      'Indoor',
+      TestPlaces.enclosures.INDOOR,
       INDO_MALAYA_PAVILION_CONSTRUCTION,
       'The Sumatran orangutan indoor habitat at Indo-Malaya Pavilion is closed due to construction.',
-      [ 'Indoor', 'Outdoor' ],
-      [ 'Indoor', 'Outdoor' ],
+      [ TestPlaces.enclosures.INDOOR, TestPlaces.enclosures.OUTDOOR ],
+      [ TestPlaces.enclosures.INDOOR, TestPlaces.enclosures.OUTDOOR ],
    ).text
 
    assert text == (

@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { SourceHelper } from '../../../scripts/map/sourceHelper.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 
-const africanLion = { species: 'African Lion' };
-const conservationCarousel = { name: 'Conservation Carousel' };
-const zootique = { name: 'Zootique' };
-const africanRainforest = { name: 'African Rainforest' };
+const africanLion = { species: TestPlaces.animals.AFRICAN_LION };
+const conservationCarousel = { name: TestPlaces.attractions.CONSERVATION_CAROUSEL };
+const zootique = { name: TestPlaces.giftShops.ZOOTIQUE };
+const africanRainforest = { name: TestPlaces.exhibits.AFRICAN_RAINFOREST };
 
 
 function _createStore() {

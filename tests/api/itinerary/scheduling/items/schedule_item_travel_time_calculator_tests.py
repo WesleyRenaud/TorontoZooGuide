@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -31,11 +32,11 @@ from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 from api.walk_graph.map_location_walk_node_lookup import MapLocationWalkNodeLookup
 from api.walk_graph.viewing_spot_walk_node_id_resolver import ViewingSpotWalkNodeIdResolver
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
-CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+CANADIAN_DOMAIN_ZOOMOBILE_STATION = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
 DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
-MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station'
+MAIN_ZOOMOBILE_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
 TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )
@@ -65,9 +66,9 @@ TRAVEL_SECONDS = TRAVEL_MINUTES * 60
 EDGE_LENGTH_PX = WalkTravelTimeCalculator.WALK_PX_PER_MINUTE * TRAVEL_MINUTES
 
 
-CAROUSEL = 'Conservation Carousel'
-ZEBRA_TALK = "Grevy's Zebra"
-MEETING_SPOT = 'Wild Encounter - Africa Meeting Spot'
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
+ZEBRA_TALK = TestPlaces.animals.GREVYS_ZEBRA
+MEETING_SPOT = TestPlaces.encounters.WILD_ENCOUNTER_AFRICA_MEETING_SPOT
 
 
 def _node( node_id: str, x_px: float, y_px: float ) -> WalkGraphNode:
@@ -205,7 +206,7 @@ def stub_schedule_item_travel_time_calculator(
       'resolve',
       lambda species, exhibit, enclosure_name=None: {
          ( AFRICAN_LION, AFRICA_SAVANNA, None ): LION_NODE_ID,
-         ( 'Cheetah', 'Indo-Malaya Outdoor', None ): CHEETAH_NODE_ID,
+         ( TestPlaces.animals.CHEETAH, TestPlaces.exhibits.INDO_MALAYA_OUTDOOR, None ): CHEETAH_NODE_ID,
       }.get( ( species, exhibit, enclosure_name ) ) )
 
    def _for_map_location(
@@ -462,9 +463,9 @@ def Test_EntranceTravelSecondsFromLatestItem_TestSeedAfricanPenguinTalk_ExpectNo
    itinerary = _empty_itinerary()
    itinerary.guardians_talks = [
       GuardiansTalk(
-         name='African Penguin',
+         name=TestPlaces.animals.AFRICAN_PENGUIN,
          location=AFRICA_SAVANNA,
-         enclosure_name='Outdoor',
+         enclosure_name=TestPlaces.enclosures.OUTDOOR,
          x_coord=0.0,
          y_coord=0.0,
          start_time=TIME_12_00_PM,
@@ -553,7 +554,7 @@ def Test_ScheduledStopsWithWalkNodes_TestTalkAndEncounter_ExpectWalkNodes(
    ]
    itinerary.wild_encounters = [
       WildEncounter(
-         name='African Rainforest',
+         name=TestPlaces.exhibits.AFRICAN_RAINFOREST,
          meeting_spot=MEETING_SPOT,
          link='african-rainforest',
          x_coord=0.0,

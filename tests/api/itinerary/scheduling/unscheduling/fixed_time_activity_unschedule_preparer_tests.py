@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from api.itinerary.data_access.itinerary_event_record import ItineraryEventRecord
@@ -19,9 +21,9 @@ from api.models.transportation_diff import TransportationDiff
 from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryEventType, Position
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
-CONSERVATION_CAROUSEL = 'Conservation Carousel'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_08_AM = DateValues.display_time_string( time( 10, 8 ) )
@@ -190,7 +192,7 @@ def Test_SavedItineraryHasOverlap_TestOverlappingTransportation_ExpectTrue() -> 
       departure_time=TIME_5_00_PM,
       transportation_rows=[
          ItineraryTransportationRecord(
-            transportation='Zoomobile',
+            transportation=TestPlaces.transportation.ZOOMMOBILE,
             old_likelihood=None,
             new_likelihood=3,
             added_as_attraction=False,
@@ -246,7 +248,7 @@ def Test_PrepareValidatedForReschedule_TestAttractionAndTransportation_ExpectCle
       events=[],
       transportations=[
          TransportationDiff(
-            name='Zoomobile',
+            name=TestPlaces.transportation.ZOOMMOBILE,
             old_likelihood=None,
             new_likelihood=3,
             start_time=TIME_1_00_PM,
@@ -257,7 +259,7 @@ def Test_PrepareValidatedForReschedule_TestAttractionAndTransportation_ExpectCle
                   to_station='B',
                   start_time=TIME_1_00_PM,
                   end_time=TIME_1_30_PM,
-                  transportation='Zoomobile',
+                  transportation=TestPlaces.transportation.ZOOMMOBILE,
                   added_as_attraction=False ),
             ],
             added_as_attraction=False ),

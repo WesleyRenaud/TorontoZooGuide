@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { DayPlannerBuilder } from '../../../../../scripts/itinerary/panel/components/dayPlannerBuilder.js';
 import { DayPlannerView } from '../../../../../scripts/itinerary/panel/components/dayPlannerView.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
@@ -32,19 +33,19 @@ import {
 import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleItemKind.js';
 import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 const AFRICAN_LION_AFRICA_SAVANNA = 'African Lion||Africa Savanna';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const AFRICA_ZOOMOBILE_STATION = 'Africa Zoomobile Station';
-const AMUR_TIGER = 'Amur Tiger';
-const CANADIAN_DOMAIN = 'Canadian Domain';
-const CANADIAN_DOMAIN_ZOOMOBILE_STATION = 'Canadian Domain Zoomobile Station';
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const AFRICA_ZOOMOBILE_STATION = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION;
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
+const CANADIAN_DOMAIN = TestPlaces.exhibits.CANADIAN_DOMAIN;
+const CANADIAN_DOMAIN_ZOOMOBILE_STATION = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION;
 const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 const DATE_2026_06_20 = VisitDateValidator.isoDateString(2026, 6, 20);
-const EURASIA_WILDS = 'Eurasia Wilds';
-const EURASIA_ZOOMOBILE_STATION = 'Eurasia Zoomobile Station';
+const EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS;
+const EURASIA_ZOOMOBILE_STATION = TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION;
 const MAIN_STATION = 'Main Station';
-const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
+const MAIN_ZOOMOBILE_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION;
 const POLAR_BEAR = 'Polar Bear';
 const PURE_TRANSPORTATIONS_SHOULD_NOT_EXPOSE_UNSCHEDULE = 'pure transportations should not expose unschedule';
 const RIDE_THE_RAILS = 'Ride the rails';
@@ -74,14 +75,14 @@ const TIME_4_32_PM = ZooClockTimeHelper.displayString(16, 32);
 const TIME_8_45_AM = ZooClockTimeHelper.displayString(8, 45);
 const TIME_9_20_AM = ZooClockTimeHelper.displayString(9, 20);
 const TIME_9_30_AM = ZooClockTimeHelper.displayString(9, 30);
-const TUNDRA_TREK = 'Tundra Trek';
-const TUNDRA_ZOOMOBILE_STATION = 'Tundra Zoomobile Station';
+const TUNDRA_TREK = TestPlaces.exhibits.TUNDRA_TREK;
+const TUNDRA_ZOOMOBILE_STATION = TestPlaces.transportation.TUNDRA_ZOOMOBILE_STATION;
 const WILDLIFE_HEALTH = 'Wildlife Health';
 
 installPanelRowsTestHooks();
 
 
-const transportationName = 'Zoomobile';
+const transportationName = TestPlaces.transportation.ZOOMMOBILE;
 
 
 const zooHours = {
@@ -643,7 +644,7 @@ test('Test_Scheduled_TestScheduledAttractionRendersAsTimelineEventCardWith_Expec
          ...EMPTY_ITINERARY,
          attractions: [
             {
-               name: 'Zoomobile',
+               name: TestPlaces.transportation.ZOOMMOBILE,
                subtitle: RIDE_THE_RAILS,
                region: 'Front Courtyard',
                price: 'Free with admission',
@@ -665,7 +666,7 @@ test('Test_Scheduled_TestScheduledAttractionRendersAsTimelineEventCardWith_Expec
       }
    );
    const zoomobileEvent = [...planner.querySelectorAll('.itinerary-day-event')].find((event) => (
-      allTextFor(event).includes('Zoomobile')
+      allTextFor(event).includes(TestPlaces.transportation.ZOOMMOBILE)
    ));
    const eventCard = zoomobileEvent?.querySelector('.itinerary-day-event-card');
    const menuItems = [
@@ -690,7 +691,7 @@ test('Test_Scheduled_TestScheduledAttractionRendersAsTimelineEventCardWith_Expec
 
    assert.deepEqual(unscheduleCalls, [{
       itemType: 'attractions',
-      key: 'Zoomobile',
+      key: TestPlaces.transportation.ZOOMMOBILE,
    }]);
    assert.deepEqual(removeCalls, []);
 
@@ -698,7 +699,7 @@ test('Test_Scheduled_TestScheduledAttractionRendersAsTimelineEventCardWith_Expec
 
    assert.deepEqual(removeCalls, [{
       itemType: 'attractions',
-      key: 'Zoomobile',
+      key: TestPlaces.transportation.ZOOMMOBILE,
    }]);
 });
 
@@ -717,7 +718,7 @@ test('Test_Scheduled_TestScheduledTransportationRendersAsTimelineEventCardWith_E
          ...EMPTY_ITINERARY,
          transportations: [
             {
-               name: 'Zoomobile',
+               name: TestPlaces.transportation.ZOOMMOBILE,
                added_as_attraction: true,
                start_time: TIME_2_30_PM,
                end_time: TIME_3_00_PM,
@@ -751,7 +752,7 @@ test('Test_Scheduled_TestScheduledTransportationRendersAsTimelineEventCardWith_E
       }
    );
    const zoomobileEvent = [...planner.querySelectorAll('.itinerary-day-event')].find((event) => (
-      allTextFor(event).includes('Zoomobile')
+      allTextFor(event).includes(TestPlaces.transportation.ZOOMMOBILE)
    ));
    const eventCard = zoomobileEvent?.querySelector('.itinerary-day-event-card');
    const menuItems = [
@@ -775,14 +776,14 @@ test('Test_Scheduled_TestScheduledTransportationRendersAsTimelineEventCardWith_E
 
    assert.deepEqual(unscheduleCalls, [{
       itemType: 'transportations',
-      key: new TransportationScheduleItemKey('Zoomobile', true).toWire(),
+      key: new TransportationScheduleItemKey(TestPlaces.transportation.ZOOMMOBILE, true).toWire(),
    }]);
 
    menuItems[Position.SECOND].click();
 
    assert.deepEqual(removeCalls, [{
       itemType: 'transportations',
-      key: new TransportationScheduleItemKey('Zoomobile', true).toWire(),
+      key: new TransportationScheduleItemKey(TestPlaces.transportation.ZOOMMOBILE, true).toWire(),
    }]);
 });
 
@@ -799,7 +800,7 @@ test('Test_Scheduled_TestScheduledPureTransportationTimelineMenuOmitsUnschedule_
          ...EMPTY_ITINERARY,
          transportations: [
             {
-               name: 'Zoomobile',
+               name: TestPlaces.transportation.ZOOMMOBILE,
                added_as_attraction: false,
                bulk_transit_evaluated: true,
                start_time: TIME_2_30_PM,
@@ -832,7 +833,7 @@ test('Test_Scheduled_TestScheduledPureTransportationTimelineMenuOmitsUnschedule_
       }
    );
    const zoomobileEvent = [...planner.querySelectorAll('.itinerary-day-event')].find((event) => (
-      allTextFor(event).includes('Zoomobile')
+      allTextFor(event).includes(TestPlaces.transportation.ZOOMMOBILE)
    ));
    const menuItems = [
       ...(zoomobileEvent?.querySelectorAll('.itinerary-day-open-pill-menu-item') ?? []),
@@ -973,7 +974,7 @@ test('Test_Scheduled_TestScheduledListRowsShowUnscheduleAndRemoveButtons_ExpectO
          ],
          attractions: [
             {
-               name: 'Zoomobile',
+               name: TestPlaces.transportation.ZOOMMOBILE,
                subtitle: RIDE_THE_RAILS,
                start_time: TIME_2_30_PM,
                end_time: TIME_3_00_PM,
@@ -1029,7 +1030,7 @@ test('Test_Scheduled_TestScheduledListRowsShowUnscheduleAndRemoveButtons_ExpectO
       },
       {
          itemType: 'attractions',
-         key: 'Zoomobile',
+         key: TestPlaces.transportation.ZOOMMOBILE,
       },
    ]);
    assert.equal(removeCalls.length, 0);
@@ -1083,8 +1084,8 @@ test('Test_Day_TestDayPlannerRendersScheduledGuardiansTalksAndWild_ExpectOk', ()
          ],
          wildEncounters: [
             {
-               name: 'African Rainforest',
-               meeting_spot: 'Wild Encounter - Africa Meeting Spot',
+               name: TestPlaces.exhibits.AFRICAN_RAINFOREST,
+               meeting_spot: TestPlaces.encounters.WILD_ENCOUNTER_AFRICA_MEETING_SPOT,
                start_time: TIME_2_00_PM,
                end_time: ZooClockTimeHelper.displayString(14, 45),
                maximum_duration: 45,
@@ -1104,11 +1105,11 @@ test('Test_Day_TestDayPlannerRendersScheduledGuardiansTalksAndWild_ExpectOk', ()
          ],
          attractions: [
             {
-               name: 'Conservation Carousel',
+               name: TestPlaces.attractions.CONSERVATION_CAROUSEL,
                subtitle: 'Carousels are timeless and fun for all ages!',
             },
             {
-               name: 'Zoomobile',
+               name: TestPlaces.transportation.ZOOMMOBILE,
                subtitle: RIDE_THE_RAILS,
                start_time: TIME_2_30_PM,
                end_time: TIME_3_00_PM,
@@ -1144,7 +1145,7 @@ test('Test_Day_TestDayPlannerRendersScheduledGuardiansTalksAndWild_ExpectOk', ()
    assert.ok(timelineEventTexts.some((eventText) => eventText.includes(AFRICAN_LION)));
    assert.ok(timelineEventTexts.some((eventText) => /Amur Tiger\s+Meet The Guardians Talk/.test(eventText)));
    assert.ok(timelineEventTexts.some((eventText) => /African Rainforest\s+Wild Encounter/.test(eventText)));
-   assert.ok(timelineEventTexts.some((eventText) => eventText.includes('Zoomobile')));
+   assert.ok(timelineEventTexts.some((eventText) => eventText.includes(TestPlaces.transportation.ZOOMMOBILE)));
 
    const dayItemsSections = [...planner.querySelectorAll('.itinerary-day-items-sections')];
    const scheduledList = dayItemsSections.find((section) => (

@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.attractions.data_access.attraction_status_provider import AttractionStatusProvider
@@ -12,8 +13,8 @@ from api.shared.enums.position import Position
 CLOSED_UNTIL_SPRING = 'Closed until spring.'
 DATE_2026_10_01 = DateValues.date_key_string( date( 2026, 10, 1 ) )
 
-ATTRACTION = 'Conservation Carousel'
-OTHER_ATTRACTION = 'Zoomobile'
+ATTRACTION = TestPlaces.attractions.CONSERVATION_CAROUSEL
+OTHER_ATTRACTION = TestPlaces.transportation.ZOOMMOBILE
 CLOSED_MESSAGE = 'The Conservation Carousel is closed for the season.'
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )

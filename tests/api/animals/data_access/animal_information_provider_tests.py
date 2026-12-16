@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.data_access.animal_information_provider import AnimalInformationProvider
@@ -17,10 +18,10 @@ RUSSIAN_FAR_EAST = 'Russian Far East.'
 THICK_COAT = 'Thick coat.'
 TWO_ADULTS_ON_EXHIBIT = 'Two adults on exhibit.'
 
-SPECIES = 'Amur Tiger'
-OTHER_SPECIES = 'Snow Leopard'
-EXHIBIT = 'Eurasia Wilds'
-OTHER_EXHIBIT = 'Canadian Domain'
+SPECIES = TestPlaces.animals.AMUR_TIGER
+OTHER_SPECIES = TestPlaces.animals.SNOW_LEOPARD
+EXHIBIT = TestPlaces.exhibits.EURASIA_WILDS
+OTHER_EXHIBIT = TestPlaces.exhibits.CANADIAN_DOMAIN
 
 ANIMAL_INFORMATION_PROVIDER_SCHEMA = """
 CREATE TABLE Animal (

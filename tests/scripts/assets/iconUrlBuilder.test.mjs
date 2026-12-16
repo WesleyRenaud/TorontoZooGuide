@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { AssetKeyNormalizer } from '../../../scripts/assets/assetKeyNormalizer.js';
 import { IconUrlBuilder } from '../../../scripts/assets/iconUrlBuilder.js';
 
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 
 test('Test_BuildCssUrl_TestPath_ExpectCssUrl', () => {
    const path = '/images/icon.png';
@@ -44,7 +45,7 @@ test('Test_IsOpenIconVariant_TestClosed_ExpectFalse', () => {
 
 test('Test_BuildAnimalIconPath_TestParts_ExpectNormalizedPath', () => {
    const exhibit = 'African Savanna';
-   const species = 'African Lion';
+   const species = TestPlaces.animals.AFRICAN_LION;
    const variant = 'open';
 
    const path = IconUrlBuilder.buildAnimalIconPath(exhibit, species, variant);

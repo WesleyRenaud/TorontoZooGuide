@@ -5,6 +5,7 @@ import runpy
 import sqlite3
 import warnings
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.database_connection_provider import DatabaseConnectionProvider
@@ -138,7 +139,7 @@ def Test_RunOnCursor_TestSplitUserItineraryMigration_ExpectCopiedAndDropped(
       tmp_path: Path,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    animals_path = tmp_path / 'animals.db'
-   exhibit = 'Africa Savanna'
+   exhibit = TestPlaces.exhibits.AFRICA_SAVANNA
    migration_file = tmp_path / '048_split_user_itinerary_database.sql'
    migration_file.write_text(
       ( Path( 'api/seed/migrations/048_split_user_itinerary_database.sql' )

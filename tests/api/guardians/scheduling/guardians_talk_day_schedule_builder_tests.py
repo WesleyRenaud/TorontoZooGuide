@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.guardians.data_access.guardians_talk_day_schedule_record import GuardiansTalkDayScheduleRecord
 from api.guardians.scheduling.guardians_talk_day_schedule_builder import GuardiansTalkDayScheduleBuilder
 from api.shared.calendar_dates import DateValues
@@ -15,8 +17,8 @@ MAXIMUM_DURATION = 30
 
 def _day_schedule_record( *, talk_time: str ) -> GuardiansTalkDayScheduleRecord:
    return GuardiansTalkDayScheduleRecord(
-      name='African Lion',
-      location='Africa Savanna',
+      name=TestPlaces.animals.AFRICAN_LION,
+      location=TestPlaces.exhibits.AFRICA_SAVANNA,
       x_coord=STATION_COORD,
       y_coord=STATION_COORD,
       maximum_duration=MAXIMUM_DURATION,

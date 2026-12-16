@@ -1,3 +1,5 @@
+import { TestPlaces } from './testPlaces.mjs';
+
 export function createStubStepController(stepKey, shownSteps) {
    return {
       show() {
@@ -9,5 +11,5 @@ export function createStubStepController(stepKey, shownSteps) {
 }
 
 export function syncedSelection() {
-   return [{ species: 'African Lion', exhibit: 'Africa Savanna' }];
+   return [{ species: TestPlaces.animals.AFRICAN_LION, exhibit: TestPlaces.exhibits.AFRICA_SAVANNA }];
 }

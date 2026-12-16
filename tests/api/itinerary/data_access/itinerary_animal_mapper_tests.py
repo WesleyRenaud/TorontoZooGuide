@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_animal_mapper import ItineraryAnimalMapper
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.shared.date_values import DateValues
@@ -9,8 +11,8 @@ from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 from api.shared.value_conversion import ValueConversion
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 def Test_MapRecord_TestRow_ExpectAnimalRecord() -> None:

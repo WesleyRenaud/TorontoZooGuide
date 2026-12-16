@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_event_record import ItineraryEventRecord
 from api.itinerary.validation.itinerary_visit_window_content_builder import ItineraryVisitWindowContentBuilder
 from api.models.guardians_talk_diff import GuardiansTalkDiff
@@ -16,12 +18,12 @@ TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 
 def Test_FilterGuardiansTalks_TestOutsideArrival_ExpectDropped() -> None:
    outside_talk = GuardiansTalkDiff(
-      name="Grevy's Zebra",
+      name=TestPlaces.animals.GREVYS_ZEBRA,
       is_deleted=False,
       start_time=DateValues.display_time_string( time( 9, 0 ) ),
       end_time=DateValues.display_time_string( time( 9, 30 ) ) )
    inside_talk = GuardiansTalkDiff(
-      name='African Lion',
+      name=TestPlaces.animals.AFRICAN_LION,
       is_deleted=False,
       start_time=TIME_11_00_AM,
       end_time=DateValues.display_time_string( time( 11, 30 ) ) )
@@ -39,7 +41,7 @@ def Test_FilterGuardiansTalks_TestOutsideArrival_ExpectDropped() -> None:
 
 def Test_FilterWildEncounters_TestOutsideDeparture_ExpectDropped() -> None:
    inside_encounter = WildEncounterDiff(
-      name='African Rainforest',
+      name=TestPlaces.exhibits.AFRICAN_RAINFOREST,
       is_deleted=False,
       start_time=TIME_11_00_AM,
       end_time=DateValues.display_time_string( time( 11, 45 ) ) )

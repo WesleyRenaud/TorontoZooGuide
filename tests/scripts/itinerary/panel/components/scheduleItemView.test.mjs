@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ScheduleItemView } from '../../../../../scripts/itinerary/panel/components/scheduleItemView.js';
 import { DayPlannerBuilder } from '../../../../../scripts/itinerary/panel/components/dayPlannerBuilder.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
@@ -91,7 +92,7 @@ test('Test_MakeDayPlannerPreview_TestScheduledItems_ExpectUnscheduleButton', () 
       },
       {
          animals: [{
-            species: 'Amur Tiger',
+            species: TestPlaces.animals.AMUR_TIGER,
             exhibit: 'Savanna',
             start_time: ZooClockTimeHelper.timeKeyString(10, 0),
             end_time: ZooClockTimeHelper.timeKeyString(10, 30),

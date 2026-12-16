@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ItineraryDraftEqualityComparer } from '../../../scripts/itinerary/itineraryDraftEqualityComparer.js';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const AMUR_TIGER = 'Amur Tiger';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
 const GRANT_S_ZEBRA = "Grant's Zebra";
 const TIME_09_00 = ZooClockTimeHelper.timeKeyString(9, 0);
 const TIME_17_00 = ZooClockTimeHelper.timeKeyString(17, 0);
@@ -140,7 +141,7 @@ test('Test_SortScheduledItemsForSaveComparison_TestUnsorted_ExpectSorted', () =>
 
 
 test('Test_SortTransportationsForSaveComparison_TestUnsorted_ExpectSorted', () => {
-   const zoomobile = { name: 'Zoomobile' };
+   const zoomobile = { name: TestPlaces.transportation.ZOOMMOBILE };
    const boat = { name: 'Boat' };
    const items = [zoomobile, boat];
 
@@ -166,10 +167,10 @@ test('Test_AreItineraryDraftSaveItemSelectionsEqual_TestMatchingSaves_ExpectTrue
    const arrivalTime = TIME_09_00;
    const departureTime = TIME_17_00;
    const animal = { species: AFRICAN_LION, exhibit: 'African Savanna' };
-   const attraction = 'Conservation Carousel';
-   const transportation = { name: 'Zoomobile' };
-   const talk = { name: 'Lion Talk' };
-   const wildEncounter = 'Red Panda';
+   const attraction = TestPlaces.attractions.CONSERVATION_CAROUSEL;
+   const transportation = { name: TestPlaces.transportation.ZOOMMOBILE };
+   const talk = { name: TestPlaces.talks.LION_TALK };
+   const wildEncounter = TestPlaces.animals.RED_PANDA;
    const left = {
       arrivalTime,
       departureTime,

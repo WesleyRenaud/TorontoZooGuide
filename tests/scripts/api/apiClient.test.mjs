@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ApiClient } from '../../../scripts/api/apiClient.js';
 import { ApiClientHelper } from '../../../scripts/api/apiClientHelper.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
@@ -27,7 +28,7 @@ afterEach(() => {
 test('Test_PostJson_TestValidPayload_ExpectParsedResponse', async () => {
    const url = '/set-itinerary';
    const date = VisitDateValidator.isoDateString(2026, 6, 15);
-   const animal = 'African Lion';
+   const animal = TestPlaces.animals.AFRICAN_LION;
    const data = {
       date,
       animals: [animal],

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { AmenityClosureControllerFactory } from '../../../../scripts/consoleOperations/forms/amenityClosureControllerFactory.js';
 import { EntityClosedFormController } from '../../../../scripts/consoleOperations/forms/entityClosedFormController.js';
 import { Strings } from '../../../../scripts/strings.js';
@@ -16,7 +17,7 @@ test('Test_CreateAmenityClosureController_TestWiring_ExpectClosedFormWithSuccess
    const entityEl = {};
    const entityLabel = 'Gift Shop';
    const optionsLabel = 'Gift Shops';
-   const giftShop = 'Zootique';
+   const giftShop = TestPlaces.giftShops.ZOOTIQUE;
    let captured;
 
    EntityClosedFormController.createEntityClosedFormController = (options) => {

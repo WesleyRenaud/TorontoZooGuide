@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from api.itinerary.data_access.itinerary_event_record import ItineraryEventRecord
@@ -25,11 +27,11 @@ TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 TIME_4_15_PM = DateValues.display_time_string( time( 16, 15 ) )
 TIME_4_30_PM = DateValues.display_time_string( time( 16, 30 ) )
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
-GREVYS_ZEBRA = "Grevy's Zebra"
-CONSERVATION_CAROUSEL = 'Conservation Carousel'
-GRIZZLY_BEAR = 'Grizzly Bear'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+GREVYS_ZEBRA = TestPlaces.animals.GREVYS_ZEBRA
+CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
+GRIZZLY_BEAR = TestPlaces.animals.GRIZZLY_BEAR
 VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 DEFAULT_ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
 DEFAULT_DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )

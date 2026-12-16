@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.enums.transportation_name import TransportationName
@@ -23,9 +24,9 @@ CREATE TABLE TransportationStation (
 """
 
 TRAIN = 'Zoo Train'
-MAIN = 'Main Zoomobile Station'
-AFRICA = 'Africa Zoomobile Station'
-CANADA = 'Canadian Domain Zoomobile Station'
+MAIN = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+AFRICA = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
+CANADA = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
 
 
 @pytest.fixture

@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.search.species_exhibit_key import SpeciesExhibitKey
@@ -17,22 +18,22 @@ from api.models.animal_diff import AnimalDiff
 from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
-AMUR_TIGER = 'Amur Tiger'
-AUSTRALASIA_OUTDOOR = 'Australasia Outdoor'
+AMUR_TIGER = TestPlaces.animals.AMUR_TIGER
+AUSTRALASIA_OUTDOOR = TestPlaces.exhibits.AUSTRALASIA_OUTDOOR
 DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
-EURASIA_WILDS = 'Eurasia Wilds'
+EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 TIME_12_08_PM = DateValues.display_time_string( time( 12, 8 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
-WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo'
+WESTERN_GREY_KANGAROO = TestPlaces.animals.WESTERN_GREY_KANGAROO
 
 
 
 
-KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
+KANGAROO_WALK_THRU = TestPlaces.attractions.KANGAROO_WALK_THRU
 
 COVERER_SCHEMA = """
 CREATE TABLE AttractionAnimal (

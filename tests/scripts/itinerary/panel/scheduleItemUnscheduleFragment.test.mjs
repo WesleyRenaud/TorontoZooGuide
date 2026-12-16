@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ConfirmFragment } from '../../../../scripts/itinerary/panel/components/confirmFragment.js';
 import { ItineraryItemFormatter } from '../../../../scripts/itinerary/panel/itineraryItemFormatter.js';
 import { ScheduleItemUnscheduleFragment } from '../../../../scripts/itinerary/panel/scheduleItemUnscheduleFragment.js';
@@ -10,8 +11,8 @@ import { Strings } from '../../../../scripts/strings.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const AMUR_TIGER = 'Amur Tiger';
-const GIRAFFE_ENCOUNTER = 'Giraffe Encounter';
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
+const GIRAFFE_ENCOUNTER = TestPlaces.encounters.GIRAFFE_ENCOUNTER;
 const TIME_1_00_PM = ZooClockTimeHelper.displayString(13, 0);
 const guardiansTalkConfig = Object.freeze({
    issueType: ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS,

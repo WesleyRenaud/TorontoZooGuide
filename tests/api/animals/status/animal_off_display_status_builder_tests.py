@@ -2,14 +2,16 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
+
 from api.animals.domain.animal_viewing_scope import AnimalViewingScope
 from api.animals.status.animal_off_display_status_builder import AnimalOffDisplayStatusBuilder
 from api.app_string_provider import AppStringProvider
 from api.shared.date_values import DateValues
 
 
-SPECIES = 'Masai Giraffe'
-EXHIBIT = 'Africa Savanna'
+SPECIES = TestPlaces.animals.MASAI_GIRAFFE
+EXHIBIT = TestPlaces.exhibits.AFRICA_SAVANNA
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 CUSTOM_MESSAGE = 'The giraffes are off display for habitat maintenance.'

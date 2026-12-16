@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.data_access.animal_off_display_record import AnimalOffDisplayRecord
@@ -18,7 +19,7 @@ MALE_PADDOCK_CLOSED = 'Male paddock closed.'
 SAVANNA_RENO = 'Savanna reno'
 
 SPECIES = 'Wood Bison'
-EXHIBIT = 'Canadian Domain'
+EXHIBIT = TestPlaces.exhibits.CANADIAN_DOMAIN
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Temporarily off display.'

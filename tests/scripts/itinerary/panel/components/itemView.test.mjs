@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ItemRowDescriptionHelper } from '../../../../../scripts/itinerary/panel/components/itemRowDescriptionHelper.js';
 import { ItemRowHelper } from '../../../../../scripts/itinerary/panel/components/itemRowHelper.js';
 import { ItemView } from '../../../../../scripts/itinerary/panel/components/itemView.js';
@@ -13,7 +14,7 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 installDomTestHooks();
 
@@ -77,7 +78,7 @@ test('Test_MakeItemRow_TestContentAndActions_ExpectRow', () => {
 test('Test_MakeItemRow_TestPositiveAlert_ExpectPositiveClass', () => {
    const originalName = ItemRowHelper.createItemNameElement;
    const originalSafeImg = ItineraryPanelHelper.safeImg;
-   const species = 'Amur Tiger';
+   const species = TestPlaces.animals.AMUR_TIGER;
    const alertLine = 'Improved';
    const alertTone = 'positive';
 

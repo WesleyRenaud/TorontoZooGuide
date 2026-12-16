@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -23,14 +24,14 @@ TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_11_20_AM = DateValues.display_time_string( time( 11, 20 ) )
 
 LION = ItineraryAnimalRecord(
-   species='African Lion',
-   exhibit='Africa Savanna',
+   species=TestPlaces.animals.AFRICAN_LION,
+   exhibit=TestPlaces.exhibits.AFRICA_SAVANNA,
    old_likelihood=None,
    new_likelihood=100,
 )
 
 CAROUSEL = ItineraryAttractionRecord(
-   attraction='Conservation Carousel',
+   attraction=TestPlaces.attractions.CONSERVATION_CAROUSEL,
    old_likelihood=None,
    new_likelihood=100,
 )
@@ -167,12 +168,12 @@ def Test_Save_TestPersistTransportationSlot_ExpectScheduleApplied(
       slot_sink_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    zoomobile = ItineraryTransportationRecord(
-      transportation='Zoomobile',
+      transportation=TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction=True,
       old_likelihood=None,
       new_likelihood=100 )
    day_loop = TransportationDayLoop(
-      transportation='Zoomobile',
+      transportation=TestPlaces.transportation.ZOOMMOBILE,
       route='summer',
       main_station='Main',
       legs=[ TransportationRouteLegSegment( 'Main', 'Africa', 10 ) ] )
@@ -196,14 +197,14 @@ def Test_Save_TestPersistTransportationSlot_ExpectScheduleApplied(
       [ ( zoomobile, TIME_10_00_AM, TIME_11_00_AM ) ] )
 
    assert saved is True
-   assert apply_calls == [ ( 'Zoomobile', TIME_10_00_AM, 'summer' ) ]
+   assert apply_calls == [ ( TestPlaces.transportation.ZOOMMOBILE, TIME_10_00_AM, 'summer' ) ]
 
 
 def Test_Save_TestTransportationDayLoopMissing_ExpectFalse(
       slot_sink_conn: sqlite3.Connection,
       monkeypatch: pytest.MonkeyPatch ) -> None:
    zoomobile = ItineraryTransportationRecord(
-      transportation='Zoomobile',
+      transportation=TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction=True,
       old_likelihood=None,
       new_likelihood=100 )

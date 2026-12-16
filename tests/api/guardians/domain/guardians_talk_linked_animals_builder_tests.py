@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.guardians.data_access.guardians_talk_animal_provider import GuardiansTalkAnimalProvider
@@ -11,15 +12,15 @@ from api.models.guardians_talk_linked_animal import GuardiansTalkLinkedAnimal
 from api.shared.enums.position import Position
 from api.types import Types
 
-AFRICA_SAVANNA = 'Africa Savanna'
-AMERICAS_PAVILION = 'Americas Pavilion'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+AMERICAS_PAVILION = TestPlaces.exhibits.AMERICAS_PAVILION
 GOLDEN_LION_TAMARIN = 'Golden Lion Tamarin'
 TWO_TOED_SLOTH = 'Two-Toed Sloth'
 WHITE_FACED_SAKI = 'White-Faced Saki'
 
 STATION_COORD = 0.0
 
-AFRICAN_LION_TALK = 'African Lion'
+AFRICAN_LION_TALK = TestPlaces.animals.AFRICAN_LION
 NEW_WORLD_PRIMATES_TALK = 'New World Primates'
 UNMAPPED_TALK = 'Unmapped Talk'
 

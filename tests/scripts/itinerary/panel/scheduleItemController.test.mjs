@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ItineraryEventTypes } from '../../../../scripts/itinerary/itineraryEventTypes.js';
 import { ItineraryVisitDateResolver } from '../../../../scripts/itinerary/itineraryVisitDateResolver.js';
 import { ScheduleItemConfirmationController } from '../../../../scripts/itinerary/panel/scheduleItemConfirmationController.js';
@@ -36,10 +37,10 @@ import {
 } from '../../../../scripts/itinerary/selectors/transportationSelector/transportationScheduleItemKey.js';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
-const AFRICAN_LION = 'African Lion';
-const AMUR_TIGER = 'Amur Tiger';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
 const ARCTIC_WOLF = 'Arctic Wolf';
-const EURASIA_WILDS = 'Eurasia Wilds';
+const EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS;
 const TIME_10_00 = ZooClockTimeHelper.timeKeyString(10, 0);
 const TIME_10_00_AM = ZooClockTimeHelper.displayString(10, 0);
 const TIME_11_00 = ZooClockTimeHelper.timeKeyString(11, 0);
@@ -416,7 +417,7 @@ test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryI
    const requests = [];
    const talkName = 'Komodo Dragon';
    const startTime = ZooClockTimeHelper.displayString(14, 0);
-   const location = 'Australasia Pavilion';
+   const location = TestPlaces.exhibits.AUSTRALASIA_PAVILION;
 
    globalThis.fetch = async (url, options = {}) => {
       if (url === '/get-itinerary-date') {
@@ -606,7 +607,7 @@ test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryI
 
 test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryItemConfirmsBeforeSchedulingAWildEncounter_ExpectOk', async () => {
    const requests = [];
-   const encounterName = 'African Rainforest';
+   const encounterName = TestPlaces.exhibits.AFRICAN_RAINFOREST;
    const startTime = ZooClockTimeHelper.timeKeyString(14, 0);
 
    globalThis.fetch = async (url, options = {}) => {
@@ -723,7 +724,7 @@ test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryI
    const schedulePromise = ScheduleItemController.scheduleSelectedItineraryItem(
       {
          date: visitDate,
-         animals: [{ species: AFRICAN_LION, exhibit: 'Africa Savanna', start_time: TIME_11_00_AM }],
+         animals: [{ species: AFRICAN_LION, exhibit: TestPlaces.exhibits.AFRICA_SAVANNA, start_time: TIME_11_00_AM }],
          attractions: [],
          guardiansTalks: [],
       },
@@ -787,7 +788,7 @@ test('Test_ScheduleItemActions_TestScheduleItemActionsScheduleSelectedItineraryI
       });
    };
 
-   const attractionName = 'Splash Island';
+   const attractionName = TestPlaces.attractions.SPLASH_ISLAND;
    const startTime = TIME_10_00_AM;
 
    const schedulePromise = ScheduleItemController.scheduleSelectedItineraryItem(
@@ -938,7 +939,7 @@ test('Test_BuildScheduleItemRequest_TestAnimalRow_ExpectPayload', () => {
 
 
 test('Test_BuildScheduleItemRequest_TestAttractionRow_ExpectPayload', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const itemType = ScheduleItemKind.ATTRACTION.itemType;
    const row = {
       name,
@@ -953,7 +954,7 @@ test('Test_BuildScheduleItemRequest_TestAttractionRow_ExpectPayload', () => {
 
 
 test('Test_BuildScheduleItemRequest_TestTransportationRow_ExpectPayload', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const addedAsAttraction = false;
    const itemType = ScheduleItemKind.TRANSPORTATION.itemType;
    const row = {

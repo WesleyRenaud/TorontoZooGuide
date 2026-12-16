@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ScheduleTimeConflictButtonStore } from '../../../../scripts/itinerary/panel/scheduleTimeConflictButtonStore.js';
 import { ItemButtonName } from '../../../../scripts/shared/itemButtonName.js';
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
@@ -18,18 +19,18 @@ const greatBarrierReef = {
 };
 
 const grizzly = {
-   name: 'Grizzly Bear',
+   name: TestPlaces.animals.GRIZZLY_BEAR,
    start_time: TIME_13_00,
    end_time: ZooClockTimeHelper.timeKeyString(13, 45),
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
 };
 
 const africanLionTalk = {
-   name: 'African Lion',
+   name: TestPlaces.animals.AFRICAN_LION,
    start_time: ZooClockTimeHelper.timeKeyString(13, 30),
    end_time: ZooClockTimeHelper.timeKeyString(14, 0),
    item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
-   location: 'Africa Savanna',
+   location: TestPlaces.exhibits.AFRICA_SAVANNA,
 };
 
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { WizardController } from '../../../../scripts/itinerary/wizard/wizardController.js';
 import { ItineraryWizardStore } from '../../../../scripts/itinerary/wizard/itineraryWizardStore.js';
 import { WizardStepConfigs } from '../../../../scripts/itinerary/wizard/wizardStepConfigs.js';
@@ -20,8 +21,8 @@ import { StorageKeys } from '../../../../scripts/itinerary/storageKeys.js';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICA_SAVANNA = 'Africa Savanna';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
 const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 const _year = 2026;
 const _juneIndex = 5;
@@ -505,7 +506,7 @@ test('Test_Cancelling_TestCancellingFinishLeavesAnimalSelectionsWhenIssuesHave_E
    let closeHandler = null;
    let wizard = null;
    const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
-   const cheetah = { species: 'Cheetah', exhibit: AFRICA_SAVANNA };
+   const cheetah = { species: TestPlaces.animals.CHEETAH, exhibit: AFRICA_SAVANNA };
    let selectionSnapshot = [lion];
    const visitDate = DATE_2026_06_15;
 
@@ -576,7 +577,7 @@ test('Test_Cancelling_TestCancellingALongWaitWarningRemovesOnlyThe_ExpectOk', as
    let wizard = null;
    let applyDate = null;
    const visitDate = VisitDateValidator.isoDateString(2026, 7, 28);
-   const kangarooName = 'Western Grey Kangaroo';
+   const kangarooName = TestPlaces.animals.WESTERN_GREY_KANGAROO;
    const tortoiseName = 'Aldabra Tortoise';
    const kangarooStart = ZooClockTimeHelper.displayString(11, 0);
    const talksStep = 'guardiansTalks';
@@ -713,7 +714,7 @@ test('Test_Saves_TestSavesWhenFinishingAfterSelectionChanges_ExpectOk', async ()
    const finalizeCalls = [];
    let finishHandler = null;
    const existingAnimals = syncedSelection();
-   const cheetah = { species: 'Cheetah', exhibit: AFRICA_SAVANNA };
+   const cheetah = { species: TestPlaces.animals.CHEETAH, exhibit: AFRICA_SAVANNA };
    const nextAnimals = [
       ...existingAnimals,
       cheetah,
@@ -1186,7 +1187,7 @@ test('Test_Closes_TestClosesWithoutPromptingAfterRevisitingRegionsOnAn_ExpectOk'
    let closeHandler = null;
    const visitDate = VisitDateValidator.isoDateString(2026, 7, 4);
    const existingAnimals = [
-      { species: 'Red Panda', exhibit: 'Eurasia Wilds' },
+      { species: TestPlaces.animals.RED_PANDA, exhibit: TestPlaces.exhibits.EURASIA_WILDS },
    ];
    mountEl.appendChild(createDomNode('div', 'keep-until-close'));
 

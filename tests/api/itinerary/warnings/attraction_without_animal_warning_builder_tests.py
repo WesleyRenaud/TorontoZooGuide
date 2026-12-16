@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.search.species_exhibit_key import SpeciesExhibitKey
@@ -19,11 +20,11 @@ from api.shared.enums import ItineraryErrorType
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
-KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
-CAROUSEL = 'Conservation Carousel'
+KANGAROO_WALK_THRU = TestPlaces.attractions.KANGAROO_WALK_THRU
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 KANGAROO_LINK = {
-   'species': 'Western Grey Kangaroo',
-   'exhibit': 'Australasia Outdoor',
+   'species': TestPlaces.animals.WESTERN_GREY_KANGAROO,
+   'exhibit': TestPlaces.exhibits.AUSTRALASIA_OUTDOOR,
 }
 
 KANGAROO_SPECIES_EXHIBIT = SpeciesExhibitKey.from_values(
@@ -77,8 +78,8 @@ def Test_AttractionsWithoutMatchingAnimal_TestLinkedAndUnlinked_ExpectOnlyLinked
 def Test_AttractionsWithoutMatchingAnimal_TestWrongAnimal_ExpectLinkedAttractionMissing(
       stub_attraction_animal_links: None ) -> None:
    animal = AnimalDiff(
-      species='Amur Tiger',
-      exhibit='Eurasia Wilds',
+      species=TestPlaces.animals.AMUR_TIGER,
+      exhibit=TestPlaces.exhibits.EURASIA_WILDS,
       old_likelihood=None,
       new_likelihood=100 )
    kangaroo_walk = AttractionDiff(

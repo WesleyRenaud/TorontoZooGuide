@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { RegionStorageStore } from '../../../../../scripts/itinerary/selectors/regionSelector/regionStorageStore.js';
 import { AnimalIdentity } from '../../../../../scripts/itinerary/animalIdentity.js';
 import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { StorageKeys } from '../../../../../scripts/itinerary/storageKeys.js';
 import { createLocalStorageMock } from '../../../helpers/localStorageMock.mjs';
 
-const AFRICAN_PENGUIN = 'African Penguin';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const EURASIA_WILDS = 'Eurasia Wilds';
-const MASAI_GIRAFFE = 'Masai Giraffe';
+const AFRICAN_PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS;
+const MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE;
 
 beforeEach(() => {
    globalThis.localStorage = createLocalStorageMock();

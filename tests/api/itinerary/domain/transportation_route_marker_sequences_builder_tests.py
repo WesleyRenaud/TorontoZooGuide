@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.domain.transportation_route_marker_sequences_builder import TransportationRouteMarkerSequencesBuilder
@@ -13,11 +14,11 @@ from api.transportation.data_access.transportation_route_leg_marker_provider imp
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )
 
-MAIN = 'Main Zoomobile Station'
-CANADA = 'Canadian Domain Zoomobile Station'
-AFRICA = 'Africa Zoomobile Station'
-TUNDRA = 'Tundra Zoomobile Station'
-EURASIA = 'Eurasia Zoomobile Station'
+MAIN = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
+AFRICA = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
+TUNDRA = TestPlaces.transportation.TUNDRA_ZOOMOBILE_STATION
+EURASIA = TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION
 ROUTE = 'summer'
 MARKERS_BY_LEG = {
    ( MAIN, CANADA ): [ 'm-a', 'm-b' ],

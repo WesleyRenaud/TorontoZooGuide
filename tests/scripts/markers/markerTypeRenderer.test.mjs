@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { MarkerTypeRenderer } from '../../../scripts/markers/markerTypeRenderer.js';
 import { MarkerTypeRendererFactory } from '../../../scripts/markers/markerTypeRendererFactory.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
-const AFRICA_RESTAURANT = 'Africa Restaurant';
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const AFRICA_RESTAURANT = TestPlaces.restaurants.AFRICA_RESTAURANT;
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 
 test('Test_RenderMarkerByType_TestUnknownType_ExpectFalse', () => {
    const rendered = MarkerTypeRenderer.renderMarkerByType({}, [{ type: 'unknown' }]);
@@ -48,7 +49,7 @@ test('Test_RenderAnimalIcon_TestAnimal_ExpectFactoryCall', () => {
    const original = MarkerTypeRendererFactory.renderAnimalMarker;
    const calls = [];
    const markerEl = { id: 'animal-marker' };
-   const animal = { species: 'African Lion' };
+   const animal = { species: TestPlaces.animals.AFRICAN_LION };
 
    MarkerTypeRendererFactory.renderAnimalMarker = (...args) => {
       calls.push(args);
@@ -212,7 +213,7 @@ test('Test_GiftShopMarkerRenderer_TestClosedForSeason_ExpectOffDisplayIcon', () 
    };
 
    MarkerTypeRenderer.MARKER_TYPE_RENDERERS[ItemType.GIFT_SHOP](markerEl, [{
-      name: 'Zootique',
+      name: TestPlaces.giftShops.ZOOTIQUE,
       likelihood: 0,
       is_closed_for_season: true,
    }]);
@@ -229,7 +230,7 @@ test('Test_GiftShopMarkerRenderer_TestTemporarilyClosed_ExpectClosedColourIcon',
    };
 
    MarkerTypeRenderer.MARKER_TYPE_RENDERERS[ItemType.GIFT_SHOP](markerEl, [{
-      name: 'Zootique',
+      name: TestPlaces.giftShops.ZOOTIQUE,
       likelihood: 0,
       is_closed_for_season: false,
    }]);

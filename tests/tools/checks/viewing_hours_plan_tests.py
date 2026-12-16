@@ -4,6 +4,8 @@ from datetime import date
 from datetime import time
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
+
 from api.animals.domain.animal_visibility_schedule import AnimalVisibilitySchedule
 from api.shared.calendar_dates import CalendarDates
 from api.shared.date_values import DateValues
@@ -32,15 +34,15 @@ class HoursLabel( NamedTuple ):
 TODAY = date( 2026, 11, 12 )
 HORIZON = CalendarDates.one_month_later( TODAY )
 HIPPO = 'Pygmy Hippopotamus'
-PAVILION = 'African Rainforest Pavilion'
+PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
 OTTER = 'North American River Otter'
-AMERICAS = 'Americas Pavilion'
+AMERICAS = TestPlaces.exhibits.AMERICAS_PAVILION
 CAMEL = 'Bactrian Camel'
-EURASIA = 'Eurasia Wilds'
+EURASIA = TestPlaces.exhibits.EURASIA_WILDS
 WOMBAT = 'Southern Hairy-Nosed Wombat'
-AUSTRALASIA = 'Australasia Pavilion'
-GIRAFFE = 'Masai Giraffe'
-SAVANNA = 'Africa Savanna'
+AUSTRALASIA = TestPlaces.exhibits.AUSTRALASIA_PAVILION
+GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE
+SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
 
 def _website(

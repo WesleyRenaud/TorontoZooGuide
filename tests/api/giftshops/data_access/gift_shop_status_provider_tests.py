@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.giftshops.data_access.gift_shop_status_provider import GiftShopStatusProvider
@@ -12,7 +13,7 @@ from api.shared.enums.position import Position
 CLOSED_UNTIL_SPRING = 'Closed until spring.'
 DATE_2026_10_01 = DateValues.date_key_string( date( 2026, 10, 1 ) )
 
-GIFT_SHOP = 'Zootique'
+GIFT_SHOP = TestPlaces.gift_shops.ZOOTIQUE
 OTHER_GIFT_SHOP = 'Courtyard Kiosk'
 CLOSED_MESSAGE = 'The Zootique is closed for the season.'
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )

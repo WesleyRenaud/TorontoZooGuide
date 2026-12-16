@@ -8,6 +8,7 @@ from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
 from api_test_support.post_handler import response_json
 from api_test_support.stub_itinerary_coordinator import StubItineraryCoordinator
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api import database_connection_provider as connection
@@ -43,9 +44,9 @@ TIME_09_30 = DateValues.time_key_string( time( 9, 30 ) )
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_17_00 = DateValues.time_key_string( time( 17, 0 ) )
 
-ANIMAL_EXHIBIT = 'Africa Savanna'
-ANIMAL_SPECIES = 'African Lion'
-ATTRACTION_NAME = 'Conservation Carousel'
+ANIMAL_EXHIBIT = TestPlaces.exhibits.AFRICA_SAVANNA
+ANIMAL_SPECIES = TestPlaces.animals.AFRICAN_LION
+ATTRACTION_NAME = TestPlaces.attractions.CONSERVATION_CAROUSEL
 VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 VISIT_DATE_TEMP = 22.5
 WARNING_TYPE = 'arrivalDepartureTooClose'

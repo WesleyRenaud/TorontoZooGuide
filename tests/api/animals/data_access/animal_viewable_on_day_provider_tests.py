@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.data_access.animal_viewable_on_day_provider import AnimalViewableOnDayProvider
@@ -26,10 +27,10 @@ OUTDOOR_YARD = 'Outdoor Yard'
 TIME_09_00 = DateValues.time_key_string( time( 9, 0 ) )
 TIME_11_00 = DateValues.time_key_string( time( 11, 0 ) )
 
-SPECIES = 'Amur Tiger'
-OTHER_SPECIES = 'Snow Leopard'
-EXHIBIT = 'Eurasia Wilds'
-OTHER_EXHIBIT = 'Canadian Domain'
+SPECIES = TestPlaces.animals.AMUR_TIGER
+OTHER_SPECIES = TestPlaces.animals.SNOW_LEOPARD
+EXHIBIT = TestPlaces.exhibits.EURASIA_WILDS
+OTHER_EXHIBIT = TestPlaces.exhibits.CANADIAN_DOMAIN
 VISIT_MONTH = 6
 VISIT_DAY = 15
 
@@ -147,7 +148,7 @@ def _seed_base_animal(
       species: str = SPECIES,
       exhibit: str = EXHIBIT,
       enclosure_name: str = OUTDOOR_YARD,
-      enclosure_type: str = 'Outdoor' ) -> None:
+      enclosure_type: str = TestPlaces.enclosures.OUTDOOR ) -> None:
    conn.execute(
       """   INSERT OR IGNORE INTO Animal (
                SPECIES,
@@ -250,7 +251,7 @@ def Test_FetchAnimalsViewableOnDayRecords_TestDefaults_ExpectDefaultMultipliers(
    assert record.species == SPECIES
    assert record.exhibit == EXHIBIT
    assert record.enclosure_name == OUTDOOR_YARD
-   assert record.enclosure_type == 'Outdoor'
+   assert record.enclosure_type == TestPlaces.enclosures.OUTDOOR
    assert record.latin_name == f'{ SPECIES } latin'
    assert record.min_temperature == -10
    assert record.include_all_viewing_spots is True
@@ -433,7 +434,7 @@ def Test_FetchAnimalsViewableOnDayRecords_TestScopeMatchingEnclosureName_ExpectJ
    _seed_base_animal(
       animal_viewable_on_day_conn,
       enclosure_name=OUTDOOR_YARD,
-      enclosure_type='Outdoor' )
+      enclosure_type=TestPlaces.enclosures.OUTDOOR )
    animal_viewable_on_day_conn.execute(
       """   INSERT INTO AnimalStatus (
                SPECIES, EXHIBIT, VIEWING_SCOPE, IS_OFF_DISPLAY,
@@ -460,7 +461,7 @@ def Test_FetchAnimalsViewableOnDayRecords_TestUnnamedEnclosure_ExpectEmptyScopeK
    _seed_base_animal(
       animal_viewable_on_day_conn,
       enclosure_name=None,
-      enclosure_type='Outdoor' )
+      enclosure_type=TestPlaces.enclosures.OUTDOOR )
    animal_viewable_on_day_conn.execute(
       """   INSERT INTO AnimalStatus (
                SPECIES, EXHIBIT, VIEWING_SCOPE, IS_OFF_DISPLAY,

@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { AnimalViewingScopeController } from '../../../../../scripts/consoleOperations/animals/controllers/animalViewingScopeController.js';
 import { AnimalViewingScopeControlHelper } from '../../../../../scripts/consoleOperations/animals/controllers/animalViewingScopeControlHelper.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
-const AFRICA_SAVANNA = 'Africa Savanna';
-const INDO_MALAYA_PAVILION = 'Indo-Malaya Pavilion';
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const INDO_MALAYA_PAVILION = TestPlaces.exhibits.INDO_MALAYA_PAVILION;
 const LESSER_KUDU = 'Lesser Kudu';
-const SUMATRAN_ORANGUTAN = 'Sumatran Orangutan';
+const SUMATRAN_ORANGUTAN = TestPlaces.animals.SUMATRAN_ORANGUTAN;
 
 installDomTestHooks();
 
@@ -60,7 +61,7 @@ test('Test_CreateAnimalViewingScopeControl_TestEnclosures_ExpectAllSelected', as
       { enclosureName: femaleHerd, label: femaleHerd },
    ];
    const speciesEl = _createField('Wood Bison');
-   const exhibitEl = _createField('Canadian Domain');
+   const exhibitEl = _createField(TestPlaces.exhibits.CANADIAN_DOMAIN);
    const viewingScopeEl = _createGrid();
    _mockViewingScopesResponse(viewingScopes);
 
@@ -134,7 +135,7 @@ test('Test_CreateAnimalViewingScopeControl_TestSpeciesWithoutExhibit_ExpectNoChe
 
 test('Test_CreateAnimalViewingScopeControl_TestUnnamedEnclosure_ExpectMainSelected', async () => {
    const unnamed = '';
-   const speciesEl = _createField('African Lion');
+   const speciesEl = _createField(TestPlaces.animals.AFRICAN_LION);
    const exhibitEl = _createField(AFRICA_SAVANNA);
    const viewingScopeEl = _createGrid();
    _mockViewingScopesResponse([
@@ -159,7 +160,7 @@ test('Test_CreateAnimalViewingScopeControl_TestUnnamedEnclosure_ExpectMainSelect
 test('Test_CreateAnimalViewingScopeControl_TestInjectedLoader_ExpectUsed', async () => {
    const species = SUMATRAN_ORANGUTAN;
    const exhibit = INDO_MALAYA_PAVILION;
-   const indoor = 'Indoor';
+   const indoor = TestPlaces.enclosures.INDOOR;
    const speciesEl = _createField(species);
    const exhibitEl = _createField(exhibit);
    const viewingScopeEl = _createGrid();
@@ -188,8 +189,8 @@ test('Test_CreateAnimalViewingScopeControl_TestInjectedLoader_ExpectUsed', async
 
 
 test('Test_CreateAnimalViewingScopeControl_TestSingleClosedAmongMany_ExpectFieldVisible', async () => {
-   const indoor = 'Indoor';
-   const outdoor = 'Outdoor';
+   const indoor = TestPlaces.enclosures.INDOOR;
+   const outdoor = TestPlaces.enclosures.OUTDOOR;
    const speciesEl = _createField(SUMATRAN_ORANGUTAN);
    const exhibitEl = _createField(INDO_MALAYA_PAVILION);
    const viewingScopeEl = _createGrid();

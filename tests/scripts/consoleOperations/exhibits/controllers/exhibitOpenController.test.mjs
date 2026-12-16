@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOperationsClient.js';
 import { ExhibitOpenController } from '../../../../../scripts/consoleOperations/exhibits/controllers/exhibitOpenController.js';
 import { EntityOpenFormController } from '../../../../../scripts/consoleOperations/forms/entityOpenFormController.js';
@@ -9,7 +10,7 @@ import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
-const KIDS_ZOO = 'Kids Zoo';
+const KIDS_ZOO = TestPlaces.exhibits.KIDS_ZOO;
 
 function _captureOpenForm() {
    const original = EntityOpenFormController.createEntityOpenFormController;

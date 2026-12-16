@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.walk_graph.domain.attraction_route_stop_mapper import AttractionRouteStopMapper
 
-KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
+KANGAROO_WALK_THRU = TestPlaces.attractions.KANGAROO_WALK_THRU
 
 def Test_MapRecord_TestValidAttraction_ExpectRouteStop() -> None:
    name = KANGAROO_WALK_THRU

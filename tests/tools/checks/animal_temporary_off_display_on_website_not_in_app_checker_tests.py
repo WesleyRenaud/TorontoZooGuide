@@ -4,6 +4,7 @@ from datetime import date
 from pathlib import Path
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.app_string_provider import AppStringProvider
@@ -21,12 +22,12 @@ YESTERDAY = DateValues.date_key_string( date( 2026, 11, 7 ) )
 STILL_OFF = DateValues.date_key_string( date( 2026, 11, 20 ) )
 BETTONG = 'Brush-tailed Bettong'
 COCKATOO = 'Red-tailed Black Cockatoo'
-ORANGUTAN = 'Sumatran Orangutan'
-STORK = 'Marabou Stork'
+ORANGUTAN = TestPlaces.animals.SUMATRAN_ORANGUTAN
+STORK = TestPlaces.animals.MARABOU_STORK
 UNKNOWN = 'Mystery Animal'
-AUSTRALASIA = 'Australasia Pavilion'
-INDO_MALAYA = 'Indo-Malaya Pavilion'
-AFRICA = 'Africa Savanna'
+AUSTRALASIA = TestPlaces.exhibits.AUSTRALASIA_PAVILION
+INDO_MALAYA = TestPlaces.exhibits.INDO_MALAYA_PAVILION
+AFRICA = TestPlaces.exhibits.AFRICA_SAVANNA
 CLOSURE = 'Indoor Orangutan Habitat Closure'
 CLOSURE_START = DateValues.date_key_string( date( 2026, 5, 13 ) )
 SCHEMA = """
@@ -61,9 +62,9 @@ def _database( path: Path ) -> None:
    connection = sqlite3.connect( path )
    connection.executescript( SCHEMA )
    enclosures = (
-      ( BETTONG, AUSTRALASIA, 'Outdoor' ),
+      ( BETTONG, AUSTRALASIA, TestPlaces.enclosures.OUTDOOR ),
       ( COCKATOO, AUSTRALASIA, 'Aviary' ),
-      ( ORANGUTAN, INDO_MALAYA, 'Indoor' ),
+      ( ORANGUTAN, INDO_MALAYA, TestPlaces.enclosures.INDOOR ),
       ( STORK, AFRICA, 'Savanna' ),
    )
 

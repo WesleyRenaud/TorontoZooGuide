@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -25,12 +26,12 @@ from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 from api.walk_graph.shortest_path_calculator import ShortestPathCalculator
 from api.walk_graph.walk_graph_adjacency_builder import WalkGraphAdjacencyBuilder
 
-AFRICA_SAVANNA = 'Africa Savanna'
-AUSTRALASIA_PAVILION = 'Australasia Pavilion'
-EURASIA_WILDS = 'Eurasia Wilds'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+AUSTRALASIA_PAVILION = TestPlaces.exhibits.AUSTRALASIA_PAVILION
+EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS
 GIRAFFE_ENCOUNTER_START = DateValues.display_time_string( time( 11, 0 ) )
 HIGHLAND_CATTLE = 'Highland Cattle'
-INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
+INDO_MALAYA_OUTDOOR = TestPlaces.exhibits.INDO_MALAYA_OUTDOOR
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
@@ -53,7 +54,7 @@ ENCOUNTER_NODE_ID = 'n-encounter'
 SOUTH_CLUSTER_ID = 'south'
 NORTH_CLUSTER_ID = 'north'
 TUNDRA_LOOP_ID = 'tundra_trek'
-KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
+KANGAROO_WALK_THRU = TestPlaces.attractions.KANGAROO_WALK_THRU
 KANGAROO_OPEN_SECONDS = DateValues.time_value_in_seconds( GIRAFFE_ENCOUNTER_START )
 KANGAROO_CLOSE_GENEROUS_SECONDS = DateValues.time_value_in_seconds( TIME_6_00_PM )
 KANGAROO_CLOSE_TIGHT_SECONDS = DateValues.time_value_in_seconds( DateValues.display_time_string( time( 12, 30 ) ) )
@@ -148,7 +149,7 @@ ORIENTATION_GRAPH: WalkGraph = {
 
 def _indo_prepared_unit() -> PreparedLoopScheduleUnit:
    cheetah = ItineraryAnimalRecord(
-      species='Cheetah',
+      species=TestPlaces.animals.CHEETAH,
       exhibit=INDO_MALAYA_OUTDOOR,
       enclosure_name=None,
       old_likelihood=None,
@@ -303,7 +304,7 @@ def _encounter_anchor_stop(
    return ItineraryStop(
       walk_node_ids=[ ENCOUNTER_NODE_ID ],
       schedule_item_kind=ScheduleItemKind.WILD_ENCOUNTER,
-      item_key='Masai Giraffe',
+      item_key=TestPlaces.animals.MASAI_GIRAFFE,
       is_fixed_time=True,
       start_time=start_time,
       end_time=end_time )
@@ -325,19 +326,19 @@ def _africa_savanna_prepared_unit() -> PreparedLoopScheduleUnit:
       loop_id=SAVANNA_LOOP_ID,
       stops=[
          ItineraryAnimalRecord(
-            species='African Lion',
+            species=TestPlaces.animals.AFRICAN_LION,
             exhibit=AFRICA_SAVANNA,
             enclosure_name=None,
             old_likelihood=None,
             new_likelihood=100 ),
          ItineraryAnimalRecord(
-            species='African Penguin',
+            species=TestPlaces.animals.AFRICAN_PENGUIN,
             exhibit=AFRICA_SAVANNA,
-            enclosure_name='Outdoor',
+            enclosure_name=TestPlaces.enclosures.OUTDOOR,
             old_likelihood=None,
             new_likelihood=100 ),
          ItineraryAnimalRecord(
-            species='Cheetah',
+            species=TestPlaces.animals.CHEETAH,
             exhibit=AFRICA_SAVANNA,
             enclosure_name=None,
             old_likelihood=None,
@@ -353,7 +354,7 @@ def _zoomobile_prepared_unit() -> PreparedLoopScheduleUnit:
       loop_id=ZOOMOBILE_LOOP_ID,
       stops=[
          ItineraryTransportationRecord(
-            transportation='Zoomobile',
+            transportation=TestPlaces.transportation.ZOOMMOBILE,
             added_as_attraction=True,
             old_likelihood=None,
             new_likelihood=100 ),
@@ -427,7 +428,7 @@ def _south_australasia_prepared_unit() -> PreparedLoopScheduleUnit:
          ItineraryAnimalRecord(
             species='Demoiselle Crane',
             exhibit=AUSTRALASIA_PAVILION,
-            enclosure_name='Indoor',
+            enclosure_name=TestPlaces.enclosures.INDOOR,
             old_likelihood=None,
             new_likelihood=100 ),
       ],
@@ -443,7 +444,7 @@ def _south_indo_prepared_unit() -> PreparedLoopScheduleUnit:
       loop_id=INDO_LOOP_ID,
       stops=[
          ItineraryAnimalRecord(
-            species='Cheetah',
+            species=TestPlaces.animals.CHEETAH,
             exhibit=INDO_MALAYA_OUTDOOR,
             enclosure_name=None,
             old_likelihood=None,
@@ -475,7 +476,7 @@ def _australasia_prepared_unit() -> PreparedLoopScheduleUnit:
          ItineraryAnimalRecord(
             species='Kookaburra',
             exhibit=AUSTRALASIA_PAVILION,
-            enclosure_name='Indoor',
+            enclosure_name=TestPlaces.enclosures.INDOOR,
             old_likelihood=None,
             new_likelihood=100 ),
       ],
@@ -544,7 +545,7 @@ def Test_Pack_TestOpenWindow_ExpectGreedyShorterLoopFirst() -> None:
       loop_id=INDO_LOOP_ID,
       stops=[
          ItineraryAnimalRecord(
-            species='Cheetah',
+            species=TestPlaces.animals.CHEETAH,
             exhibit=INDO_MALAYA_OUTDOOR,
             enclosure_name=None,
             old_likelihood=None,
@@ -870,7 +871,7 @@ def Test_Pack_TestTightKangarooHours_ExpectKangarooAndTundraBeforeAfrica() -> No
 def Test_PrepareUnits_TestStopsPrepared_ExpectOccupiedSeconds(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    cheetah = ItineraryAnimalRecord(
-      species='Cheetah',
+      species=TestPlaces.animals.CHEETAH,
       exhibit=INDO_MALAYA_OUTDOOR,
       enclosure_name=None,
       old_likelihood=None,
@@ -918,7 +919,7 @@ def Test_PrepareUnits_TestPrepareStopsFails_ExpectNone(
       loop_id=INDO_LOOP_ID,
       stops=[
          ItineraryAnimalRecord(
-            species='Cheetah',
+            species=TestPlaces.animals.CHEETAH,
             exhibit=INDO_MALAYA_OUTDOOR,
             enclosure_name=None,
             old_likelihood=None,

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { RemoveItineraryItemFragment } from '../../../../scripts/itinerary/panel/removeItineraryItemFragment.js';
 import { ScheduleItemKind } from '../../../../scripts/shared/enums/scheduleItemKind.js';
 import { Strings } from '../../../../scripts/strings.js';
@@ -49,7 +50,7 @@ test('Test_ShowRemoveItineraryItemConfirmation_TestConfirm_ExpectConfirmed', () 
 
 test('Test_ShowRemoveItineraryItemConfirmation_TestTransit_ExpectTransitMessage', () => {
    const itemType = ScheduleItemKind.TRANSPORTATION.itemType;
-   const key = new TransportationScheduleItemKey('Zoomobile', false).toWire();
+   const key = new TransportationScheduleItemKey(TestPlaces.transportation.ZOOMMOBILE, false).toWire();
 
    RemoveItineraryItemFragment.showRemoveItineraryItemConfirmation({
       itemType,
@@ -67,7 +68,7 @@ test('Test_ShowRemoveItineraryItemConfirmation_TestTransit_ExpectTransitMessage'
 
 test('Test_ShowRemoveItineraryItemConfirmation_TestAttractionTransport_ExpectDefaultMessage', () => {
    const itemType = ScheduleItemKind.TRANSPORTATION.itemType;
-   const key = new TransportationScheduleItemKey('Zoomobile', true).toWire();
+   const key = new TransportationScheduleItemKey(TestPlaces.transportation.ZOOMMOBILE, true).toWire();
 
    RemoveItineraryItemFragment.showRemoveItineraryItemConfirmation({
       itemType,

@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.data_access.animal_viewing_alert_species_name_provider import AnimalViewingAlertSpeciesNameProvider
@@ -11,11 +12,11 @@ from api.shared.date_values import DateValues
 DATE_2026_09_01 = DateValues.date_key_string( date( 2026, 9, 1 ) )
 
 TODAY = DateValues.date_key_string( date( 2026, 9, 16 ) )
-LION = 'African Lion'
-TIGER = 'Amur Tiger'
+LION = TestPlaces.animals.AFRICAN_LION
+TIGER = TestPlaces.animals.AMUR_TIGER
 GIRAFFE = 'Giraffe'
-SAVANNA = 'Africa Savanna'
-EURASIA = 'Eurasia Wilds'
+SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+EURASIA = TestPlaces.exhibits.EURASIA_WILDS
 
 ANIMAL_VIEWING_ALERT_SCHEMA = """
 CREATE TABLE AnimalViewingAlert (

@@ -1,17 +1,19 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.animals.domain.indoor_outdoor_viewing_visibility_builder import IndoorOutdoorViewingVisibilityBuilder
 from api.animals.search.species_exhibit_key_builder import SpeciesExhibitKeyBuilder
 from api.models.animal import Animal
 from api.shared.enums.position import Position
 
 
-ANIMAL_SPECIES = 'Masai Giraffe'
-ANIMAL_EXHIBIT = 'Africa Savanna'
-GORILLA_SPECIES = 'Western Lowland Gorilla'
-GORILLA_EXHIBIT = 'African Rainforest Pavilion'
-OUTDOOR_ENCLOSURE_TYPE = 'Outdoor'
-INDOOR_ENCLOSURE_TYPE = 'Indoor'
+ANIMAL_SPECIES = TestPlaces.animals.MASAI_GIRAFFE
+ANIMAL_EXHIBIT = TestPlaces.exhibits.AFRICA_SAVANNA
+GORILLA_SPECIES = TestPlaces.animals.WESTERN_LOWLAND_GORILLA
+GORILLA_EXHIBIT = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
+OUTDOOR_ENCLOSURE_TYPE = TestPlaces.enclosures.OUTDOOR
+INDOOR_ENCLOSURE_TYPE = TestPlaces.enclosures.INDOOR
 EXISTING_ALERT_MESSAGE = 'Existing alert.'
 INDOOR_ALERT_MESSAGE = (
    'If you do not see the Masai Giraffe inside, '

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.domain.itinerary_transportation_marker_coords_builder import ItineraryTransportationMarkerCoordsBuilder
 from api.models.itinerary_transportation_leg import ItineraryTransportationLeg
 from api.shared.date_values import DateValues
@@ -9,7 +11,7 @@ from api.transportation.data_access.transportation_station_record import Transpo
 
 
 MAIN_STATION = TransportationStationRecord(
-   name='Main Zoomobile Station',
+   name=TestPlaces.transportation.MAIN_ZOOMOBILE_STATION,
    description='Main',
    x_coord=10.0,
    y_coord=20.0,
@@ -21,10 +23,10 @@ ATTRACTION_COORDS = ( 30.0, 40.0 )
 def _leg() -> ItineraryTransportationLeg:
    return ItineraryTransportationLeg(
       from_station=MAIN_STATION.name,
-      to_station='Africa Zoomobile Station',
+      to_station=TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION,
       start_time=DateValues.display_time_string( time( 11, 0 ) ),
       end_time=DateValues.display_time_string( time( 11, 20 ) ),
-      transportation='Zoomobile',
+      transportation=TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction=False )
 
 

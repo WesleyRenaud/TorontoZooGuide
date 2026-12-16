@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ApiErrorMessageResolver } from '../../../scripts/consoleOperations/apiErrorMessageResolver.js';
 import { FormatString } from '../../../scripts/strings/formatString.js';
 import { Strings } from '../../../scripts/strings.js';
@@ -8,7 +9,7 @@ import apiErrorTypeValues from '../../../shared/enums/apiErrorType.json' with { 
 
 
 test('Test_ResolveApiErrorMessage_TestCatalogTemplate_ExpectFormattedMessage', () => {
-   const name = 'Africa Savanna';
+   const name = TestPlaces.exhibits.AFRICA_SAVANNA;
    const apiErrorType = apiErrorTypeValues.COULD_NOT_SET_CLOSED;
    const apiErrorParams = { name };
 

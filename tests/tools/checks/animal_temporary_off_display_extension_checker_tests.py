@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -33,21 +34,21 @@ TOMORROW = DateValues.date_key_string( date( 2026, 12, 4 ) )
 HORIZON = DateValues.date_key_string( date( 2026, 12, 10 ) )
 BEYOND = DateValues.date_key_string( date( 2026, 12, 17 ) )
 STARTED = LAPSED
-SNOW_LEOPARD = 'Snow Leopard'
+SNOW_LEOPARD = TestPlaces.animals.SNOW_LEOPARD
 BETTONG = 'Brush-tailed Bettong'
 CAIMAN = 'Dwarf Caiman'
 SEAL = 'Harbour Seal'
 BISON = 'Wood Bison'
-STORK = 'Marabou Stork'
-ORANGUTAN = 'Sumatran Orangutan'
+STORK = TestPlaces.animals.MARABOU_STORK
+ORANGUTAN = TestPlaces.animals.SUMATRAN_ORANGUTAN
 TAPIR = 'Malayan Tapir'
 HERON = 'Night Heron'
-EURASIA = 'Eurasia Wilds'
-AUSTRALASIA = 'Australasia Pavilion'
-AMERICAS = 'Americas Pavilion'
-CANADIAN = 'Canadian Domain'
-AFRICA = 'Africa Savanna'
-INDO_MALAYA = 'Indo-Malaya Pavilion'
+EURASIA = TestPlaces.exhibits.EURASIA_WILDS
+AUSTRALASIA = TestPlaces.exhibits.AUSTRALASIA_PAVILION
+AMERICAS = TestPlaces.exhibits.AMERICAS_PAVILION
+CANADIAN = TestPlaces.exhibits.CANADIAN_DOMAIN
+AFRICA = TestPlaces.exhibits.AFRICA_SAVANNA
+INDO_MALAYA = TestPlaces.exhibits.INDO_MALAYA_PAVILION
 CLOSURE = 'Indoor Orangutan Habitat Closure'
 CLOSURE_START = DateValues.date_key_string( date( 2026, 5, 13 ) )
 LISTED = {
@@ -60,8 +61,8 @@ LISTED = {
 }
 EXTENDED_ROWS = {
    StatusKey( SNOW_LEOPARD, '' ): ( STARTED, HORIZON ),
-   StatusKey( BETTONG, 'Outdoor' ): ( STARTED, HORIZON ),
-   StatusKey( BETTONG, 'Indoor' ): ( STARTED, HORIZON ),
+   StatusKey( BETTONG, TestPlaces.enclosures.OUTDOOR ): ( STARTED, HORIZON ),
+   StatusKey( BETTONG, TestPlaces.enclosures.INDOOR ): ( STARTED, HORIZON ),
    StatusKey( HERON, '' ): ( DATE_2026_11_20, HORIZON ),
 }
 SCHEMA = """
@@ -81,13 +82,13 @@ CREATE TABLE AnimalStatus (
 """
 ROWS = (
    ( SNOW_LEOPARD, EURASIA, '', STARTED, SOON, 0, None, None ),
-   ( BETTONG, AUSTRALASIA, 'Outdoor', STARTED, TOMORROW, 0, None, None ),
-   ( BETTONG, AUSTRALASIA, 'Indoor', STARTED, TODAY.isoformat(), 0, None, None ),
+   ( BETTONG, AUSTRALASIA, TestPlaces.enclosures.OUTDOOR, STARTED, TOMORROW, 0, None, None ),
+   ( BETTONG, AUSTRALASIA, TestPlaces.enclosures.INDOOR, STARTED, TODAY.isoformat(), 0, None, None ),
    ( CAIMAN, AMERICAS, '', STARTED, BEYOND, 0, None, None ),
    ( SEAL, CANADIAN, '', STARTED, HORIZON, 0, None, None ),
    ( BISON, CANADIAN, FEMALE_HERD, STARTED, None, 0, None, None ),
    ( STORK, AFRICA, '', STARTED, SOON, 1, None, None ),
-   ( ORANGUTAN, INDO_MALAYA, 'Indoor', STARTED, SOON, 0, CLOSURE, CLOSURE_START ),
+   ( ORANGUTAN, INDO_MALAYA, TestPlaces.enclosures.INDOOR, STARTED, SOON, 0, CLOSURE, CLOSURE_START ),
    ( TAPIR, INDO_MALAYA, '', STARTED, SOON, 0, None, None ),
    ( HERON, INDO_MALAYA, '', DATE_2026_11_20, LAPSED, 0, None, None ),
 )
@@ -212,7 +213,7 @@ def Test_CheckSchedules_TestSeasonalAndClosureLinked_ExpectUnchanged(
 
    after = _rows( database )
    assert after[ StatusKey( STORK, '' ) ] == OffDisplayWindow( STARTED, SOON )
-   assert after[ StatusKey( ORANGUTAN, 'Indoor' ) ] == OffDisplayWindow( STARTED, SOON )
+   assert after[ StatusKey( ORANGUTAN, TestPlaces.enclosures.INDOOR ) ] == OffDisplayWindow( STARTED, SOON )
 
 
 def Test_CheckSchedules_TestNotListedOnWebsite_ExpectUnchanged(

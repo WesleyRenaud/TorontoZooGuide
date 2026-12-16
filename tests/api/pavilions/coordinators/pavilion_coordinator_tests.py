@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.models.pavilion import Pavilion
@@ -9,7 +10,7 @@ from api.pavilions.search.pavilions_matching_query_builder import PavilionsMatch
 
 
 QUERY = 'americas'
-PAVILION = Pavilion( 'Americas Pavilion', 'Americas' )
+PAVILION = Pavilion( TestPlaces.exhibits.AMERICAS_PAVILION, 'Americas' )
 
 
 def Test_GetPavilions_TestProviderRecords_ExpectReturned(

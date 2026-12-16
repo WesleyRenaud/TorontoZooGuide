@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { AnimalExhibitAutofillController } from '../../../../../scripts/consoleOperations/animals/controllers/animalExhibitAutofillController.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const EURASIA_WILDS = 'Eurasia Wilds';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS;
 const FULL_LIST_FAILED = 'full list failed';
 const SHOULD_NOT_LOAD_EXHIBITS_FOR_SPECIES = 'should not load exhibits for species';
 const SHOULD_NOT_POPULATE = 'should not populate';
@@ -78,7 +79,7 @@ test('Test_CreateAnimalExhibitAutofillController_TestUniqueSpecies_ExpectSetsExh
 
 test('Test_CreateAnimalExhibitAutofillController_TestMultipleExhibits_ExpectNarrowsAndLeavesEmpty', async () => {
    const eurasiaWilds = EURASIA_WILDS;
-   const canadianDomain = 'Canadian Domain';
+   const canadianDomain = TestPlaces.exhibits.CANADIAN_DOMAIN;
    const exhibits = [eurasiaWilds, canadianDomain];
    const speciesEl = document.createElement('input');
    const exhibitEl = _createSelect([AFRICA_SAVANNA]);
@@ -104,11 +105,11 @@ test('Test_CreateAnimalExhibitAutofillController_TestMultipleExhibits_ExpectNarr
 
 test('Test_CreateAnimalExhibitAutofillController_TestSelectedExhibitMultipleExhibits_ExpectNarrowsAndKeepsSelection', async () => {
    const africaSavanna = AFRICA_SAVANNA;
-   const speciesExhibits = [africaSavanna, 'African Rainforest Pavilion', 'Kids Zoo'];
+   const speciesExhibits = [africaSavanna, TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION, TestPlaces.exhibits.KIDS_ZOO];
    const uniqueFills = [];
    const speciesEl = document.createElement('input');
    const exhibitEl = _createSelect([africaSavanna, EURASIA_WILDS]);
-   speciesEl.value = 'Marabou Stork';
+   speciesEl.value = TestPlaces.animals.MARABOU_STORK;
    exhibitEl.value = africaSavanna;
 
    AnimalExhibitAutofillController.createAnimalExhibitAutofillController({

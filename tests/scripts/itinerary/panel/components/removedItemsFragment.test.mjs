@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ItineraryPanelFragment } from '../../../../../scripts/itinerary/panel/components/itineraryPanelFragment.js';
 import { RemovedItemsFragment } from '../../../../../scripts/itinerary/panel/components/removedItemsFragment.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
@@ -10,9 +11,9 @@ import { allTextFor, installPanelRowsTestHooks } from '../../../helpers/panelRow
 import { Strings } from '../../../../../scripts/strings.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 const ITIN_PANEL_ITEM_ITIN_PANEL_THUMB = '.itin-panel-item .itin-panel-thumb';
 const TIME_09_00 = ZooClockTimeHelper.timeKeyString(9, 0);
 const TIME_09_08 = ZooClockTimeHelper.timeKeyString(9, 8);

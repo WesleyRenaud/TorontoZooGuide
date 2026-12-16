@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_attraction_record import ItineraryAttractionRecord
 from api.itinerary.data_access.itinerary_transportation_record import ItineraryTransportationRecord
@@ -8,10 +10,10 @@ from api.shared.enums import ItineraryErrorType, Position
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums.transportation_name import TransportationName
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
-CAROUSEL = 'Conservation Carousel'
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 
 
 def Test_BuildNotEnoughTimeIssue_TestAnimalAndAttraction_ExpectIssueItems() -> None:
@@ -40,9 +42,9 @@ def Test_BuildNotEnoughTimeIssue_TestAnimalAndAttraction_ExpectIssueItems() -> N
 
 def Test_BuildNotEnoughTimeIssue_TestPenguinAndLion_ExpectIssueOrderPreserved() -> None:
    penguin = ItineraryAnimalRecord(
-      species='African Penguin',
+      species=TestPlaces.animals.AFRICAN_PENGUIN,
       exhibit=AFRICA_SAVANNA,
-      enclosure_name='Outdoor',
+      enclosure_name=TestPlaces.enclosures.OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    lion = ItineraryAnimalRecord(

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ItineraryItemFormatterHelper } from '../../../../scripts/itinerary/panel/itineraryItemFormatterHelper.js';
 
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 
 test('Test_AsObject_TestObject_ExpectSameReference', () => {
    const carousel = { name: CONSERVATION_CAROUSEL };

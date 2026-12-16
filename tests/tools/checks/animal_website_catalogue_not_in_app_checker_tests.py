@@ -6,6 +6,7 @@ import sqlite3
 from typing import NamedTuple
 from urllib.parse import quote
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
@@ -16,15 +17,15 @@ from tools.checks.animal_website_catalogue_not_in_app_checker import AnimalWebsi
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
-AFRICA_SAVANNA = 'Africa Savanna'
-AUSTRALASIA_PAVILION = 'Australasia Pavilion'
-CANADIAN_DOMAIN = 'Canadian Domain'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+AUSTRALASIA_PAVILION = TestPlaces.exhibits.AUSTRALASIA_PAVILION
+CANADIAN_DOMAIN = TestPlaces.exhibits.CANADIAN_DOMAIN
 EDWARDS_S_PHEASANT = "Edwards's Pheasant"
-GREVY_S_ZEBRA = "Grevy's Zebra"
+GREVY_S_ZEBRA = TestPlaces.animals.GREVYS_ZEBRA
 LAU = 'Lau Banded Iguana'
 LAU_BANDED_IGUANA = 'Lau banded iguana'
 MANTELLA_POISON_FROG = 'Mantella (Poison Frog)'
-RED_PANDA = 'Red Panda'
+RED_PANDA = TestPlaces.animals.RED_PANDA
 WHITE_RHINOCEROS = 'White Rhinoceros'
 
 class CheckResult( NamedTuple ):
@@ -32,7 +33,7 @@ class CheckResult( NamedTuple ):
    output: str
 
 
-LION = 'African Lion'
+LION = TestPlaces.animals.AFRICAN_LION
 TODAY = date( 2026, 11, 3 )
 SCHEMA = """
 CREATE TABLE Animal (
@@ -242,4 +243,4 @@ def Test_CheckLists_TestWebsiteMissAtKnownExhibit_ExpectAppPhoto(
 
    assert result == 1
    assert photo in output
-   assert 'Eurasia Wilds' not in output
+   assert TestPlaces.exhibits.EURASIA_WILDS not in output

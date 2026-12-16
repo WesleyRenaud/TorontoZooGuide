@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { GlobalListener } from '../../../scripts/tooltips/globalListener.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 installDomTestHooks();
 
@@ -159,7 +160,7 @@ test('Test_CreateTooltipGlobalListeners_TestSpeciesLink_ExpectAnimalClick', () =
    const listeners = { click: null, keydown: null };
    const originalAdd = document.addEventListener;
    const animalClicks = [];
-   const tiger = { species: 'Amur Tiger' };
+   const tiger = { species: TestPlaces.animals.AMUR_TIGER };
    document.addEventListener = (type, handler) => {
       listeners[type] = handler;
    };

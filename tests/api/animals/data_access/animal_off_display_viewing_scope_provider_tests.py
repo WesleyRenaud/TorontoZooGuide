@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.data_access.animal_off_display_viewing_scope_provider import AnimalOffDisplayViewingScopeProvider
@@ -12,8 +13,8 @@ from api.shared.date_values import DateValues
 DATE_2026_09_01 = DateValues.date_key_string( date( 2026, 9, 1 ) )
 
 TODAY = DateValues.date_key_string( date( 2026, 9, 16 ) )
-ORANGUTAN = 'Sumatran Orangutan'
-PAVILION = 'Indo-Malaya Pavilion'
+ORANGUTAN = TestPlaces.animals.SUMATRAN_ORANGUTAN
+PAVILION = TestPlaces.exhibits.INDO_MALAYA_PAVILION
 
 ANIMAL_STATUS_SCHEMA = """
 CREATE TABLE AnimalStatus (
@@ -95,14 +96,14 @@ def Test_FetchOffDisplayViewingScopes_TestCurrentClosedEnclosures_ExpectThoseSco
       off_display_scope_conn,
       species=ORANGUTAN,
       exhibit=PAVILION,
-      viewing_scope='Outdoor',
+      viewing_scope=TestPlaces.enclosures.OUTDOOR,
       start_date=DATE_2026_09_01,
       end_date=None )
    _insert_status(
       off_display_scope_conn,
       species=ORANGUTAN,
       exhibit=PAVILION,
-      viewing_scope='Indoor',
+      viewing_scope=TestPlaces.enclosures.INDOOR,
       start_date=DATE_2026_09_01,
       end_date=DateValues.date_key_string( date( 2026, 9, 30 ) ) )
    _insert_status(
@@ -122,8 +123,8 @@ def Test_FetchOffDisplayViewingScopes_TestCurrentClosedEnclosures_ExpectThoseSco
       end_date=DateValues.date_key_string( date( 2026, 9, 15 ) ) )
    _insert_status(
       off_display_scope_conn,
-      species='African Lion',
-      exhibit='Africa Savanna',
+      species=TestPlaces.animals.AFRICAN_LION,
+      exhibit=TestPlaces.exhibits.AFRICA_SAVANNA,
       viewing_scope='',
       start_date=DATE_2026_09_01,
       end_date=None )
@@ -136,8 +137,8 @@ def Test_FetchOffDisplayViewingScopes_TestCurrentClosedEnclosures_ExpectThoseSco
       for_season_only=False )
 
    assert off_display_viewing_scopes == [
-      AnimalViewingScope.from_enclosure_name( 'Indoor' ),
-      AnimalViewingScope.from_enclosure_name( 'Outdoor' ),
+      AnimalViewingScope.from_enclosure_name( TestPlaces.enclosures.INDOOR ),
+      AnimalViewingScope.from_enclosure_name( TestPlaces.enclosures.OUTDOOR ),
    ]
 
 
@@ -169,7 +170,7 @@ def Test_FetchOffDisplayViewingScopes_TestForSeasonOnly_ExpectSeasonScopesOnly(
       off_display_scope_conn,
       species=ORANGUTAN,
       exhibit=PAVILION,
-      viewing_scope='Outdoor',
+      viewing_scope=TestPlaces.enclosures.OUTDOOR,
       is_off_display_for_season=1,
       start_date=DATE_2026_09_01,
       end_date=None )
@@ -177,7 +178,7 @@ def Test_FetchOffDisplayViewingScopes_TestForSeasonOnly_ExpectSeasonScopesOnly(
       off_display_scope_conn,
       species=ORANGUTAN,
       exhibit=PAVILION,
-      viewing_scope='Indoor',
+      viewing_scope=TestPlaces.enclosures.INDOOR,
       start_date=DATE_2026_09_01,
       end_date=None )
 
@@ -189,5 +190,5 @@ def Test_FetchOffDisplayViewingScopes_TestForSeasonOnly_ExpectSeasonScopesOnly(
       for_season_only=True )
 
    assert off_display_viewing_scopes == [
-      AnimalViewingScope.from_enclosure_name( 'Outdoor' ),
+      AnimalViewingScope.from_enclosure_name( TestPlaces.enclosures.OUTDOOR ),
    ]

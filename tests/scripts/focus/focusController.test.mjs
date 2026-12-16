@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { FocusController } from '../../../scripts/focus/focusController.js';
 import { FocusAnimator } from '../../../scripts/focus/focusAnimator.js';
 import { FocusTargetFinder } from '../../../scripts/focus/focusTargetFinder.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
-const species = 'Amur Tiger';
+const species = TestPlaces.animals.AMUR_TIGER;
 
 
 function _createController(overrides = {}) {

@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { SpeciesExhibitKey } from '../../../scripts/itinerary/speciesExhibitKey.js';
 import { EnclosureType } from '../../../scripts/shared/enums/enclosureType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 const AFRICAN_SAVANNA = 'African Savanna';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const AMUR_TIGER = 'Amur Tiger';
-const MASAI_GIRAFFE = 'Masai Giraffe';
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
+const MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE;
 
 test('Test_BuildSpeciesExhibitKey_TestNormalizedFields_ExpectJoinedKey', () => {
    const species = AFRICAN_LION;

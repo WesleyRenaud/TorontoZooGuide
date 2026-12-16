@@ -2,13 +2,14 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.schedule_item_key_separator import ScheduleItemKeySeparator
 from api.itinerary.wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
 from api.shared.calendar_dates import DateValues
 
-AFRICAN_RAINFOREST = 'African Rainforest'
+AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST
 TIME_13_00 = DateValues.time_key_string( time( 13, 0 ) )
 TIME_13_45 = DateValues.time_key_string( time( 13, 45 ) )
 TIME_14_00 = DateValues.time_key_string( time( 14, 0 ) )
@@ -55,7 +56,7 @@ def Test_FromWire_TestInvalidEndTime_ExpectNone() -> None:
 
 
 def Test_FromWire_TestStartTime_ExpectNormalizedKey() -> None:
-   name = 'Masai Giraffe'
+   name = TestPlaces.animals.MASAI_GIRAFFE
    start_time = TIME_14_00
    wire = ScheduleItemKeySeparator.VALUE.join( [ name, start_time ] )
    normalized_start = DateValues.normalize_schedule_time( start_time )

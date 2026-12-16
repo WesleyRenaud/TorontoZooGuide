@@ -2,13 +2,15 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
+
 from api.animals.status.animal_viewing_alert_builder import AnimalViewingAlertBuilder
 from api.app_string_provider import AppStringProvider
 from api.shared.date_values import DateValues
 
 
-SPECIES = 'African Lion'
-EXHIBIT = 'Africa Savanna'
+SPECIES = TestPlaces.animals.AFRICAN_LION
+EXHIBIT = TestPlaces.exhibits.AFRICA_SAVANNA
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 6, 15 ) )
 CUSTOM_MESSAGE = 'Viewing may be limited during feeding time.'

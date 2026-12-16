@@ -5,6 +5,7 @@ from datetime import time
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -31,10 +32,10 @@ from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 from api.walk_graph.shortest_path import WalkGraphAdjacency
 from api.walk_graph.walk_graph_adjacency_builder import WalkGraphAdjacencyBuilder
 
-AMUR_TIGER = 'Amur Tiger'
-CANADIAN_DOMAIN = 'Canadian Domain'
+AMUR_TIGER = TestPlaces.animals.AMUR_TIGER
+CANADIAN_DOMAIN = TestPlaces.exhibits.CANADIAN_DOMAIN
 DATE_2026_07_11 = DateValues.date_key_string( date( 2026, 7, 11 ) )
-EURASIA_WILDS = 'Eurasia Wilds'
+EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS
 POLAR_BEAR = 'Polar Bear'
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )
@@ -45,7 +46,7 @@ TIME_11_15_AM = DateValues.display_time_string( time( 11, 15 ) )
 TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
 TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
-TUNDRA_TREK = 'Tundra Trek'
+TUNDRA_TREK = TestPlaces.exhibits.TUNDRA_TREK
 WOOD_BISON = 'Wood Bison'
 
 class AnimalTimeUpdate( NamedTuple ):
@@ -54,11 +55,11 @@ class AnimalTimeUpdate( NamedTuple ):
    end_time: str
 
 
-MAIN = 'Main Zoomobile Station'
-CANADA = 'Canadian Domain Zoomobile Station'
-AFRICA = 'Africa Zoomobile Station'
-TUNDRA = 'Tundra Zoomobile Station'
-EURASIA = 'Eurasia Zoomobile Station'
+MAIN = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
+AFRICA = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
+TUNDRA = TestPlaces.transportation.TUNDRA_ZOOMOBILE_STATION
+EURASIA = TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION
 VISIT_DATE = date( 2026, 7, 11 )
 
 SUMMER_DAY_LOOP = TransportationDayLoop(
@@ -371,8 +372,8 @@ def Test_PlanRidesForAnchors_TestNorthClusterAnchors_ExpectNoEurasiaToTundraRide
          duration_seconds=8 * 60 ),
       ScheduledAnimalAnchor(
          animal=ItineraryAnimalRecord(
-            species='Western Grey Kangaroo',
-            exhibit='Australasia Outdoor',
+            species=TestPlaces.animals.WESTERN_GREY_KANGAROO,
+            exhibit=TestPlaces.exhibits.AUSTRALASIA_OUTDOOR,
             old_likelihood=None,
             new_likelihood=100 ),
          walk_node_id='n-australasia-animal',

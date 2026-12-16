@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
+
 from api.giftshops.data_access.gift_shop_closure_record import GiftShopClosureRecord
 from api.giftshops.domain.seasonal_gift_shop import SeasonalGiftShop
 from api.giftshops.domain.seasonal_gift_shop_builder import SeasonalGiftShopBuilder
@@ -10,7 +12,7 @@ from api.shared.date_values import DateValues
 GORILLA_SHOP = 'Gorilla Shop'
 KANGAROO_SHOP = 'Kangaroo Shop'
 
-ZOOTIQUE = 'Zootique'
+ZOOTIQUE = TestPlaces.gift_shops.ZOOTIQUE
 
 
 def Test_Build_TestClosures_ExpectGiftShopNameStatusAndDates() -> None:

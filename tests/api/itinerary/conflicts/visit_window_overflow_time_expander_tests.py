@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.conflicts.visit_window_overflow_time_expander import VisitWindowOverflowTimeExpander
@@ -11,8 +12,8 @@ from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItinerarySaveIssueItemType
 from api.shared.enums import ItineraryVisitWindowOverflowEnd
 
-AFRICAN_LION = 'African Lion'
-SPLASH_ISLAND = 'Splash Island'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
 TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
@@ -155,7 +156,7 @@ def Test_Expand_TestKeepOneOfTwoPinching_ExpectOnlyThatEndMoved(
 def Test_Expand_TestKeepEncounter_ExpectDepartureMoved(
       stub_overflow_travel: None ) -> None:
    kept_item = _issue_item(
-      name='African Rainforest',
+      name=TestPlaces.exhibits.AFRICAN_RAINFOREST,
       start_time=TIME_12_30_PM,
       end_time=TIME_2_00_PM,
       overflow_end=ItineraryVisitWindowOverflowEnd.DEPARTURE,

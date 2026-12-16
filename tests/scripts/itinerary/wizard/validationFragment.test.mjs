@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ValidationFragment } from '../../../../scripts/itinerary/wizard/validationFragment.js';
 import { RemovedItemsFragment } from '../../../../scripts/itinerary/panel/components/removedItemsFragment.js';
 import { ItineraryService } from '../../../../scripts/itinerary/itineraryService.js';
@@ -37,7 +38,7 @@ test('Test_ShowWizardValidationPopupIfNeeded_TestRemoved_ExpectPopupAndAccept', 
    ItineraryService.acceptItinerary = async (payload) => { accepts.push(payload); };
    const onViewAlternatives = () => {};
    const mountId = 'mount';
-   const species = 'African Lion';
+   const species = TestPlaces.animals.AFRICAN_LION;
    const acceptPayload = { animalsToKeep: [species], attractionsToKeep: [] };
 
    using cleanup = deferCleanup(() => {

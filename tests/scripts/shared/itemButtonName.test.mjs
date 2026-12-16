@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ItemButtonName } from '../../../scripts/shared/itemButtonName.js';
 import { FormatString } from '../../../scripts/strings/formatString.js';
 import { Strings } from '../../../scripts/strings.js';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 test('Test_FromTemplate_TestItemName_ExpectNameInPlaceholder', () => {
    const template = Strings.itinerary.aria.addToItinerary;

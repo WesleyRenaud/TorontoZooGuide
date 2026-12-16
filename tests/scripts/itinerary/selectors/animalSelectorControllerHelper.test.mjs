@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { AnimalSelectorControllerHelper } from '../../../../scripts/itinerary/selectors/animalSelectorControllerHelper.js';
 import { AnimalSelectorModel } from '../../../../scripts/itinerary/selectors/animalSelector/animalSelectorModel.js';
 import { AnimalSelectorRenderer } from '../../../../scripts/itinerary/selectors/animalSelector/animalSelectorRenderer.js';
@@ -13,7 +14,7 @@ import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
 test('Test_GetAnimalTitle_TestRow_ExpectModelTitle', () => {
    const original = AnimalSelectorModel.getAnimalTitleLine;
-   const title = 'African Lion';
+   const title = TestPlaces.animals.AFRICAN_LION;
    AnimalSelectorModel.getAnimalTitleLine = () => title;
 
    using cleanup = deferCleanup(() => {
@@ -27,7 +28,7 @@ test('Test_GetAnimalTitle_TestRow_ExpectModelTitle', () => {
 
 
 test('Test_GetAnimalItemName_TestRow_ExpectTitleAndExhibit', () => {
-   const row = { species: 'Cheetah', exhibit: 'Africa Savanna' };
+   const row = { species: TestPlaces.animals.CHEETAH, exhibit: TestPlaces.exhibits.AFRICA_SAVANNA };
 
    const itemName = AnimalSelectorControllerHelper.getAnimalItemName(row);
 

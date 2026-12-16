@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ItineraryValidator } from '../../../scripts/itinerary/itineraryValidator.js';
 import { RowAlertPresenter } from '../../../scripts/itinerary/panel/rowAlertPresenter.js';
 import { LikelihoodPresenter } from '../../../scripts/likelihood/likelihoodPresenter.js';
@@ -101,8 +102,8 @@ test('Test_BuildAnimalAlert_TestOnePercentLikelihood_ExpectNotInflated', () => {
 
 
 test('Test_BuildItineraryValidationState_TestOnePercentRising_ExpectImproved', () => {
-   const species = 'Marabou Stork';
-   const exhibit = 'Africa Savanna';
+   const species = TestPlaces.animals.MARABOU_STORK;
+   const exhibit = TestPlaces.exhibits.AFRICA_SAVANNA;
    const oldLikelihood = 1;
    const likelihood = 25;
    const threshold = 20;

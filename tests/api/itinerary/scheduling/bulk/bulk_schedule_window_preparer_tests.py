@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -20,8 +21,8 @@ from api.shared.calendar_dates import DateValues
 from api.walk_graph.domain.walk_graph import WalkGraph
 from api.walk_graph.viewing_spot_walk_node_id_resolver import ViewingSpotWalkNodeIdResolver
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 DATE_2026_06_20 = DateValues.date_key_string( date( 2026, 6, 20 ) )
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
@@ -40,7 +41,7 @@ SAVED_ITINERARY_WITH_TALK = SavedItinerary(
    departure_time=TIME_5_00_PM,
    guardians_talk_rows=[
       ItineraryGuardiansTalkRecord(
-         talk_name="Grevy's Zebra",
+         talk_name=TestPlaces.animals.GREVYS_ZEBRA,
          start_time=TIME_2_00_PM,
          end_time=DateValues.display_time_string( time( 14, 30 ) ),
          is_deleted=False,
@@ -48,7 +49,7 @@ SAVED_ITINERARY_WITH_TALK = SavedItinerary(
    ],
 )
 
-CAROUSEL = 'Conservation Carousel'
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 ENTRANCE_NODE_ID = 'n-entrance'
 LION_NODE_ID = 'n-lion'
 OPEN_ANCHOR_SECONDS = DateValues.time_value_in_seconds( TIME_9_30_AM )
@@ -60,9 +61,9 @@ LION = ItineraryAnimalRecord(
    new_likelihood=100,
 )
 PENGUIN = ItineraryAnimalRecord(
-   species='African Penguin',
+   species=TestPlaces.animals.AFRICAN_PENGUIN,
    exhibit=AFRICA_SAVANNA,
-   enclosure_name='Outdoor',
+   enclosure_name=TestPlaces.enclosures.OUTDOOR,
    old_likelihood=None,
    new_likelihood=100,
 )
@@ -155,7 +156,7 @@ def Test_HasItemsToRebuild_TestTransportationRow_ExpectTrue() -> None:
       departure_time=TIME_5_00_PM,
       transportation_rows=[
          ItineraryTransportationRecord(
-            transportation='Zoomobile',
+            transportation=TestPlaces.transportation.ZOOMMOBILE,
             old_likelihood=None,
             new_likelihood=None,
             added_as_attraction=False,
@@ -175,7 +176,7 @@ def Test_HasItemsToRebuild_TestWildEncounterRow_ExpectTrue() -> None:
       departure_time=TIME_5_00_PM,
       wild_encounter_rows=[
          ItineraryWildEncounterRecord(
-            wild_encounter='Grizzly Bear',
+            wild_encounter=TestPlaces.animals.GRIZZLY_BEAR,
             start_time=TIME_2_00_PM,
             end_time=DateValues.display_time_string( time( 14, 45 ) ),
             is_deleted=False,

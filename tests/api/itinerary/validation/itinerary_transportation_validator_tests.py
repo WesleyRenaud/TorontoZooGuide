@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.attractions.coordinators.attraction_coordinator import AttractionCoordinator
@@ -19,9 +20,9 @@ from api.shared.enums.transportation_name import TransportationName
 
 VISIT_DATE = date( 2026, 6, 15 )
 PREVIOUS_VISIT_DATE = date( 2026, 6, 14 )
-MAIN = 'Main Zoomobile Station'
-CANADA = 'Canadian Domain Zoomobile Station'
-AFRICA = 'Africa Zoomobile Station'
+MAIN = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
+AFRICA = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
 ROUTE = 'summer'
 ATTRACTION_LIKELIHOOD = 80
 ARRIVAL_TIME = DateValues.display_time_string( time( 9, 0 ) )

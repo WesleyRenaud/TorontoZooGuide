@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { RegionSelectorStore } from '../../../../../scripts/itinerary/selectors/regionSelector/regionSelectorStore.js';
 import { StorageKeys } from '../../../../../scripts/itinerary/storageKeys.js';
 import { DraftStore } from '../../../../../scripts/itinerary/draftStore.js';
@@ -9,10 +10,10 @@ import { createLocalStorageMock } from '../../../helpers/localStorageMock.mjs';
 import { createFetchMock } from '../../../helpers/fetchMock.mjs';
 import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateValidator.js';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICAN_PENGUIN = 'African Penguin';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const RED_PANDA = 'Red Panda';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICAN_PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const RED_PANDA = TestPlaces.animals.RED_PANDA;
 const WATUSI_CATTLE = 'Watusi Cattle';
 
 beforeEach(() => {
@@ -84,7 +85,7 @@ test('Test_GetAnimalsByExhibit_TestNoVisit_ExpectTodayFallback', async () => {
 test('Test_BuildUpdatedAnimalsFromSelection_TestIncompleteDeselect_ExpectRemainingAnimals', async () => {
    const lion = { species: AFRICAN_LION, exhibit: AFRICA_SAVANNA };
    const penguin = { species: AFRICAN_PENGUIN, exhibit: AFRICA_SAVANNA };
-   const giraffe = { species: 'Masai Giraffe', exhibit: AFRICA_SAVANNA };
+   const giraffe = { species: TestPlaces.animals.MASAI_GIRAFFE, exhibit: AFRICA_SAVANNA };
    localStorage.setItem(StorageKeys.ANIMALS_KEY, JSON.stringify([lion, penguin]));
    localStorage.setItem(StorageKeys.SELECTED_EXHIBITS_KEY, JSON.stringify([lion.exhibit]));
    globalThis.fetch = async () => ({

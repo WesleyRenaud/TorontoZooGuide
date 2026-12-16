@@ -5,6 +5,7 @@ from typing import Any
 from typing import NamedTuple
 
 from api_test_support.request_connection_test_support import STUB_REQUEST_CONNECTION
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.giftshops.data_access.gift_shop_schedule_provider import GiftShopScheduleProvider
@@ -26,7 +27,7 @@ class TrimCall( NamedTuple ):
    schedule: GiftShopOpeningSchedule
 
 
-GIFT_SHOP = 'Zootique'
+GIFT_SHOP = TestPlaces.gift_shops.ZOOTIQUE
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Summer hours.'

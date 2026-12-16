@@ -4,6 +4,7 @@ from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
 from api_test_support.post_handler import response_json
 from api_test_support.stub_pavilion_coordinator import StubPavilionCoordinator
+from api_test_support.test_places import TestPlaces
 import pytest
 
 import api.http_request_handler as server
@@ -11,7 +12,7 @@ from api.models.pavilion import Pavilion
 from api.pavilions.coordinators.pavilion_coordinator import PavilionCoordinator
 
 
-PAVILION_NAME = 'African Rainforest Pavilion'
+PAVILION_NAME = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
 PAVILION_REGION = 'Africa'
 
 

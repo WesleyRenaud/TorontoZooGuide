@@ -5,6 +5,7 @@ from datetime import date
 from datetime import time
 
 from api_test_support.frozen_datetime import patch_database_today
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -12,11 +13,11 @@ from api.wild_encounters.data_access.wild_encounter_cancellation_record import W
 from api.wild_encounters.data_access.wild_encounter_schedule_record import WildEncounterScheduleRecord
 from api.wild_encounters.scheduling.wild_encounter_occurrences_builder import WildEncounterOccurrencesBuilder
 
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 DATE_2026_06_21 = DateValues.date_key_string( date( 2026, 6, 21 ) )
 DATE_2026_06_22 = DateValues.date_key_string( date( 2026, 6, 22 ) )
-GIRAFFE_FEEDING = 'Giraffe Feeding'
+GIRAFFE_FEEDING = TestPlaces.encounters.GIRAFFE_FEEDING
 
 FROZEN_TODAY = date( 2026, 6, 15 )
 ENCOUNTER_TIME = DateValues.display_time_string( time( 14, 0 ) )

@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
@@ -30,10 +31,10 @@ TIME_3_00_PM = DateValues.display_time_string( time( 15, 0 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
-AFRICA_SAVANNA = 'Africa Savanna'
-TUNDRA_TREK = 'Tundra Trek'
-AFRICAN_LION = 'African Lion'
-CHEETAH = 'Cheetah'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+TUNDRA_TREK = TestPlaces.exhibits.TUNDRA_TREK
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+CHEETAH = TestPlaces.animals.CHEETAH
 CARIBOU = 'Caribou'
 ANIMAL_LIKELIHOOD = 100
 ANIMAL_DURATION_MINUTES = 8

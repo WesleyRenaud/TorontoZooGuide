@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from tools.checks.check_report import CheckReport
@@ -33,7 +34,7 @@ class CheckResult( NamedTuple ):
    output: str
 
 
-AFRICA = 'Africa Restaurant'
+AFRICA = TestPlaces.restaurants.AFRICA_RESTAURANT
 SAVANNA = 'Savanna Snack Bar'
 THORNTREE = 'Thorntree Café'
 PALGONG = 'Caribou Café Palgong'

@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.exhibits.data_access.region_exhibit_record import RegionExhibitRecord
 from api.exhibits.domain.region_options_builder import RegionOptionsBuilder
 
 
 REGION_NAME = 'Africa'
-EXHIBIT_NAME = 'Africa Savanna'
-PAVILION_ONLY_REGION = 'Americas Pavilion'
-OTHER_EXHIBIT_NAME = 'Eurasia Wilds'
+EXHIBIT_NAME = TestPlaces.exhibits.AFRICA_SAVANNA
+PAVILION_ONLY_REGION = TestPlaces.exhibits.AMERICAS_PAVILION
+OTHER_EXHIBIT_NAME = TestPlaces.exhibits.EURASIA_WILDS
 
 
 def Test_Build_TestMultipleExhibitsInRegion_ExpectHasExhibitsTrue() -> None:

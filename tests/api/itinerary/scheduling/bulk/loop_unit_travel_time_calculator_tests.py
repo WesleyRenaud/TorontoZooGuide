@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -11,9 +12,9 @@ from api.itinerary.scheduling.bulk.prepared_loop_schedule_unit import PreparedLo
 from api.walk_graph.domain.walk_graph import WalkGraph
 from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
-INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+INDO_MALAYA_OUTDOOR = TestPlaces.exhibits.INDO_MALAYA_OUTDOOR
 
 ENTRANCE_NODE_ID = 'n-1'
 CHEETAH_NODE_ID = 'n-cheetah'
@@ -111,7 +112,7 @@ def _prepared_loop_unit(
 
 def _walk_node_id_for_stop( stop: ItineraryAnimalRecord ) -> str | None:
    return {
-      ( 'Cheetah', INDO_MALAYA_OUTDOOR, None ): CHEETAH_NODE_ID,
+      ( TestPlaces.animals.CHEETAH, INDO_MALAYA_OUTDOOR, None ): CHEETAH_NODE_ID,
       ( AFRICAN_LION, AFRICA_SAVANNA, None ): LION_NODE_ID,
    }.get( ( stop.species, stop.exhibit, stop.enclosure_name ) )
 
@@ -127,7 +128,7 @@ def stub_loop_unit_walk_nodes( monkeypatch: pytest.MonkeyPatch ) -> None:
 def Test_ApproachSecondsToUnit_TestFromEntryNode_ExpectZero() -> None:
    unit = _loop_unit(
       loop_id='indo_malaya',
-      stops=[ _animal_record( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR ) ],
+      stops=[ _animal_record( species=TestPlaces.animals.CHEETAH, exhibit=INDO_MALAYA_OUTDOOR ) ],
       entry_walk_node_id=CHEETAH_NODE_ID,
       exit_walk_node_id=CHEETAH_NODE_ID )
 
@@ -142,7 +143,7 @@ def Test_ApproachSecondsToUnit_TestFromEntryNode_ExpectZero() -> None:
 def Test_ApproachSecondsToUnit_TestFromEntrance_ExpectApproachSeconds() -> None:
    unit = _loop_unit(
       loop_id='indo_malaya',
-      stops=[ _animal_record( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR ) ],
+      stops=[ _animal_record( species=TestPlaces.animals.CHEETAH, exhibit=INDO_MALAYA_OUTDOOR ) ],
       entry_walk_node_id=CHEETAH_NODE_ID,
       exit_walk_node_id=CHEETAH_NODE_ID )
 
@@ -157,7 +158,7 @@ def Test_ApproachSecondsToUnit_TestFromEntrance_ExpectApproachSeconds() -> None:
 def Test_InterStopSeconds_TestTwoAnimals_ExpectTravelBetweenStops(
       stub_loop_unit_walk_nodes: None ) -> None:
    stops = [
-      _animal_record( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR ),
+      _animal_record( species=TestPlaces.animals.CHEETAH, exhibit=INDO_MALAYA_OUTDOOR ),
       _animal_record( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA ),
    ]
    travels = LoopUnitTravelTimeCalculator.inter_stop_seconds( TEST_GRAPH, stops )
@@ -173,7 +174,7 @@ def Test_InterStopSeconds_TestTwoAnimals_ExpectTravelBetweenStops(
 def Test_PackedUnitsOccupiedSeconds_TestTwoUnits_ExpectApproachAndDwell() -> None:
    indo_unit = _prepared_loop_unit(
       loop_id='indo_malaya',
-      stops=[ _animal_record( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR ) ],
+      stops=[ _animal_record( species=TestPlaces.animals.CHEETAH, exhibit=INDO_MALAYA_OUTDOOR ) ],
       entry_walk_node_id=CHEETAH_NODE_ID,
       exit_walk_node_id=CHEETAH_NODE_ID,
       duration_seconds=300 )
@@ -204,7 +205,7 @@ def Test_PackedUnitsOccupiedSeconds_TestTwoUnits_ExpectApproachAndDwell() -> Non
 def Test_PackedUnitsOccupiedSeconds_TestUntilUnit_ExpectFinalApproachIncluded() -> None:
    indo_unit = _prepared_loop_unit(
       loop_id='indo_malaya',
-      stops=[ _animal_record( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR ) ],
+      stops=[ _animal_record( species=TestPlaces.animals.CHEETAH, exhibit=INDO_MALAYA_OUTDOOR ) ],
       entry_walk_node_id=CHEETAH_NODE_ID,
       exit_walk_node_id=CHEETAH_NODE_ID,
       duration_seconds=300 )
@@ -244,7 +245,7 @@ def Test_InterStopSeconds_TestMissingWalkNode_ExpectZeroTravel(
       'walk_node_id_for_stop',
       lambda stop: None )
    stops = [
-      _animal_record( species='Cheetah', exhibit=INDO_MALAYA_OUTDOOR ),
+      _animal_record( species=TestPlaces.animals.CHEETAH, exhibit=INDO_MALAYA_OUTDOOR ),
       _animal_record( species=AFRICAN_LION, exhibit=AFRICA_SAVANNA ),
    ]
 

@@ -3,11 +3,13 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.shared.date_values import DateValues
 from api.wild_encounters.scheduling.wild_encounter_schedule_builder import WildEncounterScheduleBuilder
 
 
-ENCOUNTER_NAME = 'Giraffe Feeding'
+ENCOUNTER_NAME = TestPlaces.encounters.GIRAFFE_FEEDING
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 8, 31 ) )
 ENCOUNTER_TIME = DateValues.display_time_string( time( 14, 0 ) )

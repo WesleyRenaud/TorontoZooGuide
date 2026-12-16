@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { StoredSelectionHelper } from '../../../../../scripts/itinerary/selectors/base/storedSelectionHelper.js';
 
 
@@ -34,7 +35,7 @@ test('Test_MigrateStoredSelectionItem_TestString_ExpectMapped', () => {
 
 
 test('Test_MigrateStoredSelectionItem_TestObject_ExpectMapped', () => {
-   const name = 'Zoomobile';
+   const name = TestPlaces.transportation.ZOOMMOBILE;
    const item = { name };
 
    const migrated = StoredSelectionHelper.migrateStoredSelectionItem(item, {

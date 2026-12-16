@@ -6,6 +6,7 @@ from datetime import time
 import sqlite3
 from typing import Any, cast
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
@@ -74,15 +75,15 @@ from api.shared.enums.position import Position
 from api.types import Types
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
-AFRICAN_PENGUIN = 'African Penguin'
-AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
+AFRICAN_PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN
+AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
 DATE_2026_06_14 = DateValues.date_key_string( date( 2026, 6, 14 ) )
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 DATE_2026_09_16 = DateValues.date_key_string( date( 2026, 9, 16 ) )
 DATE_2026_11_01 = DateValues.date_key_string( date( 2026, 11, 1 ) )
 DATE_2026_11_02 = DateValues.date_key_string( date( 2026, 11, 2 ) )
 FEMALE_HERD = 'Female Herd'
-INDO_MALAYA_OUTDOOR = 'Indo-Malaya Outdoor'
+INDO_MALAYA_OUTDOOR = TestPlaces.exhibits.INDO_MALAYA_OUTDOOR
 MALE_HERD = 'Male Herd'
 SAVANNA_RENO = 'Savanna reno'
 TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
@@ -91,9 +92,9 @@ TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_12_00_PM = DateValues.display_time_string( time( 12, 0 ) )
 
 VISIT_DATE = date( 2026, 6, 15 )
-LION_SPECIES = 'African Lion'
-LION_EXHIBIT = 'Africa Savanna'
-SPLASH_ISLAND = 'Splash Island'
+LION_SPECIES = TestPlaces.animals.AFRICAN_LION
+LION_EXHIBIT = TestPlaces.exhibits.AFRICA_SAVANNA
+SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND
 MEERKAT_TALK = 'Slender-Tailed Meerkat'
 ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
 DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
@@ -658,7 +659,7 @@ def Test_BuildItineraryFromProposedItems_TestCoordinatorStubs_ExpectBuiltItinera
       ],
       wild_encounters=[
          WildEncounterDiff(
-            name='Giraffe Encounter',
+            name=TestPlaces.encounters.GIRAFFE_ENCOUNTER,
             is_deleted=False,
             start_time=ATTRACTION_END,
             end_time=DateValues.display_time_string( time( 15, 15 ) ) ),
@@ -1089,12 +1090,12 @@ def Test_ApplySlotsToItineraryAnimals_TestUnknownTargets_ExpectSkipped() -> None
    original_animal_start = itinerary.animals[ Position.FIRST ].start_time
    original_attraction_start = itinerary.attractions[ Position.FIRST ].start_time
    unknown_animal = ItineraryAnimalRecord(
-      species='Cheetah',
+      species=TestPlaces.animals.CHEETAH,
       exhibit=INDO_MALAYA_OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    unknown_attraction = ItineraryAttractionRecord(
-      attraction='Conservation Carousel',
+      attraction=TestPlaces.attractions.CONSERVATION_CAROUSEL,
       old_likelihood=None,
       new_likelihood=100 )
 
@@ -1112,7 +1113,7 @@ def Test_ApplySlotsToItineraryAnimals_TestUnknownTargets_ExpectSkipped() -> None
 def Test_ApplyTalkCovered_TestAnimalNotOnItinerary_ExpectSkipped() -> None:
    itinerary = _timed_itinerary()
    unknown_animal = ItineraryAnimalRecord(
-      species='Cheetah',
+      species=TestPlaces.animals.CHEETAH,
       exhibit=INDO_MALAYA_OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
@@ -1138,7 +1139,7 @@ def Test_ApplyTalkCovered_TestAnimalNotOnItinerary_ExpectSkipped() -> None:
 def Test_ApplyAttractionCovered_TestMissingAnimalOrAttraction_ExpectSkipped() -> None:
    itinerary = _timed_itinerary()
    unknown_animal = ItineraryAnimalRecord(
-      species='Cheetah',
+      species=TestPlaces.animals.CHEETAH,
       exhibit=INDO_MALAYA_OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
@@ -1661,7 +1662,7 @@ def Test_GetOffDisplayViewingScopeOptions_TestProviderScopes_ExpectReturned(
       captured[ 'species' ] = species
       captured[ 'exhibit' ] = exhibit
       captured[ 'for_season_only' ] = for_season_only
-      return [ AnimalViewingScope.from_enclosure_name( 'Indoor' ) ]
+      return [ AnimalViewingScope.from_enclosure_name( TestPlaces.enclosures.INDOOR ) ]
 
    monkeypatch.setattr(
       DateValues,
@@ -1678,7 +1679,7 @@ def Test_GetOffDisplayViewingScopeOptions_TestProviderScopes_ExpectReturned(
       for_season_only=True )
 
    assert off_display_viewing_scope_options == [
-      AnimalViewingScope.from_enclosure_name( 'Indoor' ),
+      AnimalViewingScope.from_enclosure_name( TestPlaces.enclosures.INDOOR ),
    ]
    assert captured == {
       'today': DATE_2026_09_16,
@@ -2149,9 +2150,9 @@ def Test_GetAnimalsForSavedItinerary_TestEmptySavedAnimals_ExpectEmpty() -> None
 def Test_GetAnimalsForSavedItinerary_TestSavedAnimals_ExpectBuilderFilteredAnimals(
       monkeypatch: pytest.MonkeyPatch ) -> None:
    viewable_animals = [
-      _animal( AFRICAN_PENGUIN, LION_EXHIBIT, enclosure_name='Outdoor' ),
+      _animal( AFRICAN_PENGUIN, LION_EXHIBIT, enclosure_name=TestPlaces.enclosures.OUTDOOR ),
       _animal( LION_SPECIES, LION_EXHIBIT ),
-      _animal( 'Masai Giraffe', LION_EXHIBIT ),
+      _animal( TestPlaces.animals.MASAI_GIRAFFE, LION_EXHIBIT ),
    ]
    captured: dict[ str, object ] = {}
 
@@ -2168,7 +2169,7 @@ def Test_GetAnimalsForSavedItinerary_TestSavedAnimals_ExpectBuilderFilteredAnima
       ItineraryAnimalRecord(
          species=AFRICAN_PENGUIN,
          exhibit=LION_EXHIBIT,
-         enclosure_name='Outdoor',
+         enclosure_name=TestPlaces.enclosures.OUTDOOR,
          old_likelihood=None,
          new_likelihood=None ),
       ItineraryAnimalRecord(

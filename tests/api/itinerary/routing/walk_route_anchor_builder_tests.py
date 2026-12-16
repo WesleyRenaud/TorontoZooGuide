@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
@@ -26,16 +27,16 @@ from api.walk_graph.domain.walk_graph import WalkGraph
 from api.walk_graph.domain.walk_graph_node import WalkGraphNode
 from api.walk_graph.viewing_walk_node_id_resolver import ViewingWalkNodeIdResolver
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
 VISIT_DATE = DateValues.date_key_string( date( 2026, 6, 20 ) )
 ARRIVAL_TIME = DateValues.display_time_string( time( 9, 30 ) )
 DEPARTURE_TIME = DateValues.display_time_string( time( 17, 0 ) )
 
-MAIN_STATION = 'Main Zoomobile Station'
-CANADA_STATION = 'Canadian Domain Zoomobile Station'
+MAIN_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA_STATION = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
 ENTRANCE_NODE_ID = 'n-1'
 LION_WALK_NODE_ID = 'n-2001'
 ONBOARD_NODE_ID = 'n-onboard'
@@ -46,8 +47,8 @@ ATTRACTION_MODE_END_TIME = DateValues.add_minutes_to_time( ATTRACTION_MODE_START
 UNSCHEDULED_LION = Animal(
    species=AFRICAN_LION,
    exhibit=AFRICA_SAVANNA,
-   enclosure_name='Outdoor',
-   enclosure_type='Outdoor',
+   enclosure_name=TestPlaces.enclosures.OUTDOOR,
+   enclosure_type=TestPlaces.enclosures.OUTDOOR,
    x_coord=50.0,
    y_coord=60.0,
 )
@@ -55,8 +56,8 @@ UNSCHEDULED_LION = Animal(
 SCHEDULED_LION = Animal(
    species=AFRICAN_LION,
    exhibit=AFRICA_SAVANNA,
-   enclosure_name='Outdoor',
-   enclosure_type='Outdoor',
+   enclosure_name=TestPlaces.enclosures.OUTDOOR,
+   enclosure_type=TestPlaces.enclosures.OUTDOOR,
    x_coord=50.0,
    y_coord=60.0,
    start_time=TIME_10_00_AM,

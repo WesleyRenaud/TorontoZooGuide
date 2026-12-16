@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ItineraryPanelFocus } from '../../../../scripts/itinerary/panel/itineraryPanelFocus.js';
 import { ItineraryPanelScheduleHandler } from '../../../../scripts/itinerary/panel/itineraryPanelScheduleHandler.js';
 import { ScheduleItemKeySeparator } from '../../../../scripts/itinerary/scheduleItemKeySeparator.js';
@@ -18,8 +19,8 @@ const itineraryConfig = {
       departure: 'departure',
    },
 };
-const species = 'Amur Tiger';
-const exhibit = 'Eurasia Wilds';
+const species = TestPlaces.animals.AMUR_TIGER;
+const exhibit = TestPlaces.exhibits.EURASIA_WILDS;
 const animalRow = {
    species,
    exhibit,
@@ -171,7 +172,7 @@ test('Test_BuildItineraryPanelScheduleHandlers_TestRemoveEventType_ExpectConfirm
 test('Test_BuildItineraryPanelScheduleHandlers_TestRemoveTransportation_ExpectIdentityPassedToConfirmation', () => {
    const confirmations = [];
    const itemType = ScheduleItemKind.TRANSPORTATION.itemType;
-   const key = new TransportationScheduleItemKey('Zoomobile', false).toWire();
+   const key = new TransportationScheduleItemKey(TestPlaces.transportation.ZOOMMOBILE, false).toWire();
    const handlers = ItineraryPanelScheduleHandler.buildItineraryPanelScheduleHandlers(
       { itineraryConfig },
       {

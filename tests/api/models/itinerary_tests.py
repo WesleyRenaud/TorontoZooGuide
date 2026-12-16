@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.models import Animal
 from api.models import GuardiansTalk
 from api.models import Itinerary
@@ -12,8 +14,8 @@ from api.shared.date_values import DateValues
 from api.shared.enums.item_type import ItemType
 from api.shared.typed_dict_mapper import TypedDictMapper
 
-AMUR_TIGER = 'Amur Tiger'
-EURASIA_WILDS = 'Eurasia Wilds'
+AMUR_TIGER = TestPlaces.animals.AMUR_TIGER
+EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS
 
 def Test_ToDict_TestMixedObjectsAndDicts_ExpectSerializedItinerary() -> None:
    animal = Animal(
@@ -32,7 +34,7 @@ def Test_ToDict_TestMixedObjectsAndDicts_ExpectSerializedItinerary() -> None:
       seasonal_viewing_summary='Good spring and fall viewing.',
       seasonal_viewing_information='Indoor access during extreme weather.',
       off_display_message='Temporarily resting.',
-      enclosure_type='Outdoor',
+      enclosure_type=TestPlaces.enclosures.OUTDOOR,
       x_coord=12,
       y_coord=34,
       has_limited_viewing_schedule=1,

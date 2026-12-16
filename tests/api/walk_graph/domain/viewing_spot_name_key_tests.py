@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.animals.search.species_exhibit_key import SpeciesExhibitKey
 from api.itinerary.schedule_item_key_separator import ScheduleItemKeySeparator
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
-AFRICAN_LION = 'African Lion'
-AFRICAN_PENGUIN = 'African Penguin'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICAN_PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
 def Test_FromWire_TestTwoPartKey_ExpectSpeciesAndExhibit() -> None:
    species = AFRICAN_LION
@@ -21,7 +23,7 @@ def Test_FromWire_TestTwoPartKey_ExpectSpeciesAndExhibit() -> None:
 def Test_FromWire_TestThreePartKey_ExpectEnclosureName() -> None:
    species = AFRICAN_PENGUIN
    exhibit = AFRICA_SAVANNA
-   enclosure_name = 'Outdoor'
+   enclosure_name = TestPlaces.enclosures.OUTDOOR
    wire = ViewingSpotNameKey.wire(
       species=species,
       exhibit=exhibit,
@@ -64,7 +66,7 @@ def Test_FromWire_TestEmptyExhibit_ExpectNone() -> None:
 def Test_ToWire_TestWithEnclosure_ExpectThreePartWire() -> None:
    species = AFRICAN_PENGUIN
    exhibit = AFRICA_SAVANNA
-   enclosure_name = 'Outdoor'
+   enclosure_name = TestPlaces.enclosures.OUTDOOR
    key = ViewingSpotNameKey(
       species=species,
       exhibit=exhibit,

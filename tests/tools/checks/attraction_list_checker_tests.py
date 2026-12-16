@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from tools.checks.attraction_list_checker import AttractionListChecker as attraction_list_checker
@@ -31,7 +32,7 @@ class CheckResult( NamedTuple ):
    output: str
 
 
-SPLASH = 'Splash Island'
+SPLASH = TestPlaces.attractions.SPLASH_ISLAND
 CLIMB = 'Gorilla Climb Ropes Course'
 FRONT_GATES = 'Face Painting, Caricatures and Henna! - Front Gates'
 TUNDRA = 'Face Painting, Caricatures and Henna! - Tundra Trek'
@@ -106,7 +107,7 @@ def Test_CheckLists_TestWebsiteOnly_ExpectWebsiteMiss(
    assert CheckReport.category_line( 'checks.websiteOnly', 1 ) in output
    assert STINGRAY_BAY_2 in output
    assert CheckReport.category_line( 'checks.appOnly', 0 ) in output
-   assert 'Conservation Carousel' not in output
+   assert TestPlaces.attractions.CONSERVATION_CAROUSEL not in output
 
 
 def Test_CheckLists_TestWebsiteImage_ExpectWebPhoto(
@@ -297,7 +298,7 @@ def Test_CheckLists_TestAllowedAttractionMissingFromWebsite_ExpectAppMiss(
       database,
       [
          AttractionLink( SPLASH, 'https://www.torontozoo.com/tz/splash' ),
-         AttractionLink( 'Kids Zoo', 'https://www.torontozoo.com/tz/kidszoo' ),
+         AttractionLink( TestPlaces.exhibits.KIDS_ZOO, 'https://www.torontozoo.com/tz/kidszoo' ),
       ],
    )
    _install_page( monkeypatch, _page( [ PageCard( '/tz/splash', SPLASH ) ] ) )

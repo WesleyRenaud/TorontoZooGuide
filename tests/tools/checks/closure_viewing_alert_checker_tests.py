@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
@@ -21,7 +22,7 @@ from tools.checks.paths import Paths
 from tools.checks.viewing_alert_sentence import ViewingAlertSentence
 from tools.checks.viewing_alert_sentence_builder import ViewingAlertSentenceBuilder
 
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 DATE_2026_05_02 = DateValues.date_key_string( date( 2026, 5, 2 ) )
 DATE_2026_05_08 = DateValues.date_key_string( date( 2026, 5, 8 ) )
 DATE_2026_07_09 = DateValues.date_key_string( date( 2026, 7, 9 ) )
@@ -31,22 +32,22 @@ DATE_2026_11_13 = DateValues.date_key_string( date( 2026, 11, 13 ) )
 DATE_2026_12_09 = DateValues.date_key_string( date( 2026, 12, 9 ) )
 DATE_2026_12_13 = DateValues.date_key_string( date( 2026, 12, 13 ) )
 DATE_2026_12_14 = DateValues.date_key_string( date( 2026, 12, 14 ) )
-EURASIA_WILDS = 'Eurasia Wilds'
-INDO_MALAYA_PAVILION = 'Indo-Malaya Pavilion'
+EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS
+INDO_MALAYA_PAVILION = TestPlaces.exhibits.INDO_MALAYA_PAVILION
 OLD_SENTENCE = 'Old sentence.'
 PEMBA_IS_MOVING_TO_A_NEW_ZOO = 'Pemba is moving to a new zoo.'
 PEMBA_THE_SNOW_LEOPARD_IS_MOVING_TO_A_NEW_ZOO = 'Pemba the snow leopard is moving to a new zoo.'
 POLAR_BEAR = 'Polar Bear'
-RED_PANDA = 'Red Panda'
+RED_PANDA = TestPlaces.animals.RED_PANDA
 REMOVED_THE_VIEWING_ALERT = 'Removed the viewing alert.'
 SHE_CAN_BE_SEEN_THROUGH_MAY_8 = 'She can be seen through May 8.'
-SNOW_LEOPARD = 'Snow Leopard'
-SUMATRAN_ORANGUTAN = 'Sumatran Orangutan'
+SNOW_LEOPARD = TestPlaces.animals.SNOW_LEOPARD
+SUMATRAN_ORANGUTAN = TestPlaces.animals.SUMATRAN_ORANGUTAN
 THE_POLAR_BEAR_HABITAT_IS_CLOSED = 'The polar bear habitat is closed.'
 THE_POLAR_BEAR_IS_TEMPORARILY_OFF_DISPLAY_AT_TUNDR = 'The polar bear is temporarily off display at Tundra Trek.'
 THE_POLAR_BEAR_UNDERWATER_VIEWING_AREA_IS_CLOSED = 'The polar bear underwater viewing area is closed.'
 THE_POOL_IS_STILL_OPEN = 'The pool is still open.'
-TUNDRA_TREK = 'Tundra Trek'
+TUNDRA_TREK = TestPlaces.exhibits.TUNDRA_TREK
 UNDERWATER_VIEWING_IS_CLOSED = 'Underwater viewing is closed.'
 UPDATED_THE_VIEWING_ALERT = 'Updated the viewing alert.'
 

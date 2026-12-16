@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.walk_graph.domain.attraction_route_stop import AttractionRouteStop
@@ -13,10 +14,10 @@ from api.walk_graph.domain.master_route_loop_side_cluster import MasterRouteLoop
 from api.walk_graph.domain.viewing_spot_reference import ViewingSpotReference
 from api.walk_graph.master_route_provider import MasterRouteProvider
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
-CONSERVATION_CAROUSEL = 'Conservation Carousel'
-MASAI_GIRAFFE = 'Masai Giraffe'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
+MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE
 TEST_ROUTE = 'Test route'
 
 LION = ViewingSpotReference(

@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { AttractionWithoutAnimalFragment } from '../../../../scripts/itinerary/panel/attractionWithoutAnimalFragment.js';
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru';
-const SPLASH_ISLAND = 'Splash Island';
+const KANGAROO_WALK_THRU = TestPlaces.attractions.KANGAROO_WALK_THRU;
+const SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND;
 const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
 
 installDomTestHooks();

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -8,10 +9,10 @@ from api.itinerary.scheduling.bulk.master_route_stop_sorter import MasterRouteSt
 from api.shared.enums.position import Position
 from api.walk_graph.master_route_provider import MasterRouteProvider
 
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
 LION = ItineraryAnimalRecord(
-   species='African Lion',
+   species=TestPlaces.animals.AFRICAN_LION,
    exhibit=AFRICA_SAVANNA,
    old_likelihood=None,
    new_likelihood=100,
@@ -65,7 +66,7 @@ def Test_Sort_TestEmptyStops_ExpectEmpty(
 def Test_Sort_TestUnmappedAnimal_ExpectExhibitNameOrder(
       stub_master_route_indexes: None ) -> None:
    zebra = ItineraryAnimalRecord(
-      species="Grevy's Zebra",
+      species=TestPlaces.animals.GREVYS_ZEBRA,
       exhibit=AFRICA_SAVANNA,
       old_likelihood=None,
       new_likelihood=100 )

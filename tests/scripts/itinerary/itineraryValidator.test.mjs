@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ItineraryValidator } from '../../../scripts/itinerary/itineraryValidator.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICAN_RAINFOREST = 'African Rainforest';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
-const EURASIA_WILDS = 'Eurasia Wilds';
-const MARABOU_STORK = 'Marabou Stork';
-const MASAI_GIRAFFE = 'Masai Giraffe';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICAN_RAINFOREST = TestPlaces.exhibits.AFRICAN_RAINFOREST;
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
+const EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS;
+const MARABOU_STORK = TestPlaces.animals.MARABOU_STORK;
+const MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE;
 
 test('Test_BuildItineraryValidationState_TestRemovedSaved_ExpectRemoved', () => {
    const africanLion = AFRICAN_LION;
@@ -63,8 +64,8 @@ test('Test_BuildItineraryValidationState_TestRemovedSaved_ExpectRemoved', () => 
 
 
 test('Test_BuildItineraryValidationState_TestVisibility_ExpectReducedAndImproved', () => {
-   const africanPenguin = 'African Penguin';
-   const amurTiger = 'Amur Tiger';
+   const africanPenguin = TestPlaces.animals.AFRICAN_PENGUIN;
+   const amurTiger = TestPlaces.animals.AMUR_TIGER;
    const animalVisibilityChangeThreshold = 20;
    const itineraryAnimalMinLikelihood = 40;
 
@@ -83,7 +84,7 @@ test('Test_BuildItineraryValidationState_TestVisibility_ExpectReducedAndImproved
             likelihood: 80,
          },
          {
-            species: 'Snow Leopard',
+            species: TestPlaces.animals.SNOW_LEOPARD,
             exhibit: EURASIA_WILDS,
             old_likelihood: 80,
             likelihood: 75,
@@ -188,14 +189,14 @@ test('Test_BuildItineraryValidationState_TestHighIndoor_ExpectNoVisibilityChange
          {
             species: MASAI_GIRAFFE,
             exhibit: AFRICA_SAVANNA,
-            enclosure_type: 'Indoor',
+            enclosure_type: TestPlaces.enclosures.INDOOR,
             old_likelihood: 100,
             likelihood: 100,
          },
          {
             species: MASAI_GIRAFFE,
             exhibit: AFRICA_SAVANNA,
-            enclosure_type: 'Outdoor',
+            enclosure_type: TestPlaces.enclosures.OUTDOOR,
             old_likelihood: 100,
             likelihood: 78,
          },

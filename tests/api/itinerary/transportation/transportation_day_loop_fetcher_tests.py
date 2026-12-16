@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.transportation_day_loop_provider import TransportationDayLoopProvider
@@ -14,11 +15,11 @@ from api.shared.enums.transportation_name import TransportationName
 
 VISIT_DATE = date( 2026, 6, 15 )
 WINTER_VISIT_DATE = date( 2026, 1, 15 )
-MAIN = 'Main Zoomobile Station'
-CANADA = 'Canadian Domain Zoomobile Station'
-AFRICA = 'Africa Zoomobile Station'
-TUNDRA = 'Tundra Zoomobile Station'
-EURASIA = 'Eurasia Zoomobile Station'
+MAIN = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
+AFRICA = TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION
+TUNDRA = TestPlaces.transportation.TUNDRA_ZOOMOBILE_STATION
+EURASIA = TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION
 INDO_MALAYA = 'Indo-Malaya Zoomobile Station'
 SUMMER_ROUTE = 'summer'
 WINTER_ROUTE = 'winter'

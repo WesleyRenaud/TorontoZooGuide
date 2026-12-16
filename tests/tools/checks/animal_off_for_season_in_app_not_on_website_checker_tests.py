@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from tools.checks.animal_detail_image import AnimalDetailImage
@@ -13,7 +14,7 @@ from tools.checks.animal_off_for_season_in_app_not_on_website_checker import Ani
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 MARABOU_STORK = 'Marabou stork'
 
 class OffSeasonAnimal( NamedTuple ):
@@ -34,7 +35,7 @@ class CheckResult( NamedTuple ):
    output: str
 
 
-STORK = 'Marabou Stork'
+STORK = TestPlaces.animals.MARABOU_STORK
 TORTOISE = 'African Spurred Tortoise'
 TODAY = date( 2026, 11, 2 )
 STEADY = date( 2026, 7, 15 )

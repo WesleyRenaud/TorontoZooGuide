@@ -4,6 +4,7 @@ from datetime import date
 from pathlib import Path
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.calendar_dates import CalendarDates
@@ -18,7 +19,7 @@ from tools.checks.weekday_window import WeekdayWindow
 OPEN_WEEKENDS = 'Open Weekends'
 
 SAVANNA = 'Savanna Shop'
-ZOOTIQUE = 'Zootique'
+ZOOTIQUE = TestPlaces.gift_shops.ZOOTIQUE
 OUTPOST = 'Eurasia Wilds Outpost'
 TODAY = date( 2026, 11, 9 )
 SCHEMA = """

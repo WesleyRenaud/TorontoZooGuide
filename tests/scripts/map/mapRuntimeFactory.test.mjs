@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { MapRuntimeFactory } from '../../../scripts/map/mapRuntimeFactory.js';
 import { OffDisplayFragment } from '../../../scripts/banners/offDisplayFragment.js';
 import { RestaurantClosedFragment } from '../../../scripts/banners/restaurantClosedFragment.js';
@@ -16,7 +17,7 @@ import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 installDomTestHooks();
 
@@ -130,7 +131,7 @@ test('Test_CreateAnimalCardClickHandler_TestReturnFocusFallback_ExpectPassedToOv
 test('Test_CreateAnimalCardClickHandler_TestTalk_ExpectOpened', async () => {
    const openedTalks = [];
    const originalOpen = GuardiansTalkLinkedAnimalOpener.openGuardiansTalkLinkedAnimal;
-   const talk = { type: ItemType.GUARDIANS_TALK, name: 'Amur Tiger' };
+   const talk = { type: ItemType.GUARDIANS_TALK, name: TestPlaces.animals.AMUR_TIGER };
    GuardiansTalkLinkedAnimalOpener.openGuardiansTalkLinkedAnimal = async (item) => {
       openedTalks.push(item);
    };

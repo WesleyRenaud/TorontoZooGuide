@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { OffDisplayFragment } from '../../../scripts/banners/offDisplayFragment.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../scripts/strings.js';
@@ -38,7 +39,7 @@ test('Test_CreateOffDisplayBanner_TestMessages_ExpectCombined', () => {
 
 
 test('Test_CreateOffDisplayBanner_TestTransportationAnimal_ExpectPlannedViaMessage', () => {
-   const transportation = 'Zoomobile';
+   const transportation = TestPlaces.transportation.ZOOMMOBILE;
    const banner = OffDisplayFragment.createOffDisplayBanner();
 
    banner.sync({
@@ -59,18 +60,18 @@ test('Test_CreateOffDisplayBanner_TestClearTransportation_ExpectHidden', () => {
    const banner = OffDisplayFragment.createOffDisplayBanner();
    banner.sync({
       added_by_transportation: true,
-      transportation: 'Zoomobile',
+      transportation: TestPlaces.transportation.ZOOMMOBILE,
    });
    const bannerEl = document.body.children.at(Position.LAST);
 
-   banner.sync({ species: 'African Lion' });
+   banner.sync({ species: TestPlaces.animals.AFRICAN_LION });
 
    assert.equal(bannerEl.style.display, 'none');
 });
 
 
 test('Test_CreateOffDisplayBanner_TestZoomobileOnlyAnimal_ExpectVisibleViaMessage', () => {
-   const transportation = 'Zoomobile';
+   const transportation = TestPlaces.transportation.ZOOMMOBILE;
    const banner = OffDisplayFragment.createOffDisplayBanner();
 
    banner.sync({
@@ -87,7 +88,7 @@ test('Test_CreateOffDisplayBanner_TestZoomobileOnlyAnimal_ExpectVisibleViaMessag
 
 
 test('Test_CreateOffDisplayBanner_TestPlannedOverridesZoomobileOnly_ExpectPlannedMessage', () => {
-   const transportation = 'Zoomobile';
+   const transportation = TestPlaces.transportation.ZOOMMOBILE;
    const banner = OffDisplayFragment.createOffDisplayBanner();
    banner.sync({
       is_zoomobile_only: true,

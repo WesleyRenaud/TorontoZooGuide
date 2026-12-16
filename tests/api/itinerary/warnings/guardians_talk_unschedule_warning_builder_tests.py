@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.saved_itinerary import SavedItinerary
 from api.itinerary.data_access.validated_itinerary import ValidatedItinerary
@@ -11,12 +13,12 @@ from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.shared.calendar_dates import DateValues
 from api.shared.enums import ItineraryErrorType
 
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
-ZEBRA_TALK = "Grevy's Zebra"
+ZEBRA_TALK = TestPlaces.animals.GREVYS_ZEBRA
 
 
 def _saved(
@@ -29,7 +31,7 @@ def _saved(
       departure_time=TIME_5_00_PM,
       animal_rows=[
          ItineraryAnimalRecord(
-            species='African Lion',
+            species=TestPlaces.animals.AFRICAN_LION,
             exhibit=AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,

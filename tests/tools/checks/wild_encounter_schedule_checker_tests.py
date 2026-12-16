@@ -7,6 +7,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.app_string_provider import AppStringProvider
@@ -23,7 +24,7 @@ from tools.checks.wild_encounter_schedule_checker import WildEncounterScheduleCh
 DATE_2026_11_04 = DateValues.date_key_string( date( 2026, 11, 4 ) )
 DATE_2026_11_06 = DateValues.date_key_string( date( 2026, 11, 6 ) )
 DATE_2026_11_07 = DateValues.date_key_string( date( 2026, 11, 7 ) )
-MASAI_GIRAFFE = 'Masai Giraffe'
+MASAI_GIRAFFE = TestPlaces.animals.MASAI_GIRAFFE
 NOVEMBER_2_2026_THROUGH_NOVEMBER_4_2026 = f'{ DateValues.display_date_string( date( 2026, 11, 2 ) ) } through { DateValues.display_date_string( date( 2026, 11, 4 ) ) }.'
 NOVEMBER_2_2026_THROUGH_NOVEMBER_6_2026 = f'{ DateValues.display_date_string( date( 2026, 11, 2 ) ) } through { DateValues.display_date_string( date( 2026, 11, 6 ) ) }.'
 PENGUIN_SPLASH = 'Penguin Splash'
@@ -51,7 +52,7 @@ GIRAFFE_TOUR = '42'
 KANGAROO = 'Kangaroo'
 KANGAROO_LINK = 'https://example.test/kangaroo'
 SNOW_LEOPARD = 'Guardians of Snow Leopards'
-SNOW_LEOPARD_WEBSITE = 'Snow Leopard'
+SNOW_LEOPARD_WEBSITE = TestPlaces.animals.SNOW_LEOPARD
 SNOW_LEOPARD_LINK = 'https://example.test/snow'
 TODAY = date( 2026, 11, 1 )
 SCHEDULE_START = TODAY

@@ -4,21 +4,22 @@ from datetime import time
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.scheduling.unscheduling.itinerary_schedule_clearer import ItineraryScheduleClearer
 from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryEventType
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
 class ScheduledAnimalTimes( NamedTuple ):
    start_time: str | None
    end_time: str | None
 
 
-CAROUSEL = 'Conservation Carousel'
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 
 SCHEDULE_CLEARER_SCHEMA = """
 CREATE TABLE ItineraryAnimal (

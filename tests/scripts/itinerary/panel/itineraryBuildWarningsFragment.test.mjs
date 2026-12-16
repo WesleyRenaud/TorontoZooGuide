@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ItineraryErrorTypes } from '../../../../scripts/itinerary/itineraryErrorTypes.js';
 import { ItineraryBuildWarningsFragment } from '../../../../scripts/itinerary/panel/itineraryBuildWarningsFragment.js';
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
@@ -10,17 +11,17 @@ import { Strings } from '../../../../scripts/strings.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 const ALDABRA_TORTOISE = 'Aldabra Tortoise';
 const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
-const WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo';
+const WESTERN_GREY_KANGAROO = TestPlaces.animals.WESTERN_GREY_KANGAROO;
 const talkTime = ZooClockTimeHelper.displayString(11, 0);
 
 ItineraryErrorTypes.syncSuppressedItineraryErrorTypes({
    suppressedErrorTypes: [],
 });
 
-const talkName = 'Amur Tiger';
+const talkName = TestPlaces.animals.AMUR_TIGER;
 const overlapAndWithoutAnimalIssues = [
    {
       type: ItineraryErrorType.GUARDIANS_TALK_WILL_UNSCHEDULE_ITEMS,

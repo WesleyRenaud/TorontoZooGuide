@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mock } from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { FocusRequest } from '../../../scripts/map/focusRequest.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
@@ -69,7 +70,7 @@ test('Test_ResolveDeepLinkFocus_TestAttractionRow_ExpectDirect', () => {
 
 
 test('Test_ResolveDeepLinkFocus_TestSpeciesAndExhibit_ExpectRefetch', () => {
-   const species = 'African Lion';
+   const species = TestPlaces.animals.AFRICAN_LION;
    const exhibit = 'Savanna';
    const request = { species, exhibit };
 

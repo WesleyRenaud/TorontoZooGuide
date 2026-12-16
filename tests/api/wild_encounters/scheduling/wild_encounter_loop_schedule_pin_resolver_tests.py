@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.routing.itinerary_stop import ItineraryStop
@@ -15,9 +16,9 @@ from api.walk_graph.master_route_provider import MasterRouteProvider
 from api.wild_encounters.data_access.wild_encounter_meeting_spot_loop_pin_record import WildEncounterMeetingSpotLoopPinRecord
 from api.wild_encounters.scheduling.wild_encounter_loop_schedule_pin_resolver import WildEncounterLoopSchedulePinResolver
 
-AFRICA_SAVANNA = 'Africa Savanna'
-CANADIAN_DOMAIN = 'Canadian Domain'
-GREVY_S_ZEBRA = "Grevy's Zebra"
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+CANADIAN_DOMAIN = TestPlaces.exhibits.CANADIAN_DOMAIN
+GREVY_S_ZEBRA = TestPlaces.animals.GREVYS_ZEBRA
 GUARDIANS_OF_WHITE_RHINOS = 'Guardians of White Rhinos'
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_45_AM = DateValues.display_time_string( time( 10, 45 ) )
@@ -31,11 +32,11 @@ TIME_4_00_PM = DateValues.display_time_string( time( 16, 0 ) )
 CANADIAN_DOMAIN_MEETING_SPOT = 'Wild Encounter - Canadian Domain Meeting Spot'
 MAYAN_TEMPLE_MEETING_SPOT = 'Wild Encounter - Mayan Temple Meeting Spot'
 PENGUIN_MEETING_SPOT = 'Wild Encounter - Penguin Meeting Spot'
-EURASIA_MEETING_SPOT = 'Wild Encounter - Eurasia Meeting Spot'
+EURASIA_MEETING_SPOT = TestPlaces.encounters.WILD_ENCOUNTER_EURASIA_MEETING_SPOT
 BACTRIAN_CAMELS_ENCOUNTER = 'Bactrian Camels'
 CANADIAN_DOMAIN_SAVANNA_LOOP_ID = 'africa_savanna_canadian_domain'
 TUNDRA_TREK_MAYAN_TEMPLE_LOOP_ID = 'tundra_trek_mayan_temple'
-GRIZZLY_BEAR_ENCOUNTER = 'Grizzly Bear'
+GRIZZLY_BEAR_ENCOUNTER = TestPlaces.animals.GRIZZLY_BEAR
 CANADIAN_DOMAIN_PIN_INDEX = 6
 MAYAN_TEMPLE_PIN_INDEX = 3
 
@@ -79,12 +80,12 @@ TUNDRA_MAYAN_TEMPLE_LOOP = MasterRouteLoop(
       *[
          _viewing_spot(
             species=f'Placeholder { index }',
-            exhibit='Tundra Trek' )
+            exhibit=TestPlaces.exhibits.TUNDRA_TREK )
          for index in range( MAYAN_TEMPLE_PIN_INDEX )
       ],
       _viewing_spot(
          species='Capybara',
-         exhibit='Americas Outdoor Mayan Temple Ruins' ),
+         exhibit=TestPlaces.exhibits.AMERICAS_OUTDOOR_MAYAN_TEMPLE_RUINS ),
    ],
 )
 
@@ -209,7 +210,7 @@ def Test_Resolve_TestCanadianDomainMeetingSpot_ExpectSavannaLoopPin(
 
 def Test_Resolve_TestMayanTempleMeetingSpot_ExpectTundraLoopPin(
       stub_wild_encounter_loop_schedule_pin_resolver: None ) -> None:
-   for encounter_name in ( 'Capybara', 'From Howls to Honks' ):
+   for encounter_name in ( 'Capybara', TestPlaces.encounters.FROM_HOWLS_TO_HONKS ):
       wild_encounter = WildEncounter(
          name=encounter_name,
          meeting_spot=MAYAN_TEMPLE_MEETING_SPOT,

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.wild_encounters.domain.wild_encounter_include_filter import WildEncounterIncludeFilter
 
-GIRAFFE_FEEDING = 'Giraffe Feeding'
+GIRAFFE_FEEDING = TestPlaces.encounters.GIRAFFE_FEEDING
 
 def Test_FromOptionalList_TestNone_ExpectAllEncountersAllowed() -> None:
    encounter_name = GIRAFFE_FEEDING

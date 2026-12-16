@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ScheduleItemModuleView } from '../../../../../scripts/itinerary/panel/components/scheduleItemModuleView.js';
 import { ScheduleItemModuleFormBuilder } from '../../../../../scripts/itinerary/panel/components/scheduleItemModuleFormBuilder.js';
 import { ScheduleItemTimeFields } from '../../../../../scripts/itinerary/panel/components/scheduleItemTimeFields.js';
@@ -107,8 +108,8 @@ test('Test_BuildSearchRowRenderer_TestAttraction_ExpectAttractionTitle', () => {
 
 test('Test_BuildSearchRowRenderer_TestAnimalParts_ExpectSpeciesAndEnclosure', () => {
    const { configs, originalCreate } = _stubRowRenderer();
-   const species = 'Amur Tiger';
-   const enclosureName = 'Indoor';
+   const species = TestPlaces.animals.AMUR_TIGER;
+   const enclosureName = TestPlaces.enclosures.INDOOR;
    const originalSpecies = AnimalSelectorModel.getAnimalSpecies;
    const originalEnclosure = AnimalSelectorModel.getAnimalEnclosureName;
 

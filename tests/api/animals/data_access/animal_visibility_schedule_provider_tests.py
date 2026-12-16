@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.data_access.animal_visibility_schedule_provider import AnimalVisibilityScheduleProvider
@@ -16,10 +17,10 @@ TIGER_HOURS = 'Tiger hours.'
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
 
-LION = 'African Lion'
-TIGER = 'Amur Tiger'
-SAVANNA = 'Africa Savanna'
-EURASIA = 'Eurasia Wilds'
+LION = TestPlaces.animals.AFRICAN_LION
+TIGER = TestPlaces.animals.AMUR_TIGER
+SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+EURASIA = TestPlaces.exhibits.EURASIA_WILDS
 
 ANIMAL_VISIBILITY_SCHEDULE_SCHEMA = """
 CREATE TABLE AnimalVisibilitySchedule (

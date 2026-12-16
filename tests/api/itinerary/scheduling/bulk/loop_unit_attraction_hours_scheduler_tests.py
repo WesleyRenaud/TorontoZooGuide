@@ -4,6 +4,7 @@ from datetime import time
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -25,10 +26,10 @@ from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.data_access.walk_graph_provider import WalkGraphProvider
 from api.walk_graph.domain.walk_graph import WalkGraph
 
-AMUR_TIGER = 'Amur Tiger'
-AUSTRALASIA_PAVILION = 'Australasia Pavilion'
-CONSERVATION_CAROUSEL = 'Conservation Carousel'
-EURASIA_WILDS = 'Eurasia Wilds'
+AMUR_TIGER = TestPlaces.animals.AMUR_TIGER
+AUSTRALASIA_PAVILION = TestPlaces.exhibits.AUSTRALASIA_PAVILION
+CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
+EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS
 SOUTHERN_HAIRY_NOSED_WOMBAT = 'Southern Hairy-Nosed Wombat'
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
@@ -52,8 +53,8 @@ class ViewingSpotKey( NamedTuple ):
    enclosure_name: str | None
 
 
-SPLASH_ISLAND = 'Splash Island'
-KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
+SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND
+KANGAROO_WALK_THRU = TestPlaces.attractions.KANGAROO_WALK_THRU
 SPLASH_OPEN_SECONDS = DateValues.time_value_in_seconds( TIME_12_00_PM )
 SPLASH_CLOSE_SECONDS = DateValues.time_value_in_seconds( TIME_5_00_PM )
 ZOO_CLOSE_SECONDS = DateValues.time_value_in_seconds( DateValues.display_time_string( time( 19, 0 ) ) )
@@ -381,7 +382,7 @@ def Test_Schedule_TestBeforeAnimalsPackedContiguously_ExpectEndingAtAttractionOp
    wombat = ItineraryAnimalRecord(
       species=SOUTHERN_HAIRY_NOSED_WOMBAT,
       exhibit=AUSTRALASIA_PAVILION,
-      enclosure_name='Outdoor',
+      enclosure_name=TestPlaces.enclosures.OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    walk_thru = ItineraryAttractionRecord(
@@ -393,7 +394,7 @@ def Test_Schedule_TestBeforeAnimalsPackedContiguously_ExpectEndingAtAttractionOp
    VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
       SOUTHERN_HAIRY_NOSED_WOMBAT,
       AUSTRALASIA_PAVILION,
-      'Outdoor',
+      TestPlaces.enclosures.OUTDOOR,
    ) ] = 0
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
    prepared = PreparedLoopScheduleUnit(
@@ -467,7 +468,7 @@ def Test_Schedule_TestWeaveAnimalsAroundWalkThru_ExpectBeforeAfterOrdering(
    wombat = ItineraryAnimalRecord(
       species=SOUTHERN_HAIRY_NOSED_WOMBAT,
       exhibit=AUSTRALASIA_PAVILION,
-      enclosure_name='Outdoor',
+      enclosure_name=TestPlaces.enclosures.OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    walk_thru = ItineraryAttractionRecord(
@@ -485,7 +486,7 @@ def Test_Schedule_TestWeaveAnimalsAroundWalkThru_ExpectBeforeAfterOrdering(
    VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
       SOUTHERN_HAIRY_NOSED_WOMBAT,
       AUSTRALASIA_PAVILION,
-      'Outdoor',
+      TestPlaces.enclosures.OUTDOOR,
    ) ] = 0
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
    VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey( AMUR_TIGER, EURASIA_WILDS, None ) ] = 2
@@ -762,7 +763,7 @@ def Test_EarliestStartSeconds_TestBeforeStopsPrepared_ExpectOpenMinusOccupied(
    wombat = ItineraryAnimalRecord(
       species=SOUTHERN_HAIRY_NOSED_WOMBAT,
       exhibit=AUSTRALASIA_PAVILION,
-      enclosure_name='Outdoor',
+      enclosure_name=TestPlaces.enclosures.OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    walk_thru = ItineraryAttractionRecord(
@@ -774,7 +775,7 @@ def Test_EarliestStartSeconds_TestBeforeStopsPrepared_ExpectOpenMinusOccupied(
    VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
       SOUTHERN_HAIRY_NOSED_WOMBAT,
       AUSTRALASIA_PAVILION,
-      'Outdoor',
+      TestPlaces.enclosures.OUTDOOR,
    ) ] = 0
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
    soft_pin = AttractionHoursSoftPin(
@@ -801,7 +802,7 @@ def Test_EarliestStartSeconds_TestBeforeStopsPrepareFails_ExpectNone(
    wombat = ItineraryAnimalRecord(
       species=SOUTHERN_HAIRY_NOSED_WOMBAT,
       exhibit=AUSTRALASIA_PAVILION,
-      enclosure_name='Outdoor',
+      enclosure_name=TestPlaces.enclosures.OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    walk_thru = ItineraryAttractionRecord(
@@ -811,7 +812,7 @@ def Test_EarliestStartSeconds_TestBeforeStopsPrepareFails_ExpectNone(
    VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
       SOUTHERN_HAIRY_NOSED_WOMBAT,
       AUSTRALASIA_PAVILION,
-      'Outdoor',
+      TestPlaces.enclosures.OUTDOOR,
    ) ] = 0
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
    soft_pin = AttractionHoursSoftPin(
@@ -839,8 +840,8 @@ def Test_Schedule_TestMissingAttractionStop_ExpectUnscheduled(
       scheduler_conn: sqlite3.Connection,
       stub_attraction_hours_scheduling: None ) -> None:
    animal = ItineraryAnimalRecord(
-      species='Cheetah',
-      exhibit='Indo-Malaya Outdoor',
+      species=TestPlaces.animals.CHEETAH,
+      exhibit=TestPlaces.exhibits.INDO_MALAYA_OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    DURATION_SECONDS_BY_STOP[ id( animal ) ] = 5 * 60
@@ -871,7 +872,7 @@ def Test_Schedule_TestBeforeStopsSaveFails_ExpectUnscheduled(
    wombat = ItineraryAnimalRecord(
       species=SOUTHERN_HAIRY_NOSED_WOMBAT,
       exhibit=AUSTRALASIA_PAVILION,
-      enclosure_name='Outdoor',
+      enclosure_name=TestPlaces.enclosures.OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    walk_thru = ItineraryAttractionRecord(
@@ -883,7 +884,7 @@ def Test_Schedule_TestBeforeStopsSaveFails_ExpectUnscheduled(
    VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
       SOUTHERN_HAIRY_NOSED_WOMBAT,
       AUSTRALASIA_PAVILION,
-      'Outdoor',
+      TestPlaces.enclosures.OUTDOOR,
    ) ] = 0
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
    prepared = PreparedLoopScheduleUnit(
@@ -1035,7 +1036,7 @@ def Test_Schedule_TestBeforeStopsPrepareFails_ExpectUnscheduled(
    wombat = ItineraryAnimalRecord(
       species=SOUTHERN_HAIRY_NOSED_WOMBAT,
       exhibit=AUSTRALASIA_PAVILION,
-      enclosure_name='Outdoor',
+      enclosure_name=TestPlaces.enclosures.OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    walk_thru = ItineraryAttractionRecord(
@@ -1045,7 +1046,7 @@ def Test_Schedule_TestBeforeStopsPrepareFails_ExpectUnscheduled(
    VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
       SOUTHERN_HAIRY_NOSED_WOMBAT,
       AUSTRALASIA_PAVILION,
-      'Outdoor',
+      TestPlaces.enclosures.OUTDOOR,
    ) ] = 0
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
    prepared = PreparedLoopScheduleUnit(
@@ -1083,7 +1084,7 @@ def Test_Schedule_TestBeforeStopsAssignNone_ExpectUnscheduled(
    wombat = ItineraryAnimalRecord(
       species=SOUTHERN_HAIRY_NOSED_WOMBAT,
       exhibit=AUSTRALASIA_PAVILION,
-      enclosure_name='Outdoor',
+      enclosure_name=TestPlaces.enclosures.OUTDOOR,
       old_likelihood=None,
       new_likelihood=100 )
    walk_thru = ItineraryAttractionRecord(
@@ -1095,7 +1096,7 @@ def Test_Schedule_TestBeforeStopsAssignNone_ExpectUnscheduled(
    VIEWING_SPOT_INDEX_BY_ANIMAL[ ViewingSpotKey(
       SOUTHERN_HAIRY_NOSED_WOMBAT,
       AUSTRALASIA_PAVILION,
-      'Outdoor',
+      TestPlaces.enclosures.OUTDOOR,
    ) ] = 0
    VIEWING_SPOT_INDEX_BY_ATTRACTION[ KANGAROO_WALK_THRU ] = 1
    prepared = PreparedLoopScheduleUnit(

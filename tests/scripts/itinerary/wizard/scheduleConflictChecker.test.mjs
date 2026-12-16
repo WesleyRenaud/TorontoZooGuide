@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { ScheduleConflictChecker } from '../../../../scripts/itinerary/wizard/scheduleConflictChecker.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
@@ -23,7 +24,7 @@ const greatBarrierReef = {
 };
 
 const grizzly = {
-   name: 'Grizzly Bear',
+   name: TestPlaces.animals.GRIZZLY_BEAR,
    start_time: TIME_13_00,
    end_time: TIME_13_45,
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
@@ -37,19 +38,19 @@ const capybara = {
 };
 
 const africanLionTalk = {
-   name: 'African Lion',
+   name: TestPlaces.animals.AFRICAN_LION,
    start_time: TIME_13_30,
    end_time: TIME_14_00,
    item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
-   location: 'Africa Savanna',
+   location: TestPlaces.exhibits.AFRICA_SAVANNA,
 };
 
 const amurTigerTalk = {
-   name: 'Amur Tiger',
+   name: TestPlaces.animals.AMUR_TIGER,
    start_time: TIME_13_30,
    end_time: TIME_14_00,
    item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
-   location: 'Eurasia Wilds',
+   location: TestPlaces.exhibits.EURASIA_WILDS,
 };
 
 const gibbonTalk = {

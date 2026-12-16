@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_save_input_mapper import ItinerarySaveInputMapper
 from api.itinerary.data_access.itinerary_transportation_input import ItineraryTransportationInput
 from api.itinerary.wild_encounter_schedule_item_key import WildEncounterScheduleItemKey
@@ -10,14 +12,14 @@ from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 from api.shared.enums.transportation_name import TransportationName
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
-GREVY_S_ZEBRA = "Grevy's Zebra"
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+GREVY_S_ZEBRA = TestPlaces.animals.GREVYS_ZEBRA
 TIME_12_00 = DateValues.time_key_string( time( 12, 0 ) )
 
 def Test_MapNamedStrings_TestWhitespaceAndEmpty_ExpectTrimmedNonEmpty() -> None:
    savanna = AFRICA_SAVANNA
-   domain = 'Canadian Domain'
+   domain = TestPlaces.exhibits.CANADIAN_DOMAIN
    names = [ f'  { savanna }  ', '', '  ', domain ]
 
    mapped = ItinerarySaveInputMapper.map_named_strings( names )
@@ -27,9 +29,9 @@ def Test_MapNamedStrings_TestWhitespaceAndEmpty_ExpectTrimmedNonEmpty() -> None:
 
 def Test_MapAnimalInputs_TestEnclosureOptional_ExpectInputs() -> None:
    lion_species = AFRICAN_LION
-   penguin_species = 'African Penguin'
+   penguin_species = TestPlaces.animals.AFRICAN_PENGUIN
    exhibit = AFRICA_SAVANNA
-   enclosure_name = 'Outdoor'
+   enclosure_name = TestPlaces.enclosures.OUTDOOR
    animals = [
       {
          'species': lion_species,
@@ -79,10 +81,10 @@ def Test_MapItinerarySaveInput_TestWireFields_ExpectSaveInput() -> None:
    arrival_time = DateValues.time_key_string( time( 9, 30 ) )
    departure_time = DateValues.time_key_string( time( 17, 0 ) )
    exhibit = AFRICA_SAVANNA
-   attraction = 'Conservation Carousel'
+   attraction = TestPlaces.attractions.CONSERVATION_CAROUSEL
    talk_name = GREVY_S_ZEBRA
    talk_start_time = TIME_12_00
-   encounter_name = 'African Rainforest'
+   encounter_name = TestPlaces.exhibits.AFRICAN_RAINFOREST
    encounter_start_time = DateValues.time_key_string( time( 14, 0 ) )
    transportation = TransportationName.ZOOMOBILE
    species = AFRICAN_LION

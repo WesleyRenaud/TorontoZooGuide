@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ScheduledOccurrencePresenter } from '../../../../../scripts/itinerary/scheduledOccurrencePresenter.js';
 import { ScheduledOccurrenceTimeModel } from '../../../../../scripts/itinerary/scheduledOccurrenceTimeModel.js';
 import { WildEncounterScheduleItemKey } from '../../../../../scripts/itinerary/selectors/wildEncounterSelector/wildEncounterScheduleItemKey.js';
@@ -10,7 +11,7 @@ import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHe
 
 
 const encounterRow = {
-   name: 'Giraffe Encounter',
+   name: TestPlaces.encounters.GIRAFFE_ENCOUNTER,
    meeting_spot: 'African Savanna',
    start_time: ZooClockTimeHelper.displayString(13, 0),
    end_time: ZooClockTimeHelper.displayString(13, 30),

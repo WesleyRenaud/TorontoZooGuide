@@ -4,6 +4,7 @@ from datetime import date
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
@@ -25,20 +26,20 @@ from api.walk_graph.domain.walk_graph import WalkGraph
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
-SPLASH_ISLAND = 'Splash Island'
-KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
+SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND
+KANGAROO_WALK_THRU = TestPlaces.attractions.KANGAROO_WALK_THRU
 ENTRANCE_NODE_ID = 'n-entrance'
 SPLASH_NODE_ID = 'n-splash'
 
 KANGAROO = ItineraryAnimalRecord(
-   species='Western Grey Kangaroo',
-   exhibit='Australasia Outdoor',
+   species=TestPlaces.animals.WESTERN_GREY_KANGAROO,
+   exhibit=TestPlaces.exhibits.AUSTRALASIA_OUTDOOR,
    old_likelihood=None,
    new_likelihood=100,
 )
 TIGER = ItineraryAnimalRecord(
-   species='Amur Tiger',
-   exhibit='Eurasia Wilds',
+   species=TestPlaces.animals.AMUR_TIGER,
+   exhibit=TestPlaces.exhibits.EURASIA_WILDS,
    old_likelihood=None,
    new_likelihood=100,
 )

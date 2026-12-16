@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { RegionRendererBuilder } from '../../../../../scripts/itinerary/selectors/regionSelector/regionRendererBuilder.js';
 import { installDomTestHooks } from '../../../helpers/domTestSetup.mjs';
 
@@ -30,7 +31,7 @@ test('Test_CreateChoiceIndicator_TestUnselected_ExpectPlus', () => {
 
 
 test('Test_CreateChoiceRow_TestExhibit_ExpectDatasetAndLabel', () => {
-   const label = 'African Rainforest';
+   const label = TestPlaces.exhibits.AFRICAN_RAINFOREST;
    const action = 'toggle-exhibit';
    const regionName = 'Africa';
    const exhibitName = label;

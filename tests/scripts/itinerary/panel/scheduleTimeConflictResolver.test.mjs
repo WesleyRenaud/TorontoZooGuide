@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ScheduleTimeConflictResolver } from '../../../../scripts/itinerary/panel/scheduleTimeConflictResolver.js';
 import { ScheduleConflictChecker } from '../../../../scripts/itinerary/wizard/scheduleConflictChecker.js';
 import { ItinerarySaveIssueItemType } from '../../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
@@ -12,7 +13,7 @@ import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelpe
 const TIME_13_00 = ZooClockTimeHelper.timeKeyString(13, 0);
 const TIME_13_45 = ZooClockTimeHelper.timeKeyString(13, 45);
 const firstEncounter = {
-   name: 'From Howls to Honks',
+   name: TestPlaces.encounters.FROM_HOWLS_TO_HONKS,
    start_time: TIME_13_00,
    end_time: TIME_13_45,
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
@@ -24,7 +25,7 @@ const secondEncounter = {
    start_time: TIME_13_00,
    end_time: TIME_13_45,
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
-   meeting_spot: 'Wild Encounter - Eurasia Meeting Spot',
+   meeting_spot: TestPlaces.encounters.WILD_ENCOUNTER_EURASIA_MEETING_SPOT,
 };
 
 const thirdEncounter = {

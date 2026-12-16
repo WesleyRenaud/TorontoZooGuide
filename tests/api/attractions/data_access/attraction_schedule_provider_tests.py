@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.attractions.data_access.attraction_schedule_provider import AttractionScheduleProvider
@@ -22,7 +23,7 @@ DATE_2026_08_31 = DateValues.date_key_string( date( 2026, 8, 31 ) )
 SPECIAL_OPEN_DAY = 'Special open day.'
 UPDATED_SUMMER_HOURS = 'Updated summer hours.'
 
-ATTRACTION = 'Kids Zoo'
+ATTRACTION = TestPlaces.exhibits.KIDS_ZOO
 START_DATE = DateValues.date_key_string( date( 2026, 6, 1 ) )
 END_DATE = DateValues.date_key_string( date( 2026, 6, 30 ) )
 MESSAGE = 'Summer hours.'

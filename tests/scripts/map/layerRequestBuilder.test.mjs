@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { LayerRequestBuilder } from '../../../scripts/map/layerRequestBuilder.js';
 import { TransportationSelectorModel } from '../../../scripts/itinerary/selectors/transportationSelector/transportationSelectorModel.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
-const africanLion = 'African Lion';
+const africanLion = TestPlaces.animals.AFRICAN_LION;
 const peaksCafe = 'Peaks Cafe';
-const zootique = 'Zootique';
+const zootique = TestPlaces.giftShops.ZOOTIQUE;
 const carousel = 'Carousel';
 const mainStation = 'Main Station';
 

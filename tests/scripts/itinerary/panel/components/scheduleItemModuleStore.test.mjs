@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ScheduleItemModuleStore } from '../../../../../scripts/itinerary/panel/components/scheduleItemModuleStore.js';
 import { ScheduleItemSearcher } from '../../../../../scripts/itinerary/panel/scheduleItemSearcher.js';
 import { AnimalSelectorModel } from '../../../../../scripts/itinerary/selectors/animalSelector/animalSelectorModel.js';
@@ -12,7 +13,7 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../../../scripts/shared/enums/scheduleItemKind.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
-const AMUR_TIGER = 'Amur Tiger';
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
 const _EVENT_TYPES = ['lunch', 'break'];
 
 const _ANIMAL_ROW = {
@@ -22,7 +23,7 @@ const _ANIMAL_ROW = {
 };
 
 const _ATTRACTION_ROW = {
-   name: 'Conservation Carousel',
+   name: TestPlaces.attractions.CONSERVATION_CAROUSEL,
    scheduleItemKind: ScheduleItemKind.ATTRACTION.itemType,
 };
 
@@ -33,19 +34,19 @@ const _GUARDIANS_TALK_ROW = {
 };
 
 const _WILD_ENCOUNTER_ROW = {
-   name: 'African Rainforest',
+   name: TestPlaces.exhibits.AFRICAN_RAINFOREST,
    start_time: ZooClockTimeHelper.displayString(14, 0),
    scheduleItemKind: ScheduleItemKind.WILD_ENCOUNTER.itemType,
 };
 
 const _TRANSPORTATION_ROW = {
-   name: 'Zoomobile',
+   name: TestPlaces.transportation.ZOOMMOBILE,
    added_as_attraction: false,
    scheduleItemKind: ScheduleItemKind.TRANSPORTATION.itemType,
 };
 
 const _ZOOMOBILE_AS_ATTRACTION_ROW = {
-   name: 'Zoomobile',
+   name: TestPlaces.transportation.ZOOMMOBILE,
    added_as_attraction: true,
    scheduleItemKind: ScheduleItemKind.ATTRACTION.itemType,
 };

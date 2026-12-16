@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.exhibits.data_access.closed_exhibit_name_provider import ClosedExhibitNameProvider
@@ -12,9 +13,9 @@ DATE_2026_09_01 = DateValues.date_key_string( date( 2026, 9, 1 ) )
 DATE_2026_09_30 = DateValues.date_key_string( date( 2026, 9, 30 ) )
 
 TODAY = DateValues.date_key_string( date( 2026, 9, 16 ) )
-SAVANNA = 'Africa Savanna'
-EURASIA = 'Eurasia Wilds'
-KIDS_ZOO = 'Kids Zoo'
+SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+EURASIA = TestPlaces.exhibits.EURASIA_WILDS
+KIDS_ZOO = TestPlaces.exhibits.KIDS_ZOO
 
 EXHIBIT_STATUS_SCHEMA = """
 CREATE TABLE ExhibitStatus (

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.validated_itinerary import ValidatedItinerary
 from api.itinerary.domain.itinerary_builder import ItineraryBuilder
 from api.itinerary.warnings.visit_window_overflow_warning_builder import VisitWindowOverflowWarningBuilder
@@ -10,7 +12,7 @@ from api.shared.date_values import DateValues
 from api.shared.enums import ItineraryErrorType
 from api.shared.enums.position import Position
 
-AFRICAN_LION = 'African Lion'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
 
 ARRIVAL_TIME = DateValues.display_time_string( time( 11, 0 ) )
 DEPARTURE_TIME = DateValues.display_time_string( time( 13, 0 ) )

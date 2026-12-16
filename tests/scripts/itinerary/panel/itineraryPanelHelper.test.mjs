@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ItineraryPanelHelper } from '../../../../scripts/itinerary/panel/itineraryPanelHelper.js';
 import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
@@ -10,7 +11,7 @@ installDomTestHooks();
 test('Test_El_TestTagClassText_ExpectElement', () => {
    const tag = 'span';
    const className = 'row-title';
-   const text = 'African Lion';
+   const text = TestPlaces.animals.AFRICAN_LION;
 
    const node = ItineraryPanelHelper.el(tag, className, text);
 

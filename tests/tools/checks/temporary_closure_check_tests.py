@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -25,7 +26,7 @@ DATE_2026_11_15 = DateValues.date_key_string( date( 2026, 11, 15 ) )
 DATE_2026_12_09 = DateValues.date_key_string( date( 2026, 12, 9 ) )
 DATE_2026_12_15 = DateValues.date_key_string( date( 2026, 12, 15 ) )
 DATE_2026_12_20 = DateValues.date_key_string( date( 2026, 12, 20 ) )
-SPLASH_ISLAND = 'Splash Island'
+SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND
 SPLASH_ISLAND_IS_CLOSED_FOR_REPAIRS = 'Splash Island is closed for repairs.'
 WATERSIDE_THEATRE = 'Waterside Theatre'
 WATERSIDE_THEATRE_IS_CLOSED_FOR_REPAIRS = 'Waterside Theatre is closed for repairs.'
@@ -48,7 +49,7 @@ NAMES = {
       WILDLIFE_HEALTH_SCIENCE_CENTRE,
    ],
    ItemType.RESTAURANT: [ CARIBOU_CAFE ],
-   ItemType.GIFT_SHOP: [ 'Zootique' ],
+   ItemType.GIFT_SHOP: [ TestPlaces.gift_shops.ZOOTIQUE ],
 }
 TABLES = {
    ItemType.ATTRACTION: ( 'AttractionScheduleOverride', 'ATTRACTION' ),
@@ -106,7 +107,7 @@ def database( path: Path ) -> None:
       [ ( SPLASH_ISLAND, ), ( WATERSIDE_THEATRE, ) ],
    )
    connection.execute( 'INSERT INTO Restaurant ( NAME ) VALUES ( ? )', ( CARIBOU_CAFE, ) )
-   connection.execute( 'INSERT INTO GiftShop ( NAME ) VALUES ( ? )', ( 'Zootique', ) )
+   connection.execute( 'INSERT INTO GiftShop ( NAME ) VALUES ( ? )', ( TestPlaces.gift_shops.ZOOTIQUE, ) )
    connection.commit()
    connection.close()
 
@@ -259,11 +260,11 @@ def Test_CheckSchedules_TestShortWindow_ExpectExtended(
    html = page( [
       box( 'Maintenance', ZOOTIQUE_IS_CLOSED_FOR_REPAIRS ),
    ] )
-   message = notice( html, 'Zootique' )
+   message = notice( html, TestPlaces.gift_shops.ZOOTIQUE )
    insert_override(
       database_path,
       ItemType.GIFT_SHOP,
-      'Zootique',
+      TestPlaces.gift_shops.ZOOTIQUE,
       message,
       DATE_2026_11_01,
       DateValues.date_key_string( date( 2026, 11, 20 ) ),
@@ -275,7 +276,7 @@ def Test_CheckSchedules_TestShortWindow_ExpectExtended(
    assert result == 0
    assert 'Photo: images/details/gift-shops/zootique.png' in output
    assert overrides( database_path ) == [
-      ScheduleOverride( 'Zootique', DATE_2026_11_01, DATE_2026_12_15, 1, message ),
+      ScheduleOverride( TestPlaces.gift_shops.ZOOTIQUE, DATE_2026_11_01, DATE_2026_12_15, 1, message ),
    ]
 
 
@@ -344,11 +345,11 @@ def Test_CheckSchedules_TestEndPastHorizon_ExpectNoChange(
    html = page( [
       box( 'Maintenance', ZOOTIQUE_IS_CLOSED_FOR_REPAIRS ),
    ] )
-   message = notice( html, 'Zootique' )
+   message = notice( html, TestPlaces.gift_shops.ZOOTIQUE )
    insert_override(
       database_path,
       ItemType.GIFT_SHOP,
-      'Zootique',
+      TestPlaces.gift_shops.ZOOTIQUE,
       message,
       DATE_2026_11_01,
       DATE_2026_12_20,
@@ -358,7 +359,7 @@ def Test_CheckSchedules_TestEndPastHorizon_ExpectNoChange(
 
    assert result == 0
    assert overrides( database_path ) == [
-      ScheduleOverride( 'Zootique', DATE_2026_11_01, DATE_2026_12_20, 1, message ),
+      ScheduleOverride( TestPlaces.gift_shops.ZOOTIQUE, DATE_2026_11_01, DATE_2026_12_20, 1, message ),
    ]
 
 
@@ -466,11 +467,11 @@ def Test_CheckSchedules_TestLapsedAndStillListedZootique_ExpectEndExtendedStartK
    database_path = tmp_path / 'animals.db'
    database( database_path )
    html = page( [ box( 'Maintenance', ZOOTIQUE_IS_CLOSED_FOR_REPAIRS ) ] )
-   message = notice( html, 'Zootique' )
+   message = notice( html, TestPlaces.gift_shops.ZOOTIQUE )
    insert_override(
       database_path,
       ItemType.GIFT_SHOP,
-      'Zootique',
+      TestPlaces.gift_shops.ZOOTIQUE,
       message,
       DATE_2026_10_01,
       DATE_2026_11_01,
@@ -486,7 +487,7 @@ def Test_CheckSchedules_TestLapsedAndStillListedZootique_ExpectEndExtendedStartK
    assert result == 0
    assert CheckReport.fixed_count == 1
    assert overrides( database_path ) == [
-      ScheduleOverride( 'Zootique', DATE_2026_10_01, DATE_2026_12_15, 1, message ),
+      ScheduleOverride( TestPlaces.gift_shops.ZOOTIQUE, DATE_2026_10_01, DATE_2026_12_15, 1, message ),
    ]
 
 
@@ -552,7 +553,7 @@ def Test_CheckSchedules_TestLapsedAndNotListedZootique_ExpectUnchanged(
    insert_override(
       database_path,
       ItemType.GIFT_SHOP,
-      'Zootique',
+      TestPlaces.gift_shops.ZOOTIQUE,
       ZOOTIQUE_IS_CLOSED_FOR_REPAIRS,
       DATE_2026_10_01,
       DATE_2026_11_01,
@@ -635,11 +636,11 @@ def Test_CheckSchedules_TestOpenEndedAndStillListedZootique_ExpectUnchanged(
    database_path = tmp_path / 'animals.db'
    database( database_path )
    html = page( [ box( 'Maintenance', ZOOTIQUE_IS_CLOSED_FOR_REPAIRS ) ] )
-   message = notice( html, 'Zootique' )
+   message = notice( html, TestPlaces.gift_shops.ZOOTIQUE )
    insert_override(
       database_path,
       ItemType.GIFT_SHOP,
-      'Zootique',
+      TestPlaces.gift_shops.ZOOTIQUE,
       message,
       DATE_2026_10_01,
       None,

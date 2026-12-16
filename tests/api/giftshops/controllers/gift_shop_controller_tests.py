@@ -7,6 +7,7 @@ from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
 from api_test_support.post_handler import response_json
 from api_test_support.stub_gift_shop_coordinator import StubGiftShopCoordinator
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api import database_connection_provider as connection
@@ -22,7 +23,7 @@ from api.shared.enums.position import Position
 from api.types import Types
 
 
-GIFT_SHOP_NAME = 'Zootique'
+GIFT_SHOP_NAME = TestPlaces.gift_shops.ZOOTIQUE
 OTHER_GIFT_SHOP_NAME = 'African Artisan Market'
 VISIT_MONTH = 'June'
 VISIT_DAY = 15

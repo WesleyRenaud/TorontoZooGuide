@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.models.guardians_talk_diff import GuardiansTalkDiff
 from api.shared.date_values import DateValues
 from api.shared.value_conversion import ValueConversion
@@ -13,7 +15,7 @@ def Test_ToDict_TestBooleanFlag_ExpectFrontendShape() -> None:
       is_deleted=1,
       start_time=DateValues.display_time_string( time( 13, 0 ) ),
       end_time=DateValues.display_time_string( time( 13, 20 ) ),
-      location='African Rainforest' )
+      location=TestPlaces.exhibits.AFRICAN_RAINFOREST )
 
    result = diff.to_dict()
 

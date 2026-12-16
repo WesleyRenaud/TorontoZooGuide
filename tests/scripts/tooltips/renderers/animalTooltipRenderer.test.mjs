@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { AnimalTooltipRenderer } from '../../../../scripts/tooltips/renderers/animalTooltipRenderer.js';
 import { AnimalSelectorModel } from '../../../../scripts/itinerary/selectors/animalSelector/animalSelectorModel.js';
 import { AssetKeyNormalizer } from '../../../../scripts/assets/assetKeyNormalizer.js';
@@ -14,8 +15,8 @@ import { installDomTestHooks } from '../../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
 
-const africanLion = 'African Lion';
-const africaSavanna = 'Africa Savanna';
+const africanLion = TestPlaces.animals.AFRICAN_LION;
+const africaSavanna = TestPlaces.exhibits.AFRICA_SAVANNA;
 
 
 function _stubCardFactory() {
@@ -74,7 +75,7 @@ test('Test_IsMatch_TestSpeciesOnlyRow_ExpectTrue', () => {
 
 test('Test_IsMatch_TestDifferentSpecies_ExpectFalse', () => {
    const item = { species: africanLion, exhibit: africaSavanna };
-   const row = { species: 'Amur Tiger', exhibit: africaSavanna };
+   const row = { species: TestPlaces.animals.AMUR_TIGER, exhibit: africaSavanna };
 
    const isMatch = AnimalTooltipRenderer.isMatch(item, row);
 

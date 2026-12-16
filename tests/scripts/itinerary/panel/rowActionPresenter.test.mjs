@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ItineraryPanelFocus } from '../../../../scripts/itinerary/panel/itineraryPanelFocus.js';
 import { RowActionPresenter } from '../../../../scripts/itinerary/panel/rowActionPresenter.js';
 import { ScheduleItemSearcher } from '../../../../scripts/itinerary/panel/scheduleItemSearcher.js';
@@ -18,7 +19,7 @@ const TIME_3_00_PM = ZooClockTimeHelper.displayString(15, 0);
 
 test('Test_CanShowItineraryItemScheduleControls_TestPureTransportation_ExpectFalse', () => {
    const itemType = ScheduleItemKind.TRANSPORTATION.itemType;
-   const item = { name: 'Zoomobile', added_as_attraction: false };
+   const item = { name: TestPlaces.transportation.ZOOMMOBILE, added_as_attraction: false };
 
    const canShow = RowActionPresenter.canShowItineraryItemScheduleControls(itemType, item);
 
@@ -28,7 +29,7 @@ test('Test_CanShowItineraryItemScheduleControls_TestPureTransportation_ExpectFal
 
 test('Test_CanShowItineraryItemScheduleControls_TestAttractionTransportation_ExpectTrue', () => {
    const itemType = ScheduleItemKind.TRANSPORTATION.itemType;
-   const item = { name: 'Zoomobile', added_as_attraction: true };
+   const item = { name: TestPlaces.transportation.ZOOMMOBILE, added_as_attraction: true };
 
    const canShow = RowActionPresenter.canShowItineraryItemScheduleControls(itemType, item);
 
@@ -48,7 +49,7 @@ test('Test_CanShowItineraryItemScheduleControls_TestAnimal_ExpectTrue', () => {
 
 test('Test_CanShowItineraryItemScheduleControls_TestAttraction_ExpectTrue', () => {
    const itemType = ScheduleItemKind.ATTRACTION.itemType;
-   const item = { name: 'Conservation Carousel' };
+   const item = { name: TestPlaces.attractions.CONSERVATION_CAROUSEL };
 
    const canShow = RowActionPresenter.canShowItineraryItemScheduleControls(itemType, item);
 
@@ -59,7 +60,7 @@ test('Test_CanShowItineraryItemScheduleControls_TestAttraction_ExpectTrue', () =
 test('Test_BuildUnscheduleRowProps_TestPureTransportation_ExpectEmpty', () => {
    const itemType = ScheduleItemKind.TRANSPORTATION.itemType;
    const item = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction: false,
       start_time: TIME_2_30_PM,
       end_time: TIME_3_00_PM,
@@ -74,7 +75,7 @@ test('Test_BuildUnscheduleRowProps_TestPureTransportation_ExpectEmpty', () => {
 test('Test_BuildUnscheduleRowProps_TestAttractionTransportation_ExpectUnschedule', () => {
    const itemType = ScheduleItemKind.TRANSPORTATION.itemType;
    const item = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction: true,
       start_time: TIME_2_30_PM,
       end_time: TIME_3_00_PM,
@@ -121,7 +122,7 @@ test('Test_BuildScheduleRowProps_TestScheduledAnimal_ExpectEmpty', () => {
 
 test('Test_BuildScheduleRowProps_TestPureTransportation_ExpectEmpty', () => {
    const itemType = ScheduleItemKind.TRANSPORTATION.itemType;
-   const item = { name: 'Zoomobile', added_as_attraction: false };
+   const item = { name: TestPlaces.transportation.ZOOMMOBILE, added_as_attraction: false };
 
    const props = RowActionPresenter.buildScheduleRowProps(itemType, item, () => {});
 
@@ -313,8 +314,8 @@ test('Test_BuildRowScheduleActionProps_TestCombined_ExpectMerged', () => {
 test('Test_BuildRowScheduleActionProps_TestTransportationOnlyAnimal_ExpectNoActions', () => {
    const itemType = ScheduleItemKind.ANIMAL.itemType;
    const item = {
-      species: 'Masai Giraffe',
-      exhibit: 'Africa Savanna',
+      species: TestPlaces.animals.MASAI_GIRAFFE,
+      exhibit: TestPlaces.exhibits.AFRICA_SAVANNA,
       added_by_transportation: true,
    };
 

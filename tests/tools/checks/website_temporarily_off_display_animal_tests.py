@@ -1,3 +1,5 @@
+from api_test_support.test_places import TestPlaces
+
 from tools.checks.website_temporarily_off_display_animal import WebsiteTemporarilyOffDisplayAnimal
 
 
@@ -16,5 +18,5 @@ def Test_FromPage_TestTemporarilyNotViewable_ExpectAnimal() -> None:
    animals = WebsiteTemporarilyOffDisplayAnimal.from_page( page )
 
    assert [ ( animal.section, animal.name ) for animal in animals ] == [
-      ( 'Indo-Malaya', 'Sumatran Orangutan' ),
+      ( 'Indo-Malaya', TestPlaces.animals.SUMATRAN_ORANGUTAN ),
    ]

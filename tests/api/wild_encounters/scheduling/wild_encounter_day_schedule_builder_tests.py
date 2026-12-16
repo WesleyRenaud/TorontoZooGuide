@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.models.wild_encounter import WildEncounter
 from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
@@ -10,9 +12,9 @@ from api.wild_encounters.data_access.wild_encounter_schedule_record import WildE
 from api.wild_encounters.scheduling.wild_encounter_day_schedule_builder import WildEncounterDayScheduleBuilder
 
 AVAILABLE_ENCOUNTER = 'Available Encounter'
-EURASIA_WILDS = 'Eurasia Wilds'
-GIRAFFE_FEEDING = 'Giraffe Feeding'
-WILD_ENCOUNTER_EURASIA_MEETING_SPOT = 'Wild Encounter - Eurasia Meeting Spot'
+EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS
+GIRAFFE_FEEDING = TestPlaces.encounters.GIRAFFE_FEEDING
+WILD_ENCOUNTER_EURASIA_MEETING_SPOT = TestPlaces.encounters.WILD_ENCOUNTER_EURASIA_MEETING_SPOT
 
 STATION_COORD = 0.0
 MONDAY_VISIT_DATE = date( 2026, 6, 15 )
@@ -31,7 +33,7 @@ def _schedule_record(
       encounter_time: str = ENCOUNTER_TIME ) -> WildEncounterScheduleRecord:
    return WildEncounterScheduleRecord(
       name=GIRAFFE_FEEDING,
-      meeting_spot='Africa Savanna',
+      meeting_spot=TestPlaces.exhibits.AFRICA_SAVANNA,
       link='https://example.com',
       maximum_duration=MAXIMUM_DURATION,
       x_coord=STATION_COORD,

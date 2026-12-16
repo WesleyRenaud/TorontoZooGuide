@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_walk_route_leg_mapper import ItineraryWalkRouteLegMapper
 from api.itinerary.data_access.itinerary_walk_route_leg_record import ItineraryWalkRouteLegRecord
 from api.itinerary.routing.walk_route_leg import WalkRouteLeg
@@ -9,8 +11,8 @@ from api.shared.enums import ScheduleItemKind
 from api.shared.enums.position import Position
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
 def Test_MapRecord_TestRow_ExpectLegRecord() -> None:
    species = AFRICAN_LION

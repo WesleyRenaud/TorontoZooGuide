@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { RemovedItemsPopupSectionBuilder } from '../../../../../scripts/itinerary/panel/components/removedItemsPopupSectionBuilder.js';
 import { SpeciesExhibitKey } from '../../../../../scripts/itinerary/speciesExhibitKey.js';
 import { ItemKey } from '../../../../../scripts/itinerary/wizard/diff/itemKey.js';
@@ -8,11 +9,11 @@ import { ItineraryAdjustmentType } from '../../../../../scripts/shared/enums/iti
 import { Strings } from '../../../../../scripts/strings.js';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
-const AFRICAN_LION = 'African Lion';
-const CONSERVATION_CAROUSEL = 'Conservation Carousel';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
 const _removedAnimal = {
    species: AFRICAN_LION,
-   exhibit: 'Africa Savanna',
+   exhibit: TestPlaces.exhibits.AFRICA_SAVANNA,
 };
 
 const _removedAttraction = {

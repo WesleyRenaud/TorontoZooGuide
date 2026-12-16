@@ -1,33 +1,34 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { LayerRequest } from '../../../scripts/map/layerRequest.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 
-const MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station';
+const MAIN_ZOOMOBILE_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION;
 const ZOO_SHUTTLE = 'Zoo Shuttle';
-const africanLion = { species: 'African Lion' };
-const cheetahSavanna = { species: 'Cheetah', exhibit: 'Africa Savanna' };
-const cheetahIndoMalaya = { species: 'Cheetah', exhibit: 'Indo-Malaya Outdoor' };
-const conservationCarousel = { name: 'Conservation Carousel' };
-const zoomobile = { name: 'Zoomobile', added_as_attraction: false, legs: [] };
-const zoomobileAttraction = { name: 'Zoomobile', added_as_attraction: true, legs: [] };
+const africanLion = { species: TestPlaces.animals.AFRICAN_LION };
+const cheetahSavanna = { species: TestPlaces.animals.CHEETAH, exhibit: TestPlaces.exhibits.AFRICA_SAVANNA };
+const cheetahIndoMalaya = { species: TestPlaces.animals.CHEETAH, exhibit: TestPlaces.exhibits.INDO_MALAYA_OUTDOOR };
+const conservationCarousel = { name: TestPlaces.attractions.CONSERVATION_CAROUSEL };
+const zoomobile = { name: TestPlaces.transportation.ZOOMMOBILE, added_as_attraction: false, legs: [] };
+const zoomobileAttraction = { name: TestPlaces.transportation.ZOOMMOBILE, added_as_attraction: true, legs: [] };
 const zooShuttle = { name: ZOO_SHUTTLE, added_as_attraction: false, legs: [] };
-const amurTigerTalk = { name: 'Amur Tiger' };
-const africanRainforestEncounter = { name: 'African Rainforest' };
+const amurTigerTalk = { name: TestPlaces.animals.AMUR_TIGER };
+const africanRainforestEncounter = { name: TestPlaces.exhibits.AFRICAN_RAINFOREST };
 const mainStation = {
    name: MAIN_ZOOMOBILE_STATION,
-   transportation: 'Zoomobile',
+   transportation: TestPlaces.transportation.ZOOMMOBILE,
    role: 'onboarding_station',
 };
 const africaStation = {
-   name: 'Africa Zoomobile Station',
-   transportation: 'Zoomobile',
+   name: TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION,
+   transportation: TestPlaces.transportation.ZOOMMOBILE,
    role: 'offboarding_station',
 };
 const eurasiaStation = {
-   name: 'Eurasia Zoomobile Station',
-   transportation: 'Zoomobile',
+   name: TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION,
+   transportation: TestPlaces.transportation.ZOOMMOBILE,
    role: 'offboarding_station',
 };
 
@@ -58,7 +59,7 @@ test('Test_BuildItineraryRows_TestFocusCandidates_ExpectTypedRows', () => {
 
 test('Test_BuildItineraryRows_TestScheduledRideStations_ExpectStationMarkersOnly', () => {
    const scheduledZoomobile = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction: false,
       legs: [{
          from_station: mainStation.name,
@@ -104,7 +105,7 @@ test('Test_BuildItineraryRows_TestUnscheduledTransport_ExpectGenericMarkers', ()
 
 test('Test_BuildItineraryRows_TestEitherRoleScheduled_ExpectHideGenericMarker', () => {
    const scheduledZoomobile = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction: false,
       legs: [{
          from_station: mainStation.name,
@@ -131,7 +132,7 @@ test('Test_BuildItineraryRows_TestEitherRoleScheduled_ExpectHideGenericMarker', 
 
 test('Test_ResolveItineraryTransportationRouteMarkers_TestEmptyLegs_ExpectNull', () => {
    const itinerary = {
-      transportations: [{ name: 'Zoomobile', legs: [] }],
+      transportations: [{ name: TestPlaces.transportation.ZOOMMOBILE, legs: [] }],
    };
 
    const markers = LayerRequest.resolveItineraryTransportationRouteMarkers(itinerary);
@@ -145,12 +146,12 @@ test('Test_ResolveItineraryTransportationRouteMarkers_TestScheduledLegs_ExpectRo
    const markerSequences = [['zm-s-005', 'zm-s-006']];
    const itinerary = {
       transportations: [{
-         name: 'Zoomobile',
+         name: TestPlaces.transportation.ZOOMMOBILE,
          route,
          route_marker_sequences: markerSequences,
          legs: [{
             from_station: MAIN_ZOOMOBILE_STATION,
-            to_station: 'Canadian Domain Zoomobile Station',
+            to_station: TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION,
          }],
       }],
    };
@@ -207,7 +208,7 @@ test('Test_BuildSelectedTypes_TestStationFocusWithRoute_ExpectRouteOnly', () => 
 
 
 test('Test_BuildLayerRequest_TestFocusedRow_ExpectIncludes', () => {
-   const giftShopName = 'Zootique';
+   const giftShopName = TestPlaces.giftShops.ZOOTIQUE;
    const dateCtx = {
       month: 'JUN',
       day: 15,

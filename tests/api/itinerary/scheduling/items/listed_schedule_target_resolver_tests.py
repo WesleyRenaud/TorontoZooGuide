@@ -5,6 +5,7 @@ from datetime import time
 import sqlite3
 from typing import Any
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
@@ -22,9 +23,9 @@ from api.shared.duration_values import DurationValues
 from api.shared.enums.position import Position
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
-MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station'
+MAIN_ZOOMOBILE_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )
 TIME_9_00_AM = DateValues.display_time_string( time( 9, 0 ) )
@@ -65,36 +66,36 @@ CREATE TABLE ItineraryAttraction (
 """
 
 LION_KEY = ViewingSpotNameKey(
-   species='African Lion',
+   species=TestPlaces.animals.AFRICAN_LION,
    exhibit=AFRICA_SAVANNA,
 )
 LION_DURATION_MINUTES = 8
 
 PENGUIN_KEY = ViewingSpotNameKey(
-   species='African Penguin',
+   species=TestPlaces.animals.AFRICAN_PENGUIN,
    exhibit=AFRICA_SAVANNA,
 )
 PENGUIN_DURATION_MINUTES = 8
 
-CAROUSEL_KEY = AttractionScheduleItemKey( name='Conservation Carousel' )
+CAROUSEL_KEY = AttractionScheduleItemKey( name=TestPlaces.attractions.CONSERVATION_CAROUSEL )
 CAROUSEL_DURATION_MINUTES = 12
 
-ZOOMOBILE_KEY = AttractionScheduleItemKey( name='Zoomobile' )
+ZOOMOBILE_KEY = AttractionScheduleItemKey( name=TestPlaces.transportation.ZOOMMOBILE )
 
 DAY_LOOP = TransportationDayLoop(
-   transportation='Zoomobile',
+   transportation=TestPlaces.transportation.ZOOMMOBILE,
    route='summer',
    main_station=MAIN_ZOOMOBILE_STATION,
    legs=[
       TransportationRouteLegSegment(
          MAIN_ZOOMOBILE_STATION,
-         'Canadian Domain Zoomobile Station',
+         TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION,
          20 ),
    ],
 )
 
 TRANSPORTATION_ROW = ItineraryTransportationRecord(
-   transportation='Zoomobile',
+   transportation=TestPlaces.transportation.ZOOMMOBILE,
    old_likelihood=None,
    new_likelihood=100,
    added_as_attraction=True,
@@ -355,7 +356,7 @@ def Test_Apply_TestTransportationDayLoop_ExpectProviderApplied(
       'fetch',
       lambda _conn, *, transportation, target_date: (
          DAY_LOOP
-         if transportation == 'Zoomobile' and target_date == date( 2026, 6, 15 )
+         if transportation == TestPlaces.transportation.ZOOMMOBILE and target_date == date( 2026, 6, 15 )
          else None ) )
 
    def apply_itinerary_transportation_schedule(

@@ -1,19 +1,21 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from tools.checks.exhibit_closure_sentence import ExhibitClosureSentence
 
-AMERICAS_PAVILION = 'Americas Pavilion'
-CANADIAN_DOMAIN = 'Canadian Domain'
+AMERICAS_PAVILION = TestPlaces.exhibits.AMERICAS_PAVILION
+CANADIAN_DOMAIN = TestPlaces.exhibits.CANADIAN_DOMAIN
 
 NAMES = [
-   'Africa Savanna',
-   'African Rainforest Pavilion',
+   TestPlaces.exhibits.AFRICA_SAVANNA,
+   TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION,
    AMERICAS_PAVILION,
    CANADIAN_DOMAIN,
-   'Eurasia Wilds',
-   'Indo-Malaya Outdoor',
-   'Indo-Malaya Pavilion',
-   'Tundra Trek',
+   TestPlaces.exhibits.EURASIA_WILDS,
+   TestPlaces.exhibits.INDO_MALAYA_OUTDOOR,
+   TestPlaces.exhibits.INDO_MALAYA_PAVILION,
+   TestPlaces.exhibits.TUNDRA_TREK,
 ]
 
 

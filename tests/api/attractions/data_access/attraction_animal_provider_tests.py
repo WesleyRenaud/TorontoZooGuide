@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.attractions.data_access.attraction_animal_provider import AttractionAnimalProvider
 from api.shared.enums.position import Position
 
-AUSTRALASIA_OUTDOOR = 'Australasia Outdoor'
-WESTERN_GREY_KANGAROO = 'Western Grey Kangaroo'
+AUSTRALASIA_OUTDOOR = TestPlaces.exhibits.AUSTRALASIA_OUTDOOR
+WESTERN_GREY_KANGAROO = TestPlaces.animals.WESTERN_GREY_KANGAROO
 
 ATTRACTION_ANIMAL_SCHEMA = """
 CREATE TABLE AttractionAnimal (
@@ -20,7 +21,7 @@ CREATE TABLE AttractionAnimal (
 );
 """
 
-KANGAROO_WALK_THRU = 'Kangaroo Walk-Thru'
+KANGAROO_WALK_THRU = TestPlaces.attractions.KANGAROO_WALK_THRU
 
 
 @pytest.fixture

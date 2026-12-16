@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
+
 from api.restaurants.data_access.restaurant_closure_record import RestaurantClosureRecord
 from api.restaurants.domain.restaurant_menu_link import RestaurantMenuLink
 from api.restaurants.domain.seasonal_restaurant import SeasonalRestaurant
@@ -12,7 +14,7 @@ MISSING_START = 'Missing Start'
 SAVANNA_SNACK_BAR = 'Savanna Snack Bar'
 TUNDRA_TACOS = 'Tundra Tacos'
 
-AFRICA = 'Africa Restaurant'
+AFRICA = TestPlaces.restaurants.AFRICA_RESTAURANT
 MENU_LINK = 'https://www.torontozoo.com/!/pdfs/food/africa.pdf'
 
 

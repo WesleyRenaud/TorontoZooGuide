@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { IconUrlProvider } from '../../../scripts/assets/iconUrlProvider.js';
 import { MarkerTypeRendererFactory } from '../../../scripts/markers/markerTypeRendererFactory.js';
 import { MarkerVisualHelper } from '../../../scripts/markers/markerVisualHelper.js';
@@ -9,8 +10,8 @@ import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
-const AFRICA_SAVANNA = 'Africa Savanna';
-const MARABOU_STORK = 'Marabou Stork';
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const MARABOU_STORK = TestPlaces.animals.MARABOU_STORK;
 
 installDomTestHooks();
 
@@ -140,7 +141,7 @@ test('Test_ApplyAttractionMarkerSize_TestUnknown_ExpectUnsized', () => {
 
 test('Test_ApplyAttractionMarkerSize_TestSplashIsland_ExpectSized', () => {
    const markerEl = _markerEl();
-   const name = 'Splash Island';
+   const name = TestPlaces.attractions.SPLASH_ISLAND;
 
    MarkerTypeRendererFactory.applyAttractionMarkerSize(markerEl, name);
 

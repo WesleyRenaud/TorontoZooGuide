@@ -6,6 +6,7 @@ import sqlite3
 from typing import NamedTuple
 from urllib.parse import quote
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.domain.animal_species_exhibit import AnimalSpeciesExhibit
@@ -15,9 +16,9 @@ from tools.checks.animal_catalogue import AnimalCatalogue
 from tools.checks.check_report import CheckReport
 from tools.checks.website_page import WebsitePage
 
-AFRICA_SAVANNA = 'Africa Savanna'
-CANADIAN_DOMAIN = 'Canadian Domain'
-GREVY_S_ZEBRA = "Grevy's Zebra"
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+CANADIAN_DOMAIN = TestPlaces.exhibits.CANADIAN_DOMAIN
+GREVY_S_ZEBRA = TestPlaces.animals.GREVYS_ZEBRA
 OTHER_EXHIBIT = 'Other Exhibit'
 
 class CheckResult( NamedTuple ):
@@ -25,7 +26,7 @@ class CheckResult( NamedTuple ):
    output: str
 
 
-LION = 'African Lion'
+LION = TestPlaces.animals.AFRICAN_LION
 TODAY = date( 2026, 11, 3 )
 SCHEMA = """
 CREATE TABLE Animal (
@@ -74,7 +75,7 @@ def _install_pages(
    def fetch_text( url: str ) -> str:
       path = url.rstrip( '/' ).rsplit( '/', 1 )[ -1 ]
       page = _page( shared_names )
-      exhibit = 'Australasia Pavilion' if path == 'australasia' else AFRICA_SAVANNA
+      exhibit = TestPlaces.exhibits.AUSTRALASIA_PAVILION if path == 'australasia' else AFRICA_SAVANNA
       return page + _page( extra_names.get( path, [] ), exhibit )
 
    monkeypatch.setattr( WebsitePage, 'fetch_text', fetch_text )

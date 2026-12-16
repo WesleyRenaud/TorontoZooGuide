@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { ScheduleTimeConflictView } from '../../../../scripts/itinerary/panel/scheduleTimeConflictView.js';
 import { AssetKeyNormalizer } from '../../../../scripts/assets/assetKeyNormalizer.js';
 import { ItineraryErrorType } from '../../../../scripts/shared/enums/itineraryErrorType.js';
@@ -13,7 +14,7 @@ import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelpe
 const TIME_13_00 = ZooClockTimeHelper.timeKeyString(13, 0);
 const TIME_13_45 = ZooClockTimeHelper.timeKeyString(13, 45);
 const firstEncounter = {
-   name: 'From Howls to Honks',
+   name: TestPlaces.encounters.FROM_HOWLS_TO_HONKS,
    start_time: TIME_13_00,
    end_time: TIME_13_45,
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
@@ -25,15 +26,15 @@ const secondEncounter = {
    start_time: TIME_13_00,
    end_time: TIME_13_45,
    item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
-   meeting_spot: 'Wild Encounter - Eurasia Meeting Spot',
+   meeting_spot: TestPlaces.encounters.WILD_ENCOUNTER_EURASIA_MEETING_SPOT,
 };
 
 const guardiansTalk = {
-   name: 'African Lion',
+   name: TestPlaces.animals.AFRICAN_LION,
    start_time: ZooClockTimeHelper.timeKeyString(14, 0),
    end_time: ZooClockTimeHelper.timeKeyString(14, 30),
    item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
-   location: 'Africa Savanna',
+   location: TestPlaces.exhibits.AFRICA_SAVANNA,
 };
 
 installDomTestHooks();

@@ -8,6 +8,7 @@ from api_test_support.patch_coordinator import patch_coordinator_with_stub
 from api_test_support.post_handler import make_handler
 from api_test_support.post_handler import response_json
 from api_test_support.stub_animal_coordinator import StubAnimalCoordinator
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api import database_connection_provider as connection
@@ -25,9 +26,9 @@ from api.types import Types
 FEMALE_HERD = 'Female Herd'
 MALE_HERD = 'Male Herd'
 
-ANIMAL_NAME = 'African Lion'
-ANIMAL_EXHIBIT = 'Africa Savanna'
-OTHER_ANIMAL_NAME = 'Amur Tiger'
+ANIMAL_NAME = TestPlaces.animals.AFRICAN_LION
+ANIMAL_EXHIBIT = TestPlaces.exhibits.AFRICA_SAVANNA
+OTHER_ANIMAL_NAME = TestPlaces.animals.AMUR_TIGER
 VISIT_MONTH = 'June'
 VISIT_DAY = 15
 VISIT_YEAR = 2026
@@ -359,8 +360,8 @@ def Test_GetOffDisplayViewingScopeOptions_TestHttpRequest_ExpectViewingScopesRes
    assert handler.statuses == [ 200 ]
    assert response_json( handler ) == {
       'viewingScopes': [
-         { 'enclosureName': 'Indoor', 'label': 'Indoor' },
-         { 'enclosureName': 'Outdoor', 'label': 'Outdoor' },
+         { 'enclosureName': TestPlaces.enclosures.INDOOR, 'label': TestPlaces.enclosures.INDOOR },
+         { 'enclosureName': TestPlaces.enclosures.OUTDOOR, 'label': TestPlaces.enclosures.OUTDOOR },
       ],
    }
    assert stub_animal_coordinator.calls == [

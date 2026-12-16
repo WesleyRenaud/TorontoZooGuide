@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import date
 
+from api_test_support.test_places import TestPlaces
+
 from api.shared.date_values import DateValues
 from api.transportation.data_access.transportation_station_record import TransportationStationRecord
 from api.transportation.data_access.transportation_station_status_record import TransportationStationStatusRecord
@@ -13,7 +15,7 @@ AMERICAS_STATION = 'Americas Station'
 CLOSED_FOR_MAINTENANCE = 'Closed for maintenance.'
 DATE_2026_06_01 = DateValues.date_key_string( date( 2026, 6, 1 ) )
 DATE_2026_06_30 = DateValues.date_key_string( date( 2026, 6, 30 ) )
-MAIN_ZOOMOBILE_STATION = 'Main Zoomobile Station'
+MAIN_ZOOMOBILE_STATION = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
 
 STATION_COORD = 0.0
 VISIT_DATE = date( 2026, 6, 15 )
@@ -109,7 +111,7 @@ def Test_BuildRouteTransportationStations_TestClosedOnRouteStation_ExpectExclude
 
 def Test_BuildRouteTransportationStations_TestWinterRouteStationList_ExpectOffRouteStationExcluded() -> None:
    station_records = [
-      _station_record( 'Africa Zoomobile Station' ),
+      _station_record( TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION ),
       _station_record( MAIN_ZOOMOBILE_STATION ),
    ]
    context = _context( stations_on_route=[ MAIN_ZOOMOBILE_STATION ] )

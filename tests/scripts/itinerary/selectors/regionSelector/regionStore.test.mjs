@@ -1,17 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { RegionStore } from '../../../../../scripts/itinerary/selectors/regionSelector/regionStore.js';
 import { AnimalIdentity } from '../../../../../scripts/itinerary/animalIdentity.js';
 import { ScheduleItemKeySeparator } from '../../../../../scripts/itinerary/scheduleItemKeySeparator.js';
 import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 
-const AFRICAN_LION = 'African Lion';
-const AFRICAN_PENGUIN = 'African Penguin';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const AFRICAN_PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN;
 const AFRICA_RAINFOREST = 'Africa Rainforest';
-const AFRICA_SAVANNA = 'Africa Savanna';
-const EURASIA_WILDS = 'Eurasia Wilds';
+const AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA;
+const EURASIA_WILDS = TestPlaces.exhibits.EURASIA_WILDS;
 const WATUSI_CATTLE = 'Watusi Cattle';
 
 test('Test_GetExhibitNamesFromAnimals_TestNormalizedAnimals_ExpectDedupedExhibits', () => {
@@ -20,7 +21,7 @@ test('Test_GetExhibitNamesFromAnimals_TestNormalizedAnimals_ExpectDedupedExhibit
    const animals = [
       { species: AFRICAN_LION, exhibit: savanna },
       { species: AFRICAN_PENGUIN, exhibit: savanna },
-      { species: 'Amur Tiger', exhibit: eurasia },
+      { species: TestPlaces.animals.AMUR_TIGER, exhibit: eurasia },
    ];
 
    const exhibits = RegionStore.getExhibitNamesFromAnimals(animals);
@@ -57,9 +58,9 @@ test('Test_BuildSelectedAnimalKey_TestExplicitId_ExpectPreferred', () => {
 
 
 test('Test_ParseAnimalWireKey_TestSpeciesExhibitEnclosure_ExpectSplit', () => {
-   const species = 'Masai Giraffe';
+   const species = TestPlaces.animals.MASAI_GIRAFFE;
    const exhibit = AFRICA_SAVANNA;
-   const enclosureName = 'Giraffe House';
+   const enclosureName = TestPlaces.exhibits.GIRAFFE_HOUSE;
    const wireKey = [species, exhibit, enclosureName].join(ScheduleItemKeySeparator.VALUE);
 
    const parsed = RegionStore.parseAnimalWireKey(wireKey);
@@ -85,7 +86,7 @@ test('Test_ParseAnimalWireKey_TestSpeciesAndExhibit_ExpectSplit', () => {
 test('Test_BuildSelectedAnimalKeyFromWire_TestWireKey_ExpectNormalized', () => {
    const species = AFRICAN_PENGUIN;
    const exhibit = AFRICA_SAVANNA;
-   const enclosureName = 'Outdoor';
+   const enclosureName = TestPlaces.enclosures.OUTDOOR;
    const wireKey = [species, exhibit, enclosureName].join(ScheduleItemKeySeparator.VALUE);
 
    const key = RegionStore.buildSelectedAnimalKeyFromWire(wireKey);

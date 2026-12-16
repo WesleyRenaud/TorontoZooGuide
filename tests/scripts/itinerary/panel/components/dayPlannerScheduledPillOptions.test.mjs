@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { DayPlannerScheduledPillOptions } from '../../../../../scripts/itinerary/panel/components/dayPlannerScheduledPillOptions.js';
 import { DayPlannerScheduledPillOptionsBuilder } from '../../../../../scripts/itinerary/panel/components/dayPlannerScheduledPillOptionsBuilder.js';
 import { ScheduledPillChecker } from '../../../../../scripts/itinerary/panel/components/scheduledPillChecker.js';
@@ -8,7 +9,7 @@ import { Position } from '../../../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
-const AFRICAN_LION = 'African Lion';
+const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 
 test('Test_ResolveScheduledPillOptions_TestEmptyMenu_ExpectEmptyObject', () => {
    const originalBuild = DayPlannerScheduledPillOptionsBuilder.buildScheduledPillMenuItems;
@@ -111,7 +112,7 @@ test('Test_ResolveGroupedScheduledPillOptions_TestMenusOrMany_ExpectOptions', ()
    const originalMerge = DayPlannerScheduledPillOptionsBuilder.mergeScheduledPillMenuItems;
    const groupItems = [
       { label: AFRICAN_LION },
-      { label: 'Amur Tiger' },
+      { label: TestPlaces.animals.AMUR_TIGER },
    ];
    const menuItems = [{ label: 'Remove' }];
    const menuAriaLabel = 'Group menu';

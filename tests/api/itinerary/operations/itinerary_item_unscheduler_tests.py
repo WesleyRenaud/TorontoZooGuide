@@ -5,6 +5,7 @@ from datetime import time
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
@@ -25,7 +26,7 @@ from api.shared.enums.transportation_name import TransportationName
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
 
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
-LION_TALK = 'African Lion'
+LION_TALK = TestPlaces.animals.AFRICAN_LION
 STATION_A = 'Station A'
 STATION_B = 'Station B'
 STATION_C = 'Station C'
@@ -129,12 +130,12 @@ CREATE TABLE TransportationAnimal (
 );
 """
 
-CAROUSEL = 'Conservation Carousel'
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 ZOOMOBILE_TRANSIT_START = ZOOMOBILE_ATTRACTION_END
 ZOOMOBILE_TRANSIT_ROUTE = 'zoomobile-route'
 LION_KEY = ViewingSpotNameKey(
    species=LION_TALK,
-   exhibit='Africa Savanna',
+   exhibit=TestPlaces.exhibits.AFRICA_SAVANNA,
 )
 RHINO_ENCOUNTER = 'White Rhinoceros'
 

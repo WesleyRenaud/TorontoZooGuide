@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.guardians.itinerary.itinerary_guardians_talks_builder import ItineraryGuardiansTalksBuilder
 from api.itinerary.data_access.itinerary_guardians_talk_record import ItineraryGuardiansTalkRecord
 from api.models.guardians_talk import GuardiansTalk
@@ -13,7 +15,7 @@ TIME_10_20_AM = DateValues.display_time_string( time( 10, 20 ) )
 TIME_1_00_PM = DateValues.display_time_string( time( 13, 0 ) )
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 
-LION_TALK = 'Lion Talk'
+LION_TALK = TestPlaces.talks.LION_TALK
 ZEBRA_TALK = 'Zebra Talk'
 SAVED_START = DateValues.display_time_string( time( 11, 0 ) )
 SAVED_END = DateValues.add_minutes_to_time( SAVED_START, 30 )

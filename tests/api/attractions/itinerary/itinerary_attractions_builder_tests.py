@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.attractions.itinerary.itinerary_attractions_builder import ItineraryAttractionsBuilder
@@ -14,7 +15,7 @@ from api.shared.enums.position import Position
 TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_11_15_AM = DateValues.display_time_string( time( 11, 15 ) )
 
-CAROUSEL = 'Conservation Carousel'
+CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL
 GREENHOUSE = 'Greenhouse'
 
 

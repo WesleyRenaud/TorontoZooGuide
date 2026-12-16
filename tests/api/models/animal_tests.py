@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from api_test_support.test_places import TestPlaces
+
 from api.models.animal import Animal
 from api.shared.value_conversion import ValueConversion
 
 
 def Test_ToDict_TestBooleanFlags_ExpectFrontendShape() -> None:
    animal = Animal(
-      species='Amur Tiger',
+      species=TestPlaces.animals.AMUR_TIGER,
       has_limited_viewing_schedule=1,
       viewing_alert_messages=[] )
 

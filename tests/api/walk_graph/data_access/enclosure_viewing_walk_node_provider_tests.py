@@ -3,16 +3,18 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from api_test_support.test_places import TestPlaces
+
 from api.walk_graph.data_access.enclosure_viewing_walk_node_provider import EnclosureViewingWalkNodeProvider
 from api.walk_graph.domain.enclosure_viewing_walk_node import EnclosureViewingWalkNode
 
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 
 PROVIDER_RECORDS: list[ EnclosureViewingWalkNode ] = [
    {
       'species': 'Antelope',
       'exhibit': AFRICA_SAVANNA,
-      'enclosure_type': 'Outdoor',
+      'enclosure_type': TestPlaces.enclosures.OUTDOOR,
       'x': 30.0,
       'y': 40.0,
       'walk_node_id': 'n-2001',
@@ -21,7 +23,7 @@ PROVIDER_RECORDS: list[ EnclosureViewingWalkNode ] = [
    {
       'species': 'Zebra',
       'exhibit': AFRICA_SAVANNA,
-      'enclosure_type': 'Outdoor',
+      'enclosure_type': TestPlaces.enclosures.OUTDOOR,
       'x': 31.0,
       'y': 41.0,
       'walk_node_id': 'n-2002',

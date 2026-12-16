@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ItineraryPathModel } from '../../../scripts/itinerary/itineraryPathModel.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { ScheduleItemKind } from '../../../scripts/shared/enums/scheduleItemKind.js';
@@ -8,8 +9,8 @@ import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.j
 
 
 test('Test_ResolveItineraryPath_TestOptionsPath_ExpectOptionsPath', () => {
-   const optionsPath = { stops: [{ item_key: 'African Lion' }], legs: [], points: [] };
-   const itineraryPath = { stops: [{ item_key: 'Zoomobile' }], legs: [], points: [] };
+   const optionsPath = { stops: [{ item_key: TestPlaces.animals.AFRICAN_LION }], legs: [], points: [] };
+   const itineraryPath = { stops: [{ item_key: TestPlaces.transportation.ZOOMMOBILE }], legs: [], points: [] };
 
    const path = ItineraryPathModel.resolveItineraryPath({ itineraryPath: optionsPath }, { itineraryPath });
 
@@ -18,7 +19,7 @@ test('Test_ResolveItineraryPath_TestOptionsPath_ExpectOptionsPath', () => {
 
 
 test('Test_ResolveItineraryPath_TestItineraryPath_ExpectItineraryPath', () => {
-   const itineraryPath = { stops: [{ item_key: 'Zoomobile' }], legs: [], points: [] };
+   const itineraryPath = { stops: [{ item_key: TestPlaces.transportation.ZOOMMOBILE }], legs: [], points: [] };
 
    const path = ItineraryPathModel.resolveItineraryPath({}, { itineraryPath });
 

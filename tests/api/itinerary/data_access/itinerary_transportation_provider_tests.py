@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import time
 import sqlite3
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.itinerary.data_access.itinerary_transportation_provider import ItineraryTransportationProvider
@@ -14,8 +15,8 @@ from api.shared.enums.transportation_name import TransportationName
 
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 
-MAIN = 'Main Zoomobile Station'
-CANADA = 'Canadian Domain Zoomobile Station'
+MAIN = TestPlaces.transportation.MAIN_ZOOMOBILE_STATION
+CANADA = TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION
 TRANSPORTATION_PROVIDER_SCHEMA = """
 CREATE TABLE ItineraryTransportation (
    TRANSPORTATION           TEXT        NOT NULL,

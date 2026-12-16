@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -29,8 +30,8 @@ class StationStatus( NamedTuple ):
 
 
 TODAY = date( 2026, 11, 14 )
-EURASIA = 'Eurasia Zoomobile Station'
-TUNDRA = 'Tundra Zoomobile Station'
+EURASIA = TestPlaces.transportation.EURASIA_ZOOMOBILE_STATION
+TUNDRA = TestPlaces.transportation.TUNDRA_ZOOMOBILE_STATION
 MESSAGE = 'The Eurasia Zoomobile stop is closed at this time.'
 SRT = (
    'The Scarborough Rapid Transit (SRT) car at the Tundra Zoomobile Station '

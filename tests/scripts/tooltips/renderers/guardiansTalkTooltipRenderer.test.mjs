@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { TestPlaces } from '../../helpers/testPlaces.mjs';
 import { GuardiansTalkLinkedAnimalOpener } from '../../../../scripts/guardians/guardiansTalkLinkedAnimalOpener.js';
 import { Position } from '../../../../scripts/shared/enums/position.js';
 import { GuardiansTalkTooltipRenderer } from '../../../../scripts/tooltips/renderers/guardiansTalkTooltipRenderer.js';
@@ -35,7 +36,7 @@ test('Test_CreateCard_TestLinkedAnimal_ExpectSpeciesLinkTitle', () => {
    const name = AMUR_TIGER_TALK;
    const location = 'Eurasia';
    GuardiansTalkLinkedAnimalOpener.getGuardiansTalkLinkedAnimal = () => ({
-      species: 'Amur Tiger',
+      species: TestPlaces.animals.AMUR_TIGER,
       exhibit: location,
    });
 

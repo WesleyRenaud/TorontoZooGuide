@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
@@ -28,8 +29,8 @@ from api.transportation.data_access.transportation_animal_provider import Transp
 from api.transportation.data_access.transportation_animal_record import TransportationAnimalRecord
 from api.wild_encounters.coordinators.wild_encounter_coordinator import WildEncounterCoordinator
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 TIME_10_30_AM = DateValues.display_time_string( time( 10, 30 ) )
 
 LION = Animal(
@@ -38,7 +39,7 @@ LION = Animal(
    likelihood=100,
    old_likelihood=None )
 CAROUSEL = Attraction(
-   name='Conservation Carousel',
+   name=TestPlaces.attractions.CONSERVATION_CAROUSEL,
    free_with_admission=0,
    likelihood=100,
    old_likelihood=None )
@@ -50,7 +51,7 @@ LION_TALK = GuardiansTalk(
    start_time=DateValues.display_time_string( time( 10, 0 ) ),
    end_time=TIME_10_30_AM )
 RAINFOREST = WildEncounter(
-   name='African Rainforest',
+   name=TestPlaces.exhibits.AFRICAN_RAINFOREST,
    meeting_spot='Rainforest Gate',
    link='african-rainforest',
    x_coord=0.0,
@@ -94,12 +95,12 @@ SAVED_ITINERARY = SavedItinerary(
    ],
 )
 GIRAFFE_LINK = TransportationAnimalRecord(
-   transportation='Zoomobile',
-   from_station='Canadian Domain Zoomobile Station',
-   to_station='Africa Zoomobile Station',
-   species='Masai Giraffe',
+   transportation=TestPlaces.transportation.ZOOMMOBILE,
+   from_station=TestPlaces.transportation.CANADIAN_DOMAIN_ZOOMOBILE_STATION,
+   to_station=TestPlaces.transportation.AFRICA_ZOOMOBILE_STATION,
+   species=TestPlaces.animals.MASAI_GIRAFFE,
    exhibit=AFRICA_SAVANNA,
-   enclosure_name='Outdoor' )
+   enclosure_name=TestPlaces.enclosures.OUTDOOR )
 
 
 @pytest.fixture

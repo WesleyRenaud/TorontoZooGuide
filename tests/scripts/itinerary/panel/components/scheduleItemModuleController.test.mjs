@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 
+import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ScheduleItemModuleController } from '../../../../../scripts/itinerary/panel/components/scheduleItemModuleController.js';
 import { ItineraryConfirmationResult } from '../../../../../scripts/itinerary/itineraryConfirmationResult.js';
 import { ScheduleItemModuleStore } from '../../../../../scripts/itinerary/panel/components/scheduleItemModuleStore.js';
@@ -17,7 +18,7 @@ import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
 import { createDomNode } from '../../../helpers/domNodeMock.mjs';
 import { ZooClockTimeHelper } from '../../../../../scripts/shared/zooClockTimeHelper.js';
 
-const AMUR_TIGER = 'Amur Tiger';
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
 const GIANT_PANDA = 'Giant Panda';
 const TIME_10_30 = ZooClockTimeHelper.timeKeyString(10, 30);
 const _EVENT_TYPES = ['lunch', 'break'];
@@ -359,7 +360,7 @@ test('Test_ApplyPreselectedRow_TestAnimal_ExpectLockedSelection', () => {
 
 test('Test_ApplyPreselectedRow_TestZoomobileAttraction_ExpectAttractionType', () => {
    const refs = _createRefs();
-   const rideName = 'Zoomobile';
+   const rideName = TestPlaces.transportation.ZOOMMOBILE;
    const durationMinutes = 75;
    const zoomobileRow = {
       name: rideName,
@@ -402,7 +403,7 @@ test('Test_ApplyPreselectedRow_TestZoomobileAttraction_ExpectAttractionType', ()
 
 test('Test_ApplyPreselectedRow_TestTransportation_ExpectTransportationType', () => {
    const refs = _createRefs();
-   const rideName = 'Zoomobile';
+   const rideName = TestPlaces.transportation.ZOOMMOBILE;
    const zoomobileRow = {
       name: rideName,
       added_as_attraction: false,
@@ -566,7 +567,7 @@ test('Test_UpdateFieldVisibility_TestTransportation_ExpectLockedDuration', () =>
    let fixedDurationMode = null;
    let onSelectRow = null;
    const zoomobileRow = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       route_duration_minutes: durationMinutes,
       scheduleItemKind: ScheduleItemKind.TRANSPORTATION.itemType,
    };
@@ -604,7 +605,7 @@ test('Test_UpdateFieldVisibility_TestZoomobileAttraction_ExpectLockedDuration', 
    let fixedDurationMode = null;
    let onSelectRow = null;
    const zoomobileRow = {
-      name: 'Zoomobile',
+      name: TestPlaces.transportation.ZOOMMOBILE,
       added_as_attraction: true,
       route_duration_minutes: durationMinutes,
       scheduleItemKind: ScheduleItemKind.ATTRACTION.itemType,

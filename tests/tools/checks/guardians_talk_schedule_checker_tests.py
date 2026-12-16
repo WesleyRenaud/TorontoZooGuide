@@ -7,6 +7,7 @@ from pathlib import Path
 import sqlite3
 from typing import NamedTuple
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.shared.date_values import DateValues
@@ -20,9 +21,9 @@ from tools.checks.guardians_talk_listing import GuardiansTalkListing
 from tools.checks.guardians_talk_schedule_checker import GuardiansTalkScheduleChecker as CHECKER
 from tools.checks.website_page import WebsitePage
 
-AMUR_TIGER = 'Amur Tiger'
+AMUR_TIGER = TestPlaces.animals.AMUR_TIGER
 DOMESTIC_GOAT = 'Domestic Goat'
-GIRAFFE_HOUSE = 'Giraffe House'
+GIRAFFE_HOUSE = TestPlaces.exhibits.GIRAFFE_HOUSE
 OTHER_CLOCK = DateValues.display_time_string( time( 11, 0 ) )
 SET_THE_SCHEDULE_FOR_NOVEMBER_5_2026 = f'Set the schedule for { DateValues.display_date_string( date( 2026, 11, 5 ) ) }.'
 WEST_CAUCASIAN_TUR = 'West Caucasian tur'
@@ -83,8 +84,8 @@ class CheckResult( NamedTuple ):
    output: str
 
 
-TALK = 'Snow Leopard'
-LOCATION = 'Eurasia Wilds'
+TALK = TestPlaces.animals.SNOW_LEOPARD
+LOCATION = TestPlaces.exhibits.EURASIA_WILDS
 WEBSITE_LOCATION = 'Eurasia'
 CLOCK = DateValues.display_time_string( time( 13, 0 ) )
 WEBSITE_CLOCK = '1:00pm'
@@ -382,7 +383,7 @@ def Test_CheckSchedules_TestOtherEnclosureSchedule_ExpectIgnored(
    database = tmp_path / 'animals.db'
    _write_database(
       database,
-      [ CatalogWithEnclosure( TALK, LOCATION, 'Indoor' ) ],
+      [ CatalogWithEnclosure( TALK, LOCATION, TestPlaces.enclosures.INDOOR ) ],
       [
          TalkScheduleDetail(
             TALK,
@@ -396,7 +397,7 @@ def Test_CheckSchedules_TestOtherEnclosureSchedule_ExpectIgnored(
          TalkScheduleDetail(
             TALK,
             LOCATION,
-            'Indoor',
+            TestPlaces.enclosures.INDOOR,
             saturday.isoformat(),
             ( saturday + timedelta( days=1 ) ).isoformat(),
             CLOCK,

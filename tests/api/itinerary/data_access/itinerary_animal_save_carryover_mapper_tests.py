@@ -3,14 +3,16 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_animal_input import ItineraryAnimalInput
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_animal_save_carryover_mapper import ItineraryAnimalSaveCarryoverMapper
 from api.shared.date_values import DateValues
 from api.shared.enums.position import Position
 
-AFRICAN_LION = 'African Lion'
-AFRICA_SAVANNA = 'Africa Savanna'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
 DATE_2026_06_15 = DateValues.date_key_string( date( 2026, 6, 15 ) )
 TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
 
@@ -74,9 +76,9 @@ def Test_MapFromSavedAnimalRows_TestNoOldVisitDate_ExpectEmptyCarryover() -> Non
 
 
 def Test_MapFromSavedAnimalRows_TestTransportationOwnedSavedRow_ExpectGuestOwnedCarryover() -> None:
-   species = 'Masai Giraffe'
+   species = TestPlaces.animals.MASAI_GIRAFFE
    exhibit = AFRICA_SAVANNA
-   enclosure_name = 'Outdoor'
+   enclosure_name = TestPlaces.enclosures.OUTDOOR
    is_added = True
    saved_rows = [
       ItineraryAnimalRecord(

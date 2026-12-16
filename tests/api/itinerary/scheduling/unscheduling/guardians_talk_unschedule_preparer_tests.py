@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
+
 from api.itinerary.data_access.itinerary_animal_record import ItineraryAnimalRecord
 from api.itinerary.data_access.itinerary_guardians_talk_record import ItineraryGuardiansTalkRecord
 from api.itinerary.data_access.saved_itinerary import SavedItinerary
@@ -17,8 +19,8 @@ TIME_12_30_PM = DateValues.display_time_string( time( 12, 30 ) )
 TIME_5_00_PM = DateValues.display_time_string( time( 17, 0 ) )
 TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 
-ZEBRA_TALK = "Grevy's Zebra"
-LION_TALK = 'African Lion'
+ZEBRA_TALK = TestPlaces.animals.GREVYS_ZEBRA
+LION_TALK = TestPlaces.animals.AFRICAN_LION
 
 
 def _empty_saved() -> SavedItinerary:
@@ -119,7 +121,7 @@ def Test_SavedItineraryHasOverlap_TestOverlappingAnimal_ExpectTrue() -> None:
       animal_rows=[
          ItineraryAnimalRecord(
             species=LION_TALK,
-            exhibit='Africa Savanna',
+            exhibit=TestPlaces.exhibits.AFRICA_SAVANNA,
             old_likelihood=None,
             new_likelihood=100,
             start_time=TIME_12_00_PM,

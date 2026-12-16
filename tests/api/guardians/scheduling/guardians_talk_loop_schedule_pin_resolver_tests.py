@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import time
 
+from api_test_support.test_places import TestPlaces
 import pytest
 
 from api.guardians.data_access.guardians_talk_animal_provider import GuardiansTalkAnimalProvider
@@ -16,11 +17,11 @@ from api.walk_graph.domain.master_route_loop import ONE_WAY_LOOP_TRAVERSAL
 from api.walk_graph.domain.viewing_spot_reference import ViewingSpotReference
 from api.walk_graph.master_route_provider import MasterRouteProvider
 
-AFRICAN_LION = 'African Lion'
-AFRICAN_PENGUIN = 'African Penguin'
-AFRICAN_RAINFOREST_PAVILION = 'African Rainforest Pavilion'
-AFRICA_SAVANNA = 'Africa Savanna'
-AMERICAS_PAVILION = 'Americas Pavilion'
+AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
+AFRICAN_PENGUIN = TestPlaces.animals.AFRICAN_PENGUIN
+AFRICAN_RAINFOREST_PAVILION = TestPlaces.exhibits.AFRICAN_RAINFOREST_PAVILION
+AFRICA_SAVANNA = TestPlaces.exhibits.AFRICA_SAVANNA
+AMERICAS_PAVILION = TestPlaces.exhibits.AMERICAS_PAVILION
 NORTH_AMERICAN_RIVER_OTTER = 'North American River Otter'
 NOT_ON_MASTER_ROUTE = 'Not On Master Route'
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
@@ -29,7 +30,7 @@ TIME_11_00_AM = DateValues.display_time_string( time( 11, 0 ) )
 TIME_11_30_AM = DateValues.display_time_string( time( 11, 30 ) )
 TIME_2_00_PM = DateValues.display_time_string( time( 14, 0 ) )
 TIME_2_30_PM = DateValues.display_time_string( time( 14, 30 ) )
-WESTERN_LOWLAND_GORILLA = 'Western Lowland Gorilla'
+WESTERN_LOWLAND_GORILLA = TestPlaces.animals.WESTERN_LOWLAND_GORILLA
 
 AFRICA_LOOP = MasterRouteLoop(
    loop_id='africa_savanna_canadian_domain',
@@ -43,23 +44,23 @@ AFRICA_LOOP = MasterRouteLoop(
       ViewingSpotReference(
          species=AFRICAN_PENGUIN,
          exhibit=AFRICA_SAVANNA,
-         name='Outdoor' ),
+         name=TestPlaces.enclosures.OUTDOOR ),
       ViewingSpotReference(
          species=AFRICAN_PENGUIN,
          exhibit=AFRICA_SAVANNA,
-         name='Indoor' ),
+         name=TestPlaces.enclosures.INDOOR ),
    ],
 )
 
 RAINFOREST_LOOP = MasterRouteLoop(
    loop_id='african_rainforest_giraffe',
-   name='African Rainforest',
+   name=TestPlaces.exhibits.AFRICAN_RAINFOREST,
    traversal=ONE_WAY_LOOP_TRAVERSAL,
    viewing_spots=[
       ViewingSpotReference(
          species=WESTERN_LOWLAND_GORILLA,
          exhibit=AFRICAN_RAINFOREST_PAVILION,
-         name='Indoor' ),
+         name=TestPlaces.enclosures.INDOOR ),
    ],
 )
 
@@ -78,7 +79,7 @@ AMERICAS_LOOP = MasterRouteLoop(
       ViewingSpotReference(
          species=NORTH_AMERICAN_RIVER_OTTER,
          exhibit=AMERICAS_PAVILION,
-         name='Outdoor' ),
+         name=TestPlaces.enclosures.OUTDOOR ),
       *[
          ViewingSpotReference(
             species=f'Placeholder { index }',
@@ -89,7 +90,7 @@ AMERICAS_LOOP = MasterRouteLoop(
       ViewingSpotReference(
          species=NORTH_AMERICAN_RIVER_OTTER,
          exhibit=AMERICAS_PAVILION,
-         name='Indoor' ),
+         name=TestPlaces.enclosures.INDOOR ),
       ViewingSpotReference(
          species='American Alligator',
          exhibit=AMERICAS_PAVILION,
@@ -110,7 +111,7 @@ ANIMAL_LINKS_BY_TALK = {
          location=AFRICA_SAVANNA,
          species=AFRICAN_PENGUIN,
          exhibit=AFRICA_SAVANNA,
-         enclosure_name='Outdoor',
+         enclosure_name=TestPlaces.enclosures.OUTDOOR,
       ),
    ],
    WESTERN_LOWLAND_GORILLA: [
@@ -119,7 +120,7 @@ ANIMAL_LINKS_BY_TALK = {
          location=AFRICAN_RAINFOREST_PAVILION,
          species=WESTERN_LOWLAND_GORILLA,
          exhibit=AFRICAN_RAINFOREST_PAVILION,
-         enclosure_name='Indoor',
+         enclosure_name=TestPlaces.enclosures.INDOOR,
       ),
    ],
    AFRICAN_LION: [
@@ -136,7 +137,7 @@ ANIMAL_LINKS_BY_TALK = {
          location=AMERICAS_PAVILION,
          species=NORTH_AMERICAN_RIVER_OTTER,
          exhibit=AMERICAS_PAVILION,
-         enclosure_name='Indoor',
+         enclosure_name=TestPlaces.enclosures.INDOOR,
       ),
    ],
 }

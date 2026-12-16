@@ -4,6 +4,7 @@ from pathlib import Path
 import sqlite3
 
 from api_test_support.seeded_database import SeededDatabase
+from api_test_support.test_places import TestPlaces
 
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.database_connection_provider import DatabaseConnectionProvider
@@ -52,7 +53,7 @@ def Test_Open_TestAnimalsPath_ExpectItineraryAttached(
 def Test_Open_TestWriteItinerary_ExpectNotStoredOnAnimalsMain(
       tmp_path: Path ) -> None:
    animals_path = tmp_path / 'animals.db'
-   exhibit = 'Africa Savanna'
+   exhibit = TestPlaces.exhibits.AFRICA_SAVANNA
    sqlite3.connect( animals_path ).close()
 
    conn = DatabaseConnectionProvider.open( str( animals_path ) )
