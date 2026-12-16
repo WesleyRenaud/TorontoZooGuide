@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { FlatpickrActivationBinder } from '../../../scripts/datePickers/flatpickrActivationBinder.js';
 import { MapControlsBinder } from '../../../scripts/map/mapControlsBinder.js';
 import { PointerFocusMarker } from '../../../scripts/shared/pointerFocusMarker.js';
 import { Strings } from '../../../scripts/strings.js';
@@ -14,6 +15,112 @@ import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.j
 const DATE_2026_06_15 = VisitDateValidator.isoDateString(2026, 6, 15);
 
 installDomTestHooks();
+
+
+function _createMapPickerInstance() {
+   const selectedDateElem = document.createElement('span');
+   selectedDateElem.focus = () => {};
+   const calendar = document.createElement('div');
+   calendar.appendChild(selectedDateElem);
+
+   return {
+      isOpen: false,
+      openCalls: 0,
+      calendarContainer: calendar,
+      selectedDateElem,
+      todayDateElem: null,
+      config: {
+         onOpen: [],
+         onClose: [],
+      },
+      open() {
+         this.isOpen = true;
+         this.openCalls += 1;
+         this.config.onOpen.forEach((hook) => hook());
+      },
+      close() {
+         this.isOpen = false;
+         this.config.onClose.forEach((hook) => hook());
+      },
+   };
+}
+
+
+function _initMapControlsWithPicker(mapPreset, mapDateInput, fp) {
+   const originalInitPicker = MapControlsBinder.initMapDatePicker;
+   MapControlsBinder.initMapDatePicker = () => fp;
+
+   using cleanup = deferCleanup(() => {
+      MapControlsBinder.initMapDatePicker = originalInitPicker;
+   });
+
+   MapControlsBinder.initMapControls({
+      mapPreset,
+      mapDateInput,
+      onUpdate: () => {},
+   });
+
+   return cleanup;
+}
+
+
+test('Test_InitMapControls_TestActivationBinder_ExpectComboboxAttributes', () => {
+   const fp = _createMapPickerInstance();
+   const mapPreset = document.createElement('select');
+   mapPreset.value = Strings.map.presetIds.specificDay;
+   const mapDateInput = document.createElement('input');
+
+   using cleanup = _initMapControlsWithPicker(mapPreset, mapDateInput, fp);
+
+   assert.equal(mapDateInput.getAttribute('role'), FlatpickrActivationBinder.INPUT_ROLE);
+   assert.equal(mapDateInput.getAttribute('aria-haspopup'), FlatpickrActivationBinder.HAS_POPUP_VALUE);
+   assert.equal(mapDateInput.getAttribute('aria-expanded'), FlatpickrActivationBinder.EXPANDED_FALSE);
+   assert.equal(mapDateInput.getAttribute('aria-controls'), fp.calendarContainer.id);
+});
+
+
+test('Test_InitMapControls_TestDateOpenAndClose_ExpectAriaExpandedToggles', () => {
+   const fp = _createMapPickerInstance();
+   const mapPreset = document.createElement('select');
+   mapPreset.value = Strings.map.presetIds.specificDay;
+   const mapDateInput = document.createElement('input');
+
+   using cleanup = _initMapControlsWithPicker(mapPreset, mapDateInput, fp);
+
+   mapDateInput.listeners.keydown({ key: 'Enter', preventDefault() {}, stopPropagation() {} });
+   const expandedAfterKeyboardOpen = mapDateInput.getAttribute('aria-expanded');
+   const openCallsAfterKeyboardOpen = fp.openCalls;
+   fp.close();
+   const expandedAfterClose = mapDateInput.getAttribute('aria-expanded');
+
+   mapDateInput.listeners.mousedown({ button: 0, preventDefault() {} });
+   const expandedAfterPointerOpen = mapDateInput.getAttribute('aria-expanded');
+   fp.close();
+
+   assert.equal(expandedAfterKeyboardOpen, FlatpickrActivationBinder.EXPANDED_TRUE);
+   assert.equal(openCallsAfterKeyboardOpen, 1);
+   assert.equal(expandedAfterClose, FlatpickrActivationBinder.EXPANDED_FALSE);
+   assert.equal(expandedAfterPointerOpen, FlatpickrActivationBinder.EXPANDED_TRUE);
+   assert.equal(mapDateInput.getAttribute('aria-expanded'), FlatpickrActivationBinder.EXPANDED_FALSE);
+});
+
+
+test('Test_InitMapControls_TestOtherPreset_ExpectBinderDoesNotOpen', () => {
+   const fp = _createMapPickerInstance();
+   const mapPreset = document.createElement('select');
+   mapPreset.value = 'today';
+   const mapDateInput = document.createElement('input');
+
+   using cleanup = _initMapControlsWithPicker(mapPreset, mapDateInput, fp);
+
+   mapDateInput.listeners.mousedown({ button: 0, preventDefault() {} });
+   mapDateInput.listeners.keydown({ key: 'Enter', preventDefault() {}, stopPropagation() {} });
+
+   assert.equal(fp.openCalls, 0);
+   assert.equal(fp.isOpen, false);
+   assert.equal(mapDateInput.disabled, true);
+   assert.equal(mapDateInput.getAttribute('aria-expanded'), FlatpickrActivationBinder.EXPANDED_FALSE);
+});
 
 
 test('Test_BlurMapDateInput_TestInputAndActive_ExpectBlurCalls', () => {
@@ -103,7 +210,7 @@ test('Test_FinishMapDatePicker_TestPointerState_ExpectBlur', () => {
 });
 
 
-test('Test_OpenMapDatePickerFromKeyboard_TestSelectedDay_ExpectOpenAndFocusSelectedDay', () => {
+test('Test_FocusMapDatePickerDay_TestSelectedDay_ExpectFocusSelectedDay', () => {
    const events = [];
    const keyboardState = { returnFocus: false };
    const fp = {
@@ -112,14 +219,14 @@ test('Test_OpenMapDatePickerFromKeyboard_TestSelectedDay_ExpectOpenAndFocusSelec
       todayDateElem: { focus: () => events.push('today') },
    };
 
-   MapControlsBinder.openMapDatePickerFromKeyboard(fp, keyboardState);
+   MapControlsBinder.focusMapDatePickerDay(fp, keyboardState);
 
-   assert.deepEqual(events, ['open', 'selected']);
+   assert.deepEqual(events, ['selected']);
    assert.equal(keyboardState.returnFocus, true);
 });
 
 
-test('Test_OpenMapDatePickerFromKeyboard_TestNoSelectedDay_ExpectFocusToday', () => {
+test('Test_FocusMapDatePickerDay_TestNoSelectedDay_ExpectFocusToday', () => {
    const events = [];
    const fp = {
       open: () => events.push('open'),
@@ -127,16 +234,16 @@ test('Test_OpenMapDatePickerFromKeyboard_TestNoSelectedDay_ExpectFocusToday', ()
       todayDateElem: { focus: () => events.push('today') },
    };
 
-   MapControlsBinder.openMapDatePickerFromKeyboard(fp, {});
+   MapControlsBinder.focusMapDatePickerDay(fp, {});
 
-   assert.deepEqual(events, ['open', 'today']);
+   assert.deepEqual(events, ['today']);
 });
 
 
-test('Test_OpenMapDatePickerFromKeyboard_TestNoPicker_ExpectNoThrow', () => {
+test('Test_FocusMapDatePickerDay_TestNoPicker_ExpectNoThrow', () => {
    const keyboardState = {};
 
-   assert.doesNotThrow(() => MapControlsBinder.openMapDatePickerFromKeyboard(null, keyboardState));
+   assert.doesNotThrow(() => MapControlsBinder.focusMapDatePickerDay(null, keyboardState));
    assert.equal(keyboardState.returnFocus, true);
 });
 
@@ -193,6 +300,7 @@ test('Test_SyncDateInputVisibility_TestSpecificDay_ExpectInline', () => {
    MapControlsBinder.syncDateInputVisibility({ value: Strings.map.presetIds.specificDay }, mapDateInput);
 
    assert.equal(mapDateInput.style.display, 'inline-block');
+   assert.equal(mapDateInput.disabled, false);
 });
 
 
@@ -202,6 +310,7 @@ test('Test_SyncDateInputVisibility_TestToday_ExpectNone', () => {
    MapControlsBinder.syncDateInputVisibility({ value: 'today' }, mapDateInput);
 
    assert.equal(mapDateInput.style.display, 'none');
+   assert.equal(mapDateInput.disabled, true);
 });
 
 
@@ -506,6 +615,7 @@ test('Test_InitMapControls_TestWired_ExpectRefetchAndEvents', () => {
    includeOffDisplayCheckbox.listeners.change();
    radio.listeners.change();
    mapPreset.value = 'today';
+   originalSync(mapPreset, mapDateInput);
    mapDateInput.listeners.mousedown({ preventDefault() {} });
    api.refetch();
 
@@ -643,6 +753,7 @@ test('Test_InitMapControls_TestDateKeydown_ExpectOpenKeysOpenPicker', () => {
    const pointerOpenState = pickerOptions.keyboardState.returnFocus;
 
    mapPreset.value = 'today';
+   originalSync(mapPreset, mapDateInput);
    const hiddenDateKey = makeEvent('Enter');
    mapDateInput.listeners.keydown(hiddenDateKey);
 
