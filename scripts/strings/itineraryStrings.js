@@ -337,12 +337,10 @@ export class ItineraryStrings {
          animalsRemovedTitle: 'Removed Animals',
          attractionsRemovedTitle: 'Removed Attractions',
          attractionsSubtitle: 'The following attractions are unavailable on your new date.',
-         // TO-DO: This string should be updated. It is not that the animals are easier to see, but rather that are more
-         // likely to be on display.
          improvedAnimalVisibilitySubtitle: (
-            'The following animals remain on your itinerary and are expected to be easier to see on your new date.'
+            'The following animals remain on your itinerary and are more likely to be on display on your new date.'
          ),
-         improvedAnimalVisibilityTitle: 'Improved Animal Visibility',
+         improvedAnimalVisibilityTitle: 'More Likely On Display',
          itineraryUpdated: 'Itinerary Updated',
          itineraryTimesSubtitle: 'The following times were adjusted for your new date.',
          itineraryTimesTitle: 'Times Updated',
@@ -352,7 +350,7 @@ export class ItineraryStrings {
          unavailableReason: reason => `Unavailable: ${reason}`,
          notAvailableOnDate: reason => `Not available on this date: ${reason}`,
          projectedVisibilityChanged: (before, after) => (
-            `Projected visibility changed from ${before} to ${after} on your new date.`
+            `Chance of being on display changed from ${before} to ${after} on your new date.`
          ),
          arrivalAdjusted: (oldTime, newTime) => (
             `Arrival changed from ${oldTime} to ${newTime} because the new date has different admission hours.`
@@ -364,9 +362,9 @@ export class ItineraryStrings {
             'None of your selected items are available on the new date. You can view alternatives below.'
          ),
          reducedAnimalVisibilitySubtitle: (
-            'The following animals remain on your itinerary, but are expected to be less visible on your new date.'
+            'The following animals remain on your itinerary, but are less likely to be on display on your new date.'
          ),
-         reducedAnimalVisibilityTitle: 'Reduced Animal Visibility',
+         reducedAnimalVisibilityTitle: 'Less Likely On Display',
          someDetailsChanged: 'Some itinerary details changed',
          talksRemovedTitle: 'Removed Meet The Guardians',
          talksSubtitle: 'The following talks are not scheduled on your new date.',
