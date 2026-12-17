@@ -2,7 +2,6 @@ import { ItineraryClient } from '../api/itineraryClient.js';
 import { ItineraryConfirmationRegistry } from './itineraryConfirmationRegistry.js';
 import { ItineraryConfirmationResult } from './itineraryConfirmationResult.js';
 import { ItineraryErrorTypes } from './itineraryErrorTypes.js';
-import { ItineraryShape } from './itineraryShape.js';
 import { ItineraryBuildWarningsFragment } from './panel/itineraryBuildWarningsFragment.js';
 import { ScheduleTimeConflictFragment } from './panel/scheduleTimeConflictFragment.js';
 import { WildEncounterConflictResolver } from './wizard/wildEncounterConflictResolver.js';
@@ -13,12 +12,6 @@ export class ItineraryServiceSaveConfirmer {
          result,
          diffBaseline,
       };
-   }
-
-   static getSetItineraryResultPayload(result) {
-      return result?.itinerary
-         ? ItineraryShape.toSetItineraryPayload(result.itinerary)
-         : {};
    }
 
    static requestSetItineraryConfirmation({
@@ -70,7 +63,6 @@ export class ItineraryServiceSaveConfirmer {
             initialResult,
             diffBaseline,
             buildConfirmedPayload: (selectedItems) => {
-               const resultPayload = ItineraryServiceSaveConfirmer.getSetItineraryResultPayload(initialResult);
                const {
                   guardiansTalks,
                   wildEncounters,
@@ -85,8 +77,6 @@ export class ItineraryServiceSaveConfirmer {
 
                return {
                   ...payload,
-                  animals: resultPayload.animals ?? payload.animals,
-                  attractions: resultPayload.attractions ?? payload.attractions,
                   guardiansTalks,
                   wildEncounters,
                   overridingConflictingGuardiansTalks: true,

@@ -1273,19 +1273,13 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryDoesNotDiff
 });
 
 
-test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryPreservesSavedAnimalsOnConflictRetry_ExpectOk', async () => {
+test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryKeepsSubmittedAnimalsOnConflictRetry_ExpectOk', async () => {
    const requests = [];
    const date = DATE_2026_06_15;
    const species = AFRICAN_LION;
    const exhibit = AFRICA_SAVANNA;
    const talkName = 'Nile Soft-Shelled Turtle';
    const encounterName = 'Guardians of White Rhinos';
-   const scheduledAnimal = {
-      species,
-      exhibit,
-      start_time: TIME_14_30,
-      end_time: TIME_14_45,
-   };
    const itineraryConfig = {
       itinerary_error_types: {
          SUCCESS: 'success',
@@ -1315,7 +1309,7 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryPreservesSa
                itinerary_config: itineraryConfig,
                itinerary: {
                   date,
-                  animals: [scheduledAnimal],
+                  animals: [],
                   attractions: [],
                   guardians_talks: [{ name: talkName }],
                   wild_encounters: [],
@@ -1352,7 +1346,7 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryPreservesSa
             itinerary_config: itineraryConfig,
             itinerary: {
                date,
-               animals: [scheduledAnimal],
+               animals: [],
                attractions: [],
                guardians_talks: [{ name: talkName }],
                wild_encounters: [],
@@ -1363,7 +1357,7 @@ test('Test_ItineraryServiceSave_TestItineraryServiceSaveSaveItineraryPreservesSa
 
    const savePromise = ItineraryServiceSaver.saveItinerary({
       date,
-      animals: [],
+      animals: [{ species, exhibit }],
       attractions: [],
       guardiansTalks: [{ name: talkName }],
       wildEncounters: [{ name: encounterName }],
