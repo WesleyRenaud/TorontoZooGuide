@@ -1,4 +1,5 @@
 import { ConsoleDatePickersHelper } from './consoleDatePickersHelper.js';
+import { FlatpickrActivationBinder } from './flatpickrActivationBinder.js';
 import { FlatpickrAdapter } from './flatpickrAdapter.js';
 import { TimePickerEnterHandler } from './timePickerEnterHandler.js';
 
@@ -9,6 +10,8 @@ export class ConsoleDateFactory {
       dateFormat: 'h:i K',
       time_24hr: false,
       disableMobile: true,
+      clickOpens: false,
+      allowInput: false,
    };
 
    static initTimePicker(inputEl, options = {}, initFlatpickrFn = FlatpickrAdapter.initFlatpickr) {
@@ -40,6 +43,10 @@ export class ConsoleDateFactory {
       });
 
       wireEnterCommit(picker);
+
+      if (picker) {
+         FlatpickrActivationBinder.install(inputEl, () => picker);
+      }
 
       return picker;
    }
