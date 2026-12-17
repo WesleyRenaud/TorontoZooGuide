@@ -1344,6 +1344,21 @@ html .flatpickr-calendar.animate.open {
    border-color: var(--color-marker-blue);
 }
 
+.flatpickr-calendar .flatpickr-day.today:not(.selected):hover,
+.flatpickr-calendar .flatpickr-day.today:not(.selected):focus {
+   background: #e6e6e6;
+   color: #393939;
+}
+
+.flatpickr-calendar .flatpickr-day.selected:focus-visible {
+   box-shadow:
+      0 0 0 var(--focus-ring-width) var(--focus-ring-color),
+      0 0 0 calc(
+         var(--focus-ring-width)
+         + var(--focus-ring-contrast-width)
+      ) var(--focus-ring-contrast);
+}
+
 .flatpickr-calendar .flatpickr-time {
    overflow: visible;
 }

@@ -216,7 +216,14 @@ export class FlatpickrActivationBinder {
 
       const instance = getInstance();
 
-      if (!instance || instance.isOpen) {
+      if (!instance) {
+         return;
+      }
+
+      if (instance.isOpen) {
+         if (document.activeElement === inputEl) {
+            FlatpickrActivationBinder.focusInsidePicker(instance);
+         }
          return;
       }
 
