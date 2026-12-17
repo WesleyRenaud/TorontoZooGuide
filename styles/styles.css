@@ -6314,35 +6314,35 @@ html.animals-page body {
    display: flex;
    justify-content: center;
    align-items: center;
-   gap: 1.5px;
+   gap: 6px;
 }
 
 /* Stop Flatpickr from stretching the inputs */
 .console-operations-page .flatpickr-time .numInputWrapper {
    flex: 0 0 auto;
-   width: 10.5px;
+   width: 42px;
 }
 
 /* Hours and minutes */
 .console-operations-page .flatpickr-time input {
    text-align: center;
    padding: 0;
-   font-size: 3.5px;
+   font-size: 14px;
    font-weight: 700;
 }
 
 /* Colon */
 .console-operations-page .flatpickr-time .flatpickr-time-separator {
-   margin: 0 0.5px;
+   margin: 0 2px;
    font-weight: 800;
 }
 
 /* AM/PM toggle */
 .console-operations-page .flatpickr-am-pm {
-   margin-left: 2px;
-   padding: 0 2px;
-   border-radius: 1.5px;
-   font-size: 3.25px;
+   margin-left: 8px;
+   padding: 0 8px;
+   border-radius: 6px;
+   font-size: 13px;
    font-weight: 700;
    background: #5e960014;
    cursor: pointer;

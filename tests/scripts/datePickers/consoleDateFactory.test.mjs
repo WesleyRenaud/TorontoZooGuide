@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { ConsoleDateFactory } from '../../../scripts/datePickers/consoleDateFactory.js';
+import { FlatpickrActivationBinder } from '../../../scripts/datePickers/flatpickrActivationBinder.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { createDomNode } from '../helpers/domNodeMock.mjs';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
@@ -24,7 +25,7 @@ function _createMockPickerInstance(inputEl, overrides = {}) {
       hourElement: { value: '12' },
       minuteElement: { value: '00' },
       amPM: { textContent: 'PM' },
-      calendarContainer: createDomNode('div'),
+      calendarContainer: _recordKeydownHandlers(createDomNode('div')),
       formatDate(date) {
          const hours = date.getHours();
          const minutes = String(date.getMinutes()).padStart(2, '0');
@@ -36,6 +37,9 @@ function _createMockPickerInstance(inputEl, overrides = {}) {
       setDate(time) {
          inputEl.value = time;
          this.selectedDates = [new Date()];
+      },
+      open() {
+         this.isOpen = true;
       },
       set(property, value) {
          this[property] = value;
@@ -60,12 +64,44 @@ function _createFlatpickrSpy() {
 }
 
 
+function _recordKeydownHandlers(node) {
+   const addEventListener = node.addEventListener;
+   node.keydownHandlers = [];
+   node.addEventListener = (eventName, handler, ...options) => {
+      if (eventName === 'keydown') {
+         node.keydownHandlers.push(handler);
+      }
+
+      addEventListener(eventName, handler, ...options);
+   };
+
+   return node;
+}
+
+
+function _createInput() {
+   return _recordKeydownHandlers(createDomNode('input'));
+}
+
+
 function _dispatchKeydown(target, key) {
-   target.listeners.keydown?.({
+   let stopped = false;
+   const event = {
       key,
       preventDefault() {},
-      stopImmediatePropagation() {},
-   });
+      stopPropagation() {},
+      stopImmediatePropagation() {
+         stopped = true;
+      },
+   };
+
+   for (const handler of target.keydownHandlers) {
+      if (stopped) {
+         return;
+      }
+
+      handler(event);
+   }
 }
 
 
@@ -85,7 +121,7 @@ test('Test_InitTimePicker_TestDefaults_ExpectConsoleOptions', () => {
 
 
 test('Test_InitTimePicker_TestEnterFromPicker_ExpectPopulated', () => {
-   const inputEl = createDomNode('input');
+   const inputEl = _createInput();
    const { initFlatpickrFn } = _createFlatpickrSpy();
    const picker = ConsoleDateFactory.initTimePicker(inputEl, {}, initFlatpickrFn);
    const expected = `${picker.hourElement.value}:${picker.minuteElement.value} ${picker.amPM.textContent}`;
@@ -98,7 +134,7 @@ test('Test_InitTimePicker_TestEnterFromPicker_ExpectPopulated', () => {
 
 
 test('Test_InitTimePicker_TestCalendarEnterEmpty_ExpectPopulated', () => {
-   const inputEl = createDomNode('input');
+   const inputEl = _createInput();
    const { initFlatpickrFn } = _createFlatpickrSpy();
    const picker = ConsoleDateFactory.initTimePicker(inputEl, {}, initFlatpickrFn);
    const expected = `${picker.hourElement.value}:${picker.minuteElement.value} ${picker.amPM.textContent}`;
@@ -111,7 +147,7 @@ test('Test_InitTimePicker_TestCalendarEnterEmpty_ExpectPopulated', () => {
 
 
 test('Test_InitTimePicker_TestEnterTyped_ExpectKept', () => {
-   const inputEl = createDomNode('input');
+   const inputEl = _createInput();
    const { initFlatpickrFn } = _createFlatpickrSpy();
    const time = ZooClockTimeHelper.displayString(14, 30);
    ConsoleDateFactory.initTimePicker(inputEl, {}, initFlatpickrFn);
@@ -260,4 +296,68 @@ test('Test_InitAttractionHoursSchedulePickers_TestSixInputs_ExpectInitialized', 
    assert.ok(pickers.endPicker);
    assert.ok(pickers.weekdayStartTimePicker);
    assert.ok(pickers.weekendHolidayEndTimePicker);
+});
+
+
+test('Test_InitTimePicker_TestDefaults_ExpectActivationPickerOptions', () => {
+   const inputEl = createDomNode('input');
+   const { calls, initFlatpickrFn } = _createFlatpickrSpy();
+
+   ConsoleDateFactory.initTimePicker(inputEl, {}, initFlatpickrFn);
+   const options = calls.at(Position.FIRST).options;
+
+   assert.equal(options.clickOpens, false);
+   assert.equal(options.allowInput, false);
+});
+
+
+test('Test_InitTimePicker_TestPickerCreated_ExpectComboboxAttributes', () => {
+   const inputEl = createDomNode('input');
+   const picker = _createMockPickerInstance(inputEl, { isOpen: false });
+
+   ConsoleDateFactory.initTimePicker(inputEl, {}, () => picker);
+
+   assert.equal(inputEl.getAttribute('role'), FlatpickrActivationBinder.INPUT_ROLE);
+   assert.equal(
+      inputEl.getAttribute('aria-haspopup'),
+      FlatpickrActivationBinder.HAS_POPUP_VALUE
+   );
+   assert.equal(
+      inputEl.getAttribute('aria-expanded'),
+      FlatpickrActivationBinder.EXPANDED_FALSE
+   );
+   assert.equal(inputEl.getAttribute('aria-controls'), picker.calendarContainer.id);
+});
+
+
+test('Test_InitTimePicker_TestMouseDown_ExpectPickerOpened', () => {
+   const inputEl = createDomNode('input');
+   const picker = _createMockPickerInstance(inputEl, {
+      isOpen: false,
+      openCalls: 0,
+      open() {
+         this.isOpen = true;
+         this.openCalls += 1;
+      },
+   });
+   ConsoleDateFactory.initTimePicker(inputEl, {}, () => picker);
+
+   inputEl.listeners.mousedown({ button: 0 });
+
+   assert.equal(picker.isOpen, true);
+   assert.equal(picker.openCalls, Position.SECOND);
+   assert.equal(
+      inputEl.getAttribute('aria-expanded'),
+      FlatpickrActivationBinder.EXPANDED_TRUE
+   );
+});
+
+
+test('Test_InitTimePicker_TestNoPicker_ExpectNoAttributes', () => {
+   const inputEl = createDomNode('input');
+
+   const picker = ConsoleDateFactory.initTimePicker(inputEl, {}, () => null);
+
+   assert.equal(picker, null);
+   assert.equal(inputEl.getAttribute('role'), null);
 });
