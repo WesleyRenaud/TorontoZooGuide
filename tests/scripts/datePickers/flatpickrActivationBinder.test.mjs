@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { FlatpickrActivationBinder } from '../../../scripts/datePickers/flatpickrActivationBinder.js';
+import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
@@ -650,4 +651,31 @@ test('Test_HasOpenPicker_TestNoDocument_ExpectFalse', () => {
    globalThis.document = savedDocument;
 
    assert.equal(hasOpenPicker, false);
+});
+
+
+test('Test_HandleKeyboardActivation_TestOpenWithFocusOnInput_ExpectFocusesPicker', () => {
+   const { inputEl, instance } = _createBoundInput();
+   instance.open();
+   document.activeElement = inputEl;
+   const event = _createKeyEvent(FlatpickrActivationBinder.ENTER_KEY);
+
+   inputEl.listeners.keydown(event);
+
+   assert.equal(instance.openCalls, Position.SECOND);
+   assert.deepEqual(event.prevented, []);
+   assert.deepEqual(instance.focusCalls, ['day']);
+});
+
+
+test('Test_HandleKeyboardActivation_TestOpenWithFocusInPicker_ExpectKeepsFocus', () => {
+   const { inputEl, instance } = _createBoundInput();
+   instance.open();
+   document.activeElement = instance.selectedDateElem;
+
+   inputEl.listeners.keydown(
+      _createKeyEvent(FlatpickrActivationBinder.ARROW_DOWN_KEY)
+   );
+
+   assert.deepEqual(instance.focusCalls, []);
 });
