@@ -163,3 +163,93 @@ test('Test_CreateAnimalSpeciesResultsView_TestArrowDownAfterEscape_ExpectNoHighl
 
    assert.equal(resultsEl.classList.contains('active'), false);
 });
+
+
+test('Test_CreateAnimalSpeciesResultsView_TestRender_ExpectListboxOptions', () => {
+   const matches = ['Lion', 'Tiger'];
+   const { inputEl, resultsEl } = _createEls();
+   resultsEl.id = 'speciesResults';
+   const view = AnimalSpeciesResultsView.createAnimalSpeciesResultsView({ inputEl, resultsEl });
+
+   view.render(matches);
+
+   const firstMatchEl = resultsEl.children[Position.FIRST];
+   const secondMatchEl = resultsEl.children[Position.SECOND];
+   assert.equal(inputEl.getAttribute('aria-expanded'), 'true');
+   assert.equal(inputEl.getAttribute('aria-activedescendant'), null);
+   assert.equal(firstMatchEl.id, 'speciesResults-option-0');
+   assert.equal(secondMatchEl.id, 'speciesResults-option-1');
+   assert.equal(firstMatchEl.getAttribute('role'), 'option');
+   assert.equal(firstMatchEl.tabIndex, -1);
+   assert.equal(firstMatchEl.getAttribute('aria-selected'), 'false');
+});
+
+
+test('Test_CreateAnimalSpeciesResultsView_TestEmptyMatches_ExpectOptionRole', () => {
+   const { inputEl, resultsEl } = _createEls();
+   const view = AnimalSpeciesResultsView.createAnimalSpeciesResultsView({ inputEl, resultsEl });
+
+   view.render([]);
+
+   assert.equal(resultsEl.children[Position.FIRST].getAttribute('role'), 'option');
+   assert.equal(inputEl.getAttribute('aria-expanded'), 'true');
+});
+
+
+test('Test_CreateAnimalSpeciesResultsView_TestArrowNavigation_ExpectActiveDescendant', () => {
+   const matches = ['Lion', 'Tiger', 'Bear'];
+   const { inputEl, resultsEl } = _createEls();
+   resultsEl.id = 'speciesResults';
+   const view = AnimalSpeciesResultsView.createAnimalSpeciesResultsView({ inputEl, resultsEl });
+   view.render(matches);
+   for (const child of resultsEl.children) {
+      child.scrollIntoView = () => {};
+   }
+
+   view.handleKeydown({ key: 'ArrowDown', preventDefault() {} });
+   view.handleKeydown({ key: 'ArrowDown', preventDefault() {} });
+
+   assert.equal(inputEl.getAttribute('aria-activedescendant'), 'speciesResults-option-1');
+   assert.equal(resultsEl.children[Position.FIRST].getAttribute('aria-selected'), 'false');
+   assert.equal(resultsEl.children[Position.SECOND].getAttribute('aria-selected'), 'true');
+
+   view.handleKeydown({ key: 'ArrowUp', preventDefault() {} });
+
+   assert.equal(inputEl.getAttribute('aria-activedescendant'), 'speciesResults-option-0');
+   assert.equal(resultsEl.children[Position.FIRST].getAttribute('aria-selected'), 'true');
+   assert.equal(resultsEl.children[Position.SECOND].getAttribute('aria-selected'), 'false');
+});
+
+
+test('Test_CreateAnimalSpeciesResultsView_TestEscape_ExpectCollapsedCombobox', () => {
+   const matches = ['Lion', 'Tiger'];
+   const { inputEl, resultsEl } = _createEls();
+   const view = AnimalSpeciesResultsView.createAnimalSpeciesResultsView({ inputEl, resultsEl });
+   view.render(matches);
+   for (const child of resultsEl.children) {
+      child.scrollIntoView = () => {};
+   }
+   view.handleKeydown({ key: 'ArrowDown', preventDefault() {} });
+
+   view.handleKeydown({ key: 'Escape' });
+
+   assert.equal(inputEl.getAttribute('aria-expanded'), 'false');
+   assert.equal(inputEl.getAttribute('aria-activedescendant'), null);
+});
+
+
+test('Test_CreateAnimalSpeciesResultsView_TestSelect_ExpectCollapsedCombobox', () => {
+   const matches = ['Lion', 'Tiger'];
+   const { inputEl, resultsEl } = _createEls();
+   const view = AnimalSpeciesResultsView.createAnimalSpeciesResultsView({ inputEl, resultsEl });
+   view.render(matches);
+   for (const child of resultsEl.children) {
+      child.scrollIntoView = () => {};
+   }
+   view.handleKeydown({ key: 'ArrowDown', preventDefault() {} });
+
+   view.handleKeydown({ key: 'Enter', preventDefault() {} });
+
+   assert.equal(inputEl.getAttribute('aria-expanded'), 'false');
+   assert.equal(inputEl.getAttribute('aria-activedescendant'), null);
+});

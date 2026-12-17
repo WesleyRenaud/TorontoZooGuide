@@ -9,9 +9,15 @@ export class AnimalSpeciesResultsView {
          resultsEl.replaceChildren(...children);
       }
 
+      function setExpanded(isExpanded) {
+         inputEl.setAttribute('aria-expanded', String(isExpanded));
+      }
+
       function clear() {
          renderResults();
          resultsEl.classList.remove('active');
+         setExpanded(false);
+         inputEl.removeAttribute('aria-activedescendant');
          currentMatches = [];
          highlightedIndex = -1;
       }
@@ -19,10 +25,16 @@ export class AnimalSpeciesResultsView {
       function updateHighlight() {
          const items = resultsEl.querySelectorAll('.console-operations-autocomplete-item');
 
-         items.forEach((item, index) => {
-            item.classList.toggle('is-highlighted', index === highlightedIndex);
+         inputEl.removeAttribute('aria-activedescendant');
 
-            if (index === highlightedIndex) {
+         items.forEach((item, index) => {
+            const isHighlighted = index === highlightedIndex;
+
+            item.classList.toggle('is-highlighted', isHighlighted);
+            item.setAttribute('aria-selected', String(isHighlighted));
+
+            if (isHighlighted) {
+               inputEl.setAttribute('aria-activedescendant', item.id);
                item.scrollIntoView({ block: 'nearest' });
             }
          });
@@ -41,19 +53,26 @@ export class AnimalSpeciesResultsView {
          if (!matches.length) {
             const empty = document.createElement('div');
             empty.className = 'console-operations-autocomplete-empty';
+            empty.setAttribute('role', 'option');
             empty.textContent = Strings.common.noMatches;
             renderResults([empty]);
             resultsEl.classList.add('active');
+            setExpanded(true);
+            inputEl.removeAttribute('aria-activedescendant');
             return;
          }
 
          const fragment = document.createDocumentFragment();
 
-         matches.forEach((species) => {
+         matches.forEach((species, index) => {
             const item = document.createElement('button');
             item.type = 'button';
             item.className = 'console-operations-autocomplete-item';
             item.textContent = species;
+            item.id = `${resultsEl.id}-option-${index}`;
+            item.tabIndex = -1;
+            item.setAttribute('role', 'option');
+            item.setAttribute('aria-selected', 'false');
 
             item.addEventListener('mousedown', (event) => {
                event.preventDefault();
@@ -68,6 +87,8 @@ export class AnimalSpeciesResultsView {
 
          renderResults([fragment]);
          resultsEl.classList.add('active');
+         setExpanded(true);
+         inputEl.removeAttribute('aria-activedescendant');
       }
 
       function handleKeydown(event) {
