@@ -4,6 +4,7 @@ import { Strings } from '../../strings.js';
 
 export class RecurringScheduleRowsBuilder {
    static createDayCheckbox({
+      rowIdPrefix,
       rowIndex,
       dayKey,
       label,
@@ -14,7 +15,7 @@ export class RecurringScheduleRowsBuilder {
 
       const inputEl = document.createElement('input');
       inputEl.type = 'checkbox';
-      inputEl.id = `wildEncounterScheduleRow${rowIndex}${dayKey}`;
+      inputEl.id = `${rowIdPrefix}${rowIndex}${dayKey}`;
       inputEl.checked = checked;
 
       const textEl = document.createElement('span');
@@ -28,6 +29,8 @@ export class RecurringScheduleRowsBuilder {
    }
 
    static createScheduleRow({
+      rowIdPrefix,
+      timeLabel,
       rowIndex,
       initialRow = {},
       allowRemove = true,
@@ -39,11 +42,11 @@ export class RecurringScheduleRowsBuilder {
       timeFieldEl.className = 'console-operations-schedule-row-time';
 
       const timeInputEl = document.createElement('input');
-      timeInputEl.id = `wildEncounterScheduleRow${rowIndex}Time`;
+      timeInputEl.id = `${rowIdPrefix}${rowIndex}Time`;
       timeInputEl.type = 'text';
       timeInputEl.className = 'console-operations-input console-operations-datetime';
       timeInputEl.placeholder = Strings.placeholders.time;
-      timeInputEl.setAttribute('aria-label', Strings.labels.encounterTime);
+      timeInputEl.setAttribute('aria-label', timeLabel);
       timeInputEl.autocomplete = 'off';
 
       const normalizedRow = RecurringScheduleBuilder.normalizeRecurringScheduleRow(initialRow);
@@ -61,6 +64,7 @@ export class RecurringScheduleRowsBuilder {
 
       RecurringScheduleBuilder.RECURRING_SCHEDULE_WEEKDAY_KEYS.forEach((dayKey) => {
          const { inputEl, optionLabelEl } = RecurringScheduleRowsBuilder.createDayCheckbox({
+            rowIdPrefix,
             rowIndex,
             dayKey,
             label: Strings.schedule.dayLabels[dayKey],

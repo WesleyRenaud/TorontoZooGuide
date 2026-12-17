@@ -12,6 +12,8 @@ import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateVali
 
 const DATE_2026_01_01 = VisitDateValidator.isoDateString(2026, 1, 1);
 const LOAD_FAILED = 'load failed';
+const ROW_ID_PREFIX = 'rowPrefix';
+const TIME_LABEL = 'time label';
 const TIME_11_00_AM = ZooClockTimeHelper.displayString(11, 0);
 
 test('Test_CreateRecurringScheduleSetController_TestWiring_ExpectRowsFormAndOverlap', async () => {
@@ -47,6 +49,8 @@ test('Test_CreateRecurringScheduleSetController_TestWiring_ExpectRowsFormAndOver
    const controller = RecurringScheduleSetControllerFactory.createRecurringScheduleSetController({
       scheduleRowsEl: { rows: true },
       addScheduleRowEl: { add: true },
+      rowIdPrefix: ROW_ID_PREFIX,
+      timeLabel: TIME_LABEL,
       startDateEl: {},
       endDateEl: {},
       messageEl: {},
@@ -67,6 +71,8 @@ test('Test_CreateRecurringScheduleSetController_TestWiring_ExpectRowsFormAndOver
       {
          rowsEl: { rows: true },
          addRowButtonEl: { add: true },
+         rowIdPrefix: ROW_ID_PREFIX,
+         timeLabel: TIME_LABEL,
       },
    ]);
    assert.equal(captured.loadErrorMessage, LOAD_FAILED);

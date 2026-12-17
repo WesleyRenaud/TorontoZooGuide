@@ -7,6 +7,8 @@ export class RecurringScheduleSetControllerFactory {
    static createRecurringScheduleSetController({
       scheduleRowsEl,
       addScheduleRowEl,
+      rowIdPrefix,
+      timeLabel,
       startDateEl,
       endDateEl,
       messageEl,
@@ -24,6 +26,8 @@ export class RecurringScheduleSetControllerFactory {
       const scheduleRowsController = RecurringScheduleRowsController.createRecurringScheduleRowsController({
          rowsEl: scheduleRowsEl,
          addRowButtonEl: addScheduleRowEl,
+         rowIdPrefix,
+         timeLabel,
       });
 
       async function submitSchedule(formValues = {}) {
