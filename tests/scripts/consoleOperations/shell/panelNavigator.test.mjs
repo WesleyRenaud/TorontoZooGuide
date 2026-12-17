@@ -22,10 +22,30 @@ function _createClassList() {
    };
 }
 
-function _createPanel(id) {
+function _createHeading() {
+   return {
+      attributes: {},
+      focusCount: 0,
+      setAttribute(name, value) {
+         this.attributes[name] = value;
+      },
+      focus() {
+         this.focusCount += 1;
+      },
+   };
+}
+
+function _createPanel(id, heading = null) {
    return {
       id,
       classList: _createClassList(),
+      querySelector(selector) {
+         if (selector === PanelNavigator.PANEL_HEADING_SELECTOR) {
+            return heading;
+         }
+
+         return null;
+      },
    };
 }
 
@@ -156,4 +176,62 @@ test('Test_ClearConsolePanelUrlParam_TestClear_ExpectRemoved', () => {
       ),
       false
    );
+});
+
+
+test('Test_ActivatePanel_TestMenuButtonFocused_ExpectPanelHeadingFocused', () => {
+   const heading = _createHeading();
+   const panel = _createPanel('giftShopOpeningSchedulePanel', heading);
+   const button = _createButton('giftShopOpeningSchedulePanel');
+   const doc = _createDocumentMock({
+      panels: [panel],
+      buttons: [button],
+   });
+   doc.activeElement = button;
+   const navigator = PanelNavigator.createConsolePanelNavigator(doc, _createUrlState());
+
+   navigator.activatePanel(panel);
+
+   assert.equal(panel.classList.contains('active'), true);
+   assert.equal(heading.attributes.tabindex, '-1');
+   assert.equal(heading.focusCount, 1);
+});
+
+
+test('Test_ActivatePanel_TestMenuButtonNotFocused_ExpectPanelHeadingNotFocused', () => {
+   const heading = _createHeading();
+   const panel = _createPanel('giftShopOpeningSchedulePanel', heading);
+   const button = _createButton('giftShopOpeningSchedulePanel');
+   const otherButton = _createButton('restaurantOpeningSchedulePanel');
+   const doc = _createDocumentMock({
+      panels: [panel],
+      buttons: [button, otherButton],
+   });
+   const navigator = PanelNavigator.createConsolePanelNavigator(doc, _createUrlState());
+
+   navigator.activatePanel(panel);
+
+   doc.activeElement = otherButton;
+   navigator.activatePanel(panel);
+
+   navigator.activatePanel(null);
+
+   assert.equal(panel.classList.contains('active'), false);
+   assert.equal(heading.focusCount, 0);
+   assert.equal(heading.attributes.tabindex, undefined);
+});
+
+
+test('Test_FocusConsolePanelHeading_TestMissingHeading_ExpectNoFocus', () => {
+   const panelWithoutHeading = _createPanel('giftShopOpeningSchedulePanel');
+
+   PanelNavigator.focusConsolePanelHeading(panelWithoutHeading);
+   PanelNavigator.focusConsolePanelHeading(_createPanel('giftShopOpeningSchedulePanel'));
+   PanelNavigator.focusConsolePanelHeading({ id: 'giftShopOpeningSchedulePanel' });
+   PanelNavigator.focusConsolePanelHeading(null);
+
+   assert.equal(PanelNavigator.isConsoleMenuButtonFocused(_createDocumentMock({
+      panels: [],
+      buttons: [],
+   }), null), false);
 });
