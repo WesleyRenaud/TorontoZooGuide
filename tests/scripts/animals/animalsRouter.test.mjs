@@ -90,6 +90,130 @@ function _createListWithHeading(headingText) {
 }
 
 
+function _createFocusableList(labels, focused) {
+   const children = labels.map((label) => ({
+      textContent: label,
+      focus() {
+         focused.push(label);
+      },
+   }));
+
+   return {
+      children,
+      firstElementChild: children.at(Position.FIRST),
+      previousElementSibling: null,
+   };
+}
+
+
+test('Test_FocusListItem_TestMatchingLabel_ExpectItemFocused', () => {
+   const focused = [];
+   const listEl = _createFocusableList(['Back', 'Africa', 'Americas'], focused);
+
+   AnimalsRouter.focusListItem(listEl, 'Americas');
+
+   assert.deepEqual(focused, ['Americas']);
+});
+
+
+test('Test_FocusListItem_TestNoLabel_ExpectFirstItemFocused', () => {
+   const focused = [];
+   const listEl = _createFocusableList(['Back', 'Africa'], focused);
+
+   AnimalsRouter.focusListItem(listEl, null);
+
+   assert.deepEqual(focused, ['Back']);
+});
+
+
+test('Test_FocusListItem_TestUnknownLabel_ExpectFirstItemFocused', () => {
+   const focused = [];
+   const listEl = _createFocusableList(['Back', 'Africa'], focused);
+
+   AnimalsRouter.focusListItem(listEl, 'missing-item');
+
+   assert.deepEqual(focused, ['Back']);
+});
+
+
+test('Test_FocusListItem_TestEmptyList_ExpectNoFocus', () => {
+   const listEl = { firstElementChild: null };
+
+   assert.doesNotThrow(() => AnimalsRouter.focusListItem(listEl, null));
+});
+
+
+test('Test_CreateAnimalsRouter_TestBackAtEachLevel_ExpectDrilledItemFocused', async () => {
+   const renders = { regions: [], exhibits: [], animals: [], detail: [] };
+   let listHandlers;
+   let detailHandlers;
+   const focused = [];
+   const region = { name: 'Africa', hasExhibits: true };
+   const exhibitName = `${region.name}-exhibit`;
+   const species = `${exhibitName}-animal`;
+   const listEl = _createFocusableList(['Back', region.name, exhibitName, species], focused);
+   const originals = _installRouterStubs({
+      renders,
+      setListHandlers: (handlers) => { listHandlers = handlers; },
+      setDetailHandlers: (handlers) => { detailHandlers = handlers; },
+   });
+
+   using cleanup = deferCleanup(() => {
+      _restoreRouterStubs(originals);
+   });
+
+   const router = AnimalsRouter.createAnimalsRouter({ listEl });
+   await router.start();
+   await _flush();
+   listHandlers.onRegionSelected(region);
+   await _flush();
+   listHandlers.onExhibitSelected(exhibitName);
+   await _flush();
+   listHandlers.onAnimalSelected(species);
+   await _flush();
+   focused.length = 0;
+
+   detailHandlers.onBack();
+   await _flush();
+   listHandlers.onBack();
+   await _flush();
+   listHandlers.onBack();
+   await _flush();
+
+   assert.deepEqual(focused, [species, exhibitName, region.name]);
+});
+
+
+test('Test_CreateAnimalsRouter_TestBackFromRegionWithoutExhibits_ExpectRegionFocused', async () => {
+   const renders = { regions: [], exhibits: [], animals: [], detail: [] };
+   let listHandlers;
+   const focused = [];
+   const region = { name: 'Australasia', hasExhibits: false };
+   const listEl = _createFocusableList(['Africa', region.name], focused);
+   const originals = _installRouterStubs({
+      renders,
+      setListHandlers: (handlers) => { listHandlers = handlers; },
+      setDetailHandlers: () => {},
+   });
+
+   using cleanup = deferCleanup(() => {
+      _restoreRouterStubs(originals);
+   });
+
+   const router = AnimalsRouter.createAnimalsRouter({ listEl });
+   await router.start();
+   await _flush();
+   listHandlers.onRegionSelected(region);
+   await _flush();
+   focused.length = 0;
+
+   listHandlers.onBack();
+   await _flush();
+
+   assert.deepEqual(focused, [region.name]);
+});
+
+
 test('Test_CreateAnimalsRouter_TestDrillDownAndBack_ExpectHeadingNamesSelectedRegion', async () => {
    const renders = { regions: [], exhibits: [], animals: [], detail: [] };
    let listHandlers;

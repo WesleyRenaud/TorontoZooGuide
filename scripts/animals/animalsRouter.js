@@ -17,6 +17,23 @@ export class AnimalsRouter {
       return headingEl;
    }
 
+   static focusListItem(listEl, label) {
+      if (label && listEl.children) {
+         for (const buttonEl of listEl.children) {
+            if (buttonEl.textContent.trim() === label) {
+               buttonEl.focus();
+               return;
+            }
+         }
+      }
+
+      if (!listEl.firstElementChild) {
+         return;
+      }
+
+      listEl.firstElementChild.focus();
+   }
+
    static setHeadingText(headingEl, text) {
       if (!headingEl) {
          return;
@@ -45,7 +62,7 @@ export class AnimalsRouter {
          return navigationId === latestNavigationId;
       }
 
-      async function runNavigation(task, render, { focus = true } = {}) {
+      async function runNavigation(task, render, { focus = true, focusLabel = null } = {}) {
          const navigationId = beginNavigation();
          const result = await task();
 
@@ -55,7 +72,7 @@ export class AnimalsRouter {
 
          render(result);
          if (focus) {
-            listEl.firstElementChild?.focus();
+            AnimalsRouter.focusListItem(listEl, focusLabel);
          }
       }
 
@@ -65,10 +82,10 @@ export class AnimalsRouter {
 
       function createAnimalsBackHandler(regionName, exhibitName) {
          if (regionName === exhibitName) {
-            return showRegions;
+            return () => showRegions({ focusLabel: regionName });
          }
 
-         return () => showExhibits(regionName);
+         return () => showExhibits(regionName, { focusLabel: exhibitName });
       }
 
       function showRegionSelection(region) {
@@ -79,33 +96,33 @@ export class AnimalsRouter {
          return showAnimals(region.name, region.name);
       }
 
-      async function showRegions({ focus = true } = {}) {
+      async function showRegions({ focus = true, focusLabel = null } = {}) {
          await runNavigation(() => AnimalsClient.getRegions(), (regions) => {
             AnimalsRouter.setHeadingText(pageHeadingEl, regionsHeadingText);
             listView.renderRegions(regions, {
                onRegionSelected: showRegionSelection,
             });
-         }, { focus });
+         }, { focus, focusLabel });
       }
 
-      async function showExhibits(regionName) {
+      async function showExhibits(regionName, { focusLabel = null } = {}) {
          await runNavigation(() => AnimalsClient.getExhibitsInRegion(regionName), (exhibits) => {
             AnimalsRouter.setHeadingText(pageHeadingEl, regionName);
             listView.renderExhibits(exhibits, {
-               onBack: showRegions,
+               onBack: () => showRegions({ focusLabel: regionName }),
                onExhibitSelected: exhibitName => showAnimals(regionName, exhibitName),
             });
-         });
+         }, { focusLabel });
       }
 
-      async function showAnimals(regionName, exhibitName) {
+      async function showAnimals(regionName, exhibitName, { focusLabel = null } = {}) {
          await runNavigation(() => AnimalsClient.getAnimalsInExhibit(exhibitName), (animals) => {
             AnimalsRouter.setHeadingText(pageHeadingEl, regionName);
             listView.renderAnimals(exhibitName, animals, {
                onBack: createAnimalsBackHandler(regionName, exhibitName),
                onAnimalSelected: animalName => showAnimalDetail(regionName, exhibitName, animalName),
             });
-         });
+         }, { focusLabel });
       }
 
       async function showAnimalDetail(regionName, exhibitName, animalName) {
@@ -116,7 +133,7 @@ export class AnimalsRouter {
             detailView.render(animalInfo, {
                regionName,
                exhibitName,
-               onBack: () => showAnimals(regionName, exhibitName),
+               onBack: () => showAnimals(regionName, exhibitName, { focusLabel: animalName }),
             });
          });
       }
