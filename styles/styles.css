@@ -6148,10 +6148,10 @@ html.animals-page body {
 
 .console-operations-schedule-row {
    display: grid;
-   grid-template-columns: minmax(0, 1fr) 13px;
+   grid-template-columns: minmax(0, 1fr) 26px;
    grid-template-areas:
       'time remove'
-      'days remove';
+      'days days';
    gap: 4.5px 6px;
    align-items: start;
 
@@ -6196,8 +6196,8 @@ html.animals-page body {
    align-items: center;
    justify-content: center;
 
-   width: 13px;
-   height: 13px;
+   width: 26px;
+   height: 26px;
 }
 
 .console-operations-schedule-row-remove {
@@ -6205,12 +6205,12 @@ html.animals-page body {
    align-items: center;
    justify-content: center;
 
-   width: 13px;
-   height: 13px;
+   width: 26px;
+   height: 26px;
    padding: 0;
    border-radius: 249.75px;
 
-   font-size: 0.6em;
+   font-size: 1.2em;
    font-weight: 700;
    line-height: 1;
    color: #14230ad9;
@@ -6250,6 +6250,7 @@ html.animals-page body {
    display: flex;
    align-items: center;
    gap: 3px;
+   min-height: 26px;
 
    font-size: 0.575em;
    font-weight: 700;
@@ -6261,8 +6262,9 @@ html.animals-page body {
 }
 
 .console-operations-checkbox-option input[type="checkbox"] {
-   width: 6px;
-   height: 6px;
+   width: 16px;
+   height: 16px;
+   margin: 0;
    accent-color: var(--color-brand-primary);
    cursor: pointer;
 }
@@ -6612,6 +6614,7 @@ html.animals-page body {
    display: flex;
    align-items: center;
    gap: 3.5px;
+   min-height: 26px;
 
    font-size: 0.6em;
    font-weight: 700;
@@ -6622,8 +6625,9 @@ html.animals-page body {
 }
 
 .console-operations-radio-option input[type="radio"] {
-   width: 7px;
-   height: 7px;
+   width: 17px;
+   height: 17px;
+   margin: 0;
    accent-color: var(--color-brand-primary);
    cursor: pointer;
 }
