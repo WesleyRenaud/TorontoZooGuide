@@ -57,10 +57,17 @@ function _createButton(panelId) {
       classList: _createClassList(),
       clickCount: 0,
       ariaCurrent: undefined,
+      attributes: {},
+      focusCount: 0,
       setAttribute(name, value) {
+         this.attributes[name] = value;
+
          if (name === 'aria-current') {
             this.ariaCurrent = value;
          }
+      },
+      focus() {
+         this.focusCount += 1;
       },
       removeAttribute(name) {
          if (name === 'aria-current') {
@@ -73,8 +80,24 @@ function _createButton(panelId) {
    };
 }
 
-function _createDocumentMock({ panels, buttons }) {
+function _createMenu() {
    return {
+      listeners: {},
+      addEventListener(name, listener) {
+         this.listeners[name] = listener;
+      },
+   };
+}
+
+function _createDocumentMock({ panels, buttons, menu = null }) {
+   return {
+      querySelector(selector) {
+         if (selector === PanelNavigator.MENU_SELECTOR) {
+            return menu;
+         }
+
+         return null;
+      },
       querySelectorAll(selector) {
          if (selector === '.console-operations-panel') {
             return panels;
@@ -87,6 +110,21 @@ function _createDocumentMock({ panels, buttons }) {
          return [];
       },
    };
+}
+
+function _createKeydownEvent(key, target) {
+   return {
+      key,
+      target,
+      preventDefaultCount: 0,
+      preventDefault() {
+         this.preventDefaultCount += 1;
+      },
+   };
+}
+
+function _getTabIndexes(buttons) {
+   return buttons.map(button => button.attributes.tabindex);
 }
 
 function _createUrlState(href = 'https://example.test/console-operations.html') {
@@ -234,4 +272,101 @@ test('Test_FocusConsolePanelHeading_TestMissingHeading_ExpectNoFocus', () => {
       panels: [],
       buttons: [],
    }), null), false);
+});
+
+
+test('Test_HandleConsoleMenuKeydown_TestArrowHomeEnd_ExpectFocusAndTabStopMoved', () => {
+   const buttons = [
+      _createButton('offDisplayPanel'),
+      _createButton('onDisplayPanel'),
+      _createButton('offDisplayForSeasonPanel'),
+   ];
+   const menu = _createMenu();
+   const doc = _createDocumentMock({
+      panels: [],
+      buttons,
+      menu,
+   });
+
+   PanelNavigator.createConsolePanelNavigator(doc, _createUrlState());
+
+   const downEvent = _createKeydownEvent('ArrowDown', buttons[0]);
+   menu.listeners.keydown(downEvent);
+   assert.deepEqual(_getTabIndexes(buttons), ['-1', '0', '-1']);
+   assert.equal(buttons[1].focusCount, 1);
+   assert.equal(downEvent.preventDefaultCount, 1);
+
+   const wrapDownEvent = _createKeydownEvent('ArrowDown', buttons[2]);
+   menu.listeners.keydown(wrapDownEvent);
+   assert.deepEqual(_getTabIndexes(buttons), ['0', '-1', '-1']);
+   assert.equal(buttons[0].focusCount, 1);
+
+   const wrapUpEvent = _createKeydownEvent('ArrowUp', buttons[0]);
+   menu.listeners.keydown(wrapUpEvent);
+   assert.deepEqual(_getTabIndexes(buttons), ['-1', '-1', '0']);
+   assert.equal(buttons[2].focusCount, 1);
+   assert.equal(wrapUpEvent.preventDefaultCount, 1);
+
+   const upEvent = _createKeydownEvent('ArrowUp', buttons[2]);
+   menu.listeners.keydown(upEvent);
+   assert.deepEqual(_getTabIndexes(buttons), ['-1', '0', '-1']);
+
+   const homeEvent = _createKeydownEvent('Home', buttons[1]);
+   menu.listeners.keydown(homeEvent);
+   assert.deepEqual(_getTabIndexes(buttons), ['0', '-1', '-1']);
+   assert.equal(buttons[0].focusCount, 2);
+   assert.equal(homeEvent.preventDefaultCount, 1);
+
+   const endEvent = _createKeydownEvent('End', buttons[0]);
+   menu.listeners.keydown(endEvent);
+   assert.deepEqual(_getTabIndexes(buttons), ['-1', '-1', '0']);
+   assert.equal(buttons[2].focusCount, 2);
+   assert.equal(endEvent.preventDefaultCount, 1);
+
+   assert.deepEqual(buttons.map(button => button.clickCount), [0, 0, 0]);
+});
+
+
+test('Test_HandleConsoleMenuKeydown_TestUnhandledKeyOrTarget_ExpectNoChange', () => {
+   const buttons = [
+      _createButton('offDisplayPanel'),
+      _createButton('onDisplayPanel'),
+   ];
+   const doc = _createDocumentMock({
+      panels: [],
+      buttons,
+   });
+
+   const enterEvent = _createKeydownEvent('Enter', buttons[0]);
+   PanelNavigator.handleConsoleMenuKeydown(doc, enterEvent);
+
+   const outsideEvent = _createKeydownEvent('ArrowDown', {});
+   PanelNavigator.handleConsoleMenuKeydown(doc, outsideEvent);
+
+   assert.deepEqual(_getTabIndexes(buttons), [undefined, undefined]);
+   assert.deepEqual(buttons.map(button => button.focusCount), [0, 0]);
+   assert.equal(enterEvent.preventDefaultCount, 0);
+   assert.equal(outsideEvent.preventDefaultCount, 0);
+});
+
+
+test('Test_ActivatePanel_TestActiveMenuButton_ExpectActiveButtonTabStop', () => {
+   const panel = _createPanel('onDisplayPanel');
+   const buttons = [
+      _createButton('offDisplayPanel'),
+      _createButton('onDisplayPanel'),
+   ];
+   const doc = _createDocumentMock({
+      panels: [panel],
+      buttons,
+   });
+   const navigator = PanelNavigator.createConsolePanelNavigator(doc, _createUrlState());
+
+   navigator.activatePanel(panel);
+
+   assert.deepEqual(_getTabIndexes(buttons), ['-1', '0']);
+
+   navigator.hidePanels();
+
+   assert.deepEqual(_getTabIndexes(buttons), ['-1', '0']);
 });
