@@ -35,6 +35,24 @@ export class RecurringScheduleRowsController {
          });
       }
 
+      function focusRowAfterRemoval(removedIndex) {
+         const previousRowController = rowControllers[removedIndex - 1];
+
+         if (previousRowController.removeButtonEl) {
+            previousRowController.removeButtonEl.focus();
+            return;
+         }
+
+         const nextRowController = rowControllers[removedIndex];
+
+         if (nextRowController) {
+            nextRowController.removeButtonEl.focus();
+            return;
+         }
+
+         previousRowController.timeInputEl.focus();
+      }
+
       function removeRow(rowController) {
          const rowIndex = rowControllers.indexOf(rowController);
 
@@ -42,8 +60,14 @@ export class RecurringScheduleRowsController {
             return;
          }
 
+         const removedRowHadFocus = rowController.rowEl.contains(document.activeElement);
+
          rowControllers.splice(rowIndex, 1);
          render();
+
+         if (removedRowHadFocus) {
+            focusRowAfterRemoval(rowIndex);
+         }
       }
 
       function addRow(initialRow = {}) {

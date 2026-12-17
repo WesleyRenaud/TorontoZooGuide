@@ -14,6 +14,50 @@ const TIME_2_00_PM = ZooClockTimeHelper.displayString(14, 0);
 installDomTestHooks();
 
 
+function _createFocusTrackingRow({ rowIndex, allowRemove }) {
+   const row = _createRowController({ rowIndex, allowRemove });
+   row.focusedControls = [];
+   row.timeInputEl.focus = () => {
+      row.focusedControls.push('time');
+   };
+
+   if (row.removeButtonEl) {
+      row.rowEl.appendChild(row.removeButtonEl);
+      row.removeButtonEl.focus = () => {
+         row.focusedControls.push('remove');
+      };
+   }
+
+   return row;
+}
+
+function _stubScheduleRowBuilder(rowControllers) {
+   const originalCreate = RecurringScheduleRowsBuilder.createScheduleRow;
+   const originalNormalize = RecurringScheduleBuilder.normalizeRecurringScheduleRow;
+
+   RecurringScheduleRowsBuilder.createScheduleRow = (options) => {
+      const row = _createFocusTrackingRow(options);
+      rowControllers.push(row);
+      return row;
+   };
+   RecurringScheduleBuilder.normalizeRecurringScheduleRow = (row) => row;
+
+   return () => {
+      RecurringScheduleRowsBuilder.createScheduleRow = originalCreate;
+      RecurringScheduleBuilder.normalizeRecurringScheduleRow = originalNormalize;
+   };
+}
+
+function _createFocusTrackingAddRowButton() {
+   const addRowButtonEl = document.createElement('button');
+   addRowButtonEl.focusCount = 0;
+   addRowButtonEl.focus = () => {
+      addRowButtonEl.focusCount += 1;
+   };
+   return addRowButtonEl;
+}
+
+
 function _createRowController({ rowIndex, allowRemove, initialRow = {} }) {
    const removeButtonEl = allowRemove ? document.createElement('button') : null;
    const dayInputEls = {};
@@ -148,4 +192,63 @@ test('Test_CreateRecurringScheduleRowsController_TestRemoveRow_ExpectKeepsFirst'
    RecurringScheduleRowsController.createRecurringScheduleRowsController({
       addRowButtonEl: document.createElement('button'),
    });
+});
+
+
+test('Test_RemoveRow_TestFocusedRemoveButton_ExpectFocusOnSurvivingControl', () => {
+   const rowControllers = [];
+
+   using cleanup = deferCleanup(_stubScheduleRowBuilder(rowControllers));
+
+   const addRowButtonEl = _createFocusTrackingAddRowButton();
+   const controller = RecurringScheduleRowsController.createRecurringScheduleRowsController({
+      rowsEl: document.createElement('div'),
+      addRowButtonEl,
+   });
+   const [firstRow] = rowControllers;
+
+   controller.addRow();
+   controller.addRow();
+   const secondRow = rowControllers[1];
+   const thirdRow = rowControllers[2];
+   assert.equal(rowControllers.length, 3);
+
+   document.activeElement = thirdRow.removeButtonEl;
+   thirdRow.removeButtonEl.listeners.click();
+   assert.equal(rowControllers.length, 3);
+   assert.deepEqual(secondRow.focusedControls, ['remove']);
+
+   controller.addRow();
+   const newThirdRow = rowControllers[3];
+   document.activeElement = secondRow.removeButtonEl;
+   secondRow.removeButtonEl.listeners.click();
+   assert.deepEqual(newThirdRow.focusedControls, ['remove']);
+
+   document.activeElement = newThirdRow.removeButtonEl;
+   newThirdRow.removeButtonEl.listeners.click();
+   assert.deepEqual(firstRow.focusedControls, ['time']);
+   assert.equal(addRowButtonEl.focusCount, 0);
+});
+
+
+test('Test_RemoveRow_TestFocusOutsideRemovedRow_ExpectFocusUnchanged', () => {
+   const rowControllers = [];
+
+   using cleanup = deferCleanup(_stubScheduleRowBuilder(rowControllers));
+
+   const addRowButtonEl = _createFocusTrackingAddRowButton();
+   const controller = RecurringScheduleRowsController.createRecurringScheduleRowsController({
+      rowsEl: document.createElement('div'),
+      addRowButtonEl,
+   });
+
+   controller.addRow();
+   const [firstRow, secondRow] = rowControllers;
+
+   document.activeElement = addRowButtonEl;
+   secondRow.removeButtonEl.listeners.click();
+
+   assert.equal(controller.getRows().length, 1);
+   assert.deepEqual(firstRow.focusedControls, []);
+   assert.equal(addRowButtonEl.focusCount, 0);
 });
