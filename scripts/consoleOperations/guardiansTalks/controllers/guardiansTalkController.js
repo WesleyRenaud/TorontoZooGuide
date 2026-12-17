@@ -21,6 +21,8 @@ export class GuardiansTalkController {
          ...controllerOptions,
          scheduleRowsEl,
          addScheduleRowEl,
+         rowIdPrefix: 'guardiansTalkScheduleRow',
+         timeLabel: Strings.labels.talkTime,
          startDateEl,
          endDateEl,
          messageEl,

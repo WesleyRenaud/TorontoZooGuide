@@ -5,6 +5,8 @@ export class RecurringScheduleRowsController {
    static createRecurringScheduleRowsController({
       rowsEl,
       addRowButtonEl,
+      rowIdPrefix,
+      timeLabel,
    } = {}) {
       let nextRowIndex = 0;
       const rowControllers = [];
@@ -46,6 +48,8 @@ export class RecurringScheduleRowsController {
 
       function addRow(initialRow = {}) {
          const rowController = RecurringScheduleRowsBuilder.createScheduleRow({
+            rowIdPrefix,
+            timeLabel,
             rowIndex: nextRowIndex,
             initialRow,
             allowRemove: rowControllers.length > 0,

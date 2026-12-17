@@ -19,6 +19,8 @@ export class WildEncounterController {
          ...controllerOptions,
          scheduleRowsEl,
          addScheduleRowEl,
+         rowIdPrefix: 'wildEncounterScheduleRow',
+         timeLabel: Strings.labels.encounterTime,
          startDateEl,
          endDateEl,
          messageEl,
