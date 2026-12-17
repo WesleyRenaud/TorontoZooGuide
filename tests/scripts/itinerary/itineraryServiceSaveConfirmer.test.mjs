@@ -5,7 +5,6 @@ import { ItineraryClient } from '../../../scripts/api/itineraryClient.js';
 import { ItineraryConfirmationResult } from '../../../scripts/itinerary/itineraryConfirmationResult.js';
 import { ItineraryErrorTypes } from '../../../scripts/itinerary/itineraryErrorTypes.js';
 import { ItineraryServiceSaveConfirmer } from '../../../scripts/itinerary/itineraryServiceSaveConfirmer.js';
-import { ItineraryShape } from '../../../scripts/itinerary/itineraryShape.js';
 import { AttractionWithoutAnimalFragment } from '../../../scripts/itinerary/panel/attractionWithoutAnimalFragment.js';
 import { EarlyAdmissionFragment } from '../../../scripts/itinerary/panel/earlyAdmissionFragment.js';
 import { FixedTimeItemLongWaitFragment } from '../../../scripts/itinerary/panel/fixedTimeItemLongWaitFragment.js';
@@ -137,37 +136,6 @@ test('Test_CreateConfirmedSetItineraryResult_TestArgs_ExpectWrapped', () => {
 });
 
 
-test('Test_GetSetItineraryResultPayload_TestWithItinerary_ExpectPayload', () => {
-   const original = ItineraryShape.toSetItineraryPayload;
-   const date = DATE_2026_06_15;
-   ItineraryShape.toSetItineraryPayload = (itinerary) => ({ date: itinerary.date });
-
-   using cleanup = deferCleanup(() => {
-      ItineraryShape.toSetItineraryPayload = original;
-   });
-
-   const payload = ItineraryServiceSaveConfirmer.getSetItineraryResultPayload({
-      itinerary: { date },
-   });
-
-   assert.equal(payload.date, date);
-});
-
-
-test('Test_GetSetItineraryResultPayload_TestEmpty_ExpectEmptyObject', () => {
-   const original = ItineraryShape.toSetItineraryPayload;
-   ItineraryShape.toSetItineraryPayload = (itinerary) => ({ date: itinerary.date });
-
-   using cleanup = deferCleanup(() => {
-      ItineraryShape.toSetItineraryPayload = original;
-   });
-
-   const payload = ItineraryServiceSaveConfirmer.getSetItineraryResultPayload({});
-
-   assert.deepEqual(payload, {});
-});
-
-
 test('Test_RequestSetItineraryConfirmation_TestConfirm_ExpectConfirmedResult', async () => {
    const originalRequest = ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations;
    const originalCancelled = ItineraryConfirmationResult.createItineraryConfirmationCancelledResult;
@@ -275,11 +243,9 @@ test('Test_RequestSetItineraryWithConfirmations_TestConflictPath_ExpectConfirmat
    const originalRequest = ItineraryClient.setItineraryRequest;
    const originalShow = ScheduleTimeConflictFragment.showScheduleTimeConflictConfirmation;
    const originalApply = WildEncounterConflictResolver.applyConflictSelectionToItineraryDraft;
-   const originalPayload = ItineraryServiceSaveConfirmer.getSetItineraryResultPayload;
    const restore = _stubErrorTypeChecks('conflict');
    const originalConfirm = ItineraryServiceSaveConfirmer.requestSetItineraryConfirmation;
    const date = DATE_2026_06_15;
-   const species = 'Lion';
    let shown = null;
    let confirmCalls = 0;
    ItineraryClient.setItineraryRequest = async (payload) => {
@@ -289,7 +255,7 @@ test('Test_RequestSetItineraryWithConfirmations_TestConflictPath_ExpectConfirmat
       return {
          errorType: 'conflict',
          issues: [{ type: 'conflict' }],
-         itinerary: { animals: [{ species }], attractions: [] },
+         itinerary: { animals: [], attractions: [] },
       };
    };
    ScheduleTimeConflictFragment.showScheduleTimeConflictConfirmation = (args) => {
@@ -299,10 +265,6 @@ test('Test_RequestSetItineraryWithConfirmations_TestConflictPath_ExpectConfirmat
    WildEncounterConflictResolver.applyConflictSelectionToItineraryDraft = () => ({
       guardiansTalks: [{ name: 'Talk' }],
       wildEncounters: [{ name: 'Encounter' }],
-   });
-   ItineraryServiceSaveConfirmer.getSetItineraryResultPayload = () => ({
-      animals: [{ species }],
-      attractions: [],
    });
    ItineraryServiceSaveConfirmer.requestSetItineraryConfirmation = async (options) => {
       confirmCalls += 1;
@@ -322,7 +284,6 @@ test('Test_RequestSetItineraryWithConfirmations_TestConflictPath_ExpectConfirmat
       ItineraryClient.setItineraryRequest = originalRequest;
       ScheduleTimeConflictFragment.showScheduleTimeConflictConfirmation = originalShow;
       WildEncounterConflictResolver.applyConflictSelectionToItineraryDraft = originalApply;
-      ItineraryServiceSaveConfirmer.getSetItineraryResultPayload = originalPayload;
       ItineraryServiceSaveConfirmer.requestSetItineraryConfirmation = originalConfirm;
       restore();
    });
@@ -335,6 +296,53 @@ test('Test_RequestSetItineraryWithConfirmations_TestConflictPath_ExpectConfirmat
    assert.equal(confirmCalls, 1);
    assert.equal(result.result.errorType, 'success');
    assert.ok(shown);
+});
+
+
+test('Test_RequestSetItineraryWithConfirmations_TestConflictResolved_ExpectSubmittedAnimalsAndAttractionsKept', async () => {
+   const originalRequest = ItineraryClient.setItineraryRequest;
+   const originalShow = ScheduleTimeConflictFragment.showScheduleTimeConflictConfirmation;
+   const restore = _stubErrorTypeChecks('conflict');
+   const animals = [{ species: 'Lion' }, { species: 'Tiger' }];
+   const attractions = ['Greenhouse'];
+   const transportations = [{ name: 'Zoomobile' }];
+   const requests = [];
+   ItineraryClient.setItineraryRequest = async (payload) => {
+      requests.push(payload);
+      if (payload.overridingConflictingGuardiansTalks) {
+         return { errorType: 'success', itinerary: {} };
+      }
+      return {
+         errorType: 'conflict',
+         issues: [{ items: [{ name: 'Talk' }, { name: 'Encounter' }] }],
+         itinerary: { animals: [], attractions: [], transportations: [] },
+      };
+   };
+   ScheduleTimeConflictFragment.showScheduleTimeConflictConfirmation = ({ onConfirm }) => {
+      void onConfirm([{ name: 'Encounter' }]);
+   };
+
+   using cleanup = deferCleanup(() => {
+      ItineraryClient.setItineraryRequest = originalRequest;
+      ScheduleTimeConflictFragment.showScheduleTimeConflictConfirmation = originalShow;
+      restore();
+   });
+
+   const result = await ItineraryServiceSaveConfirmer.requestSetItineraryWithConfirmations({
+      animals,
+      attractions,
+      transportations,
+      guardiansTalks: [{ name: 'Talk' }],
+      wildEncounters: ['Encounter'],
+   });
+
+   assert.equal(requests.length, 2);
+   assert.deepEqual(requests[Position.SECOND].animals, animals);
+   assert.deepEqual(requests[Position.SECOND].attractions, attractions);
+   assert.deepEqual(requests[Position.SECOND].transportations, transportations);
+   assert.deepEqual(requests[Position.SECOND].guardiansTalks, []);
+   assert.deepEqual(requests[Position.SECOND].wildEncounters, ['Encounter']);
+   assert.equal(result.result.errorType, 'success');
 });
 
 
