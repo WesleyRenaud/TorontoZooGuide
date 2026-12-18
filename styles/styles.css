@@ -6382,13 +6382,13 @@ html.animals-page body {
 
 .console-operations-primary-btn {
    border: none;
-   background: var(--color-brand-primary);
+   background: var(--color-brand-primary-dark);
    color: var(--color-white);
    box-shadow: 0 3px 7px #0000002e;
 }
 
 .console-operations-primary-btn:hover {
-   background: var(--color-brand-primary-dark);
+   background: var(--color-brand-primary-darker);
    transform: translateY(-0.5px);
 }
 
@@ -6527,7 +6527,7 @@ html.animals-page body {
 }
 
 .console-overlap-dialog-action {
-   background: var(--color-brand-primary);
+   background: var(--color-brand-primary-dark);
    color: var(--color-white);
    border: none;
    box-shadow: 0 2.5px 5.5px #0000002e;
@@ -6543,7 +6543,7 @@ html.animals-page body {
 }
 
 .console-overlap-dialog-action:hover {
-   background: var(--color-brand-primary-dark);
+   background: var(--color-brand-primary-darker);
 }
 
 /* ============================================================
@@ -6600,7 +6600,7 @@ html.animals-page body {
    padding: 5px 6.5px;
    font-size: 0.6em;
    font-weight: 600;
-   color: #14230a8c;
+   color: #14230aa3;
 }
 
 .console-operations-radio-group {
