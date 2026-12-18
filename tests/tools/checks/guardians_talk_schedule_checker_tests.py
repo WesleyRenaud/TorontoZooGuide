@@ -10,9 +10,11 @@ from typing import NamedTuple
 from api_test_support.test_places import TestPlaces
 import pytest
 
+from api.app_string_provider import AppStringProvider
 from api.shared.date_values import DateValues
 from tools.checks.animal_detail_image import AnimalDetailImage
 from tools.checks.check_email_renderer import CheckEmailRenderer
+from tools.checks.check_exit_code import CheckExitCode
 from tools.checks.check_report import CheckReport
 from tools.checks.check_report_parser import CheckReportParser
 from tools.checks.guardians_talk_comparison import GuardiansTalkComparison
@@ -320,12 +322,12 @@ def Test_ParseHeading_TestJanuaryAfterDecember_ExpectNextYear() -> None:
    assert parsed == date( today.year + 1, 1, 2 )
 
 
-def Test_ParseHeading_TestDecemberBeforeJanuary_ExpectThisYear() -> None:
+def Test_ParseHeading_TestDecemberBeforeJanuary_ExpectPreviousYear() -> None:
    today = date( 2027, 1, 2 )
 
    parsed = GuardiansTalkComparison.parse_heading( 'Wednesday, December 30', today )
 
-   assert parsed == date( today.year, 12, 30 )
+   assert parsed == date( today.year - 1, 12, 30 )
 
 
 def Test_CheckSchedules_TestClosedToday_ExpectTodayFixed(
@@ -843,3 +845,20 @@ def Test_CheckSchedules_TestAppWindowPastWebsite_ExpectWindowFixed(
    html = _email( output, result )
    assert CheckReport.text( 'checks.setScheduleFor' ) in html
    assert CheckReport.text( 'checks.websiteDatesCompared' ) not in html
+
+
+def Test_CheckSchedules_TestPageWithoutSchedule_ExpectMessageAndExitCode2(
+      tmp_path: Path,
+      capsys: pytest.CaptureFixture[ str ],
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   database = tmp_path / 'animals.db'
+   _write_database( database, [ CatalogListing( TALK, LOCATION ) ], [] )
+   _install_page( monkeypatch, '<html><body>Object moved</body></html>' )
+
+   with pytest.raises( SystemExit ) as exit_info:
+      CHECKER.check_schedules( database, TODAY )
+
+   assert exit_info.value.code == CheckExitCode.COULD_NOT_FINISH
+   assert capsys.readouterr().err == AppStringProvider.format(
+      'checks.couldNotReadGuardiansTalkPage',
+   ) + '\n'

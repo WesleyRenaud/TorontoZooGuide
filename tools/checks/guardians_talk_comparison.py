@@ -4,6 +4,7 @@ from datetime import date
 import json
 from pathlib import Path
 import re
+import sys
 
 from .animal_detail_image import AnimalDetailImage
 from api.app_string_provider import AppStringProvider
@@ -21,6 +22,7 @@ from api.models.guardians_talk_linked_animal import GuardiansTalkLinkedAnimal
 from api.request_connection_provider import RequestConnectionProvider
 from api.shared.calendar_dates import CalendarDates
 from api.shared.date_values import DateValues
+from .check_exit_code import CheckExitCode
 from .check_report import CheckReport
 from .date_patterns import DatePatterns
 from .exhibit_name import ExhibitName
@@ -40,7 +42,7 @@ from .week_schedule import WeekSchedule
 
 
 class GuardiansTalkComparison():
-   PAGE = 'MeetTheGuardians'
+   PAGE = 'meettheguardians'
    PROGRAMME_MARKER = '<div class="programme-schedule">'
    SECTION_SPLIT_RE = re.compile( r'(?is)<div class="cstrong">' )
    TALK_NAME_RE = re.compile( r'(?is)<div class="aname">(.*?)</div>' )
@@ -416,10 +418,16 @@ class GuardiansTalkComparison():
    @classmethod
    def prepare( cls, database: Path, today: date ) -> GuardiansTalkCheck:
       loaded = cls.load_talks( database )
-      programme = cls.parse_programme(
-         WebsitePage.fetch_text( WebsitePage.url( cls.PAGE ) ),
-         today,
-      )
+      page_html = WebsitePage.fetch_text( WebsitePage.url( cls.PAGE ) )
+
+      if cls.PROGRAMME_MARKER not in page_html:
+         print(
+            AppStringProvider.format( 'checks.couldNotReadGuardiansTalkPage' ),
+            file=sys.stderr,
+         )
+         raise SystemExit( CheckExitCode.COULD_NOT_FINISH )
+
+      programme = cls.parse_programme( page_html, today )
       compared_dates = [
          scheduled_date
          for scheduled_date in programme.dates

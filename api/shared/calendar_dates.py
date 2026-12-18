@@ -69,12 +69,15 @@ class CalendarDates:
 
    @staticmethod
    def resolve_month_day( month: int, day: int, today: date ) -> date:
-      this_year = date( today.year, month, day )
+      candidates = [
+         date( year, month, day )
+         for year in ( today.year - 1, today.year, today.year + 1 )
+      ]
 
-      if this_year < today:
-         return this_year.replace( year=today.year + 1 )
-
-      return this_year
+      return min(
+         candidates,
+         key=lambda candidate: abs( ( candidate - today ).days ),
+      )
 
 
    @staticmethod
