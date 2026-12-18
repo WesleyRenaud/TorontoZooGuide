@@ -271,6 +271,7 @@ export class ConsoleOperationRefsCollector {
             operationName: 'transportationStationClosed',
             includeDateRange: true,
             fieldSuffixes: {
+               transportationEl: 'Transportation',
                transportationStationEl: 'TransportationStation',
                messageEl: 'Message',
             },
@@ -278,6 +279,7 @@ export class ConsoleOperationRefsCollector {
          stationOpen: {
             operationName: 'transportationStationOpen',
             fieldSuffixes: {
+               transportationEl: 'Transportation',
                transportationStationEl: 'TransportationStation',
             },
          },
@@ -285,6 +287,7 @@ export class ConsoleOperationRefsCollector {
             operationName: 'transportationRoute',
             includeDateRange: true,
             fieldSuffixes: {
+               transportationEl: 'Transportation',
                summerRouteEl: 'Summer',
                winterRouteEl: 'Winter',
             },

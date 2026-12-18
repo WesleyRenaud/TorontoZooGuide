@@ -30,6 +30,7 @@ test('Test_CreateTransportationStationOpenPanel_TestDefault_ExpectPanel', () => 
    assert.equal(panelEl.id, 'transportationStationOpenPanel');
    assert.equal(panelEl.className, 'console-operations-panel');
    assert.ok(panelEl.textContent.includes(Strings.panelTitles.transportationStationOpen));
+   assert.ok(_findById(panelEl, 'transportationStationOpenTransportation'));
    assert.ok(_findById(panelEl, 'transportationStationOpenTransportationStation'));
    assert.ok(_findById(panelEl, 'submitTransportationStationOpen'));
    assert.ok(_findById(panelEl, 'transportationStationOpenStatus'));

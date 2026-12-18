@@ -11,6 +11,7 @@ from api.models.transportation import Transportation
 class StubTransportationCoordinator():
    instances: list[ StubTransportationCoordinator ] = []
    default_success: bool = True
+   transportation_names: list[ str ]
    transportations: list[ Transportation ]
    transportation_routes: list[ dict[ str, object ] ]
    transportation_route: ActiveTransportationRoute
@@ -23,11 +24,13 @@ class StubTransportationCoordinator():
    def __init__(
          self,
          *,
+         transportation_names: list[ str ] | None = None,
          transportations: list[ Transportation ],
          transportation_routes: list[ dict[ str, object ] ],
          transportation_route: ActiveTransportationRoute,
          transportation_station_names: list[ str ],
          closed_transportation_station_names: list[ str ] ) -> None:
+      self.transportation_names = transportation_names if transportation_names is not None else [ transportation.name for transportation in transportations ]
       self.transportations = transportations
       self.transportation_routes = transportation_routes
       self.transportation_route = transportation_route
@@ -40,6 +43,11 @@ class StubTransportationCoordinator():
 
    def close( self ) -> None:
       self.closed = True
+
+
+   def get_transportation_names( self ) -> list[ str ]:
+      self.calls.append( CoordinatorCall( 'get_transportation_names', {} ) )
+      return list( self.transportation_names )
 
 
    def get_transportations(
@@ -101,8 +109,13 @@ class StubTransportationCoordinator():
       return list( self.transportation_station_names )
 
 
-   def get_closed_transportation_station_options( self ) -> list[ str ]:
-      self.calls.append( CoordinatorCall( 'get_closed_transportation_station_options', {} ) )
+   def get_closed_transportation_station_options(
+         self,
+         *,
+         transportation: str ) -> list[ str ]:
+      self.calls.append(
+         CoordinatorCall( 'get_closed_transportation_station_options', { 'transportation': transportation } )
+      )
       return list( self.closed_transportation_station_names )
 
 

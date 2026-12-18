@@ -137,16 +137,33 @@ export class ConsoleOptionsLoader {
       });
    }
 
-   static async loadTransportationStations() {
+   static async loadTransportations() {
       return ConsoleOptionsLoaderHelper.loadCachedOptions({
-         cacheKey: 'transportationStations',
-         fetchOptions: ConsoleOperationsClient.getTransportationStationNameOptions,
-         resultKey: 'transportation_stations',
+         cacheKey: 'transportations',
+         fetchOptions: ConsoleOperationsClient.getTransportationNameOptions,
+         resultKey: 'transportations',
       });
    }
 
-   static async loadClosedTransportationStations() {
-      const result = await ConsoleOperationsClient.getClosedTransportationStationOptions();
+   static async loadTransportationStations(transportation) {
+      const payload = {};
+
+      if (transportation) {
+         payload.transportation = transportation;
+      }
+
+      const result = await ConsoleOperationsClient.getTransportationStationNameOptions(payload);
+      return result.transportation_stations;
+   }
+
+   static async loadClosedTransportationStations(transportation) {
+      const payload = {};
+
+      if (transportation) {
+         payload.transportation = transportation;
+      }
+
+      const result = await ConsoleOperationsClient.getClosedTransportationStationOptions(payload);
       return result.transportation_stations;
    }
 

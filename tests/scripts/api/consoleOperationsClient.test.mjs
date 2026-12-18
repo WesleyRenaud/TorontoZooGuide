@@ -115,6 +115,17 @@ test('Test_GetAttractionNameOptions_TestNoArgs_ExpectPosted', async () => {
 });
 
 
+test('Test_GetTransportationNameOptions_TestNoArgs_ExpectPosted', async () => {
+   const url = '/get-transportation-names';
+   const payload = {};
+   _echoPostJson();
+
+   const result = await ConsoleOperationsClient.getTransportationNameOptions();
+
+   assert.deepEqual(result, { ok: true, url, payload });
+});
+
+
 test('Test_GetTransportationStationNameOptions_TestNoArgs_ExpectPosted', async () => {
    const url = '/get-transportation-station-names';
    const payload = {};
@@ -126,12 +137,34 @@ test('Test_GetTransportationStationNameOptions_TestNoArgs_ExpectPosted', async (
 });
 
 
+test('Test_GetTransportationStationNameOptions_TestPayload_ExpectPosted', async () => {
+   const url = '/get-transportation-station-names';
+   const payload = { transportation: 'Zoomobile' };
+   _echoPostJson();
+
+   const result = await ConsoleOperationsClient.getTransportationStationNameOptions(payload);
+
+   assert.deepEqual(result, { ok: true, url, payload });
+});
+
+
 test('Test_GetClosedTransportationStationOptions_TestNoArgs_ExpectPosted', async () => {
    const url = '/get-closed-transportation-station-options';
    const payload = {};
    _echoPostJson();
 
    const result = await ConsoleOperationsClient.getClosedTransportationStationOptions();
+
+   assert.deepEqual(result, { ok: true, url, payload });
+});
+
+
+test('Test_GetClosedTransportationStationOptions_TestPayload_ExpectPosted', async () => {
+   const url = '/get-closed-transportation-station-options';
+   const payload = { transportation: 'Zoomobile' };
+   _echoPostJson();
+
+   const result = await ConsoleOperationsClient.getClosedTransportationStationOptions(payload);
 
    assert.deepEqual(result, { ok: true, url, payload });
 });

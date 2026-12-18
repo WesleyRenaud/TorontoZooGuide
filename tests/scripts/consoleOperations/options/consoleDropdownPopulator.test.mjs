@@ -223,6 +223,28 @@ test('Test_PopulateAttractionDropdown_TestEntities_ExpectPlaceholder', () => {
 });
 
 
+test('Test_PopulateTransportationDropdown_TestEntities_ExpectPlaceholder', () => {
+   const name = 'Zoomobile';
+   const items = [{ name }];
+   const selectEl = _select();
+   const original = ConsoleDropdownOptionBuilder.populateNamedDropdown;
+   let captured;
+   ConsoleDropdownOptionBuilder.populateNamedDropdown = (el, namedItems, emptyOptionLabel) => {
+      captured = { el, namedItems, emptyOptionLabel };
+   };
+
+   using cleanup = deferCleanup(() => {
+      ConsoleDropdownOptionBuilder.populateNamedDropdown = original;
+   });
+
+   ConsoleDropdownPopulator.populateTransportationDropdown(selectEl, items);
+
+   assert.equal(captured.el, selectEl);
+   assert.deepEqual(captured.namedItems, items);
+   assert.equal(captured.emptyOptionLabel, Strings.placeholders.transportation);
+});
+
+
 test('Test_PopulateTransportationStationDropdown_TestEntities_ExpectPlaceholder', () => {
    const name = 'Station';
    const items = [{ name }];

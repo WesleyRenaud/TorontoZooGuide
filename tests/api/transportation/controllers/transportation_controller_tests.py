@@ -83,6 +83,19 @@ def stub_transportation_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubTr
    return stub
 
 
+def Test_GetTransportationNames_TestHttpRequest_ExpectReturnsTransportationNames(
+      stub_transportation_coordinator: StubTransportationCoordinator ) -> None:
+   handler = make_handler( '/get-transportation-names', {} )
+
+   server.HttpRequestHandler.do_POST( handler )
+
+   assert handler.statuses == [ 200 ]
+   assert response_json( handler ) == {
+      'transportations': [ TransportationName.ZOOMOBILE ],
+   }
+   assert stub_transportation_coordinator.calls == [ ( 'get_transportation_names', {} ) ]
+
+
 def Test_GetTransportations_TestHttpRequest_ExpectMapsVisitDateAndReturnsTransportations(
       stub_transportation_coordinator: StubTransportationCoordinator ) -> None:
    transportation = _sample_transportation()
@@ -173,7 +186,9 @@ def Test_GetClosedTransportationStationOptions_TestDirectCall_ExpectWritesStatio
    assert handler.json_response() == {
       'transportation_stations': [ STATION_NAME ],
    }
-   assert stub_transportation_coordinator.calls == [ ( 'get_closed_transportation_station_options', {} ) ]
+   assert stub_transportation_coordinator.calls == [
+      ( 'get_closed_transportation_station_options', { 'transportation': TransportationName.ZOOMOBILE } ),
+   ]
 
 
 def Test_GetClosedTransportationStationOptions_TestHttpRequest_ExpectWritesStationsFromCoordinator(
@@ -186,7 +201,27 @@ def Test_GetClosedTransportationStationOptions_TestHttpRequest_ExpectWritesStati
    assert response_json( handler ) == {
       'transportation_stations': [ STATION_NAME ],
    }
-   assert stub_transportation_coordinator.calls == [ ( 'get_closed_transportation_station_options', {} ) ]
+   assert stub_transportation_coordinator.calls == [
+      ( 'get_closed_transportation_station_options', { 'transportation': TransportationName.ZOOMOBILE } ),
+   ]
+
+
+def Test_GetClosedTransportationStationOptions_TestExplicitTransportation_ExpectPassesTransportation(
+      stub_transportation_coordinator: StubTransportationCoordinator ) -> None:
+   handler = make_handler(
+      '/get-closed-transportation-station-options',
+      { 'transportation': 'Shuttle' },
+   )
+
+   server.HttpRequestHandler.do_POST( handler )
+
+   assert handler.statuses == [ 200 ]
+   assert response_json( handler ) == {
+      'transportation_stations': [ STATION_NAME ],
+   }
+   assert stub_transportation_coordinator.calls == [
+      ( 'get_closed_transportation_station_options', { 'transportation': 'Shuttle' } ),
+   ]
 
 
 def Test_SetTransportationStationClosed_TestHttpRequest_ExpectMapsPayloadAndSuccessResponse(

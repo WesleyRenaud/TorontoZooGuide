@@ -56,6 +56,10 @@ export class ConsoleDropdownPopulator {
       ConsoleDropdownOptionBuilder.populateNamedDropdown(selectEl, attractions, Strings.placeholders.attraction);
    }
 
+   static populateTransportationDropdown(selectEl, transportations) {
+      ConsoleDropdownOptionBuilder.populateNamedDropdown(selectEl, transportations, Strings.placeholders.transportation);
+   }
+
    static populateTransportationStationDropdown(selectEl, transportationStations) {
       ConsoleDropdownOptionBuilder.populateNamedDropdown(selectEl, transportationStations, Strings.placeholders.transportationStation);
    }

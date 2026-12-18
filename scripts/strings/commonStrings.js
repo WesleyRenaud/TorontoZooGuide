@@ -65,6 +65,7 @@ export class CommonStrings {
       restrooms: 'restrooms',
       wildEncounter: 'Wild Encounter',
       transportation: 'Transportation',
+      transportations: 'transportations',
       transportationStation: 'Transportation Station',
       transportationStations: 'transportation stations',
    };

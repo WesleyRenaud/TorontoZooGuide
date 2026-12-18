@@ -9,6 +9,15 @@ from ...shared.enums.transportation_name import TransportationName
 
 class TransportationController():
    @staticmethod
+   def get_transportation_names( handler: JsonRequestHandler ) -> None:
+      transportations = TransportationCoordinator.get_transportation_names()
+
+      handler._write_json( {
+         'transportations': transportations,
+      } )
+
+
+   @staticmethod
    def get_transportations( handler: JsonRequestHandler ) -> None:
       data = handler._read_json_body()
 
@@ -62,7 +71,10 @@ class TransportationController():
 
    @staticmethod
    def get_closed_transportation_station_options( handler: JsonRequestHandler ) -> None:
-      transportation_stations = TransportationCoordinator.get_closed_transportation_station_options()
+      data = handler._read_json_body()
+      transportation = data.get( 'transportation' ) or TransportationName.ZOOMOBILE
+      transportation_stations = TransportationCoordinator.get_closed_transportation_station_options(
+         transportation=transportation )
 
       handler._write_json( {
          'transportation_stations': transportation_stations,

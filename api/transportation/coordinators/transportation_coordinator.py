@@ -28,6 +28,12 @@ from ...types import Types
 
 class TransportationCoordinator():
    @classmethod
+   def get_transportation_names( cls ) -> list[ str ]:
+      return TransportationProvider.fetch_transportation_names(
+         RequestConnectionProvider.get() )
+
+
+   @classmethod
    def get_transportations(
          cls,
          day: Types.VisitDay,

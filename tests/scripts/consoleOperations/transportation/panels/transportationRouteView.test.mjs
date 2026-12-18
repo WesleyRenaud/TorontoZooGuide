@@ -30,6 +30,7 @@ test('Test_CreateTransportationRoutePanel_TestDefault_ExpectPanel', () => {
    assert.equal(panelEl.id, 'transportationRoutePanel');
    assert.equal(panelEl.className, 'console-operations-panel');
    assert.ok(panelEl.textContent.includes(Strings.panelTitles.transportationRoute));
+   assert.ok(_findById(panelEl, 'transportationRouteTransportation'));
    assert.ok(_findById(panelEl, 'transportationRouteSummer'));
    assert.ok(_findById(panelEl, 'transportationRouteWinter'));
    assert.ok(_findById(panelEl, 'transportationRouteStartDate'));
