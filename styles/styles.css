@@ -6693,3 +6693,68 @@ html.animals-page body {
       0 0 0 0.75px #ffffff8c,
       0 2px 4.5px #0000002e;
 }
+
+/* ============================================================
+   CONSOLE OPERATIONS PAGE — NARROW / ZOOMED REFLOW
+============================================================ */
+
+@media (max-width: 48rem) {
+   html.console-operations-page,
+   html.console-operations-page body {
+      height: auto;
+      overflow: visible;
+   }
+
+   body > .console-operations-page {
+      width: 100%;
+      height: auto;
+      min-height: 100dvh;
+      overflow: visible;
+      zoom: 1;
+   }
+
+   .console-operations-page .top-bar {
+      position: static;
+      height: auto;
+      min-height: 2.75rem;
+      padding: 0.5rem;
+   }
+
+   .console-operations-page .top-bar-title {
+      font-size: 0.875rem;
+      line-height: 1.3;
+   }
+
+   .console-operations-page .top-bar-logo {
+      height: 1.25rem;
+   }
+
+   .console-operations-page main {
+      flex-direction: column;
+      padding-top: 0;
+      overflow: visible;
+   }
+
+   .console-operations-page main img.side-image.right {
+      display: none;
+   }
+
+   .console-operations-page .side-panel.left {
+      flex: 0 0 auto;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      box-sizing: border-box;
+   }
+
+   .console-operations-page .side-panel-body {
+      height: auto;
+      overflow: visible;
+   }
+
+   .console-operations-page .console-operations-workspace {
+      width: 100%;
+      overflow: visible;
+      box-sizing: border-box;
+   }
+}
