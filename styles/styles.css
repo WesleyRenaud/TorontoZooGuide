@@ -72,8 +72,7 @@ html.console-operations-page body {
    overscroll-behavior: none;
 }
 
-body > .home-page,
-body > .console-operations-page {
+body > .home-page {
    position: relative;
    display: flex;
    flex-direction: column;
@@ -85,6 +84,16 @@ body > .console-operations-page {
       fitted design (no scrollbars). Fluid reflow for browser zoom-in
       is a separate pass. */
    zoom: var(--layout-fit);
+}
+
+body > .console-operations-page {
+   position: relative;
+   display: flex;
+   flex-direction: column;
+   width: 100%;
+   height: 100%;
+   min-height: 0;
+   overflow: hidden;
 }
 
 .home-page main, .console-operations-page main {
@@ -6448,13 +6457,6 @@ html.animals-page body {
    border: 0.75px solid #5e960047;
    background: #fcf8ecfc;
    box-shadow: 0 6.5px 22.5px #00000057;
-   zoom: var(--layout-fit);
-}
-
-@media (max-width: 1390px), (max-height: 743px) {
-   .console-overlap-dialog-card {
-      zoom: 1;
-   }
 }
 
 .console-overlap-dialog-header {
@@ -6698,6 +6700,12 @@ html.animals-page body {
    CONSOLE OPERATIONS PAGE — NARROW / ZOOMED REFLOW
 ============================================================ */
 
+@media (max-width: 64rem) {
+   .console-operations-page main img.side-image.right {
+      display: none;
+   }
+}
+
 @media (max-width: 48rem) {
    html.console-operations-page,
    html.console-operations-page body {
@@ -6710,7 +6718,6 @@ html.animals-page body {
       height: auto;
       min-height: 100dvh;
       overflow: visible;
-      zoom: 1;
    }
 
    .console-operations-page .top-bar {
@@ -6733,10 +6740,6 @@ html.animals-page body {
       flex-direction: column;
       padding-top: 0;
       overflow: visible;
-   }
-
-   .console-operations-page main img.side-image.right {
-      display: none;
    }
 
    .console-operations-page .side-panel.left {
