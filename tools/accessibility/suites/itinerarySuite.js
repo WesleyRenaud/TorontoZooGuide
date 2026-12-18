@@ -9,6 +9,7 @@ import { ItineraryErrorType } from '../../../scripts/shared/enums/itineraryError
 import { ItinerarySaveIssueItemType } from '../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
 import { AccessibilityStrings } from '../../../scripts/strings/accessibilityStrings.js';
 import { FormatString } from '../../../scripts/strings/formatString.js';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
 export class ItinerarySuite {
    static PAGE_NAME = 'itinerary.html';
@@ -43,6 +44,29 @@ export class ItinerarySuite {
       });
 
       return response.json();
+   }
+
+   static hasSavedItinerary(liveItinerary) {
+      if (!liveItinerary.itinerary) {
+         return false;
+      }
+
+      return Boolean(liveItinerary.itinerary.date);
+   }
+
+   static buildFutureDatedItineraryResponse(liveItinerary) {
+      const tomorrow = VisitDateValidator.addLocalCalendarDays(VisitDateValidator.getToday(), 1);
+
+      return {
+         status: 200,
+         body: {
+            ...liveItinerary,
+            itinerary: {
+               ...liveItinerary.itinerary,
+               date: VisitDateValidator.toISODate(tomorrow),
+            },
+         },
+      };
    }
 
    static buildGuardiansTalkConflictItem(itinerary) {
@@ -118,9 +142,15 @@ export class ItinerarySuite {
       const liveItinerary = await ItinerarySuite.fetchLiveItinerary(baseUrl);
 
       page.setDefaultTimeout(10000);
-      await AccessibilityServer.installWriteGuard(page, {
+      const customRoutes = {
          '/set-itinerary': async () => ItinerarySuite.buildConflictResponse(liveItinerary.itinerary),
-      });
+      };
+
+      if (!ItinerarySuite.hasSavedItinerary(liveItinerary)) {
+         customRoutes['/get-itinerary'] = async () => ItinerarySuite.buildFutureDatedItineraryResponse(liveItinerary);
+      }
+
+      await AccessibilityServer.installWriteGuard(page, customRoutes);
       await page.goto(`${baseUrl}/itinerary.html`, { waitUntil: 'networkidle' });
       await page.waitForSelector(ItinerarySuite.FLOW_SELECTOR, { timeout: 15000 });
       await page.waitForTimeout(300);

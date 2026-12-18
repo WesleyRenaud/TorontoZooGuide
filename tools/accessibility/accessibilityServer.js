@@ -64,11 +64,6 @@ export class AccessibilityServer {
          const request = route.request();
          const url = new URL(request.url());
 
-         if (!AccessibilityServer.isMutatingRequest(request.method(), url.pathname)) {
-            await route.continue();
-            return;
-         }
-
          if (customRoutes && Object.prototype.hasOwnProperty.call(customRoutes, url.pathname)) {
             const handler = customRoutes[url.pathname];
             const response = await handler(request);
@@ -78,6 +73,11 @@ export class AccessibilityServer {
                contentType: 'application/json',
                body: JSON.stringify(response.body),
             });
+            return;
+         }
+
+         if (!AccessibilityServer.isMutatingRequest(request.method(), url.pathname)) {
+            await route.continue();
             return;
          }
 
