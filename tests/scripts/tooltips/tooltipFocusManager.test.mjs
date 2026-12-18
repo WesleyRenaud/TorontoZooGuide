@@ -240,16 +240,16 @@ test('Test_CreateTooltipFocusManager_TestShiftTabOnFirst_ExpectOpenerFocused', (
 });
 
 
-test('Test_CreateTooltipFocusManager_TestTabOnLast_ExpectOpenerThenNativeTab', () => {
+test('Test_CreateTooltipFocusManager_TestTabOnLast_ExpectNativeTab', () => {
    const tree = _createTooltipTree();
-   const { manager, opener } = _createManager(tree.tooltipEl);
+   const { manager } = _createManager(tree.tooltipEl);
    document.activeElement = tree.closeButton;
    const event = _tabEvent();
 
    manager.handleTab(event);
 
    assert.equal(event.defaultPrevented, false);
-   assert.equal(document.activeElement, opener);
+   assert.equal(document.activeElement, tree.closeButton);
 });
 
 
@@ -465,16 +465,16 @@ test('Test_CreateTooltipFocusManager_TestTabInMiddleWithBanner_ExpectNativeTab',
    assert.equal(event.defaultPrevented, false);
    assert.equal(document.activeElement, tree.firstLink);
 });
-test('Test_CreateTooltipFocusManager_TestTabOnBanner_ExpectOpenerThenNativeTab', () => {
+test('Test_CreateTooltipFocusManager_TestTabOnBanner_ExpectNativeTab', () => {
    const tree = _createTooltipTree();
-   const { manager, opener, bannerCloseButton } = _createBannerManager(tree.tooltipEl);
+   const { manager, bannerCloseButton } = _createBannerManager(tree.tooltipEl);
    document.activeElement = bannerCloseButton;
    const event = _tabEvent();
 
    manager.handleTab(event);
 
    assert.equal(event.defaultPrevented, false);
-   assert.equal(document.activeElement, opener);
+   assert.equal(document.activeElement, bannerCloseButton);
 });
 test('Test_CreateTooltipFocusManager_TestShiftTabOnBannerWithEmptyTooltip_ExpectTooltipFocused', () => {
    const tooltipEl = _trackFocus(document.createElement('div'));

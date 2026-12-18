@@ -200,7 +200,7 @@ export class TooltipFocusManager {
          const active = getActiveElement();
 
          if (isBannerElement(active)) {
-            handleBannerTab(event, opener, focusable);
+            handleBannerTab(event, focusable);
             return;
          }
 
@@ -224,15 +224,11 @@ export class TooltipFocusManager {
          if (bannerCloseButton) {
             event.preventDefault();
             TooltipFocusManager.focusElement(bannerCloseButton);
-            return;
          }
-
-         TooltipFocusManager.focusElement(opener);
       }
 
-      function handleBannerTab(event, opener, focusable) {
+      function handleBannerTab(event, focusable) {
          if (!event.shiftKey) {
-            TooltipFocusManager.focusElement(opener);
             return;
          }
 
