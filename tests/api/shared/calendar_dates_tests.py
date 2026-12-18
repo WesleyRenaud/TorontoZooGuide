@@ -125,8 +125,10 @@ def Test_MonthMidpoint_TestFebruary_ExpectFifteenth( year: int ) -> None:
    'month, day, today, expected',
    [
       ( 1, 2, date( 2026, 12, 28 ), date( 2027, 1, 2 ) ),
-      ( 12, 30, date( 2027, 1, 2 ), date( 2027, 12, 30 ) ),
+      ( 12, 30, date( 2027, 1, 2 ), date( 2026, 12, 30 ) ),
       ( 12, 28, date( 2026, 12, 28 ), date( 2026, 12, 28 ) ),
+      ( 12, 16, date( 2026, 12, 18 ), date( 2026, 12, 16 ) ),
+      ( 6, 1, date( 2026, 12, 18 ), date( 2027, 6, 1 ) ),
    ]
 )
 def Test_resolve_month_day(

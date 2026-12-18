@@ -92,7 +92,7 @@ class WebsitePage():
    @classmethod
    def fetch_bytes( cls, url: str ) -> bytes:
       result = cls.run_curl(
-         [ 'curl', '-fsS', '--max-time', '30', '-A', cls.USER_AGENT, url ],
+         [ 'curl', '-fsSL', '--max-time', '30', '-A', cls.USER_AGENT, url ],
          url,
       )
 
@@ -111,7 +111,7 @@ class WebsitePage():
          result = cls.run_curl(
             [
                'curl',
-               '-sS',
+               '-sSL',
                '--max-time',
                '30',
                '-A',
