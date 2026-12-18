@@ -36,6 +36,8 @@ export class ItinerarySuite {
 
    static CONFIRM_DIALOG_BUTTON_SELECTOR = '.tzg-popup.tzg-confirm [role="dialog"] button';
 
+   static STEP_WAIT_MS = 5000;
+
    static async fetchLiveItinerary(baseUrl) {
       const response = await fetch(`${baseUrl}/get-itinerary`, {
          method: 'POST',
@@ -188,6 +190,13 @@ export class ItinerarySuite {
       }
    }
 
+   static becomesVisible(locator) {
+      return locator.waitFor({
+         state: 'visible',
+         timeout: ItinerarySuite.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
    static async checkBuilderAndConflicts(page, results) {
       const editButton = page.locator(ItinerarySuite.EDIT_BUTTON_SELECTOR).first();
 
@@ -196,36 +205,36 @@ export class ItinerarySuite {
       }
 
       await editButton.click();
-      await page.waitForTimeout(300);
-      await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.itineraryBuilder, results);
 
       const nextButton = page.locator(ItinerarySuite.NEXT_BUTTON_SELECTOR).first();
 
-      if (await nextButton.count() > 0 && await nextButton.isVisible()) {
+      await ItinerarySuite.becomesVisible(nextButton);
+      await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.itineraryBuilder, results);
+
+      if (await nextButton.isVisible()) {
          await nextButton.click();
-         await page.waitForTimeout(250);
-         await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.itineraryBuilderStep2, results);
 
          const choiceBtn = page.locator(ItinerarySuite.REGION_CHOICE_SELECTOR).first();
 
-         if (await choiceBtn.count() > 0 && await choiceBtn.isVisible()) {
+         await ItinerarySuite.becomesVisible(choiceBtn);
+         await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.itineraryBuilderStep2, results);
+
+         if (await choiceBtn.isVisible()) {
             await choiceBtn.click();
-            await page.waitForTimeout(150);
          }
       }
 
       const finishBtn = page.locator(ItinerarySuite.FINISH_BUTTON_SELECTOR).first();
 
-      if (await finishBtn.count() > 0 && await finishBtn.isVisible()) {
+      if (await ItinerarySuite.becomesVisible(finishBtn)) {
          await finishBtn.click();
-         await page.waitForTimeout(350);
       }
 
       const noticePopup = page.locator(ItinerarySuite.NOTICE_POPUP_SELECTOR).first();
 
       results.checks += 1;
 
-      if (await noticePopup.count() === 0 || !(await noticePopup.isVisible())) {
+      if (!(await ItinerarySuite.becomesVisible(noticePopup))) {
          results.failures.push(
             FormatString.formatString(AccessibilityStrings.accessibility.messages.scheduleConflictsNoticeDidNotOpen, {
                pageName: ItinerarySuite.PAGE_NAME,
