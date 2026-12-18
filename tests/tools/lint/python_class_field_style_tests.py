@@ -1,0 +1,53 @@
+from __future__ import annotations
+
+import ast
+from pathlib import Path
+
+from api.app_string_provider import AppStringProvider
+from tools.lint.house_style_violation import HouseStyleViolation
+from tools.lint.python_class_field_style import PythonClassFieldStyle
+
+FILE_NAME = 'sample.py'
+UNDECLARED_FIELD = 'class A():\n   def __init__( self ) -> None:\n      self.x = 1\n      self.x = 2\n'
+DECLARED_FIELD = 'class A():\n   x: int\n\n\n   def __init__( self ) -> None:\n      self.x = 1\n'
+INHERITED_FIELD = 'class A():\n   X: int\n\n\nclass B( A ):\n   def m( self ) -> None:\n      self.X = 1\n'
+OUTSIDE_ASSIGNMENT = 'class A():\n   pass\n\n\nA.q = 3\n'
+
+
+def _check( tmp_path: Path, source: str ) -> list[ HouseStyleViolation ]:
+   path = tmp_path / FILE_NAME
+   path.write_text( source )
+   return PythonClassFieldStyle.check_file( path, ast.parse( source ) )
+
+
+def _define_before_assign( name: str ) -> str:
+   return AppStringProvider.format(
+      'lint.messages.defineBeforeAssign',
+      name=name )
+
+
+def Test_CheckFile_TestUndeclaredField_ExpectOneViolation( tmp_path: Path ) -> None:
+   violations = _check( tmp_path, UNDECLARED_FIELD )
+
+   assert [ ( v.line, v.column, v.message ) for v in violations ] == [
+      ( 3, 7, _define_before_assign( 'x' ) ),
+   ]
+
+
+def Test_CheckFile_TestDeclaredField_ExpectNoViolations( tmp_path: Path ) -> None:
+   assert _check( tmp_path, DECLARED_FIELD ) == []
+
+
+def Test_CheckFile_TestInheritedField_ExpectNoViolations( tmp_path: Path ) -> None:
+   assert _check( tmp_path, INHERITED_FIELD ) == []
+
+
+def Test_CheckFile_TestAssignmentOutsideMethod_ExpectViolation( tmp_path: Path ) -> None:
+   violations = _check( tmp_path, OUTSIDE_ASSIGNMENT )
+
+   assert [ ( v.line, v.column, v.message ) for v in violations ] == [
+      ( 5, 1, AppStringProvider.format(
+         'lint.messages.assignOutsideMethod',
+         owner='A',
+         name='q' ) ),
+   ]
