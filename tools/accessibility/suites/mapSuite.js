@@ -1,0 +1,352 @@
+import { AccessibilityConfig } from '../accessibilityConfig.js';
+import { AccessibilityServer } from '../accessibilityServer.js';
+import { AxeAuditor } from '../axeAuditor.js';
+import { KeyboardAuditor } from '../keyboardAuditor.js';
+import { ReflowAndZoomAuditor } from '../reflowAndZoomAuditor.js';
+import { MarkerTypeRendererFactory } from '../../../scripts/markers/markerTypeRendererFactory.js';
+import { AccessibilityStrings } from '../../../scripts/strings/accessibilityStrings.js';
+import { FormatString } from '../../../scripts/strings/formatString.js';
+
+export class MapSuite {
+   static PAGE_NAME = 'map.html';
+
+   static MARKER_SELECTOR = '.marker';
+
+   static TOOLTIP_SELECTOR = '#tooltip';
+
+   static OPEN_TOOLTIP_SELECTOR = '#tooltip:not([hidden])';
+
+   static DATE_INPUT_SELECTOR = '#mapDate';
+
+   static SEARCH_INPUT_SELECTOR = '#animalSearch';
+
+   static OFF_DISPLAY_TOGGLE_SELECTOR = '#includeOffDisplayAnimals';
+
+   static SEARCH_PREFIX_LENGTH = 2;
+
+   static TOOLTIP_DETAIL_TRIGGER_SELECTOR = '#tooltip .species-link, #tooltip a[href], #tooltip button';
+
+   static SPECIES_OVERLAY_SELECTOR = '#speciesOverlay';
+
+   static OPEN_CALENDAR_SELECTOR = '.flatpickr-calendar.open';
+
+   static async openPage(browser, baseUrl) {
+      const context = await browser.newContext({
+         viewport: AccessibilityConfig.VIEWPORTS.DESKTOP,
+      });
+      const page = await context.newPage();
+
+      page.setDefaultTimeout(10000);
+      await AccessibilityServer.installWriteGuard(page);
+      await page.goto(`${baseUrl}/map.html`, { waitUntil: 'networkidle' });
+      await page.waitForSelector(MapSuite.MARKER_SELECTOR, { timeout: 15000 });
+
+      return { context, page };
+   }
+
+   static async isTooltipOpen(page) {
+      return page.evaluate(tooltipSelector => {
+         const tooltip = globalThis.document.querySelector(tooltipSelector);
+
+         if (!tooltip) {
+            return false;
+         }
+
+         const style = globalThis.getComputedStyle(tooltip);
+
+         return !tooltip.hidden && style.display !== 'none';
+      }, MapSuite.TOOLTIP_SELECTOR);
+   }
+
+   static async checkPinPopupFlows(page, results) {
+      const pinHandles = await page.evaluate(markerSelector => {
+         const markers = Array.from(globalThis.document.querySelectorAll(markerSelector));
+         let singleIdx = -1;
+         let multiIdx = -1;
+
+         markers.forEach((marker, idx) => {
+            const text = String(marker.textContent).trim();
+
+            if (multiIdx === -1 && /^\d+$/.test(text) && Number(text) > 1) {
+               multiIdx = idx;
+            } else if (singleIdx === -1 && !/^\d+$/.test(text)) {
+               singleIdx = idx;
+            }
+         });
+
+         return { singleIdx, multiIdx };
+      }, MapSuite.MARKER_SELECTOR);
+
+      const pinsToTest = [];
+
+      if (pinHandles.singleIdx >= 0) {
+         pinsToTest.push({ label: AccessibilityStrings.accessibility.states.singleSpeciesPinPopup, index: pinHandles.singleIdx });
+      }
+
+      if (pinHandles.multiIdx >= 0) {
+         pinsToTest.push({ label: AccessibilityStrings.accessibility.states.multiSpeciesPinPopup, index: pinHandles.multiIdx });
+      }
+
+      for (const pin of pinsToTest) {
+         const marker = page.locator(MapSuite.MARKER_SELECTOR).nth(pin.index);
+
+         await marker.focus();
+         await page.keyboard.press('Enter');
+         await page.waitForSelector(MapSuite.OPEN_TOOLTIP_SELECTOR, { timeout: 5000 });
+         await page.waitForTimeout(100);
+
+         await KeyboardAuditor.assertFocusInside(
+            page,
+            MapSuite.TOOLTIP_SELECTOR,
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.contextDetail, {
+               pageName: MapSuite.PAGE_NAME,
+               stateName: pin.label,
+               detail: AccessibilityStrings.accessibility.details.enterFocus,
+            }),
+            results
+         );
+         await KeyboardAuditor.assertVisibleFocus(
+            page,
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.contextDetail, {
+               pageName: MapSuite.PAGE_NAME,
+               stateName: pin.label,
+               detail: AccessibilityStrings.accessibility.details.activeControl,
+            }),
+            results
+         );
+         await AxeAuditor.audit(page, MapSuite.PAGE_NAME, pin.label, results);
+
+         await page.keyboard.press('Shift+Tab');
+         await page.waitForTimeout(100);
+         await KeyboardAuditor.assertFocusMatches(
+            page,
+            MapSuite.MARKER_SELECTOR,
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.contextDetail, {
+               pageName: MapSuite.PAGE_NAME,
+               stateName: pin.label,
+               detail: AccessibilityStrings.accessibility.details.shiftTabReturnsToPin,
+            }),
+            results
+         );
+
+         if (await MapSuite.isTooltipOpen(page)) {
+            await page.keyboard.press('Escape');
+            await page.waitForTimeout(100);
+         }
+
+         await marker.focus();
+         await page.keyboard.press('Enter');
+         await page.waitForSelector(MapSuite.OPEN_TOOLTIP_SELECTOR, { timeout: 5000 });
+         await page.keyboard.press('Escape');
+         await page.waitForTimeout(100);
+         await KeyboardAuditor.assertFocusMatches(
+            page,
+            MapSuite.MARKER_SELECTOR,
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.contextDetail, {
+               pageName: MapSuite.PAGE_NAME,
+               stateName: pin.label,
+               detail: AccessibilityStrings.accessibility.details.escapeRestoresPinFocus,
+            }),
+            results
+         );
+
+         await marker.focus();
+         await page.keyboard.press('Enter');
+         await page.waitForSelector(MapSuite.OPEN_TOOLTIP_SELECTOR, { timeout: 5000 });
+
+         const focusableCount = await page.evaluate(tooltipSelector => {
+            const tooltip = globalThis.document.querySelector(tooltipSelector);
+
+            if (!tooltip) {
+               return 0;
+            }
+
+            return tooltip.querySelectorAll('a[href], button:not([disabled]), [tabindex="0"]').length;
+         }, MapSuite.TOOLTIP_SELECTOR);
+
+         for (let step = 0; step < focusableCount + 1; step += 1) {
+            await page.keyboard.press('Tab');
+         }
+
+         await page.waitForTimeout(150);
+         results.checks += 1;
+
+         if (await MapSuite.isTooltipOpen(page)) {
+            results.failures.push(
+               FormatString.formatString(AccessibilityStrings.accessibility.messages.tabDidNotClosePopup, {
+                  pageName: MapSuite.PAGE_NAME,
+                  stateName: pin.label,
+               })
+            );
+         }
+      }
+   }
+
+   static async checkOffDisplayPopup(page, results) {
+      const offDisplayToggle = page.locator(MapSuite.OFF_DISPLAY_TOGGLE_SELECTOR);
+
+      if (await offDisplayToggle.count() === 0) {
+         return;
+      }
+
+      if (!(await offDisplayToggle.isChecked())) {
+         await offDisplayToggle.check();
+         await page.waitForTimeout(300);
+      }
+
+      const offDisplayMarkerIdx = await page.evaluate(({ markerSelector, offDisplayIconToken }) => {
+         const markers = Array.from(globalThis.document.querySelectorAll(markerSelector));
+
+         return markers.findIndex(marker => {
+            return String(marker.style.backgroundImage).includes(`-${offDisplayIconToken}.`);
+         });
+      }, {
+         markerSelector: MapSuite.MARKER_SELECTOR,
+         offDisplayIconToken: MarkerTypeRendererFactory.OFF_DISPLAY_FOR_SEASON_VISUAL.iconToken,
+      });
+
+      if (offDisplayMarkerIdx >= 0) {
+         const marker = page.locator(MapSuite.MARKER_SELECTOR).nth(offDisplayMarkerIdx);
+
+         await marker.focus();
+         await page.keyboard.press('Enter');
+         await page.waitForSelector(MapSuite.OPEN_TOOLTIP_SELECTOR, { timeout: 5000 });
+         await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.offDisplayPinPopup, results);
+         await page.keyboard.press('Escape');
+         await page.waitForTimeout(100);
+      }
+
+      await offDisplayToggle.uncheck();
+      await page.waitForTimeout(200);
+   }
+
+   static async checkSpeciesModal(page, results) {
+      const marker = page.locator(MapSuite.MARKER_SELECTOR).first();
+
+      await marker.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForSelector(MapSuite.OPEN_TOOLTIP_SELECTOR, { timeout: 5000 });
+
+      const detailTrigger = page.locator(MapSuite.TOOLTIP_DETAIL_TRIGGER_SELECTOR).first();
+
+      if (await detailTrigger.count() === 0) {
+         await page.keyboard.press('Escape');
+         return;
+      }
+
+      await detailTrigger.click();
+      await page.waitForTimeout(250);
+
+      const modalOpen = await page.evaluate(overlaySelector => {
+         const overlay = globalThis.document.querySelector(overlaySelector);
+
+         if (!overlay) {
+            return false;
+         }
+
+         const style = globalThis.getComputedStyle(overlay);
+
+         return !overlay.hidden && style.display !== 'none';
+      }, MapSuite.SPECIES_OVERLAY_SELECTOR);
+
+      if (!modalOpen) {
+         await page.keyboard.press('Escape');
+         return;
+      }
+
+      await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.speciesDetailsModal, results);
+      await KeyboardAuditor.assertBackgroundInert(
+         page,
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.context, {
+            pageName: MapSuite.PAGE_NAME,
+            stateName: AccessibilityStrings.accessibility.states.speciesDetailsModal,
+         }),
+         results
+      );
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(150);
+   }
+
+   static async checkDatePickerAndSearch(page, results) {
+      const dateInput = page.locator(MapSuite.DATE_INPUT_SELECTOR);
+
+      if (await dateInput.count() > 0 && await dateInput.isVisible()) {
+         await dateInput.focus();
+         await page.keyboard.press('Enter');
+         await page.waitForTimeout(200);
+
+         const calendarOpen = await page.locator(MapSuite.OPEN_CALENDAR_SELECTOR).count();
+
+         if (calendarOpen > 0) {
+            await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.datePickerOpen, results);
+            await page.keyboard.press('Escape');
+            await page.waitForTimeout(150);
+            await KeyboardAuditor.assertFocusMatches(
+               page,
+               MapSuite.DATE_INPUT_SELECTOR,
+               FormatString.formatString(AccessibilityStrings.accessibility.messages.contextDetail, {
+                  pageName: MapSuite.PAGE_NAME,
+                  stateName: AccessibilityStrings.accessibility.states.datePicker,
+                  detail: AccessibilityStrings.accessibility.details.escapeRestoresFocus,
+               }),
+               results
+            );
+         }
+      }
+
+      const searchInput = page.locator(MapSuite.SEARCH_INPUT_SELECTOR);
+      const searchTerm = await MapSuite.getSearchTermFromMarker(page);
+
+      if (await searchInput.count() > 0 && searchTerm) {
+         await searchInput.fill(searchTerm);
+         await page.waitForTimeout(250);
+         await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.searchResults, results);
+         await searchInput.fill('');
+         await page.waitForTimeout(150);
+      }
+   }
+
+   static async getSearchTermFromMarker(page) {
+      const markerLabel = await page.evaluate(markerSelector => {
+         const markers = Array.from(globalThis.document.querySelectorAll(markerSelector));
+         const singleMarker = markers.find(marker => !/^\d+$/.test(String(marker.textContent).trim()));
+
+         if (!singleMarker) {
+            return '';
+         }
+
+         return String(singleMarker.getAttribute('aria-label')).trim();
+      }, MapSuite.MARKER_SELECTOR);
+
+      return markerLabel.slice(0, MapSuite.SEARCH_PREFIX_LENGTH);
+   }
+
+   static async run(browser, baseUrl) {
+      const results = {
+         suite: MapSuite.PAGE_NAME,
+         checks: 0,
+         failures: [],
+      };
+      const { context, page } = await MapSuite.openPage(browser, baseUrl);
+
+      try {
+         await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultLoad, results);
+         await MapSuite.checkPinPopupFlows(page, results);
+         await MapSuite.checkOffDisplayPopup(page, results);
+         await MapSuite.checkSpeciesModal(page, results);
+         await MapSuite.checkDatePickerAndSearch(page, results);
+
+         await ReflowAndZoomAuditor.checkMobileReflow(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
+         await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.mobile320, results);
+
+         await ReflowAndZoomAuditor.checkZoom200(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
+         await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.zoom200, results);
+
+         await ReflowAndZoomAuditor.restoreDesktopViewport(page);
+      } finally {
+         await context.close();
+      }
+
+      return results;
+   }
+}

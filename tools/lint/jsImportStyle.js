@@ -6,7 +6,7 @@ import { FormatString } from '../../scripts/strings/formatString.js';
 import { LintStrings } from '../../scripts/strings/lintStrings.js';
 
 export class JsImportStyle {
-   static rootDirs = [path.resolve('scripts'), path.resolve('tools/lint')];
+   static rootDirs = [path.resolve('scripts'), path.resolve('tools/lint'), path.resolve('tools/accessibility')];
 
    static shouldFix = process.argv.includes('--fix');
 
