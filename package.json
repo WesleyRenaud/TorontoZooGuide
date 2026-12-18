@@ -3,7 +3,7 @@
    "private": true,
    "type": "module",
    "scripts": {
-      "build": "npm run coverage && npm run lint && echo 'Build complete!' && node tools/coverageSummary.js --print-last-summary",
+      "build": "npm run coverage && npm run lint && npm run test:a11y && echo 'Build complete!' && node tools/coverageSummary.js --print-last-summary",
       "clean": "node tools/cleanBuildArtifacts.js",
       "coverage": "node tools/coverageSummary.js",
       "coverage:js": "node tools/coverage/runJsCoverage.js",
@@ -25,9 +25,12 @@
       "test:api": "python3 -m pytest tests/api tests/tools -n auto",
       "test:py": "python3 -m pytest tests/api tests/tools -n auto",
       "prestart": "python3 -m tools.animals_database_syncer",
-      "start": "python3 -m api"
+      "start": "python3 -m api",
+      "test:a11y": "node tools/accessibility/accessibilityRunner.js"
    },
    "devDependencies": {
-      "eslint": "^10.2.0"
+      "axe-core": "^4.14.1",
+      "eslint": "^10.2.0",
+      "playwright": "^1.66.1"
    }
 }

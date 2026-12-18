@@ -142,7 +142,7 @@ export class JsNoUnusedMethods {
    }
 
    static main() {
-      const modules = ['scripts', 'tools/lint'].flatMap(dir => (
+      const modules = ['scripts', 'tools/lint', 'tools/accessibility'].flatMap(dir => (
          this.walkJsFiles(path.join(this.ROOT, dir)).map(file => this.readModule(file))
       ));
       const index = this.buildReferenceIndex(modules);

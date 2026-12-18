@@ -140,7 +140,7 @@ export class JsNoUnusedClasses {
 
    static main() {
       const pagesDir = path.join(this.ROOT, 'pages');
-      const classes = ['scripts', 'tools/lint'].flatMap(dir => (
+      const classes = ['scripts', 'tools/lint', 'tools/accessibility'].flatMap(dir => (
          this.walkFiles(path.join(this.ROOT, dir), '.js')
             .map(file => this.readClass(file))
             .filter(Boolean)

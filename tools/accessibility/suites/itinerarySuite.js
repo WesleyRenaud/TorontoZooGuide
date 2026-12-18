@@ -1,0 +1,303 @@
+import { AccessibilityConfig } from '../accessibilityConfig.js';
+import { AccessibilityServer } from '../accessibilityServer.js';
+import { AxeAuditor } from '../axeAuditor.js';
+import { KeyboardAuditor } from '../keyboardAuditor.js';
+import { ReflowAndZoomAuditor } from '../reflowAndZoomAuditor.js';
+import { ItineraryPanelView } from '../../../scripts/itinerary/panel/components/itineraryPanelView.js';
+import { SectionConfigs } from '../../../scripts/itinerary/panel/sectionConfigs.js';
+import { ItineraryErrorType } from '../../../scripts/shared/enums/itineraryErrorType.js';
+import { ItinerarySaveIssueItemType } from '../../../scripts/shared/enums/itinerarySaveIssueItemType.js';
+import { AccessibilityStrings } from '../../../scripts/strings/accessibilityStrings.js';
+import { FormatString } from '../../../scripts/strings/formatString.js';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
+
+export class ItinerarySuite {
+   static PAGE_NAME = 'itinerary.html';
+
+   static FLOW_SELECTOR = '#itineraryFlow';
+
+   static GUARDIANS_TALK_SECTION_TOGGLE_SELECTOR = `[aria-controls$="-${SectionConfigs.ITINERARY_PANEL_SECTION_KEYS.guardiansTalks}"]`;
+
+   static DAY_PLANNER_VIEW_BUTTON_SELECTOR = `.itin-panel-view-toggle-button[data-view="${ItineraryPanelView.ITINERARY_PANEL_VIEWS.dayPlanner}"]`;
+
+   static LIST_VIEW_BUTTON_SELECTOR = `.itin-panel-view-toggle-button[data-view="${ItineraryPanelView.ITINERARY_PANEL_VIEWS.list}"]`;
+
+   static EDIT_BUTTON_SELECTOR = '.itin-panel-edit-btn';
+
+   static NEXT_BUTTON_SELECTOR = '#itineraryFlow .itin-next';
+
+   static REGION_CHOICE_SELECTOR = '#itineraryFlow .itin-region-choice-row';
+
+   static FINISH_BUTTON_SELECTOR = '#itineraryFlow .itin-finish';
+
+   static NOTICE_POPUP_SELECTOR = '.tzg-popup.tzg-notice';
+
+   static CONFIRM_POPUP_SELECTOR = '.tzg-popup.tzg-confirm';
+
+   static CONFIRM_DIALOG_BUTTON_SELECTOR = '.tzg-popup.tzg-confirm [role="dialog"] button';
+
+   static async fetchLiveItinerary(baseUrl) {
+      const response = await fetch(`${baseUrl}/get-itinerary`, {
+         method: 'POST',
+         headers: { 'content-type': 'application/json' },
+         body: '{}',
+      });
+
+      return response.json();
+   }
+
+   static hasSavedItinerary(liveItinerary) {
+      if (!liveItinerary.itinerary) {
+         return false;
+      }
+
+      return Boolean(liveItinerary.itinerary.date);
+   }
+
+   static buildFutureDatedItineraryResponse(liveItinerary) {
+      const tomorrow = VisitDateValidator.addLocalCalendarDays(VisitDateValidator.getToday(), 1);
+
+      return {
+         status: 200,
+         body: {
+            ...liveItinerary,
+            itinerary: {
+               ...liveItinerary.itinerary,
+               date: VisitDateValidator.toISODate(tomorrow),
+            },
+         },
+      };
+   }
+
+   static buildGuardiansTalkConflictItem(itinerary) {
+      const guardiansTalk = itinerary.guardians_talks[0];
+
+      if (!guardiansTalk) {
+         return {
+            item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
+            name: '',
+            location: '',
+            start_time: '',
+            end_time: '',
+         };
+      }
+
+      return {
+         item_type: ItinerarySaveIssueItemType.GUARDIANS_TALK,
+         name: guardiansTalk.name,
+         location: guardiansTalk.location,
+         start_time: guardiansTalk.start_time,
+         end_time: guardiansTalk.end_time,
+      };
+   }
+
+   static buildWildEncounterConflictItem(itinerary, guardiansTalkItem) {
+      const wildEncounter = itinerary.wild_encounters[0];
+
+      if (!wildEncounter) {
+         return {
+            item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
+            name: '',
+            meeting_spot: '',
+            start_time: guardiansTalkItem.start_time,
+            end_time: guardiansTalkItem.end_time,
+         };
+      }
+
+      return {
+         item_type: ItinerarySaveIssueItemType.WILD_ENCOUNTER,
+         name: wildEncounter.name,
+         meeting_spot: wildEncounter.meeting_spot,
+         start_time: wildEncounter.start_time,
+         end_time: wildEncounter.end_time,
+      };
+   }
+
+   static buildConflictResponse(itinerary) {
+      const guardiansTalkItem = ItinerarySuite.buildGuardiansTalkConflictItem(itinerary);
+      const wildEncounterItem = ItinerarySuite.buildWildEncounterConflictItem(itinerary, guardiansTalkItem);
+
+      return {
+         status: 200,
+         body: {
+            status: ItineraryErrorType.GUARDIANS_TALK_WILD_ENCOUNTER_TIME_CONFLICT,
+            reasons: [
+               {
+                  code: ItineraryErrorType.WILD_ENCOUNTER_TIME_CONFLICT,
+                  items: [
+                     guardiansTalkItem,
+                     wildEncounterItem,
+                  ],
+               },
+            ],
+         },
+      };
+   }
+
+   static async openPage(browser, baseUrl) {
+      const context = await browser.newContext({
+         viewport: AccessibilityConfig.VIEWPORTS.DESKTOP,
+      });
+      const page = await context.newPage();
+      const liveItinerary = await ItinerarySuite.fetchLiveItinerary(baseUrl);
+
+      page.setDefaultTimeout(10000);
+      const customRoutes = {
+         '/set-itinerary': async () => ItinerarySuite.buildConflictResponse(liveItinerary.itinerary),
+      };
+
+      if (!ItinerarySuite.hasSavedItinerary(liveItinerary)) {
+         customRoutes['/get-itinerary'] = async () => ItinerarySuite.buildFutureDatedItineraryResponse(liveItinerary);
+      }
+
+      await AccessibilityServer.installWriteGuard(page, customRoutes);
+      await page.goto(`${baseUrl}/itinerary.html`, { waitUntil: 'networkidle' });
+      await page.waitForSelector(ItinerarySuite.FLOW_SELECTOR, { timeout: 15000 });
+      await page.waitForTimeout(300);
+
+      return { context, page };
+   }
+
+   static async checkListAndDayPlannerViews(page, results) {
+      await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.initialView, results);
+
+      const guardiansToggle = page.locator(ItinerarySuite.GUARDIANS_TALK_SECTION_TOGGLE_SELECTOR).first();
+
+      if (await guardiansToggle.count() > 0 && await guardiansToggle.isVisible()) {
+         await guardiansToggle.focus();
+         await page.keyboard.press('Enter');
+         await page.waitForTimeout(150);
+         await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.guardiansToggled, results);
+         await page.keyboard.press('Space');
+         await page.waitForTimeout(150);
+      }
+
+      const dayPlannerButton = page.locator(ItinerarySuite.DAY_PLANNER_VIEW_BUTTON_SELECTOR).first();
+
+      if (await dayPlannerButton.count() > 0 && await dayPlannerButton.isVisible()) {
+         await dayPlannerButton.click();
+         await page.waitForTimeout(250);
+         await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.dayPlannerView, results);
+
+         const listViewButton = page.locator(ItinerarySuite.LIST_VIEW_BUTTON_SELECTOR).first();
+
+         if (await listViewButton.count() > 0 && await listViewButton.isVisible()) {
+            await listViewButton.click();
+            await page.waitForTimeout(200);
+         }
+      }
+   }
+
+   static async checkBuilderAndConflicts(page, results) {
+      const editButton = page.locator(ItinerarySuite.EDIT_BUTTON_SELECTOR).first();
+
+      if (await editButton.count() === 0 || !(await editButton.isVisible())) {
+         return;
+      }
+
+      await editButton.click();
+      await page.waitForTimeout(300);
+      await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.itineraryBuilder, results);
+
+      const nextButton = page.locator(ItinerarySuite.NEXT_BUTTON_SELECTOR).first();
+
+      if (await nextButton.count() > 0 && await nextButton.isVisible()) {
+         await nextButton.click();
+         await page.waitForTimeout(250);
+         await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.itineraryBuilderStep2, results);
+
+         const choiceBtn = page.locator(ItinerarySuite.REGION_CHOICE_SELECTOR).first();
+
+         if (await choiceBtn.count() > 0 && await choiceBtn.isVisible()) {
+            await choiceBtn.click();
+            await page.waitForTimeout(150);
+         }
+      }
+
+      const finishBtn = page.locator(ItinerarySuite.FINISH_BUTTON_SELECTOR).first();
+
+      if (await finishBtn.count() > 0 && await finishBtn.isVisible()) {
+         await finishBtn.click();
+         await page.waitForTimeout(350);
+      }
+
+      const noticePopup = page.locator(ItinerarySuite.NOTICE_POPUP_SELECTOR).first();
+
+      results.checks += 1;
+
+      if (await noticePopup.count() === 0 || !(await noticePopup.isVisible())) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.scheduleConflictsNoticeDidNotOpen, {
+               pageName: ItinerarySuite.PAGE_NAME,
+               stateName: AccessibilityStrings.accessibility.states.scheduleConflictsNotice,
+            })
+         );
+         return;
+      }
+
+      await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.scheduleConflictsNotice, results);
+      await KeyboardAuditor.assertBackgroundInert(
+         page,
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.context, {
+            pageName: ItinerarySuite.PAGE_NAME,
+            stateName: AccessibilityStrings.accessibility.states.scheduleConflictsNotice,
+         }),
+         results
+      );
+      await ReflowAndZoomAuditor.checkMobileReflow(
+         page,
+         ItinerarySuite.PAGE_NAME,
+         AccessibilityStrings.accessibility.states.scheduleConflictsNotice,
+         results
+      );
+      await ReflowAndZoomAuditor.restoreDesktopViewport(page);
+
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(200);
+      results.checks += 1;
+
+      if (await page.locator(ItinerarySuite.CONFIRM_POPUP_SELECTOR).count() === 0) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.confirmDialogDidNotOpen, {
+               pageName: ItinerarySuite.PAGE_NAME,
+               stateName: AccessibilityStrings.accessibility.states.scheduleConflictsConfirmDialog,
+            })
+         );
+      }
+
+      await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.scheduleConflictsConfirmDialog, results);
+
+      const confirmBtn = page.locator(ItinerarySuite.CONFIRM_DIALOG_BUTTON_SELECTOR).first();
+
+      if (await confirmBtn.count() > 0 && await confirmBtn.isVisible()) {
+         await confirmBtn.click();
+         await page.waitForTimeout(150);
+      }
+   }
+
+   static async run(browser, baseUrl) {
+      const results = {
+         suite: ItinerarySuite.PAGE_NAME,
+         checks: 0,
+         failures: [],
+      };
+      const { context, page } = await ItinerarySuite.openPage(browser, baseUrl);
+
+      try {
+         await ItinerarySuite.checkListAndDayPlannerViews(page, results);
+         await ItinerarySuite.checkBuilderAndConflicts(page, results);
+
+         await ReflowAndZoomAuditor.checkMobileReflow(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
+         await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.mobile320, results);
+
+         await ReflowAndZoomAuditor.checkZoom200(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
+         await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.zoom200, results);
+
+         await ReflowAndZoomAuditor.restoreDesktopViewport(page);
+      } finally {
+         await context.close();
+      }
+
+      return results;
+   }
+}

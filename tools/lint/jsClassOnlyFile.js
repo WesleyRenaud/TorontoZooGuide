@@ -358,7 +358,7 @@ export class JsClassOnlyFile {
    static main() {
       const violations = [];
 
-      ['scripts', 'tools/lint'].forEach(dir => {
+      ['scripts', 'tools/lint', 'tools/accessibility'].forEach(dir => {
          this.walkJsFiles(path.join(this.ROOT, dir)).forEach(fullPath => {
          violations.push(...this.checkFile(fullPath));
          });
