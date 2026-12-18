@@ -3,12 +3,33 @@ from __future__ import annotations
 from datetime import date
 
 from ...shared.constants import Constants
+from ...shared.enums.position import Position
 from .transportation_mapper import TransportationMapper
 from .transportation_record import TransportationRecord
 from ...types import Types
 
 
 class TransportationProvider():
+   @classmethod
+   def fetch_transportation_names(
+         cls,
+         conn: Types.Connection ) -> list[ str ]:
+      cur = conn.cursor()
+
+      try:
+         data = cur.execute(
+            """   SELECT
+                     t.NAME
+                  FROM Transportation t
+                  ORDER BY t.NAME;
+            """ )
+
+         return [ row[ Position.FIRST ] for row in data.fetchall() ]
+
+      finally:
+         cur.close()
+
+
    @classmethod
    def fetch_transportation_records(
          cls,

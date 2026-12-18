@@ -85,6 +85,17 @@ def stub_request_connection( monkeypatch: pytest.MonkeyPatch ) -> None:
    monkeypatch.setattr( RequestConnectionProvider, 'get', lambda: STUB_CONNECTION )
 
 
+def Test_GetTransportationNames_TestProvider_ExpectNames(
+      stub_request_connection: None,
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   monkeypatch.setattr(
+      TransportationProvider,
+      'fetch_transportation_names',
+      lambda conn: [ TransportationName.ZOOMOBILE ] if conn is STUB_CONNECTION else [] )
+
+   assert TransportationCoordinator.get_transportation_names() == [ TransportationName.ZOOMOBILE ]
+
+
 def Test_GetTransportations_TestProviderAndBuilder_ExpectTransportations(
       stub_request_connection: None,
       monkeypatch: pytest.MonkeyPatch ) -> None:

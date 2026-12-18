@@ -116,6 +116,7 @@ export class ConsoleStrings {
       update: 'Select an update',
       viewingScope: 'Select viewing scope',
       wildEncounter: 'Select a Wild Encounter',
+      transportation: 'Select a transportation',
       transportationStation: 'Select a transportation station',
    };
 

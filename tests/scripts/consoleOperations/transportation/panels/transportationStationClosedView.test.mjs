@@ -47,17 +47,19 @@ test('Test_CreateTransportationStationClosedPanel_TestWiring_ExpectShellOptions'
    assert.deepEqual(result, { panel: true });
    assert.equal(captured.panelId, 'transportationStationClosedPanel');
    assert.equal(captured.title, Strings.panelTitles.transportationStationClosed);
-   assert.equal(captured.bodyChildren.length, 5);
-   assert.equal(captured.bodyChildren.at(Position.FIRST).inputId, 'transportationStationClosedTransportationStation');
-   assert.equal(captured.bodyChildren.at(Position.FIRST).label, Strings.entityLabels.transportationStation);
-   assert.equal(captured.bodyChildren.at(Position.SECOND).startDateId, 'transportationStationClosedStartDate');
-   assert.equal(captured.bodyChildren.at(Position.SECOND).endDateId, 'transportationStationClosedEndDate');
+   assert.equal(captured.bodyChildren.length, 6);
+   assert.equal(captured.bodyChildren.at(Position.FIRST).inputId, 'transportationStationClosedTransportation');
+   assert.equal(captured.bodyChildren.at(Position.FIRST).label, Strings.entityLabels.transportation);
+   assert.equal(captured.bodyChildren.at(Position.SECOND).inputId, 'transportationStationClosedTransportationStation');
+   assert.equal(captured.bodyChildren.at(Position.SECOND).label, Strings.entityLabels.transportationStation);
+   assert.equal(captured.bodyChildren.at(Position.THIRD).startDateId, 'transportationStationClosedStartDate');
+   assert.equal(captured.bodyChildren.at(Position.THIRD).endDateId, 'transportationStationClosedEndDate');
    assert.equal(
-      captured.bodyChildren.at(Position.SECOND).endHelpText,
+      captured.bodyChildren.at(Position.THIRD).endHelpText,
       Strings.help.keepClosedUntilManuallyReopened('transportation station')
    );
-   assert.equal(captured.bodyChildren.at(Position.THIRD).inputId, 'transportationStationClosedMessage');
-   assert.equal(captured.bodyChildren.at(Position.THIRD).label, Strings.labels.closureMessage);
-   assert.equal(captured.bodyChildren.at(Position.FOURTH).submitId, 'submitTransportationStationClosed');
-   assert.equal(captured.bodyChildren[4].statusId, 'transportationStationClosedStatus');
+   assert.equal(captured.bodyChildren.at(Position.FOURTH).inputId, 'transportationStationClosedMessage');
+   assert.equal(captured.bodyChildren.at(Position.FOURTH).label, Strings.labels.closureMessage);
+   assert.equal(captured.bodyChildren[4].submitId, 'submitTransportationStationClosed');
+   assert.equal(captured.bodyChildren[5].statusId, 'transportationStationClosedStatus');
 });

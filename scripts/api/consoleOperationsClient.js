@@ -37,12 +37,16 @@ export class ConsoleOperationsClient {
       return ApiClient.postJson('/get-attraction-names', {});
    }
 
-   static getTransportationStationNameOptions() {
-      return ApiClient.postJson('/get-transportation-station-names', {});
+   static getTransportationNameOptions() {
+      return ApiClient.postJson('/get-transportation-names', {});
    }
 
-   static getClosedTransportationStationOptions() {
-      return ApiClient.postJson('/get-closed-transportation-station-options', {});
+   static getTransportationStationNameOptions(payload = {}) {
+      return ApiClient.postJson('/get-transportation-station-names', payload);
+   }
+
+   static getClosedTransportationStationOptions(payload = {}) {
+      return ApiClient.postJson('/get-closed-transportation-station-options', payload);
    }
 
    static getWildEncounterNameOptions() {

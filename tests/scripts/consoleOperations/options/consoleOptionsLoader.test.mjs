@@ -149,15 +149,55 @@ test('Test_LoadAttractions_TestDelegation_ExpectCachedLoaderArgs', async () => {
 });
 
 
-test('Test_LoadTransportationStations_TestDelegation_ExpectCachedLoaderArgs', async () => {
+test('Test_LoadTransportations_TestDelegation_ExpectCachedLoaderArgs', async () => {
    await _withCachedLoader(async ({ cached, getCaptured }) => {
-      const options = await ConsoleOptionsLoader.loadTransportationStations();
+      const options = await ConsoleOptionsLoader.loadTransportations();
 
       assert.equal(options, cached);
-      assert.equal(getCaptured().cacheKey, 'transportationStations');
-      assert.equal(getCaptured().fetchOptions, ConsoleOperationsClient.getTransportationStationNameOptions);
-      assert.equal(getCaptured().resultKey, 'transportation_stations');
+      assert.equal(getCaptured().cacheKey, 'transportations');
+      assert.equal(getCaptured().fetchOptions, ConsoleOperationsClient.getTransportationNameOptions);
+      assert.equal(getCaptured().resultKey, 'transportations');
    });
+});
+
+
+test('Test_LoadTransportationStations_TestNoTransportation_ExpectEmptyPayload', async () => {
+   const stations = [TestPlaces.transportation.MAIN_ZOOMOBILE_STATION];
+   const originalGet = ConsoleOperationsClient.getTransportationStationNameOptions;
+   const payloads = [];
+   ConsoleOperationsClient.getTransportationStationNameOptions = async (payload) => {
+      payloads.push(payload);
+      return { transportation_stations: stations };
+   };
+
+   using cleanup = deferCleanup(() => {
+      ConsoleOperationsClient.getTransportationStationNameOptions = originalGet;
+   });
+
+   const loaded = await ConsoleOptionsLoader.loadTransportationStations();
+
+   assert.deepEqual(loaded, stations);
+   assert.deepEqual(payloads, [{}]);
+});
+
+
+test('Test_LoadTransportationStations_TestWithTransportation_ExpectTransportationPayload', async () => {
+   const stations = [TestPlaces.transportation.MAIN_ZOOMOBILE_STATION];
+   const originalGet = ConsoleOperationsClient.getTransportationStationNameOptions;
+   const payloads = [];
+   ConsoleOperationsClient.getTransportationStationNameOptions = async (payload) => {
+      payloads.push(payload);
+      return { transportation_stations: stations };
+   };
+
+   using cleanup = deferCleanup(() => {
+      ConsoleOperationsClient.getTransportationStationNameOptions = originalGet;
+   });
+
+   const loaded = await ConsoleOptionsLoader.loadTransportationStations('Zoomobile');
+
+   assert.deepEqual(loaded, stations);
+   assert.deepEqual(payloads, [{ transportation: 'Zoomobile' }]);
 });
 
 

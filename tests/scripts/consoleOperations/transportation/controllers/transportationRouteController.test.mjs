@@ -5,6 +5,8 @@ import { TransportationRouteController } from '../../../../../scripts/consoleOpe
 import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOperationsClient.js';
 import { ApiErrorMessageResolver } from '../../../../../scripts/consoleOperations/apiErrorMessageResolver.js';
 import { ControllerHelper } from '../../../../../scripts/consoleOperations/helpers/controllerHelper.js';
+import { ConsoleDropdownPopulator } from '../../../../../scripts/consoleOperations/options/consoleDropdownPopulator.js';
+import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { ConsoleStatusPresenter } from '../../../../../scripts/consoleOperations/shell/consoleStatusPresenter.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import { deferCleanup } from '../../../helpers/deferCleanup.mjs';
@@ -13,7 +15,9 @@ import { VisitDateValidator } from '../../../../../scripts/visitDates/visitDateV
 
 const BAD_RANGE = 'bad range';
 const DATE_2026_06_01 = VisitDateValidator.isoDateString(2026, 6, 1);
+const DATE_2026_06_30 = VisitDateValidator.isoDateString(2026, 6, 30);
 const MUTATION_FAILED = 'mutation failed';
+const TRANSPORTATION_NAME = 'Zoomobile';
 
 installDomTestHooks();
 
@@ -21,51 +25,57 @@ installDomTestHooks();
 test('Test_CreateTransportationRouteController_TestShowAndSubmitSuccess_ExpectStatus', async () => {
    const statuses = [];
    const activations = [];
+   const populated = [];
    const originalStatus = ConsoleStatusPresenter.setStatus;
-   const originalGet = ControllerHelper.getFieldValue;
-   const originalReset = ControllerHelper.resetFormFields;
+   const originalLoadTransportations = ConsoleOptionsLoader.loadTransportations;
+   const originalPopTransportations = ConsoleDropdownPopulator.populateTransportationDropdown;
    const originalValidate = ControllerHelper.validateOptionalDateRange;
    const originalSet = ConsoleOperationsClient.setCurrentTransportationRoute;
 
    ConsoleStatusPresenter.setStatus = (...args) => {
       statuses.push(args);
    };
-   ControllerHelper.getFieldValue = (el) => el?.value ?? '';
-   ControllerHelper.resetFormFields = () => {};
+   ConsoleOptionsLoader.loadTransportations = async () => [TRANSPORTATION_NAME];
+   ConsoleDropdownPopulator.populateTransportationDropdown = (el, items) => {
+      populated.push({ el, items });
+   };
    ControllerHelper.validateOptionalDateRange = () => null;
    ConsoleOperationsClient.setCurrentTransportationRoute = async (payload) => {
       assert.deepEqual(payload, {
+         transportation: TRANSPORTATION_NAME,
          route: 'summer',
          startDate: DATE_2026_06_01,
-         endDate: null,
+         endDate: DATE_2026_06_30,
       });
       return { success: true, route: 'summer' };
    };
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
-      ControllerHelper.getFieldValue = originalGet;
-      ControllerHelper.resetFormFields = originalReset;
+      ConsoleOptionsLoader.loadTransportations = originalLoadTransportations;
+      ConsoleDropdownPopulator.populateTransportationDropdown = originalPopTransportations;
       ControllerHelper.validateOptionalDateRange = originalValidate;
       ConsoleOperationsClient.setCurrentTransportationRoute = originalSet;
    });
 
    const showButtonEl = document.createElement('button');
    const submitButtonEl = document.createElement('button');
+   const transportationEl = document.createElement('select');
    const startDateEl = document.createElement('input');
+   const endDateEl = document.createElement('input');
    const summerRouteEl = document.createElement('input');
    const winterRouteEl = document.createElement('input');
-   startDateEl.value = DATE_2026_06_01;
-   summerRouteEl.checked = true;
-   winterRouteEl.checked = false;
+   summerRouteEl.type = 'radio';
+   winterRouteEl.type = 'radio';
 
    const controller = TransportationRouteController.createTransportationRouteController({
       showButtonEl,
       submitButtonEl,
       panelEl: { id: 'route-panel' },
       statusEl: {},
+      transportationEl,
       startDateEl,
-      endDateEl: document.createElement('input'),
+      endDateEl,
       summerRouteEl,
       winterRouteEl,
       activatePanel: (panel) => {
@@ -73,9 +83,14 @@ test('Test_CreateTransportationRouteController_TestShowAndSubmitSuccess_ExpectSt
       },
    });
 
-   controller.show();
+   await controller.show();
    assert.deepEqual(activations, [{ id: 'route-panel' }]);
+   assert.deepEqual(populated, [{ el: transportationEl, items: [TRANSPORTATION_NAME] }]);
    assert.equal(summerRouteEl.checked, true);
+
+   transportationEl.value = TRANSPORTATION_NAME;
+   startDateEl.value = DATE_2026_06_01;
+   endDateEl.value = DATE_2026_06_30;
 
    await submitButtonEl.listeners.click();
    assert.ok(
@@ -84,15 +99,16 @@ test('Test_CreateTransportationRouteController_TestShowAndSubmitSuccess_ExpectSt
          && entry[2] === 'is-success'
       ))
    );
+   assert.equal(transportationEl.value, '');
+   assert.equal(summerRouteEl.checked, true);
 });
 
 
 test('Test_CreateTransportationRouteController_TestValidationAndFailures_ExpectErrorStatus', async () => {
    const statuses = [];
    const hides = [];
+   const payloads = [];
    const originalStatus = ConsoleStatusPresenter.setStatus;
-   const originalGet = ControllerHelper.getFieldValue;
-   const originalReset = ControllerHelper.resetFormFields;
    const originalValidate = ControllerHelper.validateOptionalDateRange;
    const originalHide = ControllerHelper.hideConsolePanel;
    const originalSet = ConsoleOperationsClient.setCurrentTransportationRoute;
@@ -101,8 +117,6 @@ test('Test_CreateTransportationRouteController_TestValidationAndFailures_ExpectE
    ConsoleStatusPresenter.setStatus = (...args) => {
       statuses.push(args);
    };
-   ControllerHelper.getFieldValue = () => '';
-   ControllerHelper.resetFormFields = () => {};
    ControllerHelper.hideConsolePanel = (args) => {
       hides.push(args);
    };
@@ -110,8 +124,6 @@ test('Test_CreateTransportationRouteController_TestValidationAndFailures_ExpectE
 
    using cleanup = deferCleanup(() => {
       ConsoleStatusPresenter.setStatus = originalStatus;
-      ControllerHelper.getFieldValue = originalGet;
-      ControllerHelper.resetFormFields = originalReset;
       ControllerHelper.validateOptionalDateRange = originalValidate;
       ControllerHelper.hideConsolePanel = originalHide;
       ConsoleOperationsClient.setCurrentTransportationRoute = originalSet;
@@ -119,6 +131,7 @@ test('Test_CreateTransportationRouteController_TestValidationAndFailures_ExpectE
    });
 
    const submitButtonEl = document.createElement('button');
+   const transportationEl = document.createElement('select');
    const summerRouteEl = document.createElement('input');
    const winterRouteEl = document.createElement('input');
    summerRouteEl.checked = false;
@@ -129,6 +142,7 @@ test('Test_CreateTransportationRouteController_TestValidationAndFailures_ExpectE
       submitButtonEl,
       panelEl: {},
       statusEl: {},
+      transportationEl,
       startDateEl: document.createElement('input'),
       endDateEl: document.createElement('input'),
       summerRouteEl,
@@ -136,6 +150,16 @@ test('Test_CreateTransportationRouteController_TestValidationAndFailures_ExpectE
       activatePanel: () => {},
    });
 
+   await submitButtonEl.listeners.click();
+   assert.ok(
+      statuses.some((entry) => (
+         entry[1] === Strings.validation.entityRequired(Strings.entityLabels.transportation)
+         && entry[2] === 'is-error'
+      ))
+   );
+
+   statuses.length = 0;
+   transportationEl.value = TRANSPORTATION_NAME;
    await submitButtonEl.listeners.click();
    assert.ok(
       statuses.some((entry) => (
@@ -152,8 +176,17 @@ test('Test_CreateTransportationRouteController_TestValidationAndFailures_ExpectE
 
    statuses.length = 0;
    ControllerHelper.validateOptionalDateRange = () => null;
-   ConsoleOperationsClient.setCurrentTransportationRoute = async () => ({ success: false });
+   ConsoleOperationsClient.setCurrentTransportationRoute = async (payload) => {
+      payloads.push(payload);
+      return { success: false };
+   };
    await submitButtonEl.listeners.click();
+   assert.deepEqual(payloads, [{
+      transportation: TRANSPORTATION_NAME,
+      route: 'winter',
+      startDate: null,
+      endDate: null,
+   }]);
    assert.ok(statuses.some((entry) => entry[1] === MUTATION_FAILED));
 
    statuses.length = 0;
@@ -165,4 +198,8 @@ test('Test_CreateTransportationRouteController_TestValidationAndFailures_ExpectE
 
    controller.hide();
    assert.equal(hides.length, 1);
+
+   const emptyController = TransportationRouteController.createTransportationRouteController();
+   emptyController.hide();
+   assert.equal(hides.length, 2);
 });

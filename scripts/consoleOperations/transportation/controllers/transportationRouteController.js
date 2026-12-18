@@ -1,6 +1,8 @@
 import { ConsoleOperationsClient } from '../../../api/consoleOperationsClient.js';
 import { ApiErrorMessageResolver } from '../../apiErrorMessageResolver.js';
 import { ControllerHelper } from '../../helpers/controllerHelper.js';
+import { ConsoleDropdownPopulator } from '../../options/consoleDropdownPopulator.js';
+import { ConsoleOptionsLoader } from '../../options/consoleOptionsLoader.js';
 import { TransportationRouteId } from '../../../shared/enums/transportationRouteId.js';
 import { ConsoleStatusPresenter } from '../../shell/consoleStatusPresenter.js';
 import { Strings } from '../../../strings.js';
@@ -11,21 +13,27 @@ export class TransportationRouteController {
       panelEl,
       submitButtonEl,
       statusEl,
+      transportationEl,
       startDateEl,
       endDateEl,
       summerRouteEl,
       winterRouteEl,
       activatePanel,
    } = {}) {
-      const formFieldEls = [startDateEl, endDateEl, summerRouteEl, winterRouteEl];
-
+      const formFieldEls = [
+         transportationEl,
+         startDateEl,
+         endDateEl,
+         summerRouteEl,
+         winterRouteEl,
+      ];
 
       function getSelectedRoute() {
-         if (summerRouteEl?.checked) {
+         if (summerRouteEl && summerRouteEl.checked) {
             return TransportationRouteId.SUMMER;
          }
 
-         if (winterRouteEl?.checked) {
+         if (winterRouteEl && winterRouteEl.checked) {
             return TransportationRouteId.WINTER;
          }
 
@@ -34,13 +42,18 @@ export class TransportationRouteController {
 
       function getFormValues() {
          return {
+            transportation: ControllerHelper.getFieldValue(transportationEl),
             route: getSelectedRoute(),
             startDate: ControllerHelper.getFieldValue(startDateEl),
             endDate: ControllerHelper.getFieldValue(endDateEl),
          };
       }
 
-      function validateForm({ route, startDate, endDate }) {
+      function validateForm({ transportation, route, startDate, endDate }) {
+         if (!transportation) {
+            return Strings.validation.entityRequired(Strings.entityLabels.transportation);
+         }
+
          if (!route) {
             return Strings.validation.entityRequired(Strings.labels.route);
          }
@@ -56,10 +69,18 @@ export class TransportationRouteController {
          }
       }
 
-      function show() {
-         ConsoleStatusPresenter.setStatus(statusEl, '');
-         resetForm();
-         activatePanel?.(panelEl);
+      async function show() {
+         await ControllerHelper.loadOptionsAndShowPanel({
+            statusEl,
+            setStatus: ConsoleStatusPresenter.setStatus,
+            loadOptions: ConsoleOptionsLoader.loadTransportations,
+            populateOptions: ConsoleDropdownPopulator.populateTransportationDropdown,
+            targetEl: transportationEl,
+            resetForm,
+            activatePanel,
+            panelEl,
+            errorMessage: Strings.loadErrors.entityOptions(Strings.entityLabels.transportations),
+         });
       }
 
       function hide() {
@@ -70,11 +91,23 @@ export class TransportationRouteController {
          });
       }
 
-      async function submitRouteChange({ route, startDate, endDate }) {
+      async function submitRouteChange({ transportation, route, startDate, endDate }) {
+         let normalizedStartDate = null;
+         let normalizedEndDate = null;
+
+         if (startDate) {
+            normalizedStartDate = startDate;
+         }
+
+         if (endDate) {
+            normalizedEndDate = endDate;
+         }
+
          return ConsoleOperationsClient.setCurrentTransportationRoute({
+            transportation,
             route,
-            startDate: startDate || null,
-            endDate: endDate || null,
+            startDate: normalizedStartDate,
+            endDate: normalizedEndDate,
          });
       }
 
@@ -93,10 +126,10 @@ export class TransportationRouteController {
 
          ConsoleStatusPresenter.setStatus(statusEl, '');
 
-         const dateError = validateForm(formValues);
+         const validationError = validateForm(formValues);
 
-         if (dateError) {
-            ConsoleStatusPresenter.setStatus(statusEl, dateError, 'is-error');
+         if (validationError) {
+            ConsoleStatusPresenter.setStatus(statusEl, validationError, 'is-error');
             return;
          }
 
@@ -107,16 +140,25 @@ export class TransportationRouteController {
                handleSubmitSuccess(result);
             }
             else {
-               ConsoleStatusPresenter.setStatus(statusEl, ApiErrorMessageResolver.resolveConsoleMutationError(result), 'is-error');
+               ConsoleStatusPresenter.setStatus(
+                  statusEl,
+                  ApiErrorMessageResolver.resolveConsoleMutationError(result),
+                  'is-error'
+               );
             }
          }
-         catch(err) {
+         catch (err) {
             ConsoleStatusPresenter.setStatus(statusEl, Strings.common.requestFailed, 'is-error');
          }
       }
 
-      showButtonEl?.addEventListener('click', show);
-      submitButtonEl?.addEventListener('click', onSubmitClick);
+      if (showButtonEl) {
+         showButtonEl.addEventListener('click', show);
+      }
+
+      if (submitButtonEl) {
+         submitButtonEl.addEventListener('click', onSubmitClick);
+      }
 
       return {
          show,

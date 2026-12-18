@@ -8,7 +8,7 @@ export class ConsoleOptionsLoaderHelper {
       restrooms: null,
       giftShops: null,
       attractions: null,
-      transportationStations: null,
+      transportations: null,
       guardiansTalks: null,
       wildEncounters: null,
    };

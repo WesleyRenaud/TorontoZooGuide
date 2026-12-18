@@ -6,6 +6,7 @@ from ..json_request_handler import PostRouteHandler
 
 class TransportationRoutes():
    ROUTES: dict[ str, PostRouteHandler ] = {
+   '/get-transportation-names': TransportationController.get_transportation_names,
    '/get-transportations': TransportationController.get_transportations,
    '/get-transportation-routes': TransportationController.get_transportation_routes,
    '/get-transportation-route': TransportationController.get_transportation_route,

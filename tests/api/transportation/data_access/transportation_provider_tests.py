@@ -13,6 +13,7 @@ from api.transportation.data_access.transportation_provider import Transportatio
 
 TIME_10_00_AM = DateValues.display_time_string( time( 10, 0 ) )
 TIME_6_00_PM = DateValues.display_time_string( time( 18, 0 ) )
+AERIAL_TRAM = 'Aerial Tram'
 ZOOMOBILE_RIDE = 'Zoomobile ride'
 
 TRANSPORTATION_PROVIDER_SCHEMA = """
@@ -143,3 +144,26 @@ def Test_FetchTransportationRecords_TestPopulated_ExpectMappedFields(
    assert record.description == ZOOMOBILE_RIDE
    assert record.weekday_start_time == TIME_10_00_AM
    assert record.weekend_holiday_end_time == TIME_6_00_PM
+
+
+def Test_FetchTransportationNames_TestEmpty_ExpectEmptyList(
+      transportation_provider_conn: sqlite3.Connection ) -> None:
+   assert TransportationProvider.fetch_transportation_names( transportation_provider_conn ) == []
+
+
+def Test_FetchTransportationNames_TestMultipleRows_ExpectSortedNames(
+      transportation_provider_conn: sqlite3.Connection ) -> None:
+   _insert_zoomobile( transportation_provider_conn )
+   transportation_provider_conn.execute(
+      """   INSERT INTO Transportation (
+               NAME,
+               IS_ALSO_ATTRACTION
+            )
+            VALUES ( ?, 0 );
+      """,
+      ( AERIAL_TRAM, ),
+   )
+
+   names = TransportationProvider.fetch_transportation_names( transportation_provider_conn )
+
+   assert names == [ AERIAL_TRAM, TransportationName.ZOOMOBILE ]

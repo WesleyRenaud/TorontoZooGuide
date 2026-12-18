@@ -4,6 +4,7 @@ import { ConsoleActionsBuilder } from '../../templates/consoleActionsBuilder.js'
 import { ConsoleDateRangeFieldsBuilder } from '../../templates/consoleDateRangeFieldsBuilder.js';
 import { ConsolePanelShellBuilder } from '../../templates/consolePanelShellBuilder.js';
 import { ConsoleRadioGroupFieldBuilder } from '../../templates/consoleRadioGroupFieldBuilder.js';
+import { ConsoleSelectFieldBuilder } from '../../templates/consoleSelectFieldBuilder.js';
 import { ConsoleStatusBuilder } from '../../templates/consoleStatusBuilder.js';
 
 export class TransportationRouteView {
@@ -12,6 +13,11 @@ export class TransportationRouteView {
          panelId: 'transportationRoutePanel',
          title: Strings.panelTitles.transportationRoute,
          bodyChildren: [
+            ConsoleSelectFieldBuilder.createSelectField({
+               label: Strings.entityLabels.transportation,
+               inputId: 'transportationRouteTransportation',
+               emptyOptionLabel: Strings.placeholders.transportation,
+            }),
             ConsoleRadioGroupFieldBuilder.createRadioGroupField({
                label: Strings.labels.route,
                name: 'transportationRoute',
