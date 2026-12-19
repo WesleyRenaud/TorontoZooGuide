@@ -1,7 +1,7 @@
 [
   {
     "species": "African Lion",
-    "latin_name": "Panthera Leo",
+    "latin_name": "Panthera leo",
     "min_temperature": -10,
     "general_viewing_tips": "You will find the African lions by taking the Africa Savanna loop. The lions are between the baboons and zebras, and eland and hyenas. There is a cave that has glass viewing into the lion habitat, as well as open-air viewings on either side of the cave. The lions can most often be seen from the open-air viewing across from the elands. The lions are one of the most lethargic species at the zoo. They spend much of their time sleeping in the back of their habitat, above the underground viewing. Your best chance to see them active is to visit their exhibit first thing in the morning.",
     "seasonal_viewing_tips": "The African lions are more or less viewable year-round. During the dead of winter they are given access to indoor spaces so they may decide to be inside if it is particularly cold or icy. In the winter, they are most often seen in their den, since this space is heated. You have the best chance of spotting the lions being active by visiting on a cooler day in the spring or fall.",
@@ -15,7 +15,7 @@
   },
   {
     "species": "African Penguin",
-    "latin_name": "Spheniscus Demersus",
+    "latin_name": "Spheniscus demersus",
     "min_temperature": 2,
     "general_viewing_tips": "The African penguin habitat can be found either at the end or the beginning of the Africa Savanna loop, depending on which direction you head in. You can access the penguin habitat across from the watusi cattle. Even on warmer days many of the penguins may choose to spend their time indoors. Many of the penguins also enjoy being in shade along the back of their enclosure among the trees or in between the rocks. They are most likely to be swimming on temperate days.",
     "seasonal_viewing_tips": "African penguins are adapted to handle temperate climates, and thus can be seen outdoors for most of the year. They should be viewable on any day between April and November where the temperature is above 0°C and there is no snow on the ground. They may additionally be viewable on some days in March. During the coldest months they can be seen exclusively in their indoor habitat.",
@@ -29,7 +29,7 @@
   },
   {
     "species": "African Spurred Tortoise",
-    "latin_name": "Centrochelys Sulcata",
+    "latin_name": "Centrochelys sulcata",
     "min_temperature": 14,
     "general_viewing_tips": "The African spurred tortoise can be found in the Kids Zoo.",
     "seasonal_viewing_tips": "African spurred tortoises are best viewed on warmer days, when they are most active and may be seen walking, grazing, or basking under heat sources. During cooler conditions, they may remain more stationary under lamps or sheltered areas.",
@@ -43,7 +43,7 @@
   },
   {
     "species": "Aldabra Tortoise",
-    "latin_name": "Aldabrachelys Gigantea",
+    "latin_name": "Aldabrachelys gigantea",
     "min_temperature": 20,
     "general_viewing_tips": "The outdoor Aldabra tortoise habitat, where the tortoises can be found on very warm summer days, can be found near the entrance to the pavilion by the gorillas and the Africa restaurant. The habitat is on the other side of the entrance from the outdoor gorilla habitat. When indoors, the tortoises share a habitat with the ring-tailed lemurs and crowned cranes, located at the other entrance to the pavilion, near the giraffes.",
     "seasonal_viewing_tips": "The Aldabra tortoises only thrive in very warm weather and thus can only be reliably seen outdoors in the peak of summer, during July and August, and other very warm days. The rest of the time they can be seen inside the African Rainforest pavilion in their shared habitat with the ring-tailed lemurs and the grey-necked crowned cranes.",
@@ -57,7 +57,7 @@
   },
   {
     "species": "American Alligator",
-    "latin_name": "Alligator Mississipiensis",
+    "latin_name": "Alligator mississippiensis",
     "min_temperature": null,
     "general_viewing_tips": "The American alligator can be found in the Costa Rica loop of the Americas Pavilion, through the doors across from the North American river otter viewing, and past the bugs.",
     "seasonal_viewing_tips": null,
@@ -71,7 +71,7 @@
   },
   {
     "species": "American Eel",
-    "latin_name": "Anguilla Rostrata",
+    "latin_name": "Anguilla rostrata",
     "min_temperature": null,
     "general_viewing_tips": "The American eel can be found in a tank enclosure towards the end of the pavilion, across from the river otter and snapping turtle underwater viewings.",
     "seasonal_viewing_tips": null,
@@ -85,7 +85,7 @@
   },
   {
     "species": "American Flamingo",
-    "latin_name": "Phoenicopterus Ruber",
+    "latin_name": "Phoenicopterus ruber",
     "min_temperature": 5,
     "general_viewing_tips": "The American flamingos are part of the Mayan Temple Ruins exhibit, which is accessed by walking through the Tundra Trek. Once you reach the waterfall, walk to the right and you will come upon the flamingos.",
     "seasonal_viewing_tips": "American flamingos are relatively hardy birds, tolerating temperatures as low as 5°C. They can be seen reliably from May through to October, but they can also often be seen on warmer days in March, April, and November.",
@@ -99,7 +99,7 @@
   },
   {
     "species": "American Lobster",
-    "latin_name": "Homarus Americanus",
+    "latin_name": "Homarus americanus",
     "min_temperature": null,
     "general_viewing_tips": "The American lobster can be found in a tank enclosure in the aquatic section of the Americas Pavilion, after the primate wing and before the otters and Costa Rican area.",
     "seasonal_viewing_tips": null,
@@ -113,7 +113,7 @@
   },
   {
     "species": "Amur Tiger",
-    "latin_name": "Panthera Tigris Altaica",
+    "latin_name": "Panthera tigris altaica",
     "min_temperature": -30,
     "general_viewing_tips": "The Amur tiger habitat is located near the entrance to the Eurasia Wilds exhibit, towards the right near the kangaroo habitat. The Amur tigers at the zoo have several spaces which they can be in during any given day. From closest to the kangaroos to further away, there is the main habitat with the pool and den, two indoor spaces, and the secondary outdoor habitat. For a year-round, comfortable experience, the tigers at the zoo always have access to indoor and outdoor spaces. Specifically when it is warmer, the tiger may be in one of her indoor habitats, past the main habitat and on the left. Amur tigers are most active early and late in the day.",
     "seasonal_viewing_tips": "While the Amur tigers at the zoo can be viewed year-round, these cats are actually most comfortable when it is cooler, so your best chance of seeing them active is in the winter.",
@@ -127,7 +127,7 @@
   },
   {
     "species": "Arctic Wolf",
-    "latin_name": "Canis Lupus Arctos",
+    "latin_name": "Canis lupus arctos",
     "min_temperature": -40,
     "general_viewing_tips": "The Arctic wolf enclosure is located in the center of the Tundra Trek exhibit. The arctic wolf enclosure at the zoo is very large, and has many viewing points. To get the best view of the wolves, you can move 360° around the habitat, and the Tundra Trek exhibit, and you should get a semi-close view. The wolves will generally be more active in the morning, and closer to dusk.",
     "seasonal_viewing_tips": "Arctic wolves are adapted to the extreme cold, and will be the most active in the cooler months, although you are likely to see them moving around on any day that is not too hot.",
@@ -141,7 +141,7 @@
   },
   {
     "species": "Asian Brown Tortoise",
-    "latin_name": "Manouria Emys",
+    "latin_name": "Manouria emys",
     "min_temperature": null,
     "general_viewing_tips": "The Asian brown tortoise can be found in the tortoise habitat just past the carp tank and before the outdoor orangutan habitat.",
     "seasonal_viewing_tips": null,
@@ -155,7 +155,7 @@
   },
   {
     "species": "Asian Giant Millipede",
-    "latin_name": "Archispirostreptus Giganteus",
+    "latin_name": "Thyropygus sp.",
     "min_temperature": null,
     "general_viewing_tips": "The Asian giant millipede can be found in the bugs area of the Malayan Woods Pavilion, just before the clouded leopards.",
     "seasonal_viewing_tips": null,
@@ -169,7 +169,7 @@
   },
   {
     "species": "Asian Wild Horse",
-    "latin_name": "Equus Ferus Przewalskii",
+    "latin_name": "Equus ferus przewalskii",
     "min_temperature": -25,
     "general_viewing_tips": "The Asian wild horses can be spotted at two spots in the Eurasia Wilds region of the zoo. A pair of the zoo's older horses can be spotted in a habitat across from the West Caucasian turs across the river. The rest of the herd can be spotted up-close in the Eurasia Wilds drive-thru exhibit aboard the zoomobile. To go through the drive-through you must hop on the zoomobile before the Eurasia stop and stay on after the Tundra Trek stop.",
     "seasonal_viewing_tips": "Asian wild horses are suited to handle the extreme cold, and can be seen outside year-round.",
@@ -183,7 +183,7 @@
   },
   {
     "species": "Axolotl",
-    "latin_name": "Ambystoma Mexicanum",
+    "latin_name": "Ambystoma mexicanum",
     "min_temperature": null,
     "general_viewing_tips": "The axolotl can be found in the Costa Rica loop of the Americas Pavilion, through the doors across from the North American river otter viewing, and past the bugs. The axolotl shares a habitat with the spotted turtles.",
     "seasonal_viewing_tips": null,
@@ -197,7 +197,7 @@
   },
   {
     "species": "Bactrian Camel",
-    "latin_name": "Camelus Bactrianus",
+    "latin_name": "Camelus bactrianus",
     "min_temperature": -30,
     "general_viewing_tips": "The Bactrian camels can be spotted in two habitats in the Eurasia Wilds section of the zoo. Both habitats can be spotted by taking the Eurasia loop. You will find them in between the snow leopards and the red pandas.",
     "seasonal_viewing_tips": "Bactrian camels are adapted to thrive in a wide range of habitats, and can be seen being active in their habitats all year-round.",
@@ -225,7 +225,7 @@
   },
   {
     "species": "Bighead Carp",
-    "latin_name": "Hypophthalmichthys Nobilis",
+    "latin_name": "Hypophthalmichthys nobilis",
     "min_temperature": null,
     "general_viewing_tips": "The bighead carp can be found in the carp tank just past the waterfall, found by taking the path on the left once you enter the pavilion. If you decide to go up to the elevated orangutan viewing, when you go down the stairs, you must backtrack slightly by going to the left.",
     "seasonal_viewing_tips": null,
@@ -239,7 +239,7 @@
   },
   {
     "species": "Black Crake",
-    "latin_name": "Amaurornis Flavirostra",
+    "latin_name": "Amaurornis flavirostra",
     "min_temperature": null,
     "general_viewing_tips": "The black crake can be found in the small aviary area between the gorillas and dwarf crocodiles.",
     "seasonal_viewing_tips": null,
@@ -253,7 +253,7 @@
   },
   {
     "species": "Black Tree Monitor",
-    "latin_name": "Varanus Beccarii",
+    "latin_name": "Varanus beccarii",
     "min_temperature": null,
     "general_viewing_tips": "The black tree monitor at the zoo shares an enclosure with the red-bellied short-necked turtles. Once you exit the aviary, this will be the enclosure directly to the left. The monitor tends to hide towards the back of the enclosure, often on top of one of the tree branches.",
     "seasonal_viewing_tips": null,
@@ -267,7 +267,7 @@
   },
   {
     "species": "Black-Breasted Leaf Turtle",
-    "latin_name": "Geoemyda Spengleri",
+    "latin_name": "Geoemyda spengleri",
     "min_temperature": null,
     "general_viewing_tips": "The black-breasted leaf turtle can be found in an enclosure just after the first white-handed gibbon viewing.",
     "seasonal_viewing_tips": null,
@@ -281,7 +281,7 @@
   },
   {
     "species": "Black-Footed Ferret",
-    "latin_name": "Mustela Nigripes",
+    "latin_name": "Mustela nigripes",
     "min_temperature": null,
     "general_viewing_tips": "The black-footed ferret can be spotted in a small habitat just before the river otters.",
     "seasonal_viewing_tips": null,
@@ -295,7 +295,7 @@
   },
   {
     "species": "Black-Handed Spider Monkey",
-    "latin_name": "Ateles Geoffroyi",
+    "latin_name": "Ateles geoffroyi",
     "min_temperature": 10,
     "general_viewing_tips": "The black-handed spider monkeys are part of the Mayan Temple Ruins exhibit, which is accessed by walking through the Tundra Trek. Once you reach the waterfall, walk to the right, and you will find the spider monkeys across from the flamingos. The spider monkeys often move through the indoor and outdoor habitats in a given day. Check all of their platforms, along the back of the exhibit, and above the glass viewing across from the flamingos. If you don't spot them, then they are likely inside for the moment. If you are patient, you may see them venture outside.",
     "seasonal_viewing_tips": "Spider monkeys are warm-weather primates, and struggle to be outside in any temperature below 15°C. They can be reliably seen from May through September, but even then, on colder days they opt to spend their time inside.",
@@ -309,7 +309,7 @@
   },
   {
     "species": "Black-Throated Laughing Thrush",
-    "latin_name": "Garrulax Chinensis",
+    "latin_name": "Garrulax chinensis",
     "min_temperature": null,
     "general_viewing_tips": "The black-throated laughing thrush can be spotted in a small aviary just through the entrance to the pavilion and on the left.",
     "seasonal_viewing_tips": null,
@@ -323,7 +323,7 @@
   },
   {
     "species": "Blanding's Turtle",
-    "latin_name": "Emydoidea Blandingii",
+    "latin_name": "Emydoidea blandingii",
     "min_temperature": null,
     "general_viewing_tips": "The Blanding's turtles can be spotted in a shared habitat with the painted turtles near the exit of the pavilion, and on the left.",
     "seasonal_viewing_tips": null,
@@ -337,7 +337,7 @@
   },
   {
     "species": "Blue And Yellow Macaw",
-    "latin_name": "Ara Ararauna",
+    "latin_name": "Ara ararauna",
     "min_temperature": null,
     "general_viewing_tips": "The blue and yellow macaw can be spotted in the open aviary when you first enter the pavilion.",
     "seasonal_viewing_tips": null,
@@ -351,7 +351,7 @@
   },
   {
     "species": "Blue Poison Dart Frog",
-    "latin_name": "Dendrobates Azureus",
+    "latin_name": "Dendrobates tinctorius",
     "min_temperature": null,
     "general_viewing_tips": "The blue poison dart frogs can be found in an enclosure just past the aquatic area and on the right.",
     "seasonal_viewing_tips": null,
@@ -365,7 +365,7 @@
   },
   {
     "species": "Blue-Bellied Roller",
-    "latin_name": "Coracias Cyanogaster",
+    "latin_name": "Coracias cyanogaster",
     "min_temperature": null,
     "general_viewing_tips": "The blue-bellied roller can be found in the small aviary on the elevated pathway near the mixed waterfowl enclosure.",
     "seasonal_viewing_tips": null,
@@ -379,7 +379,7 @@
   },
   {
     "species": "Blue-Girdled Angelfish",
-    "latin_name": "Pomacanthus Navarchus",
+    "latin_name": "Pomacanthus navarchus",
     "min_temperature": null,
     "general_viewing_tips": "The blue-girdled angelfish is part of the main tank habitat in the Great Barrier Reef exhibit in the Australasia pavilion.",
     "seasonal_viewing_tips": null,
@@ -393,7 +393,7 @@
   },
   {
     "species": "Boa Constrictor",
-    "latin_name": "Boa Constrictor",
+    "latin_name": "Boa constrictor",
     "min_temperature": null,
     "general_viewing_tips": "The boa constrictor can be found near the start of the pavilion, through the doors past the blue and gold macaws, and then on the left and around the corner past the Jamaican boa.",
     "seasonal_viewing_tips": null,
@@ -407,7 +407,7 @@
   },
   {
     "species": "Brazilian Giant Cockroach",
-    "latin_name": "Blaberus Giganteus",
+    "latin_name": "Blaberus giganteus",
     "min_temperature": null,
     "general_viewing_tips": "The Brazilian giant cockroach can be found in the bugs hallway, located before the Costa Rican area through the doors across from the river otter viewing.",
     "seasonal_viewing_tips": null,
@@ -421,7 +421,7 @@
   },
   {
     "species": "Brazilian Salmon Pink Bird-Eating Tarantula",
-    "latin_name": "Lasiodora Parahybana",
+    "latin_name": "Lasiodora parahybana",
     "min_temperature": null,
     "general_viewing_tips": "The Brazilian salmon pink bird-eating tarantula can be found in the bugs hallway, located before the Costa Rican area through the doors across from the river otter viewing.",
     "seasonal_viewing_tips": null,
@@ -435,7 +435,7 @@
   },
   {
     "species": "Brush-Tailed Bettong",
-    "latin_name": "Bettongia Penicillata",
+    "latin_name": "Bettongia penicillata",
     "min_temperature": null,
     "general_viewing_tips": "The brush-tailed bettong lives with the red-tailed black cockatoos in the first enclosure you encounter when you enter the pavilion. The brush-tailed bettong spends most of its time underground, but occasionally comes up, so be sure to check around the floor of the enclosure, specifically around any potential burrows. Brush-tailed bettongs are most active in the evening, and during the night, so your best chance to see them is to visit the Australasia pavilion at the end of your day.",
     "seasonal_viewing_tips": null,
@@ -449,7 +449,7 @@
   },
   {
     "species": "Burmese Star Tortoise",
-    "latin_name": "Geochelone Platynota",
+    "latin_name": "Geochelone platynota",
     "min_temperature": null,
     "general_viewing_tips": "The Burmese star tortoise can be found in the tortoise habitat just past the carp tank and before the outdoor orangutan habitat.",
     "seasonal_viewing_tips": null,
@@ -463,7 +463,7 @@
   },
   {
     "species": "Butterfly Goodeid",
-    "latin_name": "Ameca Splendens",
+    "latin_name": "Ameca splendens",
     "min_temperature": null,
     "general_viewing_tips": "The butterfly goodeid can be found in an enclosure towards the exit of the pavilion, across from the river otter and snapping turtle underwater viewings.",
     "seasonal_viewing_tips": null,
@@ -477,7 +477,7 @@
   },
   {
     "species": "Capybara",
-    "latin_name": "Hydrochoerus Hydrochaeris",
+    "latin_name": "Hydrochoerus hydrochaeris",
     "min_temperature": 5,
     "general_viewing_tips": "The capybara is part of the Mayan Temple Ruins exhibit, which is accessed by walking through the Tundra Trek. You should find the capybaras at the bottom of the waterfall.",
     "seasonal_viewing_tips": "The capybara is a warm-weather animal, and is most reliably seen from May until October. The capybara has a viewing pattern similar to the flamingos, and may also be viewable outside on warmer March, April, and November days. On days that aren't too warm, the capybara may move between her indoor and outdoor habitats.",
@@ -491,7 +491,7 @@
   },
   {
     "species": "Caribou",
-    "latin_name": "Rangifer Tarandus",
+    "latin_name": "Rangifer tarandus",
     "min_temperature": -40,
     "general_viewing_tips": "The caribou habitat can be accessed by taking the Tundra Trek path from either side, and stopping when you get to the entrance to the Americas Outdoor Mayan Temple Ruins exhibit. There is one viewing of the habitat here, and another if you enter the Mayan Temple Ruins and head towards the flamingo enclosure. The caribou habitat wraps around the temple up to the spider monkey habitat. The caribou enclosure at the zoo is very large, and expands quite far back to the left from the main viewing area. Most of the time the caribou can be seen towards the back, right section of the habitat in and around their shelter.",
     "seasonal_viewing_tips": "Caribou are suited for the extreme cold, and can be seen year-round in their habitat.",
@@ -505,7 +505,7 @@
   },
   {
     "species": "Cattle Egret",
-    "latin_name": "Bubulcus Ibis",
+    "latin_name": "Bubulcus ibis",
     "min_temperature": null,
     "general_viewing_tips": "The cattle egret can be found in the main aviary in the Indo-Malaya pavilion, which sits in the center of the pavilion. The best area to view the birds in the aviary is in between the stairs leading down from the elevated orangutan viewing, up until you are across from the doors leading you to the outdoor orangutan habitat.",
     "seasonal_viewing_tips": null,
@@ -519,7 +519,7 @@
   },
   {
     "species": "Cheetah",
-    "latin_name": "Acinonyx Jubatus",
+    "latin_name": "Acinonyx jubatus",
     "min_temperature": -10,
     "general_viewing_tips": "The cheetahs can be seen on the Africa Savanna loop, between the white rhinos and baboons, and across from the zebras. Most of the time, the cheetahs can be seen in the back right part of their enclosure. Look for a head just past the trees, and in the habitat off the boardwalk connecting Indo-Malaya to Africa. Your best chance to see the cheetahs active is early in the day.",
     "seasonal_viewing_tips": "The cheetahs are on exhibit year-round. In the coldest months of the year they are given access to indoor spaces, so on very cold and/or icy days they may decide to spend their time inside. They are most active on cooler days in the fall and spring.",
@@ -533,7 +533,7 @@
   },
   {
     "species": "Clouded Leopard",
-    "latin_name": "Neofelis Nebulosa",
+    "latin_name": "Neofelis nebulosa",
     "min_temperature": null,
     "general_viewing_tips": "The clouded leopard habitat can be found towards the end of the Malayan Woods Pavilion. The clouded leopard is a nocturnal species, and thus your best chance of seeing them active is to visit their habitat earlier in the morning.",
     "seasonal_viewing_tips": null,
@@ -547,7 +547,7 @@
   },
   {
     "species": "Clown Triggerfish",
-    "latin_name": "Balistoides Capriscus",
+    "latin_name": "Balistoides conspicillum",
     "min_temperature": null,
     "general_viewing_tips": "The clown triggerfish is part of the main tank habitat in the Great Barrier Reef exhibit in the Australasia pavilion.",
     "seasonal_viewing_tips": null,
@@ -561,7 +561,7 @@
   },
   {
     "species": "Common Eland",
-    "latin_name": "Taurotragus Oryx",
+    "latin_name": "Taurotragus oryx",
     "min_temperature": 8,
     "general_viewing_tips": "The eland habitat can be accessed in the Africa Savanna loop across from the white lion habitat.",
     "seasonal_viewing_tips": "Elands are one of the most cold-resistant antelopes, and can be seen outside during most months of the year through April into November. They may also be viewable on warmer March days, or other winter days where there is little to no snow on the ground.",
@@ -575,7 +575,7 @@
   },
   {
     "species": "Common Raven",
-    "latin_name": "Corvus Corax",
+    "latin_name": "Corvus corax",
     "min_temperature": -30,
     "general_viewing_tips": "The common raven can be found in the Kids Zoo.",
     "seasonal_viewing_tips": "The common raven is adapted to handle extremely cold temperatures and can be seen whenever the Kids Zoo is open.",
@@ -589,7 +589,7 @@
   },
   {
     "species": "Concave Casqued Hornbill",
-    "latin_name": "Ceratogymna Levigata",
+    "latin_name": "Buceros bicornis",
     "min_temperature": null,
     "general_viewing_tips": "The concave casqued hornbill can be found in an aviary just before you exit the pavilion, on the right.",
     "seasonal_viewing_tips": null,
@@ -603,7 +603,7 @@
   },
   {
     "species": "Cougar",
-    "latin_name": "Puma Concolor",
+    "latin_name": "Puma concolor",
     "min_temperature": -20,
     "general_viewing_tips": "The cougars can be spotted by heading partway down the hill of the Canadian domain exhibit. A bit more than halfway down the hill, and across from the male wood bison paddock, you will find the cougars.",
     "seasonal_viewing_tips": "Cougars are well-adapted to the cold and can stay outside all through the winter. If the domain is open then the cougars should be viewable. The cougars at the zoo have access to a behind-the-scenes indoor habitat which they often spend time in. The cougars are fairly interested in zoo guests, and thus if you don't see them right away, but wait for a few minutes, you may get a close encounter with one of them. Also be sure to check for them inside their cave in the back right corner of the habitat, on top of all of the platforms, and along the fence on the left side of the exhibit.",
@@ -617,7 +617,7 @@
   },
   {
     "species": "Crested Pigeon",
-    "latin_name": "Ocyphaps Lophotes",
+    "latin_name": "Ocyphaps lophotes",
     "min_temperature": null,
     "general_viewing_tips": "The crested pigeon is part of the main aviary in the Australasia Pavilion.",
     "seasonal_viewing_tips": null,
@@ -631,7 +631,7 @@
   },
   {
     "species": "Crested Tinamou",
-    "latin_name": "Eudromia Elegans",
+    "latin_name": "Eudromia elegans",
     "min_temperature": null,
     "general_viewing_tips": "The crested tinamou can be spotted in an enclosure near the entrance to the pavilion, just past the blue and gold macaws and straight ahead. The crested tinamou shares a habitat with the plush-crested jays.",
     "seasonal_viewing_tips": null,
@@ -645,7 +645,7 @@
   },
   {
     "species": "Crested Wood Partridge",
-    "latin_name": "Rollulus Rollulus",
+    "latin_name": "Rollulus rouloul",
     "min_temperature": null,
     "general_viewing_tips": "The crested wood partridge can be found in the main aviary in the Indo-Malaya pavilion, which sits in the center of the pavilion. The best area to view the birds in the aviary is in between the stairs leading down from the elevated orangutan viewing, up until you are across from the doors leading you to the outdoor orangutan habitat.",
     "seasonal_viewing_tips": null,
@@ -659,7 +659,7 @@
   },
   {
     "species": "Crimson Rosella",
-    "latin_name": "Platycercus Elegans",
+    "latin_name": "Platycercus elegans",
     "min_temperature": null,
     "general_viewing_tips": "The crimson rosella is part of the main aviary in the Australasia Pavilion.",
     "seasonal_viewing_tips": null,
@@ -673,7 +673,7 @@
   },
   {
     "species": "Crocodile Lizard",
-    "latin_name": "Shinisaurus Crocodilurus",
+    "latin_name": "Shinisaurus crocodilurus",
     "min_temperature": null,
     "general_viewing_tips": "The crocodile lizard can be found in an enclosure just after the first white-handed gibbon viewing.",
     "seasonal_viewing_tips": null,
@@ -687,7 +687,7 @@
   },
   {
     "species": "Crocodile Newt",
-    "latin_name": "Tylototriton Verrucosus",
+    "latin_name": "Tylototriton verrucosus",
     "min_temperature": null,
     "general_viewing_tips": "The crocodile newt can be found in an enclosure just after the first white-handed gibbon viewing.",
     "seasonal_viewing_tips": null,
@@ -701,7 +701,7 @@
   },
   {
     "species": "Cuvier's Smooth-Fronted Caiman",
-    "latin_name": "Paleosuchus Palpebrosus",
+    "latin_name": "Paleosuchus palpebrosus",
     "min_temperature": null,
     "general_viewing_tips": "The Cuvier's smooth-fronted caimans can be found in the Costa Rica loop of the Americas Pavilion, just through the doors across from the North American river otter viewing.",
     "seasonal_viewing_tips": null,
@@ -715,7 +715,7 @@
   },
   {
     "species": "Demoiselle Crane",
-    "latin_name": "Grus Virgo",
+    "latin_name": "Grus virgo",
     "min_temperature": 0,
     "general_viewing_tips": "The demoiselle cranes can be found in the outdoor aviary at the entrance to the Australasia Pavilion. The demoiselle cranes are generally more active earlier in the day, when they can often be seen wandering around their habitat, foraging for food. The cranes have no indoor public viewing.",
     "seasonal_viewing_tips": "Demoiselle cranes are most reliably seen from the spring through the fall. They are fairly hardy birds, but will generally retreat to shelter in the coldest months.",
@@ -729,7 +729,7 @@
   },
   {
     "species": "Desert Grassland Whiptail",
-    "latin_name": "Aspidoscelis Uniparens",
+    "latin_name": "Aspidoscelis uniparens",
     "min_temperature": null,
     "general_viewing_tips": "The desert grassland whiptail can be found in an enclosure towards the exit of the pavilion, across from the river otter and snapping turtle underwater viewings.",
     "seasonal_viewing_tips": null,
@@ -743,7 +743,7 @@
   },
   {
     "species": "Domestic Goat",
-    "latin_name": "Capra Hircus",
+    "latin_name": "Capra hircus",
     "min_temperature": -10,
     "general_viewing_tips": "The domestic goats can be seen across from the Discovery Zone in the Goat World habitat.",
     "seasonal_viewing_tips": "Goats can stand very cold temperatures, and are viewable outside year-round.",
@@ -757,7 +757,7 @@
   },
   {
     "species": "Domestic Yak",
-    "latin_name": "Bos Grunniens",
+    "latin_name": "Bos grunniens",
     "min_temperature": -40,
     "general_viewing_tips": "The domestic yak can only be seen aboard the zoomobile, in the Eurasia drive-thru section. To go through the drive-through you must hop on the zoomobile before the Eurasia stop and stay on after the Tundra Trek stop.",
     "seasonal_viewing_tips": "Yaks are very well suited to the extreme cold, and can be seen outside year-round in the drive-thru.",
@@ -771,7 +771,7 @@
   },
   {
     "species": "Dyeing Poison Dart Frog",
-    "latin_name": "Dendrobates Tinctorius",
+    "latin_name": "Dendrobates tinctorius",
     "min_temperature": null,
     "general_viewing_tips": "The dyeing poison dart frogs can be found in an enclosure just past the aquatic area and on the right.",
     "seasonal_viewing_tips": null,
@@ -785,7 +785,7 @@
   },
   {
     "species": "Eastern Lubber Grasshopper",
-    "latin_name": "Romalea Microptera",
+    "latin_name": "Romalea microptera",
     "min_temperature": null,
     "general_viewing_tips": "The Eastern lubber grasshopper can be found in the bugs hallway, located before the Costa Rican area through the doors across from the river otter viewing.",
     "seasonal_viewing_tips": null,
@@ -799,7 +799,7 @@
   },
   {
     "species": "Eastern Rosella",
-    "latin_name": "Platycercus Eximius",
+    "latin_name": "Platycercus eximius",
     "min_temperature": null,
     "general_viewing_tips": "The Eastern rosella is part of the main aviary in the Australasia Pavilion.",
     "seasonal_viewing_tips": null,
@@ -813,7 +813,7 @@
   },
   {
     "species": "Edwards's Pheasant",
-    "latin_name": "Lophura Edwardsi",
+    "latin_name": "Lophura edwardsi",
     "min_temperature": null,
     "general_viewing_tips": "The Edwards's pheasant can be found in the main aviary in the Indo-Malaya pavilion, which sits in the center of the pavilion. The best area to view the birds in the aviary is in between the stairs leading down from the elevated orangutan viewing, up until you are across from the doors leading you to the outdoor orangutan habitat.",
     "seasonal_viewing_tips": null,
@@ -827,7 +827,7 @@
   },
   {
     "species": "Emerald Tree Boa",
-    "latin_name": "Corallus Caninus",
+    "latin_name": "Corallus caninus",
     "min_temperature": null,
     "general_viewing_tips": "The emerald tree boa can be found in a habitat down the hallway past the aviary and to the left.",
     "seasonal_viewing_tips": null,
@@ -841,7 +841,7 @@
   },
   {
     "species": "Eurasian Eagle Owl",
-    "latin_name": "Bubo Bubo",
+    "latin_name": "Bubo bubo",
     "min_temperature": -25,
     "general_viewing_tips": "The Eurasian eagle owl can be found in the Kids Zoo.",
     "seasonal_viewing_tips": "The Eurasian eagle owl is adapted to handle very cold temperatures and can be seen whenever the Kids Zoo is open.",
@@ -855,7 +855,7 @@
   },
   {
     "species": "Eyelash Viper",
-    "latin_name": "Bothriechis Schlegelii",
+    "latin_name": "Bothriechis schlegelii",
     "min_temperature": null,
     "general_viewing_tips": "The eyelash viper can be found in an enclosure just past the aquatic area and on the right.",
     "seasonal_viewing_tips": null,
@@ -869,7 +869,7 @@
   },
   {
     "species": "Flame Angelfish",
-    "latin_name": "Centropyge Loriculus",
+    "latin_name": "Centropyge loriculus",
     "min_temperature": null,
     "general_viewing_tips": "The flame angelfish is part of the main tank habitat in the Great Barrier Reef exhibit in the Australasia pavilion.",
     "seasonal_viewing_tips": null,
@@ -883,7 +883,7 @@
   },
   {
     "species": "Fly River Turtle",
-    "latin_name": "Carettochelys Insculpta",
+    "latin_name": "Carettochelys insculpta",
     "min_temperature": null,
     "general_viewing_tips": "The Fly River turtles live in the pond in the main aviary. You can spot them by taking a right once you pass the aviary, and looking into the underwater viewing area.",
     "seasonal_viewing_tips": null,
@@ -897,7 +897,7 @@
   },
   {
     "species": "Gaboon Viper",
-    "latin_name": "Bitis Gabonica",
+    "latin_name": "Bitis gabonica",
     "min_temperature": null,
     "general_viewing_tips": "The Gaboon viper can be found in an enclosure just through the entrance to the pavilion near the giraffes.",
     "seasonal_viewing_tips": null,
@@ -911,7 +911,7 @@
   },
   {
     "species": "Galah",
-    "latin_name": "Eolophus Roseicapilla",
+    "latin_name": "Eolophus roseicapilla",
     "min_temperature": null,
     "general_viewing_tips": "The galah is part of the main aviary in the Australasia Pavilion.",
     "seasonal_viewing_tips": null,
@@ -925,7 +925,7 @@
   },
   {
     "species": "Giant Gourami",
-    "latin_name": "Osphronemus Goramy",
+    "latin_name": "Osphronemus goramy",
     "min_temperature": null,
     "general_viewing_tips": "The giant gourami can be spotted in the Indo-Malaya Pavilion in the carp tank just past the waterfall, found by taking the path on the left once you enter the pavilion, and in the Malayan Woods Pavilion, on the left just past the entrance.",
     "seasonal_viewing_tips": null,
@@ -939,7 +939,7 @@
   },
   {
     "species": "Golden Lion Tamarin",
-    "latin_name": "Leontopithecus Rosalia",
+    "latin_name": "Leontopithecus rosalia",
     "min_temperature": 14,
     "general_viewing_tips": "The golden lion tamarins have an indoor viewable habitat, and an outdoor viewable habitat. Their outdoor viewing is located right near the David C. Onley Boardwalk, which connects the Americas to Africa. If you don't see the monkeys in any of these enclosures, head inside the Americas Pavilion and you can spot them inside in the primate wing, just past the macaws.",
     "seasonal_viewing_tips": "Golden lion tamarins are a species native to the tropical rainforests of South America, and can only be outside during the warmest months of the year. The rest of the time, they can be found exclusively in their indoor habitat.",
@@ -953,7 +953,7 @@
   },
   {
     "species": "Great Horned Owl",
-    "latin_name": "Bubo Virginianus",
+    "latin_name": "Bubo virginianus",
     "min_temperature": -20,
     "general_viewing_tips": "The great horned owl can be seen in the Americas, and in the Kids Zoo. In the Americas, the owl can be seen just outside the pavilion, to the right of the doors.",
     "seasonal_viewing_tips": "The great horned owl is a cold-tolerant species, and can stay outside year-round. The owl in the Americas can be seen all year, while the one in the Kids Zoo can be seen when the Kids Zoo is open.",
@@ -967,7 +967,7 @@
   },
   {
     "species": "Greater Kudu",
-    "latin_name": "Tragelaphus Strepsiceros",
+    "latin_name": "Tragelaphus strepsiceros",
     "min_temperature": 10,
     "general_viewing_tips": "The greater kudu habitat is located on the Africa Savanna loop. The habitat is large, and has three different viewing areas. The most prominent one is located across from the white rhinos. The second one is on an offshoot path between the rhinos and hippos, and the third is accessed from inside the African Rainforest Pavilion, just past the meerkats. The kudu share a habitat with the savanna birds—marabou storks, Southern ground hornbills, and the white-headed vulture.",
     "seasonal_viewing_tips": "Kudu are warm weather antelopes with little protection from the cold, and thus they are generally only viewable during the warmer months of the year. They can generally be viewed from May until October, and perhaps also on other warm days in spring or fall.",
@@ -981,7 +981,7 @@
   },
   {
     "species": "Greater One-Horned Rhinoceros",
-    "latin_name": "Rhinoceros Unicornis",
+    "latin_name": "Rhinoceros unicornis",
     "min_temperature": 10,
     "general_viewing_tips": "The greater one-horned rhinoceros rotates between his outdoor and indoor habitats throughout the day, so be sure to check both areas when you visit.",
     "seasonal_viewing_tips": "Greater one-horned rhinoceroses are warm-weather animals and are only viewable outside during the warmer months of the year. They can be reliably seen from May through October, and on other warm spring or fall days.",
@@ -995,7 +995,7 @@
   },
   {
     "species": "Green And Black Poison Dart Frog",
-    "latin_name": "Dendrobates Auratus",
+    "latin_name": "Dendrobates auratus",
     "min_temperature": null,
     "general_viewing_tips": "The green and black poison dart frog can be found in an enclosure just past the aquatic area and on the right.",
     "seasonal_viewing_tips": null,
@@ -1009,7 +1009,7 @@
   },
   {
     "species": "Green Crested Basilisk",
-    "latin_name": "Basiliscus Plumifrons",
+    "latin_name": "Basiliscus plumifrons",
     "min_temperature": null,
     "general_viewing_tips": "The green crested basilisk can be found in an enclosure just after the first white-handed gibbon viewing.",
     "seasonal_viewing_tips": null,
@@ -1023,7 +1023,7 @@
   },
   {
     "species": "Green Surf Anemone",
-    "latin_name": "Anthopleura Xanthogrammica",
+    "latin_name": "Anthopleura xanthogrammica",
     "min_temperature": null,
     "general_viewing_tips": "The green surf anemone can be found in a tank enclosure in the aquatic section of the Americas Pavilion, after the primate wing and before the otters and Costa Rican area.",
     "seasonal_viewing_tips": null,
@@ -1037,7 +1037,7 @@
   },
   {
     "species": "Green Tree Python",
-    "latin_name": "Morelia Viridis",
+    "latin_name": "Morelia viridis",
     "min_temperature": null,
     "general_viewing_tips": "The green tree python can be found in a habitat down the hallway past the aviary and to the left.",
     "seasonal_viewing_tips": null,
@@ -1051,7 +1051,7 @@
   },
   {
     "species": "Green-Winged Dove",
-    "latin_name": "Chalcophaps Indica",
+    "latin_name": "Chalcophaps indica",
     "min_temperature": null,
     "general_viewing_tips": "The green-winged dove is part of the main aviary in the Australasia Pavilion.",
     "seasonal_viewing_tips": null,
@@ -1065,7 +1065,7 @@
   },
   {
     "species": "Green-Winged Macaw",
-    "latin_name": "Ara Chloropterus",
+    "latin_name": "Ara chloropterus",
     "min_temperature": null,
     "general_viewing_tips": "The green-winged macaws can be found near the beginning of the pavilion, just through the doors past the blue and gold macaws and on the right.",
     "seasonal_viewing_tips": null,
@@ -1079,7 +1079,7 @@
   },
   {
     "species": "Grevy's Zebra",
-    "latin_name": "Equus Grevyi",
+    "latin_name": "Equus grevyi",
     "min_temperature": 2,
     "general_viewing_tips": "The Grevy's zebra habitat is found on the Africa Savanna loop, across from the cheetahs. The zebra enclosure is very long and has different viewing points. The best spot to see them is usually across from the glass viewing area from which the cheetahs and baboons can both be seen. The zebras tend to move across their habitat quite a lot as they graze, so you may have to wait for them to come your way to get the best view.",
     "seasonal_viewing_tips": "Grevy's zebras are a very hardy species, tolerating temperatures around freezing. They are generally viewable outside from early spring through to the start of winter. On a lot of warmer winter days they would be able to go outside if not for the snow/ice on the ground. Zebras have no adaptation to allow them to move across the snow, and if one were to fall, it could be life-threatening.",
@@ -1093,7 +1093,7 @@
   },
   {
     "species": "Grey-Necked Crowned Crane",
-    "latin_name": "Balearica Regloides",
+    "latin_name": "Balearica regulorum",
     "min_temperature": null,
     "general_viewing_tips": "The grey-necked crowned cranes can be found in a shared habitat with the ring-tailed lemurs, just inside the entrance to the pavilion near the giraffes.",
     "seasonal_viewing_tips": null,
@@ -1107,7 +1107,7 @@
   },
   {
     "species": "Grizzly Bear",
-    "latin_name": "Ursus Arctos Horribilis",
+    "latin_name": "Ursus arctos horribilis",
     "min_temperature": -30,
     "general_viewing_tips": "The grizzly bear habitat is at the bottom of the Canadian domain hill. Once you reach the bottom of the hill, you can stick to the right to find the grizzly bear.",
     "seasonal_viewing_tips": "The grizzly bear is viewable seasonally due to its hibernating patterns. Grizzly bears hibernate from sometime in November, usually until sometime in March, depending on the exact weather conditions of that year. Leading up to and coming out of hibernation, grizzly bears spend more of their time resting, and thus the bears at the zoo may be less visible as they spend more of their time resting off display. The grizzly bear can usually be spotted on exhibit from April through October. The grizzly bear at the Toronto Zoo, Shintay, is in her golden years and may choose to spend some of her time behind the scenes. She can often be seen resting in the shade near the viewing areas of the exhibit, or by peering through the bars into her behind-the-scenes area. She is most active during wild encounters, where she will forage around her habitat, enjoying a variety of foods which she retrieves by performing enrichment activities.",
@@ -1121,7 +1121,7 @@
   },
   {
     "species": "Guatemalan Beaded Lizard",
-    "latin_name": "Heloderma Horridum Charlesbogerti",
+    "latin_name": "Heloderma charlesbogerti",
     "min_temperature": null,
     "general_viewing_tips": "The Guatemalan beaded lizards can be found in an enclosure towards the exit of the pavilion, across from the river otter and snapping turtle underwater viewings.",
     "seasonal_viewing_tips": null,
@@ -1135,7 +1135,7 @@
   },
   {
     "species": "Guinea Pig",
-    "latin_name": "Cavia Porcellus",
+    "latin_name": "Cavia porcellus",
     "min_temperature": null,
     "general_viewing_tips": "The guinea pig can be found in the Kids Zoo.",
     "seasonal_viewing_tips": null,
@@ -1149,7 +1149,7 @@
   },
   {
     "species": "Hamerkop",
-    "latin_name": "Scopus Umbretta",
+    "latin_name": "Scopus umbretta",
     "min_temperature": null,
     "general_viewing_tips": "The hamerkop can be found in the aviary between the gorillas, and the dwarf crocodiles and the Lake Malawi exhibit.",
     "seasonal_viewing_tips": null,
@@ -1163,7 +1163,7 @@
   },
   {
     "species": "Hamilton's Pond Turtle",
-    "latin_name": "Geoclemys Hamiltonii",
+    "latin_name": "Geoclemys hamiltonii",
     "min_temperature": null,
     "general_viewing_tips": "The Hamilton's pond turtle can be found in an enclosure just after the first white-handed gibbon viewing.",
     "seasonal_viewing_tips": null,
@@ -1177,7 +1177,7 @@
   },
   {
     "species": "Harris's Hawk",
-    "latin_name": "Parabuteo Unicinctus",
+    "latin_name": "Parabuteo unicinctus",
     "min_temperature": 5,
     "general_viewing_tips": "The Harris's hawk can be found in the Kids Zoo.",
     "seasonal_viewing_tips": "The Harris's hawk can handle moderate temperatures, and should be visible when the Kids Zoo is open.",
@@ -1191,7 +1191,7 @@
   },
   {
     "species": "Highland Cattle",
-    "latin_name": "Bos Taurus",
+    "latin_name": "Bos taurus",
     "min_temperature": -25,
     "general_viewing_tips": "The highland cattle can be seen by taking the Eurasia Wilds loop, and taking the offshoot path away from the red pandas.",
     "seasonal_viewing_tips": "The highland cattle can be seen outside all year.",
@@ -1205,7 +1205,7 @@
   },
   {
     "species": "Indian Peafowl",
-    "latin_name": "Pavo Cristatus",
+    "latin_name": "Pavo cristatus",
     "min_temperature": -15,
     "general_viewing_tips": "The Indian peafowl can be spotted in the long barn across from the Indian rhino house.",
     "seasonal_viewing_tips": "The Indian peafowl are very well adapted to stay in the cold, but they also have access to indoor spaces in the winter, so they may choose to go inside on colder days.",
@@ -1219,7 +1219,7 @@
   },
   {
     "species": "Iridescent Shark Catfish",
-    "latin_name": "Pangasianodon Hypophthalmus",
+    "latin_name": "Pangasianodon hypophthalmus",
     "min_temperature": null,
     "general_viewing_tips": "The iridescent shark catfish can be found in the pond just before the waterfall, found by taking the path on the left once you enter the pavilion. If you decide to go up to the elevated orangutan viewing, when you go down the stairs, you must backtrack slightly by going to the left.",
     "seasonal_viewing_tips": null,
@@ -1233,7 +1233,7 @@
   },
   {
     "species": "Jamaican Boa",
-    "latin_name": "Chilabothrus Subflavus",
+    "latin_name": "Chilabothrus subflavus",
     "min_temperature": null,
     "general_viewing_tips": "The Jamaican boa can be found in an enclosure near the start of the pavilion, through the door at the blue and gold macaws and on the left.",
     "seasonal_viewing_tips": null,
@@ -1247,7 +1247,7 @@
   },
   {
     "species": "Komodo Dragon",
-    "latin_name": "Varanus Komodoensis",
+    "latin_name": "Varanus komodoensis",
     "min_temperature": null,
     "general_viewing_tips": "The Komodo dragons can be found in the center habitat in the main area of the pavilion past the aviary. The Komodo dragons at the zoo are young, and still getting used to their habitat. Most of the time you can find them high in the tree in the center of the enclosure. Look closely for a claw, or a dangling tail.",
     "seasonal_viewing_tips": null,
@@ -1261,7 +1261,7 @@
   },
   {
     "species": "Kookaburra",
-    "latin_name": "Dacelo Novaeguineae",
+    "latin_name": "Dacelo novaeguineae",
     "min_temperature": 10,
     "general_viewing_tips": "The kookaburras can either be found in the outdoor aviary with the demoiselle cranes, or inside in the small aviary just past and to the right of the cockatoos, depending on the time of year.",
     "seasonal_viewing_tips": "Kookaburras are warm weather birds, and thus are only comfortable outside during the warmer months of the year, roughly from May to September.",
@@ -1289,7 +1289,7 @@
   },
   {
     "species": "Lake Sturgeon",
-    "latin_name": "Acipenser Fulvescens",
+    "latin_name": "Acipenser fulvescens",
     "min_temperature": null,
     "general_viewing_tips": "The lake sturgeon can be found in the enclosure beside the otters.",
     "seasonal_viewing_tips": null,
@@ -1303,7 +1303,7 @@
   },
   {
     "species": "Lau Banded Iguana",
-    "latin_name": "Brachylophus Fasciatus",
+    "latin_name": "Brachylophus fasciatus",
     "min_temperature": null,
     "general_viewing_tips": "The Lau banded iguana can be found in the Australasia Pavilion in the hallway past the aviary and to the left. The iguanas live in the habitat right at the end of the hallway, beside the wombats. In this habitat, the iguanas like to lay on top of the branches near the top and sides of the enclosure. In the African Rainforest Pavilion, the iguanas can be found about halfway through the pavilion near the chameleons and naked mole rats, in between the cichlids and the pygmy hippos.",
     "seasonal_viewing_tips": null,
@@ -1317,7 +1317,7 @@
   },
   {
     "species": "Leather Sea Star",
-    "latin_name": "Dermasterias Imbricata",
+    "latin_name": "Dermasterias imbricata",
     "min_temperature": null,
     "general_viewing_tips": "The leather sea star can be found in a tank enclosure in the aquatic section of the Americas Pavilion, after the primate wing and before the otters and Costa Rican area.",
     "seasonal_viewing_tips": null,
@@ -1331,7 +1331,7 @@
   },
   {
     "species": "Lemur Leaf Frog",
-    "latin_name": "Agalychnis Phyllomedusa",
+    "latin_name": "Agalychnis lemur",
     "min_temperature": null,
     "general_viewing_tips": "The lemur leaf frog can be found in an enclosure just past the aquatic area and on the right.",
     "seasonal_viewing_tips": null,
@@ -1345,7 +1345,7 @@
   },
   {
     "species": "Leopard Ctenopoma",
-    "latin_name": "Ctenopoma Acutirostre",
+    "latin_name": "Ctenopoma acutirostre",
     "min_temperature": null,
     "general_viewing_tips": "The leopard ctenopomas live in a tank in the Lake Malawi exhibit, located between the gorilla rainforest and the rest of the pavilion.",
     "seasonal_viewing_tips": null,
@@ -1359,7 +1359,7 @@
   },
   {
     "species": "Lesser Snow Goose",
-    "latin_name": "Anser Caerulescens",
+    "latin_name": "Anser caerulescens",
     "min_temperature": -40,
     "general_viewing_tips": "The lesser snow goose habitat can be found by taking the Tundra Trek loop on the left, on the side close to the Caribou Cafe. You will see the snow goose enclosure past the first viewing of the Arctic wolves, on the left.",
     "seasonal_viewing_tips": "Lesser snow geese are very well adapted to the snow and cold, and can be viewed in the Tundra Trek year-round.",
@@ -1373,7 +1373,7 @@
   },
   {
     "species": "Lionfish",
-    "latin_name": "Pterois Volitans",
+    "latin_name": "Pterois volitans",
     "min_temperature": null,
     "general_viewing_tips": "The lionfish can be found in the main tank in the Great Barrier Reef exhibit in the Australasia Pavilion.",
     "seasonal_viewing_tips": null,
@@ -1401,7 +1401,7 @@
   },
   {
     "species": "Longnose Butterflyfish",
-    "latin_name": "Forcipiger Longirostris",
+    "latin_name": "Forcipiger longirostris",
     "min_temperature": null,
     "general_viewing_tips": "The longnose butterflyfish is found in the main tank in the Great Barrier Reef exhibit in the Australasia Pavilion.",
     "seasonal_viewing_tips": null,
@@ -1415,7 +1415,7 @@
   },
   {
     "species": "Longnose Dace",
-    "latin_name": "Rhinichthys Cataractae",
+    "latin_name": "Rhinichthys cataractae",
     "min_temperature": null,
     "general_viewing_tips": "The longnose dace can be found in an enclosure towards the exit of the pavilion, across from the river otter and snapping turtle underwater viewings.",
     "seasonal_viewing_tips": null,
@@ -1429,7 +1429,7 @@
   },
   {
     "species": "Luzon Bleeding-Heart Dove",
-    "latin_name": "Gallicolumba Luzonica",
+    "latin_name": "Gallicolumba luzonica",
     "min_temperature": null,
     "general_viewing_tips": "The Luzon bleeding-heart dove can be found in the main aviary in the Indo-Malaya pavilion, which sits in the center of the pavilion. The best area to view the birds in the aviary is in between the stairs leading down from the elevated orangutan viewing, up until you are across from the doors leading you to the outdoor orangutan habitat.",
     "seasonal_viewing_tips": null,
@@ -1443,7 +1443,7 @@
   },
   {
     "species": "MacLeay's Spectres",
-    "latin_name": "Extatosoma Tiaratum",
+    "latin_name": "Extatosoma tiaratum",
     "min_temperature": null,
     "general_viewing_tips": "The MacLeay's spectres can be found past the aviary and in the room to the right.",
     "seasonal_viewing_tips": null,
@@ -1457,7 +1457,7 @@
   },
   {
     "species": "Malagasy Rainbowfish",
-    "latin_name": "Bedotia Madagascariensis",
+    "latin_name": "Bedotia madagascariensis",
     "min_temperature": null,
     "general_viewing_tips": "The Malagasy rainbowfish can be found in the room past the aviary and to the right, in one of the tank enclosures.",
     "seasonal_viewing_tips": null,
@@ -1471,7 +1471,7 @@
   },
   {
     "species": "Malayan Bonytongue",
-    "latin_name": "Scleropages Formosus",
+    "latin_name": "Scleropages formosus",
     "min_temperature": null,
     "general_viewing_tips": "The Malayan bonytongue can be found in a habitat just past the doors to the outdoor orangutan habitat, on the right.",
     "seasonal_viewing_tips": null,
@@ -1485,7 +1485,7 @@
   },
   {
     "species": "Malayan Walking Stick",
-    "latin_name": "Medauroidea Extradentata",
+    "latin_name": "Medauroidea extradentata",
     "min_temperature": null,
     "general_viewing_tips": "The Malayan walking stick can be found in the bugs area of the Malayan Woods Pavilion, just before the clouded leopards.",
     "seasonal_viewing_tips": null,
@@ -1499,7 +1499,7 @@
   },
   {
     "species": "Malaysian Painted Turtle",
-    "latin_name": "Cuora Marmorata",
+    "latin_name": "Batagur borneoensis",
     "min_temperature": null,
     "general_viewing_tips": "The Malaysian painted turtle can be found in a shared habitat with the tomistoma, which is accessed by heading up to the right, towards the elevated orangutan viewing once you enter the pavilion.",
     "seasonal_viewing_tips": null,
@@ -1513,7 +1513,7 @@
   },
   {
     "species": "Malaysian Stick Insect Jungle Wood Nymph",
-    "latin_name": "Heteropteryx Dilatata",
+    "latin_name": "Heteropteryx dilatata",
     "min_temperature": null,
     "general_viewing_tips": "The Malaysian stick insect jungle wood nymph can be found in the bugs area of the Malayan Woods Pavilion, just before the clouded leopards.",
     "seasonal_viewing_tips": null,
@@ -1527,7 +1527,7 @@
   },
   {
     "species": "Mantella (Poison Frog)",
-    "latin_name": "Mantella ssp.",
+    "latin_name": "Mantella spp.",
     "min_temperature": null,
     "general_viewing_tips": "The mantella frog can be found in a terrarium in an enclosure between the dwarf crocodiles and Lake Malawi display, and the gorillas.",
     "seasonal_viewing_tips": null,
@@ -1541,7 +1541,7 @@
   },
   {
     "species": "Marabou Stork",
-    "latin_name": "Leptoptilos Crumenifer",
+    "latin_name": "Leptoptilos crumenifer",
     "min_temperature": 15,
     "general_viewing_tips": "There are a couple of different spots to spot the marabou storks in the Africa Savanna. They go on exhibit with the kudu and can be spotted in that habitat. You may see them from any of the three viewings, at the savanna overlook in the African Rainforest Pavilion by the meerkats, on the offshoot between the hippos and rhinos, or at the main viewing across from the white rhinos. You may have the most success on the offshoot path between the hippos and rhinos. The other spot to see them is by the zebra enclosure, roughly across from the main cheetah viewing.",
     "seasonal_viewing_tips": "Marabou storks are warm weather birds and can only go on exhibit in the warmer months, particularly from June to September, but perhaps longer than that, depending on the specific weather.",
@@ -1555,7 +1555,7 @@
   },
   {
     "species": "Masai Giraffe",
-    "latin_name": "Giraffa Camelopardalis Tippelskirchi",
+    "latin_name": "Giraffa tippelskirchi",
     "min_temperature": 10,
     "general_viewing_tips": "The Masai giraffe enclosure can be found near the start or end of the Africa Savanna loop, across from the entrance to the African Rainforest Pavilion near the lemurs. One of the viewings of the giraffes' outdoor habitat is located up the elevated pathway behind the hippo habitat.",
     "seasonal_viewing_tips": "Masai giraffes are warm-weather animals and have little protection against the cold. They can usually be seen outside from May until October and on other days above 10°C. If you don't see them outside, you can stop by the giraffe house, right beside their outdoor habitat and see them inside.",
@@ -1569,7 +1569,7 @@
   },
   {
     "species": "Massasauga Rattlesnake",
-    "latin_name": "Sistrurus Catenatus",
+    "latin_name": "Sistrurus catenatus",
     "min_temperature": null,
     "general_viewing_tips": "The Massasauga rattlesnake can be found in an enclosure right at the end of the pavilion, on the right and across from the turtle habitat.",
     "seasonal_viewing_tips": null,
@@ -1583,7 +1583,7 @@
   },
   {
     "species": "Mekong Barb",
-    "latin_name": "Puntius Ornatus",
+    "latin_name": "Catlocarpio siamensis",
     "min_temperature": null,
     "general_viewing_tips": "The Mekong barb can be found in the carp tank just past the waterfall, found by taking the path on the left once you enter the pavilion. If you decide to go up to the elevated orangutan viewing, when you go down the stairs, you must backtrack slightly by going to the left.",
     "seasonal_viewing_tips": null,
@@ -1597,7 +1597,7 @@
   },
   {
     "species": "Mexican Blind Cavefish",
-    "latin_name": "Astyanax Mexicanus",
+    "latin_name": "Astyanax mexicanus",
     "min_temperature": null,
     "general_viewing_tips": "The Mexican blind cavefish can be found in the Costa Rica loop of the Americas Pavilion, through the doors across from the North American river otter viewing, and past the bugs.",
     "seasonal_viewing_tips": null,
@@ -1611,7 +1611,7 @@
   },
   {
     "species": "Midland Painted Turtle",
-    "latin_name": "Chrysemys Picta Marginata",
+    "latin_name": "Chrysemys picta marginata",
     "min_temperature": null,
     "general_viewing_tips": "The midland painted turtle can be spotted in a shared habitat with the Blanding's turtles near the exit of the pavilion, and on the left.",
     "seasonal_viewing_tips": null,
@@ -1625,7 +1625,7 @@
   },
   {
     "species": "Monocled Cobra",
-    "latin_name": "Naja Kaouthia",
+    "latin_name": "Naja kaouthia",
     "min_temperature": null,
     "general_viewing_tips": "The monocled cobra can be found in an enclosure just after the first white-handed gibbon viewing.",
     "seasonal_viewing_tips": null,
@@ -1639,7 +1639,7 @@
   },
   {
     "species": "Moon Jellyfish",
-    "latin_name": "Aurelia Aurita",
+    "latin_name": "Aurelia aurita",
     "min_temperature": null,
     "general_viewing_tips": "The moon jellyfish can be found in the Great Barrier Reef exhibit, in the last tank before you exit the pavilion, on the right-hand side.",
     "seasonal_viewing_tips": null,
@@ -1653,7 +1653,7 @@
   },
   {
     "species": "Mouflon",
-    "latin_name": "Ovis Orientalis",
+    "latin_name": "Ovis gmelini",
     "min_temperature": -30,
     "general_viewing_tips": "The mouflon can be spotted at the mouth of the Eurasia Wilds loop, just past the sign with the Bactrian camel and wild horse at the base.",
     "seasonal_viewing_tips": "The mouflon can be seen in their habitat year-round.",
@@ -1667,7 +1667,7 @@
   },
   {
     "species": "Mourning Dove",
-    "latin_name": "Zenaida Macroura",
+    "latin_name": "Zenaida macroura",
     "min_temperature": null,
     "general_viewing_tips": "The mourning dove can be found in the small aviary on the elevated pathway near the mixed waterfowl enclosure.",
     "seasonal_viewing_tips": null,
@@ -1681,7 +1681,7 @@
   },
   {
     "species": "Naked Mole Rat",
-    "latin_name": "Heterocephalus Glaber",
+    "latin_name": "Heterocephalus glaber",
     "min_temperature": null,
     "general_viewing_tips": "The naked mole rats can be found in a tunnel-like habitat in the hallway in between the Lake Malawi exhibit and the stairs towards the pygmy hippos, waterfowl, and lemurs, and beside the Lau banded iguanas.",
     "seasonal_viewing_tips": null,
@@ -1695,7 +1695,7 @@
   },
   {
     "species": "Ngege",
-    "latin_name": "Oreochromis Esculentus",
+    "latin_name": "Oreochromis esculentus",
     "min_temperature": null,
     "general_viewing_tips": "The ngege live in a tank in the Lake Malawi exhibit, located between the gorilla rainforest and the rest of the pavilion.",
     "seasonal_viewing_tips": null,
@@ -1709,7 +1709,7 @@
   },
   {
     "species": "Nicobar Pigeon",
-    "latin_name": "Caloenas Nicobarica",
+    "latin_name": "Caloenas nicobarica",
     "min_temperature": null,
     "general_viewing_tips": "Nicobar pigeons can be spotted in the main aviaries in the Australasia and Indo-Malaya Pavilions. In the Indo-Malaya Pavilion you can spot them most reliably when going down the staircase from the elevated Sumatran orangutan viewing, or along the part of the path between the Asian tortoises and the reticulated python, or across where you access the outdoor orangutan habitat.",
     "seasonal_viewing_tips": null,
@@ -1723,7 +1723,7 @@
   },
   {
     "species": "Nile Soft-Shelled Turtle",
-    "latin_name": "Trionyx Triunguis",
+    "latin_name": "Trionyx triunguis",
     "min_temperature": null,
     "general_viewing_tips": "The Nile soft-shelled turtle can be found in a habitat towards the end of the pavilion with the lemurs, up the path from that entrance, and before the pygmy hippos.",
     "seasonal_viewing_tips": null,
@@ -1737,7 +1737,7 @@
   },
   {
     "species": "North American River Otter",
-    "latin_name": "Lontra Canadensis",
+    "latin_name": "Lontra canadensis",
     "min_temperature": -20,
     "general_viewing_tips": "The North American river otters can be seen from two main spots. You can see them from above, just past the entrance to the pavilion, or venture inside the pavilion, heading past the aquatic area to see them underwater, or inside. The North American river otters are a highly active species, and can usually be seen swimming around their water feature during the day. If you don't spot them playing in the water, they may be taking a rest, either in their indoor habitat, or in one of their toys in their outdoor habitat.",
     "seasonal_viewing_tips": "North American otters can be outside and in the water year-round, but they are always given the option to stay inside, so you may have to venture inside the pavilion to see them.",
@@ -1751,7 +1751,7 @@
   },
   {
     "species": "Northern Bald Eagle",
-    "latin_name": "Haliaeetus Leucocephalus",
+    "latin_name": "Haliaeetus leucocephalus",
     "min_temperature": -30,
     "general_viewing_tips": "The Northern bald eagle can be spotted in two different spots—one in the Tundra Trek, and another in the Canadian Domain. To see the eagle in the Tundra Trek, take the loop on the side with the polar bears and head towards the viewing for the larger polar bear grass habitat. The eagle enclosure will be on your left. To see the eagle in the domain, head to the bottom of the hill, and head towards the female wood bison paddock, not towards the grizzly bears. The eagle habitat will be on your left.",
     "seasonal_viewing_tips": "Bald eagles are well adapted to the cold and can stay outside all winter. The eagle in the Tundra Trek can be viewed year-round, while the eagle in the domain can be viewed whenever the domain is open.",
@@ -1765,7 +1765,7 @@
   },
   {
     "species": "Northern Clearwater Crayfish",
-    "latin_name": "Faxonius Propinquus",
+    "latin_name": "Faxonius propinquus",
     "min_temperature": null,
     "general_viewing_tips": "The northern clearwater crayfish can be found in the bugs hallway, located before the Costa Rican area through the doors across from the river otter viewing.",
     "seasonal_viewing_tips": null,
@@ -1779,7 +1779,7 @@
   },
   {
     "species": "Olive Baboon",
-    "latin_name": "Papio Anubis",
+    "latin_name": "Papio anubis",
     "min_temperature": -10,
     "general_viewing_tips": "The olive baboons can be spotted on the Africa Savanna loop in between the cheetahs and lions, and across from the zebras.",
     "seasonal_viewing_tips": "The olive baboons can generally be seen year-round. In the coldest months they may be given access to indoor spaces, but they can generally be seen outside, most often on their main structure in the center of their enclosure.",
@@ -1793,7 +1793,7 @@
   },
   {
     "species": "Opal-Rumped Tanager",
-    "latin_name": "Tangara Velia",
+    "latin_name": "Tangara velia",
     "min_temperature": null,
     "general_viewing_tips": "The opal-rumped tanager can be spotted in the tanager aviary, in the Costa Rican section of the pavilion, through the doors across from the river otters, and past the bugs and alligators.",
     "seasonal_viewing_tips": null,
@@ -1807,7 +1807,7 @@
   },
   {
     "species": "Ostrich",
-    "latin_name": "Struthio Camelus",
+    "latin_name": "Struthio camelus",
     "min_temperature": 0,
     "general_viewing_tips": "The ostrich habitat has two main vantage points in the Africa Savanna. One is between the lions and the baboons, while the other is across from the top of the hill that yields access to the Canadian domain. The ostrich moves across its enclosure quite regularly, and its enclosure is quite large, so you may struggle to get a close view at times.",
     "seasonal_viewing_tips": "Ostriches are quite adaptive birds, comfortable in temperatures down to around 0°C. They can be fairly reliably seen between April and November, and other non-freezing days where there is not much snow on the ground.",
@@ -1821,7 +1821,7 @@
   },
   {
     "species": "Painted Anemone",
-    "latin_name": "Urticina Crassicornis",
+    "latin_name": "Urticina crassicornis",
     "min_temperature": null,
     "general_viewing_tips": "The painted anemone can be found in a tank enclosure in the aquatic section of the Americas Pavilion, after the primate wing and before the otters and Costa Rican area.",
     "seasonal_viewing_tips": null,
@@ -1835,7 +1835,7 @@
   },
   {
     "species": "Palawan Peacock-Pheasant",
-    "latin_name": "Polyplectron Napoleonis",
+    "latin_name": "Polyplectron napoleonis",
     "min_temperature": null,
     "general_viewing_tips": "The Palawan peacock-pheasant can be found in the main aviary in the Indo-Malaya pavilion, which sits in the center of the pavilion. The best area to view the birds in the aviary is in between the stairs leading down from the elevated orangutan viewing, up until you are across from the doors leading you to the outdoor orangutan habitat.",
     "seasonal_viewing_tips": null,
@@ -1849,7 +1849,7 @@
   },
   {
     "species": "Panamanian Golden Frog",
-    "latin_name": "Atelopus Zeteki",
+    "latin_name": "Atelopus zeteki",
     "min_temperature": null,
     "general_viewing_tips": "The Panamanian golden frog can be found in an enclosure just past the aquatic area and on the right.",
     "seasonal_viewing_tips": null,
@@ -1863,7 +1863,7 @@
   },
   {
     "species": "Pennant Coral Fish",
-    "latin_name": "Heniochus Acuminatus",
+    "latin_name": "Heniochus acuminatus",
     "min_temperature": null,
     "general_viewing_tips": "The pennant coral fish can be found in the main tank in the Great Barrier Reef exhibit in the Australasia Pavilion.",
     "seasonal_viewing_tips": null,
@@ -1877,7 +1877,7 @@
   },
   {
     "species": "Pied Imperial Pigeon",
-    "latin_name": "Ducula Bicolor",
+    "latin_name": "Ducula bicolor",
     "min_temperature": null,
     "general_viewing_tips": "The pied imperial pigeons can be found in the main aviary in the Australasia Pavilion.",
     "seasonal_viewing_tips": null,
@@ -1891,7 +1891,7 @@
   },
   {
     "species": "Plumose Anemone",
-    "latin_name": "Metridium Farcimen",
+    "latin_name": "Metridium farcimen",
     "min_temperature": null,
     "general_viewing_tips": "The plumose anemone can be found in a tank enclosure in the aquatic section of the Americas Pavilion, after the primate wing and before the otters and Costa Rican area.",
     "seasonal_viewing_tips": null,
@@ -1905,7 +1905,7 @@
   },
   {
     "species": "Plush-Crested Jay",
-    "latin_name": "Cyanocorax Chrysops",
+    "latin_name": "Cyanocorax chrysops",
     "min_temperature": null,
     "general_viewing_tips": "The plush-crested jays can be spotted in an enclosure near the entrance to the pavilion, just past the blue and gold macaws and straight ahead. The plush-crested jays share a habitat with the crested tinamou.",
     "seasonal_viewing_tips": null,
@@ -1919,7 +1919,7 @@
   },
   {
     "species": "Polar Bear",
-    "latin_name": "Ursus Maritimus",
+    "latin_name": "Ursus maritimus",
     "min_temperature": -40,
     "general_viewing_tips": "The polar bears can be spotted in several habitats in the Tundra Trek exhibit. Coming at the habitat from the side closer to Eurasia, you have the maternity yard, the main pool habitat, and the main grass habitat. In the warmer months the bears will likely avoid the grass habitat and either spend their time in the pool habitat or the maternity yard in the shade. In the cooler months you are more likely to see bears being active in the grass habitat.",
     "seasonal_viewing_tips": "While visible all year-round, the polar bears at the zoo are far more active during the cooler months. During the summer, they are quite lethargic, and spend much of their time resting in the shade. If you want to see the polar bears most active, playing with one another, consider visiting in the winter.",
@@ -1933,7 +1933,7 @@
   },
   {
     "species": "Pot-Bellied Seahorse",
-    "latin_name": "Hippocampus Abdominalis",
+    "latin_name": "Hippocampus abdominalis",
     "min_temperature": null,
     "general_viewing_tips": "The pot-bellied seahorses can be found in a smaller tank in the Great Barrier Reef exhibit across from the main tank.",
     "seasonal_viewing_tips": null,
@@ -1947,7 +1947,7 @@
   },
   {
     "species": "Pygmy Hippopotamus",
-    "latin_name": "Choeropsis Liberiensis",
+    "latin_name": "Choeropsis liberiensis",
     "min_temperature": null,
     "general_viewing_tips": "The pygmy hippopotamus habitat can be found in between the lemurs and the path towards the pavilion entrance/exit near the giraffes.",
     "seasonal_viewing_tips": null,
@@ -1961,7 +1961,7 @@
   },
   {
     "species": "Rabbit",
-    "latin_name": "Oryctolagus Cuniculus",
+    "latin_name": "Oryctolagus cuniculus",
     "min_temperature": -5,
     "general_viewing_tips": "The rabbits can be found in the Kids Zoo.",
     "seasonal_viewing_tips": "Rabbits can handle colder temperatures, and should be visible when the Kids Zoo is open.",
@@ -1975,7 +1975,7 @@
   },
   {
     "species": "Raccoon",
-    "latin_name": "Procyon Lotor",
+    "latin_name": "Procyon lotor",
     "min_temperature": -35,
     "general_viewing_tips": "The raccoons can be spotted on your way down the hill. The raccoon habitat will be the first one you see, up the stairs to your left.",
     "seasonal_viewing_tips": "Raccoons can stay outside in the extreme cold, and should be viewable when the domain is open.",
@@ -1989,7 +1989,7 @@
   },
   {
     "species": "Radiated Tortoise",
-    "latin_name": "Astrochelys Radiata",
+    "latin_name": "Astrochelys radiata",
     "min_temperature": 14,
     "general_viewing_tips": "The radiated tortoise can be found in the Kids Zoo.",
     "seasonal_viewing_tips": "The radiated tortoise is part of the Kids Zoo, which is open seasonally, roughly from May through October. To check whether the Kids Zoo is open, consult the Toronto Zoo's official website.",
@@ -2003,7 +2003,7 @@
   },
   {
     "species": "Red Claw Yabby",
-    "latin_name": "Cherax Quadricarinatus",
+    "latin_name": "Cherax quadricarinatus",
     "min_temperature": null,
     "general_viewing_tips": "The red claw yabbies can be seen in a tank enclosure in the room in the Australasia Pavilion past the aviary and to the right.",
     "seasonal_viewing_tips": null,
@@ -2017,7 +2017,7 @@
   },
   {
     "species": "Red Island Bird-Eating Tarantula",
-    "latin_name": "Cyriopagopus Vonwirthi",
+    "latin_name": "Phormictopus atrichomatus",
     "min_temperature": null,
     "general_viewing_tips": "The Red Island bird-eating tarantula can be found in the bugs hallway, located before the Costa Rican area through the doors across from the river otter viewing.",
     "seasonal_viewing_tips": null,
@@ -2031,7 +2031,7 @@
   },
   {
     "species": "Red Panda",
-    "latin_name": "Ailurus Fulgens",
+    "latin_name": "Ailurus fulgens",
     "min_temperature": -10,
     "general_viewing_tips": "The red pandas' normal habitat in Eurasia is currently under construction and inaccessible. In the meantime, the red pandas have moved into a temporary habitat in the Africa Savanna in between the lions and hyenas. It is across from the main open-air lion viewing.",
     "seasonal_viewing_tips": "Red pandas are most comfortable in the cooler weather, so visiting them from the fall through the spring will give you the best chance to see them active. During the summer months they spend much of their time sleeping high up in the trees. On the warmest summer days they may opt to spend their time inside, away from guests.",
@@ -2045,7 +2045,7 @@
   },
   {
     "species": "Red River Hog",
-    "latin_name": "Potamochoerus Porcus",
+    "latin_name": "Potamochoerus porcus",
     "min_temperature": 0,
     "general_viewing_tips": "The red river hog habitat can be found around the outside of the African Rainforest Pavilion. From the entrance near the giraffes, when facing the pavilion turn to the right and they will be on the left just past the entrance to the giraffe house. From the entrance near the gorillas, go to the left and you will find the hogs just past the Multi-faith prayer room.",
     "seasonal_viewing_tips": "Red river hogs do surprisingly well in cooler temperatures and can usually be seen outside from April until November, and perhaps from even earlier in the year.",
@@ -2059,7 +2059,7 @@
   },
   {
     "species": "Red-Bellied Short-Necked Turtle",
-    "latin_name": "Emydura Subglobosa",
+    "latin_name": "Emydura subglobosa",
     "min_temperature": null,
     "general_viewing_tips": "The red-bellied short-necked turtles can be found in the habitat just past the aviary and on the left. They share the enclosure with the black tree monitor.",
     "seasonal_viewing_tips": null,
@@ -2073,7 +2073,7 @@
   },
   {
     "species": "Red-Crested Finch",
-    "latin_name": "Coryphospingus Cucullatus",
+    "latin_name": "Coryphospingus cucullatus",
     "min_temperature": null,
     "general_viewing_tips": "The red-crested finch can be spotted in the tanager aviary, in the Costa Rican section of the pavilion, through the doors across from the river otters, and past the bugs and alligators.",
     "seasonal_viewing_tips": null,
@@ -2087,7 +2087,7 @@
   },
   {
     "species": "Red-Footed Tortoise",
-    "latin_name": "Chelonoidis Carbonarius",
+    "latin_name": "Chelonoidis carbonarius",
     "min_temperature": null,
     "general_viewing_tips": "The red-footed tortoise can be spotted in the old Eastern loggerhead shrike habitat beside the black-footed ferret and near the river otters.",
     "seasonal_viewing_tips": null,
@@ -2101,7 +2101,7 @@
   },
   {
     "species": "Red-Legged Seriema",
-    "latin_name": "Cariama Cristata",
+    "latin_name": "Cariama cristata",
     "min_temperature": 5,
     "general_viewing_tips": "The red-legged seriemas are part of the Mayan Temple Ruins exhibit, which is accessed by walking through the Tundra Trek. The seriema can be found in a habitat in between the flamingos and spider monkeys.",
     "seasonal_viewing_tips": "Red-legged seriemas are outdoor birds that are most reliably visible from May through October. They may also be visible on warmer days in March, April, and November, depending on conditions in the outdoor habitat.",
@@ -2115,7 +2115,7 @@
   },
   {
     "species": "Red-Lined Torpedo Barb",
-    "latin_name": "Sahyadria Denisonii",
+    "latin_name": "Sahyadria denisonii",
     "min_temperature": null,
     "general_viewing_tips": "The red-lined torpedo barb can be found in the carp tank just past the waterfall, found by taking the path on the left once you enter the pavilion. If you decide to go up to the elevated orangutan viewing, when you go down the stairs, you must backtrack slightly by going to the left.",
     "seasonal_viewing_tips": null,
@@ -2129,7 +2129,7 @@
   },
   {
     "species": "Red-Tailed Black Cockatoo",
-    "latin_name": "Calyptorhynchus Banksii",
+    "latin_name": "Calyptorhynchus banksii",
     "min_temperature": null,
     "general_viewing_tips": "The red-tailed black cockatoos live in the first enclosure you encounter when you enter the pavilion. They share their habitat with the short-beaked echidna.",
     "seasonal_viewing_tips": null,
@@ -2143,7 +2143,7 @@
   },
   {
     "species": "Red-Tailed Green Ratsnake",
-    "latin_name": "Gonyosoma Oxycephalum",
+    "latin_name": "Gonyosoma oxycephalum",
     "min_temperature": null,
     "general_viewing_tips": "The red-tailed green ratsnake can be seen right before you exit the pavilion.",
     "seasonal_viewing_tips": null,
@@ -2157,7 +2157,7 @@
   },
   {
     "species": "Reticulate Gila Monster",
-    "latin_name": "Heloderma Suspectum",
+    "latin_name": "Heloderma suspectum",
     "min_temperature": null,
     "general_viewing_tips": "The reticulate gila monster can be found in an enclosure towards the exit of the pavilion, across from the river otter and snapping turtle underwater viewings.",
     "seasonal_viewing_tips": null,
@@ -2171,7 +2171,7 @@
   },
   {
     "species": "Reticulated Python",
-    "latin_name": "Malayopython Reticulatus",
+    "latin_name": "Malayopython reticulatus",
     "min_temperature": null,
     "general_viewing_tips": "The reticulated python can be found in an enclosure just before the second, lower-down viewing area of the orangutans.",
     "seasonal_viewing_tips": null,
@@ -2185,7 +2185,7 @@
   },
   {
     "species": "Ring-Tailed Lemur",
-    "latin_name": "Lemur Catta",
+    "latin_name": "Lemur catta",
     "min_temperature": null,
     "general_viewing_tips": "The ring-tailed lemurs can be seen in a mixed-species habitat with the crowned cranes and Aldabra tortoise near the entrance to the pavilion near the giraffes.",
     "seasonal_viewing_tips": null,
@@ -2199,7 +2199,7 @@
   },
   {
     "species": "River Hippopotamus",
-    "latin_name": "Hippopotamus Amphibius",
+    "latin_name": "Hippopotamus amphibius",
     "min_temperature": 14,
     "general_viewing_tips": "The river hippo habitat can be found on the Africa Savanna loop, in between the warthogs and giraffes, and white rhinos and kudus.",
     "seasonal_viewing_tips": "River hippos are native to sub-Saharan Africa and have exposed skin, and are thus not very adapted to the cold. At the zoo, they can be seen outside reliably from May through the warmer part of October, and occasionally on other warm spring and fall days.",
@@ -2213,7 +2213,7 @@
   },
   {
     "species": "Round Goby",
-    "latin_name": "Neogobius Melanostomus",
+    "latin_name": "Neogobius melanostomus",
     "min_temperature": null,
     "general_viewing_tips": "The round goby can be found in an enclosure towards the exit of the pavilion, across from the river otter and snapping turtle underwater viewings.",
     "seasonal_viewing_tips": null,
@@ -2227,7 +2227,7 @@
   },
   {
     "species": "Royal Python",
-    "latin_name": "Python Regius",
+    "latin_name": "Python regius",
     "min_temperature": null,
     "general_viewing_tips": "The royal python can be found in an enclosure just through the entrance to the pavilion near the giraffes.",
     "seasonal_viewing_tips": null,
@@ -2241,7 +2241,7 @@
   },
   {
     "species": "Rufous-Collared Sparrow",
-    "latin_name": "Zonotrichia Capensis",
+    "latin_name": "Zonotrichia capensis",
     "min_temperature": null,
     "general_viewing_tips": "The rufous-collared sparrow can be spotted in the tanager aviary, in the Costa Rican section of the pavilion, through the doors across from the river otters, and past the bugs and alligators.",
     "seasonal_viewing_tips": null,
@@ -2255,7 +2255,7 @@
   },
   {
     "species": "Sacred Ibis",
-    "latin_name": "Threskiornis Aethiopicus",
+    "latin_name": "Threskiornis aethiopicus",
     "min_temperature": null,
     "general_viewing_tips": "The sacred ibis can be found near the soft-shelled turtle and pygmy hippos.",
     "seasonal_viewing_tips": null,
@@ -2269,7 +2269,7 @@
   },
   {
     "species": "Short-Beaked Echidna",
-    "latin_name": "Tachyglossus Aculeatus",
+    "latin_name": "Tachyglossus aculeatus",
     "min_temperature": null,
     "general_viewing_tips": "The short-beaked echidna shares a habitat with the red-tailed black cockatoos. This habitat is the first one you see after you enter the Australasia Pavilion. The short-beaked echidna is perhaps the most difficult animal to spot at the zoo. This is because the species is nocturnal, and rarely exits its burrow during the day. Your best chance of spotting the echidna is to visit the Australasia pavilion right at the end of the day, and look around the bottom of its enclosure.",
     "seasonal_viewing_tips": null,
@@ -2283,7 +2283,7 @@
   },
   {
     "species": "Slender-Tailed Meerkat",
-    "latin_name": "Suricata Suricatta",
+    "latin_name": "Suricata suricatta",
     "min_temperature": null,
     "general_viewing_tips": "The slender-tailed meerkats can be found in a mixed-species habitat with the South African crested porcupine in a part of the pavilion in between the Lake Malawi exhibit and gorilla rainforest and the rest of the pavilion. The enclosure is located in the hallway towards the savanna overlook, peering into the kudu habitat.",
     "seasonal_viewing_tips": null,
@@ -2297,7 +2297,7 @@
   },
   {
     "species": "Snapping Turtle",
-    "latin_name": "Chelydra Serpentina",
+    "latin_name": "Chelydra serpentina",
     "min_temperature": null,
     "general_viewing_tips": "The snapping turtle can be spotted in two locations in the Americas Pavilion. One snapping turtle can be found in the Costa Rican section of the pavilion, through the doors across from the otters, and across from the alligators. Another can be spotted in the underwater viewing habitat beside the river otters.",
     "seasonal_viewing_tips": null,
@@ -2311,7 +2311,7 @@
   },
   {
     "species": "Snow Leopard",
-    "latin_name": "Panthera Uncia",
+    "latin_name": "Panthera uncia",
     "min_temperature": -30,
     "general_viewing_tips": "The snow leopard habitat can be accessed by taking the Eurasia Wilds loop on the side to the left of the mouflon. You can find them across from the West Caucasian turs. The snow leopards are most active early in the day, especially during the summer months, so your best chance of seeing them active is to head to their exhibit first thing in your visit. The snow leopard habitat is designed to mimic the mountainous habitats they originate from. They can often be spotted towards the back of the exhibit on top of their rock wall. During the warm months of the year, you may walk up the mountain to get a good vantage point of the habitat. They may also lie down in front of the glass viewing inside the cave. A couple of other good spots to check are the set of trees across from the West Caucasian tur habitat, and in the dip beside the rocks by the viewing nearest to the Steller's sea eagle. Look closely and you should be able to spot them.",
     "seasonal_viewing_tips": "Snow leopards are built for the extreme cold of the Himalayas, and thus are the most active in the winter. During the warmer months, they may be active earlier in the day, but they will spend a lot of the day sleeping in the shade, and perhaps away from the view of zoo visitors.",
@@ -2325,7 +2325,7 @@
   },
   {
     "species": "Solomon Island Leaf Frog",
-    "latin_name": "Ceratobatrachus Guentheri",
+    "latin_name": "Cornufer guentheri",
     "min_temperature": null,
     "general_viewing_tips": "The Solomon Island leaf frogs live in one of the first enclosures you see once you enter the Great Barrier Reef exhibit in the Australasia Pavilion.",
     "seasonal_viewing_tips": null,
@@ -2339,7 +2339,7 @@
   },
   {
     "species": "Solomon Island Monkey-Tailed Skink",
-    "latin_name": "Corucia Zebrata",
+    "latin_name": "Corucia zebrata",
     "min_temperature": null,
     "general_viewing_tips": "The Solomon Island monkey-tailed skink lives in the first habitat you see once you enter the Great Barrier Reef exhibit.",
     "seasonal_viewing_tips": null,
@@ -2353,7 +2353,7 @@
   },
   {
     "species": "South African Crested Porcupine",
-    "latin_name": "Hystrix Africaeaustralis",
+    "latin_name": "Hystrix africaeaustralis",
     "min_temperature": null,
     "general_viewing_tips": "The South African crested porcupine can be found in a mixed-species habitat with the slender-tailed meerkats in a part of the pavilion in between the Lake Malawi exhibit and gorilla rainforest and the rest of the pavilion. The enclosure is located in the hallway towards the savanna overlook, peering into the kudu habitat.",
     "seasonal_viewing_tips": null,
@@ -2367,7 +2367,7 @@
   },
   {
     "species": "Southern Ground Hornbill",
-    "latin_name": "Bucorvus Leadbeateri",
+    "latin_name": "Bucorvus leadbeateri",
     "min_temperature": 15,
     "general_viewing_tips": "Southern ground hornbills can be spotted in the Africa Savanna. They share a habitat with the kudus and other savanna birds. They can be viewed in this habitat from any of the three viewings: the savanna overlook in the African Rainforest Pavilion near the meerkats, on the offshoot path between the rhinos and hippos, or in the main viewing across from the white rhinos, but they may be most reliably seen at the viewing on the offshoot path.",
     "seasonal_viewing_tips": "Southern ground hornbills are warm-weather birds which are usually only viewable during the warmest months of the year, roughly from June through the end of September.",
@@ -2381,7 +2381,7 @@
   },
   {
     "species": "Southern Hairy-Nosed Wombat",
-    "latin_name": "Lasiorhinus Latifrons",
+    "latin_name": "Lasiorhinus latifrons",
     "min_temperature": 10,
     "general_viewing_tips": "The wombats can be viewed both inside and outside. To see their indoor habitat, head inside the Australasia Pavilion, and go to the left once you exit the aviary area. To spot them in their outdoor habitat, you may walk through the pavilion, and their enclosure will be on the left when you exit, or take a walk around the outside of the pavilion, towards the exit. The wombats are most active closer to dusk or dawn. They spend much of the daytime sleeping, and during these lazy hours they are likely to be viewable in their indoor habitat.",
     "seasonal_viewing_tips": "Wombats are warm weather animals, and tend to only venture outside in the warmer months of the year. They are also generally less active in the winter, spending more time sleeping in their burrows. Even in the warmer months, the wombats are often found in their indoor habitat in the Australasia Pavilion.",
@@ -2395,7 +2395,7 @@
   },
   {
     "species": "Spider Tortoise",
-    "latin_name": "Pyxis Arachnia",
+    "latin_name": "Pyxis arachnoides",
     "min_temperature": null,
     "general_viewing_tips": "The spider tortoise can be found in a habitat between the gorillas and the dwarf crocodiles.",
     "seasonal_viewing_tips": null,
@@ -2409,7 +2409,7 @@
   },
   {
     "species": "Spiny Turtle",
-    "latin_name": "Heosemys Spinosa",
+    "latin_name": "Heosemys spinosa",
     "min_temperature": null,
     "general_viewing_tips": "The spiny turtle can be found in an enclosure just after the first white-handed gibbon viewing.",
     "seasonal_viewing_tips": null,
@@ -2423,7 +2423,7 @@
   },
   {
     "species": "Spot Prawn",
-    "latin_name": "Pandalus Platyceros",
+    "latin_name": "Pandalus platyceros",
     "min_temperature": null,
     "general_viewing_tips": "The spot prawn can be found in a tank enclosure in the aquatic section of the Americas Pavilion, after the primate wing and before the otters and Costa Rican area.",
     "seasonal_viewing_tips": null,
@@ -2437,7 +2437,7 @@
   },
   {
     "species": "Spotted Hyena",
-    "latin_name": "Crocuta Crocuta",
+    "latin_name": "Crocuta crocuta",
     "min_temperature": -10,
     "general_viewing_tips": "The spotted hyena habitat can be found in the Africa Savanna, close to where the Canadian Domain is accessed, and across from the watusi.",
     "seasonal_viewing_tips": "The spotted hyenas can generally be seen year-round, but during the coldest months they may be given indoor spaces, and decide to spend their time inside, specifically on the coldest and snowiest days. On the coldest days, look for them in their den, viewable from the glass viewing across from the watusi, which is heated.",
@@ -2451,7 +2451,7 @@
   },
   {
     "species": "Spotted River Stingray",
-    "latin_name": "Potamotrygon Motoro",
+    "latin_name": "Potamotrygon motoro",
     "min_temperature": null,
     "general_viewing_tips": "The spotted river stingray can be found in a tank enclosure in the aquatic section of the Americas Pavilion, after the primate wing and before the otters and Costa Rican area.",
     "seasonal_viewing_tips": null,
@@ -2465,7 +2465,7 @@
   },
   {
     "species": "Spotted Turtle",
-    "latin_name": "Clemmys Guttata",
+    "latin_name": "Clemmys guttata",
     "min_temperature": null,
     "general_viewing_tips": "The spotted turtle can be found in the Costa Rica loop of the Americas Pavilion, through the doors across from the North American river otter viewing, and past the bugs. The spotted turtle shares a habitat with the axolotl.",
     "seasonal_viewing_tips": null,
@@ -2479,7 +2479,7 @@
   },
   {
     "species": "Steller's Sea Eagle",
-    "latin_name": "Haliaeetus Pelagicus",
+    "latin_name": "Haliaeetus pelagicus",
     "min_temperature": -20,
     "general_viewing_tips": "The Steller's sea eagles can be spotted by taking the Eurasia Wilds loop to the left of the mouflon. The eagles can be spotted just past the snow leopards, and across from the first camel habitat.",
     "seasonal_viewing_tips": "The Steller's sea eagles are very well adapted to the cold, and can be seen outside year-round.",
@@ -2493,7 +2493,7 @@
   },
   {
     "species": "Stimson's Python",
-    "latin_name": "Antaresia Stimsoni",
+    "latin_name": "Antaresia childreni",
     "min_temperature": null,
     "general_viewing_tips": "The Stimson's python is found in a habitat in the hallway you access once you exit the aviary area and turn left.",
     "seasonal_viewing_tips": null,
@@ -2507,7 +2507,7 @@
   },
   {
     "species": "Straw Coloured Fruit Bat",
-    "latin_name": "Eidolon Helvum",
+    "latin_name": "Eidolon helvum",
     "min_temperature": null,
     "general_viewing_tips": "The straw coloured fruit bats can be seen by facing the mixed waterfowl enclosure and looking up and to the left.",
     "seasonal_viewing_tips": null,
@@ -2521,7 +2521,7 @@
   },
   {
     "species": "Sumatran Orangutan",
-    "latin_name": "Pongo Abelii",
+    "latin_name": "Pongo abelii",
     "min_temperature": 8,
     "general_viewing_tips": "The Sumatran orangutans have an indoor and outdoor habitat in the Indo-Malaya Pavilion. Their indoor habitat can be viewed from three different vantage points. The first is the elevated viewing point, accessed by sticking to the right once you enter the pavilion. The other two viewing points can be reached by walking around the pavilion, and accessing the back half. The outdoor habitat can be accessed by walking around halfway through the pavilion, and taking the doors heading outside. The orangutans at the zoo are still getting used to their new outdoor habitat, and thus viewing them in this habitat is far from given. Your best chance of seeing them is to visit early in the day. The Toronto Zoo has six orangutans, but orangutans are not a highly social species like most other apes and primates. In each of the habitats you will only ever see one or two orangutans on exhibit at a time.",
     "seasonal_viewing_tips": "Sumatran orangutans are warm weather primates, and can only be outside during the warmer months. During the warmer months you may find these apes in their new, state-of-the-art outdoor habitat which opened in 2023, and their indoor habitat. The orangutans can be seen year-round in their indoor habitat.",
@@ -2535,7 +2535,7 @@
   },
   {
     "species": "Tawny Frogmouth",
-    "latin_name": "Podargus Strigoides",
+    "latin_name": "Podargus strigoides",
     "min_temperature": null,
     "general_viewing_tips": "The tawny frogmouth is found in the main aviary in the Australasia Pavilion. The tawny frogmouth is a difficult species to spot as it usually hangs out towards the back of the habitat, often against the wall towards the rest of the pavilion, or around the pond. Check high up in all the trees to spot him.",
     "seasonal_viewing_tips": null,
@@ -2549,7 +2549,7 @@
   },
   {
     "species": "Tentacled Snake",
-    "latin_name": "Erpeton Tentaculatum",
+    "latin_name": "Erpeton tentaculatum",
     "min_temperature": null,
     "general_viewing_tips": "The tentacled snake can be found in an enclosure just after the first white-handed gibbon viewing.",
     "seasonal_viewing_tips": null,
@@ -2563,7 +2563,7 @@
   },
   {
     "species": "Thorny Devil Stick Insect",
-    "latin_name": "Eurycantha Calcarata",
+    "latin_name": "Eurycantha calcarata",
     "min_temperature": null,
     "general_viewing_tips": "The thorny devil stick insect can be found in the room past the aviary and to the right.",
     "seasonal_viewing_tips": null,
@@ -2577,7 +2577,7 @@
   },
   {
     "species": "Threadfin Butterflyfish",
-    "latin_name": "Chaetodon Auriga",
+    "latin_name": "Chaetodon auriga",
     "min_temperature": null,
     "general_viewing_tips": "The threadfin butterflyfish can be found in the main tank of the Great Barrier Reef exhibit in the Australasia Pavilion.",
     "seasonal_viewing_tips": null,
@@ -2591,7 +2591,7 @@
   },
   {
     "species": "Timber Rattlesnake",
-    "latin_name": "Crotalus Horridus",
+    "latin_name": "Crotalus horridus",
     "min_temperature": null,
     "general_viewing_tips": "The timber rattlesnake can be found in an enclosure right at the end of the pavilion, on the right and across from the turtle habitat.",
     "seasonal_viewing_tips": null,
@@ -2605,7 +2605,7 @@
   },
   {
     "species": "Tinfoil Barb",
-    "latin_name": "Barbonymus Schwanenfeldii",
+    "latin_name": "Barbonymus schwanenfeldii",
     "min_temperature": null,
     "general_viewing_tips": "The tinfoil barb can be found in the carp tank just past the waterfall, found by taking the path on the left once you enter the pavilion. If you decide to go up to the elevated orangutan viewing, when you go down the stairs, you must backtrack slightly by going to the left.",
     "seasonal_viewing_tips": null,
@@ -2619,7 +2619,7 @@
   },
   {
     "species": "Tomato Frog",
-    "latin_name": "Dyscophus Antongilii",
+    "latin_name": "Dyscophus antongilii",
     "min_temperature": null,
     "general_viewing_tips": "The tomato frog can be found in a terrarium in an enclosure between the dwarf crocodiles and Lake Malawi display, and the gorillas.",
     "seasonal_viewing_tips": null,
@@ -2633,7 +2633,7 @@
   },
   {
     "species": "Tomistoma",
-    "latin_name": "Tomistoma Schlegelii",
+    "latin_name": "Tomistoma schlegelii",
     "min_temperature": null,
     "general_viewing_tips": "The tomistoma can be found in a shared habitat with the Malaysian painted turtle, which is accessed by heading up to the right, towards the elevated orangutan viewing once you enter the pavilion.",
     "seasonal_viewing_tips": null,
@@ -2647,7 +2647,7 @@
   },
   {
     "species": "Tri-Colour Shark",
-    "latin_name": "Epalzeorhynchos Ehrenbergi",
+    "latin_name": "Balantiocheilos melanopterus",
     "min_temperature": null,
     "general_viewing_tips": "The tri-colour shark can be found in the carp tank just past the waterfall, found by taking the path on the left once you enter the pavilion. If you decide to go up to the elevated orangutan viewing, when you go down the stairs, you must backtrack slightly by going to the left.",
     "seasonal_viewing_tips": null,
@@ -2661,7 +2661,7 @@
   },
   {
     "species": "Trumpeter Swan",
-    "latin_name": "Cygnus Buccinator",
+    "latin_name": "Cygnus buccinator",
     "min_temperature": -25,
     "general_viewing_tips": "The trumpeter swans can be found at the Weston Pond lookout at the bottom of the Canadian Domain hill, across from the grizzly bears.",
     "seasonal_viewing_tips": "The trumpeter swans are part of the Canadian Domain exhibit, which closes for guest safety from about the start of January until sometime in March. When the domain is open, the swans are typically viewable year-round at Weston Pond, though winter ice cover can make them harder to spot or push them to open water elsewhere on the pond.",
@@ -2675,7 +2675,7 @@
   },
   {
     "species": "Turkey Vulture",
-    "latin_name": "Cathartes Aura",
+    "latin_name": "Cathartes aura",
     "min_temperature": 0,
     "general_viewing_tips": "The turkey vultures are part of the Mayan Temple Ruins exhibit, which is accessed by walking through the Tundra Trek. The turkey vulture can be found in a habitat in between the flamingos and spider monkeys.",
     "seasonal_viewing_tips": "Turkey vultures are outdoor birds that are most reliably visible from May through October. They may also be visible on temperate days in March, April, and November, depending on conditions in the outdoor habitat.",
@@ -2689,7 +2689,7 @@
   },
   {
     "species": "Turquoise Tanager",
-    "latin_name": "Tangara Mexicana",
+    "latin_name": "Tangara mexicana",
     "min_temperature": null,
     "general_viewing_tips": "The turquoise tanager can be spotted in the tanager aviary, in the Costa Rican section of the pavilion, through the doors across from the river otters, and past the bugs and alligators.",
     "seasonal_viewing_tips": null,
@@ -2703,7 +2703,7 @@
   },
   {
     "species": "Two-Toed Sloth",
-    "latin_name": "Choloepus Hoffmanni",
+    "latin_name": "Choloepus hoffmanni",
     "min_temperature": 14,
     "general_viewing_tips": "The two-toed sloths have an indoor viewable habitat, and an outdoor viewable habitat. Their outdoor viewing is located right near the David C. Onley Boardwalk, which connects the Americas to Africa. If you don't see the sloths in any of these enclosures, head inside the Americas Pavilion and you can spot them inside in the primate wing, just past the macaws.",
     "seasonal_viewing_tips": "The two-toed sloth is endemic to the rainforests of South America, and is suited to be outside in the warm weather. You have a good chance of spotting them outside from May into September, with a chance as well on warm days in April or October. Even on warm days, the sloths opt to spend their time inside. During the cooler months, they can exclusively be spotted inside.",
@@ -2717,7 +2717,7 @@
   },
   {
     "species": "Victoria Crowned Pigeon",
-    "latin_name": "Goura Victoria",
+    "latin_name": "Goura victoria",
     "min_temperature": null,
     "general_viewing_tips": "The Victoria crowned pigeons can be found foraging around the ground floor of the main aviary in the pavilion.",
     "seasonal_viewing_tips": null,
@@ -2731,7 +2731,7 @@
   },
   {
     "species": "Violaceous Plantain Eater",
-    "latin_name": "Crinifer Violaceus",
+    "latin_name": "Musophaga violacea",
     "min_temperature": null,
     "general_viewing_tips": "The violaceous plantain eater can be found in the aviary between the gorillas, and the dwarf crocodiles and the Lake Malawi exhibit.",
     "seasonal_viewing_tips": null,
@@ -2745,7 +2745,7 @@
   },
   {
     "species": "Warthog",
-    "latin_name": "Phacochoerus Africanus",
+    "latin_name": "Phacochoerus africanus",
     "min_temperature": 14,
     "general_viewing_tips": "The warthog habitat can be found in the Africa Savanna loop, in between the giraffes and hippos. The warthog is one of the more difficult species to see at the zoo—timing is everything. They can most often be seen by looking directly down from their viewing. One of the warthogs at the zoo likes to rest right near the closest fence of the enclosure. You have a better chance of seeing them active in the morning, or closer to dusk.",
     "seasonal_viewing_tips": "Warthogs are very sensitive to the cold, and thus are only viewable outside during the warmest months, late May to September, and on other warm days.",
@@ -2759,7 +2759,7 @@
   },
   {
     "species": "Watusi Cattle",
-    "latin_name": "Bos Taurus",
+    "latin_name": "Bos taurus",
     "min_temperature": -5,
     "general_viewing_tips": "The watusi cattle habitat can be found near the part of the Africa Savanna where you access the Canadian Domain, across from the spotted hyenas.",
     "seasonal_viewing_tips": "The watusi cattle can generally be seen outside year-round, as they have been bred to have a very high tolerance against the cold. On the iciest days, they may opt to stay inside as they need to move around a lot each day to graze.",
@@ -2773,7 +2773,7 @@
   },
   {
     "species": "West African Dwarf Crocodile",
-    "latin_name": "Osteolaemus Tetraspis",
+    "latin_name": "Osteolaemus tetraspis",
     "min_temperature": null,
     "general_viewing_tips": "The West African dwarf crocodile can be found in a habitat in between the gorillas and the Lake Malawi exhibit.",
     "seasonal_viewing_tips": null,
@@ -2787,7 +2787,7 @@
   },
   {
     "species": "West Caucasian Tur",
-    "latin_name": "Capra Caucasica",
+    "latin_name": "Capra caucasica",
     "min_temperature": -30,
     "general_viewing_tips": "The West Caucasian turs can be spotted in two different habitats in the Eurasia Wilds section of the zoo. The female tur can be spotted in a habitat in the main Eurasia Wilds loop, which can be accessed by taking the loop to the left of the mouflon. The tur habitat will be the first one you see. The male turs can be found in the Eurasia Wilds drive-thru. To go through the drive-through you must hop on the zoomobile before the Eurasia stop and stay on after the Tundra Trek stop.",
     "seasonal_viewing_tips": "The tur can be seen on-foot and in the drive-through year-round.",
@@ -2801,7 +2801,7 @@
   },
   {
     "species": "Western Blacknose Dace",
-    "latin_name": "Rhinichthys Obtusus",
+    "latin_name": "Rhinichthys obtusus",
     "min_temperature": null,
     "general_viewing_tips": "The Western blacknose dace can be found in an enclosure towards the exit of the pavilion, across from the river otter and snapping turtle underwater viewings.",
     "seasonal_viewing_tips": null,
@@ -2815,7 +2815,7 @@
   },
   {
     "species": "Western Grey Kangaroo",
-    "latin_name": "Macropus Fuliginosus",
+    "latin_name": "Macropus fuliginosus",
     "min_temperature": 5,
     "general_viewing_tips": "The Western kangaroo enclosure can be found by heading just past the Australasia Pavilion, sticking to the right. The kangaroos at the Toronto Zoo have a rather large habitat, meaning that sometimes the animals will be fairly far from the guest viewing. The kangaroos are the most active, and the most likely to be closer to the guest viewing early in the morning. In the warmer months (approximately Jun-Oct) any guest of the zoo may enter the kangaroo habitat via the kangaroo walkthrough from 11:00 am to 3:00 pm, to get an up-close view of these remarkable creatures.",
     "seasonal_viewing_tips": "The Western grey kangaroo is a fairly hardy species. As long as the temperature is above 0°C and there isn't much snow on the ground, they should be viewable outside.",
@@ -2829,7 +2829,7 @@
   },
   {
     "species": "Western Lowland Gorilla",
-    "latin_name": "Gorilla Gorilla Gorilla",
+    "latin_name": "Gorilla gorilla gorilla",
     "min_temperature": 10,
     "general_viewing_tips": "The Toronto Zoo houses two groups of gorillas which go on display separately—the family troop, containing the females, and the bachelor troop containing the adult males. When it is warm enough, you can find one of the groups, usually the females outside, and the other group, usually the males, inside. If it is too cold for the gorillas to be outside, then you will find one group in the main indoor habitat, and the other in the day room across from the main habitat.",
     "seasonal_viewing_tips": "Western lowland gorillas are warm weather primates and are only comfortable outside during the warmer months of the year, usually from May to October, and perhaps on other warmer days, specifically in the later part of April. When it is warm enough for the gorillas to be outside, you will find some of them outside, and the others inside. If it is too cold for the gorillas to be outside, then you will only find them inside.",
@@ -2843,7 +2843,7 @@
   },
   {
     "species": "White Rhinoceros",
-    "latin_name": "Ceratotherium Simum Simum",
+    "latin_name": "Ceratotherium simum simum",
     "min_temperature": 10,
     "general_viewing_tips": "The white rhinos can be found in the Africa Savanna loop, across from the kudu, and between the zebra and hippos.",
     "seasonal_viewing_tips": "White rhinoceroses are warm-weather animals and have exposed skin, and are only viewable outside during the warmer months of the year. They can be reliably seen from May through October, and on other warm spring or fall days.",
@@ -2857,7 +2857,7 @@
   },
   {
     "species": "White's Tree Frog",
-    "latin_name": "Litoria Caerulea",
+    "latin_name": "Pelodryas caerulea",
     "min_temperature": null,
     "general_viewing_tips": "The White's tree frog is found in a habitat down the hallway past and to the left of the aviary.",
     "seasonal_viewing_tips": null,
@@ -2871,7 +2871,7 @@
   },
   {
     "species": "White-Breasted Cormorant",
-    "latin_name": "Phalacrocorax Lucidus",
+    "latin_name": "Phalacrocorax lucidus",
     "min_temperature": 2,
     "general_viewing_tips": "The white-breasted cormorant lives in the Africa Savanna in the African penguin habitat, across from the watusi cattle.",
     "seasonal_viewing_tips": "The white-breasted cormorant can handle temperate environments, and can thus be outside for most of the year, but cannot handle snow or ice. During the coldest months, from December through most of March, these birds are only visible indoors. When weather permits, this bird can normally be seen outside by the water's edge in the outdoor African penguin habitat.",
@@ -2885,7 +2885,7 @@
   },
   {
     "species": "White-Faced Saki",
-    "latin_name": "Pithecia Pithecia",
+    "latin_name": "Pithecia pithecia",
     "min_temperature": 14,
     "general_viewing_tips": "The white-faced sakis have an indoor viewable habitat, and an outdoor viewable habitat. Their outdoor viewing is located right near the David C. Onley Boardwalk, which connects the Americas to Africa. If you don't see them in any of these enclosures, head inside the Americas Pavilion and you can spot them inside in the primate wing, just past the macaws.",
     "seasonal_viewing_tips": "White-faced sakis are warm weather primates, and are only comfortable outside in the warmer months. They are frequently spotted outdoors from May through September, but may also venture outside on other warmer days. On any day, the sakis may decide to stay inside. During the cooler months, they can be found exclusively inside.",
@@ -2899,7 +2899,7 @@
   },
   {
     "species": "White-Handed Gibbon",
-    "latin_name": "Hylobates Lar",
+    "latin_name": "Hylobates lar",
     "min_temperature": null,
     "general_viewing_tips": "The white-handed gibbons can be seen just past the second viewing area for the indoor orangutan habitat.",
     "seasonal_viewing_tips": null,
@@ -2913,7 +2913,7 @@
   },
   {
     "species": "White-Headed Vulture",
-    "latin_name": "Trigonoceps Occipitalis",
+    "latin_name": "Trigonoceps occipitalis",
     "min_temperature": 15,
     "general_viewing_tips": "The zoo is home to one white-headed vulture, Lloyd, and he is one of the more reclusive residents. He resides in the enclosure with the kudu and other savanna birds. He may be spotted from any of the three viewing areas for this exhibit: the savanna overlook in the African Rainforest Pavilion near the meerkats, on the offshoot path between the hippos and rhinos, or at the main viewing across from the white rhinos, but you will have the best chance at the offshoot viewing followed by the main viewing area.",
     "seasonal_viewing_tips": "The white-headed vulture is a warm-weather bird which can only be seen outside during the warmest months, from June to September.",
@@ -2927,7 +2927,7 @@
   },
   {
     "species": "Wood Bison",
-    "latin_name": "Bison Bison Athabascae",
+    "latin_name": "Bison bison athabascae",
     "min_temperature": -40,
     "general_viewing_tips": "There are two points in the domain where you can spot wood bison. Partway down the hill, across from the cougars, you will find the paddock with the male bison. At the bottom of the hill and heading all the way down the path, and not to the right, you will find the female herd of bison.",
     "seasonal_viewing_tips": "Wood bison can survive extremely harsh conditions, and will be viewable as long as the domain is open.",
@@ -2941,7 +2941,7 @@
   },
   {
     "species": "Wrinkled Hornbill",
-    "latin_name": "Rhabdotorrhinus Corrugatus",
+    "latin_name": "Rhabdotorrhinus corrugatus",
     "min_temperature": null,
     "general_viewing_tips": "The wrinkled hornbill can be found just beside the elevated orangutan viewing area. When you enter the pavilion head to the left and up the stairs. The hornbill can be found just past the orangutan viewing and on the right.",
     "seasonal_viewing_tips": null,
@@ -2955,7 +2955,7 @@
   },
   {
     "species": "Yellow-Banded Poison Dart Frog",
-    "latin_name": "Dendrobates Leucomelas",
+    "latin_name": "Dendrobates leucomelas",
     "min_temperature": null,
     "general_viewing_tips": "The yellow-banded poison dart frogs can be found in an enclosure just past the aquatic area and on the right.",
     "seasonal_viewing_tips": null,
@@ -2969,7 +2969,7 @@
   },
   {
     "species": "Yellow-Vented Bulbul",
-    "latin_name": "Pycnonotus Goiavier",
+    "latin_name": "Pycnonotus goiavier",
     "min_temperature": null,
     "general_viewing_tips": "The yellow-vented bulbul shares the small aviary area between the gorillas and dwarf crocodiles with the black crake.",
     "seasonal_viewing_tips": null,
@@ -2983,7 +2983,7 @@
   },
   {
     "species": "Zebra Finch",
-    "latin_name": "Taeniopygia Guttata",
+    "latin_name": "Taeniopygia guttata",
     "min_temperature": null,
     "general_viewing_tips": "The zebra finch can be spotted in the tanager aviary, in the Costa Rican section of the pavilion, through the doors across from the river otters, and past the bugs and alligators.",
     "seasonal_viewing_tips": null,
