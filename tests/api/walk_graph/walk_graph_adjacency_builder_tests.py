@@ -74,7 +74,6 @@ def _unique_one_way_path_through(
 
       path.append( next_ids[ Position.FIRST ] )
 
-   assert node_id in path
    return path
 
 

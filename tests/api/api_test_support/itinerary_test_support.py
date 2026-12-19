@@ -46,8 +46,6 @@ def schedule_time_after_seconds(
       start_time: str,
       offset_seconds: int ) -> str:
    start_seconds = DateValues.time_value_in_seconds( start_time )
-   assert start_seconds is not None
    result = DateValues.schedule_time_key_from_seconds(
       start_seconds + offset_seconds )
-   assert result is not None
    return result

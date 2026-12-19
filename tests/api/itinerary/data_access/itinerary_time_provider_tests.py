@@ -58,7 +58,6 @@ def _fetch_times( conn: sqlite3.Connection ) -> ItineraryTimes:
       """
    ).fetchone()
 
-   assert row is not None
    return ItineraryTimes( row[ 'ARRIVAL_TIME' ], row[ 'DEPARTURE_TIME' ] )
 
 

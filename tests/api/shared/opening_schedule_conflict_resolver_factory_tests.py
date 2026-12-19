@@ -23,6 +23,12 @@ class TrimCall( NamedTuple ):
    schedule: SampleSchedule
 
 
+class TrimCallbacks( NamedTuple ):
+   delete_conflict: Any
+   update_dates: Any
+   insert_copy: Any
+
+
 @dataclass
 class SampleSchedule():
    start_date: str
@@ -127,6 +133,7 @@ def Test_CreateOpeningScheduleConflictResolver_TestTrimConflict_ExpectTrimmerDel
       schedule_start_date=DATE_2026_06_01,
       schedule_end_date=DATE_2026_06_30 )
    calls: list[ TrimCall ] = []
+   trim_callbacks: list[ TrimCallbacks ] = []
 
    def trim(
          _conn: Types.Connection,
@@ -138,9 +145,7 @@ def Test_CreateOpeningScheduleConflictResolver_TestTrimConflict_ExpectTrimmerDel
          insert_copy: Any,
    ) -> None:
       calls.append( TrimCall( item, schedule_item ) )
-      assert delete_conflict is _delete_conflict
-      assert update_dates is _update_dates
-      assert insert_copy is _insert_copy
+      trim_callbacks.append( TrimCallbacks( delete_conflict, update_dates, insert_copy ) )
 
    monkeypatch.setattr( OpeningScheduleConflictTrimmer, 'trim', trim )
    resolution = OpeningScheduleConflictResolverFactory.create_opening_schedule_conflict_resolver(
@@ -153,3 +158,4 @@ def Test_CreateOpeningScheduleConflictResolver_TestTrimConflict_ExpectTrimmerDel
    resolution.trim_conflict( STUB_CONNECTION, conflict, schedule )
 
    assert calls == [ TrimCall( conflict, schedule ) ]
+   assert trim_callbacks == [ TrimCallbacks( _delete_conflict, _update_dates, _insert_copy ) ]

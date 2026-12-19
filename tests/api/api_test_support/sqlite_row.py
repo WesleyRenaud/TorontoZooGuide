@@ -13,6 +13,4 @@ def make_row( values: Mapping[ str, object ] ) -> Types.Row:
    row = conn.execute( f'SELECT { columns }', tuple( values.values() ) ).fetchone()
    conn.close()
 
-   assert row is not None
-
    return row

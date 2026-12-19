@@ -48,7 +48,6 @@ class CommittedTime( NamedTuple ):
 SPLASH_ISLAND = TestPlaces.attractions.SPLASH_ISLAND
 VISIT_DATE = date( 2026, 6, 20 )
 WEEKEND_HOURS = OperatingHours.from_schedule_times( TIME_12_00_PM, TIME_5_00_PM )
-assert WEEKEND_HOURS is not None
 
 SAVED_ITINERARY = SavedItinerary(
    date_value=DATE_2026_06_20,

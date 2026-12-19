@@ -40,6 +40,7 @@ export class LintStrings {
          noTryBlocks: '{path}:{line}: test files must not use try blocks. Use pytest.raises for expected errors and fixtures or context managers for teardown.',
          noNestedClass: '{path}:{line}: do not define class {name} inside {testName}',
          noNestedMethod: '{path}:{line}: do not define method {name} inside {testName}',
+         assertOutsideTest: 'Only a test may use assert; move this assert into a test.',
          describeNotAllowed: '{path}:{line}: test.describe / describe suites are not allowed; use flat test() cases',
          helperNeedsUnderscore: '{path}:{line}: helper {name} must be named _{name} (private helpers use a leading underscore, like Python)',
          setupHooksBeforeTests: '{path}:{line}: setup hooks must appear before all test() cases',

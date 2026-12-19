@@ -74,7 +74,6 @@ def _timed_stop(
 
 def _seconds( schedule_time: str | None ) -> int:
    value = DateValues.time_value_in_seconds( schedule_time )
-   assert value is not None
 
    return value
 

@@ -264,7 +264,6 @@ def _fetch_transportation_row(
       ( TransportationName.ZOOMOBILE, added_as_attraction ),
    ).fetchone()
 
-   assert row is not None
    return row
 
 

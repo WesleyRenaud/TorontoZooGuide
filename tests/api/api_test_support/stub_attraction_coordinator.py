@@ -121,7 +121,6 @@ class StubAttractionCoordinator():
       if StubAttractionCoordinator.missing_time_bounds:
          return None
 
-      assert self.hours_time_bounds is not None
       return self.hours_time_bounds
 
 
