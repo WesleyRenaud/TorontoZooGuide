@@ -6,6 +6,7 @@ from pathlib import Path
 from api.app_string_provider import AppStringProvider
 from tools.lint.class_definition import ClassDefinition
 from tools.lint.project_root import ProjectRoot
+from tools.lint.python_lint_paths import PythonLintPaths
 from tools.lint.unused_class_reference_collector import UnusedClassReferenceCollector
 
 
@@ -16,7 +17,7 @@ class PythonNoUnusedClasses():
 
    @classmethod
    def get_display_path( cls, path: Path ) -> str:
-      return path.relative_to( cls.ROOT ).as_posix()
+      return PythonLintPaths.get_display_path( path, cls.ROOT )
 
 
    @classmethod

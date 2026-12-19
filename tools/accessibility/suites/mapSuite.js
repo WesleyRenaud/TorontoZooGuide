@@ -1,4 +1,5 @@
 import { AccessibilityConfig } from '../accessibilityConfig.js';
+import { AccessibilityMotionDisabler } from '../accessibilityMotionDisabler.js';
 import { AccessibilityServer } from '../accessibilityServer.js';
 import { AxeAuditor } from '../axeAuditor.js';
 import { KeyboardAuditor } from '../keyboardAuditor.js';
@@ -34,11 +35,13 @@ export class MapSuite {
       const context = await browser.newContext({
          viewport: AccessibilityConfig.VIEWPORTS.DESKTOP,
       });
+
+      await AccessibilityMotionDisabler.disableMotion(context);
       const page = await context.newPage();
 
       page.setDefaultTimeout(10000);
       await AccessibilityServer.installWriteGuard(page);
-      await page.goto(`${baseUrl}/map.html`, { waitUntil: 'networkidle' });
+      await page.goto(`${baseUrl}/map.html`, { waitUntil: 'load' });
       await page.waitForSelector(MapSuite.MARKER_SELECTOR, { timeout: 15000 });
 
       return { context, page };

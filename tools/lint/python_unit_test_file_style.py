@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from api.app_string_provider import AppStringProvider
+from api.shared.text_values import TextValues
 from tools.lint.house_style_violation_reporter import HouseStyleViolationReporter
 from tools.lint.production_prefix import ProductionPrefix
 
@@ -76,6 +77,6 @@ class PythonUnitTestFileStyle():
             violations.append( AppStringProvider.format(
                'lint.messages.multipleTestFiles',
                path=production_display_path,
-               tests=', '.join( sorted( test_display_paths ) ) ) )
+               tests=TextValues.join_comma( sorted( test_display_paths ) ) ) )
 
       return violations

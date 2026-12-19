@@ -1,4 +1,5 @@
 import { AccessibilityConfig } from '../accessibilityConfig.js';
+import { AccessibilityMotionDisabler } from '../accessibilityMotionDisabler.js';
 import { AccessibilityServer } from '../accessibilityServer.js';
 import { AxeAuditor } from '../axeAuditor.js';
 import { KeyboardAuditor } from '../keyboardAuditor.js';
@@ -30,7 +31,7 @@ export class ConsoleOperationsSuite {
 
    static REMOVE_SCHEDULE_ROW_BUTTON_SELECTOR = '.console-operations-schedule-row-remove';
 
-   static TIME_INPUT_SELECTOR = ConsoleOperationsSuite.TIME_INPUT_SELECTOR;
+   static TIME_INPUT_SELECTOR = '#guardiansTalkSchedulePanel .console-operations-schedule-row-time input';
 
    static RESTAURANT_OPENING_SCHEDULE_MENU_BUTTON_SELECTOR = '#showRestaurantOpeningScheduleForm';
 
@@ -52,6 +53,8 @@ export class ConsoleOperationsSuite {
       const context = await browser.newContext({
          viewport: AccessibilityConfig.VIEWPORTS.DESKTOP,
       });
+
+      await AccessibilityMotionDisabler.disableMotion(context);
       const page = await context.newPage();
 
       page.setDefaultTimeout(10000);
@@ -64,7 +67,7 @@ export class ConsoleOperationsSuite {
             },
          }),
       });
-      await page.goto(`${baseUrl}/console-operations.html`, { waitUntil: 'networkidle' });
+      await page.goto(`${baseUrl}/console-operations.html`, { waitUntil: 'load' });
       await page.waitForSelector(ConsoleOperationsSuite.MENU_BUTTON_SELECTOR, { timeout: 15000 });
 
       return { context, page };

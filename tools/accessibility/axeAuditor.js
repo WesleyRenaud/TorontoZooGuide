@@ -48,6 +48,7 @@ export class AxeAuditor {
 
    static async audit(page, pageName, stateName, results) {
       results.checks += 1;
+      await page.mouse.move(0, 0);
       await AxeAuditor.ensureAxeInjected(page);
 
       const axeResults = await page.evaluate(async tags => {

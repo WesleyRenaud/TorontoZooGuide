@@ -1,4 +1,5 @@
 import { AccessibilityConfig } from '../accessibilityConfig.js';
+import { AccessibilityMotionDisabler } from '../accessibilityMotionDisabler.js';
 import { AccessibilityServer } from '../accessibilityServer.js';
 import { AxeAuditor } from '../axeAuditor.js';
 import { KeyboardAuditor } from '../keyboardAuditor.js';
@@ -140,6 +141,8 @@ export class ItinerarySuite {
       const context = await browser.newContext({
          viewport: AccessibilityConfig.VIEWPORTS.DESKTOP,
       });
+
+      await AccessibilityMotionDisabler.disableMotion(context);
       const page = await context.newPage();
       const liveItinerary = await ItinerarySuite.fetchLiveItinerary(baseUrl);
 
@@ -153,7 +156,7 @@ export class ItinerarySuite {
       }
 
       await AccessibilityServer.installWriteGuard(page, customRoutes);
-      await page.goto(`${baseUrl}/itinerary.html`, { waitUntil: 'networkidle' });
+      await page.goto(`${baseUrl}/itinerary.html`, { waitUntil: 'load' });
       await page.waitForSelector(ItinerarySuite.FLOW_SELECTOR, { timeout: 15000 });
       await page.waitForTimeout(300);
 

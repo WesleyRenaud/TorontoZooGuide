@@ -33,3 +33,27 @@ def Test_Plural_TestKey_ExpectTrailingS() -> None:
 
 def Test_Beside_TestTwoStrings_ExpectSpaceBetween() -> None:
    assert TextValues.beside( POLAR_BEAR, 'pool' ) == 'polar bear pool'
+
+
+def Test_JoinLines_TestLines_ExpectNewlineBetween() -> None:
+   lines = [ POLAR_BEAR, 'pool' ]
+
+   joined = TextValues.join_lines( lines )
+
+   assert joined == 'polar bear\npool'
+
+
+def Test_JoinParagraphs_TestParagraphs_ExpectBlankLineBetween() -> None:
+   paragraphs = [ POLAR_BEAR, 'pool' ]
+
+   joined = TextValues.join_paragraphs( paragraphs )
+
+   assert joined == 'polar bear\n\npool'
+
+
+def Test_JoinComma_TestValues_ExpectCommaAndSpaceBetween() -> None:
+   values = [ POLAR_BEAR, 'pool' ]
+
+   joined = TextValues.join_comma( values )
+
+   assert joined == 'polar bear, pool'

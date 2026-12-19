@@ -1,4 +1,5 @@
 import { AccessibilityConfig } from '../accessibilityConfig.js';
+import { AccessibilityMotionDisabler } from '../accessibilityMotionDisabler.js';
 import { AccessibilityServer } from '../accessibilityServer.js';
 import { AxeAuditor } from '../axeAuditor.js';
 import { KeyboardAuditor } from '../keyboardAuditor.js';
@@ -21,10 +22,12 @@ export class AnimalsSuite {
       const context = await browser.newContext({
          viewport: AccessibilityConfig.VIEWPORTS.DESKTOP,
       });
+
+      await AccessibilityMotionDisabler.disableMotion(context);
       const page = await context.newPage();
 
       await AccessibilityServer.installWriteGuard(page);
-      await page.goto(`${baseUrl}/animals.html`, { waitUntil: 'networkidle' });
+      await page.goto(`${baseUrl}/animals.html`, { waitUntil: 'load' });
       await page.waitForSelector(AnimalsSuite.LIST_READY_SELECTOR, { timeout: 15000 });
 
       return { context, page };

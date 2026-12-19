@@ -8,6 +8,7 @@ from api.app_string_provider import AppStringProvider
 from tools.lint.method_definition import MethodDefinition
 from tools.lint.method_references import MethodReferences
 from tools.lint.project_root import ProjectRoot
+from tools.lint.python_lint_paths import PythonLintPaths
 from tools.lint.unused_method_reference_collector import UnusedMethodReferenceCollector
 
 
@@ -22,7 +23,7 @@ class PythonNoUnusedMethods():
 
    @classmethod
    def get_display_path( cls, path: Path ) -> str:
-      return path.relative_to( cls.ROOT ).as_posix()
+      return PythonLintPaths.get_display_path( path, cls.ROOT )
 
 
    @classmethod
