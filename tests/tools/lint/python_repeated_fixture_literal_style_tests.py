@@ -9,6 +9,7 @@ from tools.lint.python_repeated_fixture_literal_style import PythonRepeatedFixtu
 FILE_NAME = 'sample_tests.py'
 PHRASE = ' '.join( [ 'Repeated', 'phrase', 'here' ] )
 DISPLAY_CLOCK = ' '.join( [ '9:30', 'AM' ] )
+ANIMAL_NAME = ' '.join( [ 'Giant', 'Panda' ] )
 REPEATED = f"def f() -> None:\n   a = '{ PHRASE }'\n   b = '{ PHRASE }'\n"
 SINGLE = f"A = '{ PHRASE }'\n"
 EXISTING_KEEPER = f"PHRASE = '{ PHRASE }'\n\n\ndef f() -> None:\n   a = PHRASE\n   b = '{ PHRASE }'\n"
@@ -69,6 +70,55 @@ def Test_FixtureLiteralKind_TestShortWords_ExpectNone() -> None:
 
 def Test_FixtureLiteralKind_TestNoLetters_ExpectNone() -> None:
    assert PythonRepeatedFixtureLiteralStyle.fixture_literal_kind( '!! !!' ) == None
+
+
+def Test_IsTypeExpression_TestGenericType_ExpectTrue() -> None:
+   assert PythonRepeatedFixtureLiteralStyle.is_type_expression( 'dict[ str, object ]' )
+
+
+def Test_IsTypeExpression_TestUnionType_ExpectTrue() -> None:
+   assert PythonRepeatedFixtureLiteralStyle.is_type_expression( 'int | str' )
+
+
+def Test_IsTypeExpression_TestAttributeType_ExpectTrue() -> None:
+   assert PythonRepeatedFixtureLiteralStyle.is_type_expression( 'tuple[ datetime.date, datetime.date ]' )
+
+
+def Test_IsTypeExpression_TestVariadicTupleType_ExpectTrue() -> None:
+   assert PythonRepeatedFixtureLiteralStyle.is_type_expression( 'tuple[ int, ... ]' )
+
+
+def Test_IsTypeExpression_TestFixturePhrase_ExpectFalse() -> None:
+   assert not PythonRepeatedFixtureLiteralStyle.is_type_expression( ANIMAL_NAME )
+
+
+def Test_IsTypeExpression_TestPhraseWithOperatorWord_ExpectFalse() -> None:
+   assert not PythonRepeatedFixtureLiteralStyle.is_type_expression( 'not found' )
+
+
+def Test_FixtureLiteralKind_TestTypeExpression_ExpectNone() -> None:
+   assert PythonRepeatedFixtureLiteralStyle.fixture_literal_kind( 'Mapping[ str, object ]' ) == None
+
+
+def Test_CheckRepeatedFixtureLiterals_TestRepeatedTypeExpression_ExpectNoViolations( tmp_path: Path ) -> None:
+   path = _write(
+      tmp_path,
+      "def f() -> None:\n   a = _annotation( 'tuple[ int, str ]' )\n   b = _annotation( 'tuple[ int, str ]' )\n" )
+
+   assert PythonRepeatedFixtureLiteralStyle.check_repeated_fixture_literals( path, _module( path.read_text() ) ) == []
+
+
+def Test_CheckRepeatedFixtureLiterals_TestRepeatedAnimalName_ExpectViolations( tmp_path: Path ) -> None:
+   path = _write(
+      tmp_path,
+      f"def f() -> None:\n   a = '{ ANIMAL_NAME }'\n   b = '{ ANIMAL_NAME }'\n" )
+
+   assert PythonRepeatedFixtureLiteralStyle.check_repeated_fixture_literals(
+      path,
+      _module( path.read_text() ) ) == [
+      _repeated_message( path, 2, ANIMAL_NAME ),
+      _repeated_message( path, 3, ANIMAL_NAME ),
+   ]
 
 
 def Test_FixtureLiterals_TestStringLiterals_ExpectSourceOrder() -> None:
