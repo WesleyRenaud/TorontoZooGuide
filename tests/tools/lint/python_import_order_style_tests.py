@@ -38,19 +38,16 @@ MULTILINE_LAST_LINE = 5
 
 def _alias( source: str ) -> ast.alias:
    node = ast.parse( source ).body[ 0 ]
-   assert isinstance( node, ( ast.Import, ast.ImportFrom ) )
    return node.names[ 0 ]
 
 
 def _aliases( source: str ) -> list[ ast.alias ]:
    node = ast.parse( source ).body[ 0 ]
-   assert isinstance( node, ( ast.Import, ast.ImportFrom ) )
    return node.names
 
 
 def _import( source: str ) -> ast.Import | ast.ImportFrom:
    node = ast.parse( source ).body[ 0 ]
-   assert isinstance( node, ( ast.Import, ast.ImportFrom ) )
    return node
 
 

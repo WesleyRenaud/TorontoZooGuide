@@ -7,7 +7,6 @@ from tools.lint.python_annotation_type_name import PythonAnnotationTypeName
 
 def _annotation( source: str ) -> ast.expr:
    node = ast.parse( source ).body[ 0 ]
-   assert isinstance( node, ast.AnnAssign )
    return node.annotation
 
 

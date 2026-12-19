@@ -30,7 +30,6 @@ TIME_9_30_AM = DateValues.display_time_string( time( 9, 30 ) )
 VISIT_DATE = date( 2026, 6, 20 )
 VISIT_WINDOW = ( DateValues.time_value_in_seconds( TIME_9_30_AM ), DateValues.time_value_in_seconds( TIME_5_00_PM ) )
 ZOO_HOURS = OperatingHours.from_schedule_times( TIME_9_30_AM, TIME_5_00_PM )
-assert ZOO_HOURS is not None
 
 SAVED_ITINERARY = SavedItinerary(
    date_value=DATE_2026_06_20,

@@ -149,8 +149,9 @@ class ItineraryItemRemover():
          cls,
          conn: Types.Connection,
          schedule_item_key: ScheduleItemKey.Key | None ) -> ItinerarySaveResult:
-      if cls.is_transit_mode_transportation_key( schedule_item_key ):
-         assert isinstance( schedule_item_key, TransportationScheduleItemKey )
+      if (
+            isinstance( schedule_item_key, TransportationScheduleItemKey )
+            and cls.is_transit_mode_transportation_key( schedule_item_key ) ):
          return cls.remove_transit_transportation_and_reschedule(
             conn,
             schedule_item_key )

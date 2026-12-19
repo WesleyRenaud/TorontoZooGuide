@@ -26,13 +26,11 @@ ARRIVAL_TIME = DateValues.display_time_string( time( 11, 0 ) )
 
 def _seconds( schedule_time: str ) -> int:
    seconds = DateValues.time_value_in_seconds( schedule_time )
-   assert seconds is not None
    return seconds
 
 
 def _time_block( stop: ItineraryStop ) -> TimeBlock:
    time_block = TimeBlockBuilder.from_schedule_times( stop.start_time, stop.end_time )
-   assert time_block is not None
    return time_block
 
 

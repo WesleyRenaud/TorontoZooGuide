@@ -28,7 +28,6 @@ def _path( tmp_path: Path ) -> Path:
 
 def _function( source: str ) -> ast.FunctionDef:
    node = ast.parse( source ).body[ -1 ]
-   assert isinstance( node, ast.FunctionDef )
    return node
 
 

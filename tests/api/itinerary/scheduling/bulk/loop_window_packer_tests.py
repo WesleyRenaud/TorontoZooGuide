@@ -181,7 +181,6 @@ def _deadline_until_unit() -> LoopScheduleUnit:
 
 def _seconds( schedule_time: str | None ) -> int:
    value = DateValues.time_value_in_seconds( schedule_time )
-   assert value is not None
 
    return value
 

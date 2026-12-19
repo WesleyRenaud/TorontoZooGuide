@@ -121,8 +121,6 @@ class PythonNamespaceStyle():
 
       for node in tree.body:
          if cls.is_module_level_reexport( node ):
-            assert isinstance( node, ast.Assign )
-            assert isinstance( node.value, ast.Attribute )
             violations.append( AppStringProvider.format(
                'lint.messages.reexport',
                path=display_path,

@@ -16,7 +16,6 @@ def _annotation( source: str ) -> ast.expr:
 
 def _import( source: str ) -> ast.Import | ast.ImportFrom:
    node = ast.parse( source ).body[ 0 ]
-   assert isinstance( node, ( ast.Import, ast.ImportFrom ) )
    return node
 
 

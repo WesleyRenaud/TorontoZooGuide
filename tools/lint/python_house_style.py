@@ -7,6 +7,7 @@ from typing import Any
 from api.app_string_provider import AppStringProvider
 from tools.lint.house_style_violation import HouseStyleViolation
 from tools.lint.project_root import ProjectRoot
+from tools.lint.python_assert_outside_test_style import PythonAssertOutsideTestStyle
 from tools.lint.python_bracket_spacing_style import PythonBracketSpacingStyle
 from tools.lint.python_class_field_style import PythonClassFieldStyle
 from tools.lint.python_lint_config import PythonLintConfig
@@ -79,6 +80,9 @@ class PythonHouseStyle():
             enforce_typing ) )
 
       violations.extend( PythonBracketSpacingStyle.check_file( path, file_text ) )
+
+      if tree is not None:
+         violations.extend( PythonAssertOutsideTestStyle.check_file( path, tree ) )
 
       return violations
 

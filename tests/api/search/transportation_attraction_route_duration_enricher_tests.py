@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from typing import NamedTuple
 
 from api_test_support.test_places import TestPlaces
 import pytest
@@ -11,6 +12,11 @@ from api.types import Types
 
 LEARN_MORE = 'Learn more'
 
+
+class MinutesCall( NamedTuple ):
+   transportation: str
+   target_date: date
+
 VISIT_DATE = date( 2026, 6, 15 )
 ROUTE_DURATION_MINUTES = 75
 
@@ -19,14 +25,15 @@ def Test_EnrichForVisit_TestTransportationAttraction_ExpectRouteDurationMinutes(
       monkeypatch: pytest.MonkeyPatch,
       stub_request_connection: None,
 ) -> None:
+   calls: list[ MinutesCall ] = []
+
    def minutes(
          _conn: Types.Connection,
          *,
          transportation: str,
          target_date: date,
    ) -> int | None:
-      assert transportation == TestPlaces.transportation.ZOOMMOBILE
-      assert target_date == VISIT_DATE
+      calls.append( MinutesCall( transportation, target_date ) )
       return ROUTE_DURATION_MINUTES
 
    monkeypatch.setattr(
@@ -51,20 +58,22 @@ def Test_EnrichForVisit_TestTransportationAttraction_ExpectRouteDurationMinutes(
       year=VISIT_DATE.year )
 
    assert zoomobile.route_duration_minutes == ROUTE_DURATION_MINUTES
+   assert calls == [ MinutesCall( TestPlaces.transportation.ZOOMMOBILE, VISIT_DATE ) ]
 
 
 def Test_Enrich_TestTransportationAttraction_ExpectRouteDurationMinutes(
       monkeypatch: pytest.MonkeyPatch,
       stub_request_connection: None,
 ) -> None:
+   calls: list[ MinutesCall ] = []
+
    def minutes(
          _conn: Types.Connection,
          *,
          transportation: str,
          target_date: date,
    ) -> int | None:
-      assert transportation == TestPlaces.transportation.ZOOMMOBILE
-      assert target_date == VISIT_DATE
+      calls.append( MinutesCall( transportation, target_date ) )
       return ROUTE_DURATION_MINUTES
 
    monkeypatch.setattr(
@@ -97,4 +106,5 @@ def Test_Enrich_TestTransportationAttraction_ExpectRouteDurationMinutes(
       target_date=VISIT_DATE )
 
    assert zoomobile.route_duration_minutes == ROUTE_DURATION_MINUTES
+   assert calls == [ MinutesCall( TestPlaces.transportation.ZOOMMOBILE, VISIT_DATE ) ]
    assert carousel.route_duration_minutes is None

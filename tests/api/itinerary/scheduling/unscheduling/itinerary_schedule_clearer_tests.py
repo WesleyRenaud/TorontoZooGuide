@@ -182,7 +182,6 @@ def _scheduled_animal_times( conn: sqlite3.Connection ) -> ScheduledAnimalTimes:
       ( AFRICAN_LION, AFRICA_SAVANNA ),
    ).fetchone()
 
-   assert row is not None
    return ScheduledAnimalTimes( row[ 'START_TIME' ], row[ 'END_TIME' ] )
 
 
