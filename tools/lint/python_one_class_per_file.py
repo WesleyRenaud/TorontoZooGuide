@@ -1,21 +1,21 @@
 from __future__ import annotations
 
 import ast
-from fnmatch import fnmatch
-import json
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Any
 
 from api.app_string_provider import AppStringProvider
-from api.shared.text_values import TextValues
 from tools.lint.project_root import ProjectRoot
+from tools.lint.python_class_file_name_style import PythonClassFileNameStyle
 from tools.lint.python_lint_config import PythonLintConfig
 from tools.lint.python_lint_paths import PythonLintPaths
+from tools.lint.python_module_loop_style import PythonModuleLoopStyle
+from tools.lint.python_one_class_file_selection import PythonOneClassFileSelection
 
 
 class PythonOneClassPerFile():
    ROOT = ProjectRoot.find()
-   SHARED_ENUMS_CATALOG_PATH = ROOT / 'shared' / 'enums' / 'catalog.json'
+   SHARED_ENUMS_CATALOG_PATH = PythonOneClassFileSelection.SHARED_ENUMS_CATALOG_PATH
 
 
    @classmethod
@@ -30,194 +30,94 @@ class PythonOneClassPerFile():
 
    @classmethod
    def load_shared_enum_python_modules( cls ) -> set[ str ]:
-      if not cls.SHARED_ENUMS_CATALOG_PATH.exists():
-         return set()
-
-      catalog = json.loads( cls.SHARED_ENUMS_CATALOG_PATH.read_text( encoding='utf-8' ) )
-      return {
-         entry[ 'pythonModule' ]
-         for entry in catalog.get( 'enums', [] )
-         if isinstance( entry.get( 'pythonModule' ), str )
-      }
+      return PythonOneClassFileSelection.load_shared_enum_python_modules()
 
 
    @classmethod
    def snake_to_pascal( cls, stem: str ) -> str:
-      return ''.join( word.capitalize() for word in stem.split( '_' ) )
+      return PythonClassFileNameStyle.snake_to_pascal( stem )
 
 
    @classmethod
    def is_excluded_path( cls, path: Path, patterns: list[ str ] ) -> bool:
-      display_path = cls.get_display_path( path )
-
-      for pattern in patterns:
-         if PurePosixPath( display_path ).match( pattern ):
-            return True
-
-         if fnmatch( display_path, pattern ):
-            return True
-
-      return False
+      return PythonOneClassFileSelection.is_excluded_path( path, patterns )
 
 
    @classmethod
    def assigned_names( cls, node: ast.AST ) -> list[ str ]:
-      if isinstance( node, ast.Assign ):
-         return [
-            target.id
-            for target in node.targets
-            if isinstance( target, ast.Name )
-         ]
-
-      if isinstance( node, ast.AnnAssign ) and isinstance( node.target, ast.Name ):
-         return [ node.target.id ]
-
-      return []
+      return PythonModuleLoopStyle.assigned_names( node )
 
 
    @classmethod
    def names_loaded_in( cls, node: ast.AST ) -> set[ str ]:
-      return {
-         child.id
-         for child in ast.walk( node )
-         if isinstance( child, ast.Name ) and isinstance( child.ctx, ast.Load )
-      }
+      return PythonModuleLoopStyle.names_loaded_in( node )
 
 
    @classmethod
    def outside_class_violations( cls, path: Path ) -> list[ str ]:
-      display_path = cls.get_display_path( path )
-
-      try:
-         tree = ast.parse( path.read_text() )
-      except SyntaxError as error:
-         return [ AppStringProvider.format(
-            'lint.messages.syntaxError',
-            path=display_path,
-            error=error ) ]
-
-      loops = [
-         node
-         for node in tree.body
-         if isinstance( node, ast.For )
-      ]
-
-      if len( loops ) == 0:
-         return []
-
-      used_names: set[ str ] = set()
-
-      for loop in loops:
-         used_names.update( cls.names_loaded_in( loop ) )
-
-      violations: list[ str ] = []
-
-      for node in tree.body:
-         if isinstance( node, ast.For ):
-            violations.append( AppStringProvider.format(
-               'lint.messages.moduleForLoop',
-               path=display_path,
-               line=node.lineno ) )
-            continue
-
-         for name in cls.assigned_names( node ):
-            if name not in used_names:
-               continue
-
-            violations.append( AppStringProvider.format(
-               'lint.messages.nameInsideClass',
-               path=display_path,
-               line=node.lineno,
-               name=name ) )
-
-      return violations
+      return PythonModuleLoopStyle.outside_class_violations( path )
 
 
    @classmethod
    def class_names( cls, path: Path ) -> list[ str ]:
-      try:
-         tree = ast.parse( path.read_text() )
-      except SyntaxError as error:
-         raise ValueError( AppStringProvider.format(
-            'lint.messages.syntaxError',
-            path=cls.get_display_path( path ),
-            error=error ) ) from error
-
-      return [
-         node.name
-         for node in tree.body
-         if isinstance( node, ast.ClassDef )
-      ]
+      return PythonClassFileNameStyle.class_names(
+         PythonClassFileNameStyle.parse_module( path ) )
 
 
    @classmethod
    def check_file( cls, path: Path ) -> list[ str ]:
-      classes = cls.class_names( path )
-      expected = cls.snake_to_pascal( path.stem )
-      display_path = cls.get_display_path( path )
-      violations: list[ str ] = []
+      return PythonClassFileNameStyle.check_file( path )
 
-      if len( classes ) == 0:
-         violations.append( AppStringProvider.format(
-            'lint.messages.oneClassNone',
-            path=display_path,
-            expected=expected ) )
+
+   @classmethod
+   def iter_python_files( cls, include: list[ str ] ) -> list[ Path ]:
+      return PythonOneClassFileSelection.iter_python_files( include )
+
+
+   @classmethod
+   def file_violations(
+         cls,
+         path: Path,
+         excluded_patterns: list[ str ],
+         shared_enum_modules: set[ str ] ) -> list[ str ]:
+      violations = cls.outside_class_violations( path )
+
+      if PythonOneClassFileSelection.skips_class_check(
+            path,
+            excluded_patterns,
+            shared_enum_modules ):
          return violations
 
-      if len( classes ) > 1:
-         violations.append( AppStringProvider.format(
-            'lint.messages.oneClassMany',
-            path=display_path,
-            count=len( classes ),
-            names=TextValues.join_comma( classes ) ) )
-         return violations
-
-      if classes[ 0 ] != expected:
-         violations.append( AppStringProvider.format(
-            'lint.messages.classNameMismatch',
-            path=display_path,
-            name=classes[ 0 ],
-            expected=expected ) )
+      try:
+         violations.extend( cls.check_file( path ) )
+      except ValueError as error:
+         violations.append( str( error ) )
 
       return violations
 
 
    @classmethod
-   def iter_python_files( cls, include: list[ str ] ) -> list[ Path ]:
-      paths: set[ Path ] = set()
-
-      for pattern in include:
-         paths.update( cls.ROOT.glob( pattern ) )
-
-      return sorted( paths )
-
-
-   @classmethod
-   def main( cls ) -> int:
-      config = cls.load_config()
-      include = config.get( 'include', [ 'api/**/*.py', 'tools/checks/**/*.py', 'tools/fix/**/*.py' ] )
-      excluded_patterns = config.get( 'exclude', [] )
-      shared_enum_modules = cls.load_shared_enum_python_modules()
+   def collect_violations(
+         cls,
+         include: list[ str ],
+         excluded_patterns: list[ str ],
+         shared_enum_modules: set[ str ] ) -> list[ str ]:
       violations: list[ str ] = []
 
       for path in cls.iter_python_files( include ):
-         if path.name in ( '__init__.py', '__main__.py' ):
+         if PythonOneClassFileSelection.is_skipped_file( path ):
             continue
 
-         display_path = cls.get_display_path( path )
-         violations.extend( cls.outside_class_violations( path ) )
+         violations.extend( cls.file_violations(
+            path,
+            excluded_patterns,
+            shared_enum_modules ) )
 
-         if display_path in shared_enum_modules:
-            continue
+      return violations
 
-         if cls.is_excluded_path( path, excluded_patterns ):
-            continue
 
-         try:
-            violations.extend( cls.check_file( path ) )
-         except ValueError as error:
-            violations.append( str( error ) )
-
+   @classmethod
+   def report_violations( cls, violations: list[ str ] ) -> int:
       if not violations:
          return 0
 
@@ -228,6 +128,19 @@ class PythonOneClassPerFile():
          'lint.messages.foundOneClassViolations',
          count=len( violations ) ) )
       return 1
+
+
+   @classmethod
+   def main( cls ) -> int:
+      config = cls.load_config()
+      include = config.get( 'include', [ 'api/**/*.py', 'tools/checks/**/*.py', 'tools/fix/**/*.py' ] )
+      excluded_patterns = config.get( 'exclude', [] )
+      shared_enum_modules = cls.load_shared_enum_python_modules()
+
+      return cls.report_violations( cls.collect_violations(
+         include,
+         excluded_patterns,
+         shared_enum_modules ) )
 
 
 if __name__ == '__main__':
