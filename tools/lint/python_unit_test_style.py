@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 import ast
-from fnmatch import fnmatch
 from pathlib import Path
 import sys
-import tomllib
 from typing import Any
 
 from api.app_string_provider import AppStringProvider
 from tools.lint.project_root import ProjectRoot
+from tools.lint.python_lint_config import PythonLintConfig
+from tools.lint.python_lint_paths import PythonLintPaths
 from tools.lint.python_repeated_fixture_literal_style import PythonRepeatedFixtureLiteralStyle
 from tools.lint.python_unit_test_date_literal_style import PythonUnitTestDateLiteralStyle
 from tools.lint.python_unit_test_file_style import PythonUnitTestFileStyle
@@ -23,39 +23,17 @@ class PythonUnitTestStyle():
 
    @classmethod
    def get_display_path( cls, path: Path ) -> str:
-      try:
-         return path.relative_to( cls.ROOT ).as_posix()
-
-      except ValueError:
-         return path.as_posix()
+      return PythonLintPaths.get_display_path( path, cls.ROOT )
 
 
    @classmethod
    def load_config( cls ) -> dict[ str, Any ]:
-      pyproject_path = cls.ROOT / 'pyproject.toml'
-
-      if not pyproject_path.exists():
-         return {}
-
-      return (
-         tomllib.loads( pyproject_path.read_text() )
-         .get( 'tool', {} )
-         .get( 'tzg_python_unit_tests', {} )
-      )
+      return PythonLintConfig.load_section( cls.ROOT, 'tzg_python_unit_tests' )
 
 
    @classmethod
    def is_excluded_path( cls, path: Path, patterns: list[ str ] ) -> bool:
-      display_path = cls.get_display_path( path )
-
-      if any( part in { '.git', '__pycache__', 'node_modules' } for part in path.parts ):
-         return True
-
-      for pattern in patterns:
-         if fnmatch( display_path, pattern ):
-            return True
-
-      return False
+      return PythonLintPaths.is_excluded_path( path, patterns, cls.ROOT )
 
 
    @classmethod
