@@ -9,8 +9,6 @@ from tools.lint.house_style_violation_reporter import HouseStyleViolationReporte
 
 
 class PythonModuleClassAssignmentStyle():
-
-
    @classmethod
    def module_class_names( cls, tree: ast.AST ) -> set[ str ]:
       return {

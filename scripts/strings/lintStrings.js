@@ -61,6 +61,7 @@ export class LintStrings {
          assignOutsideMethod: 'Do not assign "{owner}.{name}" outside a method.',
          defineBeforeAssign: 'Define "{name}" on the class before assigning "self.{name}".',
          methodSpacing: 'Expected {expected} blank lines between method definitions, found {found}.',
+         classHeaderSpacing: 'Expected 0 blank lines after class header, found {found}.',
          tupleDictKey: 'Do not use a tuple as a dict key type. Name the record.',
          dateTuple: 'Do not use a tuple of dates. Name the record.',
          moduleForLoop: '{path}:{line}: module-level for loop must be inside the class',

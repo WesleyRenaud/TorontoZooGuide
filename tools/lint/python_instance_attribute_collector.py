@@ -4,8 +4,6 @@ import ast
 
 
 class PythonInstanceAttributeCollector():
-
-
    @classmethod
    def self_attribute_targets( cls, target: ast.AST ) -> list[ ast.Attribute ]:
       if isinstance( target, ast.Attribute ) and isinstance( target.value, ast.Name ):
