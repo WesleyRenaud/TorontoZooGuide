@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 import ast
-from fnmatch import fnmatch
 from pathlib import Path
-import tomllib
 from typing import Any
 
 from api.app_string_provider import AppStringProvider
@@ -11,6 +9,8 @@ from tools.lint.house_style_violation import HouseStyleViolation
 from tools.lint.project_root import ProjectRoot
 from tools.lint.python_bracket_spacing_style import PythonBracketSpacingStyle
 from tools.lint.python_class_field_style import PythonClassFieldStyle
+from tools.lint.python_lint_config import PythonLintConfig
+from tools.lint.python_lint_paths import PythonLintPaths
 from tools.lint.python_method_spacing_style import PythonMethodSpacingStyle
 from tools.lint.python_type_annotation_style import PythonTypeAnnotationStyle
 
@@ -21,30 +21,12 @@ class PythonHouseStyle():
 
    @classmethod
    def load_style_config( cls ) -> dict[ str, Any ]:
-      pyproject_path = cls.ROOT / 'pyproject.toml'
-
-      if not pyproject_path.exists():
-         return {}
-
-      return (
-         tomllib.loads( pyproject_path.read_text() )
-         .get( 'tool', {} )
-         .get( 'tzg_python_style', {} )
-      )
+      return PythonLintConfig.load_section( cls.ROOT, 'tzg_python_style' )
 
 
    @classmethod
    def is_excluded_path( cls, path: Path, excluded_patterns: list[ str ] ) -> bool:
-      relative_path = path.relative_to( cls.ROOT ).as_posix()
-
-      if any( part in { '.git', '__pycache__', 'node_modules' } for part in path.parts ):
-         return True
-
-      for pattern in excluded_patterns:
-         if fnmatch( relative_path, pattern ):
-            return True
-
-      return False
+      return PythonLintPaths.is_excluded_path( path, excluded_patterns, cls.ROOT )
 
 
    @classmethod

@@ -7,6 +7,7 @@ import re
 import unicodedata
 
 from api.app_string_provider import AppStringProvider
+from api.shared.text_values import TextValues
 from tools.lint.fixture_literal_plan import FixtureLiteralPlan
 from tools.lint.house_style_violation_reporter import HouseStyleViolationReporter
 from tools.lint.python_docstring_constants import PythonDocstringConstants
@@ -426,7 +427,7 @@ class PythonRepeatedFixtureLiteralStyle():
             delta += len( edit.text ) - ( edit.end - edit.start )
 
          insert_at += delta
-         block = '\n'.join( sorted( inserted, key=lambda line: line.split()[ 0 ] ) ) + '\n'
+         block = TextValues.join_lines( sorted( inserted, key=lambda line: line.split()[ 0 ] ) ) + '\n'
 
          if (
                insert_at > 0

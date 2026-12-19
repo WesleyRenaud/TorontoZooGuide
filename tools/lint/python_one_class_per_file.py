@@ -4,11 +4,13 @@ import ast
 from fnmatch import fnmatch
 import json
 from pathlib import Path, PurePosixPath
-import tomllib
 from typing import Any
 
 from api.app_string_provider import AppStringProvider
+from api.shared.text_values import TextValues
 from tools.lint.project_root import ProjectRoot
+from tools.lint.python_lint_config import PythonLintConfig
+from tools.lint.python_lint_paths import PythonLintPaths
 
 
 class PythonOneClassPerFile():
@@ -18,25 +20,12 @@ class PythonOneClassPerFile():
 
    @classmethod
    def get_display_path( cls, path: Path ) -> str:
-      try:
-         return path.relative_to( cls.ROOT ).as_posix()
-
-      except ValueError:
-         return path.as_posix()
+      return PythonLintPaths.get_display_path( path, cls.ROOT )
 
 
    @classmethod
    def load_config( cls ) -> dict[ str, Any ]:
-      pyproject_path = cls.ROOT / 'pyproject.toml'
-
-      if not pyproject_path.exists():
-         return {}
-
-      return (
-         tomllib.loads( pyproject_path.read_text() )
-         .get( 'tool', {} )
-         .get( 'tzg_python_one_class_per_file', {} )
-      )
+      return PythonLintConfig.load_section( cls.ROOT, 'tzg_python_one_class_per_file' )
 
 
    @classmethod
@@ -180,7 +169,7 @@ class PythonOneClassPerFile():
             'lint.messages.oneClassMany',
             path=display_path,
             count=len( classes ),
-            names=', '.join( classes ) ) )
+            names=TextValues.join_comma( classes ) ) )
          return violations
 
       if classes[ 0 ] != expected:

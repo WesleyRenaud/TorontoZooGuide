@@ -4,6 +4,7 @@ from pathlib import Path
 
 from tools.lint.house_style_violation import HouseStyleViolation
 from tools.lint.project_root import ProjectRoot
+from tools.lint.python_lint_paths import PythonLintPaths
 
 
 class HouseStyleViolationReporter():
@@ -12,11 +13,7 @@ class HouseStyleViolationReporter():
 
    @classmethod
    def get_display_path( cls, path: Path ) -> str:
-      try:
-         return path.relative_to( cls.ROOT ).as_posix()
-
-      except ValueError:
-         return path.as_posix()
+      return PythonLintPaths.get_display_path( path, cls.ROOT )
 
 
    @classmethod

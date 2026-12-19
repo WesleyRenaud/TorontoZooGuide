@@ -22,3 +22,18 @@ class TextValues():
    @classmethod
    def beside( cls, first: str, second: str ) -> str:
       return f'{ first } { second }'
+
+
+   @classmethod
+   def join_lines( cls, lines: list[ str ] ) -> str:
+      return '\n'.join( lines )
+
+
+   @classmethod
+   def join_paragraphs( cls, paragraphs: list[ str ] ) -> str:
+      return '\n\n'.join( paragraphs )
+
+
+   @classmethod
+   def join_comma( cls, values: list[ str ] ) -> str:
+      return ', '.join( values )
