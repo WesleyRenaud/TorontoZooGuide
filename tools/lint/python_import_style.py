@@ -9,9 +9,11 @@ from api.app_string_provider import AppStringProvider
 from api.shared.text_values import TextValues
 from tools.lint.project_root import ProjectRoot
 from tools.lint.python_import_order_style import PythonImportOrderStyle
+from tools.lint.python_inline_import_hoister import PythonInlineImportHoister
 from tools.lint.python_inline_import_style import PythonInlineImportStyle
 from tools.lint.python_lint_config import PythonLintConfig
 from tools.lint.python_lint_paths import PythonLintPaths
+from tools.lint.python_module_import_preamble import PythonModuleImportPreamble
 
 
 class PythonImportStyle():
@@ -34,7 +36,7 @@ class PythonImportStyle():
          return []
 
       if cls.SHOULD_FIX:
-         if PythonInlineImportStyle.hoist_inline_imports( path ):
+         if PythonInlineImportHoister.hoist_inline_imports( path ):
             file_text = path.read_text()
             tree = ast.parse( file_text )
 
@@ -43,7 +45,7 @@ class PythonImportStyle():
       if violations and not cls.SHOULD_FIX:
          return violations
 
-      import_nodes = PythonInlineImportStyle.get_import_preamble_nodes( tree )
+      import_nodes = PythonModuleImportPreamble.get_allowed_import_nodes( tree )
 
       if not import_nodes:
          return violations
