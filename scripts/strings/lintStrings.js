@@ -62,6 +62,7 @@ export class LintStrings {
          defineBeforeAssign: 'Define "{name}" on the class before assigning "self.{name}".',
          methodSpacing: 'Expected {expected} blank lines between method definitions, found {found}.',
          classHeaderSpacing: 'Expected 0 blank lines after class header, found {found}.',
+         multilineStringIndent: 'Expected multiline string lines to be indented at least {expected} spaces, found {found}.',
          tupleDictKey: 'Do not use a tuple as a dict key type. Name the record.',
          dateTuple: 'Do not use a tuple of dates. Name the record.',
          moduleForLoop: '{path}:{line}: module-level for loop must be inside the class',

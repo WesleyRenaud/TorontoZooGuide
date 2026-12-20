@@ -41,12 +41,12 @@ def Test_Closures_TestDetailsBody_ExpectBodyWithoutSummary() -> None:
 
 def Test_Closures_TestStyleAfterNotice_ExpectSentenceOnly() -> None:
    page = """
-<h2 id="notices">Notices</h2>
-<div class="box"><p><strong>Wednesday, December 9</strong><br>
-The centre will close early.</p></div>
-<style>.status { color:#fff; }</style>
-<h2 id="animals">Animals</h2>
-"""
+      <h2 id="notices">Notices</h2>
+      <div class="box"><p><strong>Wednesday, December 9</strong><br>
+      The centre will close early.</p></div>
+      <style>.status { color:#fff; }</style>
+      <h2 id="animals">Animals</h2>
+   """
    closure = WebsiteClosure.closures( page )[ 0 ]
 
    assert closure.description == 'The centre will close early.'

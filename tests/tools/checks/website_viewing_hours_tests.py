@@ -79,9 +79,9 @@ def Test_Schedules_TestSpeciesPage_ExpectPathSpecies() -> None:
 
 def Test_Schedules_TestHoursWithoutExhibitName_ExpectNoHours() -> None:
    page = """
-<h1>Daily from 11:00am - 1:00pm.</h1>
-<a href="/animals/Masai%20giraffe">Learn More</a>
-"""
+      <h1>Daily from 11:00am - 1:00pm.</h1>
+      <a href="/animals/Masai%20giraffe">Learn More</a>
+   """
    placements = [ _placement( GIRAFFE, SAVANNA ) ]
 
    assert _hours( page, 'giraffe', placements ) == []
@@ -98,9 +98,9 @@ def Test_Schedules_TestNamedHeadingWithoutLink_ExpectThatSpecies() -> None:
 
 def Test_Schedules_TestTwoExhibitsWithoutName_ExpectNoHours() -> None:
    page = """
-<h1>Daily from 10:00am - 2:00pm.</h1>
-<a href="/animals/River%20Hippopotamus">Learn More</a>
-"""
+      <h1>Daily from 10:00am - 2:00pm.</h1>
+      <a href="/animals/River%20Hippopotamus">Learn More</a>
+   """
    placements = [
       _placement( HIPPO_SAVANNA, SAVANNA ),
       _placement( HIPPO_SAVANNA, PAVILION ),
