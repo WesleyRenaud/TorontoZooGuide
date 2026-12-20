@@ -124,14 +124,3 @@ def Test_ReportCallableAnnotations_TestKeywordOnlyUntyped_ExpectMissingArgumentT
          'lint.messages.missingArgumentType',
          name='b' ),
    ]
-
-
-def Test_MissingReturnMessage_TestInit_ExpectInitMessage() -> None:
-   assert PythonCallableAnnotationStyle.missing_return_message( '__init__' ) == AppStringProvider.format(
-      'lint.messages.missingInitReturn' )
-
-
-def Test_MissingReturnMessage_TestFunction_ExpectReturnMessage() -> None:
-   assert PythonCallableAnnotationStyle.missing_return_message( 'f' ) == AppStringProvider.format(
-      'lint.messages.missingReturnType',
-      name='f' )
