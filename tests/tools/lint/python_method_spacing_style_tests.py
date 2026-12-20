@@ -52,38 +52,23 @@ def Test_CheckFile_TestDecoratedMethod_ExpectDecoratorCounted( tmp_path: Path ) 
 
 
 def Test_CheckFile_TestClassFieldRightAfterHeader_ExpectNoViolations( tmp_path: Path ) -> None:
-   assert _check( tmp_path, r'''class A():
-   COUNT = 1
-''', TWO_BLANK_LINES ) == []
+   assert _check( tmp_path, 'class A():\n   COUNT = 1\n', TWO_BLANK_LINES ) == []
 
 
 def Test_CheckFile_TestClassMethodDecoratorRightAfterHeader_ExpectNoViolations( tmp_path: Path ) -> None:
-   assert _check( tmp_path, r'''class A():
-   @classmethod
-   def a( cls ) -> None:
-      pass
-''', TWO_BLANK_LINES ) == []
+   assert _check( tmp_path, 'class A():\n   @classmethod\n   def a( cls ) -> None:\n      pass\n', TWO_BLANK_LINES ) == []
 
 
 def Test_CheckFile_TestDocstringRightAfterHeader_ExpectNoViolations( tmp_path: Path ) -> None:
-   assert _check( tmp_path, r'''class A():
-   """Docstring."""
-''', TWO_BLANK_LINES ) == []
+   assert _check( tmp_path, 'class A():\n   """Docstring."""\n', TWO_BLANK_LINES ) == []
 
 
 def Test_CheckFile_TestMultiLineClassHeader_ExpectNoViolations( tmp_path: Path ) -> None:
-   assert _check( tmp_path, r'''class A(
-      B,
-      C ):
-   COUNT = 1
-''', TWO_BLANK_LINES ) == []
+   assert _check( tmp_path, 'class A(\n      B,\n      C ):\n   COUNT = 1\n', TWO_BLANK_LINES ) == []
 
 
 def Test_CheckFile_TestOneBlankLineAfterClassHeader_ExpectClassHeaderSpacingViolation( tmp_path: Path ) -> None:
-   violations = _check( tmp_path, r'''class A():
-
-   COUNT = 1
-''', TWO_BLANK_LINES )
+   violations = _check( tmp_path, 'class A():\n\n   COUNT = 1\n', TWO_BLANK_LINES )
 
    assert [ ( v.line, v.column, v.message ) for v in violations ] == [
       ( 1, 1, AppStringProvider.format(
@@ -93,12 +78,7 @@ def Test_CheckFile_TestOneBlankLineAfterClassHeader_ExpectClassHeaderSpacingViol
 
 
 def Test_CheckFile_TestTwoBlankLinesAfterClassHeader_ExpectClassHeaderSpacingViolation( tmp_path: Path ) -> None:
-   violations = _check( tmp_path, r'''class A():
-
-
-   def a( self ) -> None:
-      pass
-''', TWO_BLANK_LINES )
+   violations = _check( tmp_path, 'class A():\n\n\n   def a( self ) -> None:\n      pass\n', TWO_BLANK_LINES )
 
    assert [ ( v.line, v.column, v.message ) for v in violations ] == [
       ( 1, 1, AppStringProvider.format(
@@ -110,11 +90,7 @@ def Test_CheckFile_TestTwoBlankLinesAfterClassHeader_ExpectClassHeaderSpacingVio
 def Test_CheckFile_TestNestedClassWithBlankLineAfterHeader_ExpectClassHeaderSpacingViolation( tmp_path: Path ) -> None:
    violations = _check(
       tmp_path,
-      r'''class A():
-   class B():
-
-      COUNT = 1
-''',
+      'class A():\n   class B():\n\n      COUNT = 1\n',
       TWO_BLANK_LINES )
 
    assert [ ( v.line, v.column, v.message ) for v in violations ] == [
@@ -127,12 +103,7 @@ def Test_CheckFile_TestNestedClassWithBlankLineAfterHeader_ExpectClassHeaderSpac
 def Test_CheckFile_TestMultiLineClassHeaderWithBlankLine_ExpectClassHeaderSpacingViolation( tmp_path: Path ) -> None:
    violations = _check(
       tmp_path,
-      r'''class A(
-      B,
-      C ):
-
-   COUNT = 1
-''',
+      'class A(\n      B,\n      C ):\n\n   COUNT = 1\n',
       TWO_BLANK_LINES )
 
    assert [ ( v.line, v.column, v.message ) for v in violations ] == [

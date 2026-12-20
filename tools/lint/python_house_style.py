@@ -13,6 +13,7 @@ from tools.lint.python_class_field_style import PythonClassFieldStyle
 from tools.lint.python_lint_config import PythonLintConfig
 from tools.lint.python_lint_paths import PythonLintPaths
 from tools.lint.python_method_spacing_style import PythonMethodSpacingStyle
+from tools.lint.python_multiline_string_indent_style import PythonMultilineStringIndentStyle
 from tools.lint.python_type_annotation_style import PythonTypeAnnotationStyle
 
 
@@ -83,6 +84,7 @@ class PythonHouseStyle():
 
       if tree is not None:
          violations.extend( PythonAssertOutsideTestStyle.check_file( path, tree ) )
+         violations.extend( PythonMultilineStringIndentStyle.check_file( path, file_text ) )
 
       return violations
 
