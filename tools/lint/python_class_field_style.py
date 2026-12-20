@@ -12,8 +12,6 @@ from tools.lint.python_module_class_assignment_style import PythonModuleClassAss
 
 
 class PythonClassFieldStyle():
-
-
    @classmethod
    def check_class_field_assignments(
          cls,

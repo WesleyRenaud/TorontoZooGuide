@@ -4,8 +4,6 @@ import ast
 
 
 class PythonDefinedClassFieldCollector():
-
-
    @classmethod
    def assigned_name_targets( cls, target: ast.AST ) -> set[ str ]:
       if isinstance( target, ast.Name ):
