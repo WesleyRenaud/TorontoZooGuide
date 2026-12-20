@@ -10,10 +10,13 @@ from tools.lint.project_root import ProjectRoot
 from tools.lint.python_lint_config import PythonLintConfig
 from tools.lint.python_lint_paths import PythonLintPaths
 from tools.lint.python_repeated_fixture_literal_style import PythonRepeatedFixtureLiteralStyle
-from tools.lint.python_unit_test_date_literal_style import PythonUnitTestDateLiteralStyle
+from tools.lint.python_unit_test_date_key_style import PythonUnitTestDateKeyStyle
+from tools.lint.python_unit_test_display_clock_style import PythonUnitTestDisplayClockStyle
+from tools.lint.python_unit_test_display_date_style import PythonUnitTestDisplayDateStyle
 from tools.lint.python_unit_test_file_style import PythonUnitTestFileStyle
 from tools.lint.python_unit_test_layout_style import PythonUnitTestLayoutStyle
 from tools.lint.python_unit_test_syntax_style import PythonUnitTestSyntaxStyle
+from tools.lint.python_unit_test_time_key_style import PythonUnitTestTimeKeyStyle
 
 
 class PythonUnitTestStyle():
@@ -89,10 +92,10 @@ class PythonUnitTestStyle():
          if tree == None:
             continue
 
-         violations.extend( PythonUnitTestDateLiteralStyle.check_display_clocks( path, tree ) )
-         violations.extend( PythonUnitTestDateLiteralStyle.check_display_dates( path, tree ) )
-         violations.extend( PythonUnitTestDateLiteralStyle.check_date_keys( path, tree ) )
-         violations.extend( PythonUnitTestDateLiteralStyle.check_time_keys( path, tree ) )
+         violations.extend( PythonUnitTestDisplayClockStyle.check_display_clocks( path, tree ) )
+         violations.extend( PythonUnitTestDisplayDateStyle.check_display_dates( path, tree ) )
+         violations.extend( PythonUnitTestDateKeyStyle.check_date_keys( path, tree ) )
+         violations.extend( PythonUnitTestTimeKeyStyle.check_time_keys( path, tree ) )
          violations.extend( PythonRepeatedFixtureLiteralStyle.check_repeated_fixture_literals( path, tree ) )
          violations.extend( PythonUnitTestLayoutStyle.check_test_function_names( path, tree ) )
          violations.extend( PythonUnitTestLayoutStyle.check_test_spacing( path, file_texts[ path ], tree ) )
