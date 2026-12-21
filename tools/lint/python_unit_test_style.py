@@ -14,7 +14,9 @@ from tools.lint.python_unit_test_date_key_style import PythonUnitTestDateKeyStyl
 from tools.lint.python_unit_test_display_clock_style import PythonUnitTestDisplayClockStyle
 from tools.lint.python_unit_test_display_date_style import PythonUnitTestDisplayDateStyle
 from tools.lint.python_unit_test_file_style import PythonUnitTestFileStyle
-from tools.lint.python_unit_test_layout_style import PythonUnitTestLayoutStyle
+from tools.lint.python_unit_test_helper_grouping_style import PythonUnitTestHelperGroupingStyle
+from tools.lint.python_unit_test_name_style import PythonUnitTestNameStyle
+from tools.lint.python_unit_test_spacing_style import PythonUnitTestSpacingStyle
 from tools.lint.python_unit_test_syntax_style import PythonUnitTestSyntaxStyle
 from tools.lint.python_unit_test_time_key_style import PythonUnitTestTimeKeyStyle
 
@@ -97,9 +99,9 @@ class PythonUnitTestStyle():
          violations.extend( PythonUnitTestDateKeyStyle.check_date_keys( path, tree ) )
          violations.extend( PythonUnitTestTimeKeyStyle.check_time_keys( path, tree ) )
          violations.extend( PythonRepeatedFixtureLiteralStyle.check_repeated_fixture_literals( path, tree ) )
-         violations.extend( PythonUnitTestLayoutStyle.check_test_function_names( path, tree ) )
-         violations.extend( PythonUnitTestLayoutStyle.check_test_spacing( path, file_texts[ path ], tree ) )
-         violations.extend( PythonUnitTestLayoutStyle.check_helper_grouping( path, tree ) )
+         violations.extend( PythonUnitTestNameStyle.check_test_function_names( path, tree ) )
+         violations.extend( PythonUnitTestSpacingStyle.check_test_spacing( path, file_texts[ path ], tree ) )
+         violations.extend( PythonUnitTestHelperGroupingStyle.check_helper_grouping( path, tree ) )
 
       named_test_paths = set( test_paths )
 
