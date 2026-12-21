@@ -92,6 +92,9 @@ class ExhibitSeasonChecker():
       lines = []
 
       for season in sorted( seasons, key=lambda season: season.name.casefold() ):
+         if season.open_start is None or season.open_end is None:
+            continue
+
          exhibit = season.name
          status = cls.status_for( statuses, exhibit )
          website_closed = cls.closed_on_website(

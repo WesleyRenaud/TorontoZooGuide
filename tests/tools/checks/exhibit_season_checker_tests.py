@@ -364,3 +364,27 @@ def Test_CheckSchedules_TestMaintenanceClosure_ExpectLeftAlone(
    assert result == 0
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 0 ) in output
    assert _status( database ) == ExhibitSeasonStatus( 1, DATE_2026_11_01, DATE_2026_11_20, 0 )
+
+
+def Test_CheckSchedules_TestYearRoundExhibitWithExpiredOpenStatus_ExpectLeftAlone(
+      tmp_path: Path,
+      capsys: pytest.CaptureFixture[ str ],
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   database = tmp_path / 'animals.db'
+   status = ExhibitSeasonStatus( 0, DATE_2026_11_01, DateValues.date_key_string( date( 2026, 11, 10 ) ), 0 )
+   _write_database(
+      database,
+      TestPlaces.exhibits.AMERICAS_PAVILION,
+      None,
+      [ "Cuvier's Smooth-Fronted Caiman" ],
+      status,
+   )
+   _install_page( monkeypatch, [] )
+
+   result, output = _check( database, capsys )
+
+   assert result == 0
+   assert TestPlaces.exhibits.AMERICAS_PAVILION not in output
+   assert CheckReport.category_line( 'checks.windowsDoNotAlign', 0 ) in output
+   assert _status( database ) == status
+   assert _animal_ends( database ) == []
