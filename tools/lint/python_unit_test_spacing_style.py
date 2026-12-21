@@ -5,7 +5,8 @@ from pathlib import Path
 
 from api.app_string_provider import AppStringProvider
 from tools.lint.house_style_violation_reporter import HouseStyleViolationReporter
-from tools.lint.python_method_spacing_style import PythonMethodSpacingStyle
+from tools.lint.python_blank_lines import PythonBlankLines
+from tools.lint.python_definition_start_line import PythonDefinitionStartLine
 
 
 class PythonUnitTestSpacingStyle():
@@ -25,13 +26,10 @@ class PythonUnitTestSpacingStyle():
       violations: list[ str ] = []
 
       for _previous, current in zip( tests, tests[ 1: ] ):
-         current_start = PythonMethodSpacingStyle.get_definition_start_line( current )
-         blank_line_count = 0
-         line_index = current_start - 2
-
-         while line_index >= 0 and lines[ line_index ].strip() == '':
-            blank_line_count += 1
-            line_index -= 1
+         current_start = PythonDefinitionStartLine.get_start_line( current )
+         blank_line_count = PythonBlankLines.count_blank_lines_before(
+            lines,
+            current_start )
 
          if blank_line_count == cls.BLANK_LINES_BETWEEN_TESTS:
             continue
