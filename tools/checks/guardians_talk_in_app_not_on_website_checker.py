@@ -23,7 +23,15 @@ class GuardiansTalkInAppNotOnWebsiteChecker():
 
    @classmethod
    def lines( cls, database: Path, prepared: GuardiansTalkCheck ) -> list[ str ]:
-      identities = prepared.app.listings() - prepared.website.listings()
+      website_talks = {
+         ( listing.name, listing.location )
+         for listing in prepared.website.listings()
+      }
+      identities = {
+         listing
+         for listing in prepared.app.listings()
+         if ( listing.name, listing.location ) not in website_talks
+      }
 
       return [
          GuardiansTalkComparison.talk_line(

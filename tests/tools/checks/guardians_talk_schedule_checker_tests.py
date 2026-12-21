@@ -421,6 +421,54 @@ def Test_CheckSchedules_TestOtherEnclosureSchedule_ExpectIgnored(
    assert CheckReport.category_line( 'checks.windowsDoNotAlign', 0 ) in output
 
 
+def Test_CheckSchedules_TestTalkWithTwoEnclosures_ExpectKept(
+      tmp_path: Path,
+      capsys: pytest.CaptureFixture[ str ],
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   database = tmp_path / 'animals.db'
+   _write_database(
+      database,
+      [
+         CatalogWithEnclosure( TALK, LOCATION, GIRAFFE_HOUSE ),
+         CatalogWithEnclosure( TALK, LOCATION, TestPlaces.enclosures.OUTDOOR ),
+      ],
+      [
+         TalkScheduleDetail(
+            TALK,
+            LOCATION,
+            GIRAFFE_HOUSE,
+            THURSDAY.isoformat(),
+            NEXT_THURSDAY.isoformat(),
+            CLOCK,
+            { THURSDAY.weekday() },
+         ),
+         TalkScheduleDetail(
+            TALK,
+            LOCATION,
+            TestPlaces.enclosures.OUTDOOR,
+            THURSDAY.isoformat(),
+            NEXT_THURSDAY.isoformat(),
+            CLOCK,
+            { THURSDAY.weekday() },
+         ),
+      ],
+   )
+   _install_page(
+      monkeypatch,
+      _page( [
+         TalkDay( THURSDAY, [ TalkSlot( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
+         TalkDay( NEXT_THURSDAY, [ TalkSlot( WEBSITE_CLOCK, TALK, WEBSITE_LOCATION ) ] ),
+      ] ),
+   )
+
+   result, output = _check( database, capsys )
+
+   assert result == 0
+   assert CheckReport.category_line( 'checks.scheduledInAppOnly', 0 ) in output
+   assert CheckReport.text( 'checks.removedSchedule' ) not in output
+   assert _schedule_count( database, TALK ) == 2
+
+
 def Test_CheckSchedules_TestAppTalkAfterWindow_ExpectScheduleRemoved(
       tmp_path: Path,
       capsys: pytest.CaptureFixture[ str ],
