@@ -7,107 +7,109 @@ from api.app_string_provider import AppStringProvider
 from tools.lint.house_style_violation import HouseStyleViolation
 from tools.lint.python_method_spacing_style import PythonMethodSpacingStyle
 
-FILE_NAME = 'sample.py'
-TWO_BLANK_LINES = 2
-ONE_BLANK_LINE = 1
-TWO_BLANK_LINE_METHODS = 'class A():\n   def a( self ) -> None:\n      pass\n\n\n   def b( self ) -> None:\n      pass\n'
-ONE_BLANK_LINE_METHODS = 'class A():\n   def a( self ) -> None:\n      pass\n\n   def b( self ) -> None:\n      pass\n'
-DECORATED_METHOD = 'class A():\n   def a( self ) -> None:\n      pass\n\n\n   @staticmethod\n   def b() -> None:\n      pass\n'
-
 
 def _check(
-      tmp_path: Path,
       source: str,
       blank_lines_between_methods: int ) -> list[ HouseStyleViolation ]:
-   path = tmp_path / FILE_NAME
-   path.write_text( source )
    return PythonMethodSpacingStyle.check_file(
-      path,
+      Path( 'sample.py' ),
       source,
       ast.parse( source ),
       blank_lines_between_methods )
 
 
-def Test_CheckFile_TestTwoBlankLines_ExpectNoViolations( tmp_path: Path ) -> None:
-   assert _check( tmp_path, TWO_BLANK_LINE_METHODS, TWO_BLANK_LINES ) == []
+def _method_spacing_message( expected: int, found: int ) -> str:
+   return AppStringProvider.format(
+      'lint.messages.methodSpacing',
+      expected=expected,
+      found=found )
 
 
-def Test_CheckFile_TestOneBlankLine_ExpectSpacingViolation( tmp_path: Path ) -> None:
-   violations = _check( tmp_path, ONE_BLANK_LINE_METHODS, TWO_BLANK_LINES )
+def _header_spacing_message( found: int ) -> str:
+   return AppStringProvider.format(
+      'lint.messages.classHeaderSpacing',
+      found=found )
 
-   assert [ ( v.line, v.column, v.message ) for v in violations ] == [
-      ( 5, 1, AppStringProvider.format(
-         'lint.messages.methodSpacing',
-         expected=TWO_BLANK_LINES,
-         found=ONE_BLANK_LINE ) ),
+
+def Test_ClassMethods_TestMixedBody_ExpectOnlyMethods() -> None:
+   node = ast.parse( 'class A():\n   COUNT = 1\n\n\n   def a( self ) -> None:\n      pass\n\n\n   async def b( self ) -> None:\n      pass\n' ).body[ 0 ]
+
+   assert [ method.name for method in PythonMethodSpacingStyle.class_methods( node ) ] == [
+      'a',
+      'b',
    ]
 
 
-def Test_CheckFile_TestConfiguredOneBlankLine_ExpectNoViolations( tmp_path: Path ) -> None:
-   assert _check( tmp_path, ONE_BLANK_LINE_METHODS, ONE_BLANK_LINE ) == []
+def Test_CheckFile_TestTwoBlankLines_ExpectNoViolations() -> None:
+   assert _check( 'class A():\n   def a( self ) -> None:\n      pass\n\n\n   def b( self ) -> None:\n      pass\n', 2 ) == []
 
 
-def Test_CheckFile_TestDecoratedMethod_ExpectDecoratorCounted( tmp_path: Path ) -> None:
-   assert _check( tmp_path, DECORATED_METHOD, TWO_BLANK_LINES ) == []
-
-
-def Test_CheckFile_TestClassFieldRightAfterHeader_ExpectNoViolations( tmp_path: Path ) -> None:
-   assert _check( tmp_path, 'class A():\n   COUNT = 1\n', TWO_BLANK_LINES ) == []
-
-
-def Test_CheckFile_TestClassMethodDecoratorRightAfterHeader_ExpectNoViolations( tmp_path: Path ) -> None:
-   assert _check( tmp_path, 'class A():\n   @classmethod\n   def a( cls ) -> None:\n      pass\n', TWO_BLANK_LINES ) == []
-
-
-def Test_CheckFile_TestDocstringRightAfterHeader_ExpectNoViolations( tmp_path: Path ) -> None:
-   assert _check( tmp_path, 'class A():\n   """Docstring."""\n', TWO_BLANK_LINES ) == []
-
-
-def Test_CheckFile_TestMultiLineClassHeader_ExpectNoViolations( tmp_path: Path ) -> None:
-   assert _check( tmp_path, 'class A(\n      B,\n      C ):\n   COUNT = 1\n', TWO_BLANK_LINES ) == []
-
-
-def Test_CheckFile_TestOneBlankLineAfterClassHeader_ExpectClassHeaderSpacingViolation( tmp_path: Path ) -> None:
-   violations = _check( tmp_path, 'class A():\n\n   COUNT = 1\n', TWO_BLANK_LINES )
-
-   assert [ ( v.line, v.column, v.message ) for v in violations ] == [
-      ( 1, 1, AppStringProvider.format(
-         'lint.messages.classHeaderSpacing',
-         found=ONE_BLANK_LINE ) ),
+def Test_CheckFile_TestOneBlankLine_ExpectSpacingViolation() -> None:
+   assert _check( 'class A():\n   def a( self ) -> None:\n      pass\n\n   def b( self ) -> None:\n      pass\n', 2 ) == [
+      HouseStyleViolation( 'sample.py', 5, 1, _method_spacing_message( 2, 1 ) ),
    ]
 
 
-def Test_CheckFile_TestTwoBlankLinesAfterClassHeader_ExpectClassHeaderSpacingViolation( tmp_path: Path ) -> None:
-   violations = _check( tmp_path, 'class A():\n\n\n   def a( self ) -> None:\n      pass\n', TWO_BLANK_LINES )
+def Test_CheckFile_TestConfiguredOneBlankLine_ExpectNoViolations() -> None:
+   assert _check( 'class A():\n   def a( self ) -> None:\n      pass\n\n   def b( self ) -> None:\n      pass\n', 1 ) == []
 
-   assert [ ( v.line, v.column, v.message ) for v in violations ] == [
-      ( 1, 1, AppStringProvider.format(
-         'lint.messages.classHeaderSpacing',
-         found=TWO_BLANK_LINES ) ),
+
+def Test_CheckFile_TestDecoratedMethod_ExpectDecoratorCounted() -> None:
+   assert _check( 'class A():\n   def a( self ) -> None:\n      pass\n\n\n   @staticmethod\n   def b() -> None:\n      pass\n', 2 ) == []
+
+
+def Test_CheckFile_TestAsyncMethods_ExpectSpacingViolation() -> None:
+   assert _check( 'class A():\n   async def a( self ) -> None:\n      pass\n   async def b( self ) -> None:\n      pass\n', 2 ) == [
+      HouseStyleViolation( 'sample.py', 4, 1, _method_spacing_message( 2, 0 ) ),
    ]
 
 
-def Test_CheckFile_TestNestedClassWithBlankLineAfterHeader_ExpectClassHeaderSpacingViolation( tmp_path: Path ) -> None:
-   violations = _check(
-      tmp_path,
-      'class A():\n   class B():\n\n      COUNT = 1\n',
-      TWO_BLANK_LINES )
+def Test_CheckFile_TestModuleLevelFunctions_ExpectNoViolations() -> None:
+   assert _check( 'def a() -> None:\n   pass\ndef b() -> None:\n   pass\n', 2 ) == []
 
-   assert [ ( v.line, v.column, v.message ) for v in violations ] == [
-      ( 2, 1, AppStringProvider.format(
-         'lint.messages.classHeaderSpacing',
-         found=ONE_BLANK_LINE ) ),
+
+def Test_CheckFile_TestClassFieldRightAfterHeader_ExpectNoViolations() -> None:
+   assert _check( 'class A():\n   COUNT = 1\n', 2 ) == []
+
+
+def Test_CheckFile_TestClassMethodDecoratorRightAfterHeader_ExpectNoViolations() -> None:
+   assert _check( 'class A():\n   @classmethod\n   def a( cls ) -> None:\n      pass\n', 2 ) == []
+
+
+def Test_CheckFile_TestDocstringRightAfterHeader_ExpectNoViolations() -> None:
+   assert _check( 'class A():\n   """Docstring."""\n', 2 ) == []
+
+
+def Test_CheckFile_TestMultiLineClassHeader_ExpectNoViolations() -> None:
+   assert _check( 'class A(\n      B,\n      C ):\n   COUNT = 1\n', 2 ) == []
+
+
+def Test_CheckFile_TestOneBlankLineAfterClassHeader_ExpectClassHeaderSpacingViolation() -> None:
+   assert _check( 'class A():\n\n   COUNT = 1\n', 2 ) == [
+      HouseStyleViolation( 'sample.py', 1, 1, _header_spacing_message( 1 ) ),
    ]
 
 
-def Test_CheckFile_TestMultiLineClassHeaderWithBlankLine_ExpectClassHeaderSpacingViolation( tmp_path: Path ) -> None:
-   violations = _check(
-      tmp_path,
-      'class A(\n      B,\n      C ):\n\n   COUNT = 1\n',
-      TWO_BLANK_LINES )
+def Test_CheckFile_TestTwoBlankLinesAfterClassHeader_ExpectClassHeaderSpacingViolation() -> None:
+   assert _check( 'class A():\n\n\n   def a( self ) -> None:\n      pass\n', 2 ) == [
+      HouseStyleViolation( 'sample.py', 1, 1, _header_spacing_message( 2 ) ),
+   ]
 
-   assert [ ( v.line, v.column, v.message ) for v in violations ] == [
-      ( 3, 1, AppStringProvider.format(
-         'lint.messages.classHeaderSpacing',
-         found=ONE_BLANK_LINE ) ),
+
+def Test_CheckFile_TestNestedClassWithBlankLineAfterHeader_ExpectClassHeaderSpacingViolation() -> None:
+   assert _check( 'class A():\n   class B():\n\n      COUNT = 1\n', 2 ) == [
+      HouseStyleViolation( 'sample.py', 2, 1, _header_spacing_message( 1 ) ),
+   ]
+
+
+def Test_CheckFile_TestMultiLineClassHeaderWithBlankLine_ExpectClassHeaderSpacingViolation() -> None:
+   assert _check( 'class A(\n      B,\n      C ):\n\n   COUNT = 1\n', 2 ) == [
+      HouseStyleViolation( 'sample.py', 3, 1, _header_spacing_message( 1 ) ),
+   ]
+
+
+def Test_CheckFile_TestHeaderAndMethodSpacingViolations_ExpectHeaderViolationFirst() -> None:
+   assert _check( 'class A():\n\n   def a( self ) -> None:\n      pass\n\n   def b( self ) -> None:\n      pass\n', 2 ) == [
+      HouseStyleViolation( 'sample.py', 1, 1, _header_spacing_message( 1 ) ),
+      HouseStyleViolation( 'sample.py', 6, 1, _method_spacing_message( 2, 1 ) ),
    ]
