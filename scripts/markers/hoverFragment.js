@@ -21,7 +21,6 @@ export class HoverFragment {
       function show(text, markerEl) {
          if (!hoverTooltipEl) return;
 
-         if (watchingPointer && markerEl !== anchorEl) return;
          stopWatchingPointer();
 
          hoverTooltipEl.textContent = text || '';
