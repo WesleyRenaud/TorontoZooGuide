@@ -105,7 +105,7 @@
     "name": "TundraAir Ride",
     "free_with_admission": 0,
     "description": "Soar through the air at speeds of 48km/hr over the Tundra Trek on the TundraAir Ride.",
-    "info_link": "https://www.torontozoo.com/tz/tundraair",
+    "info_link": "https://www.torontozoo.com/tickets/tundraair",
     "hyperlink_text": "PRICING & DETAILS",
     "x_coord": 75.152,
     "y_coord": 60.212,
@@ -153,7 +153,7 @@
     "weekend_end_month": 8
   },
   {
-    "name": "Face Painting, Caricatures and Henna! - Front Gates",
+    "name": "Face Painting, Body Art, and Henna! - Front Gates",
     "free_with_admission": 0,
     "description": "Transform into your favorite animal with our talented face painters and caricature artists!",
     "info_link": "https://www.torontozoo.com/tz/facepainting",
@@ -170,7 +170,7 @@
     "weekend_end_month": 10
   },
   {
-    "name": "Face Painting, Caricatures and Henna! - Tundra Trek",
+    "name": "Face Painting, Body Art, and Henna! - Tundra Trek",
     "free_with_admission": 0,
     "description": "Transform into your favorite animal with our talented face painters and caricature artists!",
     "info_link": "https://www.torontozoo.com/tz/facepainting",
