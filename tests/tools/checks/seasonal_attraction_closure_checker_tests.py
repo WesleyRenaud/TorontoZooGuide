@@ -56,8 +56,8 @@ class CheckResult( NamedTuple ):
 
 SPLASH = TestPlaces.attractions.SPLASH_ISLAND
 CLIMB = 'Gorilla Climb Ropes Course'
-FRONT_GATES = 'Face Painting, Caricatures and Henna! - Front Gates'
-TUNDRA = 'Face Painting, Caricatures and Henna! - Tundra Trek'
+FRONT_GATES = 'Face Painting, Body Art, and Henna! - Front Gates'
+TUNDRA = 'Face Painting, Body Art, and Henna! - Tundra Trek'
 KANGAROO = TestPlaces.attractions.KANGAROO_WALK_THRU
 FACE_PAINTING_LINK = 'https://www.torontozoo.com/tz/facepainting'
 TODAY = date( 2026, 11, 2 )
