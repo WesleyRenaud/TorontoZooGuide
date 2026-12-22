@@ -17,19 +17,12 @@ class SeasonalAttractionBuilder():
          for record in closure_records
          if record.closed_start != None
       }
-      listed = { attraction.name for attraction in attractions }
       built = [
          cls._closure( attraction.name, closures[ attraction.name ], attraction.info_link )
          if attraction.name in closures
          else cls._open( attraction )
          for attraction in attractions
       ]
-
-      for name, record in closures.items():
-         if name in listed:
-            continue
-
-         built.append( cls._closure( name, record ) )
 
       return built
 

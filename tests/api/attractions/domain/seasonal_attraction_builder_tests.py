@@ -65,14 +65,6 @@ def Test_Build_TestClosures_ExpectAttractionNameStatusAndDates() -> None:
          end=None,
          closed_for_season=False,
       ),
-      SeasonalAttraction(
-         name=GORILLA_CLIMB,
-         info_link='',
-         is_closed=True,
-         start=date( 2026, 10, 1 ),
-         end=None,
-         closed_for_season=True,
-      ),
    ]
 
 
