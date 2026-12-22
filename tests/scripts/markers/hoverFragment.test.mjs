@@ -5,6 +5,7 @@ import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { HoverFragment } from '../../../scripts/markers/hoverFragment.js';
 
 const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const RED_PANDA = TestPlaces.animals.RED_PANDA;
 
 function _installTooltipUnit() {
    globalThis.document = {
@@ -258,17 +259,17 @@ test('Test_CreateHoverTooltip_TestHideWhileWatching_ExpectListenerRemoved', () =
 });
 
 
-test('Test_CreateHoverTooltip_TestOtherMarkerShownOverLabel_ExpectKeepsLabel', () => {
+test('Test_CreateHoverTooltip_TestOtherMarkerShownWhileWatching_ExpectShowsOtherMarker', () => {
    _hoverTooltipEl = _labelAboveMarker();
    _hover = HoverFragment.createHoverTooltip(_hoverTooltipEl);
    _hover.show(AFRICAN_LION, _markerAt(_MARKER_TOP));
    _hover.leave(_POINTER_IN_GAP);
 
-   _hover.show(AFRICAN_LION, _markerAt(_MARKER_TOP + 20));
-   _movePointer(_POINTER_ON_LABEL);
+   _hover.show(RED_PANDA, _markerAt(_MARKER_TOP - 22));
 
+   assert.equal(_hoverTooltipEl.textContent, RED_PANDA);
    assert.equal(_hoverTooltipEl.style.display, 'block');
-   assert.equal(_watchingPointer, true);
+   assert.equal(_watchingPointer, false);
 });
 
 
