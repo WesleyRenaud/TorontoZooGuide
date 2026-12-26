@@ -4854,17 +4854,6 @@ html.animals-page body {
    align-self: flex-start;
 }
 
-.itin-talk-meta {
-   font-family: var(--font-family-base);
-   font-size: 0.7em;
-   font-weight: 650;
-   color: var(--color-white-soft);
-
-   white-space: normal;
-   overflow-wrap: anywhere;
-   word-break: break-word;
-}
-
 /* ============================================================
    ITINERARY PANEL (LEFT)
 ============================================================ */
