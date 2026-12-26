@@ -41,7 +41,7 @@
     {
       "number": 7,
       "name": "Search query",
-      "do": "In **Search animals** / Search\u2026 field, type part of the known species name.",
+      "do": "In **Search map** / Search\u2026 field, type part of the known species name.",
       "expect": "Results list under the search field populates."
     },
     {
