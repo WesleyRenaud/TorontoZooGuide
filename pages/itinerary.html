@@ -53,11 +53,15 @@
             <!-- MAP -->
             <div class="map-container">
                <div class="map-view-tools">
-                  <aside class="map-pin-key" aria-label="{{ map.pinKey.less }}, {{ map.pinKey.more }}">
+                  <aside class="map-pin-key" aria-label="{{ map.pinKey.less }}, {{ map.pinKey.more }}, {{ map.pinKey.offDisplayForSeason }}">
                      <div class="map-pin-key-likelihood">
                         <span class="map-pin-key-bar" aria-hidden="true"></span>
                         <span>{{ map.pinKey.less }}</span>
                         <span class="map-pin-key-more">{{ map.pinKey.more }}</span>
+                     </div>
+                     <div class="map-pin-key-season">
+                        <span class="map-pin-key-swatch" aria-hidden="true"></span>
+                        <span>{{ map.pinKey.offDisplayForSeason }}</span>
                      </div>
                   </aside>
                   <p id="mapViewKeyboardHint" class="sr-only">{{ map.viewControls.keyboardHint }}</p>

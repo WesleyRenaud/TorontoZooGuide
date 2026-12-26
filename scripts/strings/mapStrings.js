@@ -72,6 +72,7 @@ export class MapStrings {
       pinKey: {
          less: 'Less likely on display',
          more: 'More likely on display',
+         offDisplayForSeason: 'Off display for the season',
       },
       searchAnimals: 'Search animals',
       events: {
