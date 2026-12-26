@@ -32,7 +32,6 @@
 
    /* ── Text ── */
    --color-text-primary: #141d0a;
-   --color-text-on-brand: var(--color-white);
 
    /* ── Semantic ── */
    --color-danger: #c2412d;
