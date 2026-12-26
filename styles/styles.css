@@ -1809,10 +1809,10 @@ nav ul li a[aria-current="page"]:hover {
    font-weight: bold;
 }
 
-.species-overlay-card h2 { font-size: 0.625em; }
+.species-overlay-card h2 { font-size: 1.25rem; }
 .list h2 { font-size: 1.25em; }
 
-.species-overlay-card .animal-exhibit { font-size: 0.5em; }
+.species-overlay-card .animal-exhibit { font-size: 1rem; }
 .list .animal-exhibit { font-size: 1em; }
 
 .species-overlay-card .latin-name,
@@ -1821,8 +1821,17 @@ nav ul li a[aria-current="page"]:hover {
    font-style: italic;
 }
 
-.species-overlay-card .latin-name { font-size: 0.375em; }
+.species-overlay-card .latin-name {
+   color: #14230a;
+   font-size: 0.75rem;
+}
 .list .latin-name { font-size: 0.75em; }
+
+.species-overlay-card h2,
+.species-overlay-card .latin-name,
+.species-overlay-card .animal-exhibit {
+   line-height: normal;
+}
 
 .species-overlay-scroll {
    overflow-y: auto;
