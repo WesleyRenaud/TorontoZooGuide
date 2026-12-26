@@ -41,9 +41,3 @@ class ExhibitDaySeasonalAvailabilityMultiplierSeedTable():
          directory=JsonSeedLoader.seed_data_dir( EXHIBIT_DAY_SEASONAL_AVAILABILITY_MULTIPLIER_DATA ),
          entity_fields=ENTITY_FIELDS,
          day_fields=DAY_FIELDS )
-
-
-exhibit_day_seasonal_availability_multipliers = JsonSeedLoader.load_day_curve_directory(
-   JsonSeedLoader.seed_data_dir( EXHIBIT_DAY_SEASONAL_AVAILABILITY_MULTIPLIER_DATA ),
-   entity_fields=ENTITY_FIELDS,
-   day_fields=DAY_FIELDS )

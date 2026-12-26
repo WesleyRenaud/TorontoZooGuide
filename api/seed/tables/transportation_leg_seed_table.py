@@ -38,8 +38,3 @@ class TransportationLegSeedTable():
          columns=DB_COLUMNS,
          fields=RECORD_FIELDS,
          path=JsonSeedLoader.seed_data_path( DATA_FILE ) )
-
-
-transportation_legs = JsonSeedLoader.load_json_records(
-   JsonSeedLoader.seed_data_path( DATA_FILE ),
-   fields=RECORD_FIELDS )

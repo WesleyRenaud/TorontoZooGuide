@@ -42,9 +42,3 @@ class AnimalDaySeasonalViewabilityMultiplierSeedTable():
          directory=JsonSeedLoader.seed_data_dir( ANIMAL_DAY_SEASONAL_VIEWABILITY_MULTIPLIER_DATA ),
          entity_fields=ENTITY_FIELDS,
          day_fields=DAY_FIELDS )
-
-
-animal_day_seasonal_viewability_multipliers = JsonSeedLoader.load_day_curve_directory(
-   JsonSeedLoader.seed_data_dir( ANIMAL_DAY_SEASONAL_VIEWABILITY_MULTIPLIER_DATA ),
-   entity_fields=ENTITY_FIELDS,
-   day_fields=DAY_FIELDS )
