@@ -42,8 +42,3 @@ class MeetTheGuardiansTalkSeedTable():
          columns=DB_COLUMNS,
          fields=RECORD_FIELDS,
          path=JsonSeedLoader.seed_data_path( DATA_FILE ) )
-
-
-guardians_talks = JsonSeedLoader.load_json_records(
-   JsonSeedLoader.seed_data_path( DATA_FILE ),
-   fields=RECORD_FIELDS )
