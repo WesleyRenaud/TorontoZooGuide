@@ -79,26 +79,11 @@ export class TooltipFocusManager {
       isOpen,
       onFocusLeave,
       isFocusLeaveSuspended = () => false,
-      getBannerFocusables = () => [],
    }) {
       let installed = false;
 
       function getActiveElement() {
          return globalThis.document?.activeElement ?? null;
-      }
-
-      function isBannerElement(element) {
-         return getBannerFocusables().includes(element);
-      }
-
-      function findBannerCloseButton() {
-         const bannerFocusables = getBannerFocusables();
-
-         if (bannerFocusables.length === 0) {
-            return null;
-         }
-
-         return bannerFocusables[0];
       }
 
       function isTooltipDescendant(element) {
@@ -114,10 +99,6 @@ export class TooltipFocusManager {
 
          if (!active) {
             return false;
-         }
-
-         if (isBannerElement(active)) {
-            return true;
          }
 
          return isTooltipDescendant(active);
@@ -166,10 +147,6 @@ export class TooltipFocusManager {
             return;
          }
 
-         if (isBannerElement(active)) {
-            return;
-         }
-
          if (getFocusableElements().includes(active)) {
             return;
          }
@@ -199,69 +176,18 @@ export class TooltipFocusManager {
          const focusable = getFocusableElements();
          const active = getActiveElement();
 
-         if (isBannerElement(active)) {
-            handleBannerTab(event, focusable);
-            return;
-         }
-
          const isFirst = active === tooltipEl || active === focusable[0];
-         const isLast = active === tooltipEl
-            ? focusable.length === 0
-            : active === focusable[focusable.length - 1];
 
          if (event.shiftKey && isFirst) {
             event.preventDefault();
             TooltipFocusManager.focusElement(opener);
             return;
          }
-
-         if (event.shiftKey || !isLast) {
-            return;
-         }
-
-         const bannerCloseButton = findBannerCloseButton();
-
-         if (bannerCloseButton) {
-            event.preventDefault();
-            TooltipFocusManager.focusElement(bannerCloseButton);
-         }
-      }
-
-      function handleBannerTab(event, focusable) {
-         if (!event.shiftKey) {
-            return;
-         }
-
-         event.preventDefault();
-
-         if (focusable.length === 0) {
-            TooltipFocusManager.focusElement(tooltipEl);
-            return;
-         }
-
-         TooltipFocusManager.focusElement(focusable[focusable.length - 1]);
       }
 
       function handleKeydown(event) {
          clearPointerOpened();
          handleTab(event);
-      }
-
-      function handleBannerKeydown(event) {
-         if (!isBannerElement(event.target)) {
-            return;
-         }
-
-         clearPointerOpened();
-         handleTab(event);
-      }
-
-      function handleBannerFocusOut(event) {
-         if (!isBannerElement(event.target)) {
-            return;
-         }
-
-         handleFocusOut();
       }
 
       function handleFocusOut() {
@@ -284,10 +210,6 @@ export class TooltipFocusManager {
                return;
             }
 
-            if (isBannerElement(active)) {
-               return;
-            }
-
             if (active === getOpener()) {
                return;
             }
@@ -306,8 +228,6 @@ export class TooltipFocusManager {
          tooltipEl.setAttribute('tabindex', '-1');
          tooltipEl.addEventListener('keydown', handleKeydown);
          tooltipEl.addEventListener('focusout', handleFocusOut);
-         document.addEventListener('keydown', handleBannerKeydown);
-         document.addEventListener('focusout', handleBannerFocusOut);
       }
 
       return {

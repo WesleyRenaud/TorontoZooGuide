@@ -14,7 +14,6 @@ export class BannerSynchronizer {
       giftShopClosedBanner,
       attractionClosedBanner,
       drinkingFountainClosedBanner,
-      onDismiss,
    }) {
       const bannersByType = {
          animal: offDisplayBanner,
@@ -28,28 +27,12 @@ export class BannerSynchronizer {
       const allBanners = Object.values(bannersByType);
       let shownBanner = null;
 
-      allBanners.forEach((banner) => {
-         if (!BannerSynchronizer.hasMethod(banner, 'setOnDismiss')) {
-            return;
-         }
-
-         banner.setOnDismiss(onDismiss);
-      });
-
       function hideAll() {
          shownBanner = null;
 
          allBanners.forEach((banner) => {
             banner?.hide?.();
          });
-      }
-
-      function getFocusableElements() {
-         if (!BannerSynchronizer.hasMethod(shownBanner, 'getFocusableElements')) {
-            return [];
-         }
-
-         return shownBanner.getFocusableElements();
       }
 
       function getNotice() {
@@ -85,7 +68,6 @@ export class BannerSynchronizer {
 
       return {
          hideAll,
-         getFocusableElements,
          getNotice,
          sync,
       };
