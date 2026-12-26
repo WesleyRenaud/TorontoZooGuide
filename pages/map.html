@@ -33,12 +33,20 @@
 
          <main class="map-layout">
             <!-- LEFT PANEL: Explore menu -->
-            <aside class="side-panel left" aria-label="{{ map.exploreMenuAria }}">
+            <aside id="exploreMenu" class="side-panel left is-collapsed" aria-label="{{ map.exploreMenuAria }}">
                <div class="side-panel-header">
                   <h2 class="side-panel-title">{{ map.exploreTitle }}</h2>
+                  <button
+                     type="button"
+                     id="exploreMenuToggle"
+                     class="explore-menu-toggle"
+                     aria-controls="exploreMenuBody"
+                     aria-expanded="false"
+                     aria-label="{{ map.showExploreMenu }}"
+                  ></button>
                </div>
 
-               <div class="side-panel-body">
+               <div class="side-panel-body" id="exploreMenuBody">
 
                   <!-- Toggle -->
                   <div class="side-panel-toggle">
