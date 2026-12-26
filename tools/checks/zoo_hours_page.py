@@ -201,10 +201,11 @@ class ZooHoursPage():
       if weekday != None:
          dates = [ candidate for candidate in dates if candidate.weekday() == weekday ]
 
-      if not dates:
-         raise RuntimeError( AppStringProvider.format( 'checks.planPageExceptionOutsideRange' ) )
-
-      return dates
+      return [
+         candidate
+         for candidate in dates
+         if span.start <= candidate <= span.end
+      ]
 
 
    @classmethod

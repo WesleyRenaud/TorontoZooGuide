@@ -325,8 +325,9 @@ def Test_CheckLists_TestMissingHours_ExpectError(
       zoo_hours_checker.check_lists( database, TODAY )
 
 
-def Test_CheckLists_TestExceptionOutsideRange_ExpectError(
+def Test_CheckLists_TestExceptionOutsideRange_ExpectSkipped(
       tmp_path: Path,
+      capsys: pytest.CaptureFixture[ str ],
       monkeypatch: pytest.MonkeyPatch ) -> None:
    database = tmp_path / 'animals.db'
    _write_database( database, [] )
@@ -338,5 +339,72 @@ def Test_CheckLists_TestExceptionOutsideRange_ExpectError(
       ),
    )
 
-   with pytest.raises( RuntimeError, match='outside the published range' ):
-      zoo_hours_checker.check_lists( database, TODAY )
+   result, output = _check( database, TODAY, capsys )
+
+   assert result == 0
+   assert CheckReport.category_line( 'checks.websiteOnly', 1 ) in output
+   assert _stored( database ) == [ _row( TODAY, WINTER ) ]
+
+
+def Test_Parse_TestPastChristmasException_ExpectDailyHours() -> None:
+   hours = ZooHoursPage.parse(
+      _page(
+         f'Now Through - { DateValues.format_display_weekday( date( 2027, 3, 12 ) ) }',
+         exceptions=[ '🎅Friday, December 25 11:00am - 4:00pm' ],
+      ),
+      date( 2026, 12, 26 ),
+   )
+
+   assert hours[ 0 ].date == DateValues.date_key_string( date( 2026, 12, 26 ) )
+   assert hours[ -1 ].date == DateValues.date_key_string( date( 2027, 3, 12 ) )
+   assert all( item.open_time == TIME_09_30 for item in hours )
+
+
+def Test_Parse_TestPastChristmasExceptionWithYear_ExpectDailyHours() -> None:
+   hours = ZooHoursPage.parse(
+      _page(
+         f'Now Through - { DateValues.format_display_weekday( date( 2027, 3, 12 ) ) }',
+         exceptions=[ f'{ DateValues.format_display_weekday( date( 2026, 12, 25 ) ) }, 2026 11:00am - 4:00pm' ],
+      ),
+      date( 2026, 12, 26 ),
+   )
+
+   assert all( item.open_time == TIME_09_30 for item in hours )
+
+
+def Test_Parse_TestPastChristmasExceptionInJanuary_ExpectDailyHours() -> None:
+   hours = ZooHoursPage.parse(
+      _page(
+         f'Now Through - { DateValues.format_display_weekday( date( 2027, 3, 12 ) ) }',
+         exceptions=[ 'December 25 11:00am - 4:00pm' ],
+      ),
+      date( 2027, 1, 2 ),
+   )
+
+   assert hours[ 0 ].date == DateValues.date_key_string( date( 2027, 1, 2 ) )
+   assert all( item.open_time == TIME_09_30 for item in hours )
+
+
+def Test_Parse_TestExceptionAfterRangeEnd_ExpectDailyHours() -> None:
+   hours = ZooHoursPage.parse(
+      _page(
+         f'Now Through - { DateValues.format_display_weekday( date( 2027, 3, 12 ) ) }',
+         exceptions=[ 'Saturday, March 20 11:00am - 4:00pm' ],
+      ),
+      date( 2026, 12, 26 ),
+   )
+
+   assert all( item.open_time == TIME_09_30 for item in hours )
+
+
+def Test_Parse_TestNewYearExceptionAcrossYearBoundary_ExpectOverride() -> None:
+   hours = ZooHoursPage.parse(
+      _page(
+         f'Now Through - { DateValues.format_display_weekday( date( 2027, 3, 12 ) ) }',
+         exceptions=[ 'Friday, January 1 11:00am - 4:00pm' ],
+      ),
+      date( 2026, 12, 26 ),
+   )
+
+   assert _hours_on( hours, date( 2027, 1, 1 ) ).open_time == TIME_11_00
+   assert _hours_on( hours, date( 2026, 12, 26 ) ).open_time == TIME_09_30
