@@ -225,6 +225,10 @@ export class TooltipController {
 
       function addMarkerHoverHandlers(markerEl, hover) {
          markerEl.addEventListener('mouseenter', () => {
+            if (isOpen()) {
+               return;
+            }
+
             hover.show(markerEl.dataset.hover || '', markerEl);
          });
          markerEl.addEventListener('mousemove', () => {

@@ -192,3 +192,32 @@ test('Test_CreateTooltipCarouselView_TestArrows_ExpectKeyboardOperableButtons', 
    assert.equal(otherNotPrevented, true);
    assert.deepEqual(indices, [0, 1, 0]);
 });
+
+
+test('Test_CreateTooltipCarouselView_TestMultipleCards_ExpectPositionCounter', () => {
+   const tooltipEl = document.createElement('div');
+   const view = _createView(tooltipEl);
+
+   view.render([{ name: AFRICAN_LION }, { name: AMUR_TIGER }]);
+   view.showFirst();
+   const position = tooltipEl.querySelector('.tooltip-nav-position');
+   const initialText = position?.textContent;
+   tooltipEl.querySelector('.tooltip-next').click();
+   const nextText = position?.textContent;
+   view.step(-1);
+
+   assert.equal(initialText, Strings.map.itemPosition(1, 2));
+   assert.equal(nextText, Strings.map.itemPosition(2, 2));
+   assert.equal(position?.textContent, Strings.map.itemPosition(1, 2));
+});
+
+
+test('Test_CreateTooltipCarouselView_TestSingleCard_ExpectNoPositionCounter', () => {
+   const tooltipEl = document.createElement('div');
+   const view = _createView(tooltipEl);
+
+   view.render([{ name: AFRICAN_LION }]);
+   view.showFirst();
+
+   assert.equal(tooltipEl.querySelector('.tooltip-nav-position'), null);
+});

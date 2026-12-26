@@ -304,6 +304,33 @@ test('Test_CreateTooltipController_TestAttachAndHover_ExpectHandlers', () => {
 });
 
 
+test('Test_CreateTooltipController_TestHoverWhileOpen_ExpectNoHoverLabel', () => {
+   const stubs = _stubTooltipDeps();
+   const tooltipEl = document.createElement('div');
+   const hover = _createHoverRecorder();
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
+
+   using cleanup = deferCleanup(() => {
+      stubs.restore();
+   });
+
+   const api = _createApi(tooltipEl);
+   const openMarkerEl = document.createElement('div');
+   const hoveredMarkerEl = document.createElement('div');
+   hoveredMarkerEl.dataset.hover = AFRICAN_LION;
+   api.attachToMarker(hoveredMarkerEl, items, hover);
+   api.open(openMarkerEl, items);
+   hoveredMarkerEl.listeners.mouseenter({ stopPropagation() {} });
+   const showsWhileOpen = hover.shows.length;
+   api.close();
+   hoveredMarkerEl.listeners.mouseenter({ stopPropagation() {} });
+
+   assert.equal(showsWhileOpen, Position.FIRST);
+   assert.equal(hover.shows.length, Position.SECOND);
+   assert.equal(hover.shows.at(Position.FIRST).at(Position.FIRST), AFRICAN_LION);
+});
+
+
 test('Test_CreateTooltipController_TestNonClickable_ExpectNoOpen', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = document.createElement('div');

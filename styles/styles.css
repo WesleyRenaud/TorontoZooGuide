@@ -1626,20 +1626,36 @@ nav ul li a[aria-current="page"]:hover {
 }
 
 #tooltip .tooltip-nav {
-   height: 20px;
-   display: grid;
-   grid-template-columns: 20px 1fr 20px;
+   display: flex;
+   align-self: center;
    align-items: center;
-   padding-top: 3px;
+   margin-top: 4px;
+   padding: 0 2px;
+   border-radius: 999px;
+   background-color: var(--color-brand-link);
 }
 
-#tooltip .tooltip-prev,
-#tooltip .tooltip-next {
-   justify-self: center;
+#tooltip .tooltip-nav .tooltip-arrow {
+   padding: 3px 8px;
+   border-radius: 999px;
+   background-color: transparent;
+}
+
+#tooltip .tooltip-nav .tooltip-arrow:hover {
+   background-color: #ffffff33;
 }
 
 #tooltip.no-arrows .tooltip-nav {
    display: none;
+}
+
+#tooltip .tooltip-nav-position {
+   padding: 0 4px;
+   color: var(--color-white);
+   font-size: 11px;
+   font-weight: bold;
+   line-height: 1;
+   white-space: nowrap;
 }
 
 /* ============================================================
