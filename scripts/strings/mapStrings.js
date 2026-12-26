@@ -101,12 +101,14 @@ export class MapStrings {
       visibleViaTransportation: transportationName => (
          `This animal is only visible via the ${transportationName}.`
       ),
+      hideExploreMenu: 'Hide Explore menu',
       hideUpdates: 'Hide updates and events',
       itemPosition: (current, total) => `${current} of ${total}`,
       nextEvent: 'Next event',
       nextUpdate: 'Next update',
       previousEvent: 'Previous event',
       previousUpdate: 'Previous update',
+      showExploreMenu: 'Show Explore menu',
       showUpdates: 'Show updates and events',
       updatesAndEvents: 'Updates and events',
       transportationRoute: {

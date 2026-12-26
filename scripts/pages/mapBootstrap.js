@@ -1,5 +1,6 @@
 import { VisitDateResolver } from '../itinerary/visitDateResolver.js';
 import { LikelihoodColors } from '../likelihood/likelihoodColors.js';
+import { ExploreMenuCollapse } from '../map/exploreMenuCollapse.js';
 import { LoadInlineZooMapLoader } from '../map/loadInlineZooMapLoader.js';
 import { MapFactory } from '../map/mapFactory.js';
 import { MapViewControls } from '../map/mapViewControls.js';
@@ -18,6 +19,8 @@ export class MapBootstrap {
 
    static async initMapPage() {
       MapBootstrap.paintPinKey();
+
+      ExploreMenuCollapse.bind();
 
       const elements = MapPageBootstrap.getMapPageElements();
 
