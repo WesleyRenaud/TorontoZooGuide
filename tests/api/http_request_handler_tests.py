@@ -36,7 +36,9 @@ def Test_SendFile_TestMapPage_ExpectRendersPinKey() -> None:
    assert 'class="map-pin-key"' in content
    assert 'Less likely on display' in content
    assert 'More likely on display' in content
-   assert 'aria-label="Less likely on display, More likely on display"' in content
+   assert 'Off display for the season' in content
+   assert 'aria-label="Less likely on display, More likely on display, Off display for the season"' in content
+   assert '{{ map.pinKey.offDisplayForSeason }}' not in content
    assert 'Pin colors' not in content
    assert 'Number of animals on one pin' not in content
    assert 'map-pin-key-count' not in content

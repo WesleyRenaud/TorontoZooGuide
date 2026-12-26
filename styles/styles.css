@@ -1245,6 +1245,29 @@ body > .console-operations-page {
    text-align: right;
 }
 
+.home-page .map-pin-key[hidden] {
+   display: none;
+}
+
+.home-page .map-pin-key-season {
+   display: flex;
+   align-items: center;
+   gap: 4px;
+}
+
+.home-page .map-pin-key-swatch {
+   width: 8px;
+   height: 8px;
+   border-radius: 50%;
+   background: var(--color-season-icon);
+}
+
+.home-page .map-pin-key-season span {
+   font-size: 1.5em;
+   line-height: 1.15;
+   white-space: nowrap;
+}
+
 .itinerary-settings-gear {
    position: absolute;
    top: calc(var(--layout-page-height) * 0.012);

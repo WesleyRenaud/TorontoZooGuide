@@ -18,9 +18,24 @@ export class MapBootstrap {
       bar.style.backgroundImage = LikelihoodColors.toGradient();
    }
 
+   static bindPinKeyVisibility() {
+      const pinKey = document.querySelector('.map-pin-key');
+      const animalsCheckbox = document.querySelector('input[value="animal"]');
+
+      if (!pinKey || !animalsCheckbox) return;
+
+      const syncPinKeyVisibility = () => {
+         pinKey.hidden = !animalsCheckbox.checked;
+      };
+
+      syncPinKeyVisibility();
+      animalsCheckbox.addEventListener('change', syncPinKeyVisibility);
+   }
+
    static async initMapPage() {
       PointerFocusMarker.bindTextInputs();
       MapBootstrap.paintPinKey();
+      MapBootstrap.bindPinKeyVisibility();
 
       ExploreMenuCollapse.bind();
 
