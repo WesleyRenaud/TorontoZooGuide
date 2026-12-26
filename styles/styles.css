@@ -2539,35 +2539,6 @@ html.animals-page body {
    overflow-wrap: anywhere;
 }
 
-.off-display-closed-close {
-   position: absolute;
-   top: 0.32em;
-   right: 0.4em;
-
-   width: 2.65em;
-   height: 1.45em;
-
-   display: grid;
-   place-items: center;
-   flex: 0 0 auto;
-
-   background: #ffffff24;
-   border: 0.25px solid #ffffff33;
-   border-radius: 0.28em;
-
-   color: var(--color-white);
-   font-size: 0.9em;
-   font-weight: 700;
-
-   cursor: pointer;
-   transition: background 0.2s ease, transform 0.15s ease;
-}
-
-.off-display-closed-close:hover {
-   background: #ffffff4c;
-   transform: translateY(-0.25px);
-}
-
 @keyframes massiveFade {
    from {
       opacity: 0;

@@ -65,12 +65,6 @@ export class TooltipController {
          noticeAnnouncer.announceInDialog(banners.getNotice());
       }
 
-      function handleBannerDismiss() {
-         noticeAnnouncer.clear();
-         updateDialogName();
-         focusManager.focusInitial();
-      }
-
       function setOpenState(marker, items) {
          openState = {
             marker,
@@ -89,7 +83,6 @@ export class TooltipController {
          giftShopClosedBanner,
          attractionClosedBanner,
          drinkingFountainClosedBanner,
-         onDismiss: handleBannerDismiss,
       });
 
       const noticeAnnouncer = TooltipNoticeAnnouncer.createTooltipNoticeAnnouncer({ tooltipEl });
@@ -124,7 +117,6 @@ export class TooltipController {
          isOpen,
          onFocusLeave: () => close(),
          isFocusLeaveSuspended: () => Boolean(isKeyboardSuspended?.()),
-         getBannerFocusables: banners.getFocusableElements,
       });
 
       focusManager.install();
