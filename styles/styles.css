@@ -5390,15 +5390,6 @@ html.animals-page body {
    color: #14230aeb;
 }
 
-.itin-save-issue-section-message {
-   margin: -2px 0 1px 0;
-
-   font-size: 0.525em;
-   font-weight: 750;
-   line-height: 1.25;
-   color: #14230aad;
-}
-
 .itin-save-issue-conflict {
    display: flex;
    flex-direction: column;
