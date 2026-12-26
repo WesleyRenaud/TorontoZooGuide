@@ -90,8 +90,12 @@ export class CarouselView {
          );
          right.classList.add('tooltip-next', 'visible');
 
+         const position = document.createElement('span');
+         position.className = 'tooltip-nav-position';
+         position.textContent = Strings.map.itemPosition(1, getCardCount());
+
          nav.appendChild(left);
-         nav.appendChild(document.createElement('div'));
+         nav.appendChild(position);
          nav.appendChild(right);
          return nav;
       }
@@ -151,6 +155,14 @@ export class CarouselView {
          return true;
       }
 
+      function updatePositionLabel(position, total) {
+         const label = tooltipEl.querySelector('.tooltip-nav-position');
+
+         if (label) {
+            label.textContent = Strings.map.itemPosition(position + 1, total);
+         }
+      }
+
       function showIndex(position) {
          if (!carouselEl) {
             return;
@@ -173,6 +185,7 @@ export class CarouselView {
          }
 
          setCurrentPosition(safePosition);
+         updatePositionLabel(safePosition, cards.length);
          onIndexChange?.(renderedItemIndices[safePosition] ?? 0);
       }
 
