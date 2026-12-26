@@ -1,3 +1,4 @@
+import { AccessibilityExternalAssets } from './accessibilityExternalAssets.js';
 import { spawn } from 'node:child_process';
 import net from 'node:net';
 import process from 'node:process';
@@ -63,6 +64,10 @@ export class AccessibilityServer {
       await page.route('**/*', async route => {
          const request = route.request();
          const url = new URL(request.url());
+
+         if (await AccessibilityExternalAssets.fulfillFromLocalCopy(route, url)) {
+            return;
+         }
 
          if (customRoutes && Object.prototype.hasOwnProperty.call(customRoutes, url.pathname)) {
             const handler = customRoutes[url.pathname];

@@ -29,8 +29,11 @@
       "test:a11y": "node tools/accessibility/accessibilityRunner.js"
    },
    "devDependencies": {
+      "@panzoom/panzoom": "4.6.2",
       "axe-core": "^4.14.1",
       "eslint": "^10.2.0",
+      "flatpickr": "4.6.13",
+      "jquery": "3.7.1",
       "playwright": "^1.66.1"
    }
 }
