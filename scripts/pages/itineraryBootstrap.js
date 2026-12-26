@@ -4,9 +4,12 @@ import { ItinerarySettingsController } from '../itinerary/settings/itinerarySett
 import { WheelBlocker } from '../itinerary/wizard/wheelBlocker.js';
 import { ItineraryPageBootstrap } from './itineraryPageBootstrap.js';
 import { SpeciesFragment } from '../overlays/speciesFragment.js';
+import { PointerFocusMarker } from '../shared/pointerFocusMarker.js';
 
 export class ItineraryBootstrap {
    static initItineraryPage() {
+      PointerFocusMarker.bindTextInputs();
+
       const mountEl = ItineraryPanelFragment.getItineraryOverlayMountEl();
       if (!mountEl) return;
 

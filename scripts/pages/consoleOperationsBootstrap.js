@@ -1,8 +1,11 @@
 import { ConsoleOperationRefsCollector } from '../consoleOperations/bootstrap/consoleOperationRefsCollector.js';
 import { ConsoleOperationsPageBootstrap } from './consoleOperationsPageBootstrap.js';
+import { PointerFocusMarker } from '../shared/pointerFocusMarker.js';
 
 export class ConsoleOperationsBootstrap {
    static initConsoleOperationsPage() {
+      PointerFocusMarker.bindTextInputs();
+
       const workspaceEl = ConsoleOperationsPageBootstrap.getConsoleOperationsWorkspace();
 
       if (!workspaceEl) {

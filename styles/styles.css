@@ -50,6 +50,13 @@ html [data-pointer-opened] :focus-visible {
    box-shadow: none;
 }
 
+/* The date readout draws its keyboard ring on the wrapper, so a pointer click
+   on the date input has to clear that ring too. */
+.map-date-field.has-readout:has(> #mapDate[data-pointer-opened]:focus-visible) {
+   outline: none;
+   box-shadow: none;
+}
+
 /* ============================================================
    HOME PAGE LAYOUT (map.html)
 ============================================================ */
