@@ -3987,16 +3987,6 @@ html.animals-page body {
    height: 1px;
 }
 
-.itinerary-day-scheduled-pill-time-range {
-   display: block;
-   margin-top: 2px;
-   color: #14230a94;
-   font-size: 0.325rem;
-   font-weight: 700;
-   line-height: 1.2;
-   white-space: nowrap;
-}
-
 .itinerary-day-scheduled-pill--extended:not(.itinerary-day-scheduled-pill--with-menu) {
    display: flex;
    flex-direction: column;
