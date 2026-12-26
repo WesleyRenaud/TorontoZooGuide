@@ -698,8 +698,7 @@ body > .console-operations-page {
    background-color: #5e960014;
 }
 
-.explore-update-card,
-.explore-updates-empty {
+.explore-update-card {
    grid-area: 1 / 1;
    box-sizing: border-box;
    min-height: 0;
@@ -725,13 +724,6 @@ body > .console-operations-page {
    padding: 6px;
    display: flex;
    flex-direction: column;
-}
-
-.explore-updates-empty {
-   padding: 6px;
-   font-size: 10px;
-   font-weight: 700;
-   color: #14230a9e;
 }
 
 .explore-update-meta {
