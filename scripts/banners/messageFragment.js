@@ -1,5 +1,4 @@
 import { MessageBannerLayoutAdjuster } from './messageBannerLayoutAdjuster.js';
-import { Strings } from '../strings.js';
 
 export class MessageFragment {
    static createMessageBanner({
@@ -9,8 +8,6 @@ export class MessageFragment {
       let element = null;
       let iconElement = null;
       let textElement = null;
-      let closeButtonElement = null;
-      let onDismiss = null;
       let text = '';
 
       function createMessageElement(message) {
@@ -35,17 +32,6 @@ export class MessageFragment {
          );
       }
 
-      function handleCloseClick(event) {
-         event.stopPropagation();
-         hide();
-
-         if (!onDismiss) {
-            return;
-         }
-
-         onDismiss();
-      }
-
       function ensure() {
          if (element) {
             return element;
@@ -61,16 +47,9 @@ export class MessageFragment {
          textElement = document.createElement('div');
          textElement.className = 'off-display-closed-text';
 
-         closeButtonElement = document.createElement('button');
-         closeButtonElement.className = 'off-display-closed-close';
-         closeButtonElement.type = 'button';
-         closeButtonElement.setAttribute('aria-label', Strings.common.close);
-         closeButtonElement.textContent = Strings.common.closeSymbol;
-
          element.addEventListener('click', event => event.stopPropagation());
-         closeButtonElement.addEventListener('click', handleCloseClick);
 
-         element.append(iconElement, textElement, closeButtonElement);
+         element.append(iconElement, textElement);
 
          return element;
       }
@@ -93,20 +72,8 @@ export class MessageFragment {
          element.style.display = 'none';
       }
 
-      function getFocusableElements() {
-         if (!element || element.style.display === 'none') {
-            return [];
-         }
-
-         return [closeButtonElement];
-      }
-
       function getText() {
          return text;
-      }
-
-      function setOnDismiss(handler) {
-         onDismiss = handler;
       }
 
       function sync(item) {
@@ -125,7 +92,7 @@ export class MessageFragment {
          text = messages.join(' ');
       }
 
-      return { sync, hide, getText, getFocusableElements, setOnDismiss };
+      return { sync, hide, getText };
    }
 
    static createSingleMessageBanner(getMessage, isOffDisplayForSeason = () => false) {

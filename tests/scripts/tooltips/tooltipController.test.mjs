@@ -37,8 +37,6 @@ function _stubTooltipDeps({ renderResult = true, notice = '' } = {}) {
    let isOpenFn = null;
    let getItemAtIndex = null;
    let listenerOptions = null;
-   let bannerOptions = null;
-   const bannerFocusables = [];
    const noticeState = { text: notice };
 
    const originals = {
@@ -52,11 +50,9 @@ function _stubTooltipDeps({ renderResult = true, notice = '' } = {}) {
    };
 
    BannerSynchronizer.createTooltipBannerSync = (options) => {
-      bannerOptions = options;
       return {
          sync: (item) => bannerSyncs.push(item),
          hideAll: () => bannerHides.push(true),
-         getFocusableElements: () => bannerFocusables,
          getNotice: () => noticeState.text,
       };
    };
@@ -99,9 +95,7 @@ function _stubTooltipDeps({ renderResult = true, notice = '' } = {}) {
    return {
       bannerSyncs,
       bannerHides,
-      bannerFocusables,
       noticeState,
-      getBannerOptions: () => bannerOptions,
       carouselCalls,
       listenerCalls,
       positions,
@@ -821,45 +815,6 @@ test('Test_CreateTooltipController_TestKeyboardCloseMarker_ExpectOpenerFocusedWi
 });
 
 
-test('Test_CreateTooltipController_TestTabFromLastTooltipControlWithBanner_ExpectBannerCloseButtonFocused', () => {
-   const stubs = _stubTooltipDeps();
-   const tooltipEl = _trackFocus(document.createElement('div'));
-   const bannerCloseButton = _trackFocus(document.createElement('button'));
-   stubs.bannerFocusables.push(bannerCloseButton);
-   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
-
-   using cleanup = deferCleanup(() => {
-      stubs.restore();
-   });
-
-   const api = _createApi(tooltipEl);
-   const markerEl = _trackFocus(document.createElement('div'));
-   api.attachToMarker(markerEl, items, _createHoverRecorder());
-   markerEl.dispatchEvent({ type: 'click', detail: 0 });
-   const notPrevented = tooltipEl.dispatchEvent({ type: 'keydown', key: 'Tab' });
-
-   assert.equal(notPrevented, false);
-   assert.equal(document.activeElement, bannerCloseButton);
-});
-
-
-test('Test_CreateTooltipController_TestBannerDismissed_ExpectFocusBackInTooltip', () => {
-   const stubs = _stubTooltipDeps();
-   const tooltipEl = _trackFocus(document.createElement('div'));
-
-   using cleanup = deferCleanup(() => {
-      stubs.restore();
-   });
-
-   _createApi(tooltipEl);
-
-   stubs.getBannerOptions().onDismiss();
-
-   assert.equal(document.activeElement, tooltipEl);
-   assert.deepEqual(tooltipEl.focusCalls, [{ preventScroll: true }]);
-});
-
-
 test('Test_CreateTooltipController_TestKeyboardOpenMarker_ExpectFocusRingKept', () => {
    const stubs = _stubTooltipDeps();
    const tooltipEl = _trackFocus(document.createElement('div'));
@@ -1041,25 +996,4 @@ test('Test_CreateTooltipController_TestClose_ExpectRegionsCleared', () => {
    api.close();
 
    assert.equal(pageRegion.textContent, '');
-});
-
-
-test('Test_CreateTooltipController_TestBannerDismissedWithNotice_ExpectNameWithoutNotice', () => {
-   const stubs = _stubTooltipDeps({ notice: CLOSED_TODAY });
-   const tooltipEl = _trackFocus(document.createElement('div'));
-   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
-
-   using cleanup = deferCleanup(() => {
-      stubs.restore();
-   });
-
-   const api = _createApi(tooltipEl);
-   api.open(document.createElement('div'), items);
-   const [dialogRegion] = _findStatusRegions(tooltipEl);
-   stubs.noticeState.text = '';
-
-   stubs.getBannerOptions().onDismiss();
-
-   assert.equal(dialogRegion.textContent, '');
-   assert.equal(tooltipEl.getAttribute('aria-label'), Strings.tooltips.detailsAria(AFRICAN_LION));
 });
