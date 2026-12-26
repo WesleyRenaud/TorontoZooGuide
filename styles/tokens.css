@@ -177,9 +177,6 @@
     */
    --itinerary-half-hour-slot-height: 182.5px;
    --itinerary-pill-strip-top-offset: 20px;
-   --itinerary-scheduled-pill-min-height: 18.25px;
-   --itinerary-scheduled-pill-compact-min-height: 18.25px;
-   --itinerary-scheduled-pill-label-size: 0.5rem;
    --itinerary-timeline-spine-color: #5e960024;
    --itinerary-timeline-time-column-width: 75px;
    --itinerary-boundary-arrival-color: var(--color-brand-accent);
