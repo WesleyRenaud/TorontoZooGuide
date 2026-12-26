@@ -238,8 +238,11 @@ test('Test_RenderSearchResults_TestEmpty_ExpectCleared', () => {
    resultsEl.appendChild(createDomNode('div', 'stale'));
 
    SearchResultsRenderer.renderSearchResults(resultsEl, []);
+   const emptyEl = resultsEl.children.at(Position.FIRST);
 
-   assert.equal(resultsEl.children.length, Position.FIRST);
+   assert.equal(resultsEl.children.length, Position.SECOND);
+   assert.equal(emptyEl.className, 'animal-result-empty');
+   assert.equal(emptyEl.textContent, Strings.itinerary.emptyText.results);
 });
 
 
@@ -250,5 +253,31 @@ test('Test_RenderSearchResults_TestInvalid_ExpectCleared', () => {
 
    SearchResultsRenderer.renderSearchResults(resultsEl, null);
 
-   assert.equal(resultsEl.children.length, Position.FIRST);
+   assert.equal(resultsEl.children.length, Position.SECOND);
+   assert.equal(resultsEl.children.at(Position.FIRST).textContent, Strings.itinerary.emptyText.results);
+});
+
+
+test('Test_RenderSearchResults_TestEmpty_ExpectStatusAnnounced', () => {
+   installDocument();
+   const { resultsEl, statusEl } = _makeResultsWithStatus();
+
+   SearchResultsRenderer.renderSearchResults(resultsEl, []);
+
+   assert.equal(statusEl.textContent, Strings.itinerary.selectors.noResultsStatus);
+   assert.equal(resultsEl.children.at(Position.FIRST).textContent, Strings.itinerary.emptyText.results);
+});
+
+
+test('Test_RenderSearchResults_TestRowsAfterEmpty_ExpectNoResultsMessageRemoved', () => {
+   installDocument();
+   const resultsEl = createDomNode('div', 'animal-search-results');
+
+   SearchResultsRenderer.renderSearchResults(resultsEl, []);
+   SearchResultsRenderer.renderSearchResults(resultsEl, [
+      { type: ItemType.ATTRACTION, name: CONSERVATION_CAROUSEL, free_with_admission: true },
+   ]);
+
+   assert.equal(resultsEl.children.length, Position.SECOND);
+   assert.equal(_findDescendant(resultsEl, 'animal-result-empty'), null);
 });

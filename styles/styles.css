@@ -949,6 +949,13 @@ body > .console-operations-page {
    min-width: 0;
 }
 
+.animal-result-empty {
+   font-size: 7.2px;
+   font-weight: 700;
+   color: #14230abf;
+   padding: 2.75px 1.25px;
+}
+
 /* ============================================================
    SIDE DECORATION IMAGES
 ============================================================ */
