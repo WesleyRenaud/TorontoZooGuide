@@ -32,6 +32,11 @@ export class AccessibilityStrings {
          zoom200: '200% zoom',
          zoom200Suffix: '{stateName} @200% zoom',
       },
+      controls: {
+         dayPlannerViewButton: 'Day Planner View button',
+         editItineraryButton: 'itinerary edit button',
+         guardiansTalkSectionToggle: 'Meet The Guardians section toggle',
+      },
       details: {
          activeControl: 'active control',
          enterFocus: 'Enter focus',
@@ -53,6 +58,7 @@ export class AccessibilityStrings {
          checksPassed: 'Accessibility checks passed: {checks} checks across {pages} pages in {elapsed}s.',
          clippedDialog: '{selector} (left={left}, right={right}, viewport={viewport})',
          comboboxMissingAriaControls: '[{pageName}] ({stateName}) combobox missing aria-controls',
+         controlDidNotBecomeVisible: '[{pageName}] expected the {controlName} to become visible',
          confirmDialogDidNotOpen: '[{pageName}] ({stateName}) expected confirm dialog to open on Escape',
          context: '[{pageName}] ({stateName})',
          contextDetail: '[{pageName}] ({stateName}) {detail}',

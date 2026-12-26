@@ -26,6 +26,7 @@ export class AnimalsSuite {
       await AccessibilityMotionDisabler.disableMotion(context);
       const page = await context.newPage();
 
+      page.setDefaultTimeout(10000);
       await AccessibilityServer.installWriteGuard(page);
       await page.goto(`${baseUrl}/animals.html`, { waitUntil: 'load' });
       await page.waitForSelector(AnimalsSuite.LIST_READY_SELECTOR, { timeout: 15000 });

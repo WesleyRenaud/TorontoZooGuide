@@ -168,18 +168,23 @@ export class ItinerarySuite {
 
       const guardiansToggle = page.locator(ItinerarySuite.GUARDIANS_TALK_SECTION_TOGGLE_SELECTOR).first();
 
-      if (await guardiansToggle.count() > 0 && await guardiansToggle.isVisible()) {
+      if (await ItinerarySuite.becomesVisible(guardiansToggle)) {
          await guardiansToggle.focus();
          await page.keyboard.press('Enter');
          await page.waitForTimeout(150);
          await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.guardiansToggled, results);
          await page.keyboard.press('Space');
          await page.waitForTimeout(150);
+      } else {
+         ItinerarySuite.recordMissingControl(
+            results,
+            AccessibilityStrings.accessibility.controls.guardiansTalkSectionToggle
+         );
       }
 
       const dayPlannerButton = page.locator(ItinerarySuite.DAY_PLANNER_VIEW_BUTTON_SELECTOR).first();
 
-      if (await dayPlannerButton.count() > 0 && await dayPlannerButton.isVisible()) {
+      if (await ItinerarySuite.becomesVisible(dayPlannerButton)) {
          await dayPlannerButton.click();
          await page.waitForTimeout(250);
          await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.dayPlannerView, results);
@@ -190,6 +195,11 @@ export class ItinerarySuite {
             await listViewButton.click();
             await page.waitForTimeout(200);
          }
+      } else {
+         ItinerarySuite.recordMissingControl(
+            results,
+            AccessibilityStrings.accessibility.controls.dayPlannerViewButton
+         );
       }
    }
 
@@ -200,10 +210,24 @@ export class ItinerarySuite {
       }).then(() => true, () => false);
    }
 
+   static recordMissingControl(results, controlName) {
+      results.checks += 1;
+      results.failures.push(
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.controlDidNotBecomeVisible, {
+            pageName: ItinerarySuite.PAGE_NAME,
+            controlName,
+         })
+      );
+   }
+
    static async checkBuilderAndConflicts(page, results) {
       const editButton = page.locator(ItinerarySuite.EDIT_BUTTON_SELECTOR).first();
 
-      if (await editButton.count() === 0 || !(await editButton.isVisible())) {
+      if (!(await ItinerarySuite.becomesVisible(editButton))) {
+         ItinerarySuite.recordMissingControl(
+            results,
+            AccessibilityStrings.accessibility.controls.editItineraryButton
+         );
          return;
       }
 
