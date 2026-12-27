@@ -22,6 +22,24 @@ function _buildExploreMenu({ isCollapsed = true } = {}) {
 }
 
 
+function _buildMapPage({ isCollapsed = false, isMobile = true } = {}) {
+   const { panel, toggle } = _buildExploreMenu({ isCollapsed });
+   const mapContainer = createDomNode('div', 'map-container');
+   const map = createDomNode('div');
+   const calls = { scrolled: [], focused: [] };
+
+   mapContainer.scrollIntoView = (options) => calls.scrolled.push(options);
+   map.focus = (options) => calls.focused.push(options);
+   document.body.appendChild(mapContainer);
+   document.querySelector = (selector) => (selector === ExploreMenuCollapse.MAP_CONTAINER_SELECTOR ? mapContainer : null);
+   const getElementById = document.getElementById;
+   document.getElementById = (id) => (id === ExploreMenuCollapse.MAP_ID ? map : getElementById(id));
+   window.matchMedia = () => ({ matches: isMobile });
+
+   return { panel, toggle, calls };
+}
+
+
 test('Test_Bind_TestCollapsedMenu_ExpectShowLabelAndCollapsedState', () => {
    const { toggle } = _buildExploreMenu();
 
@@ -78,4 +96,36 @@ test('Test_Bind_TestMissingPanel_ExpectNoListener', () => {
    toggle.click();
 
    assert.equal(toggle.getAttribute('aria-expanded'), null);
+});
+
+
+test('Test_CollapseAndShowMap_TestExpandedMobileMenu_ExpectCollapsedMapShownAndFocused', () => {
+   const { panel, toggle, calls } = _buildMapPage();
+
+   ExploreMenuCollapse.collapseAndShowMap();
+
+   assert.equal(panel.classList.contains('is-collapsed'), true);
+   assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+   assert.equal(toggle.getAttribute('aria-label'), Strings.map.showExploreMenu);
+   assert.deepEqual(calls.scrolled, [{ block: 'start' }]);
+   assert.deepEqual(calls.focused, [{ preventScroll: true }]);
+});
+
+
+test('Test_CollapseAndShowMap_TestDesktopLayout_ExpectMenuUnchanged', () => {
+   const { panel, calls } = _buildMapPage({ isMobile: false });
+
+   ExploreMenuCollapse.collapseAndShowMap();
+
+   assert.equal(panel.classList.contains('is-collapsed'), false);
+   assert.deepEqual(calls.scrolled, []);
+   assert.deepEqual(calls.focused, []);
+});
+
+
+test('Test_CollapseAndShowMap_TestMissingExploreMenu_ExpectNoError', () => {
+   document.getElementById = () => null;
+   window.matchMedia = () => ({ matches: true });
+
+   ExploreMenuCollapse.collapseAndShowMap();
 });
