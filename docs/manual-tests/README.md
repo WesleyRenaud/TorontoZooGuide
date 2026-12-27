@@ -70,7 +70,7 @@ Content lives in the `.json` files below. Run them all from [`index.html`](index
 | ID | Edit | Focus |
 |----|------|-------|
 | MAP-01 | [json](map/MAP-01-baseline-load-and-chrome.json) | Load, Explore, nav, pan/zoom, labels |
-| MAP-02 | [json](map/MAP-02-date-presets.json) | Summer / Winter / Specific Map |
+| MAP-02 | [json](map/MAP-02-date-presets.json) | Summer / Winter / Specific Date |
 | MAP-03 | [json](map/MAP-03-type-filters-and-search.json) | Type filter + animal search |
 | MAP-04 | [json](map/MAP-04-markers-likelihood-stacks.json) | Likelihood tints, stacks, carousel |
 | MAP-05 | [json](map/MAP-05-tooltips-and-species-overlay.json) | Tooltips + More Info overlay |

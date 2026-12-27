@@ -11,7 +11,7 @@
     {
       "number": 2,
       "name": "Map verify",
-      "do": "On **Map**, set **Specific Map** to today. In **Filter:**, enable **Wild Encounters**, then open the encounter / meeting-spot marker.",
+      "do": "On **Map**, set **Specific Date** to today. In **Filter:**, enable **Wild Encounters**, then open the encounter / meeting-spot marker.",
       "expect": "Meeting spot / encounter marker is visible; tooltip/banner shows the scheduled times."
     },
     {
@@ -29,7 +29,7 @@
     {
       "number": 5,
       "name": "Cancelled occurrence absent",
-      "do": "On **Map**, set **Specific Map** to today. In **Filter:**, enable **Wild Encounters**, then open the encounter marker. On **Itinerary**, open the **Wild Encounters** step for today.",
+      "do": "On **Map**, set **Specific Date** to today. In **Filter:**, enable **Wild Encounters**, then open the encounter marker. On **Itinerary**, open the **Wild Encounters** step for today.",
       "expect": "The cancelled time is absent from the map tooltip/banner and from the Wild Encounters offerings."
     },
     {
@@ -41,7 +41,7 @@
     {
       "number": 7,
       "name": "Future clear",
-      "do": "On **Map**, set **Specific Map** to a future date that was only covered by the ended schedule. In **Filter:**, enable **Wild Encounters**. On **Itinerary**, open the **Wild Encounters** step for that same future visit date.",
+      "do": "On **Map**, set **Specific Date** to a future date that was only covered by the ended schedule. In **Filter:**, enable **Wild Encounters**. On **Itinerary**, open the **Wild Encounters** step for that same future visit date.",
       "expect": "The encounter is absent on the map and in Wild Encounters offerings for that future date."
     }
   ]

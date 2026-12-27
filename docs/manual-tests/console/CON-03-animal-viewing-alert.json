@@ -29,7 +29,7 @@
     {
       "number": 5,
       "name": "Map shows alert",
-      "do": "On **Map**, set **Specific Map** to today. Open that animal’s tooltip/banner.",
+      "do": "On **Map**, set **Specific Date** to today. Open that animal’s tooltip/banner.",
       "expect": "Alert text shown."
     },
     {
@@ -47,7 +47,7 @@
     {
       "number": 8,
       "name": "Map clear",
-      "do": "On **Map**, set **Specific Map** to today.",
+      "do": "On **Map**, set **Specific Date** to today.",
       "expect": "Alert gone."
     }
   ]

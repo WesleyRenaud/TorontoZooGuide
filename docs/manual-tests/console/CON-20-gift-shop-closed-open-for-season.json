@@ -17,7 +17,7 @@
     {
       "number": 3,
       "name": "Map without include",
-      "do": "From the bottom nav, open **Map**. On **Specific Map**, set the date to today. In **Filter:**, enable **Gift Shops**. Leave **Include closed gift shops** unchecked.",
+      "do": "From the bottom nav, open **Map**. On **Specific Date**, set the date to today. In **Filter:**, enable **Gift Shops**. Leave **Include closed gift shops** unchecked.",
       "expect": "**Zootique** is absent."
     },
     {
@@ -41,7 +41,7 @@
     {
       "number": 7,
       "name": "Map restored",
-      "do": "Return to **Map** on **Specific Map** today with **Gift Shops** enabled and **Include closed gift shops** unchecked.",
+      "do": "Return to **Map** on **Specific Date** today with **Gift Shops** enabled and **Include closed gift shops** unchecked.",
       "expect": "**Zootique** shows as a normal open gift shop again."
     }
   ]

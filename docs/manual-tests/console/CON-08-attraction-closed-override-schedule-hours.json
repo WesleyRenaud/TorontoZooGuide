@@ -29,7 +29,7 @@
     {
       "number": 5,
       "name": "Map closed",
-      "do": "From the bottom nav, open **Map**. On **Specific Map**, set the date to today. In **Filter:**, enable **Attractions**. Leave **Include closed attractions** unchecked, then check it and click the **Conservation Carousel** marker.",
+      "do": "From the bottom nav, open **Map**. On **Specific Date**, set the date to today. In **Filter:**, enable **Attractions**. Leave **Include closed attractions** unchecked, then check it and click the **Conservation Carousel** marker.",
       "expect": "With include off, the marker is absent. With include on, the marker appears; tooltip/banner shows the **Closure message**."
     },
     {

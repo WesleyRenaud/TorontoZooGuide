@@ -11,7 +11,7 @@
     {
       "number": 2,
       "name": "Map talk visible",
-      "do": "On **Map**, set **Specific Map** to today. In **Filter:**, enable **Meet The Guardians Talks**, then open the talk marker.",
+      "do": "On **Map**, set **Specific Date** to today. In **Filter:**, enable **Meet The Guardians Talks**, then open the talk marker.",
       "expect": "Talk marker is present; tooltip/banner shows the scheduled **Talk times**."
     },
     {
@@ -29,7 +29,7 @@
     {
       "number": 5,
       "name": "Added occurrence visible",
-      "do": "On **Map**, set **Specific Map** to today. In **Filter:**, enable **Meet The Guardians Talks**, then open the talk marker. On **Itinerary**, open the Meet the Guardians step for today.",
+      "do": "On **Map**, set **Specific Date** to today. In **Filter:**, enable **Meet The Guardians Talks**, then open the talk marker. On **Itinerary**, open the Meet the Guardians step for today.",
       "expect": "The added **Talk time** appears on the map tooltip/banner and in the Meet the Guardians offerings."
     },
     {
@@ -41,7 +41,7 @@
     {
       "number": 7,
       "name": "Cancelled occurrence absent",
-      "do": "On **Map**, set **Specific Map** to today. In **Filter:**, enable **Meet The Guardians Talks**, then open the talk marker. On **Itinerary**, open the Meet the Guardians step for today.",
+      "do": "On **Map**, set **Specific Date** to today. In **Filter:**, enable **Meet The Guardians Talks**, then open the talk marker. On **Itinerary**, open the Meet the Guardians step for today.",
       "expect": "The cancelled **Talk time** is absent from the map tooltip/banner and from the Meet the Guardians offerings."
     },
     {
@@ -53,7 +53,7 @@
     {
       "number": 9,
       "name": "Future clear",
-      "do": "On **Map**, set **Specific Map** to a future date that was only covered by the ended schedule. In **Filter:**, enable **Meet The Guardians Talks**. On **Itinerary**, open the Meet the Guardians step for that same future visit date.",
+      "do": "On **Map**, set **Specific Date** to a future date that was only covered by the ended schedule. In **Filter:**, enable **Meet The Guardians Talks**. On **Itinerary**, open the Meet the Guardians step for that same future visit date.",
       "expect": "The talk is absent on the map and in Meet the Guardians offerings for that future date."
     }
   ]

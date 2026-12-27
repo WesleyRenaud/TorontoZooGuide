@@ -11,7 +11,7 @@
     {
       "number": 2,
       "name": "Map station closed",
-      "do": "On **Map**, set **Specific Map** to today. Select Zoomobile **Current Route**.",
+      "do": "On **Map**, set **Specific Date** to today. Select Zoomobile **Current Route**.",
       "expect": "The closed station is not shown as an open station on the route."
     },
     {
@@ -23,7 +23,7 @@
     {
       "number": 4,
       "name": "Map station open",
-      "do": "On **Map**, set **Specific Map** to today. Select Zoomobile **Current Route**.",
+      "do": "On **Map**, set **Specific Date** to today. Select Zoomobile **Current Route**.",
       "expect": "The station closed in step 1 is shown on the route again."
     },
     {

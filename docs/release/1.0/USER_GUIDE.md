@@ -18,12 +18,12 @@ The left **Explore** panel controls what appears on the zoo map.
 - Search within the enabled types.
 - Toggle **Include off display animals** and **Include closed …** when you need markers that are normally hidden.
 - Under Zoomobile / routes, choose **None**, **Current Route**, **Summer**, or **Winter**.
-- **Updates** and **Events** (when present) always reflect **today’s** real calendar date, even if **Specific Map** is set to another day.
+- **Updates** and **Events** (when present) always reflect **today’s** real calendar date, even if **Specific Date** is set to another day.
 
 ### Date presets
 
 - **Summer Map** / **Winter Map** — seasonal snapshot of what is typically open and on display.
-- **Specific Map** — pick a calendar day. Animal and attraction markers refresh for that day; Updates / Events stay on today.
+- **Specific Date** — pick a calendar day. Animal and attraction markers refresh for that day; Updates / Events stay on today.
 
 Pan and zoom the map freely. Tap a marker for a tooltip / banner; use **More Info** when offered.
 

@@ -40,8 +40,8 @@
     },
     {
       "number": 7,
-      "name": "Select Specific Map",
-      "do": "Choose **Specific Map**.",
+      "name": "Select Specific Date",
+      "do": "Choose **Specific Date**.",
       "expect": "Preset switches; date field becomes available."
     },
     {
@@ -60,7 +60,7 @@
       "number": 10,
       "name": "Markers refresh for date",
       "do": "Watch animal/attraction markers after the date change (ignore Updates/Events).",
-      "expect": "Markers refresh for the selected Specific Map date without a full page reload; Updates/Events stay based on today."
+      "expect": "Markers refresh for the selected Specific Date without a full page reload; Updates/Events stay based on today."
     }
   ]
 }

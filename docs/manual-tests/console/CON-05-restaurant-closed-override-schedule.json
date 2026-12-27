@@ -11,7 +11,7 @@
     {
       "number": 2,
       "name": "Map without include",
-      "do": "From the bottom nav, open **Map**. On **Specific Map**, set the date to today. In **Filter:**, enable **Restaurants**. Leave **Include closed restaurants** unchecked.",
+      "do": "From the bottom nav, open **Map**. On **Specific Date**, set the date to today. In **Filter:**, enable **Restaurants**. Leave **Include closed restaurants** unchecked.",
       "expect": "The closed restaurant marker is absent."
     },
     {
@@ -29,7 +29,7 @@
     {
       "number": 5,
       "name": "Map after override",
-      "do": "Return to **Map** on **Specific Map** today with **Restaurants** enabled and **Include closed restaurants** checked; click the **Africa Restaurant** marker.",
+      "do": "Return to **Map** on **Specific Date** today with **Restaurants** enabled and **Include closed restaurants** checked; click the **Africa Restaurant** marker.",
       "expect": "**Africa Restaurant** still closed; tooltip/banner shows the override **Closed message**."
     },
     {
@@ -41,7 +41,7 @@
     {
       "number": 7,
       "name": "Map after opening schedule",
-      "do": "Return to **Map** on **Specific Map** today with **Restaurants** enabled and **Include closed restaurants** checked; click the **Africa Restaurant** marker.",
+      "do": "Return to **Map** on **Specific Date** today with **Restaurants** enabled and **Include closed restaurants** checked; click the **Africa Restaurant** marker.",
       "expect": "**Africa Restaurant** still closed; tooltip/banner still shows the override **Closed message**."
     }
   ]

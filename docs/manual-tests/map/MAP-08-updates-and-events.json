@@ -41,7 +41,7 @@
     {
       "number": 7,
       "name": "Change map date",
-      "do": "On Specific Map, change the date.",
+      "do": "On Specific Date, change the date.",
       "expect": "Date applies; map markers/context update."
     },
     {

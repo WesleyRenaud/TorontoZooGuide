@@ -23,7 +23,7 @@
     {
       "number": 4,
       "name": "Map overlay",
-      "do": "From the bottom nav, open **Map**. On **Specific Map**, set the date to today.",
+      "do": "From the bottom nav, open **Map**. On **Specific Date**, set the date to today.",
       "expect": "Gray closed-exhibit overlay appears over **Canadian Domain**."
     },
     {
@@ -41,7 +41,7 @@
     {
       "number": 7,
       "name": "Overlay gone",
-      "do": "From the bottom nav, return to **Map** on **Specific Map** today.",
+      "do": "From the bottom nav, return to **Map** on **Specific Date** today.",
       "expect": "Closed overlay absent over **Canadian Domain**."
     },
     {

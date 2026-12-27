@@ -62,7 +62,7 @@ export class MapStrings {
       mapPresets: {
          summer: 'Summer Map',
          winter: 'Winter Map',
-         specificDay: 'Specific Map',
+         specificDay: 'Specific Date',
       },
       presetIds: {
          summer: 'summer',

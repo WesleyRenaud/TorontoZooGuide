@@ -17,7 +17,7 @@
     {
       "number": 3,
       "name": "Map without include",
-      "do": "From the bottom nav, open **Map**. On **Specific Map**, set the date to today. Leave **Include off display animals** unchecked.",
+      "do": "From the bottom nav, open **Map**. On **Specific Date**, set the date to today. Leave **Include off display animals** unchecked.",
       "expect": "**Kids Zoo** animal markers such as **Guinea Pig** and **Rabbit** are absent. The **Kids Zoo** closed-exhibit overlay looks the same as for any other closed exhibit."
     },
     {
@@ -53,7 +53,7 @@
     {
       "number": 9,
       "name": "Map restored",
-      "do": "From the bottom nav, return to **Map** on **Specific Map** today with **Include off display animals** unchecked.",
+      "do": "From the bottom nav, return to **Map** on **Specific Date** today with **Include off display animals** unchecked.",
       "expect": "**Kids Zoo** and **Americas Pavilion** animals show as normal on-display markers again, with no closed-exhibit overlay on either exhibit."
     }
   ]

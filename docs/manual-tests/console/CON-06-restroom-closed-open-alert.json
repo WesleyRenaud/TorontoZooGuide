@@ -11,7 +11,7 @@
     {
       "number": 2,
       "name": "Map closed behavior",
-      "do": "From the bottom nav, open **Map**. On **Specific Map**, set the date to today. In **Filter:**, enable **Restrooms**. Try with **Include closed restrooms** unchecked, then checked; with include on, click the restroom marker.",
+      "do": "From the bottom nav, open **Map**. On **Specific Date**, set the date to today. In **Filter:**, enable **Restrooms**. Try with **Include closed restrooms** unchecked, then checked; with include on, click the restroom marker.",
       "expect": "With include off, the restroom marker is absent. With include on, the marker appears; tooltip/banner shows the **Closed message**."
     },
     {
@@ -23,7 +23,7 @@
     {
       "number": 4,
       "name": "Map while closed with alert",
-      "do": "Return to **Map** on **Specific Map** today with **Restrooms** enabled and **Include closed restrooms** checked; click the restroom marker.",
+      "do": "Return to **Map** on **Specific Date** today with **Restrooms** enabled and **Include closed restrooms** checked; click the restroom marker.",
       "expect": "Tooltip/banner shows the **Closed message** only (no restroom alert badge)."
     },
     {
@@ -35,7 +35,7 @@
     {
       "number": 6,
       "name": "Map alert after open",
-      "do": "Return to **Map** on **Specific Map** today with **Restrooms** enabled and **Include closed restrooms** unchecked. Find the restroom marker and click it.",
+      "do": "Return to **Map** on **Specific Date** today with **Restrooms** enabled and **Include closed restrooms** unchecked. Find the restroom marker and click it.",
       "expect": "Restroom alert badge/styling is present; tooltip/banner shows the alert message."
     },
     {
@@ -47,7 +47,7 @@
     {
       "number": 8,
       "name": "Map clear",
-      "do": "Return to **Map** on **Specific Map** today with **Restrooms** enabled; click the restroom marker.",
+      "do": "Return to **Map** on **Specific Date** today with **Restrooms** enabled; click the restroom marker.",
       "expect": "No alert badge; tooltip/banner has no closed or alert message."
     }
   ]
