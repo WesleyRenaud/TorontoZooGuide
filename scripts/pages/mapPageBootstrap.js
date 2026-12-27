@@ -1,6 +1,7 @@
 import { FocusFromParser } from '../focus/focusFromParser.js';
 import { ItineraryService } from '../itinerary/itineraryService.js';
 import { DateContext } from '../map/dateContext.js';
+import { ExploreMenuCollapse } from '../map/exploreMenuCollapse.js';
 import { MapControlsBinder } from '../map/mapControlsBinder.js';
 import { MapTopBarVisitPresenter } from '../map/mapTopBarVisitPresenter.js';
 import { ExploreFilter } from '../search/exploreFilter.js';
@@ -122,7 +123,11 @@ export class MapPageBootstrap {
             includeClosedAttractions: elements.includeClosedAttractionsCheckbox?.checked ?? false,
          }),
          getContext: MapPageBootstrap.createMapDateContextGetter(elements),
-         onFocusRow: (row) => updater.focusFromSearchRow(row),
+         onFocusRow: (row) => {
+            ExploreMenuCollapse.collapseAndShowMap();
+
+            return updater.focusFromSearchRow(row);
+         },
       });
    }
 
