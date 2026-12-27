@@ -23,6 +23,8 @@ export class TooltipController {
    isKeyboardSuspended }) {
       let openState = createEmptyOpenState();
       let isOpening = false;
+      let labelMarker = null;
+      let labelHover = null;
 
       function createEmptyOpenState() {
          return {
@@ -160,8 +162,20 @@ export class TooltipController {
 
          markerEl.addEventListener('click', (event) => {
             event.stopPropagation();
+            const labelShownForMarker = labelMarker === markerEl;
+            hideMarkerLabel();
             hover?.hide?.();
+
+            if (labelShownForMarker) {
+               close();
+               return;
+            }
+
             toggle(markerEl, items, { moveFocus: true, pointer: isPointerClick(event) });
+
+            if (!isTooltipVisible() && !items.some(TooltipRenderer.getRendererForItem)) {
+               showMarkerLabel(markerEl, hover);
+            }
          });
          markerEl.addEventListener('keydown', (event) => {
             if (isForwardTab(event) && isOpenFor(markerEl)) {
@@ -217,8 +231,12 @@ export class TooltipController {
 
       function addMarkerHoverHandlers(markerEl, hover) {
          markerEl.addEventListener('mouseenter', () => {
-            if (isOpen()) {
+            if (isTooltipVisible()) {
                return;
+            }
+
+            if (labelMarker !== markerEl) {
+               releaseMarkerLabel();
             }
 
             hover.show(markerEl.dataset.hover || '', markerEl);
@@ -227,6 +245,10 @@ export class TooltipController {
             hover.move();
          });
          markerEl.addEventListener('mouseleave', (event) => {
+            if (labelMarker === markerEl) {
+               return;
+            }
+
             hover.leave(event);
          });
       }
@@ -236,6 +258,30 @@ export class TooltipController {
 
          addMarkerClickHandler(markerEl, items, clickable, hover);
          addMarkerHoverHandlers(markerEl, hover);
+      }
+
+      function showMarkerLabel(markerEl, hover) {
+         hover.show(markerEl.dataset.hover, markerEl);
+         labelMarker = markerEl;
+         labelHover = hover;
+         document.addEventListener('click', hideMarkerLabel);
+      }
+
+      function releaseMarkerLabel() {
+         if (!labelMarker) {
+            return;
+         }
+
+         labelMarker = null;
+         labelHover = null;
+         document.removeEventListener('click', hideMarkerLabel);
+      }
+
+      function hideMarkerLabel() {
+         const hover = labelHover;
+
+         releaseMarkerLabel();
+         hover?.hide?.();
       }
 
       function toggle(markerEl, items, opts = {}) {
@@ -252,6 +298,7 @@ export class TooltipController {
             return;
          }
 
+         hideMarkerLabel();
          close();
          setOpenState(markerEl, items);
 
