@@ -1,5 +1,4 @@
 export class StorageKeys {
-   static ITIN_KEY = 'tzg.itinerary';
    static DATE_KEY = 'tzg.itineraryDate';
    static ANIMALS_KEY = 'tzg.itineraryAnimals';
    static ATTRACTIONS_KEY = 'tzg.itineraryAttractions';
