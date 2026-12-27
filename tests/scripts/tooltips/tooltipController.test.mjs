@@ -19,6 +19,7 @@ const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 const CLOSED_TODAY = 'Closed today';
 const PEAKS_CAFE = 'Peaks Cafe';
 const RESTROOM_CLOSED = 'Restroom closed';
+const ENTRANCE_RESTROOM = 'Entrance Restroom';
 
 installDomTestHooks();
 
@@ -996,4 +997,53 @@ test('Test_CreateTooltipController_TestClose_ExpectRegionsCleared', () => {
    api.close();
 
    assert.equal(pageRegion.textContent, '');
+});
+
+
+test('Test_CreateTooltipController_TestTapMarkerWithoutPopup_ExpectNameLabel', () => {
+   const stubs = _stubTooltipDeps({ renderResult: false });
+   const tooltipEl = document.createElement('div');
+   const hover = _createHoverRecorder();
+   hover.leave = () => hover.hide();
+   const items = [{ type: 'restroom' }];
+
+   using cleanup = deferCleanup(() => {
+      stubs.restore();
+   });
+
+   const api = _createApi(tooltipEl);
+   const markerEl = document.createElement('div');
+   markerEl.dataset.hover = ENTRANCE_RESTROOM;
+   api.attachToMarker(markerEl, items, hover);
+   markerEl.listeners.click({ stopPropagation() {}, detail: 1 });
+   const showsAfterTap = hover.shows.length;
+   markerEl.listeners.mouseleave({ clientX: 0, clientY: 0 });
+   const hidesAfterLeave = hover.hides;
+   markerEl.listeners.click({ stopPropagation() {}, detail: 1 });
+
+   assert.equal(showsAfterTap, Position.SECOND);
+   assert.equal(hover.shows.at(Position.FIRST).at(Position.FIRST), ENTRANCE_RESTROOM);
+   assert.equal(hidesAfterLeave, Position.SECOND);
+   assert.ok(hover.hides > hidesAfterLeave);
+});
+
+
+test('Test_CreateTooltipController_TestTapMarkerWithPopup_ExpectNoNameLabel', () => {
+   const stubs = _stubTooltipDeps();
+   const tooltipEl = document.createElement('div');
+   const hover = _createHoverRecorder();
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
+
+   using cleanup = deferCleanup(() => {
+      stubs.restore();
+   });
+
+   const api = _createApi(tooltipEl);
+   const markerEl = document.createElement('div');
+   markerEl.dataset.hover = AFRICAN_LION;
+   api.attachToMarker(markerEl, items, hover);
+   markerEl.listeners.click({ stopPropagation() {}, detail: 1 });
+
+   assert.equal(hover.shows.length, Position.FIRST);
+   assert.equal(tooltipEl.style.display, 'flex');
 });

@@ -98,7 +98,8 @@
    --marker-reference-diameter: 12;
    --marker-reference-map-height: 691;
    --marker-map-height-ratio: calc(var(--marker-reference-diameter) / var(--marker-reference-map-height));
-   --marker-size: calc(var(--map-frame-height) * var(--marker-map-height-ratio));
+   /* Sized from the map image itself, so pins keep the same size relative to the map. */
+   --marker-size: calc(100cqh * var(--marker-map-height-ratio));
    /* 1px of that dot. Marker rules multiply this by their pixel size. */
    --marker-unit: calc(var(--marker-size) / var(--marker-reference-diameter));
    /* 8px number inside a marker. */
