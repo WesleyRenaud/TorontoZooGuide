@@ -11,7 +11,7 @@
     {
       "number": 2,
       "name": "Map markers/banners",
-      "do": "On **Map**, set **Specific Map** to today. In **Filter:**, enable **Drinking Fountains** and click a fountain.",
+      "do": "On **Map**, set **Specific Date** to today. In **Filter:**, enable **Drinking Fountains** and click a fountain.",
       "expect": "The marker is light winter blue. The popup is blue with a snowflake and reads **The drinking fountains are closed for the season.**"
     },
     {
@@ -23,7 +23,7 @@
     {
       "number": 4,
       "name": "Map restored",
-      "do": "On **Map**, set **Specific Map** to today.",
+      "do": "On **Map**, set **Specific Date** to today.",
       "expect": "Drinking fountain markers show as open."
     },
     {

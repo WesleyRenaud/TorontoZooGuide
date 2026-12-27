@@ -11,7 +11,7 @@
     {
       "number": 2,
       "name": "Midwinter without off display animals",
-      "do": "Set Specific Map to a midwinter weekday. Keep **Animals** checked in **Filter:**. Search **Warthog** (or **River Hippopotamus**).",
+      "do": "Set Specific Date to a midwinter weekday. Keep **Animals** checked in **Filter:**. Search **Warthog** (or **River Hippopotamus**).",
       "expect": "That animal is not on the map while **Include off display animals** is off."
     },
     {
@@ -53,7 +53,7 @@
     {
       "number": 9,
       "name": "Include closed attractions",
-      "do": "Set Specific Map to early October. Check **Attractions** in **Filter:**. Confirm **Splash Island** is missing, enable **Include closed attractions**, find it, then disable the toggle.",
+      "do": "Set Specific Date to early October. Check **Attractions** in **Filter:**. Confirm **Splash Island** is missing, enable **Include closed attractions**, find it, then disable the toggle.",
       "expect": "Closed **Splash Island** appears with the include toggle on, and hides when it is off."
     },
     {

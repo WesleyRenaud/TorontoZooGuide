@@ -41,7 +41,7 @@
     {
       "number": 7,
       "name": "Map without include",
-      "do": "From the bottom nav, open **Map**. On **Specific Map**, set the date to today. Leave **Include off display animals** unchecked.",
+      "do": "From the bottom nav, open **Map**. On **Specific Date**, set the date to today. Leave **Include off display animals** unchecked.",
       "expect": "**African Lion** marker is absent."
     },
     {
@@ -71,7 +71,7 @@
     {
       "number": 12,
       "name": "Map restored",
-      "do": "From the bottom nav, return to **Map** on **Specific Map** today with **Include off display animals** unchecked.",
+      "do": "From the bottom nav, return to **Map** on **Specific Date** today with **Include off display animals** unchecked.",
       "expect": "**African Lion** shows as a normal on-display marker again."
     }
   ]

@@ -5,13 +5,13 @@
     {
       "number": 1,
       "name": "Pick mixed-likelihood date",
-      "do": "Set Specific Map to early/mid March (before late April, when **Grevy's Zebra** is already near peak).",
+      "do": "Set Specific Date to early/mid March (before late April, when **Grevy's Zebra** is already near peak).",
       "expect": "Date applies; markers reload."
     },
     {
       "number": 2,
       "name": "Likelihood colour",
-      "do": "Find **Grevy's Zebra**, note its icon colour (low likelihood leans dark red; high leans dark green), then switch to a peak-summer Specific Map date and compare the same marker.",
+      "do": "Find **Grevy's Zebra**, note its icon colour (low likelihood leans dark red; high leans dark green), then switch to a peak-summer Specific Date and compare the same marker.",
       "expect": "On early/mid March the icon is toward dark red / orange; on peak summer it is toward dark green."
     },
     {
@@ -52,8 +52,8 @@
     },
     {
       "number": 9,
-      "name": "Return to Specific Map",
-      "do": "Leave a mid-season Specific Map date selected.",
+      "name": "Return to Specific Date",
+      "do": "Leave a mid-season Specific Date selected.",
       "expect": "Map remains usable."
     }
   ]

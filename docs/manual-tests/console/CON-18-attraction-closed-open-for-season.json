@@ -17,7 +17,7 @@
     {
       "number": 3,
       "name": "Map without include",
-      "do": "From the bottom nav, open **Map**. On **Specific Map**, set the date to today. In **Filter:**, enable **Attractions**. Leave **Include closed attractions** unchecked.",
+      "do": "From the bottom nav, open **Map**. On **Specific Date**, set the date to today. In **Filter:**, enable **Attractions**. Leave **Include closed attractions** unchecked.",
       "expect": "**Conservation Carousel** is absent."
     },
     {
@@ -41,7 +41,7 @@
     {
       "number": 7,
       "name": "Map restored",
-      "do": "Return to **Map** on **Specific Map** today with **Attractions** enabled and **Include closed attractions** unchecked.",
+      "do": "Return to **Map** on **Specific Date** today with **Attractions** enabled and **Include closed attractions** unchecked.",
       "expect": "**Conservation Carousel** shows as a normal open attraction again."
     }
   ]
