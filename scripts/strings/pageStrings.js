@@ -6,7 +6,6 @@ export class PageStrings {
          operations: 'Operations',
       },
       decorations: {
-         leftAlt: 'Left decoration',
          rightAlt: 'Right decoration',
       },
       logoAlt: 'Toronto Zoo Logo',

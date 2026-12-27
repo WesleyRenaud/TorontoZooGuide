@@ -13,14 +13,11 @@ export class CheckStrings {
          updatedDatabase: 'Updated {database} from {remote}/{branch}. Run git pull when ready to update the rest of the branch.',
       },
       appCatalogueNotOnWebsite: 'In the app catalogue and not on the website',
-      appDatesNotBookable: 'App dates not bookable: ',
-      appDatesNotOnWebsite: 'App dates not on the website: ',
       appOnly: 'In the app and not on the website',
       appSchedule: 'App: ',
       attractionHoursResumeFrom: ' from ',
       attractionHoursWeekdayJoin: ' on weekdays and ',
       attractionHoursWeekendSpan: ' on weekends and holidays',
-      bookableDatesNotInApp: 'Bookable dates not in the app: ',
       bookingDatesCompared: 'Booking dates compared from ',
       categoryItem: '  ',
       closeTime: 'close ',
@@ -49,7 +46,6 @@ export class CheckStrings {
       couldNotReadGuardiansTalkPage: 'Could not read the Meet the Guardians page.',
       dateThrough: ' through ',
       detailItem: '    ',
-      differentDaysOrTimes: 'Different days or times',
       differentHours: 'Different hours',
       earlyAdmission: 'early admission ',
       email: {
@@ -109,7 +105,6 @@ export class CheckStrings {
       openTime: 'open ',
       period: '.',
       photo: 'Photo: ',
-      planPageExceptionOutsideRange: 'The plan page hours exception is outside the published range.',
       planPageExceptionWithoutDate: 'The plan page has an hours exception without a date.',
       planPageHoursRangeEndsBeforeStart: 'The plan page hours range ends before it starts.',
       planPageLastAdmissionBeforeMidnight: 'The plan page last admission is before midnight.',
@@ -148,7 +143,6 @@ export class CheckStrings {
       addedZooEvent: 'Added the zoo event.',
       setViewingHoursFrom: 'Set the viewing hours.',
       status: {
-         allClear: 'All clear',
          detectedFixed: ', {count} fixed',
          differ: 'These checks differ from the website.',
          noneDetected: 'No errors were detected',
@@ -171,7 +165,6 @@ export class CheckStrings {
       trimmedViewingHoursThrough: 'Trimmed the viewing hours from ',
       websiteCatalogueNotInApp: 'On the website catalogue and not in the app',
       websiteDatesCompared: 'Website dates compared from ',
-      websiteDatesNotInApp: 'Website dates not in the app: ',
       websiteOnly: 'On the website and not in the app',
       websiteSchedule: 'Website: ',
       windowsDoNotAlign: 'Windows which do not align',
@@ -202,7 +195,6 @@ export class CheckStrings {
       closureViewingAlert: {
          description: 'Write a guest viewing alert from each closure notice using the exhibit and whether the animal is temporarily off display.',
          kind: 'Animal viewing alert',
-         section: 'Animal viewing alerts',
       },
       giftShopList: {
          description: 'Compare gift shops listed on the Toronto Zoo website with the gift shops in the app.',
@@ -251,17 +243,14 @@ export class CheckStrings {
       seasonalAttraction: {
          description: 'Compare attractions closed for the season on the Toronto Zoo website with the attractions closed for the season in the app.',
          kind: 'Seasonal attraction closure',
-         section: 'Attractions closed for the season',
       },
       seasonalDrinkingFountain: {
          description: 'Compare drinking fountains closed for the season on the Toronto Zoo alerts page with the drinking fountains closed for the season in the app.',
          kind: 'Seasonal drinking fountain closure',
-         section: 'Drinking fountains closed for the season',
       },
       seasonalExhibit: {
          description: 'Close an exhibit for the season when every animal in it is off display for the season, and reopen it when they are not.',
          kind: 'Seasonal exhibit closure',
-         section: 'Exhibits closed for the season',
       },
       temporaryExhibit: {
          description: 'Copy a temporary exhibit closure from the Toronto Zoo alerts page. A notice with no date closes the exhibit for today, and a notice with a date range uses that range.',
@@ -270,17 +259,14 @@ export class CheckStrings {
       seasonalGiftShop: {
          description: 'Compare gift shops closed for the season on the Toronto Zoo website with the gift shops closed for the season in the app.',
          kind: 'Seasonal gift shop closure',
-         section: 'Gift shops closed for the season',
       },
       seasonalOffDisplay: {
          description: 'Compare animals off display for the season on the Toronto Zoo alerts page with the animals off display for the season in the app.',
          kind: 'Seasonal off display',
-         section: 'Animals off display',
       },
       seasonalRestaurant: {
          description: 'Compare restaurants closed for the season on the Toronto Zoo website with the restaurants closed for the season in the app.',
          kind: 'Seasonal restaurant closure',
-         section: 'Restaurants closed for the season',
       },
       temporaryOffDisplay: {
          description: 'Compare animals temporarily off display on the Toronto Zoo alerts page with the animals off display in the app.',
@@ -289,7 +275,6 @@ export class CheckStrings {
       viewingHours: {
          description: 'Copy daily animal viewing hours from featured Toronto Zoo pages and keep them active for a month.',
          kind: 'Animal viewing hours',
-         section: 'Viewing hours',
       },
       zoomobileRoute: {
          description: 'Schedule the current Zoomobile route from the Toronto Zoo ticket page.',
@@ -298,7 +283,6 @@ export class CheckStrings {
       wildEncounter: {
          description: 'Compare scheduled wild encounters with the Toronto Zoo website and each encounter booking calendar.',
          kind: 'Wild encounter schedule',
-         section: 'Encounters',
       },
       zooHours: {
          description: 'Compare zoo hours listed on the Toronto Zoo website with the zoo hours in the app.',
