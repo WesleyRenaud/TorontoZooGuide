@@ -3,7 +3,6 @@ import { test } from 'node:test';
 
 import { ItineraryPathCalculator } from '../../../scripts/map/itineraryPathCalculator.js';
 import { ItineraryPathFragment } from '../../../scripts/map/itineraryPathFragment.js';
-import { ZooMapConstants } from '../../../scripts/shared/zooMapConstants.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { createDomNode } from '../helpers/domNodeMock.mjs';
@@ -60,7 +59,7 @@ test('Test_RenderItineraryPathOverlay_TestExactPath_ExpectLayerInSvg', () => {
    const endX = 2600;
    const endY = 2500;
    const points = [
-      { nodeId: ZooMapConstants.ENTRANCE_WALK_NODE_ID, xPx: startX, yPx: startY },
+      { nodeId: 'v-0001', xPx: startX, yPx: startY },
       { nodeId: 'v-0012', xPx: startX, yPx: startY },
       { nodeId: 'v-0011', xPx: endX, yPx: endY },
    ];

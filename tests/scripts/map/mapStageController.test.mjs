@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { MapStageController } from '../../../scripts/map/mapStageController.js';
-import { ZooMapConstants } from '../../../scripts/shared/zooMapConstants.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+const MAP_WIDTH_PX = 4096;
+const MAP_HEIGHT_PX = 2665;
 const WIDE_CONTAINER_WIDTH = 2000;
 const WIDE_CONTAINER_HEIGHT = 800;
 const NARROW_CONTAINER_WIDTH = 800;
@@ -14,7 +15,19 @@ const NARROW_CONTAINER_HEIGHT = 1200;
 
 
 function _contentAspect() {
-   return ZooMapConstants.ZOO_MAP_WIDTH_PX / ZooMapConstants.ZOO_MAP_HEIGHT_PX;
+   return MAP_WIDTH_PX / MAP_HEIGHT_PX;
+}
+
+
+function _mountZooMap() {
+   const mount = document.createElement('div');
+   const svg = document.createElement('svg');
+
+   mount.id = 'zooMapMount';
+   svg.setAttribute('viewBox', `0 0 ${MAP_WIDTH_PX} ${MAP_HEIGHT_PX}`);
+   mount.appendChild(svg);
+   document.body.appendChild(mount);
+   document.getElementById = (id) => (id === mount.id ? mount : null);
 }
 
 
@@ -56,7 +69,9 @@ function _withReferenceFrame(mapInner, run, { properties = {}, probe = null } = 
    return run();
 }
 
-installDomTestHooks();
+installDomTestHooks({
+   before: _mountZooMap,
+});
 
 
 test('Test_Fit_TestMissingInner_ExpectNull', () => {
@@ -199,8 +214,8 @@ test('Test_CoverRect_TestWiderContainer_ExpectVerticalOverflow', () => {
    const rect = MapStageController.coverRect(
       WIDE_CONTAINER_WIDTH,
       WIDE_CONTAINER_HEIGHT,
-      ZooMapConstants.ZOO_MAP_WIDTH_PX,
-      ZooMapConstants.ZOO_MAP_HEIGHT_PX
+      MAP_WIDTH_PX,
+      MAP_HEIGHT_PX
    );
    const height = WIDE_CONTAINER_WIDTH / _contentAspect();
 
@@ -215,8 +230,8 @@ test('Test_CoverRect_TestNarrowerContainer_ExpectHorizontalOverflow', () => {
    const rect = MapStageController.coverRect(
       NARROW_CONTAINER_WIDTH,
       NARROW_CONTAINER_HEIGHT,
-      ZooMapConstants.ZOO_MAP_WIDTH_PX,
-      ZooMapConstants.ZOO_MAP_HEIGHT_PX
+      MAP_WIDTH_PX,
+      MAP_HEIGHT_PX
    );
    const width = NARROW_CONTAINER_HEIGHT * _contentAspect();
 
@@ -231,8 +246,8 @@ test('Test_CoverRect_TestNonPositive_ExpectNull', () => {
    const rect = MapStageController.coverRect(
       Position.FIRST,
       WIDE_CONTAINER_HEIGHT,
-      ZooMapConstants.ZOO_MAP_WIDTH_PX,
-      ZooMapConstants.ZOO_MAP_HEIGHT_PX
+      MAP_WIDTH_PX,
+      MAP_HEIGHT_PX
    );
 
    assert.equal(rect, null);
@@ -458,8 +473,8 @@ test('Test_Apply_TestResize_ExpectMarkerLayerStays', () => {
    const resized = MapStageController.coverRect(
       NARROW_CONTAINER_WIDTH,
       NARROW_CONTAINER_HEIGHT,
-      ZooMapConstants.ZOO_MAP_WIDTH_PX,
-      ZooMapConstants.ZOO_MAP_HEIGHT_PX
+      MAP_WIDTH_PX,
+      MAP_HEIGHT_PX
    );
 
    mapInner.clientWidth = NARROW_CONTAINER_WIDTH;

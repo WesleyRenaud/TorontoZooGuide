@@ -90,7 +90,7 @@
    --layout-top-bar-height: calc(var(--layout-page-height) * 0.08);
    /* 6% button row plus the 5px of padding from the 100% screen. */
    --layout-nav-height: calc(var(--layout-page-height) * 0.06 + 5px);
-   /* Matches ZooMapConstants and images/map/zoo-map.svg. */
+   /* Matches images/map/zoo-map.svg. */
    --zoo-map-aspect-width: 4096;
    --zoo-map-aspect-height: 2665;
    --map-frame-height: calc(var(--layout-page-height) - var(--layout-top-bar-height) - var(--layout-nav-height));

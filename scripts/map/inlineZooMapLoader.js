@@ -13,6 +13,16 @@ export class InlineZooMapLoader {
       return mount?.querySelector('svg') ?? null;
    }
 
+
+   static mapSize(svg = InlineZooMapLoader.getMountedSvg(InlineZooMapLoader.getZooMapMount())) {
+      const [, , width, height] = svg.getAttribute('viewBox').trim().split(/\s+/).map(Number);
+
+      return {
+         width,
+         height,
+      };
+   }
+
    static configureInlineSvg(svg) {
       svg.setAttribute('width', '100%');
       svg.setAttribute('height', '100%');

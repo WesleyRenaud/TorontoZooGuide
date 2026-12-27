@@ -33,6 +33,16 @@ test('Test_GetZooMapMountAndMountedSvg_TestDom_ExpectNodes', () => {
 
    assert.equal(foundMount, mount);
    assert.equal(foundSvg, svg);
+   assert.equal(InlineZooMapLoader.getMountedSvg(null), null);
+});
+
+
+test('Test_MapSize_TestViewBox_ExpectWidthAndHeight', () => {
+   const svg = document.createElement('svg');
+
+   svg.setAttribute('viewBox', '0 0 4096 2665');
+
+   assert.deepEqual(InlineZooMapLoader.mapSize(svg), { width: 4096, height: 2665 });
 });
 
 

@@ -1,8 +1,8 @@
+import { InlineZooMapLoader } from './inlineZooMapLoader.js';
 import { ItineraryPathCalculator } from './itineraryPathCalculator.js';
 import { ItineraryPathConstants } from './itineraryPathConstants.js';
 import { ItineraryPathRenderer } from './itineraryPathRenderer.js';
 import { SvgConstants } from '../shared/svgConstants.js';
-import { ZooMapConstants } from '../shared/zooMapConstants.js';
 
 export class ItineraryPathOverlayRenderer {
    static SVG_NS = SvgConstants.SVG_NS;
@@ -30,9 +30,11 @@ export class ItineraryPathOverlayRenderer {
       }
 
       if (Number.isFinite(point.x) && Number.isFinite(point.y)) {
+         const size = InlineZooMapLoader.mapSize(ItineraryPathOverlayRenderer.getSvgRoot());
+
          return {
-            x: point.x / 100 * ZooMapConstants.ZOO_MAP_WIDTH_PX,
-            y: point.y / 100 * ZooMapConstants.ZOO_MAP_HEIGHT_PX,
+            x: point.x / 100 * size.width,
+            y: point.y / 100 * size.height,
          };
       }
 

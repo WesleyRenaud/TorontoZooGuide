@@ -4,10 +4,13 @@ import test from 'node:test';
 import { ItineraryPathCalculator } from '../../../scripts/map/itineraryPathCalculator.js';
 import { ItineraryPathOverlayRenderer } from '../../../scripts/map/itineraryPathOverlayRenderer.js';
 import { ItineraryPathRenderer } from '../../../scripts/map/itineraryPathRenderer.js';
-import { ZooMapConstants } from '../../../scripts/shared/zooMapConstants.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
+
+
+const MAP_WIDTH_PX = 4096;
+const MAP_HEIGHT_PX = 2665;
 
 
 function _installCreateElementNS() {
@@ -17,6 +20,23 @@ function _installCreateElementNS() {
       return node;
    };
 }
+
+
+function _mountZooMap() {
+   const mount = document.createElement('div');
+   const svg = document.createElement('svg');
+   const previousQuerySelector = document.querySelector.bind(document);
+
+   mount.id = 'zooMapMount';
+   svg.setAttribute('viewBox', `0 0 ${MAP_WIDTH_PX} ${MAP_HEIGHT_PX}`);
+   mount.appendChild(svg);
+   document.body.appendChild(mount);
+   document.getElementById = (id) => (id === mount.id ? mount : null);
+   document.querySelector = (selector) => (
+      selector === '#zooMapMount svg' ? svg : previousQuerySelector(selector)
+   );
+}
+
 
 installDomTestHooks({ before: _installCreateElementNS });
 
@@ -42,11 +62,13 @@ test('Test_PointToMapPx_TestPercent_ExpectMapped', () => {
    const x = 50;
    const y = 25;
 
+   _mountZooMap();
+
    const point = ItineraryPathOverlayRenderer.pointToMapPx({ x, y });
 
    assert.deepEqual(point, {
-      x: x / 100 * ZooMapConstants.ZOO_MAP_WIDTH_PX,
-      y: y / 100 * ZooMapConstants.ZOO_MAP_HEIGHT_PX,
+      x: x / 100 * MAP_WIDTH_PX,
+      y: y / 100 * MAP_HEIGHT_PX,
    });
 });
 
