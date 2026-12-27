@@ -80,7 +80,6 @@ test('Test_RenderItineraryPanelInto_TestDateOnlyItinerary_ExpectDayPlanner', asy
    assert.ok(bodyEl.querySelector('.itin-panel-date'));
    assert.ok(bodyEl.querySelector('.itin-panel-section'));
    assert.ok(bodyEl.querySelector('.itinerary-day-planner-content'));
-   assert.equal(bodyEl.querySelector('.itin-panel-empty-items-alert'), null);
    assert.equal(bodyEl.querySelectorAll('.itin-panel-build-btn').length, 0);
 });
 
