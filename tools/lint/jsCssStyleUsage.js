@@ -24,11 +24,14 @@ export class JsCssStyleUsage {
    ];
 
    static VENDOR_CLASSES = [
+      'animate',
       'cur-month',
       'cur-year',
       'nextMonthDay',
       'numInputWrapper',
       'prevMonthDay',
+      'selected',
+      'today',
    ];
 
    static DYNAMIC_CLASS_PREFIXES = [

@@ -967,8 +967,6 @@ body > .console-operations-page {
    SIDE DECORATION IMAGES
 ============================================================ */
 
-.home-page main img.side-image.left,
-.home-page main img.side-image.right,
 .console-operations-page main img.side-image.right {
    flex: 0 0 var(--side-column-width);
    width: var(--side-column-width);
@@ -2509,11 +2507,6 @@ html.animals-page body {
    stroke-width: 2;
    stroke-linecap: round;
    stroke-linejoin: round;
-}
-
-.off-display-closed-text strong {
-   font-weight: 1000;
-   text-decoration: underline;
 }
 
 .off-display-closed-text {
@@ -5741,14 +5734,6 @@ html.animals-page body {
    white-space: normal;
    overflow-wrap: anywhere;
    word-break: break-word;
-}
-
-/* ============================================================
-   CONSOLE OPERATIONS PAGE
-============================================================ */
-
-.console-operations-page nav {
-   display: none !important;
 }
 
 /* ============================================================
