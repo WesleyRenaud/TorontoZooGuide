@@ -113,22 +113,14 @@
 
    /* ── Spacing ── */
    --space-3: 4.75px;
-   --space-5: 8px;
-   --space-6: 16px;
 
    /* ── Radius ── */
-   --radius-sm: 2px;
    --radius-md: 2.5px;
    --radius-lg: 3.25px;
-   --radius-xl: 4.5px;
-   --radius-pill: 249.75px;
-   --radius-circle: 50%;
 
    /* ── Shadows ── */
-   --shadow-sm: 0 1px 2.5px #0000002e;
    --shadow-md: 0 1.5px 3.5px #0000002e;
    --shadow-lg: 0 2px 5px #00000047;
-   --shadow-xl: 0 3px 7px #00000059;
 
    /* ── Focus ring (keyboard :focus-visible) ──
       A 2px white inner halo and a 2px brand-text-green outer ring.

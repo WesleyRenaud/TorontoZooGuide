@@ -18,6 +18,7 @@ export class LintStrings {
          foundUnusedClasses: '\nFound {count} unused class(es). Delete them; tests should not keep production classes alive.',
          foundUnusedMethods: '\nFound {count} unused method(s). Delete them; tests should not keep production methods alive.',
          foundUnusedJsMethods: '\nFound {count} unused method(s). Delete them; tests should reset state through public fields or setters.',
+         foundUnusedCss: '\nFound {count} unused CSS style(s). Delete them; tests should not keep production styles alive.',
          oneClassNone: '{path}: expected exactly one class named {expected}, found none',
          oneClassMany: '{path}: expected exactly one class, found {count}: {names}',
          classNameMismatch: '{path}: class {name} must match file name {expected}',
