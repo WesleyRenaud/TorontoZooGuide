@@ -969,7 +969,6 @@ body > .console-operations-page {
 
 .home-page main img.side-image.left,
 .home-page main img.side-image.right,
-.console-operations-page main img.side-image.left,
 .console-operations-page main img.side-image.right {
    flex: 0 0 var(--side-column-width);
    width: var(--side-column-width);
