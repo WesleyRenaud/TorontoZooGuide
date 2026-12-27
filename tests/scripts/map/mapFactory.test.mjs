@@ -15,7 +15,26 @@ import { AppConfig } from '../../../scripts/config/appConfig.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
-installDomTestHooks();
+
+const MAP_WIDTH_PX = 4096;
+const MAP_HEIGHT_PX = 2665;
+
+
+function _mountZooMap() {
+   const mount = document.createElement('div');
+   const svg = document.createElement('svg');
+
+   mount.id = 'zooMapMount';
+   svg.setAttribute('viewBox', `0 0 ${MAP_WIDTH_PX} ${MAP_HEIGHT_PX}`);
+   mount.appendChild(svg);
+   document.body.appendChild(mount);
+   document.getElementById = (id) => (id === mount.id ? mount : null);
+}
+
+
+installDomTestHooks({
+   before: _mountZooMap,
+});
 
 
 test('Test_CreateMapRuntime_TestMissingElements_ExpectNull', () => {

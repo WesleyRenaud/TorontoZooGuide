@@ -1,4 +1,4 @@
-import { ZooMapConstants } from '../shared/zooMapConstants.js';
+import { InlineZooMapLoader } from './inlineZooMapLoader.js';
 
 export class MapStageController {
    static STAGE_ID = 'mapStage';
@@ -74,11 +74,13 @@ export class MapStageController {
    }
 
    static frameFor(mapInner) {
+      const size = InlineZooMapLoader.mapSize();
+
       return MapStageController.coverRect(
          mapInner?.clientWidth,
          mapInner?.clientHeight,
-         ZooMapConstants.ZOO_MAP_WIDTH_PX,
-         ZooMapConstants.ZOO_MAP_HEIGHT_PX
+         size.width,
+         size.height
       );
    }
 
@@ -138,11 +140,12 @@ export class MapStageController {
    }
 
    static markerLayerFrame(containerWidth, containerHeight) {
+      const size = InlineZooMapLoader.mapSize();
       const rect = MapStageController.coverRect(
          containerWidth,
          containerHeight,
-         ZooMapConstants.ZOO_MAP_WIDTH_PX,
-         ZooMapConstants.ZOO_MAP_HEIGHT_PX
+         size.width,
+         size.height
       );
 
       if (!rect) {
