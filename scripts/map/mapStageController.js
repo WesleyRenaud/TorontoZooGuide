@@ -59,7 +59,7 @@ export class MapStageController {
 
          return {
             start: 0,
-            size: containerSize,
+            size: containerSize + MapStageController.COVER_SLACK_PX,
          };
       };
       const width = fittedAxis(rect.width - containerWidth, rect.left, rect.width, containerWidth);
