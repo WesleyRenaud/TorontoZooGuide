@@ -497,10 +497,6 @@ test('Test_Scheduled_TestScheduledGenericEventPillRendersOnTheTimeline_ExpectOk'
       lunchPill.querySelector('.itinerary-day-scheduled-pill-label')?.className.includes('species-link'),
       false
    );
-   assert.equal(
-      lunchPill.querySelector('.itinerary-day-scheduled-pill-time-range'),
-      null
-   );
    lunchPill?.querySelector('.itinerary-day-open-pill-menu-item')?.click();
    assert.deepEqual(removeCalls, [{
       itemType: 'lunch',

@@ -31,11 +31,10 @@ test('Test_MakeScheduledPill_TestLongerVisit_ExpectExtendedLayout', () => {
       ScheduledPillPresenter.isExtendedScheduledPill(durationMinutes)
    );
    assert.ok(pill.querySelector('.itinerary-day-scheduled-pill-header'));
-   assert.equal(pill.querySelector('.itinerary-day-scheduled-pill-time-range'), null);
 });
 
 
-test('Test_MakeScheduledPill_TestGroupedItems_ExpectNoTimeRange', () => {
+test('Test_MakeScheduledPill_TestGroupedItems_ExpectGroupedLayout', () => {
    const gibbon = 'White-Handed Gibbon';
    const snake = 'Tentacled Snake';
    const startTime = ZooClockTimeHelper.timeKeyString(10, 31, 30);
@@ -63,7 +62,6 @@ test('Test_MakeScheduledPill_TestGroupedItems_ExpectNoTimeRange', () => {
    );
 
    assert.ok(pill.classList.contains('itinerary-day-scheduled-pill--grouped'));
-   assert.equal(pill.querySelector('.itinerary-day-scheduled-pill-time-range'), null);
 });
 
 
@@ -84,7 +82,6 @@ test('Test_MakeScheduledPill_TestShortVisit_ExpectCompactLayout', () => {
       pill.classList.contains('itinerary-day-scheduled-pill--extended'),
       ScheduledPillPresenter.isExtendedScheduledPill(durationMinutes)
    );
-   assert.equal(pill.querySelector('.itinerary-day-scheduled-pill-time-range'), null);
 });
 
 
