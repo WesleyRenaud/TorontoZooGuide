@@ -15,6 +15,7 @@ let _parent = null;
 let _mapInner = null;
 let _zoomCalls = [];
 let _touchActions = [];
+let _scale = 1;
 let _mediaListeners = [];
 let _originalPanzoom = null;
 let _originalMatchMedia = null;
@@ -25,6 +26,7 @@ beforeEach(() => {
    _stackedMatches = false;
    _zoomCalls = [];
    _touchActions = [];
+   _scale = 1;
    _mediaListeners = [];
    _parent = document.createElement('div');
    _mapInner = document.createElement('div');
@@ -41,7 +43,7 @@ beforeEach(() => {
    globalThis.Panzoom = () => ({
       zoomWithWheel: () => { _zoomCalls.push(true); },
       setOptions: (options) => { _touchActions.push(options.touchAction); },
-      getScale: () => 1,
+      getScale: () => _scale,
    });
 });
 
@@ -118,6 +120,53 @@ test('Test_CreatePanzoom_TestLayoutChange_ExpectTouchActionSynced', () => {
       PanzoomAdapter.DEFAULT_TOUCH_ACTION,
       PanzoomAdapter.STACKED_TOUCH_ACTION,
    ]);
+});
+
+
+test('Test_CreatePanzoom_TestStackedZoomedIn_ExpectTouchPanInEveryDirection', () => {
+   _stackedMatches = true;
+
+   PanzoomAdapter.createPanzoom(_mapInner, { contain: AppConfig.DEFAULT_MAP_CONTAIN });
+   _scale = 2;
+   _mapInner.listeners.panzoomzoom();
+
+   assert.equal(_touchActions.at(-1), PanzoomAdapter.DEFAULT_TOUCH_ACTION);
+});
+
+
+test('Test_CreatePanzoom_TestStackedReset_ExpectVerticalTouchScrollAllowed', () => {
+   _stackedMatches = true;
+
+   PanzoomAdapter.createPanzoom(_mapInner, { contain: AppConfig.DEFAULT_MAP_CONTAIN });
+   _scale = 2;
+   _mapInner.listeners.panzoomzoom();
+   _scale = 1;
+   _mapInner.listeners.panzoomreset();
+
+   assert.equal(_touchActions.at(-1), PanzoomAdapter.STACKED_TOUCH_ACTION);
+});
+
+
+test('Test_CreatePanzoom_TestStackedZoomedBackOut_ExpectVerticalTouchScrollAllowed', () => {
+   _stackedMatches = true;
+
+   PanzoomAdapter.createPanzoom(_mapInner, { contain: AppConfig.DEFAULT_MAP_CONTAIN });
+   _scale = 2;
+   _mapInner.listeners.panzoomzoom();
+   _scale = 1;
+   _mapInner.listeners.panzoomzoom();
+
+   assert.equal(_touchActions.at(-1), PanzoomAdapter.STACKED_TOUCH_ACTION);
+});
+
+
+test('Test_CreatePanzoom_TestLayoutChangeWhileZoomedIn_ExpectTouchPanInEveryDirection', () => {
+   PanzoomAdapter.createPanzoom(_mapInner, { contain: AppConfig.DEFAULT_MAP_CONTAIN });
+   _scale = 2;
+   _stackedMatches = true;
+   _mediaListeners[0]();
+
+   assert.equal(_touchActions.at(-1), PanzoomAdapter.DEFAULT_TOUCH_ACTION);
 });
 
 

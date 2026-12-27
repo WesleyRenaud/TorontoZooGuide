@@ -89,7 +89,7 @@ test('Test_Fit_TestWideContainer_ExpectSlackOnHeight', () => {
    const height = WIDE_CONTAINER_WIDTH / _contentAspect();
 
    assert.equal(fit.left, Position.FIRST);
-   assert.equal(fit.width, WIDE_CONTAINER_WIDTH);
+   assert.equal(fit.width, WIDE_CONTAINER_WIDTH + MapStageController.COVER_SLACK_PX);
    assert.equal(fit.top, (WIDE_CONTAINER_HEIGHT - height) / 2);
    assert.equal(fit.height, height + MapStageController.COVER_SLACK_PX);
 });
@@ -108,8 +108,8 @@ test('Test_Fit_TestFractionalFrame_ExpectBorderBox', () => {
 
    assert.equal(fit.left, Position.FIRST);
    assert.equal(fit.top, Position.FIRST);
-   assert.equal(fit.width, 1419.84375);
-   assert.equal(fit.height, 923.8046875);
+   assert.equal(fit.width, 1419.84375 + MapStageController.COVER_SLACK_PX);
+   assert.equal(fit.height, 923.8046875 + MapStageController.COVER_SLACK_PX);
 });
 
 
@@ -322,7 +322,7 @@ test('Test_Mount_TestPrepend_ExpectCoverSizedStage', () => {
    assert.equal(stage.id, MapStageController.STAGE_ID);
    assert.equal(mapInner.children.at(Position.FIRST), stage);
    assert.equal(zooMapMount.parentElement, stage);
-   assert.equal(stage.style.width, `${WIDE_CONTAINER_WIDTH}px`);
+   assert.equal(stage.style.width, `${WIDE_CONTAINER_WIDTH + MapStageController.COVER_SLACK_PX}px`);
    assert.equal(stage.style.height, `${height + MapStageController.COVER_SLACK_PX}px`);
    assert.equal(stage.style.left, `${Position.FIRST}px`);
    assert.equal(stage.style.top, `${Position.FIRST}px`);
@@ -353,7 +353,7 @@ test('Test_Mount_TestExistingStage_ExpectReuse', () => {
    const width = NARROW_CONTAINER_HEIGHT * _contentAspect();
 
    assert.equal(secondStage, firstStage);
-   assert.equal(secondStage.style.height, `${NARROW_CONTAINER_HEIGHT}px`);
+   assert.equal(secondStage.style.height, `${NARROW_CONTAINER_HEIGHT + MapStageController.COVER_SLACK_PX}px`);
    assert.equal(secondStage.style.top, `${Position.FIRST}px`);
    assert.equal(secondStage.style.left, `${Position.FIRST}px`);
    assert.equal(secondStage.style.width, `${width + MapStageController.COVER_SLACK_PX}px`);
@@ -372,7 +372,7 @@ test('Test_Mount_TestWithoutPrepend_ExpectAppended', () => {
    const stage = MapStageController.mount(mapInner);
 
    assert.equal(mapInner.children.at(Position.LAST), stage);
-   assert.equal(stage.style.width, `${WIDE_CONTAINER_WIDTH}px`);
+   assert.equal(stage.style.width, `${WIDE_CONTAINER_WIDTH + MapStageController.COVER_SLACK_PX}px`);
 });
 
 
@@ -385,7 +385,7 @@ test('Test_Apply_TestNoMarkerLayer_ExpectStageSize', () => {
 
    const rect = MapStageController.apply(stage, mapInner);
 
-   assert.equal(rect.width, WIDE_CONTAINER_WIDTH);
+   assert.equal(rect.width, WIDE_CONTAINER_WIDTH + MapStageController.COVER_SLACK_PX);
    assert.equal(stage.querySelector(`#${MapStageController.MARKER_LAYER_ID}`), null);
 });
 
@@ -516,7 +516,7 @@ test('Test_Mount_TestOnFrame_ExpectRect', () => {
    });
    const height = WIDE_CONTAINER_WIDTH / _contentAspect();
 
-   assert.equal(frames.at(Position.FIRST).width, WIDE_CONTAINER_WIDTH);
+   assert.equal(frames.at(Position.FIRST).width, WIDE_CONTAINER_WIDTH + MapStageController.COVER_SLACK_PX);
    assert.equal(frames.at(Position.FIRST).height, height + MapStageController.COVER_SLACK_PX);
    assert.equal(frames.at(Position.FIRST).top, (WIDE_CONTAINER_HEIGHT - height) / 2);
 });

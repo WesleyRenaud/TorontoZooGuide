@@ -37,7 +37,7 @@ export class PanzoomAdapter {
    }
 
    static syncTouchAction(panzoom) {
-      if (PanzoomAdapter.isStackedLayout()) {
+      if (PanzoomAdapter.isStackedLayout() && panzoom.getScale() === 1) {
          panzoom.setOptions({ touchAction: PanzoomAdapter.STACKED_TOUCH_ACTION });
          return;
       }
@@ -58,6 +58,12 @@ export class PanzoomAdapter {
 
       PanzoomAdapter.syncTouchAction(panzoom);
       window.matchMedia(PanzoomAdapter.STACKED_LAYOUT_QUERY).addEventListener('change', () => {
+         PanzoomAdapter.syncTouchAction(panzoom);
+      });
+      mapInner.addEventListener('panzoomzoom', () => {
+         PanzoomAdapter.syncTouchAction(panzoom);
+      });
+      mapInner.addEventListener('panzoomreset', () => {
          PanzoomAdapter.syncTouchAction(panzoom);
       });
 
