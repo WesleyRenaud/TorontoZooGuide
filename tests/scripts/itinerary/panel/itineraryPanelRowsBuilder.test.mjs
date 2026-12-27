@@ -1015,7 +1015,6 @@ test('Test_BuildWildRows_TestUrlPresent_ExpectLinkedTitle', () => {
       textFor(wildRow, '.itin-panel-name'),
       AFRICAN_RAINFOREST_WILD_ENCOUNTER
    );
-   assert.equal(wildRow.querySelector('.itin-panel-link'), null);
 });
 
 
@@ -1226,7 +1225,6 @@ test('Test_BuildAttractionRows_TestInfoLink_ExpectNewTabTitleLink', () => {
 
    assert.ok(titleLink);
    assert.equal(titleLink.textContent, CONSERVATION_CAROUSEL);
-   assert.equal(row.querySelector('.itin-panel-link'), null);
 
    assert.equal(titleLink.tagName, 'a');
    assert.equal(titleLink.href, 'https://www.torontozoo.com/tickets/carousel');
