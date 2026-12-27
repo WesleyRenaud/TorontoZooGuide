@@ -78,14 +78,8 @@ export class GuestStatusStrings {
          guardiansTalkFullyCoveredByBlocker: (
             'Guardians talk interval is fully covered by a scheduled blocker.'
          ),
-         guardiansTalkUnexpectedBlockerOverlap: (
-            'Guardians talk interval overlaps a blocker in an unexpected way.'
-         ),
          guardiansTalkNoRemainingTimeAfterTrimming: (
             'Guardians talk has no remaining time after trimming.'
-         ),
-         wildEncounterRowMissingStartTime: (
-            'Wild encounter row {wildEncounter} is missing a start time.'
          ),
       },
       visitDaySchedule: {

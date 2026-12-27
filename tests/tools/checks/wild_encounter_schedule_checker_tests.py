@@ -517,7 +517,6 @@ def Test_CheckSchedules_TestBookableWindowLonger_ExpectWindowViolation(
    assert CheckReport.text( 'checks.setScheduleFrom' ) in output
    assert NOVEMBER_2_2026_THROUGH_NOVEMBER_6_2026 in output
    assert f'{ CheckReport.text( "format.bulletItem" ) }{ CLOCK } Sun, Mon, Tue, Wed, Thu, Fri, Sat' in output
-   assert CheckReport.text( 'checks.bookableDatesNotInApp' ) not in output
    assert _schedule_end( database, GIRAFFE ) == DATE_2026_11_06
    html = _email( output, result )
    assert CheckReport.text( 'checks.setScheduleFrom' ) in html
@@ -545,7 +544,6 @@ def Test_CheckSchedules_TestAppWindowLonger_ExpectWindowViolation(
    assert CheckReport.text( 'checks.setScheduleFor' ) in output
    assert f'Set the schedule for { DateValues.display_date_string( date( 2026, 11, 2 ) ) }.' in output
    assert f'{ CheckReport.text( "format.bulletItem" ) }{ CLOCK } Sun, Mon, Tue, Wed, Thu, Fri, Sat' in output
-   assert CheckReport.text( 'checks.appDatesNotBookable' ) not in output
    assert _schedule_end( database, GIRAFFE ) == DateValues.date_key_string( date( 2026, 11, 2 ) )
    html = _email( output, result )
    assert CheckReport.text( 'checks.setScheduleFor' ) in html

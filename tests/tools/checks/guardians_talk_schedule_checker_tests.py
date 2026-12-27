@@ -774,8 +774,6 @@ def Test_CheckSchedules_TestWebsiteWindowLonger_ExpectWindowFixed(
    assert CheckReport.text( 'checks.setScheduleFrom' ) in output
    assert f'{ DateValues.display_date_string( date( 2026, 11, 5 ) ) } through { DateValues.display_date_string( date( 2026, 11, 12 ) ) }.' in output
    assert f'{ CheckReport.text( "format.bulletItem" ) }{ CLOCK } Thu' in output
-   assert CheckReport.text( 'checks.websiteDatesNotInApp' ) not in output
-   assert CheckReport.text( 'checks.appDatesNotOnWebsite' ) not in output
    assert _schedule_end( database, TALK ) == NEXT_THURSDAY.isoformat()
    html = _email( output, result )
    assert CheckEmailRenderer.image_src( photo ) in html
@@ -815,8 +813,6 @@ def Test_CheckSchedules_TestAppWindowLonger_ExpectWindowFixed(
    assert SET_THE_SCHEDULE_FOR_NOVEMBER_5_2026 in output
    assert f'{ CheckReport.text( "format.bulletItem" ) }{ CLOCK } Thu' in output
    assert AFTER_WINDOW.isoformat() not in output
-   assert CheckReport.text( 'checks.appDatesNotOnWebsite' ) not in output
-   assert CheckReport.text( 'checks.websiteDatesNotInApp' ) not in output
    assert _schedule_end( database, TALK ) == THURSDAY.isoformat()
    html = _email( output, result )
    assert CheckReport.text( 'checks.setScheduleFor' ) in html

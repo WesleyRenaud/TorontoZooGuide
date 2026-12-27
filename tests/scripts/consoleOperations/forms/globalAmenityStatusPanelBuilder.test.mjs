@@ -96,7 +96,7 @@ test('Test_CreatePanel_TestClosedConfig_ExpectDateRangeAndMessage', () => {
    const idPrefix = 'drinkingFountainsClosed';
    const endHelpText = Strings.help.continueUntilReopened(DRINKING_FOUNTAINS);
    const messageLabel = Strings.labels.closedMessage;
-   const messagePlaceholder = Strings.textareas.drinkingFountainsClosedMessage;
+   const messagePlaceholder = Strings.textareas.drinkingFountainsClosedForSeasonReason;
    const submitId = 'submitDrinkingFountainsClosed';
    const statusId = 'drinkingFountainsClosedStatus';
 

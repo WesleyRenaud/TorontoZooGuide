@@ -23,7 +23,6 @@ export class ConsoleStrings {
          `Leave blank to keep the ${entityName} closed until it is manually `
          + 'reopened (no last day).'
       ),
-      keepCurrentEndDate: 'Leave blank to keep the current stop date.',
       closureUpdateDates: (
          'The animal stays off display for the dates of this update.'
       ),
@@ -41,10 +40,6 @@ export class ConsoleStrings {
       keepScheduleUntilChanged: (
          'Leave blank to keep this schedule active with no last day.'
       ),
-      endSingleWildEncounterScheduleTime: (
-         'Leave blank to stop offering all times for this encounter on the '
-         + 'selected date (that date is not offered).'
-      ),
       endScheduleTimes: (
          'Select one or more scheduled times to end.'
       ),
@@ -55,7 +50,6 @@ export class ConsoleStrings {
       encounterScheduleRows: 'Add each encounter time with the days it runs.',
       talkScheduleRows: 'Add each talk time with the days it runs.',
       removeEncounterScheduleRow: 'Remove this scheduled time',
-      removeScheduledTime: time => `Remove ${time}`,
       keepUpdateActiveWithoutEndDate: (
          'Leave blank to keep the update active with no stop date.'
       ),
@@ -88,24 +82,20 @@ export class ConsoleStrings {
       weekdayStartTime: 'Select a weekday start time',
       weekendHolidayEndTime: 'Select a weekend/holiday end time',
       weekendHolidayStartTime: 'Select a weekend/holiday start time',
-      endDate: 'Select an end date',
       lastDay: 'Select the last day this applies',
       lastDayOfSchedule: 'Select the last day of this schedule',
       noLongerAppliesOn: 'Select the first day this no longer applies',
       stopsBeingOfferedOn: 'Select the first day this is not offered',
-      encounterTimes: 'Select encounter times',
       selectWildEncounterFirst: 'Select a wild encounter first',
       selectDateFirst: 'Select a date first',
       exhibit: 'Select an exhibit',
       giftShop: 'Select a gift shop',
-      keepCurrentType: 'Keep current type',
       location: 'Select a location',
       newEndDate: 'Select a new stop date',
       option: 'Select an option',
       restaurant: 'Select a restaurant',
       restroom: 'Select a restroom',
       restroomAlertExample: 'Example: Women\'s restroom is temporarily unavailable',
-      scheduledTime: label => `Select ${label} time`,
       speciesSearch: 'Search for a species',
       startDate: 'Select a start date',
       talk: 'Select a talk',
@@ -114,7 +104,6 @@ export class ConsoleStrings {
       type: 'Select a type',
       closureUpdate: 'No closure update',
       update: 'Select an update',
-      viewingScope: 'Select viewing scope',
       wildEncounter: 'Select a Wild Encounter',
       transportation: 'Select a transportation',
       transportationStation: 'Select a transportation station',
@@ -124,7 +113,6 @@ export class ConsoleStrings {
       closedMessage: entityName => `Enter the message shown when the ${entityName} is closed`,
       closureMessage: 'Enter the closure message shown to guests',
       currentDescription: 'Leave blank to keep the current description',
-      drinkingFountainsClosedMessage: 'Optional message shown while drinking fountains are closed',
       drinkingFountainsClosedForSeasonReason: 'Enter the reason the drinking fountains are closed for the season',
       eventDescription: 'Enter the event description shown to guests',
       eventLinkExample: 'https://www.torontozoo.com/...',
@@ -355,7 +343,6 @@ export class ConsoleStrings {
       endDateBeforeStartDate: 'End date cannot be before the start date.',
       entityRequired: entityLabel => `${entityLabel} is required.`,
       oneDay: 'At least one day must be selected.',
-      oneChange: 'Enter at least one change.',
       weeklyAvailability: 'At least one day or holidays must be selected.',
       attractionHoursTimesRequired: (
          'Weekday and weekend/holiday start and end times are required.'
@@ -365,12 +352,6 @@ export class ConsoleStrings {
       ),
       attractionHoursWeekendHolidayOrder: (
          'Weekend/holiday start time must be before weekend/holiday end time.'
-      ),
-      attractionHoursWeekdayBounds: (
-         'Weekday hours must fall within regular zoo hours.'
-      ),
-      attractionHoursWeekendHolidayBounds: (
-         'Weekend/holiday hours must fall within regular zoo hours.'
       ),
    };
 }

@@ -715,7 +715,6 @@ def Test_RenderHtml_TestFixedAndCatalogueMiss_ExpectGreenFixAndDangerMiss() -> N
 def Test_RenderHtml_TestIssues_ExpectStyledDetails() -> None:
    html = CheckEmailRenderer.render_html( CLEAR_REPORT, 1 )
 
-   assert CheckReport.text( 'checks.status.allClear' ) not in html
    assert CheckReport.text( 'checks.appOnly' ) not in html
    assert CheckReportParser.format_detected( 1, 0 ) in html
    assert CheckReportParser.format_fixed_count( 0 ) not in html
