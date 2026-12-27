@@ -74,7 +74,7 @@ export class MapStrings {
          more: 'More likely on display',
          offDisplayForSeason: 'Off display for the season',
       },
-      searchAnimals: 'Search animals',
+      searchLabel: 'Search map',
       events: {
          title: 'Events',
       },
