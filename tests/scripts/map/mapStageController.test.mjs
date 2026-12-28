@@ -401,9 +401,13 @@ test('Test_Apply_TestMissingContainer_ExpectUnset', () => {
 
 test('Test_SyncPan_TestScaleOne_ExpectCentered', () => {
    const pans = [];
+   const optionUpdates = [];
    const rect = { left: -40, top: 0 };
 
    MapStageController.syncPan({
+      setOptions: (options) => {
+         optionUpdates.push(options);
+      },
       getScale: () => 1,
       pan: (x, y, options) => {
          pans.push({ x, y, options });
@@ -413,23 +417,30 @@ test('Test_SyncPan_TestScaleOne_ExpectCentered', () => {
    assert.equal(pans.at(Position.FIRST).x, rect.left);
    assert.equal(pans.at(Position.FIRST).y, rect.top);
    assert.equal(pans.at(Position.FIRST).options.animate, false);
+   assert.deepEqual(optionUpdates, [{ startX: rect.left, startY: rect.top }]);
 });
 
 
 test('Test_SyncPan_TestZoomed_ExpectCurrentPan', () => {
    const pans = [];
+   const optionUpdates = [];
    const currentPan = { x: 5, y: -8 };
+   const rect = { left: -40, top: 0 };
 
    MapStageController.syncPan({
+      setOptions: (options) => {
+         optionUpdates.push(options);
+      },
       getScale: () => 2,
       getPan: () => currentPan,
       pan: (x, y) => {
          pans.push({ x, y });
       },
-   }, { left: -40, top: 0 });
+   }, rect);
 
    assert.equal(pans.at(Position.FIRST).x, currentPan.x);
    assert.equal(pans.at(Position.FIRST).y, currentPan.y);
+   assert.deepEqual(optionUpdates, [{ startX: rect.left, startY: rect.top }]);
 });
 
 

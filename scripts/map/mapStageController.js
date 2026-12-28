@@ -198,6 +198,8 @@ export class MapStageController {
    }
 
    static syncPan(panzoom, rect) {
+      panzoom.setOptions({ startX: rect.left, startY: rect.top });
+
       if (panzoom.getScale() === 1) {
          panzoom.pan(rect.left, rect.top, { animate: false });
          return;
