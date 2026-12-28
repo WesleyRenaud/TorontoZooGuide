@@ -1198,7 +1198,13 @@ body > .console-operations-page {
    cursor: pointer;
 }
 
-.map-view-controls button:hover {
+@media (hover: hover) {
+   .map-view-controls button:hover {
+      background: var(--color-surface-panel);
+   }
+}
+
+.map-view-controls button:active {
    background: var(--color-surface-panel);
 }
 
