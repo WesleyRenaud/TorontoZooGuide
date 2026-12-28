@@ -95,21 +95,22 @@ test('Test_Fit_TestWideContainer_ExpectSlackOnHeight', () => {
 });
 
 
-test('Test_Fit_TestFractionalFrame_ExpectBorderBox', () => {
+test('Test_Fit_TestCssZoomedFrame_ExpectClientSize', () => {
+   const zoom = 1920 / 1512;
    const mapInner = {
-      clientWidth: 1420,
-      clientHeight: 924,
+      clientWidth: 1062,
+      clientHeight: 691,
       getBoundingClientRect: () => ({
-         width: 1419.84375,
-         height: 923.8046875,
+         width: 1061.625 * zoom,
+         height: 690.75 * zoom,
       }),
    };
    const fit = MapStageController.fit(mapInner);
 
    assert.equal(fit.left, Position.FIRST);
    assert.equal(fit.top, Position.FIRST);
-   assert.equal(fit.width, 1419.84375 + MapStageController.COVER_SLACK_PX);
-   assert.equal(fit.height, 923.8046875 + MapStageController.COVER_SLACK_PX);
+   assert.equal(fit.width, mapInner.clientWidth + MapStageController.COVER_SLACK_PX);
+   assert.equal(fit.height, mapInner.clientHeight + MapStageController.COVER_SLACK_PX);
 });
 
 
