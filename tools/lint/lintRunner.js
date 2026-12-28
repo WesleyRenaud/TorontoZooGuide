@@ -26,6 +26,7 @@ export class LintRunner {
       ['python3', '-m', 'tools.lint.python_one_class_per_file'],
       ['python3', '-m', 'tools.lint.python_no_unused_methods'],
       ['python3', '-m', 'tools.lint.python_no_unused_classes'],
+      ['python3', '-m', 'tools.lint.python_no_unused_constants'],
       ['python3', '-m', 'tools.lint.python_namespace_style'],
       ['python3', '-m', 'tools.lint.python_unit_test_style'],
       ['python3', '-m', 'tools.lint.json_seed_style'],
