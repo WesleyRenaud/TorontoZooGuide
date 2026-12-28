@@ -50,11 +50,13 @@ export class MapRuntimeFactory {
    static createMapTooltip({
       tooltipEl,
       speciesOverlay,
+      hover,
    } = {}) {
       return TooltipController.createTooltipController({
          tooltipEl,
          onAnimalCardClick: MapRuntimeFactory.createAnimalCardClickHandler(speciesOverlay),
          isKeyboardSuspended: () => Boolean(speciesOverlay?.isOpen?.()),
+         hover,
          ...MapRuntimeFactory.createMapBannerSet(),
       });
    }
