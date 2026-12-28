@@ -17,7 +17,6 @@ from api.itinerary.scheduling.bulk.loop_schedule_stop import LoopScheduleStop
 from api.shared.calendar_dates import DateValues
 from api.shared.enums import Position, ScheduleItemKind
 from api.walk_graph.domain.master_route_loop import MasterRouteLoop
-from api.walk_graph.domain.master_route_loop import ONE_WAY_LOOP_TRAVERSAL
 from api.walk_graph.domain.viewing_spot_reference import ViewingSpotReference
 from api.walk_graph.master_route_provider import MasterRouteProvider
 
@@ -478,7 +477,7 @@ def Test_ViewingSpotIndexForStop_TestDuplicateMatchingIndexes_ExpectMinimum(
    duplicate_loop = MasterRouteLoop(
       loop_id='duplicate_loop',
       name='Duplicate Loop',
-      traversal=ONE_WAY_LOOP_TRAVERSAL,
+      traversal='one_way',
       viewing_spots=[
          ViewingSpotReference(
             species=AFRICAN_PENGUIN,

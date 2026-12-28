@@ -8,7 +8,6 @@ from .master_route_stop import MasterRouteStop
 MasterRouteTraversal = str
 
 TWO_WAY_LOOP_TRAVERSAL = 'two_way'
-ONE_WAY_LOOP_TRAVERSAL = 'one_way'
 
 
 @dataclass( frozen=True )

@@ -13,7 +13,6 @@ from api.models import GuardiansTalk
 from api.shared.date_values import DateValues
 from api.shared.enums import ScheduleItemKind
 from api.walk_graph.domain.master_route_loop import MasterRouteLoop
-from api.walk_graph.domain.master_route_loop import ONE_WAY_LOOP_TRAVERSAL
 from api.walk_graph.domain.viewing_spot_reference import ViewingSpotReference
 from api.walk_graph.master_route_provider import MasterRouteProvider
 
@@ -35,7 +34,7 @@ WESTERN_LOWLAND_GORILLA = TestPlaces.animals.WESTERN_LOWLAND_GORILLA
 AFRICA_LOOP = MasterRouteLoop(
    loop_id='africa_savanna_canadian_domain',
    name=AFRICA_SAVANNA,
-   traversal=ONE_WAY_LOOP_TRAVERSAL,
+   traversal='one_way',
    viewing_spots=[
       ViewingSpotReference(
          species=AFRICAN_LION,
@@ -55,7 +54,7 @@ AFRICA_LOOP = MasterRouteLoop(
 RAINFOREST_LOOP = MasterRouteLoop(
    loop_id='african_rainforest_giraffe',
    name=TestPlaces.exhibits.AFRICAN_RAINFOREST,
-   traversal=ONE_WAY_LOOP_TRAVERSAL,
+   traversal='one_way',
    viewing_spots=[
       ViewingSpotReference(
          species=WESTERN_LOWLAND_GORILLA,
@@ -67,7 +66,7 @@ RAINFOREST_LOOP = MasterRouteLoop(
 AMERICAS_LOOP = MasterRouteLoop(
    loop_id='americas_pavilion',
    name=AMERICAS_PAVILION,
-   traversal=ONE_WAY_LOOP_TRAVERSAL,
+   traversal='one_way',
    viewing_spots=[
       *[
          ViewingSpotReference(

@@ -7,7 +7,6 @@ from api.guardians.data_access.guardians_talk_animal_record import GuardiansTalk
 from api.guardians.scheduling.guardians_talk_loop_viewing_spot_index_resolver import GuardiansTalkLoopViewingSpotIndexResolver
 from api.walk_graph.domain.attraction_route_stop import AttractionRouteStop
 from api.walk_graph.domain.master_route_loop import MasterRouteLoop
-from api.walk_graph.domain.master_route_loop import ONE_WAY_LOOP_TRAVERSAL
 from api.walk_graph.domain.viewing_spot_reference import ViewingSpotReference
 
 AFRICAN_LION = TestPlaces.animals.AFRICAN_LION
@@ -20,7 +19,7 @@ WESTERN_LOWLAND_GORILLA = TestPlaces.animals.WESTERN_LOWLAND_GORILLA
 AFRICA_SAVANNA_LOOP = MasterRouteLoop(
    loop_id='africa_savanna_canadian_domain',
    name=AFRICA_SAVANNA,
-   traversal=ONE_WAY_LOOP_TRAVERSAL,
+   traversal='one_way',
    viewing_spots=[
       ViewingSpotReference(
          species=AFRICAN_LION,
@@ -40,7 +39,7 @@ AFRICA_SAVANNA_LOOP = MasterRouteLoop(
 RAINFOREST_LOOP = MasterRouteLoop(
    loop_id='african_rainforest_giraffe',
    name=TestPlaces.exhibits.AFRICAN_RAINFOREST,
-   traversal=ONE_WAY_LOOP_TRAVERSAL,
+   traversal='one_way',
    viewing_spots=[
       ViewingSpotReference(
          species=WESTERN_LOWLAND_GORILLA,
@@ -62,7 +61,7 @@ def Test_Resolve_TestTalkNameFallback_ExpectMatchingAnimalIndex() -> None:
    loop = MasterRouteLoop(
       loop_id='talk_name_fallback',
       name='Fallback Loop',
-      traversal=ONE_WAY_LOOP_TRAVERSAL,
+      traversal='one_way',
       viewing_spots=[
          AttractionRouteStop( name=TestPlaces.attractions.CONSERVATION_CAROUSEL ),
          ViewingSpotReference(
