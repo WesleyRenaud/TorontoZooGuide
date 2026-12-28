@@ -23,6 +23,7 @@ export class LintStrings {
          foundUnusedCss: '\nFound {count} unused CSS style(s). Delete them; tests should not keep production styles alive.',
          foundUnusedStrings: '\nFound {count} unused string(s). Delete them; tests should not keep production strings alive.',
          foundUnusedIds: '\nFound {count} unused id(s). Delete them; tests should not keep production ids alive.',
+         foundUnusedImages: '\nFound {count} unused image(s). Delete them; tests should not keep production images alive.',
          oneClassNone: '{path}: expected exactly one class named {expected}, found none',
          oneClassMany: '{path}: expected exactly one class, found {count}: {names}',
          classNameMismatch: '{path}: class {name} must match file name {expected}',
