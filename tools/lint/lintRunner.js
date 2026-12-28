@@ -14,6 +14,7 @@ export class LintRunner {
       ['node', 'tools/lint/jsNoUnusedClasses.js'],
       ['node', 'tools/lint/jsNoUnusedCss.js'],
       ['node', 'tools/lint/jsNoUnusedStrings.js'],
+      ['node', 'tools/lint/jsNoUnusedIds.js'],
       ['node', 'tools/lint/jsUnitTestStyle.js'],
       ['npx', 'eslint', '--cache', 'scripts', 'tests', 'tools/lint', 'tools/accessibility'],
    ];
