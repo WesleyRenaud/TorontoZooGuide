@@ -18,7 +18,6 @@ export class AccessibilityExternalAssets {
    static FONT_FILE_HOST = 'fonts.gstatic.com';
 
    static FILES_BY_URL = new Map([
-      ['https://code.jquery.com/jquery-3.7.1.min.js', ['jquery/dist/jquery.min.js', AccessibilityExternalAssets.JAVASCRIPT]],
       ['https://cdn.jsdelivr.net/npm/flatpickr', ['flatpickr/dist/flatpickr.min.js', AccessibilityExternalAssets.JAVASCRIPT]],
       ['https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css', ['flatpickr/dist/flatpickr.min.css', AccessibilityExternalAssets.CSS]],
       ['https://cdn.jsdelivr.net/npm/@panzoom/panzoom/dist/panzoom.min.js', ['@panzoom/panzoom/dist/panzoom.min.js', AccessibilityExternalAssets.JAVASCRIPT]],
