@@ -296,3 +296,13 @@ test('Test_CreateHoverTooltip_TestLeaveWhenHidden_ExpectStaysHidden', () => {
    assert.equal(_hoverTooltipEl.style.display, 'none');
    assert.equal(_watchingPointer, false);
 });
+
+
+test('Test_CreateHoverTooltip_TestRepositionWithDetachedMarker_ExpectHidden', () => {
+   const markerEl = { ..._markerAt(_MARKER_TOP), isConnected: false };
+   _hover.show(AFRICAN_LION, markerEl);
+
+   _hover.reposition();
+
+   assert.equal(_hoverTooltipEl.style.display, 'none');
+});

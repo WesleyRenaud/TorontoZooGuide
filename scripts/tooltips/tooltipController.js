@@ -300,6 +300,7 @@ export class TooltipController {
          }
 
          hideMarkerLabel();
+         hover?.hide?.();
          close();
          setOpenState(markerEl, items);
 
