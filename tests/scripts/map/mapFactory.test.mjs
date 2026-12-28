@@ -90,6 +90,7 @@ test('Test_CreateMapRuntime_TestWiredDeps_ExpectRuntimeParts', () => {
          el,
          getScale: () => 1,
          pan() {},
+         setOptions() {},
       };
    };
    MapStore.createMapStore = () => ({ store: true });

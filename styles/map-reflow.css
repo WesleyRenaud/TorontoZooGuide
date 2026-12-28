@@ -156,7 +156,7 @@ html.itinerary-page {
    }
 
    .map-page #mapInner {
-      flex: 0 0 auto;
+      flex: 1 0 auto;
       aspect-ratio: var(--zoo-map-aspect-width) / var(--zoo-map-aspect-height);
    }
 
@@ -313,6 +313,11 @@ html.itinerary-page {
 
    .map-page main.map-layout:has(> .side-panel.left.is-collapsed) {
       align-content: start;
+      grid-template-rows: auto minmax(0, 1fr);
+   }
+
+   .map-page main.map-layout:has(> .side-panel.left.is-collapsed) > .map-container {
+      min-height: 100%;
    }
 
    .map-page .side-panel.left.is-collapsed > .side-panel-body {
