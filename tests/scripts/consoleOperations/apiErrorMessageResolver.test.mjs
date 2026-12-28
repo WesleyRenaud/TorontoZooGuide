@@ -49,25 +49,6 @@ test('Test_ResolveApiErrorMessage_TestUnknownType_ExpectNull', () => {
 });
 
 
-test('Test_ResolveConsoleMutationError_TestSpeciesMissing_ExpectCatalogMessage', () => {
-   const species = 'Giraffe';
-   const apiErrorType = apiErrorTypeValues.NO_ANIMAL_FOUND_WITH_SPECIES;
-   const apiErrorParams = { species };
-   const result = {
-      success: false,
-      apiErrorType,
-      apiErrorParams,
-   };
-
-   const message = ApiErrorMessageResolver.resolveConsoleMutationError(result);
-
-   assert.equal(
-      message,
-      FormatString.formatString(Strings.apiErrors[apiErrorType], apiErrorParams)
-   );
-});
-
-
 test('Test_ResolveConsoleMutationError_TestInvalidAttractionHours_ExpectCatalogMessage', () => {
    const apiErrorType = apiErrorTypeValues.INVALID_ATTRACTION_HOURS;
    const result = {

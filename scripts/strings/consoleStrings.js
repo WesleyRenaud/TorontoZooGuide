@@ -303,7 +303,6 @@ export class ConsoleStrings {
       couldNotEndUpdate: 'Could not end update.',
       couldNotEditUpdate: 'Could not edit update.',
       couldNotCreateEvent: 'Could not create event.',
-      noAnimalFoundWithSpecies: 'No animal found with species "{species}".',
       noOffDisplayEntryFound: (
          'No off display entry found for "{species}" in "{exhibit}".'
       ),

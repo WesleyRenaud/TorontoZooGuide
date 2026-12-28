@@ -1,3 +1,4 @@
+import { JsSharedEnumUsage } from './jsSharedEnumUsage.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -65,7 +66,10 @@ export class JsStringCatalogUsage {
       return this.PRODUCTION_DIRS
          .flatMap(dir => this.walkFiles(path.join(this.ROOT, dir)))
          .map(fullPath => this.toPosix(path.relative(this.ROOT, fullPath)))
-         .filter(relativePath => !this.CATALOG_FILES.includes(relativePath))
+         .filter(relativePath => (
+            !this.CATALOG_FILES.includes(relativePath)
+            && !relativePath.startsWith('shared/enums/')
+         ))
          .map(relativePath => ({
             path: relativePath,
             text: fs.readFileSync(path.join(this.ROOT, relativePath), 'utf8'),
@@ -120,6 +124,10 @@ export class JsStringCatalogUsage {
 
 
    static isUsed(leaf, files, usageText, keyCounts) {
+      if (JsSharedEnumUsage.usedValues().has(leaf.key)) {
+         return true;
+      }
+
       if (usageText.includes(leaf.path) || this.hasFstringPrefix(leaf.path, usageText)) {
          return true;
       }

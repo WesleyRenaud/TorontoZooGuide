@@ -17,6 +17,7 @@ export class LintStrings {
          foundHouseStyleViolations: '\nFound {count} Python house-style violation(s).',
          foundUnusedClasses: '\nFound {count} unused class(es). Delete them; tests should not keep production classes alive.',
          foundUnusedConstants: '\nFound {count} unused constant(s). Delete them; tests should not keep production constants alive.',
+         foundUnusedEnumValues: '\nFound {count} unused enum value(s). Delete them; tests should not keep production enum values alive.',
          foundUnusedMethods: '\nFound {count} unused method(s). Delete them; tests should not keep production methods alive.',
          foundUnusedJsMethods: '\nFound {count} unused method(s). Delete them; tests should reset state through public fields or setters.',
          foundUnusedCss: '\nFound {count} unused CSS style(s). Delete them; tests should not keep production styles alive.',
