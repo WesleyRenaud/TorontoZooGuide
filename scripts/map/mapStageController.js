@@ -46,9 +46,8 @@ export class MapStageController {
          return null;
       }
 
-      const box = mapInner.getBoundingClientRect?.();
-      const containerWidth = box?.width > 0 ? box.width : mapInner.clientWidth;
-      const containerHeight = box?.height > 0 ? box.height : mapInner.clientHeight;
+      const containerWidth = mapInner.clientWidth;
+      const containerHeight = mapInner.clientHeight;
       const fittedAxis = (overflow, coverStart, coverSize, containerSize) => {
          if (overflow > MapStageController.COVER_SLACK_PX) {
             return {
