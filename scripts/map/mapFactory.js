@@ -58,6 +58,7 @@ export class MapFactory {
       const tooltip = MapRuntimeFactory.createMapTooltip({
          tooltipEl,
          speciesOverlay,
+         hover,
       });
 
       MapRuntimeFactory.initMapLabels(showMapLabelsCheckbox);

@@ -1047,3 +1047,64 @@ test('Test_CreateTooltipController_TestTapMarkerWithPopup_ExpectNoNameLabel', ()
    assert.equal(hover.shows.length, Position.FIRST);
    assert.equal(tooltipEl.style.display, 'flex');
 });
+
+
+test('Test_Open_TestShowNameLabelWithoutPopup_ExpectNameLabel', () => {
+   const stubs = _stubTooltipDeps({ renderResult: false });
+   const tooltipEl = document.createElement('div');
+   const hover = _createHoverRecorder();
+   const items = [{ type: ItemType.RESTROOM }];
+
+   using cleanup = deferCleanup(() => {
+      stubs.restore();
+   });
+
+   const api = TooltipController.createTooltipController({
+      tooltipEl,
+      hover,
+   });
+   const markerEl = document.createElement('div');
+   markerEl.dataset.hover = ENTRANCE_RESTROOM;
+   api.open(markerEl, items, { moveFocus: true, showNameLabel: true });
+
+   assert.equal(hover.shows.length, Position.SECOND);
+   assert.equal(hover.shows.at(Position.FIRST).at(Position.FIRST), ENTRANCE_RESTROOM);
+   assert.equal(hover.shows.at(Position.FIRST).at(Position.SECOND), markerEl);
+   assert.equal(tooltipEl.style.display, 'none');
+});
+
+
+test('Test_Open_TestShowNameLabelWithPopup_ExpectNoNameLabel', () => {
+   const stubs = _stubTooltipDeps();
+   const tooltipEl = document.createElement('div');
+   const hover = _createHoverRecorder();
+   const items = [{ type: ItemType.ANIMAL, species: AFRICAN_LION }];
+
+   using cleanup = deferCleanup(() => {
+      stubs.restore();
+   });
+
+   const api = TooltipController.createTooltipController({
+      tooltipEl,
+      hover,
+   });
+   api.open(document.createElement('div'), items, { moveFocus: true, showNameLabel: true });
+
+   assert.equal(hover.shows.length, Position.FIRST);
+   assert.equal(tooltipEl.style.display, 'flex');
+});
+
+
+test('Test_Open_TestShowNameLabelWithoutHover_ExpectNoError', () => {
+   const stubs = _stubTooltipDeps({ renderResult: false });
+   const tooltipEl = document.createElement('div');
+
+   using cleanup = deferCleanup(() => {
+      stubs.restore();
+   });
+
+   const api = _createApi(tooltipEl);
+   const open = () => api.open(document.createElement('div'), [{ type: ItemType.RESTROOM }], { showNameLabel: true });
+
+   assert.doesNotThrow(open);
+});

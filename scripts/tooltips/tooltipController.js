@@ -20,7 +20,8 @@ export class TooltipController {
    giftShopClosedBanner,
    attractionClosedBanner,
    drinkingFountainClosedBanner,
-   isKeyboardSuspended }) {
+   isKeyboardSuspended,
+   hover }) {
       let openState = createEmptyOpenState();
       let isOpening = false;
       let labelMarker = null;
@@ -293,7 +294,7 @@ export class TooltipController {
          open(markerEl, items, opts);
       }
 
-      function open(markerEl, items, { moveFocus = false, pointer = false } = {}) {
+      function open(markerEl, items, { moveFocus = false, pointer = false, showNameLabel = false } = {}) {
          if (!tooltipEl || !markerEl) {
             return;
          }
@@ -306,6 +307,11 @@ export class TooltipController {
             banners.sync(getOpenItem(0));
             noticeAnnouncer.announceInPage(banners.getNotice());
             globalListeners.install();
+
+            if (showNameLabel && hover) {
+               showMarkerLabel(markerEl, hover);
+            }
+
             return;
          }
 

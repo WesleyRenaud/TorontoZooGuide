@@ -23,7 +23,7 @@ export class FocusAnimator {
          requestAnimationFrame(() => {
             MapCenterHelper.centerMarkerWithContain(panzoom, marker, viewportEl);
 
-            tooltip.open(marker, items || marker.__items || [], { moveFocus: true });
+            tooltip.open(marker, items || marker.__items || [], { moveFocus: true, showNameLabel: true });
             tooltip.jumpTo(matchFn);
          });
       });
