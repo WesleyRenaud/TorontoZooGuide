@@ -4,11 +4,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Self
 
-from ...shared.schedule_row_input import SCHEDULE_ROW_WEEKDAY_KEYS
 from ...shared.schedule_row_input import ScheduleRowInput
-
-
-WILD_ENCOUNTER_SCHEDULE_WEEKDAY_KEYS = SCHEDULE_ROW_WEEKDAY_KEYS
 
 
 @dataclass( frozen=True )
