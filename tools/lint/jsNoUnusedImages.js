@@ -9,17 +9,10 @@ import { LintStrings } from '../../scripts/strings/lintStrings.js';
 export class JsNoUnusedImages {
    static collectViolations() {
       const definitions = JsImageDefinition.readAll();
-      const productionText = JsImageUsage.productionText();
-      const constructedPatterns = JsImageUsage.constructedPatterns(productionText);
-      const detailDirectories = JsImageUsage.detailDirectories(productionText);
+      const usedPaths = JsImageUsage.usedPaths(JsImageUsage.productionText());
 
       return definitions
-         .filter(definition => !JsImageUsage.isUsed(
-            definition,
-            productionText,
-            constructedPatterns,
-            detailDirectories
-         ))
+         .filter(definition => !JsImageUsage.isUsed(definition, usedPaths))
          .map(definition => FormatString.formatString(LintStrings.lint.messages.unusedClass, {
             path: definition.path,
             line: definition.line,
