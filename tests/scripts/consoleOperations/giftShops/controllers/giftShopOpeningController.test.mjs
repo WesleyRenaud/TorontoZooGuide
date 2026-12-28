@@ -4,8 +4,8 @@ import test from 'node:test';
 import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOperationsClient.js';
 import { GiftShopOpeningController } from '../../../../../scripts/consoleOperations/giftShops/controllers/giftShopOpeningController.js';
-import { OpeningScheduleChecker } from '../../../../../scripts/consoleOperations/forms/openingScheduleChecker.js';
 import { OpeningScheduleOverlapFragment } from '../../../../../scripts/consoleOperations/forms/openingScheduleOverlapFragment.js';
+import { OpeningScheduleOverlapResolution } from '../../../../../scripts/shared/enums/openingScheduleOverlapResolution.js';
 import { WeeklyAvailabilityFormController } from '../../../../../scripts/consoleOperations/forms/weeklyAvailabilityFormController.js';
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { Strings } from '../../../../../scripts/strings.js';
@@ -53,7 +53,7 @@ test('Test_CreateGiftShopOpeningScheduleController_TestResolveOverlapReplace_Exp
    const originalReplace = ConsoleOperationsClient.replaceGiftShopOpeningScheduleOverlaps;
    ConsoleOperationsClient.replaceGiftShopOpeningScheduleOverlaps = async (value) => ({ replaced: value });
    OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-      OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
+      OpeningScheduleOverlapResolution.REPLACE
    );
 
    using cleanup = deferCleanup(() => {
@@ -76,7 +76,7 @@ test('Test_CreateGiftShopOpeningScheduleController_TestResolveOverlapTrim_Expect
    const originalTrim = ConsoleOperationsClient.trimGiftShopOpeningScheduleOverlaps;
    ConsoleOperationsClient.trimGiftShopOpeningScheduleOverlaps = async (value) => ({ trimmed: value });
    OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-      OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
+      OpeningScheduleOverlapResolution.TRIM
    );
 
    using cleanup = deferCleanup(() => {

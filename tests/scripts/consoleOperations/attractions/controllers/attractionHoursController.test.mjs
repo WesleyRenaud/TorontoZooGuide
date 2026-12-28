@@ -5,6 +5,7 @@ import { TestPlaces } from '../../../helpers/testPlaces.mjs';
 import { AttractionHoursController } from '../../../../../scripts/consoleOperations/attractions/controllers/attractionHoursController.js';
 import { OpeningScheduleChecker } from '../../../../../scripts/consoleOperations/forms/openingScheduleChecker.js';
 import { OpeningScheduleOverlapFragment } from '../../../../../scripts/consoleOperations/forms/openingScheduleOverlapFragment.js';
+import { OpeningScheduleOverlapResolution } from '../../../../../scripts/shared/enums/openingScheduleOverlapResolution.js';
 import { ConsoleDateFactory } from '../../../../../scripts/datePickers/consoleDateFactory.js';
 import { Strings } from '../../../../../scripts/strings.js';
 import apiErrorTypeValues from '../../../../../shared/enums/apiErrorType.json' with { type: 'json' };
@@ -351,7 +352,7 @@ test('Test_CreateAttractionHoursScheduleController_TestBoundsFailureHideOverlapA
    const showOverlap = context.mock.method(
       OpeningScheduleOverlapFragment,
       'showOpeningScheduleOverlapDialog',
-      async () => OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
+      async () => OpeningScheduleOverlapResolution.REPLACE
    );
 
    const overlapReplace = _createController({
@@ -365,7 +366,7 @@ test('Test_CreateAttractionHoursScheduleController_TestBoundsFailureHideOverlapA
    await overlapReplace.submit();
 
    showOverlap.mock.mockImplementation(
-      async () => OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
+      async () => OpeningScheduleOverlapResolution.TRIM
    );
    const overlapTrimFail = _createController({
       statusEl,

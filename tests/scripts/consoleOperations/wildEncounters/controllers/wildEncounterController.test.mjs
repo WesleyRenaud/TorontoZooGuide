@@ -6,7 +6,8 @@ import { WildEncounterController } from '../../../../../scripts/consoleOperation
 import { RecurringScheduleFormController } from '../../../../../scripts/consoleOperations/forms/recurringScheduleFormController.js';
 import { RecurringScheduleRowsController } from '../../../../../scripts/consoleOperations/forms/recurringScheduleRowsController.js';
 import { OpeningScheduleOverlapFragment } from '../../../../../scripts/consoleOperations/forms/openingScheduleOverlapFragment.js';
-import { OpeningScheduleChecker } from '../../../../../scripts/consoleOperations/forms/openingScheduleChecker.js';
+import { OpeningScheduleOverlapErrorType } from '../../../../../scripts/shared/enums/openingScheduleOverlapErrorType.js';
+import { OpeningScheduleOverlapResolution } from '../../../../../scripts/shared/enums/openingScheduleOverlapResolution.js';
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { ConsoleDropdownPopulator } from '../../../../../scripts/consoleOperations/options/consoleDropdownPopulator.js';
 import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOperationsClient.js';
@@ -133,11 +134,11 @@ test('Test_CreateWildEncounterScheduleController_TestWiring_ExpectFormCallbacks'
 
    ConsoleOperationsClient.setWildEncounterSchedule = async () => ({
       success: false,
-      errorType: OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_ERROR_TYPE,
+      errorType: OpeningScheduleOverlapErrorType.OVERLAPPING_SCHEDULE,
    });
 
    OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-      OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
+      OpeningScheduleOverlapResolution.REPLACE
    );
    assert.equal(
       (await captured.submitSchedule({
@@ -150,7 +151,7 @@ test('Test_CreateWildEncounterScheduleController_TestWiring_ExpectFormCallbacks'
    );
 
    OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-      OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
+      OpeningScheduleOverlapResolution.TRIM
    );
    assert.equal(
       (await captured.submitSchedule({
