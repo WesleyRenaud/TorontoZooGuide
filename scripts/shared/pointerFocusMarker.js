@@ -1,3 +1,5 @@
+import { CheckboxEnterToggle } from './checkboxEnterToggle.js';
+
 export class PointerFocusMarker {
    static POINTER_OPENED_ATTRIBUTE = 'data-pointer-opened';
 
@@ -33,6 +35,8 @@ export class PointerFocusMarker {
    }
 
    static bindTextInputs(doc = globalThis.document) {
+      CheckboxEnterToggle.bind(doc);
+
       if (!doc?.addEventListener) {
          return;
       }
