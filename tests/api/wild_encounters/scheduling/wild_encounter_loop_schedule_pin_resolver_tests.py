@@ -10,7 +10,6 @@ from api.models import WildEncounter
 from api.shared.date_values import DateValues
 from api.shared.enums import ScheduleItemKind
 from api.walk_graph.domain.master_route_loop import MasterRouteLoop
-from api.walk_graph.domain.master_route_loop import ONE_WAY_LOOP_TRAVERSAL
 from api.walk_graph.domain.viewing_spot_reference import ViewingSpotReference
 from api.walk_graph.master_route_provider import MasterRouteProvider
 from api.wild_encounters.data_access.wild_encounter_meeting_spot_loop_pin_record import WildEncounterMeetingSpotLoopPinRecord
@@ -55,7 +54,7 @@ def _viewing_spot(
 CANADIAN_DOMAIN_SAVANNA_MASTER_ROUTE_LOOP = MasterRouteLoop(
    loop_id=CANADIAN_DOMAIN_SAVANNA_LOOP_ID,
    name=AFRICA_SAVANNA,
-   traversal=ONE_WAY_LOOP_TRAVERSAL,
+   traversal='one_way',
    viewing_spots=[
       *[
          _viewing_spot(
@@ -75,7 +74,7 @@ CANADIAN_DOMAIN_SAVANNA_MASTER_ROUTE_LOOP = MasterRouteLoop(
 TUNDRA_MAYAN_TEMPLE_LOOP = MasterRouteLoop(
    loop_id=TUNDRA_TREK_MAYAN_TEMPLE_LOOP_ID,
    name='Tundra Trek Mayan Temple',
-   traversal=ONE_WAY_LOOP_TRAVERSAL,
+   traversal='one_way',
    viewing_spots=[
       *[
          _viewing_spot(

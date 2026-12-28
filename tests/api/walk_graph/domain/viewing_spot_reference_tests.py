@@ -16,7 +16,6 @@ from api.walk_graph.domain.attraction_route_stop import AttractionRouteStop
 from api.walk_graph.domain.map_location_kind import MapLocationKind
 from api.walk_graph.domain.map_location_walk_node import MapLocationWalkNode
 from api.walk_graph.domain.master_route_loop import MasterRouteLoop
-from api.walk_graph.domain.master_route_loop import ONE_WAY_LOOP_TRAVERSAL
 from api.walk_graph.domain.master_route_loop import TWO_WAY_LOOP_TRAVERSAL
 from api.walk_graph.domain.master_route_stop_key_builder import MasterRouteStopKeyBuilder
 from api.walk_graph.domain.viewing_spot_name_key import ViewingSpotNameKey
@@ -199,7 +198,7 @@ LOOPS_BY_ID = {
    'australasia': MasterRouteLoop(
       loop_id='australasia',
       name='Australasia',
-      traversal=ONE_WAY_LOOP_TRAVERSAL,
+      traversal='one_way',
       viewing_spots=[
          ViewingSpotReference(
             species='Kookaburra',
@@ -218,7 +217,7 @@ LOOPS_BY_ID = {
    'indo_malaya': MasterRouteLoop(
       loop_id='indo_malaya',
       name='Indo-Malaya',
-      traversal=ONE_WAY_LOOP_TRAVERSAL,
+      traversal='one_way',
       viewing_spots=[
          ViewingSpotReference(
             species=TestPlaces.animals.CHEETAH,
@@ -242,7 +241,7 @@ LOOPS_BY_ID = {
    'africa_savanna_canadian_domain': MasterRouteLoop(
       loop_id='africa_savanna_canadian_domain',
       name=AFRICA_SAVANNA,
-      traversal=ONE_WAY_LOOP_TRAVERSAL,
+      traversal='one_way',
       viewing_spots=[
          ViewingSpotReference(
             species=AFRICAN_LION_2,
@@ -294,7 +293,7 @@ LOOPS_BY_ID = {
    'african_rainforest': MasterRouteLoop(
       loop_id='african_rainforest',
       name=AFRICAN_RAINFOREST_PAVILION,
-      traversal=ONE_WAY_LOOP_TRAVERSAL,
+      traversal='one_way',
       viewing_spots=[
          ViewingSpotReference(
             species=GREATER_KUDU,
