@@ -3,8 +3,8 @@ import test from 'node:test';
 
 import { ConsoleOperationsClient } from '../../../../../scripts/api/consoleOperationsClient.js';
 import { RestaurantOpeningController } from '../../../../../scripts/consoleOperations/restaurants/controllers/restaurantOpeningController.js';
-import { OpeningScheduleChecker } from '../../../../../scripts/consoleOperations/forms/openingScheduleChecker.js';
 import { OpeningScheduleOverlapFragment } from '../../../../../scripts/consoleOperations/forms/openingScheduleOverlapFragment.js';
+import { OpeningScheduleOverlapResolution } from '../../../../../scripts/shared/enums/openingScheduleOverlapResolution.js';
 import { WeeklyAvailabilityFormController } from '../../../../../scripts/consoleOperations/forms/weeklyAvailabilityFormController.js';
 import { ConsoleOptionsLoader } from '../../../../../scripts/consoleOperations/options/consoleOptionsLoader.js';
 import { Strings } from '../../../../../scripts/strings.js';
@@ -52,7 +52,7 @@ test('Test_CreateRestaurantOpeningScheduleController_TestResolveOverlapReplace_E
    const originalReplace = ConsoleOperationsClient.replaceRestaurantOpeningScheduleOverlaps;
    ConsoleOperationsClient.replaceRestaurantOpeningScheduleOverlaps = async (value) => ({ replaced: value });
    OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-      OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
+      OpeningScheduleOverlapResolution.REPLACE
    );
 
    using cleanup = deferCleanup(() => {
@@ -75,7 +75,7 @@ test('Test_CreateRestaurantOpeningScheduleController_TestResolveOverlapTrim_Expe
    const originalTrim = ConsoleOperationsClient.trimRestaurantOpeningScheduleOverlaps;
    ConsoleOperationsClient.trimRestaurantOpeningScheduleOverlaps = async (value) => ({ trimmed: value });
    OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-      OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
+      OpeningScheduleOverlapResolution.TRIM
    );
 
    using cleanup = deferCleanup(() => {

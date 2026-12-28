@@ -5,7 +5,8 @@ import { RecurringScheduleSetControllerFactory } from '../../../../scripts/conso
 import { RecurringScheduleFormController } from '../../../../scripts/consoleOperations/forms/recurringScheduleFormController.js';
 import { RecurringScheduleRowsController } from '../../../../scripts/consoleOperations/forms/recurringScheduleRowsController.js';
 import { OpeningScheduleOverlapFragment } from '../../../../scripts/consoleOperations/forms/openingScheduleOverlapFragment.js';
-import { OpeningScheduleChecker } from '../../../../scripts/consoleOperations/forms/openingScheduleChecker.js';
+import { OpeningScheduleOverlapErrorType } from '../../../../scripts/shared/enums/openingScheduleOverlapErrorType.js';
+import { OpeningScheduleOverlapResolution } from '../../../../scripts/shared/enums/openingScheduleOverlapResolution.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 import { ZooClockTimeHelper } from '../../../../scripts/shared/zooClockTimeHelper.js';
 import { VisitDateValidator } from '../../../../scripts/visitDates/visitDateValidator.js';
@@ -101,11 +102,11 @@ test('Test_CreateRecurringScheduleSetController_TestWiring_ExpectRowsFormAndOver
 
    setScheduleImpl = async () => ({
       success: false,
-      errorType: OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_ERROR_TYPE,
+      errorType: OpeningScheduleOverlapErrorType.OVERLAPPING_SCHEDULE,
    });
 
    OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-      OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
+      OpeningScheduleOverlapResolution.REPLACE
    );
    assert.equal(
       (await captured.submitSchedule({
@@ -118,7 +119,7 @@ test('Test_CreateRecurringScheduleSetController_TestWiring_ExpectRowsFormAndOver
    );
 
    OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-      OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
+      OpeningScheduleOverlapResolution.TRIM
    );
    assert.equal(
       (await captured.submitSchedule({

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { AmenityOpeningScheduleControllerFactory } from '../../../../scripts/consoleOperations/forms/amenityOpeningScheduleControllerFactory.js';
-import { OpeningScheduleChecker } from '../../../../scripts/consoleOperations/forms/openingScheduleChecker.js';
 import { OpeningScheduleOverlapFragment } from '../../../../scripts/consoleOperations/forms/openingScheduleOverlapFragment.js';
+import { OpeningScheduleOverlapResolution } from '../../../../scripts/shared/enums/openingScheduleOverlapResolution.js';
 import { WeeklyAvailabilityFormController } from '../../../../scripts/consoleOperations/forms/weeklyAvailabilityFormController.js';
 import { deferCleanup } from '../../helpers/deferCleanup.mjs';
 
@@ -52,7 +52,7 @@ test('Test_CreateAmenityOpeningScheduleController_TestReplaceOverlap_ExpectRepla
       return { created: true };
    };
    OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-      OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.REPLACE
+      OpeningScheduleOverlapResolution.REPLACE
    );
 
    using cleanup = deferCleanup(() => {
@@ -90,7 +90,7 @@ test('Test_CreateAmenityOpeningScheduleController_TestTrimOverlap_ExpectTrimmed'
       return { created: true };
    };
    OpeningScheduleOverlapFragment.showOpeningScheduleOverlapDialog = async () => (
-      OpeningScheduleChecker.OPENING_SCHEDULE_OVERLAP_RESOLUTION.TRIM
+      OpeningScheduleOverlapResolution.TRIM
    );
 
    using cleanup = deferCleanup(() => {
