@@ -230,3 +230,17 @@ test('Test_CreateMarkerLayer_TestResize_ExpectTargetSizesRecomputed', () => {
    assert.deepEqual(observed, [markerSurface]);
    assert.equal(applyCount, Position.SECOND);
 });
+
+
+test('Test_Render_TestHoverLabelShown_ExpectHoverLabelHidden', () => {
+   let hides = 0;
+   const layer = MarkerController.createMarkerLayer({
+      markerSurface: _createMarkerSurface(),
+      tooltip: {},
+      hover: { hide: () => { hides += 1; } },
+   });
+
+   layer.render([]);
+
+   assert.equal(hides, Position.SECOND);
+});

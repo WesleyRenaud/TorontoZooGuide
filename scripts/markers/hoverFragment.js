@@ -9,6 +9,11 @@ export class HoverFragment {
          if (!hoverTooltipEl || !anchorEl?.getBoundingClientRect) return;
          if (!HoverTooltipPositioner.isTooltipVisible(hoverTooltipEl)) return;
 
+         if (anchorEl.isConnected === false) {
+            hide();
+            return;
+         }
+
          const position = HoverTooltipPositioner.calculateTooltipPosition(
             anchorEl.getBoundingClientRect(),
             hoverTooltipEl.getBoundingClientRect(),

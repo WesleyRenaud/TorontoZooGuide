@@ -22,6 +22,7 @@ export class MarkerController {
       function clear() {
          MarkerLayerHelper.removeRenderedMarkers(markerSurface);
          markerElsByCoord.clear();
+         hover?.hide?.();
       }
 
       function createMarkerGroupElement(group) {
