@@ -1,6 +1,8 @@
 export class AccessibilityStrings {
    static accessibility = {
       states: {
+         animalDetails: 'animal details',
+         animalListButton: 'animal list button',
          dayPlannerView: 'Day Planner View',
          datePicker: 'date picker',
          datePickerOpen: 'date picker open',
@@ -39,6 +41,7 @@ export class AccessibilityStrings {
       },
       details: {
          activeControl: 'active control',
+         backRestoresFocus: 'Back restores focus',
          enterFocus: 'Enter focus',
          escapeRestoresFocus: 'Escape restores focus',
          escapeRestoresFocusToSave: 'Escape restores focus to Save',
@@ -51,6 +54,7 @@ export class AccessibilityStrings {
          pass: 'PASS',
       },
       messages: {
+         animalDetailsDidNotOpen: '[{pageName}] expected animal details to open',
          arrowDownDidNotMoveFocus: '[{pageName}] ({stateName}) ArrowDown did not move focus to next operation button',
          axeNodeFailure: '[{pageName}] ({stateName}) axe {ruleId} on "{selector}": {detail}',
          backgroundNotInert: '{context}: expected background page elements to be marked inert while dialog/modal is open',
