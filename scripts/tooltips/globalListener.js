@@ -1,5 +1,7 @@
 import { CreateSpeciesLinkTitleHelper } from '../animals/createSpeciesLinkTitleHelper.js';
 export class GlobalListener {
+   static DRAG_THRESHOLD = 5;
+
    static createTooltipGlobalListeners({
    tooltipEl,
    isOpen,
@@ -10,6 +12,7 @@ export class GlobalListener {
    isKeyboardSuspended = () => false,
 }) {
       let installed = false;
+      let dragStart = null;
 
       function getClosest(target, selector) {
          return target?.closest?.(selector) ?? null;
@@ -30,7 +33,16 @@ export class GlobalListener {
          }
       }
 
+      function handleDocumentPointerDown(event) {
+         dragStart = null;
+         if (event.pointerType === 'mouse' && getClosest(event.target, '#mapInner')) {
+            dragStart = { x: event.clientX, y: event.clientY };
+         }
+      }
+
       function handleDocumentClick(event) {
+         const start = dragStart;
+         dragStart = null;
          const speciesLink = getClosest(event.target, '.species-link');
 
          if (speciesLink) {
@@ -46,6 +58,14 @@ export class GlobalListener {
          const clickedTooltip = tooltipEl?.contains?.(event.target) ?? false;
 
          if (!clickedMarker && !clickedTooltip) {
+            if (
+               start
+               && event.detail > 0
+               && Math.hypot(event.clientX - start.x, event.clientY - start.y) > GlobalListener.DRAG_THRESHOLD
+            ) {
+               return;
+            }
+
             close();
          }
       }
@@ -95,6 +115,7 @@ export class GlobalListener {
 
          installed = true;
 
+         document.addEventListener('pointerdown', handleDocumentPointerDown, true);
          document.addEventListener('click', handleDocumentClick);
          document.addEventListener('keydown', handleDocumentKeydown);
       }
@@ -106,6 +127,7 @@ export class GlobalListener {
 
          installed = false;
 
+         document.removeEventListener('pointerdown', handleDocumentPointerDown, true);
          document.removeEventListener('click', handleDocumentClick);
          document.removeEventListener('keydown', handleDocumentKeydown);
       }
