@@ -77,6 +77,7 @@ export class AccessibilityStrings {
          noEphemeralPort: 'Could not allocate an ephemeral port.',
          noVisibleOutline: '<{tagName}#{id}> has no visible outline or box-shadow',
          overlapDialogDidNotOpen: '[{pageName}] ({stateName}) expected overlap dialog to open on Save',
+         pinPopupDidNotOpen: '[{pageName}] ({stateName}) expected pin pop-up to open',
          rovingTabindex: '{context}: expected roving tabindex on "{selector}" (1 item with tabindex="0", rest "-1"), got total={total}, tab0={tabZero}, tab-1={tabMinusOne}',
          scheduleConflictsNoticeDidNotOpen: '[{pageName}] ({stateName}) expected Schedule Conflicts notice to open on Finish',
          speciesDetailsDidNotOpen: '[{pageName}] expected species details to open',
