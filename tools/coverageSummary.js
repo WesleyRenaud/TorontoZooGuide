@@ -28,12 +28,10 @@ function runNpmScript(script) {
 
       child.stdout.on('data', chunk => {
          output += chunk.toString();
-         process.stdout.write(chunk);
       });
 
       child.stderr.on('data', chunk => {
          output += chunk.toString();
-         process.stderr.write(chunk);
       });
 
       child.on('error', reject);
@@ -111,23 +109,42 @@ if (process.argv.includes('--print-last-summary')) {
    process.exit(0);
 }
 
-const summary = [];
-let exitCode = 0;
+const selectedCommands = COVERAGE_COMMANDS.filter(command => {
+   if (process.argv.includes('--api')) {
+      return command.script === 'coverage:py';
+   }
 
-for (const command of COVERAGE_COMMANDS) {
-   const result = await runNpmScript(command.script);
-   const coverage = command.parseCoverage(result.output);
+   if (process.argv.includes('--scripts')) {
+      return command.script === 'coverage:js';
+   }
 
-   summary.push({
-      label: command.label,
-      coverage,
-   });
+   return true;
+});
 
-   if (result.code !== 0) {
-      exitCode = result.code;
-      break;
+const results = await Promise.all(
+   selectedCommands.map(async command => {
+      const result = await runNpmScript(command.script);
+
+      return {
+         label: command.label,
+         coverage: command.parseCoverage(result.output),
+         code: result.code,
+         output: result.output,
+      };
+   })
+);
+
+for (const result of results) {
+   if (result.output) {
+      process.stdout.write(result.output);
    }
 }
+
+const summary = results.map(({ label, coverage }) => ({
+   label,
+   coverage,
+}));
+let exitCode = results.find(result => result.code !== 0)?.code ?? 0;
 
 writeCoverageSummary(summary);
 printCoverageSummary(summary);

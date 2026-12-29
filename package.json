@@ -3,11 +3,11 @@
    "private": true,
    "type": "module",
    "scripts": {
-      "build": "npm run coverage && npm run lint && npm run test:a11y && echo 'Build complete!' && node tools/coverageSummary.js --print-last-summary",
+      "build": "node tools/runBuild.js",
       "clean": "node tools/cleanBuildArtifacts.js",
       "coverage": "node tools/coverageSummary.js",
       "coverage:js": "node tools/coverage/runJsCoverage.js",
-      "coverage:py": "COVERAGE_FILE=/tmp/tzg-python-coverage python3 -m pytest tests/api tests/tools -n auto --cov=api --cov-report=term:skip-covered --cov-precision=2",
+      "coverage:py": "COVERAGE_FILE=/tmp/tzg-python-coverage python3 -m pytest tests/api tests/tools -n ${PYTEST_WORKERS:-auto} --cov=api --cov-report=term:skip-covered --cov-precision=2",
       "clear:itinerary": "python3 -m api.seed.user_itinerary_data_cleaner",
       "clear:itinerary-config": "python3 -m api.seed.user_itinerary_config_cleaner",
       "backdate:itinerary": "python3 -m api.seed.user_itinerary_date_backdater",

@@ -18,8 +18,14 @@ class UnusedEnumValueCollector():
    SHARED_ENUM_PREFIX = 'shared/enums/'
    PRODUCTION_SUFFIXES = { '.py', '.js', '.mjs', '.html', '.json', '.svg' }
    PRODUCTION_DIRS = ( 'api', 'pages', 'scripts', 'shared', 'tools' )
+   IDENTIFIER_PATTERN = re.compile( r'[A-Za-z0-9_]+' )
+   SIMPLE_VALUE_PATTERN = re.compile( r'^[A-Za-z0-9_]+$' )
    _cached_root: Path | None = None
    _cached_files: dict[ str, str ] | None = None
+   _identifiers_by_text_id: dict[ int, set[ str ] ] = {}
+   _texts_by_id: dict[ int, str ] = {}
+   _class_walk_by_text_id: dict[ int, dict[ str, bool ] ] = {}
+   _value_use_by_text_id: dict[ int, dict[ str, bool ] ] = {}
 
 
    @classmethod
@@ -58,6 +64,10 @@ class UnusedEnumValueCollector():
          cls.relative_path( path ): path.read_text( encoding='utf-8' )
          for path in cls.iter_production_files()
       }
+      cls._identifiers_by_text_id = {}
+      cls._texts_by_id = {}
+      cls._class_walk_by_text_id = {}
+      cls._value_use_by_text_id = {}
       return cls._cached_files
 
 
@@ -95,24 +105,61 @@ class UnusedEnumValueCollector():
 
 
    @classmethod
+   def remember_text( cls, text: str ) -> int:
+      text_id = id( text )
+
+      if cls._texts_by_id.get( text_id ) is text:
+         return text_id
+
+      cls._texts_by_id[ text_id ] = text
+      cls._identifiers_by_text_id.pop( text_id, None )
+      cls._class_walk_by_text_id.pop( text_id, None )
+      cls._value_use_by_text_id.pop( text_id, None )
+      return text_id
+
+
+   @classmethod
+   def identifiers( cls, text: str ) -> set[ str ]:
+      text_id = cls.remember_text( text )
+      cached = cls._identifiers_by_text_id.get( text_id )
+
+      if cached is not None:
+         return cached
+
+      identifiers = set( cls.IDENTIFIER_PATTERN.findall( text ) )
+      cls._identifiers_by_text_id[ text_id ] = identifiers
+      return identifiers
+
+
+   @classmethod
+   def class_name_is_walked( cls, class_name: str, text: str ) -> bool:
+      text_id = cls.remember_text( text )
+      walked_by_class = cls._class_walk_by_text_id.setdefault( text_id, {} )
+
+      if class_name in walked_by_class:
+         return walked_by_class[ class_name ]
+
+      patterns = (
+         rf'\bfor\s+\w+\s+in\s+{ class_name }\b',
+         rf'\b{ class_name }\s*\(',
+         rf'\b{ class_name }\.VALUES\b',
+         rf'\b{ class_name }\.__members__\b',
+      )
+      walked = any( re.search( pattern, text ) for pattern in patterns )
+      walked_by_class[ class_name ] = walked
+      return walked
+
+
+   @classmethod
    def class_is_walked( cls, class_names: list[ str ], text: str ) -> bool:
-      for class_name in class_names:
-         patterns = (
-            rf'\bfor\s+\w+\s+in\s+{ class_name }\b',
-            rf'\b{ class_name }\s*\(',
-            rf'\b{ class_name }\.VALUES\b',
-            rf'\b{ class_name }\.__members__\b',
-         )
-
-         if any( re.search( pattern, text ) for pattern in patterns ):
-            return True
-
-      return False
+      return any(
+         cls.class_name_is_walked( class_name, text )
+         for class_name in class_names )
 
 
    @classmethod
    def name_is_used( cls, name: str, text: str ) -> bool:
-      return re.search( rf'\b{ re.escape( name ) }\b', text ) is not None
+      return name in cls.identifiers( text )
 
 
    @classmethod
@@ -120,9 +167,20 @@ class UnusedEnumValueCollector():
       if value == '':
          return False
 
-      return re.search(
+      if cls.SIMPLE_VALUE_PATTERN.fullmatch( value ):
+         return value in cls.identifiers( text )
+
+      text_id = cls.remember_text( text )
+      used_by_value = cls._value_use_by_text_id.setdefault( text_id, {} )
+
+      if value in used_by_value:
+         return used_by_value[ value ]
+
+      used = re.search(
          rf'(?<![A-Za-z0-9_]){ re.escape( value ) }(?![A-Za-z0-9_])',
          text ) is not None
+      used_by_value[ value ] = used
+      return used
 
 
    @classmethod
@@ -141,15 +199,21 @@ class UnusedEnumValueCollector():
          cls,
          definition: EnumValueDefinition,
          text: str ) -> bool:
-      checked_text = text + '\n' + cls.definition_file_usage( definition )
+      definition_text = cls.definition_file_usage( definition )
 
-      if cls.class_is_walked( definition.class_names, checked_text ):
+      if (
+            cls.name_is_used( definition.name, text )
+            or cls.name_is_used( definition.name, definition_text ) ):
          return True
 
-      if cls.name_is_used( definition.name, checked_text ):
+      if (
+            cls.value_is_used( definition.value, text )
+            or cls.value_is_used( definition.value, definition_text ) ):
          return True
 
-      return cls.value_is_used( definition.value, checked_text )
+      return (
+         cls.class_is_walked( definition.class_names, text )
+         or cls.class_is_walked( definition.class_names, definition_text ) )
 
 
    @classmethod
