@@ -171,3 +171,18 @@ test('Test_RevealMarker_TestOutsideViewport_ExpectMinimalPanWithoutZoom', ({ moc
 
    assert.deepEqual(panzoom.pan.mock.calls[0].arguments, [7.5, 30, { animate: false }]);
 });
+
+
+test('Test_CenterMarkerWithContain_TestZoomedPage_ExpectMarkerCentred', ({ mock }) => {
+   mock.method(globalThis, 'getComputedStyle', () => ({ zoom: '2' }));
+   const f = _makeFocusFixture({
+      markerRect: { left: 200, top: 300, right: 240, bottom: 340 },
+      tooltipRect: { left: 0, top: 0, right: 10, bottom: 10 },
+      mapRect: { left: 0, top: 0, right: 800, bottom: 1080, width: 800, height: 1080 },
+   });
+   f.viewportEl.closest = () => ({});
+
+   MapCenterHelper.centerMarkerWithContain(f.panzoom, f.marker, f.viewportEl);
+
+   assert.deepEqual(f.pans[0], { x: 90, y: 110 });
+});

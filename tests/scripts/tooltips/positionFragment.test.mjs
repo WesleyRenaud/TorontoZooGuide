@@ -18,6 +18,7 @@ beforeEach(() => {
 
 afterEach(() => {
    delete globalThis.window;
+   delete globalThis.getComputedStyle;
    delete globalThis.document;
 });
 
@@ -283,4 +284,45 @@ test('Test_PositionTooltip_TestMarkerNearRightEdgeWithMarginRoom_ExpectPopupMarg
    PositionFragment.positionTooltip(tooltipEl, markerEl, tooltipEl.mapInner);
 
    assert.equal(tooltipEl.style.left, '337px');
+});
+
+
+test('Test_PositionTooltip_TestZoomedPage_ExpectPopupAndPointerDividedByZoom', () => {
+   const zoom = 2;
+   const _rect = (left, top, width, height) => ({
+      left: 100 + left * zoom,
+      top: 40 + top * zoom,
+      right: 100 + (left + width) * zoom,
+      bottom: 40 + (top + height) * zoom,
+      width: width * zoom,
+      height: height * zoom,
+   });
+
+   globalThis.getComputedStyle = () => ({ zoom: String(zoom) });
+   globalThis.window.innerHeight = 40 + 700 * zoom;
+
+   const cases = [
+      { x: 490, y: 340, height: 100, side: 'bottom', popup: ['350px', '234px'], pointer: ['500px', '334px'] },
+      { x: 490, y: 340, height: 500, side: 'left', popup: ['516px', '100px'], pointer: ['516px', '350px'] },
+      { x: 900, y: 340, height: 500, side: 'right', popup: ['594px', '100px'], pointer: ['894px', '350px'] },
+   ];
+
+   for (const c of cases) {
+      const tooltipEl = _makeTooltip({ width: 300, height: c.height, parent: _rect(0, 0, 1000, 700) });
+      tooltipEl.closest = () => ({});
+      tooltipEl.getBoundingClientRect = () => _rect(
+         Number.parseFloat(tooltipEl.style.left),
+         Number.parseFloat(tooltipEl.style.top),
+         300,
+         c.height
+      );
+
+      PositionFragment.positionTooltip(tooltipEl, _makeMarker(_rect(c.x, c.y, 20, 20)), tooltipEl.mapInner);
+
+      assert.deepEqual({
+         side: tooltipEl.dataset.pointer,
+         popup: [tooltipEl.style.left, tooltipEl.style.top],
+         pointer: [tooltipEl.nextElementSibling.style.left, tooltipEl.nextElementSibling.style.top],
+      }, { side: c.side, popup: c.popup, pointer: c.pointer });
+   }
 });

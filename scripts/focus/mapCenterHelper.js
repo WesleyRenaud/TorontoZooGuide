@@ -1,5 +1,6 @@
 import { CenterPanHelper } from './centerPanHelper.js';
 import { AppConfig } from '../config/appConfig.js';
+import { HoverTooltipPositioner } from '../markers/hoverTooltipPositioner.js';
 import { RectOverlap } from '../shared/rectOverlap.js';
 import { PositionFragment } from '../tooltips/positionFragment.js';
 
@@ -44,7 +45,7 @@ export class MapCenterHelper {
       const dx = viewportCenterX - markerCenterX + offsetX;
       const dy = viewportCenterY - markerCenterY + offsetY;
 
-      const scale = (typeof panzoom.getScale === 'function' ? panzoom.getScale() : 1) || 1;
+      const scale = ((typeof panzoom.getScale === 'function' ? panzoom.getScale() : 1) || 1) * HoverTooltipPositioner.pageZoom(viewportEl);
       const panDx = dx / scale;
       const panDy = dy / scale;
 
