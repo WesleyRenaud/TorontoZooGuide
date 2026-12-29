@@ -423,3 +423,45 @@ test('Test_CreateTooltipGlobalListeners_TestKeyboardNotSuspended_ExpectEscapeClo
 
    assert.equal(closes, 1);
 });
+
+
+test('Test_CreateTooltipGlobalListeners_TestMapDragAndClicks_ExpectOnlyMouseDragKeepsOpen', () => {
+   const captured = _captureDocumentListeners();
+   using cleanup = deferCleanup(() => {
+      captured.restore();
+   });
+
+   let closes = 0;
+   const api = _createApi({ close: () => { closes += 1; } });
+   api.install();
+
+   const map = { closest: (selector) => (selector === '#mapInner' ? map : null) };
+   const outside = { closest: () => null };
+
+   function _gesture(target, dx, dy, { pointerType = 'mouse', detail = 1 } = {}) {
+      captured.listeners.pointerdown({ target, pointerType, clientX: 100, clientY: 100 });
+      captured.listeners.click({ target, detail, clientX: 100 + dx, clientY: 100 + dy });
+   }
+
+   _gesture(map, 40, 20);
+   assert.equal(closes, 0);
+
+   _gesture(map, 0, 0);
+   assert.equal(closes, 1);
+
+   _gesture(map, 2, 1);
+   assert.equal(closes, 2);
+
+   _gesture(outside, 40, 20);
+   assert.equal(closes, 3);
+
+   _gesture(map, 0, 0, { pointerType: 'touch' });
+   assert.equal(closes, 4);
+
+   _gesture(map, 40, 20, { detail: 0 });
+   assert.equal(closes, 5);
+
+   _gesture(map, 40, 20);
+   captured.listeners.click({ target: map, detail: 1, clientX: 300, clientY: 300 });
+   assert.equal(closes, 6);
+});
