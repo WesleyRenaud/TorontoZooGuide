@@ -1654,6 +1654,44 @@ nav ul li a[aria-current="page"]:hover {
    justify-content: center;
 }
 
+.tooltip-pointer {
+   display: none;
+   position: absolute;
+   width: 12px;
+   height: 7px;
+   background-color: #5e9600f2;
+   z-index: 20;
+   pointer-events: none;
+}
+
+#tooltip[data-pointer] + .tooltip-pointer {
+   display: block;
+}
+
+.tooltip-pointer[data-pointer="bottom"] {
+   transform: translateX(-50%);
+   clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.tooltip-pointer[data-pointer="top"] {
+   transform: translate(-50%, -100%);
+   clip-path: polygon(50% 0, 0 100%, 100% 100%);
+}
+
+.tooltip-pointer[data-pointer="right"] {
+   width: 7px;
+   height: 12px;
+   transform: translateY(-50%);
+   clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.tooltip-pointer[data-pointer="left"] {
+   width: 7px;
+   height: 12px;
+   transform: translate(-100%, -50%);
+   clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+
 #tooltip .tooltip-nav {
    display: flex;
    align-self: center;

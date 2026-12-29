@@ -1128,3 +1128,23 @@ test('Test_Open_TestHoverLabelShown_ExpectHoverLabelHidden', () => {
 
    assert.equal(hover.hides, Position.SECOND);
 });
+
+
+test('Test_CreateTooltipController_TestClose_ExpectPointerHidden', () => {
+   const stubs = _stubTooltipDeps();
+   const tooltipEl = _trackFocus(document.createElement('div'));
+   const opener = _trackFocus(document.createElement('div'));
+
+   using cleanup = deferCleanup(() => {
+      stubs.restore();
+   });
+
+   const api = _createApi(tooltipEl);
+   api.open(opener, [{ type: ItemType.ANIMAL, species: AFRICAN_LION }]);
+   tooltipEl.dataset.pointer = 'bottom';
+
+   api.close();
+
+   assert.equal(tooltipEl.style.display, 'none');
+   assert.equal(tooltipEl.dataset.pointer, undefined);
+});

@@ -34,6 +34,51 @@ export class PositionFragment {
       };
    }
 
+   static pointAtMarker(tooltipEl, markerRect, left, top, size) {
+      const popup = tooltipEl.getBoundingClientRect();
+
+      if (RectOverlap.overlaps(markerRect, popup)) {
+         delete tooltipEl.dataset.pointer;
+         return;
+      }
+
+      const gapBelow = markerRect.top - popup.bottom;
+      const gapAbove = popup.top - markerRect.bottom;
+      const gapRight = markerRect.left - popup.right;
+      const gapLeft = popup.left - markerRect.right;
+      const gap = PositionFragment.GAP;
+
+      let side;
+      let pointerLeft;
+      let pointerTop;
+
+      if (Math.max(gapBelow, gapAbove) >= Math.max(gapRight, gapLeft)) {
+         side = gapBelow >= gapAbove ? 'bottom' : 'top';
+         const centre = markerRect.left + markerRect.width / 2 - popup.left;
+         pointerLeft = left + Math.max(gap, Math.min(popup.width - gap, centre));
+         pointerTop = side === 'bottom' ? top + size.height : top;
+      } else {
+         side = gapRight >= gapLeft ? 'right' : 'left';
+         const centre = markerRect.top + markerRect.height / 2 - popup.top;
+         pointerLeft = side === 'right' ? left + size.width : left;
+         pointerTop = top + Math.max(gap, Math.min(popup.height - gap, centre));
+      }
+
+      let pointerEl = tooltipEl.nextElementSibling;
+
+      if (pointerEl?.className !== 'tooltip-pointer') {
+         pointerEl = document.createElement('div');
+         pointerEl.className = 'tooltip-pointer';
+         pointerEl.setAttribute('aria-hidden', 'true');
+         tooltipEl.after(pointerEl);
+      }
+
+      tooltipEl.dataset.pointer = side;
+      pointerEl.dataset.pointer = side;
+      pointerEl.style.left = `${pointerLeft}px`;
+      pointerEl.style.top = `${pointerTop}px`;
+   }
+
    static positionTooltip(tooltipEl, markerEl, mapInner) {
       const rect = markerEl.getBoundingClientRect();
       const tooltipRect = tooltipEl.getBoundingClientRect();
@@ -75,5 +120,6 @@ export class PositionFragment {
 
       tooltipEl.style.left = `${left}px`;
       tooltipEl.style.top = `${top}px`;
+      PositionFragment.pointAtMarker(tooltipEl, rect, left, top, tooltipRect);
    }
 }
