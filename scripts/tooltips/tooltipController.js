@@ -136,6 +136,10 @@ export class TooltipController {
       function setTooltipVisibility(isVisible) {
          tooltipEl.style.display = isVisible ? 'flex' : 'none';
          tooltipEl.style.pointerEvents = isVisible ? 'auto' : 'none';
+
+         if (!isVisible) {
+            delete tooltipEl.dataset.pointer;
+         }
       }
 
       function restoreOpenMarkerVisual() {
