@@ -40,6 +40,7 @@ export class AccessibilityStrings {
          guardiansTalkSectionToggle: 'Meet The Guardians section toggle',
          offDisplayToggle: 'off-display toggle',
          speciesCombobox: 'species combobox',
+         timeInput: 'time input',
       },
       details: {
          activeControl: 'active control',

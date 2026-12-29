@@ -102,6 +102,13 @@ export class ConsoleOperationsSuite {
       }).then(() => true, () => false);
    }
 
+   static async waitForTimeInput(page) {
+      return page.locator(ConsoleOperationsSuite.TIME_INPUT_SELECTOR).first().waitFor({
+         state: 'visible',
+         timeout: ConsoleOperationsSuite.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
    static async checkOperationsMenuNavigation(page, results) {
       await KeyboardAuditor.assertRovingTabindex(
          page,
@@ -316,22 +323,32 @@ export class ConsoleOperationsSuite {
 
       const timeInput = page.locator(ConsoleOperationsSuite.TIME_INPUT_SELECTOR).first();
 
-      if (await timeInput.count() > 0 && await timeInput.isVisible()) {
-         await timeInput.focus();
-         await page.keyboard.press('Enter');
-         results.checks += 1;
+      results.checks += 1;
 
-         if (!(await ConsoleOperationsSuite.waitForCalendarOpen(page))) {
-            results.failures.push(
-               FormatString.formatString(AccessibilityStrings.accessibility.messages.timePickerDidNotOpen, {
-                  pageName: ConsoleOperationsSuite.PAGE_NAME,
-               })
-            );
-         } else {
-            await AxeAuditor.audit(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.timePickerOpen, results);
-            await page.keyboard.press('Escape');
-            await page.waitForTimeout(150);
-         }
+      if (!(await ConsoleOperationsSuite.waitForTimeInput(page))) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.controlDidNotBecomeVisible, {
+               pageName: ConsoleOperationsSuite.PAGE_NAME,
+               controlName: AccessibilityStrings.accessibility.controls.timeInput,
+            })
+         );
+         return;
+      }
+
+      await timeInput.focus();
+      await page.keyboard.press('Enter');
+      results.checks += 1;
+
+      if (!(await ConsoleOperationsSuite.waitForCalendarOpen(page))) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.timePickerDidNotOpen, {
+               pageName: ConsoleOperationsSuite.PAGE_NAME,
+            })
+         );
+      } else {
+         await AxeAuditor.audit(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.timePickerOpen, results);
+         await page.keyboard.press('Escape');
+         await page.waitForTimeout(150);
       }
    }
 
