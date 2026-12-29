@@ -83,6 +83,12 @@ export class MapSuite {
       }).then(() => true, () => false);
    }
 
+   static async waitForDatePickerOpen(page) {
+      return page.waitForSelector(MapSuite.OPEN_CALENDAR_SELECTOR, {
+         timeout: MapSuite.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
    static async checkPinPopupFlows(page, results) {
       const pinHandles = await page.evaluate(markerSelector => {
          const markers = Array.from(globalThis.document.querySelectorAll(markerSelector));
@@ -377,11 +383,15 @@ export class MapSuite {
       if (await dateInput.count() > 0 && await dateInput.isVisible()) {
          await dateInput.focus();
          await page.keyboard.press('Enter');
-         await page.waitForTimeout(200);
+         results.checks += 1;
 
-         const calendarOpen = await page.locator(MapSuite.OPEN_CALENDAR_SELECTOR).count();
-
-         if (calendarOpen > 0) {
+         if (!(await MapSuite.waitForDatePickerOpen(page))) {
+            results.failures.push(
+               FormatString.formatString(AccessibilityStrings.accessibility.messages.datePickerDidNotOpen, {
+                  pageName: MapSuite.PAGE_NAME,
+               })
+            );
+         } else {
             await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.datePickerOpen, results);
             await page.keyboard.press('Escape');
             await page.waitForTimeout(150);

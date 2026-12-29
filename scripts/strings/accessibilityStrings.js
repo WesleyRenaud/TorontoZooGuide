@@ -66,6 +66,7 @@ export class AccessibilityStrings {
          confirmDialogDidNotOpen: '[{pageName}] ({stateName}) expected confirm dialog to open on Escape',
          context: '[{pageName}] ({stateName})',
          contextDetail: '[{pageName}] ({stateName}) {detail}',
+         datePickerDidNotOpen: '[{pageName}] expected date picker to open',
          dialogOverflowsViewport: '[{pageName}] ({stateName}) dialog overflows viewport: {dialogIssue}',
          enterDidNotSelectSuggestion: '[{pageName}] ({stateName}) Enter did not select suggestion (value="{value}")',
          failureBullet: '  - {failure}',
