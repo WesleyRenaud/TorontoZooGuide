@@ -94,6 +94,7 @@ export class AccessibilityStrings {
          rovingTabindex: '{context}: expected roving tabindex on "{selector}" (1 item with tabindex="0", rest "-1"), got total={total}, tab0={tabZero}, tab-1={tabMinusOne}',
          scheduleConflictsNoticeDidNotOpen: '[{pageName}] ({stateName}) expected Schedule Conflicts notice to open on Finish',
          searchResultsDidNotAppear: '[{pageName}] expected search results to appear',
+         singleSpeciesMarkerDidNotAppear: '[{pageName}] expected a single-species marker to appear',
          speciesDetailsDidNotOpen: '[{pageName}] expected species details to open',
          serverExitedEarly: 'API server exited early with code {code}: {stderr}',
          serverNotReady: 'API server did not become ready at {url} within {timeout}ms.',

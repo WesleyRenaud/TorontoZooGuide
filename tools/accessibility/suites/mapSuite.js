@@ -465,23 +465,32 @@ export class MapSuite {
 
       const searchTerm = await MapSuite.getSearchTermFromMarker(page);
 
-      if (searchTerm) {
-         await searchInput.fill(searchTerm);
-         results.checks += 1;
+      results.checks += 1;
 
-         if (!(await MapSuite.waitForSearchResults(page))) {
-            results.failures.push(
-               FormatString.formatString(AccessibilityStrings.accessibility.messages.searchResultsDidNotAppear, {
-                  pageName: MapSuite.PAGE_NAME,
-               })
-            );
-         } else {
-            await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.searchResults, results);
-         }
-
-         await searchInput.fill('');
-         await page.waitForTimeout(150);
+      if (!searchTerm) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.singleSpeciesMarkerDidNotAppear, {
+               pageName: MapSuite.PAGE_NAME,
+            })
+         );
+         return;
       }
+
+      await searchInput.fill(searchTerm);
+      results.checks += 1;
+
+      if (!(await MapSuite.waitForSearchResults(page))) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.searchResultsDidNotAppear, {
+               pageName: MapSuite.PAGE_NAME,
+            })
+         );
+      } else {
+         await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.searchResults, results);
+      }
+
+      await searchInput.fill('');
+      await page.waitForTimeout(150);
    }
 
    static async getSearchTermFromMarker(page) {
