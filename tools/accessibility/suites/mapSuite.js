@@ -105,6 +105,13 @@ export class MapSuite {
       }).then(() => true, () => false);
    }
 
+   static async waitForOffDisplayToggle(page) {
+      return page.locator(MapSuite.OFF_DISPLAY_TOGGLE_SELECTOR).waitFor({
+         state: 'visible',
+         timeout: MapSuite.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
    static async checkPinPopupFlows(page, results) {
       const pinHandles = await page.evaluate(markerSelector => {
          const markers = Array.from(globalThis.document.querySelectorAll(markerSelector));
@@ -281,7 +288,15 @@ export class MapSuite {
    static async checkOffDisplayPopup(page, results) {
       const offDisplayToggle = page.locator(MapSuite.OFF_DISPLAY_TOGGLE_SELECTOR);
 
-      if (await offDisplayToggle.count() === 0) {
+      results.checks += 1;
+
+      if (!(await MapSuite.waitForOffDisplayToggle(page))) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.controlDidNotBecomeVisible, {
+               pageName: MapSuite.PAGE_NAME,
+               controlName: AccessibilityStrings.accessibility.controls.offDisplayToggle,
+            })
+         );
          return;
       }
 
