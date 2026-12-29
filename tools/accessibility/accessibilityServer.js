@@ -88,7 +88,7 @@ export class AccessibilityServer {
          return false;
       }
 
-      if (upperMethod === 'POST' && pathname.startsWith('/get-')) {
+      if (upperMethod === 'POST' && (pathname.startsWith('/get-') || pathname === '/search')) {
          return false;
       }
 

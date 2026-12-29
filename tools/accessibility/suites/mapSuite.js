@@ -19,6 +19,8 @@ export class MapSuite {
 
    static SEARCH_INPUT_SELECTOR = '#animalSearch';
 
+   static SEARCH_RESULT_ROW_SELECTOR = '#animalSearchResults .animal-result';
+
    static OFF_DISPLAY_TOGGLE_SELECTOR = '#includeOffDisplayAnimals';
 
    static SEARCH_PREFIX_LENGTH = 2;
@@ -71,6 +73,12 @@ export class MapSuite {
 
          return globalThis.getComputedStyle(tooltip).display !== 'none';
       }, MapSuite.TOOLTIP_SELECTOR, {
+         timeout: MapSuite.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
+   static async waitForSearchResults(page) {
+      return page.waitForSelector(MapSuite.SEARCH_RESULT_ROW_SELECTOR, {
          timeout: MapSuite.STEP_WAIT_MS,
       }).then(() => true, () => false);
    }
@@ -395,8 +403,18 @@ export class MapSuite {
 
       if (await searchInput.count() > 0 && searchTerm) {
          await searchInput.fill(searchTerm);
-         await page.waitForTimeout(250);
-         await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.searchResults, results);
+         results.checks += 1;
+
+         if (!(await MapSuite.waitForSearchResults(page))) {
+            results.failures.push(
+               FormatString.formatString(AccessibilityStrings.accessibility.messages.searchResultsDidNotAppear, {
+                  pageName: MapSuite.PAGE_NAME,
+               })
+            );
+         } else {
+            await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.searchResults, results);
+         }
+
          await searchInput.fill('');
          await page.waitForTimeout(150);
       }
