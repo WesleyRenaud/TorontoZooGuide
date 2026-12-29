@@ -1,6 +1,7 @@
 import { ItineraryPanelHelper } from '../itineraryPanelHelper.js';
 import { ItineraryPanelSectionBuilderHelper } from './itineraryPanelSectionBuilderHelper.js';
 import { DisclosureBinder } from '../../../shared/disclosureBinder.js';
+import { RevealScroller } from '../../../shared/revealScroller.js';
 import { Strings } from '../../../strings.js';
 
 export class ItineraryPanelSectionBuilder {
@@ -65,6 +66,10 @@ export class ItineraryPanelSectionBuilder {
       const toggle = () => {
          const isCollapsed = section.classList.toggle('is-collapsed');
          DisclosureBinder.syncExpanded(toggleBtn, !isCollapsed);
+
+         if (!isCollapsed) {
+            RevealScroller.scrollIntoView(section);
+         }
       };
       header.addEventListener('click', toggle);
       toggleBtn.addEventListener('click', (e) => {
