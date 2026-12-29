@@ -1,3 +1,4 @@
+import { HoverTooltipPositioner } from '../markers/hoverTooltipPositioner.js';
 import { RectOverlap } from '../shared/rectOverlap.js';
 
 export class PositionFragment {
@@ -73,10 +74,11 @@ export class PositionFragment {
          tooltipEl.after(pointerEl);
       }
 
+      const zoom = HoverTooltipPositioner.pageZoom(tooltipEl);
       tooltipEl.dataset.pointer = side;
       pointerEl.dataset.pointer = side;
-      pointerEl.style.left = `${pointerLeft}px`;
-      pointerEl.style.top = `${pointerTop}px`;
+      pointerEl.style.left = `${pointerLeft / zoom}px`;
+      pointerEl.style.top = `${pointerTop / zoom}px`;
    }
 
    static positionTooltip(tooltipEl, markerEl, mapInner) {
@@ -118,8 +120,9 @@ export class PositionFragment {
          ({ left, top } = beside);
       }
 
-      tooltipEl.style.left = `${left}px`;
-      tooltipEl.style.top = `${top}px`;
+      const zoom = HoverTooltipPositioner.pageZoom(tooltipEl);
+      tooltipEl.style.left = `${left / zoom}px`;
+      tooltipEl.style.top = `${top / zoom}px`;
       PositionFragment.pointAtMarker(tooltipEl, rect, left, top, tooltipRect);
    }
 }
