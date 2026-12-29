@@ -265,11 +265,18 @@ export class ItinerarySuite {
       );
    }
 
-   static async setWizardVisitDate(page, isoDate) {
-      await page.locator(ItinerarySuite.VISIT_DATE_INPUT_SELECTOR).waitFor({
+   static async waitForWizardVisitDate(page) {
+      return page.locator(ItinerarySuite.VISIT_DATE_INPUT_SELECTOR).waitFor({
          state: 'visible',
-         timeout: ItinerarySuite.STEP_WAIT_MS,
-      });
+         timeout: AccessibilityConfig.PAGE_TIMEOUT_MS,
+      }).then(() => true, () => false);
+   }
+
+   static async setWizardVisitDate(page, isoDate) {
+      if (!(await ItinerarySuite.waitForWizardVisitDate(page))) {
+         return false;
+      }
+
       await page.evaluate(({ selector, isoDate: visitDate }) => {
          const input = globalThis.document.querySelector(selector);
 
@@ -280,9 +287,24 @@ export class ItinerarySuite {
          selector: ItinerarySuite.VISIT_DATE_INPUT_SELECTOR,
          isoDate,
       });
+
+      return true;
+   }
+
+   static async closeSpeciesOverlayIfOpen(page) {
+      if (!await ItinerarySuite.isSpeciesOverlayOpen(page)) {
+         return;
+      }
+
+      await page.keyboard.press('Escape');
+      await page.waitForSelector(`${ItinerarySuite.SPECIES_OVERLAY_SELECTOR}.hidden`, {
+         timeout: ItinerarySuite.STEP_WAIT_MS,
+      }).catch(() => {});
    }
 
    static async checkBuilderAndConflicts(page, results) {
+      await ItinerarySuite.closeSpeciesOverlayIfOpen(page);
+
       const editButton = page.locator(ItinerarySuite.EDIT_BUTTON_SELECTOR).first();
 
       if (!(await ItinerarySuite.becomesVisible(editButton))) {
@@ -294,12 +316,21 @@ export class ItinerarySuite {
       }
 
       await editButton.click();
-      await ItinerarySuite.setWizardVisitDate(
+
+      if (!(await ItinerarySuite.setWizardVisitDate(
          page,
          VisitDateValidator.toISODate(
             VisitDateValidator.addLocalCalendarDays(VisitDateValidator.getToday(), 2)
          )
-      );
+      ))) {
+         ItinerarySuite.recordMissingControl(
+            results,
+            AccessibilityStrings.accessibility.controls.dateInput
+         );
+         return;
+      }
+
+      results.checks += 1;
 
       const nextButton = page.locator(ItinerarySuite.NEXT_BUTTON_SELECTOR).first();
 
