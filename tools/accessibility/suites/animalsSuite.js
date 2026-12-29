@@ -12,7 +12,7 @@ export class AnimalsSuite {
 
    static LIST_SELECTOR = '.list';
 
-   static LIST_READY_SELECTOR = '.list button, .list a, .animal-card';
+   static LIST_READY_SELECTOR = '.list button, .list a';
 
    static LIST_CHOICE_SELECTOR = '.list .list-button:not(.back-button)';
 
