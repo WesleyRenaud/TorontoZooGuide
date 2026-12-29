@@ -62,7 +62,7 @@ export class VisitDateFormatter {
          return '';
       }
 
-      if (!endDate) {
+      if (!endDate || endDate === startDate) {
          return startDate;
       }
 

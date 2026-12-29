@@ -49,13 +49,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if git diff --quiet -- animals.db; then
+          if [ -z "$(git status --porcelain -- animals.db images/details/events)" ]; then
             exit 0
           fi
 
           branch="tools/daily-check-database-${GITHUB_RUN_ID}"
           git checkout -b "$branch"
-          git add -- animals.db
+          git add -- animals.db images/details/events
           git -c user.name='github-actions[bot]' \
               -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
               commit -m "Apply the daily check fixes to the animal database."

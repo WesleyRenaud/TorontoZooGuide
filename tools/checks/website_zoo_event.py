@@ -18,6 +18,13 @@ class WebsiteZooEvent():
    IMG_RE = re.compile( r'(?is)<img\b[^>]*\bsrc="([^"]*)"' )
    DATE_RE = re.compile( r'(?is)<p class="card-date">(.*?)</p>' )
    PARAGRAPH_RE = re.compile( r'(?is)<p(?![^>]*card-date)[^>]*>(.*?)</p>' )
+   TIME_RE = re.compile(
+      r'(?i)\b(?:'
+      r'\d{1,2}(?::\d{2})?\s*(?:-|–|—|to)\s*\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)(?!\w)'
+      r'|\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)(?!\w)'
+      r'|\d{1,2}:\d{2}\b'
+      r')'
+   )
    SENTENCE_RE = re.compile( r'[^.!?]*[.!?]' )
    DESCRIPTION_LIMIT = 160
 
@@ -89,6 +96,7 @@ class WebsiteZooEvent():
 
    @classmethod
    def dates_in( cls, text: str, today: date ) -> list[ date ]:
+      text = cls.TIME_RE.sub( ' ', text )
       found = []
       matches = list( cls.month_re().finditer( text ) )
 

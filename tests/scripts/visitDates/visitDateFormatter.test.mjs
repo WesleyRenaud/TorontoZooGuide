@@ -94,6 +94,13 @@ test('Test_FormatRange_TestBothDates_ExpectJoined', () => {
 });
 
 
+test('Test_FormatRange_TestSameStartAndEnd_ExpectStartOnly', () => {
+   const formatted = VisitDateFormatter.formatRange(_ISO, _ISO);
+
+   assert.equal(formatted, VisitDateFormatter.formatMonthDayYear(_ISO));
+});
+
+
 test('Test_FormatRange_TestMissingEnd_ExpectStartOnly', () => {
    const formatted = VisitDateFormatter.formatRange(_ISO, null);
 

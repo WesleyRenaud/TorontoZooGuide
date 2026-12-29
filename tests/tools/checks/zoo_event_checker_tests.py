@@ -283,3 +283,29 @@ def Test_CheckSchedules_TestMissingAndExtra_ExpectAddedAndRemoved(
    veterans = ( tmp_path / 'veterans-and-military-appreciation-week.png' ).read_bytes()
    assert glow.startswith( b'\x89PNG' )
    assert veterans == glow
+
+
+@pytest.mark.parametrize(
+   'card_date',
+   [
+      r'Thursday, December 31 Front Courtyard 11:00am - 1:00pm Free With Admission',
+      r'December 31, 11 AM to 1 PM',
+      r'December 31 11 - 1pm',
+      r'December 31 at 11 a.m.',
+   ],
+)
+def Test_Window_TestSingleDayWithTimes_ExpectSingleDay( card_date: str ) -> None:
+   found = WebsiteZooEvent.window( r'Family Countdown', card_date, '', TODAY )
+
+   assert found == DateSpan( start=date( 2026, 12, 31 ), end=date( 2026, 12, 31 ) )
+
+
+def Test_Window_TestDateRangeWithTimes_ExpectDateRange() -> None:
+   found = WebsiteZooEvent.window(
+      r'New Year Celebration',
+      r'December 30-31, 2026 10:00am - 2:00pm',
+      '',
+      TODAY,
+   )
+
+   assert found == DateSpan( start=date( 2026, 12, 30 ), end=date( 2026, 12, 31 ) )
