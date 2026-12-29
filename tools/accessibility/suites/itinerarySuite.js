@@ -37,6 +37,16 @@ export class ItinerarySuite {
 
    static CONFIRM_DIALOG_BUTTON_SELECTOR = '.tzg-popup.tzg-confirm [role="dialog"] button';
 
+   static SPECIES_LINK_SELECTOR = '.itin-panel-item .species-link';
+
+   static SPECIES_OVERLAY_SELECTOR = '#speciesOverlay';
+
+   static OPEN_SPECIES_OVERLAY_SELECTOR = '#speciesOverlay:not(.hidden)';
+
+   static SPECIES_NAME_SELECTOR = '#speciesOverlay .animal-species-name';
+
+   static SPECIES_LINK_TAB_LIMIT = 50;
+
    static STEP_WAIT_MS = 5000;
 
    static async fetchLiveItinerary(baseUrl) {
@@ -311,6 +321,139 @@ export class ItinerarySuite {
       }
    }
 
+   static async isSpeciesOverlayOpen(page) {
+      return page.evaluate(overlaySelector => {
+         const overlay = globalThis.document.querySelector(overlaySelector);
+
+         if (!overlay) {
+            return false;
+         }
+
+         const style = globalThis.getComputedStyle(overlay);
+
+         return !overlay.classList.contains('hidden') && style.display !== 'none';
+      }, ItinerarySuite.SPECIES_OVERLAY_SELECTOR);
+   }
+
+   static async isSpeciesLinkFocused(page) {
+      return page.evaluate(selector => {
+         const active = globalThis.document.activeElement;
+
+         return Boolean(
+            active
+            && typeof active.matches === 'function'
+            && active.matches(selector)
+         );
+      }, ItinerarySuite.SPECIES_LINK_SELECTOR);
+   }
+
+   static async focusSpeciesLinkWithKeyboard(page) {
+      for (let step = 0; step < ItinerarySuite.SPECIES_LINK_TAB_LIMIT; step += 1) {
+         if (await ItinerarySuite.isSpeciesLinkFocused(page)) {
+            return true;
+         }
+
+         await page.keyboard.press('Tab');
+      }
+
+      return ItinerarySuite.isSpeciesLinkFocused(page);
+   }
+
+   static async checkSpeciesModal(page, results) {
+      const speciesLink = page.locator(ItinerarySuite.SPECIES_LINK_SELECTOR).first();
+
+      results.checks += 1;
+
+      if (!(await ItinerarySuite.becomesVisible(speciesLink))) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.speciesDetailsDidNotOpen, {
+               pageName: ItinerarySuite.PAGE_NAME,
+            })
+         );
+         return;
+      }
+
+      results.checks += 1;
+
+      if (!(await ItinerarySuite.focusSpeciesLinkWithKeyboard(page))) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.speciesDetailsDidNotOpen, {
+               pageName: ItinerarySuite.PAGE_NAME,
+            })
+         );
+         return;
+      }
+
+      await KeyboardAuditor.assertVisibleFocus(
+         page,
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.context, {
+            pageName: ItinerarySuite.PAGE_NAME,
+            stateName: AccessibilityStrings.accessibility.states.speciesCardButton,
+         }),
+         results
+      );
+      await page.keyboard.press('Enter');
+      await page.waitForSelector(ItinerarySuite.SPECIES_NAME_SELECTOR, {
+         timeout: ItinerarySuite.STEP_WAIT_MS,
+      }).catch(() => {});
+
+      if (!await ItinerarySuite.isSpeciesOverlayOpen(page)) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.speciesDetailsDidNotOpen, {
+               pageName: ItinerarySuite.PAGE_NAME,
+            })
+         );
+         return;
+      }
+
+      await AxeAuditor.audit(
+         page,
+         ItinerarySuite.PAGE_NAME,
+         AccessibilityStrings.accessibility.states.speciesDetailsModal,
+         results
+      );
+      await KeyboardAuditor.assertBackgroundInert(
+         page,
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.context, {
+            pageName: ItinerarySuite.PAGE_NAME,
+            stateName: AccessibilityStrings.accessibility.states.speciesDetailsModal,
+         }),
+         results
+      );
+      await KeyboardAuditor.assertFocusInside(
+         page,
+         ItinerarySuite.SPECIES_OVERLAY_SELECTOR,
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.context, {
+            pageName: ItinerarySuite.PAGE_NAME,
+            stateName: AccessibilityStrings.accessibility.states.speciesDetailsModal,
+         }),
+         results
+      );
+      await KeyboardAuditor.assertVisibleFocus(
+         page,
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.context, {
+            pageName: ItinerarySuite.PAGE_NAME,
+            stateName: AccessibilityStrings.accessibility.states.speciesDetailsModal,
+         }),
+         results
+      );
+
+      await page.keyboard.press('Escape');
+      await page.waitForSelector(`${ItinerarySuite.SPECIES_OVERLAY_SELECTOR}.hidden`, {
+         timeout: ItinerarySuite.STEP_WAIT_MS,
+      }).catch(() => {});
+      await KeyboardAuditor.assertFocusMatches(
+         page,
+         ItinerarySuite.SPECIES_LINK_SELECTOR,
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.contextDetail, {
+            pageName: ItinerarySuite.PAGE_NAME,
+            stateName: AccessibilityStrings.accessibility.states.speciesDetailsModal,
+            detail: AccessibilityStrings.accessibility.details.escapeRestoresFocus,
+         }),
+         results
+      );
+   }
+
    static async run(browser, baseUrl) {
       const results = {
          suite: ItinerarySuite.PAGE_NAME,
@@ -321,6 +464,7 @@ export class ItinerarySuite {
 
       try {
          await ItinerarySuite.checkListAndDayPlannerViews(page, results);
+         await ItinerarySuite.checkSpeciesModal(page, results);
          await ItinerarySuite.checkBuilderAndConflicts(page, results);
 
          await ReflowAndZoomAuditor.checkMobileReflow(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
