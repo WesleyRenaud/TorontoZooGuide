@@ -411,9 +411,14 @@ export class ItinerarySuite {
 
       const confirmBtn = page.locator(ItinerarySuite.CONFIRM_DIALOG_BUTTON_SELECTOR).first();
 
-      if (await confirmBtn.count() > 0 && await confirmBtn.isVisible()) {
+      if (await ItinerarySuite.becomesVisible(confirmBtn)) {
          await confirmBtn.click();
          await page.waitForTimeout(150);
+      } else {
+         ItinerarySuite.recordMissingControl(
+            results,
+            AccessibilityStrings.accessibility.controls.confirmDialogButton
+         );
       }
    }
 
