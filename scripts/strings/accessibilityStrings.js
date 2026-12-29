@@ -36,6 +36,7 @@ export class AccessibilityStrings {
       },
       controls: {
          addScheduleRowButton: 'add schedule row button',
+         confirmDialogButton: 'confirm dialog button',
          dateInput: 'date input',
          dayPlannerViewButton: 'Day Planner View button',
          editItineraryButton: 'itinerary edit button',
