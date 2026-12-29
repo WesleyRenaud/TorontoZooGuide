@@ -338,19 +338,27 @@ export class ItinerarySuite {
       results.checks += 1;
 
       const nextButton = page.locator(ItinerarySuite.NEXT_BUTTON_SELECTOR).first();
+      const nextButtonVisible = await ItinerarySuite.becomesVisible(nextButton);
 
-      await ItinerarySuite.becomesVisible(nextButton);
       await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.itineraryBuilder, results);
 
-      if (await nextButton.isVisible()) {
+      if (!nextButtonVisible) {
+         ItinerarySuite.recordMissingControl(
+            results,
+            AccessibilityStrings.accessibility.controls.nextButton
+         );
+      } else {
          await nextButton.click();
 
          const choiceBtn = page.locator(ItinerarySuite.REGION_CHOICE_SELECTOR).first();
 
-         await ItinerarySuite.becomesVisible(choiceBtn);
-         await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.itineraryBuilderStep2, results);
-
-         if (await choiceBtn.isVisible()) {
+         if (!(await ItinerarySuite.becomesVisible(choiceBtn))) {
+            ItinerarySuite.recordMissingControl(
+               results,
+               AccessibilityStrings.accessibility.controls.regionChoice
+            );
+         } else {
+            await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.itineraryBuilderStep2, results);
             await choiceBtn.click();
          }
       }
