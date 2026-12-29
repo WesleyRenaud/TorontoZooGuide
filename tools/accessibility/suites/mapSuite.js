@@ -89,6 +89,22 @@ export class MapSuite {
       }).then(() => true, () => false);
    }
 
+   static async waitForSpeciesOverlayOpen(page) {
+      return page.waitForFunction(overlaySelector => {
+         const overlay = globalThis.document.querySelector(overlaySelector);
+
+         if (!overlay) {
+            return false;
+         }
+
+         const style = globalThis.getComputedStyle(overlay);
+
+         return !overlay.classList.contains('hidden') && style.display !== 'none';
+      }, MapSuite.SPECIES_OVERLAY_SELECTOR, {
+         timeout: MapSuite.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
    static async checkPinPopupFlows(page, results) {
       const pinHandles = await page.evaluate(markerSelector => {
          const markers = Array.from(globalThis.document.querySelectorAll(markerSelector));
@@ -340,21 +356,8 @@ export class MapSuite {
       }
 
       await detailTrigger.click();
-      await page.waitForTimeout(250);
 
-      const modalOpen = await page.evaluate(overlaySelector => {
-         const overlay = globalThis.document.querySelector(overlaySelector);
-
-         if (!overlay) {
-            return false;
-         }
-
-         const style = globalThis.getComputedStyle(overlay);
-
-         return !overlay.classList.contains('hidden') && style.display !== 'none';
-      }, MapSuite.SPECIES_OVERLAY_SELECTOR);
-
-      if (!modalOpen) {
+      if (!(await MapSuite.waitForSpeciesOverlayOpen(page))) {
          results.failures.push(
             FormatString.formatString(AccessibilityStrings.accessibility.messages.speciesDetailsDidNotOpen, {
                pageName: MapSuite.PAGE_NAME,
