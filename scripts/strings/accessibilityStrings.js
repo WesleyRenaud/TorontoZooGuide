@@ -40,6 +40,7 @@ export class AccessibilityStrings {
          editItineraryButton: 'itinerary edit button',
          guardiansTalkSectionToggle: 'Meet The Guardians section toggle',
          offDisplayToggle: 'off-display toggle',
+         searchInput: 'search input',
          speciesCombobox: 'species combobox',
          timeInput: 'time input',
       },

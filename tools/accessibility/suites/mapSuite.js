@@ -119,6 +119,13 @@ export class MapSuite {
       }).then(() => true, () => false);
    }
 
+   static async waitForSearchInput(page) {
+      return page.locator(MapSuite.SEARCH_INPUT_SELECTOR).waitFor({
+         state: 'visible',
+         timeout: MapSuite.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
    static async checkPinPopupFlows(page, results) {
       const pinHandles = await page.evaluate(markerSelector => {
          const markers = Array.from(globalThis.document.querySelectorAll(markerSelector));
@@ -443,9 +450,22 @@ export class MapSuite {
       }
 
       const searchInput = page.locator(MapSuite.SEARCH_INPUT_SELECTOR);
+
+      results.checks += 1;
+
+      if (!(await MapSuite.waitForSearchInput(page))) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.controlDidNotBecomeVisible, {
+               pageName: MapSuite.PAGE_NAME,
+               controlName: AccessibilityStrings.accessibility.controls.searchInput,
+            })
+         );
+         return;
+      }
+
       const searchTerm = await MapSuite.getSearchTermFromMarker(page);
 
-      if (await searchInput.count() > 0 && searchTerm) {
+      if (searchTerm) {
          await searchInput.fill(searchTerm);
          results.checks += 1;
 
