@@ -108,14 +108,14 @@ test('Test_BuildReadout_TestSeasonPreset_ExpectHidden', () => {
 });
 
 
-test('Test_BuildReadout_TestMissingHours_ExpectDateOnly', () => {
+test('Test_BuildReadout_TestMissingHours_ExpectHoursUnavailable', () => {
    const readout = MapTopBarVisitPresenter.buildReadout({
       preset: Strings.map.presetIds.specificDay,
       isoDate: _TODAY_ISO,
       hours: { openTime: _OPEN },
    });
 
-   assert.equal(readout, _visitLabel(_TODAY_ISO));
+   assert.equal(readout, Strings.map.visitDateAndHours(_visitLabel(_TODAY_ISO), Strings.map.hoursUnavailable));
 });
 
 
@@ -269,7 +269,7 @@ test('Test_Refresh_TestSeasonPreset_ExpectHiddenWithoutFetch', async () => {
 });
 
 
-test('Test_Refresh_TestHoursFailure_ExpectDateOnly', async () => {
+test('Test_Refresh_TestHoursFailure_ExpectHoursUnavailable', async () => {
    const root = _root();
    const deps = _deps();
    deps.getZooHours = async () => {
@@ -284,7 +284,7 @@ test('Test_Refresh_TestHoursFailure_ExpectDateOnly', async () => {
 
    assert.equal(
       root.querySelector('.map-date-readout-when').textContent,
-      _visitLabel(_TODAY_ISO),
+      Strings.map.visitDateAndHours(_visitLabel(_TODAY_ISO), Strings.map.hoursUnavailable),
    );
 });
 
@@ -353,4 +353,29 @@ test('Test_Refresh_TestMissingDate_ExpectHidden', async () => {
 
    assert.equal(calls, 0);
    assert.equal(root.classList.contains('has-readout'), false);
+});
+
+
+test('Test_Refresh_TestLoadingHours_ExpectDateOnlyUntilLoaded', async () => {
+   const root = _root();
+   let release;
+   const pending = new Promise((resolve) => {
+      release = resolve;
+   });
+
+   const refresh = MapTopBarVisitPresenter.refresh(root, {
+      preset: Strings.map.presetIds.specificDay,
+      isoDate: _TODAY_ISO,
+      getZooHours: () => pending,
+   });
+   const loadingText = root.querySelector('.map-date-readout-when').textContent;
+
+   release(null);
+   await refresh;
+
+   assert.equal(loadingText, _visitLabel(_TODAY_ISO));
+   assert.equal(
+      root.querySelector('.map-date-readout-when').textContent,
+      Strings.map.visitDateAndHours(_visitLabel(_TODAY_ISO), Strings.map.hoursUnavailable),
+   );
 });
