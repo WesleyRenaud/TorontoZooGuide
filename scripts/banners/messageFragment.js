@@ -58,7 +58,7 @@ export class MessageFragment {
          const tooltipEl = document.getElementById('tooltip');
 
          if (tooltipEl) {
-            tooltipEl.appendChild(banner);
+            tooltipEl.querySelector('.tooltip-scroll').appendChild(banner);
             return;
          }
 

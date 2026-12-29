@@ -25,6 +25,9 @@ function _getIconClass(bannerEl) {
 function _installTooltip() {
    const tooltipEl = document.createElement('div');
    tooltipEl.id = 'tooltip';
+   const scrollEl = document.createElement('div');
+   scrollEl.className = 'tooltip-scroll';
+   tooltipEl.appendChild(scrollEl);
    document.body.appendChild(tooltipEl);
    document.getElementById = (id) => id === 'tooltip' ? tooltipEl : null;
    return tooltipEl;
@@ -141,8 +144,8 @@ test('Test_CreateSingleMessageBanner_TestTooltipPresent_ExpectBannerInsideToolti
 
    banner.sync({ closed_message: CLOSED_TODAY });
 
-   assert.equal(tooltipEl.children.length, 1);
-   assert.equal(tooltipEl.children[0].className, 'off-display-closed-banner');
+   assert.equal(tooltipEl.children[0].children.length, 1);
+   assert.equal(tooltipEl.children[0].children[0].className, 'off-display-closed-banner');
 });
 
 
@@ -150,11 +153,11 @@ test('Test_CreateSingleMessageBanner_TestTooltipEmptied_ExpectBannerReattachedOn
    const tooltipEl = _installTooltip();
    const banner = MessageFragment.createSingleMessageBanner((item) => item?.closed_message);
    banner.sync({ closed_message: CLOSED_TODAY });
-   const bannerEl = tooltipEl.children[0];
+   const bannerEl = tooltipEl.children[0].children[0];
 
-   tooltipEl.replaceChildren();
+   tooltipEl.children[0].replaceChildren();
    banner.sync({ closed_message: CLOSED_TODAY });
 
-   assert.equal(tooltipEl.children.length, 1);
-   assert.equal(tooltipEl.children[0], bannerEl);
+   assert.equal(tooltipEl.children[0].children.length, 1);
+   assert.equal(tooltipEl.children[0].children[0], bannerEl);
 });

@@ -8,6 +8,7 @@ export class CarouselView {
    onClose,
 }) {
       let carouselEl = null;
+      let scrollEl = null;
       let itemsForCarousel = [];
       let renderedItemIndices = [];
 
@@ -32,6 +33,10 @@ export class CarouselView {
          tooltipEl.replaceChildren();
          tooltipEl.classList.add('no-arrows');
          carouselEl = null;
+         scrollEl = document.createElement('div');
+         scrollEl.className = 'tooltip-scroll';
+         scrollEl.tabIndex = -1;
+         tooltipEl.appendChild(scrollEl);
          itemsForCarousel = [];
          renderedItemIndices = [];
       }
@@ -139,11 +144,11 @@ export class CarouselView {
          }
 
          content.appendChild(carouselEl);
-         tooltipEl.appendChild(content);
+         scrollEl.appendChild(content);
 
          if (getCardCount() > 1) {
             tooltipEl.classList.remove('no-arrows');
-            tooltipEl.appendChild(createNav());
+            scrollEl.appendChild(createNav());
          } else {
             tooltipEl.classList.add('no-arrows');
          }

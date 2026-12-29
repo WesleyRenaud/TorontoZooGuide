@@ -176,7 +176,7 @@ export class TooltipFocusManager {
          const focusable = getFocusableElements();
          const active = getActiveElement();
 
-         const isFirst = active === tooltipEl || active === focusable[0];
+         const isFirst = active === tooltipEl || active === tooltipEl.firstElementChild || active === focusable[0];
 
          if (event.shiftKey && isFirst) {
             event.preventDefault();
