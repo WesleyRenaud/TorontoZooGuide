@@ -1,3 +1,4 @@
+import { AccessibilityConfig } from './accessibilityConfig.js';
 import { AccessibilityExternalAssets } from './accessibilityExternalAssets.js';
 import { spawn } from 'node:child_process';
 import net from 'node:net';
@@ -11,6 +12,12 @@ export class AccessibilityServer {
    static POLL_INTERVAL_MS = 150;
 
    static READ_ONLY_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+   static TRANSIENT_FETCH_CODES = new Set([
+      'UND_ERR_CONNECT_TIMEOUT',
+      'ECONNREFUSED',
+      'ECONNRESET',
+   ]);
 
    constructor() {
       this.child = null;
@@ -44,6 +51,34 @@ export class AccessibilityServer {
       return new Promise(resolve => {
          setTimeout(resolve, ms);
       });
+   }
+
+   static isTransientFetchError(error) {
+      const code = error?.cause?.code ?? error?.code;
+
+      return AccessibilityServer.TRANSIENT_FETCH_CODES.has(code);
+   }
+
+   static async fetch(url, options = {}) {
+      const deadline = Date.now() + AccessibilityConfig.PAGE_TIMEOUT_MS;
+      let lastError = null;
+
+      while (Date.now() < deadline) {
+         try {
+            return await fetch(url, options);
+         }
+         catch (error) {
+            lastError = error;
+
+            if (!AccessibilityServer.isTransientFetchError(error) || Date.now() >= deadline) {
+               throw error;
+            }
+
+            await AccessibilityServer.sleep(AccessibilityServer.POLL_INTERVAL_MS);
+         }
+      }
+
+      throw lastError;
    }
 
    static isMutatingRequest(method, pathname) {

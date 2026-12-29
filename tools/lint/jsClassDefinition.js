@@ -10,7 +10,7 @@ export class JsClassDefinition {
 
    static CLASS_PATTERN = new RegExp(`^(?:export\\s+)?class\\s+(${this.IDENTIFIER})`, 'm');
 
-   static SOURCE_DIRS = ['scripts', 'tools/lint', 'tools/accessibility'];
+   static SOURCE_DIRS = ['scripts', 'tools'];
 
    static toPosix(filePath) {
       return filePath.split(path.sep).join('/');

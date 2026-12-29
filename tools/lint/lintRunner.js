@@ -17,7 +17,7 @@ export class LintRunner {
       ['node', 'tools/lint/jsNoUnusedIds.js'],
       ['node', 'tools/lint/jsNoUnusedImages.js'],
       ['node', 'tools/lint/jsUnitTestStyle.js'],
-      ['npx', 'eslint', '--cache', 'scripts', 'tests', 'tools/lint', 'tools/accessibility'],
+      ['npx', 'eslint', '--cache', 'scripts', 'tests', 'tools'],
    ];
 
    static PY_COMMANDS = [

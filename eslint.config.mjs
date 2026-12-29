@@ -9,7 +9,7 @@ export default [
       ]
    },
    {
-      files: [ 'scripts/**/*.js', 'tools/lint/**/*.js', 'tools/accessibility/**/*.js' ],
+      files: [ 'scripts/**/*.js', 'tools/**/*.js' ],
       languageOptions: {
          ecmaVersion: 'latest',
          sourceType: 'module'

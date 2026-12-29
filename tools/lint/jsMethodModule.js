@@ -76,7 +76,7 @@ export class JsMethodModule {
    }
 
    static readAll() {
-      return ['scripts', 'tools/lint', 'tools/accessibility'].flatMap(dir => (
+      return ['scripts', 'tools'].flatMap(dir => (
          this.walkJsFiles(path.join(this.ROOT, dir)).map(file => this.readModule(file))
       ));
    }
