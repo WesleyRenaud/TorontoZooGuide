@@ -344,16 +344,18 @@ export class ItinerarySuite {
       await ReflowAndZoomAuditor.restoreDesktopViewport(page);
 
       await page.keyboard.press('Escape');
-      await page.waitForTimeout(200);
       results.checks += 1;
 
-      if (await page.locator(ItinerarySuite.CONFIRM_POPUP_SELECTOR).count() === 0) {
+      const confirmPopup = page.locator(ItinerarySuite.CONFIRM_POPUP_SELECTOR).first();
+
+      if (!(await ItinerarySuite.becomesVisible(confirmPopup))) {
          results.failures.push(
             FormatString.formatString(AccessibilityStrings.accessibility.messages.confirmDialogDidNotOpen, {
                pageName: ItinerarySuite.PAGE_NAME,
                stateName: AccessibilityStrings.accessibility.states.scheduleConflictsConfirmDialog,
             })
          );
+         return;
       }
 
       await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.scheduleConflictsConfirmDialog, results);
