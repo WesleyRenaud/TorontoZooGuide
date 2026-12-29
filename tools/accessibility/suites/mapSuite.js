@@ -112,6 +112,13 @@ export class MapSuite {
       }).then(() => true, () => false);
    }
 
+   static async waitForDateInput(page) {
+      return page.locator(MapSuite.DATE_INPUT_SELECTOR).waitFor({
+         state: 'visible',
+         timeout: MapSuite.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
    static async checkPinPopupFlows(page, results) {
       const pinHandles = await page.evaluate(markerSelector => {
          const markers = Array.from(globalThis.document.querySelectorAll(markerSelector));
@@ -398,7 +405,16 @@ export class MapSuite {
    static async checkDatePickerAndSearch(page, results) {
       const dateInput = page.locator(MapSuite.DATE_INPUT_SELECTOR);
 
-      if (await dateInput.count() > 0 && await dateInput.isVisible()) {
+      results.checks += 1;
+
+      if (!(await MapSuite.waitForDateInput(page))) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.controlDidNotBecomeVisible, {
+               pageName: MapSuite.PAGE_NAME,
+               controlName: AccessibilityStrings.accessibility.controls.dateInput,
+            })
+         );
+      } else {
          await dateInput.focus();
          await page.keyboard.press('Enter');
          results.checks += 1;
