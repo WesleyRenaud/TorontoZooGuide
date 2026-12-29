@@ -1855,10 +1855,16 @@ nav ul li a[aria-current="page"]:hover {
 }
 
 .species-overlay-card h2 { font-size: 1.25rem; }
-.list h2 { font-size: 1.25em; }
+.list h2 {
+   font-size: 1.25em;
+   color: var(--color-text-primary);
+}
 
 .species-overlay-card .animal-exhibit { font-size: 1rem; }
-.list .animal-exhibit { font-size: 1em; }
+.list .animal-exhibit {
+   font-size: 1em;
+   color: var(--color-text-primary);
+}
 
 .species-overlay-card .latin-name,
 .list .latin-name {
@@ -1976,6 +1982,7 @@ nav ul li a[aria-current="page"]:hover {
 .list .section {
    gap: 4px;
    margin: 8px 16px;
+   background-color: var(--color-brand-primary-dark);
 }
 
 .list .section:last-child {
@@ -2196,7 +2203,7 @@ nav ul li a[aria-current="page"]:hover {
    padding: 8px;
    border-radius: 8px;
 
-   background-color: #5e9600f2;
+   background-color: var(--color-brand-primary-dark);
    color: var(--color-white);
    border: none;
    cursor: pointer;
@@ -2216,7 +2223,7 @@ nav ul li a[aria-current="page"]:hover {
    border-radius: 5px;
    border: none;
 
-   background-color: var(--color-brand-primary);
+   background-color: var(--color-brand-primary-dark);
    color: white;
 
    cursor: pointer;
@@ -2225,7 +2232,7 @@ nav ul li a[aria-current="page"]:hover {
 }
 
 .view-on-map-button:hover {
-   background-color: var(--color-brand-primary-dark);
+   background-color: var(--color-brand-primary-darker);
    transform: translateY(-0.75px);
 }
 

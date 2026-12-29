@@ -14,9 +14,17 @@ export class AnimalsSuite {
 
    static LIST_READY_SELECTOR = '.list button, .list a, .animal-card';
 
-   static CARD_BUTTON_SELECTOR = '.list button, .animal-card button';
+   static LIST_CHOICE_SELECTOR = '.list .list-button:not(.back-button)';
 
-   static MODAL_SELECTOR = '[role="dialog"], #speciesOverlay';
+   static LIST_BACK_SELECTOR = '.list .back-button';
+
+   static DETAIL_NAME_SELECTOR = '.animal-species-name';
+
+   static DETAIL_BACK_SELECTOR = '.animal-info-back-button';
+
+   static ANIMAL_IMAGE_SELECTOR = '.list-image[src*="/icons/animals/"]';
+
+   static MAX_LIST_DEPTH = 3;
 
    static async openPage(browser, baseUrl) {
       const context = await browser.newContext({
@@ -34,58 +42,167 @@ export class AnimalsSuite {
       return { context, page };
    }
 
-   static async checkSpeciesModal(page, results) {
-      const firstCardTrigger = page.locator(AnimalsSuite.CARD_BUTTON_SELECTOR).first();
+   static async isDetailVisible(page) {
+      return await page.locator(AnimalsSuite.DETAIL_NAME_SELECTOR).count() > 0;
+   }
 
-      if (await firstCardTrigger.count() > 0) {
-         await firstCardTrigger.focus();
-         await KeyboardAuditor.assertVisibleFocus(
-            page,
-            FormatString.formatString(AccessibilityStrings.accessibility.messages.context, {
-               pageName: AnimalsSuite.PAGE_NAME,
-               stateName: AccessibilityStrings.accessibility.states.speciesCardButton,
-            }),
-            results
+   static async waitForListChange(page, previousText) {
+      await page.waitForFunction(({ listSelector, previousText: previousListText }) => {
+         const list = globalThis.document.querySelector(listSelector);
+
+         return Boolean(
+            list
+            && list.querySelector('button')
+            && list.innerText !== previousListText
          );
-         await page.keyboard.press('Enter');
-         await page.waitForTimeout(250);
+      }, {
+         listSelector: AnimalsSuite.LIST_SELECTOR,
+         previousText,
+      });
+   }
 
-         const modalVisible = await page.evaluate(modalSelector => {
-            const modal = globalThis.document.querySelector(modalSelector);
+   static async activateFirstChoice(page) {
+      const previousText = await page.locator(AnimalsSuite.LIST_SELECTOR).innerText();
+      const choice = page.locator(AnimalsSuite.LIST_CHOICE_SELECTOR).first();
 
-            if (!modal) {
-               return false;
-            }
+      await choice.focus();
+      await page.keyboard.press('Enter');
+      await AnimalsSuite.waitForListChange(page, previousText);
+   }
 
-            const style = globalThis.getComputedStyle(modal);
+   static async returnToRegions(page) {
+      while (await page.locator(AnimalsSuite.DETAIL_BACK_SELECTOR).count() > 0
+         || await page.locator(AnimalsSuite.LIST_BACK_SELECTOR).count() > 0) {
+         const previousText = await page.locator(AnimalsSuite.LIST_SELECTOR).innerText();
+         const detailBack = page.locator(AnimalsSuite.DETAIL_BACK_SELECTOR);
+         const listBack = page.locator(AnimalsSuite.LIST_BACK_SELECTOR);
 
-            return !modal.hidden && style.display !== 'none';
-         }, AnimalsSuite.MODAL_SELECTOR);
+         if (await detailBack.count() > 0) {
+            await detailBack.focus();
+            await page.keyboard.press('Enter');
+         } else {
+            await listBack.focus();
+            await page.keyboard.press('Enter');
+         }
 
-         if (modalVisible) {
-            await AxeAuditor.audit(page, AnimalsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.speciesDetailsModal, results);
-            await KeyboardAuditor.assertBackgroundInert(
+         await AnimalsSuite.waitForListChange(page, previousText);
+      }
+   }
+
+   static async checkAnimalDetail(page, results) {
+      let animalName = '';
+
+      for (let depth = 0; depth < AnimalsSuite.MAX_LIST_DEPTH; depth += 1) {
+         if (await AnimalsSuite.isDetailVisible(page)) {
+            break;
+         }
+
+         const choice = page.locator(AnimalsSuite.LIST_CHOICE_SELECTOR).first();
+
+         if (await choice.count() === 0) {
+            break;
+         }
+
+         const onAnimalList = await page.locator(AnimalsSuite.ANIMAL_IMAGE_SELECTOR).count() > 0;
+
+         await choice.focus();
+
+         if (onAnimalList) {
+            animalName = (await choice.innerText()).trim();
+            await KeyboardAuditor.assertVisibleFocus(
                page,
                FormatString.formatString(AccessibilityStrings.accessibility.messages.context, {
                   pageName: AnimalsSuite.PAGE_NAME,
-                  stateName: AccessibilityStrings.accessibility.states.speciesDetailsModal,
-               }),
-               results
-            );
-            await page.keyboard.press('Escape');
-            await page.waitForTimeout(150);
-            await KeyboardAuditor.assertFocusInside(
-               page,
-               AnimalsSuite.LIST_SELECTOR,
-               FormatString.formatString(AccessibilityStrings.accessibility.messages.contextDetail, {
-                  pageName: AnimalsSuite.PAGE_NAME,
-                  stateName: AccessibilityStrings.accessibility.states.speciesDetailsModal,
-                  detail: AccessibilityStrings.accessibility.details.escapeRestoresFocus,
+                  stateName: AccessibilityStrings.accessibility.states.animalListButton,
                }),
                results
             );
          }
+
+         await AnimalsSuite.activateFirstChoice(page);
       }
+
+      results.checks += 1;
+
+      if (!await AnimalsSuite.isDetailVisible(page)) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.animalDetailsDidNotOpen, {
+               pageName: AnimalsSuite.PAGE_NAME,
+            })
+         );
+         await AnimalsSuite.returnToRegions(page);
+         return;
+      }
+
+      await AxeAuditor.audit(
+         page,
+         AnimalsSuite.PAGE_NAME,
+         AccessibilityStrings.accessibility.states.animalDetails,
+         results
+      );
+      await KeyboardAuditor.assertFocusInside(
+         page,
+         AnimalsSuite.LIST_SELECTOR,
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.context, {
+            pageName: AnimalsSuite.PAGE_NAME,
+            stateName: AccessibilityStrings.accessibility.states.animalDetails,
+         }),
+         results
+      );
+      await KeyboardAuditor.assertVisibleFocus(
+         page,
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.context, {
+            pageName: AnimalsSuite.PAGE_NAME,
+            stateName: AccessibilityStrings.accessibility.states.animalDetails,
+         }),
+         results
+      );
+
+      const previousText = await page.locator(AnimalsSuite.LIST_SELECTOR).innerText();
+
+      await page.locator(AnimalsSuite.DETAIL_BACK_SELECTOR).focus();
+      await page.keyboard.press('Enter');
+      await AnimalsSuite.waitForListChange(page, previousText);
+      await KeyboardAuditor.assertFocusInside(
+         page,
+         AnimalsSuite.LIST_SELECTOR,
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.contextDetail, {
+            pageName: AnimalsSuite.PAGE_NAME,
+            stateName: AccessibilityStrings.accessibility.states.animalDetails,
+            detail: AccessibilityStrings.accessibility.details.backRestoresFocus,
+         }),
+         results
+      );
+
+      if (animalName) {
+         const focusedLabel = await page.evaluate(() => {
+            const active = globalThis.document.activeElement;
+
+            return active ? String(active.textContent).trim() : '';
+         });
+
+         results.checks += 1;
+
+         if (focusedLabel !== animalName) {
+            const info = await KeyboardAuditor.getActiveElementInfo(page);
+
+            results.failures.push(
+               FormatString.formatString(AccessibilityStrings.accessibility.messages.focusNotMatching, {
+                  context: FormatString.formatString(AccessibilityStrings.accessibility.messages.contextDetail, {
+                     pageName: AnimalsSuite.PAGE_NAME,
+                     stateName: AccessibilityStrings.accessibility.states.animalDetails,
+                     detail: AccessibilityStrings.accessibility.details.backRestoresFocus,
+                  }),
+                  selector: animalName,
+                  tagName: info.tagName,
+                  id: info.id,
+                  className: info.className,
+               })
+            );
+         }
+      }
+
+      await AnimalsSuite.returnToRegions(page);
    }
 
    static async run(browser, baseUrl) {
@@ -98,7 +215,7 @@ export class AnimalsSuite {
 
       try {
          await AxeAuditor.audit(page, AnimalsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultLoad, results);
-         await AnimalsSuite.checkSpeciesModal(page, results);
+         await AnimalsSuite.checkAnimalDetail(page, results);
 
          await ReflowAndZoomAuditor.checkMobileReflow(page, AnimalsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
          await AxeAuditor.audit(page, AnimalsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.mobile320, results);
