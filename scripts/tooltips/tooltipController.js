@@ -13,6 +13,7 @@ import { TooltipRenderer } from './tooltipRenderer.js';
 export class TooltipController {
    static createTooltipController({
    tooltipEl,
+   mapInner,
    onAnimalCardClick,
    offDisplayBanner,
    restaurantClosedBanner,
@@ -323,7 +324,7 @@ export class TooltipController {
          isOpening = true;
          carousel.showFirst();
          isOpening = false;
-         PositionFragment.positionTooltip(tooltipEl, markerEl);
+         PositionFragment.positionTooltip(tooltipEl, markerEl, mapInner);
 
          if (moveFocus) {
             focusManager.focusInitial({ pointer });
@@ -381,7 +382,7 @@ export class TooltipController {
             return;
          }
 
-         PositionFragment.positionTooltip(tooltipEl, marker);
+         PositionFragment.positionTooltip(tooltipEl, marker, mapInner);
       }
 
       return {
@@ -392,6 +393,7 @@ export class TooltipController {
          jumpTo,
          getOpenItems,
          reposition,
+         tooltipEl,
       };
    }
 }

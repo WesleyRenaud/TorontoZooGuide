@@ -1,5 +1,7 @@
 import { CenterPanHelper } from './centerPanHelper.js';
 import { AppConfig } from '../config/appConfig.js';
+import { RectOverlap } from '../shared/rectOverlap.js';
+import { PositionFragment } from '../tooltips/positionFragment.js';
 
 export class MapCenterHelper {
    static revealOffset(start, end, viewStart, viewEnd, padding) {
@@ -25,7 +27,7 @@ export class MapCenterHelper {
       }
    }
 
-   static centerMarkerWithContain(panzoom, markerEl, viewportEl) {
+   static centerMarkerWithContain(panzoom, markerEl, viewportEl, offsetX = 0, offsetY = 0) {
       if (!panzoom || !markerEl || !viewportEl) return;
 
       const prevContain = panzoom?.options?.contain ?? AppConfig.DEFAULT_MAP_CONTAIN;
@@ -39,8 +41,8 @@ export class MapCenterHelper {
       const viewportCenterX = viewportRect.left + viewportRect.width / 2;
       const viewportCenterY = viewportRect.top + viewportRect.height / 2;
 
-      const dx = viewportCenterX - markerCenterX;
-      const dy = viewportCenterY - markerCenterY;
+      const dx = viewportCenterX - markerCenterX + offsetX;
+      const dy = viewportCenterY - markerCenterY + offsetY;
 
       const scale = (typeof panzoom.getScale === 'function' ? panzoom.getScale() : 1) || 1;
       const panDx = dx / scale;
@@ -56,5 +58,30 @@ export class MapCenterHelper {
       CenterPanHelper.setContain(panzoom, prevContain);
       panzoom.pan(targetX, targetY, { animate: false });
       CenterPanHelper.clampNow(panzoom);
+   }
+
+   static uncoverMarker(panzoom, markerEl, viewportEl, tooltipEl, mapInner) {
+      const markerRect = markerEl.getBoundingClientRect();
+      const tooltipRect = tooltipEl.getBoundingClientRect();
+
+      if (!RectOverlap.overlaps(markerRect, tooltipRect)) {
+         return;
+      }
+
+      const mapRect = mapInner.getBoundingClientRect();
+      const { PADDING: padding, GAP: gap } = PositionFragment;
+      const markerBottomAbovePopup = mapRect.bottom - padding - tooltipRect.height - gap;
+
+      if (markerBottomAbovePopup - markerRect.height >= mapRect.top + padding) {
+         const shiftUp = markerBottomAbovePopup - markerRect.bottom;
+         MapCenterHelper.centerMarkerWithContain(panzoom, markerEl, viewportEl, 0, shiftUp);
+         return;
+      }
+
+      if (mapRect.right - padding - markerRect.width - gap - tooltipRect.width >= mapRect.left + padding) {
+         const shiftRight = mapRect.right - padding - markerRect.right;
+         MapCenterHelper.centerMarkerWithContain(panzoom, markerEl, viewportEl, shiftRight, 0);
+         return;
+      }
    }
 }

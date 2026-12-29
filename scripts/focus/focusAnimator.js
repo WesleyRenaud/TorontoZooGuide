@@ -8,6 +8,7 @@ export class FocusAnimator {
       marker,
       viewportEl,
       tooltip,
+      mapInner,
       matchFn,
       items,
    }) {
@@ -25,6 +26,7 @@ export class FocusAnimator {
 
             tooltip.open(marker, items || marker.__items || [], { moveFocus: true, showNameLabel: true });
             tooltip.jumpTo(matchFn);
+            MapCenterHelper.uncoverMarker(panzoom, marker, viewportEl, tooltip.tooltipEl, mapInner);
          });
       });
    }

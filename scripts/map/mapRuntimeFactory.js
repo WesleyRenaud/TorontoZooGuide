@@ -49,11 +49,13 @@ export class MapRuntimeFactory {
 
    static createMapTooltip({
       tooltipEl,
+      mapInner,
       speciesOverlay,
       hover,
    } = {}) {
       return TooltipController.createTooltipController({
          tooltipEl,
+         mapInner,
          onAnimalCardClick: MapRuntimeFactory.createAnimalCardClickHandler(speciesOverlay),
          isKeyboardSuspended: () => Boolean(speciesOverlay?.isOpen?.()),
          hover,
@@ -70,12 +72,14 @@ export class MapRuntimeFactory {
 
    static createMapFocus({
       panzoom,
+      mapInner,
       markers,
       tooltip,
       viewportEl,
    } = {}) {
       return FocusController.createFocusController({
          panzoom,
+         mapInner,
          getMarkerByCoord: (key) => markers.getMarkerByCoord(key),
          getViewportEl: () => viewportEl,
          tooltip,

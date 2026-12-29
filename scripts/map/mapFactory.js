@@ -57,6 +57,7 @@ export class MapFactory {
 
       const tooltip = MapRuntimeFactory.createMapTooltip({
          tooltipEl,
+         mapInner,
          speciesOverlay,
          hover,
       });
@@ -74,6 +75,7 @@ export class MapFactory {
 
       const focus = MapRuntimeFactory.createMapFocus({
          panzoom,
+         mapInner,
          markers,
          tooltip,
          viewportEl,

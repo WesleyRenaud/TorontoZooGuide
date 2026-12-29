@@ -7,6 +7,7 @@ export class FocusController {
       getMarkerByCoord,
       getViewportEl,
       tooltip,
+      mapInner,
       getAllMarkers,
    }) {
       function getViewport() {
@@ -33,6 +34,7 @@ export class FocusController {
             marker: target.marker,
             viewportEl,
             tooltip,
+            mapInner,
             matchFn,
             items: target.items,
          });
