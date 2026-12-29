@@ -74,8 +74,6 @@ export class AccessibilityConfig {
          fgColors: Object.freeze(['#ffffff']),
          bgColors: Object.freeze(['#8bc34a']),
          tokens: Object.freeze([
-            'region-button',
-            'animal-region',
             'back-button',
             'button:nth-child',
          ]),
