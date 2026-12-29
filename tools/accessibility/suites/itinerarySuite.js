@@ -47,6 +47,12 @@ export class ItinerarySuite {
 
    static SPECIES_LINK_TAB_LIMIT = 50;
 
+   static FIXTURE_SPECIES = 'African Lion';
+
+   static FIXTURE_EXHIBIT = 'Africa Savanna';
+
+   static FIXTURE_ANIMAL_TYPE = 'animal';
+
    static STEP_WAIT_MS = 5000;
 
    static async fetchLiveItinerary(baseUrl) {
@@ -67,16 +73,48 @@ export class ItinerarySuite {
       return Boolean(liveItinerary.itinerary.date);
    }
 
-   static buildFutureDatedItineraryResponse(liveItinerary) {
+   static hasSavedAnimals(liveItinerary) {
+      return Array.isArray(liveItinerary.itinerary?.animals)
+         && liveItinerary.itinerary.animals.length > 0;
+   }
+
+   static async fetchFixtureAnimal(baseUrl) {
+      const response = await AccessibilityServer.fetch(`${baseUrl}/get-animal-information`, {
+         method: 'POST',
+         headers: { 'content-type': 'application/json' },
+         body: JSON.stringify({
+            species: ItinerarySuite.FIXTURE_SPECIES,
+            exhibit: ItinerarySuite.FIXTURE_EXHIBIT,
+         }),
+      });
+      const data = await response.json();
+      const animal = data.information?.[0];
+
+      if (!animal) {
+         return null;
+      }
+
+      return {
+         ...animal,
+         type: ItinerarySuite.FIXTURE_ANIMAL_TYPE,
+      };
+   }
+
+   static buildFutureDatedItineraryResponse(liveItinerary, fixtureAnimal = null) {
       const tomorrow = VisitDateValidator.addLocalCalendarDays(VisitDateValidator.getToday(), 1);
+      const itinerary = liveItinerary.itinerary ?? {};
+      const animals = ItinerarySuite.hasSavedAnimals(liveItinerary)
+         ? itinerary.animals
+         : [fixtureAnimal].filter(Boolean);
 
       return {
          status: 200,
          body: {
             ...liveItinerary,
             itinerary: {
-               ...liveItinerary.itinerary,
+               ...itinerary,
                date: VisitDateValidator.toISODate(tomorrow),
+               animals,
             },
          },
       };
@@ -161,8 +199,15 @@ export class ItinerarySuite {
          '/set-itinerary': async () => ItinerarySuite.buildConflictResponse(liveItinerary.itinerary),
       };
 
-      if (!ItinerarySuite.hasSavedItinerary(liveItinerary)) {
-         customRoutes['/get-itinerary'] = async () => ItinerarySuite.buildFutureDatedItineraryResponse(liveItinerary);
+      if (!ItinerarySuite.hasSavedItinerary(liveItinerary) || !ItinerarySuite.hasSavedAnimals(liveItinerary)) {
+         const fixtureAnimal = ItinerarySuite.hasSavedAnimals(liveItinerary)
+            ? null
+            : await ItinerarySuite.fetchFixtureAnimal(baseUrl);
+
+         customRoutes['/get-itinerary'] = async () => ItinerarySuite.buildFutureDatedItineraryResponse(
+            liveItinerary,
+            fixtureAnimal
+         );
       }
 
       await AccessibilityServer.installWriteGuard(page, customRoutes);
