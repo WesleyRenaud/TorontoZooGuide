@@ -79,7 +79,7 @@ export class MapSuite {
 
    static async waitForSearchResults(page) {
       return page.waitForSelector(MapSuite.SEARCH_RESULT_ROW_SELECTOR, {
-         timeout: MapSuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.PAGE_TIMEOUT_MS,
       }).then(() => true, () => false);
    }
 
