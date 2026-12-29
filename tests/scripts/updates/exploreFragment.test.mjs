@@ -14,6 +14,17 @@ import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 installDomTestHooks();
 
 
+function _createExploreList() {
+   const sectionEl = document.createElement('div');
+   const listEl = document.createElement('div');
+
+   sectionEl.className = 'explore-updates';
+   sectionEl.append(listEl);
+
+   return listEl;
+}
+
+
 function _installExploreStubs({
    updates = [{ title: 'Notice' }, { title: 'Alert' }],
    events = [{ name: 'Concert' }],
@@ -124,7 +135,7 @@ test('Test_CreateExploreUpdates_TestMissingDate_ExpectHidden', async () => {
       stubs.restore();
    });
 
-   const listEl = document.createElement('div');
+   const listEl = _createExploreList();
    const controller = ExploreFragment.createExploreUpdates({ listEl });
    ExploreUpdatesHelper.buildTodayDatePayload = () => ({ month: null, day: null, year: null });
    await controller.refresh();
@@ -141,7 +152,7 @@ test('Test_CreateExploreUpdates_TestRefresh_ExpectCards', async () => {
       stubs.restore();
    });
 
-   const listEl = document.createElement('div');
+   const listEl = _createExploreList();
    const controller = ExploreFragment.createExploreUpdates({ listEl });
    await controller.refresh();
 
@@ -158,7 +169,7 @@ test('Test_CreateExploreUpdates_TestStepAndTabs_ExpectActive', async () => {
       stubs.restore();
    });
 
-   const listEl = document.createElement('div');
+   const listEl = _createExploreList();
    const controller = ExploreFragment.createExploreUpdates({ listEl });
    await controller.refresh();
    stubs.navs.at(Position.LAST).onStep(1);
@@ -166,9 +177,12 @@ test('Test_CreateExploreUpdates_TestStepAndTabs_ExpectActive', async () => {
    stubs.eventsTabEl.click();
    stubs.updatesTabEl.click();
    stubs.toggleEl.click();
+   const collapsedAfterHide = stubs.collapsed.at(Position.LAST).isCollapsed;
+   stubs.toggleEl.click();
 
    assert.match(alertActive, /Alert:true/);
-   assert.equal(stubs.collapsed.at(Position.LAST).isCollapsed, true);
+   assert.equal(collapsedAfterHide, true);
+   assert.equal(stubs.collapsed.at(Position.LAST).isCollapsed, false);
 });
 
 
@@ -183,7 +197,7 @@ test('Test_CreateExploreUpdates_TestEventsRefresh_ExpectParade', async () => {
       stubs.restore();
    });
 
-   const listEl = document.createElement('div');
+   const listEl = _createExploreList();
    const controller = ExploreFragment.createExploreUpdates({ listEl });
    await controller.refresh();
    stubs.navs.at(Position.LAST).onStep(1);
@@ -200,7 +214,7 @@ test('Test_CreateExploreUpdates_TestFetchFailure_ExpectCleared', async () => {
       stubs.restore();
    });
 
-   const listEl = document.createElement('div');
+   const listEl = _createExploreList();
    const controller = ExploreFragment.createExploreUpdates({ listEl });
    MapClient.getUpdates = async () => {
       throw new Error('fail');
@@ -223,7 +237,7 @@ test('Test_CreateExploreUpdates_TestTabGuardsAndSingleStep_ExpectNoop', async ()
       stubs.restore();
    });
 
-   const listEl = document.createElement('div');
+   const listEl = _createExploreList();
    const controller = ExploreFragment.createExploreUpdates({ listEl });
    await controller.refresh();
    const before = stubs.tabs.length;
@@ -249,7 +263,7 @@ test('Test_CreateExploreUpdates_TestEmptyUpdatesTab_ExpectNoop', async () => {
       stubs.restore();
    });
 
-   const listEl = document.createElement('div');
+   const listEl = _createExploreList();
    const controller = ExploreFragment.createExploreUpdates({ listEl });
    await controller.refresh();
    const before = stubs.tabs.length;
@@ -287,7 +301,7 @@ test('Test_CreateExploreUpdates_TestInvalidTab_ExpectNoop', async () => {
       stubs.restore();
    });
 
-   const listEl = document.createElement('div');
+   const listEl = _createExploreList();
    const controller = ExploreFragment.createExploreUpdates({ listEl });
    await controller.refresh();
    allowInvalidReads = true;
@@ -305,7 +319,7 @@ test('Test_CreateExploreUpdates_TestTabArrows_ExpectFocusAndSelection', async ({
    const focusUpdates = mock.method(stubs.updatesTabEl, 'focus');
    const focusEvents = mock.method(stubs.eventsTabEl, 'focus');
    const preventDefault = mock.fn();
-   const controller = ExploreFragment.createExploreUpdates({ listEl: document.createElement('div') });
+   const controller = ExploreFragment.createExploreUpdates({ listEl: _createExploreList() });
    await controller.refresh();
 
    stubs.updatesTabEl.listeners.keydown({ key: 'ArrowRight', preventDefault });

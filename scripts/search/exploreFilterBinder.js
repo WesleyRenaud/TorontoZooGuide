@@ -2,6 +2,7 @@ import { ValueNormalizer } from '../api/valueNormalizer.js';
 import { ExploreFilter } from './exploreFilter.js';
 import { DisclosureBinder } from '../shared/disclosureBinder.js';
 import { ItemType } from '../shared/enums/itemType.js';
+import { RevealScroller } from '../shared/revealScroller.js';
 import { Strings } from '../strings.js';
 
 export class ExploreFilterBinder {
@@ -168,6 +169,10 @@ export class ExploreFilterBinder {
          event.stopPropagation();
          const willOpen = !ExploreFilterBinder.isDropdownOpen(multiSelect);
          ExploreFilterBinder.setDropdownOpen(multiSelect, button, willOpen);
+
+         if (willOpen) {
+            RevealScroller.scrollIntoView(dropdown, button);
+         }
       });
 
       dropdown.addEventListener('click', (event) => {

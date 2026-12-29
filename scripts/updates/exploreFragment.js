@@ -3,6 +3,7 @@ import { ExploreEventView } from './exploreEventView.js';
 import { ExploreUpdatesHelper } from './exploreUpdatesHelper.js';
 import { ExploreUpdatesView } from './exploreUpdatesView.js';
 import { ExploreUpdateView } from './exploreUpdateView.js';
+import { RevealScroller } from '../shared/revealScroller.js';
 
 export class ExploreFragment {
    static EXPLORE_TAB = {
@@ -94,6 +95,7 @@ export class ExploreFragment {
 
          currentIndex = (currentIndex + delta + items.length) % items.length;
          renderCurrentItem();
+         RevealScroller.scrollIntoView(ExploreUpdatesView.getExploreSectionEl(listEl));
       }
 
       function selectTab(tab) {
@@ -116,6 +118,7 @@ export class ExploreFragment {
          activeTab = tab;
          currentIndex = 0;
          renderCurrentItem();
+         RevealScroller.scrollIntoView(ExploreUpdatesView.getExploreSectionEl(listEl));
       }
 
       function toggleCollapsed() {
@@ -124,6 +127,10 @@ export class ExploreFragment {
             listEl,
             isCollapsed,
          });
+
+         if (!isCollapsed) {
+            RevealScroller.scrollIntoView(ExploreUpdatesView.getExploreSectionEl(listEl));
+         }
       }
 
       async function refresh() {
