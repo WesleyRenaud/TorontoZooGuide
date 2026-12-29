@@ -45,9 +45,7 @@ mypy-init-return = true
 blank_lines_between_methods = 2
 enforce_typing = true
 exclude = [
-   "scripts/capture_readme_screenshots.py",
-   "api/seed/tables/animal_seed_table.py",
-   "api/zoo.py"
+   "api/seed/tables/animal_seed_table.py"
 ]
 
 [tool.tzg_python_one_class_per_file]
