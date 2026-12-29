@@ -109,6 +109,20 @@ export class ConsoleOperationsSuite {
       }).then(() => true, () => false);
    }
 
+   static async waitForAddScheduleRowButton(page) {
+      return page.locator(ConsoleOperationsSuite.ADD_SCHEDULE_ROW_BUTTON_SELECTOR).first().waitFor({
+         state: 'visible',
+         timeout: ConsoleOperationsSuite.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
+   static async waitForRemoveScheduleRowButton(page) {
+      return page.locator(ConsoleOperationsSuite.REMOVE_SCHEDULE_ROW_BUTTON_SELECTOR).last().waitFor({
+         state: 'visible',
+         timeout: ConsoleOperationsSuite.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
    static async checkOperationsMenuNavigation(page, results) {
       await KeyboardAuditor.assertRovingTabindex(
          page,
@@ -300,13 +314,31 @@ export class ConsoleOperationsSuite {
 
       const addRowBtn = page.locator(ConsoleOperationsSuite.ADD_SCHEDULE_ROW_BUTTON_SELECTOR).first();
 
-      if (await addRowBtn.count() > 0 && await addRowBtn.isVisible()) {
+      results.checks += 1;
+
+      if (!(await ConsoleOperationsSuite.waitForAddScheduleRowButton(page))) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.controlDidNotBecomeVisible, {
+               pageName: ConsoleOperationsSuite.PAGE_NAME,
+               controlName: AccessibilityStrings.accessibility.controls.addScheduleRowButton,
+            })
+         );
+      } else {
          await addRowBtn.click();
          await page.waitForTimeout(150);
 
          const removeRowBtn = page.locator(ConsoleOperationsSuite.REMOVE_SCHEDULE_ROW_BUTTON_SELECTOR).last();
 
-         if (await removeRowBtn.count() > 0 && await removeRowBtn.isVisible()) {
+         results.checks += 1;
+
+         if (!(await ConsoleOperationsSuite.waitForRemoveScheduleRowButton(page))) {
+            results.failures.push(
+               FormatString.formatString(AccessibilityStrings.accessibility.messages.controlDidNotBecomeVisible, {
+                  pageName: ConsoleOperationsSuite.PAGE_NAME,
+                  controlName: AccessibilityStrings.accessibility.controls.removeScheduleRowButton,
+               })
+            );
+         } else {
             await removeRowBtn.click();
             await page.waitForTimeout(150);
             await KeyboardAuditor.assertFocusInside(
