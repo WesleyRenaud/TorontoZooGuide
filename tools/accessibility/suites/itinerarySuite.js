@@ -25,6 +25,8 @@ export class ItinerarySuite {
 
    static EDIT_BUTTON_SELECTOR = '.itin-panel-edit-btn';
 
+   static VISIT_DATE_INPUT_SELECTOR = '#itinVisitDate';
+
    static NEXT_BUTTON_SELECTOR = '#itineraryFlow .itin-next';
 
    static REGION_CHOICE_SELECTOR = '#itineraryFlow .itin-region-choice-row';
@@ -63,14 +65,6 @@ export class ItinerarySuite {
       });
 
       return response.json();
-   }
-
-   static hasSavedItinerary(liveItinerary) {
-      if (!liveItinerary.itinerary) {
-         return false;
-      }
-
-      return Boolean(liveItinerary.itinerary.date);
    }
 
    static hasSavedAnimals(liveItinerary) {
@@ -195,20 +189,16 @@ export class ItinerarySuite {
       const liveItinerary = await ItinerarySuite.fetchLiveItinerary(baseUrl);
 
       page.setDefaultTimeout(AccessibilityConfig.PAGE_TIMEOUT_MS);
+      const fixtureAnimal = ItinerarySuite.hasSavedAnimals(liveItinerary)
+         ? null
+         : await ItinerarySuite.fetchFixtureAnimal(baseUrl);
       const customRoutes = {
          '/set-itinerary': async () => ItinerarySuite.buildConflictResponse(liveItinerary.itinerary),
-      };
-
-      if (!ItinerarySuite.hasSavedItinerary(liveItinerary) || !ItinerarySuite.hasSavedAnimals(liveItinerary)) {
-         const fixtureAnimal = ItinerarySuite.hasSavedAnimals(liveItinerary)
-            ? null
-            : await ItinerarySuite.fetchFixtureAnimal(baseUrl);
-
-         customRoutes['/get-itinerary'] = async () => ItinerarySuite.buildFutureDatedItineraryResponse(
+         '/get-itinerary': async () => ItinerarySuite.buildFutureDatedItineraryResponse(
             liveItinerary,
             fixtureAnimal
-         );
-      }
+         ),
+      };
 
       await AccessibilityServer.installWriteGuard(page, customRoutes);
       await page.goto(`${baseUrl}/itinerary.html`, { waitUntil: 'load' });
@@ -275,6 +265,23 @@ export class ItinerarySuite {
       );
    }
 
+   static async setWizardVisitDate(page, isoDate) {
+      await page.locator(ItinerarySuite.VISIT_DATE_INPUT_SELECTOR).waitFor({
+         state: 'visible',
+         timeout: ItinerarySuite.STEP_WAIT_MS,
+      });
+      await page.evaluate(({ selector, isoDate: visitDate }) => {
+         const input = globalThis.document.querySelector(selector);
+
+         if (input && input._flatpickr) {
+            input._flatpickr.setDate(visitDate, true);
+         }
+      }, {
+         selector: ItinerarySuite.VISIT_DATE_INPUT_SELECTOR,
+         isoDate,
+      });
+   }
+
    static async checkBuilderAndConflicts(page, results) {
       const editButton = page.locator(ItinerarySuite.EDIT_BUTTON_SELECTOR).first();
 
@@ -287,6 +294,12 @@ export class ItinerarySuite {
       }
 
       await editButton.click();
+      await ItinerarySuite.setWizardVisitDate(
+         page,
+         VisitDateValidator.toISODate(
+            VisitDateValidator.addLocalCalendarDays(VisitDateValidator.getToday(), 2)
+         )
+      );
 
       const nextButton = page.locator(ItinerarySuite.NEXT_BUTTON_SELECTOR).first();
 
