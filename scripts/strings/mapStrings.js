@@ -57,6 +57,7 @@ export class MapStrings {
          eventSite: 'event sites',
       },
       visitDateAndHours: (dateLabel, hoursLabel) => `${dateLabel} \u00B7 ${hoursLabel}`,
+      hoursUnavailable: 'Hours unavailable',
       mapPresetPlaceholder: 'Select a map',
       mapPresetLabel: 'Map preset',
       mapPresets: {

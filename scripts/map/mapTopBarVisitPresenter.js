@@ -20,8 +20,12 @@ export class MapTopBarVisitPresenter {
       const open = ZooClockTimeHelper.formatDisplay(hours?.openTime);
       const close = ZooClockTimeHelper.formatDisplay(hours?.closeTime);
 
-      if (!dateLabel || !open || !close) {
-         return dateLabel || null;
+      if (!dateLabel) {
+         return null;
+      }
+
+      if (!open || !close) {
+         return Strings.map.visitDateAndHours(dateLabel, Strings.map.hoursUnavailable);
       }
 
       return Strings.map.visitDateAndHours(dateLabel, Strings.format.timeRange(open, close));
@@ -108,7 +112,7 @@ export class MapTopBarVisitPresenter {
          return;
       }
 
-      show(null);
+      MapTopBarVisitPresenter.apply(root, VisitDateFormatter.formatShort(isoDate));
       const hours = await MapTopBarVisitPresenter.loadHours(getZooHours, isoDate);
 
       if (root[MapTopBarVisitPresenter.latestVisit] !== visit) {
