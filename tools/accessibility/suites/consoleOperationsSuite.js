@@ -95,6 +95,13 @@ export class ConsoleOperationsSuite {
       }).then(() => true, () => false);
    }
 
+   static async waitForSpeciesCombobox(page) {
+      return page.locator(ConsoleOperationsSuite.SPECIES_COMBOBOX_SELECTOR).first().waitFor({
+         state: 'visible',
+         timeout: ConsoleOperationsSuite.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
    static async checkOperationsMenuNavigation(page, results) {
       await KeyboardAuditor.assertRovingTabindex(
          page,
@@ -193,7 +200,15 @@ export class ConsoleOperationsSuite {
 
       const combobox = page.locator(ConsoleOperationsSuite.SPECIES_COMBOBOX_SELECTOR).first();
 
-      if (await combobox.count() === 0) {
+      results.checks += 1;
+
+      if (!(await ConsoleOperationsSuite.waitForSpeciesCombobox(page))) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.controlDidNotBecomeVisible, {
+               pageName: ConsoleOperationsSuite.PAGE_NAME,
+               controlName: AccessibilityStrings.accessibility.controls.speciesCombobox,
+            })
+         );
          return;
       }
 
