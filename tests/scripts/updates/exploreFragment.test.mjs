@@ -138,7 +138,7 @@ test('Test_CreateExploreUpdates_TestMissingDate_ExpectHidden', async () => {
    const listEl = _createExploreList();
    const controller = ExploreFragment.createExploreUpdates({ listEl });
    ExploreUpdatesHelper.buildTodayDatePayload = () => ({ month: null, day: null, year: null });
-   await controller.refresh();
+   await controller.refresh({ preset: 'summer' });
 
    assert.ok(stubs.visibility.some((entry) => entry.at(Position.SECOND) === false));
 });
@@ -154,7 +154,7 @@ test('Test_CreateExploreUpdates_TestRefresh_ExpectCards', async () => {
 
    const listEl = _createExploreList();
    const controller = ExploreFragment.createExploreUpdates({ listEl });
-   await controller.refresh();
+   await controller.refresh({ preset: 'summer' });
 
    assert.equal(listEl.children.length, expectedCount);
    assert.equal(stubs.tabs.at(Position.LAST).updatesCount, 2);
@@ -171,7 +171,7 @@ test('Test_CreateExploreUpdates_TestStepAndTabs_ExpectActive', async () => {
 
    const listEl = _createExploreList();
    const controller = ExploreFragment.createExploreUpdates({ listEl });
-   await controller.refresh();
+   await controller.refresh({ preset: 'summer' });
    stubs.navs.at(Position.LAST).onStep(1);
    const alertActive = listEl.children.at(Position.SECOND).textContent;
    stubs.eventsTabEl.click();
@@ -199,7 +199,7 @@ test('Test_CreateExploreUpdates_TestEventsRefresh_ExpectParade', async () => {
 
    const listEl = _createExploreList();
    const controller = ExploreFragment.createExploreUpdates({ listEl });
-   await controller.refresh();
+   await controller.refresh({ preset: 'summer' });
    stubs.navs.at(Position.LAST).onStep(1);
 
    assert.equal(stubs.tabs.at(Position.LAST).activeTab, ExploreFragment.EXPLORE_TAB.EVENTS);
@@ -219,7 +219,7 @@ test('Test_CreateExploreUpdates_TestFetchFailure_ExpectCleared', async () => {
    MapClient.getUpdates = async () => {
       throw new Error('fail');
    };
-   await controller.refresh();
+   await controller.refresh({ preset: 'summer' });
 
    assert.equal(listEl.children.length, Position.FIRST);
 });
@@ -239,7 +239,7 @@ test('Test_CreateExploreUpdates_TestTabGuardsAndSingleStep_ExpectNoop', async ()
 
    const listEl = _createExploreList();
    const controller = ExploreFragment.createExploreUpdates({ listEl });
-   await controller.refresh();
+   await controller.refresh({ preset: 'summer' });
    const before = stubs.tabs.length;
    stubs.eventsTabEl.click();
    stubs.updatesTabEl.click();
@@ -265,7 +265,7 @@ test('Test_CreateExploreUpdates_TestEmptyUpdatesTab_ExpectNoop', async () => {
 
    const listEl = _createExploreList();
    const controller = ExploreFragment.createExploreUpdates({ listEl });
-   await controller.refresh();
+   await controller.refresh({ preset: 'summer' });
    const before = stubs.tabs.length;
    stubs.updatesTabEl.click();
 
@@ -303,7 +303,7 @@ test('Test_CreateExploreUpdates_TestInvalidTab_ExpectNoop', async () => {
 
    const listEl = _createExploreList();
    const controller = ExploreFragment.createExploreUpdates({ listEl });
-   await controller.refresh();
+   await controller.refresh({ preset: 'summer' });
    allowInvalidReads = true;
    const before = stubs.tabs.length;
    stubs.updatesTabEl.click();
@@ -320,7 +320,7 @@ test('Test_CreateExploreUpdates_TestTabArrows_ExpectFocusAndSelection', async ({
    const focusEvents = mock.method(stubs.eventsTabEl, 'focus');
    const preventDefault = mock.fn();
    const controller = ExploreFragment.createExploreUpdates({ listEl: _createExploreList() });
-   await controller.refresh();
+   await controller.refresh({ preset: 'summer' });
 
    stubs.updatesTabEl.listeners.keydown({ key: 'ArrowRight', preventDefault });
    assert.equal(focusEvents.mock.callCount(), 1);
@@ -334,4 +334,32 @@ test('Test_CreateExploreUpdates_TestTabArrows_ExpectFocusAndSelection', async ({
    stubs.updatesTabEl.listeners.keydown({ key: 'ArrowRight', preventDefault });
    assert.equal(focusEvents.mock.callCount(), 1);
    assert.equal(preventDefault.mock.callCount(), 2);
+});
+
+
+test('Test_CreateExploreUpdates_TestRefreshPresets_ExpectSelectedDateOrToday', async () => {
+   const stubs = _installExploreStubs();
+
+   using cleanup = deferCleanup(() => {
+      stubs.restore();
+   });
+
+   const calls = [];
+   MapClient.getUpdates = async (payload) => {
+      calls.push(payload);
+      return [];
+   };
+   MapClient.getEvents = async (payload) => {
+      calls.push(payload);
+      return [];
+   };
+
+   const controller = ExploreFragment.createExploreUpdates({ listEl: _createExploreList() });
+   await controller.refresh({ preset: 'specific-day', month: 'JAN', day: 15, year: 2027 });
+   await controller.refresh({ preset: 'summer', month: 'JUL', day: 20, year: 2027 });
+   await controller.refresh({ preset: 'winter', month: 'JAN', day: 30, year: 2027 });
+
+   const selected = { month: 'JAN', day: 15, year: 2027 };
+   const today = { month: 'JUN', day: 1, year: 2026 };
+   assert.deepEqual(calls, [selected, selected, today, today, today, today]);
 });

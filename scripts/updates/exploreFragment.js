@@ -133,10 +133,10 @@ export class ExploreFragment {
          }
       }
 
-      async function refresh() {
-         const todayPayload = ExploreUpdatesHelper.buildTodayDatePayload();
+      async function refresh(dateCtx) {
+         const datePayload = ExploreUpdatesHelper.buildDatePayload(dateCtx);
 
-         if (!todayPayload.month || !todayPayload.day) {
+         if (!datePayload.month || !datePayload.day) {
             renderItems({
                nextUpdates: [],
                nextEvents: [],
@@ -146,8 +146,8 @@ export class ExploreFragment {
 
          try {
             const [nextUpdates, nextEvents] = await Promise.all([
-               MapClient.getUpdates(todayPayload),
-               MapClient.getEvents(todayPayload),
+               MapClient.getUpdates(datePayload),
+               MapClient.getEvents(datePayload),
             ]);
 
             renderItems({
