@@ -14,17 +14,17 @@ export class PositionFragment {
          left = rect.right - parentRect.left + gap;
       } else if (rect.left - gap - width >= mapRect.left + padding) {
          left = rect.left - parentRect.left - width - gap;
-      } else if (rect.right + width <= mapRect.right) {
-         left = mapRect.right - parentRect.left - width;
-      } else if (rect.left - width >= mapRect.left) {
-         left = mapRect.left - parentRect.left;
+      } else if (rect.right + width + padding <= mapRect.right) {
+         left = mapRect.right - parentRect.left - width - padding;
+      } else if (rect.left - width - padding >= mapRect.left) {
+         left = mapRect.left - parentRect.left + padding;
       }
 
       if (left == null) {
          return null;
       }
 
-      const minTop = Math.max(padding, mapRect.top - parentRect.top + padding);
+      const minTop = Math.max(padding, padding - parentRect.top, mapRect.top - parentRect.top + padding);
       const maxTop = Math.min(mapRect.bottom, window.innerHeight) - parentRect.top - tooltipRect.height - padding;
       const centredTop = (rect.top + rect.bottom) / 2 - parentRect.top - tooltipRect.height / 2;
 

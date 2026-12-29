@@ -159,6 +159,10 @@ html.itinerary-page {
       flex: 1 0 auto;
       aspect-ratio: var(--zoo-map-aspect-width) / var(--zoo-map-aspect-height);
    }
+
+   .map-page #tooltip {
+      max-height: min(90vh, calc(100% - 24px), calc(100dvh - var(--layout-nav-height) - 24px));
+   }
 }
 
 @media (max-width: 48rem), (max-height: 25rem) {
