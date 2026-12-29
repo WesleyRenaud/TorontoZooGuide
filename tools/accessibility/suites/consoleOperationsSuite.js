@@ -27,6 +27,8 @@ export class ConsoleOperationsSuite {
 
    static SPECIES_COMBOBOX_SELECTOR = '#offDisplayPanel input[role="combobox"]';
 
+   static AUTOCOMPLETE_ITEM_SELECTOR = '.console-operations-autocomplete-item';
+
    static GUARDIANS_TALK_SCHEDULE_MENU_BUTTON_SELECTOR = '#showGuardiansTalkScheduleForm';
 
    static GUARDIANS_TALK_SCHEDULE_PANEL_SELECTOR = '#guardiansTalkSchedulePanel';
@@ -83,6 +85,12 @@ export class ConsoleOperationsSuite {
 
    static async waitForCalendarOpen(page) {
       return page.waitForSelector(ConsoleOperationsSuite.OPEN_CALENDAR_SELECTOR, {
+         timeout: ConsoleOperationsSuite.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
+   static async waitForAutocompleteSuggestions(page) {
+      return page.waitForSelector(ConsoleOperationsSuite.AUTOCOMPLETE_ITEM_SELECTOR, {
          timeout: ConsoleOperationsSuite.STEP_WAIT_MS,
       }).then(() => true, () => false);
    }
@@ -193,43 +201,57 @@ export class ConsoleOperationsSuite {
 
       await combobox.click();
       await combobox.fill(searchPrefix);
-      await page.waitForTimeout(250);
-
       results.checks += 1;
 
-      const listboxId = await combobox.getAttribute('aria-controls');
-
-      if (!listboxId) {
+      if (!(await ConsoleOperationsSuite.waitForAutocompleteSuggestions(page))) {
          results.failures.push(
-            FormatString.formatString(AccessibilityStrings.accessibility.messages.comboboxMissingAriaControls, {
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.autocompleteSuggestionsDidNotAppear, {
                pageName: ConsoleOperationsSuite.PAGE_NAME,
-               stateName: AccessibilityStrings.accessibility.states.speciesAutocomplete,
             })
          );
-      }
+      } else {
+         const listboxId = await combobox.getAttribute('aria-controls');
 
-      await AxeAuditor.audit(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.speciesAutocompleteOpen, results);
+         if (!listboxId) {
+            results.failures.push(
+               FormatString.formatString(AccessibilityStrings.accessibility.messages.comboboxMissingAriaControls, {
+                  pageName: ConsoleOperationsSuite.PAGE_NAME,
+                  stateName: AccessibilityStrings.accessibility.states.speciesAutocomplete,
+               })
+            );
+         }
 
-      await page.keyboard.press('ArrowDown');
-      await page.keyboard.press('Enter');
-      await page.waitForTimeout(150);
+         await AxeAuditor.audit(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.speciesAutocompleteOpen, results);
 
-      const selectedVal = await combobox.inputValue();
+         await page.keyboard.press('ArrowDown');
+         await page.keyboard.press('Enter');
+         await page.waitForTimeout(150);
 
-      results.checks += 1;
+         const selectedVal = await combobox.inputValue();
 
-      if (selectedVal.trim().length <= ConsoleOperationsSuite.SEARCH_PREFIX_LENGTH) {
-         results.failures.push(
-            FormatString.formatString(AccessibilityStrings.accessibility.messages.enterDidNotSelectSuggestion, {
-               pageName: ConsoleOperationsSuite.PAGE_NAME,
-               stateName: AccessibilityStrings.accessibility.states.speciesAutocomplete,
-               value: selectedVal,
-            })
-         );
+         results.checks += 1;
+
+         if (selectedVal.trim().length <= ConsoleOperationsSuite.SEARCH_PREFIX_LENGTH) {
+            results.failures.push(
+               FormatString.formatString(AccessibilityStrings.accessibility.messages.enterDidNotSelectSuggestion, {
+                  pageName: ConsoleOperationsSuite.PAGE_NAME,
+                  stateName: AccessibilityStrings.accessibility.states.speciesAutocomplete,
+                  value: selectedVal,
+               })
+            );
+         }
       }
 
       await combobox.fill(searchPrefix);
-      await page.waitForTimeout(200);
+
+      if (!(await ConsoleOperationsSuite.waitForAutocompleteSuggestions(page))) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.autocompleteSuggestionsDidNotAppear, {
+               pageName: ConsoleOperationsSuite.PAGE_NAME,
+            })
+         );
+      }
+
       await page.keyboard.press('Tab');
       await page.waitForTimeout(150);
 

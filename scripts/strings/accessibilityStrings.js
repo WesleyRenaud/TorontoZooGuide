@@ -56,6 +56,7 @@ export class AccessibilityStrings {
       messages: {
          animalDetailsDidNotOpen: '[{pageName}] expected animal details to open',
          arrowDownDidNotMoveFocus: '[{pageName}] ({stateName}) ArrowDown did not move focus to next operation button',
+         autocompleteSuggestionsDidNotAppear: '[{pageName}] expected autocomplete suggestions to appear',
          axeNodeFailure: '[{pageName}] ({stateName}) axe {ruleId} on "{selector}": {detail}',
          backgroundNotInert: '{context}: expected background page elements to be marked inert while dialog/modal is open',
          checksFailed: 'Accessibility checks failed: {failures} failure(s) across {checks} checks in {elapsed}s.',
