@@ -14,6 +14,8 @@ export class AccessibilityConfig {
       'wcag21aa',
    ]);
 
+   static PAGE_TIMEOUT_MS = 30000;
+
    static WHITE = '#ffffff';
 
    static LIKELIHOOD_COLOR_SET = new Set(

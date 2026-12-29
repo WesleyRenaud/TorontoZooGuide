@@ -146,7 +146,7 @@ export class ItinerarySuite {
       const page = await context.newPage();
       const liveItinerary = await ItinerarySuite.fetchLiveItinerary(baseUrl);
 
-      page.setDefaultTimeout(30000);
+      page.setDefaultTimeout(AccessibilityConfig.PAGE_TIMEOUT_MS);
       const customRoutes = {
          '/set-itinerary': async () => ItinerarySuite.buildConflictResponse(liveItinerary.itinerary),
       };
