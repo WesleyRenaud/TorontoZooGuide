@@ -19,6 +19,8 @@ export class ConsoleOperationsSuite {
 
    static WORKSPACE_SELECTOR = '#consoleOperationsWorkspace';
 
+   static ACTIVE_PANEL_SELECTOR = '.console-operations-panel.active';
+
    static OFF_DISPLAY_MENU_BUTTON_SELECTOR = '#showOffDisplayForm';
 
    static SPECIES_COMBOBOX_SELECTOR = '#offDisplayPanel input[role="combobox"]';
@@ -115,7 +117,7 @@ export class ConsoleOperationsSuite {
       }
 
       await page.keyboard.press('Enter');
-      await page.waitForTimeout(250);
+      await page.waitForSelector(ConsoleOperationsSuite.ACTIVE_PANEL_SELECTOR);
       await KeyboardAuditor.assertFocusInside(
          page,
          ConsoleOperationsSuite.WORKSPACE_SELECTOR,
