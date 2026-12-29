@@ -122,6 +122,7 @@ test('Test_OpenAnimalSpeciesOverlay_TestOpenAnimalSpeciesOverlayIgnoresAnimalsWi
    assert.equal(content?.children.length, Position.FIRST);
 });
 
+
 test('Test_InitSpeciesOverlay_TestInitSpeciesOverlayOpensContentClosesFromBackdropClickAnd_ExpectOk', () => {
    const overlay = document.getElementById('speciesOverlay');
    const content = overlay?.querySelector('.species-overlay-content');
@@ -146,6 +147,7 @@ test('Test_InitSpeciesOverlay_TestInitSpeciesOverlayOpensContentClosesFromBackdr
    assert.equal(overlay?.classList.contains('hidden'), true);
    assert.equal(SpeciesFragment.initSpeciesOverlay(), first);
 });
+
 
 test('Test_OpenAnimalSpeciesOverlay_TestSingleLinked_ExpectNoNav', () => {
    const content = document.getElementById('speciesOverlay')
@@ -178,6 +180,7 @@ test('Test_OpenAnimalSpeciesOverlay_TestMultipleLinked_ExpectNav', () => {
    assert.ok(content?.querySelector('.species-overlay-nav-prev'));
    assert.ok(content?.querySelector('.species-overlay-nav-next'));
 });
+
 
 test('Test_Species_TestSpeciesOverlayNextArrowFetchesAndSwapsTo_ExpectOk', async () => {
    const content = document.getElementById('speciesOverlay')
@@ -227,6 +230,7 @@ test('Test_Species_TestSpeciesOverlayNextArrowFetchesAndSwapsTo_ExpectOk', async
       Strings.common.animalPosition(2, linkedAnimals.length)
    );
 });
+
 
 test('Test_InitSpeciesOverlay_TestCloseMissingRenderNavigateGuards_ExpectHandled', async (context) => {
    const overlay = document.getElementById('speciesOverlay');
@@ -330,6 +334,7 @@ test('Test_InitSpeciesOverlay_TestCloseMissingRenderNavigateGuards_ExpectHandled
    await new Promise((resolve) => setTimeout(resolve, 0));
 });
 
+
 test('Test_InitSpeciesOverlay_TestEscapeWhileOpen_ExpectClosedAndEventConsumed', () => {
    const captured = _captureCaptureKeydown();
    const overlay = document.getElementById('speciesOverlay');
@@ -347,6 +352,7 @@ test('Test_InitSpeciesOverlay_TestEscapeWhileOpen_ExpectClosedAndEventConsumed',
    assert.equal(event.stopped, true);
 });
 
+
 test('Test_InitSpeciesOverlay_TestEscapeWhileClosedOrOtherKey_ExpectIgnored', () => {
    const captured = _captureCaptureKeydown();
    const controller = SpeciesFragment.initSpeciesOverlay();
@@ -363,6 +369,7 @@ test('Test_InitSpeciesOverlay_TestEscapeWhileClosedOrOtherKey_ExpectIgnored', ()
    assert.equal(controller.isOpen(), true);
 });
 
+
 test('Test_InitSpeciesOverlay_TestCloseWithFocusLost_ExpectFocusReturnedToOpener', () => {
    const controller = SpeciesFragment.initSpeciesOverlay();
    const opener = _focusable();
@@ -376,6 +383,7 @@ test('Test_InitSpeciesOverlay_TestCloseWithFocusLost_ExpectFocusReturnedToOpener
    assert.equal(document.activeElement, opener);
    assert.equal(opener.focusCalls, 2);
 });
+
 
 test('Test_InitSpeciesOverlay_TestCloseWithFocusInsideOverlay_ExpectFocusReturnedToOpener', () => {
    const overlay = document.getElementById('speciesOverlay');
@@ -392,6 +400,7 @@ test('Test_InitSpeciesOverlay_TestCloseWithFocusInsideOverlay_ExpectFocusReturne
    assert.equal(document.activeElement, opener);
 });
 
+
 test('Test_InitSpeciesOverlay_TestCloseWithFocusOnOpener_ExpectFocusUnchanged', () => {
    const controller = SpeciesFragment.initSpeciesOverlay();
    const opener = _focusable();
@@ -405,6 +414,7 @@ test('Test_InitSpeciesOverlay_TestCloseWithFocusOnOpener_ExpectFocusUnchanged', 
    assert.equal(document.activeElement, elsewhere);
    assert.equal(opener.focusCalls, 1);
 });
+
 
 test('Test_InitSpeciesOverlay_TestCloseWithDisconnectedOpener_ExpectNoFocusCall', () => {
    const controller = SpeciesFragment.initSpeciesOverlay();
@@ -421,6 +431,7 @@ test('Test_InitSpeciesOverlay_TestCloseWithDisconnectedOpener_ExpectNoFocusCall'
    assert.equal(document.activeElement, document.body);
 });
 
+
 test('Test_InitSpeciesOverlay_TestOpenWithoutFocusedElement_ExpectNoRestore', () => {
    const controller = SpeciesFragment.initSpeciesOverlay();
    document.activeElement = document.body;
@@ -430,6 +441,7 @@ test('Test_InitSpeciesOverlay_TestOpenWithoutFocusedElement_ExpectNoRestore', ()
 
    assert.equal(document.activeElement, document.body);
 });
+
 
 test('Test_OpenFromAnimal_TestOpen_ExpectModalDialogWithFocusOnTitle', () => {
    _trackAllFocus();
@@ -452,6 +464,7 @@ test('Test_OpenFromAnimal_TestOpen_ExpectModalDialogWithFocusOnTitle', () => {
    assert.equal(document.activeElement, opener);
 });
 
+
 test('Test_OpenFromAnimal_TestOpenerGone_ExpectFocusOnFallback', () => {
    const controller = SpeciesFragment.initSpeciesOverlay();
    const opener = _focusable();
@@ -465,6 +478,7 @@ test('Test_OpenFromAnimal_TestOpenerGone_ExpectFocusOnFallback', () => {
 
    assert.equal(document.activeElement, pin);
 });
+
 
 test('Test_Navigate_TestFocusOnNextButton_ExpectFocusOnNewNextButton', async () => {
    _trackAllFocus();
@@ -486,6 +500,7 @@ test('Test_Navigate_TestFocusOnNextButton_ExpectFocusOnNewNextButton', async () 
    assert.notEqual(secondNext, firstNext);
    assert.equal(document.activeElement, secondNext);
 });
+
 
 test('Test_InitSpeciesOverlay_TestKeydown_ExpectTabTrappedInsideDialog', () => {
    _trackAllFocus();

@@ -5,6 +5,7 @@ import { JsUnitTestDisplayClockStyle } from './jsUnitTestDisplayClockStyle.js';
 import { JsUnitTestDisplayDateStyle } from './jsUnitTestDisplayDateStyle.js';
 import { JsUnitTestFileStyle } from './jsUnitTestFileStyle.js';
 import { JsUnitTestNameStyle } from './jsUnitTestNameStyle.js';
+import { JsUnitTestSpacingStyle } from './jsUnitTestSpacingStyle.js';
 import { JsUnitTestStructureStyle } from './jsUnitTestStructureStyle.js';
 import { JsUnitTestTimeKeyStyle } from './jsUnitTestTimeKeyStyle.js';
 import fs from 'node:fs';
@@ -56,6 +57,7 @@ export class JsUnitTestStyle {
       violations.push(...JsRepeatedFixtureLiteralStyle.checkRepeatedFixtureLiterals(relativePath, source));
       violations.push(...JsUnitTestNameStyle.checkTestNames(relativePath, source));
       violations.push(...JsUnitTestStructureStyle.checkStructure(relativePath, source));
+      violations.push(...JsUnitTestSpacingStyle.checkTestSpacing(relativePath, source));
 
       return violations;
    }
