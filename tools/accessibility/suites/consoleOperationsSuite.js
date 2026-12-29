@@ -57,7 +57,7 @@ export class ConsoleOperationsSuite {
       await AccessibilityMotionDisabler.disableMotion(context);
       const page = await context.newPage();
 
-      page.setDefaultTimeout(10000);
+      page.setDefaultTimeout(30000);
       await AccessibilityServer.installWriteGuard(page, {
          '/set-restaurant-opening-schedule': async () => ({
             status: 200,

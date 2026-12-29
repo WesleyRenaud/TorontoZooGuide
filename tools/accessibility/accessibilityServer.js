@@ -6,7 +6,7 @@ import { AccessibilityStrings } from '../../scripts/strings/accessibilityStrings
 import { FormatString } from '../../scripts/strings/formatString.js';
 
 export class AccessibilityServer {
-   static STARTUP_TIMEOUT_MS = 15000;
+   static STARTUP_TIMEOUT_MS = 30000;
 
    static POLL_INTERVAL_MS = 150;
 

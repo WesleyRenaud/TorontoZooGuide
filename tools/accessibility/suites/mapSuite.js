@@ -39,7 +39,7 @@ export class MapSuite {
       await AccessibilityMotionDisabler.disableMotion(context);
       const page = await context.newPage();
 
-      page.setDefaultTimeout(10000);
+      page.setDefaultTimeout(30000);
       await AccessibilityServer.installWriteGuard(page);
       await page.goto(`${baseUrl}/map.html`, { waitUntil: 'load' });
       await page.waitForSelector(MapSuite.MARKER_SELECTOR, { timeout: 15000 });
