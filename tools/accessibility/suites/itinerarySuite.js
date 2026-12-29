@@ -236,9 +236,14 @@ export class ItinerarySuite {
 
          const listViewButton = page.locator(ItinerarySuite.LIST_VIEW_BUTTON_SELECTOR).first();
 
-         if (await listViewButton.count() > 0 && await listViewButton.isVisible()) {
+         if (await ItinerarySuite.becomesVisible(listViewButton)) {
             await listViewButton.click();
             await page.waitForTimeout(200);
+         } else {
+            ItinerarySuite.recordMissingControl(
+               results,
+               AccessibilityStrings.accessibility.controls.listViewButton
+            );
          }
       } else {
          ItinerarySuite.recordMissingControl(

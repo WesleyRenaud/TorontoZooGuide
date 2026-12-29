@@ -39,6 +39,7 @@ export class AccessibilityStrings {
          dayPlannerViewButton: 'Day Planner View button',
          editItineraryButton: 'itinerary edit button',
          guardiansTalkSectionToggle: 'Meet The Guardians section toggle',
+         listViewButton: 'list view button',
          offDisplayToggle: 'off-display toggle',
          searchInput: 'search input',
          speciesCombobox: 'species combobox',
