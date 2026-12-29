@@ -56,6 +56,7 @@ test('Test_ShouldShowLimitedViewingIndicator_TestAlert_ExpectTrue', () => {
    assert.equal(shouldShow, true);
 });
 
+
 test('Test_ShouldShowViewableFromZoomobileIndicator_TestNull_ExpectFalse', () => {
    const shouldShow = MarkerTypeRendererFactory.shouldShowViewableFromZoomobileIndicator(null);
 
@@ -99,6 +100,7 @@ test('Test_ShouldShowViewableFromZoomobileIndicator_TestNeither_ExpectFalse', ()
    assert.equal(shouldShow, false);
 });
 
+
 test('Test_ShouldShowRestroomAlertIndicator_TestClosed_ExpectFalse', () => {
    const shouldShow = MarkerTypeRendererFactory.shouldShowRestroomAlertIndicator({
       is_closed: true,
@@ -130,6 +132,7 @@ test('Test_ShouldShowRestroomAlertIndicator_TestMissingMessage_ExpectFalse', () 
    assert.equal(shouldShow, false);
 });
 
+
 test('Test_ApplyAttractionMarkerSize_TestUnknown_ExpectUnsized', () => {
    const markerEl = _markerEl();
 
@@ -148,6 +151,7 @@ test('Test_ApplyAttractionMarkerSize_TestSplashIsland_ExpectSized', () => {
    assert.equal(markerEl.className, MarkerTypeRendererFactory.ATTRACTION_MARKER_SIZE_CLASSES[name]);
 });
 
+
 test('Test_ApplyOptionalSize_TestCallable_ExpectInvoked', () => {
    const calls = [];
    MarkerTypeRendererFactory.applyOptionalSize({ id: 1 }, { name: 'A' }, (el, item) => {
@@ -156,6 +160,7 @@ test('Test_ApplyOptionalSize_TestCallable_ExpectInvoked', () => {
    MarkerTypeRendererFactory.applyOptionalSize({}, {}, null);
    assert.equal(calls.length, 1);
 });
+
 
 test('Test_CreateGenericIconMarkerRenderer_TestCount_ExpectVisualHelpers', () => {
    const calls = [];
@@ -185,6 +190,7 @@ test('Test_CreateGenericIconMarkerRenderer_TestCount_ExpectVisualHelpers', () =>
       2,
    ]);
 });
+
 
 test('Test_CreateLikelihoodIconMarkerRenderer_TestSingleAndCount_ExpectIcons', () => {
    const calls = [];
@@ -220,6 +226,7 @@ test('Test_CreateLikelihoodIconMarkerRenderer_TestSingleAndCount_ExpectIcons', (
    assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'url-open'));
    assert.ok(calls.some(([kind]) => kind === 'size'));
 });
+
 
 test('Test_RenderAnimalMarker_TestCountAndLimited_ExpectVisuals', () => {
    const calls = [];
@@ -301,6 +308,7 @@ test('Test_RenderAnimalMarker_TestCountAndLimited_ExpectVisuals', () => {
    )), false);
 });
 
+
 test('Test_RenderAnimalMarker_TestOffDisplayForSeason_ExpectWinterIcon', (t) => {
    const calls = [];
    const originalBg = MarkerVisualHelper.applyBackgroundImage;
@@ -323,6 +331,7 @@ test('Test_RenderAnimalMarker_TestOffDisplayForSeason_ExpectWinterIcon', (t) => 
    assert.deepEqual(calls, [[markerEl, 'Africa Savanna|Marabou Stork|off-display', '#9fd3f0']]);
 });
 
+
 test('Test_RenderAnimalMarker_TestOffDisplayForSeasonCount_ExpectWinterCountColour', (t) => {
    const calls = [];
    const originalCount = MarkerVisualHelper.applyCountMarker;
@@ -339,6 +348,7 @@ test('Test_RenderAnimalMarker_TestOffDisplayForSeasonCount_ExpectWinterCountColo
 
    assert.deepEqual(calls, [[markerEl, 2, '#9fd3f0']]);
 });
+
 
 test('Test_RenderRestroomMarker_TestClosedAndAlert_ExpectVisuals', () => {
    const calls = [];
@@ -392,6 +402,7 @@ test('Test_RenderRestroomMarker_TestClosedAndAlert_ExpectVisuals', () => {
    )));
 });
 
+
 test('Test_RenderTransportationRouteMarker_TestRouteColors_ExpectBackground', () => {
    const originalClass = MarkerVisualHelper.applyMarkerClass;
    const classes = [];
@@ -410,6 +421,7 @@ test('Test_RenderTransportationRouteMarker_TestRouteColors_ExpectBackground', ()
    assert.equal(other.style.backgroundColor, MarkerTypeRendererFactory.ZOOMOBILE_ROUTE_COLORS.default);
    assert.ok(classes.length >= 2);
 });
+
 
 test('Test_RenderDrinkingFountainMarker_TestLikelihoodPaths_ExpectVisuals', () => {
    const calls = [];
@@ -459,6 +471,7 @@ test('Test_RenderDrinkingFountainMarker_TestLikelihoodPaths_ExpectVisuals', () =
    assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'df-off-display'));
 });
 
+
 test('Test_RenderGuestServiceMarker_TestFirstAidAndCount_ExpectVisuals', () => {
    const calls = [];
    const originalClass = MarkerVisualHelper.applyMarkerClass;
@@ -493,6 +506,7 @@ test('Test_RenderGuestServiceMarker_TestFirstAidAndCount_ExpectVisuals', () => {
    MarkerTypeRendererFactory.renderGuestServiceMarker(markerEl, [{ service_type: 'Info Desk' }]);
    assert.ok(calls.some((entry) => entry[Position.FIRST] === 'bg' && entry[2] === 'gs-Info Desk'));
 });
+
 
 test('Test_RenderEventSiteMarker_TestSingleAndCount_ExpectVisuals', () => {
    const calls = [];

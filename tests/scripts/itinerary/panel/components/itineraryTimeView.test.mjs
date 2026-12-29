@@ -512,6 +512,7 @@ test('Test_MakeItineraryTimeInput_TestPickerActivation_ExpectManualOpenOnly', ()
    assert.equal(input.getAttribute('aria-expanded'), 'false');
 });
 
+
 test('Test_MakeItineraryTimeInput_TestLabel_ExpectInputAriaLabelFromLabel', () => {
    const deps = _installTimeInputDeps();
    const label = Strings.itinerary.dayPlanner.arrivalInputLabel;

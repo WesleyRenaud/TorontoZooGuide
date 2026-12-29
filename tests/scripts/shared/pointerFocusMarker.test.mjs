@@ -73,6 +73,7 @@ test('Test_Bind_TestBlur_ExpectAttributeCleared', () => {
    assert.equal(element.hasAttribute(PointerFocusMarker.POINTER_OPENED_ATTRIBUTE), false);
 });
 
+
 test('Test_BindTextInputs_TestMissingDocument_ExpectNoThrow', () => {
    assert.doesNotThrow(() => {
       PointerFocusMarker.bindTextInputs(null);

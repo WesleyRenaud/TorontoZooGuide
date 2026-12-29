@@ -156,6 +156,7 @@ test('Test_MakeSection_TestHideEditButton_ExpectNoEdit', () => {
    section.__tzgCleanup?.();
 });
 
+
 test('Test_MakeSection_TestToggle_ExpectExpandedStateSynced', () => {
    const originalUpdate = ItineraryPanelSectionBuilderHelper.updateSectionBodyHeight;
    const stepKey = 'animals';

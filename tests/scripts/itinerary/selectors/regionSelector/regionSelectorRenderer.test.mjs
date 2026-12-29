@@ -152,6 +152,7 @@ test('Test_BindRegionSelectionEvents_TestNonButtonClick_ExpectIgnored', () => {
    assert.deepEqual(regionCalls, []);
 });
 
+
 test('Test_RenderRegionSelectionView_TestRerenderFocusedRegion_ExpectEquivalentRowFocused', () => {
    _enableActiveElementFocus();
    const resultsEl = createDomNode('div', 'itin-results');

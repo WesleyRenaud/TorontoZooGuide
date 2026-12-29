@@ -156,6 +156,7 @@ test('Test_CreateMapUpdater_TestUpdateMapLayers_ExpectRenderAndFocus', async () 
    assert.equal(deps.rendered.length, 2);
 });
 
+
 test('Test_CreateMapUpdater_TestTransportationRouteNone_ExpectRouteLayersHidden', async () => {
    const deps = _createUpdaterDeps({
       getTransportationRoute: () => 'none',
@@ -212,6 +213,7 @@ test('Test_CreateMapUpdater_TestTransportationRouteNone_ExpectRouteLayersHidden'
    ]);
 });
 
+
 test('Test_CreateMapUpdater_TestEmptySelectedTypes_ExpectCleared', async () => {
    const deps = _createUpdaterDeps({
       getSelectedTypes: () => [],
@@ -248,6 +250,7 @@ test('Test_CreateMapUpdater_TestEmptySelectedTypes_ExpectCleared', async () => {
    assert.ok(routeHides.length >= 1);
    assert.ok(pathClears.length >= 1);
 });
+
 
 test('Test_CreateMapUpdater_TestItineraryMode_ExpectPathAndRoute', async () => {
    const deps = _createUpdaterDeps();
@@ -307,6 +310,7 @@ test('Test_CreateMapUpdater_TestItineraryMode_ExpectPathAndRoute', async () => {
    assert.equal(hides.length, 1);
 });
 
+
 test('Test_CreateMapUpdater_TestItineraryFailure_ExpectCleared', async () => {
    const deps = _createUpdaterDeps();
    const originalBuildDate = DateContext.buildMapDateContext;
@@ -337,6 +341,7 @@ test('Test_CreateMapUpdater_TestItineraryFailure_ExpectCleared', async () => {
    assert.deepEqual(deps.rendered.at(Position.LAST), []);
    assert.equal(warnings.length, 1);
 });
+
 
 test('Test_CreateMapUpdater_TestPendingAndFocusHelpers_ExpectDeferredAndDirect', async () => {
    const deps = _createUpdaterDeps();
@@ -422,6 +427,7 @@ test('Test_CreateMapUpdater_TestPendingAndFocusHelpers_ExpectDeferredAndDirect',
    assert.ok(refetchDeep);
    await refetchDeep;
 });
+
 
 test('Test_CreateMapUpdater_TestMissingSource_ExpectStoredRows', async () => {
    const deps = _createUpdaterDeps({
