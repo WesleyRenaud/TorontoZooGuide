@@ -1635,19 +1635,27 @@ nav ul li a[aria-current="page"]:hover {
    flex-direction: column;
    background-color: #5e9600f2;
    border-radius: 4px;
-   padding: 9px 9px 11px 9px;
    z-index: 20;
    box-sizing: border-box;
    width: min(318px, calc(100% - 24px));
 
    height: auto;
    max-height: min(90vh, calc(100% - 24px));
-   overflow-y: auto;
 
    box-shadow: 0 2px 6px #00000099;
    color: var(--color-white);
    font-family: var(--font-family-base);
    font-size: 0.6em;
+}
+
+#tooltip .tooltip-scroll {
+   display: flex;
+   flex-direction: column;
+   flex: 1;
+   min-height: 0;
+   padding: 9px 9px 11px 9px;
+   overflow-y: auto;
+   scrollbar-color: var(--color-brand-primary) var(--color-white);
 }
 
 #tooltip .tooltip-content {
@@ -1825,18 +1833,25 @@ nav ul li a[aria-current="page"]:hover {
 
 #tooltip .tooltip-close {
    position: absolute;
-   top: 12px;
-   right: 12px;
-   z-index: 1;
+   top: -5px;
+   right: -5px;
+   box-sizing: border-box;
+   width: 24px;
+   height: 24px;
+   display: flex;
+   align-items: center;
+   justify-content: center;
    margin: 0;
-   border: 0;
-   border-radius: 2.5px;
-   padding: 1px 5px;
+   border: 1.5px solid var(--color-white);
+   border-radius: 50%;
+   padding: 0;
    background-color: var(--color-brand-link);
    color: var(--color-white);
    font: inherit;
+   font-size: 14px;
    font-weight: bold;
-   line-height: 1.2;
+   line-height: 1;
+   filter: drop-shadow(0 1px 2px #00000066);
    cursor: pointer;
 }
 
@@ -2506,7 +2521,7 @@ html.animals-page body {
    animation: massiveFade 0.35s ease;
 }
 
-#tooltip > .off-display-closed-banner {
+#tooltip .off-display-closed-banner {
    order: -1;
    margin: 0 0 6px;
 }

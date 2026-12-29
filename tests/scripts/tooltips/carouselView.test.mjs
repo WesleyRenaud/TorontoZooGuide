@@ -99,7 +99,9 @@ test('Test_CreateTooltipCarouselView_TestClear_ExpectEmpty', () => {
    view.showIndex(1);
    view.jumpTo(() => true);
 
-   assert.equal(tooltipEl.children.length, Position.FIRST);
+   assert.equal(tooltipEl.children.length, 1);
+   assert.equal(tooltipEl.children[0].className, 'tooltip-scroll');
+   assert.equal(tooltipEl.children[0].children.length, Position.FIRST);
    assert.ok(tooltipEl.classList.contains('no-arrows'));
 });
 
@@ -140,7 +142,8 @@ test('Test_CreateTooltipCarouselView_TestNonArrayItems_ExpectCleared', () => {
    const rendered = view.render(null);
 
    assert.equal(rendered, false);
-   assert.equal(tooltipEl.children.length, Position.FIRST);
+   assert.equal(tooltipEl.children.length, 1);
+   assert.equal(tooltipEl.children[0].children.length, Position.FIRST);
 });
 
 
