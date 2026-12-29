@@ -35,6 +35,7 @@ export class AccessibilityStrings {
          zoom200Suffix: '{stateName} @200% zoom',
       },
       controls: {
+         dateInput: 'date input',
          dayPlannerViewButton: 'Day Planner View button',
          editItineraryButton: 'itinerary edit button',
          guardiansTalkSectionToggle: 'Meet The Guardians section toggle',
