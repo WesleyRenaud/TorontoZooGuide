@@ -88,6 +88,7 @@ export class AccessibilityStrings {
          suiteResult: '[a11y] {status} {suite} ({checks} checks, {elapsed}s)',
          tabDidNotClosePopup: '[{pageName}] ({stateName}) Tab past last control did not close pop-up',
          tabDroppedFocusToBody: '[{pageName}] ({stateName}) Tab dropped focus to <body>',
+         timePickerDidNotOpen: '[{pageName}] expected time picker to open',
          visibleFocusMissing: '{context}: visible focus indicator missing ({reason})',
       },
    };

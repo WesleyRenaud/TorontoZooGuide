@@ -81,7 +81,7 @@ export class ConsoleOperationsSuite {
       return { context, page };
    }
 
-   static async waitForDatePickerOpen(page) {
+   static async waitForCalendarOpen(page) {
       return page.waitForSelector(ConsoleOperationsSuite.OPEN_CALENDAR_SELECTOR, {
          timeout: ConsoleOperationsSuite.STEP_WAIT_MS,
       }).then(() => true, () => false);
@@ -282,9 +282,15 @@ export class ConsoleOperationsSuite {
       if (await timeInput.count() > 0 && await timeInput.isVisible()) {
          await timeInput.focus();
          await page.keyboard.press('Enter');
-         await page.waitForTimeout(200);
+         results.checks += 1;
 
-         if (await page.locator(ConsoleOperationsSuite.OPEN_CALENDAR_SELECTOR).count() > 0) {
+         if (!(await ConsoleOperationsSuite.waitForCalendarOpen(page))) {
+            results.failures.push(
+               FormatString.formatString(AccessibilityStrings.accessibility.messages.timePickerDidNotOpen, {
+                  pageName: ConsoleOperationsSuite.PAGE_NAME,
+               })
+            );
+         } else {
             await AxeAuditor.audit(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.timePickerOpen, results);
             await page.keyboard.press('Escape');
             await page.waitForTimeout(150);
@@ -307,7 +313,7 @@ export class ConsoleOperationsSuite {
       await page.keyboard.press('Enter');
       results.checks += 1;
 
-      if (!(await ConsoleOperationsSuite.waitForDatePickerOpen(page))) {
+      if (!(await ConsoleOperationsSuite.waitForCalendarOpen(page))) {
          results.failures.push(
             FormatString.formatString(AccessibilityStrings.accessibility.messages.datePickerDidNotOpen, {
                pageName: ConsoleOperationsSuite.PAGE_NAME,
