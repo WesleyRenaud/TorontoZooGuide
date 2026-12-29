@@ -76,25 +76,25 @@ test('Test_PositionTooltip_TestTallPopupNearRightEdge_ExpectBesideOnLeft', () =>
 });
 
 
-test('Test_PositionTooltip_TestMarkerNearRightEdgeWithoutGapRoom_ExpectPopupAgainstRightEdge', () => {
+test('Test_PositionTooltip_TestMarkerNearRightEdgeWithoutGapRoom_ExpectOriginalClampedPlacement', () => {
    const parent = { left: 0, top: 0, right: 450, bottom: 300, width: 450, height: 300 };
    const tooltipEl = _makeTooltip({ width: 318, height: 371, parent, mapInner: parent });
    const markerEl = _makeMarker({ left: 120, top: 150, right: 123, bottom: 153, width: 3, height: 3 });
 
    PositionFragment.positionTooltip(tooltipEl, markerEl, tooltipEl.mapInner);
 
-   assert.equal(tooltipEl.style.left, '132px');
+   assert.equal(tooltipEl.style.left, '12px');
 });
 
 
-test('Test_PositionTooltip_TestMarkerNearLeftEdgeWithoutGapRoom_ExpectPopupAgainstLeftEdge', () => {
+test('Test_PositionTooltip_TestMarkerNearLeftEdgeWithoutGapRoom_ExpectPopupMarginFromRightEdge', () => {
    const parent = { left: 0, top: 0, right: 450, bottom: 300, width: 450, height: 300 };
    const tooltipEl = _makeTooltip({ width: 318, height: 371, parent, mapInner: parent });
    const markerEl = _makeMarker({ left: 322, top: 150, right: 325, bottom: 153, width: 3, height: 3 });
 
    PositionFragment.positionTooltip(tooltipEl, markerEl, tooltipEl.mapInner);
 
-   assert.equal(tooltipEl.style.left, '0px');
+   assert.equal(tooltipEl.style.left, '120px');
 });
 
 
@@ -249,4 +249,38 @@ test('Test_PositionTooltip_TestMarkerPastPopupFarCorner_ExpectPointerClearOfCorn
    assert.equal(tooltipEl.dataset.pointer, 'bottom');
    assert.equal(tooltipEl.nextElementSibling.style.left, '376px');
    assert.equal(tooltipEl.nextElementSibling.style.top, '78px');
+});
+
+
+test('Test_PositionTooltip_TestMapScrolledAboveScreen_ExpectBesidePopupInsideScreen', () => {
+   const parent = { left: 0, top: -250, width: 667, height: 571 };
+   const mapInner = { left: 0, top: -113, right: 667, bottom: 321, width: 667, height: 434 };
+   const tooltipEl = _makeTooltip({ width: 318, height: 338, parent, mapInner });
+   const markerEl = _makeMarker({ left: 600, top: 271, right: 608, bottom: 278, width: 8, height: 8 });
+
+   PositionFragment.positionTooltip(tooltipEl, markerEl, tooltipEl.mapInner);
+
+   assert.equal(tooltipEl.style.top, '262px');
+});
+
+
+test('Test_PositionTooltip_TestMarkerNearLeftEdgeWithMarginRoom_ExpectPopupMarginFromLeftEdge', () => {
+   const parent = { left: 0, top: 0, right: 450, bottom: 300, width: 450, height: 300 };
+   const tooltipEl = _makeTooltip({ width: 318, height: 371, parent, mapInner: parent });
+   const markerEl = _makeMarker({ left: 340, top: 150, right: 343, bottom: 153, width: 3, height: 3 });
+
+   PositionFragment.positionTooltip(tooltipEl, markerEl, tooltipEl.mapInner);
+
+   assert.equal(tooltipEl.style.left, '12px');
+});
+
+
+test('Test_PositionTooltip_TestMarkerNearRightEdgeWithMarginRoom_ExpectPopupMarginFromRightEdge', () => {
+   const parent = { left: 0, top: 0, right: 667, bottom: 600, width: 667, height: 600 };
+   const tooltipEl = _makeTooltip({ width: 318, height: 560, parent, mapInner: parent });
+   const markerEl = _makeMarker({ left: 330, top: 150, right: 333, bottom: 153, width: 3, height: 3 });
+
+   PositionFragment.positionTooltip(tooltipEl, markerEl, tooltipEl.mapInner);
+
+   assert.equal(tooltipEl.style.left, '337px');
 });
