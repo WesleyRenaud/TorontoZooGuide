@@ -1,41 +1,56 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 
-const ROOT_DIRECTORY = process.cwd();
+export class CleanBuildArtifacts {
+   static ROOT_DIRECTORY = process.cwd();
 
-const GENERATED_DIRECTORY_NAMES = new Set([
-   '__pycache__',
-   '.pytest_cache',
-   '.ruff_cache',
-]);
+   static GENERATED_DIRECTORY_NAMES = new Set([
+      '__pycache__',
+      '.pytest_cache',
+      '.ruff_cache',
+   ]);
 
-function removeDirectory(directoryPath) {
-   fs.rmSync(directoryPath, {
-      force: true,
-      recursive: true,
-   });
-   console.log(`Removed ${path.relative(ROOT_DIRECTORY, directoryPath)}`);
-}
+   static removeDirectory(directoryPath) {
+      fs.rmSync(directoryPath, {
+         force: true,
+         recursive: true,
+      });
+      console.log(`Removed ${path.relative(CleanBuildArtifacts.ROOT_DIRECTORY, directoryPath)}`);
+   }
 
-function cleanGeneratedDirectories(directoryPath) {
-   const entries = fs.readdirSync(directoryPath, {
-      withFileTypes: true,
-   });
+   static cleanGeneratedDirectories(directoryPath) {
+      const entries = fs.readdirSync(directoryPath, {
+         withFileTypes: true,
+      });
 
-   entries.forEach((entry) => {
-      if (!entry.isDirectory()) {
-         return;
+      entries.forEach(entry => {
+         if (!entry.isDirectory()) {
+            return;
+         }
+
+         const entryPath = path.join(directoryPath, entry.name);
+
+         if (CleanBuildArtifacts.GENERATED_DIRECTORY_NAMES.has(entry.name)) {
+            CleanBuildArtifacts.removeDirectory(entryPath);
+            return;
+         }
+
+         CleanBuildArtifacts.cleanGeneratedDirectories(entryPath);
+      });
+   }
+
+   static main() {
+      CleanBuildArtifacts.cleanGeneratedDirectories(CleanBuildArtifacts.ROOT_DIRECTORY);
+      return 0;
+   }
+
+   static {
+      const entryPath = process.argv[1];
+
+      if (entryPath && pathToFileURL(entryPath).href === import.meta.url) {
+         process.exit(CleanBuildArtifacts.main());
       }
-
-      const entryPath = path.join(directoryPath, entry.name);
-
-      if (GENERATED_DIRECTORY_NAMES.has(entry.name)) {
-         removeDirectory(entryPath);
-         return;
-      }
-
-      cleanGeneratedDirectories(entryPath);
-   });
+   }
 }
-
-cleanGeneratedDirectories(ROOT_DIRECTORY);

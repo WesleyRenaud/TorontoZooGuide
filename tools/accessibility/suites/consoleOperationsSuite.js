@@ -23,6 +23,8 @@ export class ConsoleOperationsSuite {
 
    static OFF_DISPLAY_MENU_BUTTON_SELECTOR = '#showOffDisplayForm';
 
+   static OFF_DISPLAY_PANEL_SELECTOR = '#offDisplayPanel';
+
    static SPECIES_COMBOBOX_SELECTOR = '#offDisplayPanel input[role="combobox"]';
 
    static GUARDIANS_TALK_SCHEDULE_MENU_BUTTON_SELECTOR = '#showGuardiansTalkScheduleForm';
@@ -36,6 +38,8 @@ export class ConsoleOperationsSuite {
    static TIME_INPUT_SELECTOR = '#guardiansTalkSchedulePanel .console-operations-schedule-row-time input';
 
    static RESTAURANT_OPENING_SCHEDULE_MENU_BUTTON_SELECTOR = '#showRestaurantOpeningScheduleForm';
+
+   static RESTAURANT_OPENING_SCHEDULE_PANEL_SELECTOR = '#restaurantOpeningSchedulePanel';
 
    static RESTAURANT_START_DATE_SELECTOR = '#restaurantOpeningScheduleStartDate';
 
@@ -144,7 +148,7 @@ export class ConsoleOperationsSuite {
    }
 
    static async getSpeciesSearchPrefix(baseUrl) {
-      const response = await fetch(`${baseUrl}/get-animal-species-names`, {
+      const response = await AccessibilityServer.fetch(`${baseUrl}/get-animal-species-names`, {
          method: 'POST',
          headers: { 'content-type': 'application/json' },
          body: '{}',
@@ -159,9 +163,17 @@ export class ConsoleOperationsSuite {
       return String(speciesName).trim().slice(0, ConsoleOperationsSuite.SEARCH_PREFIX_LENGTH);
    }
 
+   static async openMenuPanel(page, buttonSelector, panelSelector) {
+      await page.locator(buttonSelector).click();
+      await page.waitForSelector(`${panelSelector}.active`);
+   }
+
    static async checkSpeciesAutocomplete(page, baseUrl, results) {
-      await page.locator(ConsoleOperationsSuite.OFF_DISPLAY_MENU_BUTTON_SELECTOR).click();
-      await page.waitForTimeout(250);
+      await ConsoleOperationsSuite.openMenuPanel(
+         page,
+         ConsoleOperationsSuite.OFF_DISPLAY_MENU_BUTTON_SELECTOR,
+         ConsoleOperationsSuite.OFF_DISPLAY_PANEL_SELECTOR
+      );
 
       const combobox = page.locator(ConsoleOperationsSuite.SPECIES_COMBOBOX_SELECTOR).first();
 
@@ -228,8 +240,11 @@ export class ConsoleOperationsSuite {
    }
 
    static async checkRecurringRowsAndTimePicker(page, results) {
-      await page.locator(ConsoleOperationsSuite.GUARDIANS_TALK_SCHEDULE_MENU_BUTTON_SELECTOR).click();
-      await page.waitForTimeout(300);
+      await ConsoleOperationsSuite.openMenuPanel(
+         page,
+         ConsoleOperationsSuite.GUARDIANS_TALK_SCHEDULE_MENU_BUTTON_SELECTOR,
+         ConsoleOperationsSuite.GUARDIANS_TALK_SCHEDULE_PANEL_SELECTOR
+      );
 
       const addRowBtn = page.locator(ConsoleOperationsSuite.ADD_SCHEDULE_ROW_BUTTON_SELECTOR).first();
 
@@ -270,8 +285,12 @@ export class ConsoleOperationsSuite {
    }
 
    static async checkDatePickerAndOverlapDialog(page, results) {
-      await page.locator(ConsoleOperationsSuite.RESTAURANT_OPENING_SCHEDULE_MENU_BUTTON_SELECTOR).click();
-      await page.waitForTimeout(300);
+      await ConsoleOperationsSuite.openMenuPanel(
+         page,
+         ConsoleOperationsSuite.RESTAURANT_OPENING_SCHEDULE_MENU_BUTTON_SELECTOR,
+         ConsoleOperationsSuite.RESTAURANT_OPENING_SCHEDULE_PANEL_SELECTOR
+      );
+      await page.locator(ConsoleOperationsSuite.RESTAURANT_SELECT_SELECTOR).waitFor({ state: 'visible' });
       await AxeAuditor.audit(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.restaurantOpeningScheduleForm, results);
 
       const startDateInput = page.locator(ConsoleOperationsSuite.RESTAURANT_START_DATE_SELECTOR);

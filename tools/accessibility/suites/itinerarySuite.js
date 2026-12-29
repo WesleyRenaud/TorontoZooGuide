@@ -40,7 +40,7 @@ export class ItinerarySuite {
    static STEP_WAIT_MS = 5000;
 
    static async fetchLiveItinerary(baseUrl) {
-      const response = await fetch(`${baseUrl}/get-itinerary`, {
+      const response = await AccessibilityServer.fetch(`${baseUrl}/get-itinerary`, {
          method: 'POST',
          headers: { 'content-type': 'application/json' },
          body: '{}',
