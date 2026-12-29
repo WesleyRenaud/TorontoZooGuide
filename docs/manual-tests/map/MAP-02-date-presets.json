@@ -59,8 +59,8 @@
     {
       "number": 10,
       "name": "Markers refresh for date",
-      "do": "Watch animal/attraction markers after the date change (ignore Updates/Events).",
-      "expect": "Markers refresh for the selected Specific Date without a full page reload; Updates/Events stay based on today."
+      "do": "Watch animal/attraction markers after the date change.",
+      "expect": "Markers refresh for the selected Specific Date without a full page reload; Updates/Events refresh for the same selected date."
     }
   ]
 }

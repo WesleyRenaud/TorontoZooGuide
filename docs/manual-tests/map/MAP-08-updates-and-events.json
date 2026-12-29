@@ -46,9 +46,15 @@
     },
     {
       "number": 8,
-      "name": "Updates/Events stay on today",
+      "name": "Updates/Events refresh for selected date",
       "do": "Recheck Updates and Events after the map date change.",
-      "expect": "Updates and Events content is unchanged by the map date (still based on today’s real date)."
+      "expect": "Updates and Events both refresh for the selected Specific Date. Items that ended before that date are no longer shown."
+    },
+    {
+      "number": 9,
+      "name": "Summer and Winter use today",
+      "do": "Switch to **Summer Map**, then **Winter Map**, and recheck Updates and Events.",
+      "expect": "Updates and Events both show content for today's real date on each preset."
     }
   ]
 }
