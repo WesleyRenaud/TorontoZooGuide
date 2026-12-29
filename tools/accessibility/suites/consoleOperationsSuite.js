@@ -55,6 +55,8 @@ export class ConsoleOperationsSuite {
 
    static SEARCH_PREFIX_LENGTH = 2;
 
+   static STEP_WAIT_MS = 5000;
+
    static async openPage(browser, baseUrl) {
       const context = await browser.newContext({
          viewport: AccessibilityConfig.VIEWPORTS.DESKTOP,
@@ -77,6 +79,12 @@ export class ConsoleOperationsSuite {
       await page.waitForSelector(ConsoleOperationsSuite.MENU_BUTTON_SELECTOR, { timeout: 15000 });
 
       return { context, page };
+   }
+
+   static async waitForDatePickerOpen(page) {
+      return page.waitForSelector(ConsoleOperationsSuite.OPEN_CALENDAR_SELECTOR, {
+         timeout: ConsoleOperationsSuite.STEP_WAIT_MS,
+      }).then(() => true, () => false);
    }
 
    static async checkOperationsMenuNavigation(page, results) {
@@ -297,9 +305,15 @@ export class ConsoleOperationsSuite {
 
       await startDateInput.focus();
       await page.keyboard.press('Enter');
-      await page.waitForTimeout(200);
+      results.checks += 1;
 
-      if (await page.locator(ConsoleOperationsSuite.OPEN_CALENDAR_SELECTOR).count() > 0) {
+      if (!(await ConsoleOperationsSuite.waitForDatePickerOpen(page))) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.datePickerDidNotOpen, {
+               pageName: ConsoleOperationsSuite.PAGE_NAME,
+            })
+         );
+      } else {
          await AxeAuditor.audit(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.datePickerOpen, results);
          await page.keyboard.press('Escape');
          await page.waitForTimeout(150);
