@@ -122,6 +122,7 @@
    /* ── Shadows ── */
    --shadow-md: 0 1.5px 3.5px #0000002e;
    --shadow-lg: 0 2px 5px #00000047;
+   --shadow-xl: 0 2px 3px #00000080, 0 3px 7px #00000073;
 
    /* ── Focus ring (keyboard :focus-visible) ──
       A 2px white inner halo and a 2px brand-text-green outer ring.

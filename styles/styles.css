@@ -889,7 +889,7 @@ body > .console-operations-page {
 }
 
 .animal-search-results .animal-result {
-   background-color: var(--color-brand-primary-dark);
+   background-color: var(--color-brand-accent);
    border-radius: 2.75px;
    padding: 4.25px;
    gap: 4.25px;
@@ -913,7 +913,7 @@ body > .console-operations-page {
    padding: 3.25px 5px;
    border-radius: 2.75px;
    font-size: 6.72px;
-   box-shadow: 0 1.5px 3.25px #00000038;
+   box-shadow: var(--shadow-xl);
 }
 
 .animal-search-results .animal-result-map-btn:hover {
