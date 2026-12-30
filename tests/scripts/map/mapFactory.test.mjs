@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { MapCenterHelper } from '../../../scripts/focus/mapCenterHelper.js';
 import { MapFactory } from '../../../scripts/map/mapFactory.js';
 import { MapRuntimeFactory } from '../../../scripts/map/mapRuntimeFactory.js';
 import { MapDataSourceFactory } from '../../../scripts/map/mapDataSourceFactory.js';
@@ -51,7 +52,7 @@ test('Test_CreateMapRuntime_TestMissingElements_ExpectNull', () => {
 });
 
 
-test('Test_CreateMapRuntime_TestWiredDeps_ExpectRuntimeParts', () => {
+test('Test_CreateMapRuntime_TestWiredDeps_ExpectRuntimeParts', ({ mock }) => {
    const originalHas = MapRuntimeFactory.hasRequiredRuntimeElements;
    const originalPanzoom = PanzoomAdapter.createPanzoom;
    const originalStore = MapStore.createMapStore;
@@ -69,6 +70,11 @@ test('Test_CreateMapRuntime_TestWiredDeps_ExpectRuntimeParts', () => {
    const checkbox = { id: 'labels' };
    const repositioned = 'repositioned';
    let resizeMap = null;
+   let openMarker = null;
+   const revealed = [];
+   let repositionCount = 0;
+
+   window.innerWidth = 844;
 
    globalThis.ResizeObserver = class ResizeObserver {
       constructor(callback) {
@@ -97,14 +103,26 @@ test('Test_CreateMapRuntime_TestWiredDeps_ExpectRuntimeParts', () => {
    MapDataSourceFactory.createDataSources = (store) => ({ sources: true, store });
    HoverFragment.createHoverTooltip = () => ({ hover: true });
    SpeciesFragment.initSpeciesOverlay = () => ({ overlay: true });
-   MapRuntimeFactory.createMapTooltip = () => ({ tooltip: true });
+   const tooltipPopup = { id: 'tip' };
+   MapRuntimeFactory.createMapTooltip = () => ({ tooltip: true, tooltipEl: tooltipPopup, getOpenMarker: () => openMarker,
+      reposition: () => { revealed.push(['reposition']); },
+   });
    MapRuntimeFactory.initMapLabels = (labelsCheckbox) => {
       labelInits.push(labelsCheckbox);
    };
    MarkerController.createMarkerLayer = () => ({ markers: true });
    MapRuntimeFactory.createMapFocus = () => ({ focus: true });
    MapUpdater.createMapUpdater = (options) => ({ updater: true, options });
-   MapRuntimeFactory.createTooltipRepositioner = () => () => repositioned;
+   MapRuntimeFactory.createTooltipRepositioner = () => () => {
+      repositionCount += 1;
+      return repositioned;
+   };
+   mock.method(MapCenterHelper, 'centerMarkerWithContain', (...args) => {
+      revealed.push(['center', ...args]);
+   });
+   mock.method(MapCenterHelper, 'uncoverMarker', (...args) => {
+      revealed.push(['uncover', ...args]);
+   });
 
    using cleanup = deferCleanup(() => {
       globalThis.ResizeObserver = originalObserver;
@@ -144,6 +162,27 @@ test('Test_CreateMapRuntime_TestWiredDeps_ExpectRuntimeParts', () => {
    assert.equal(runtime.focus.focus, true);
    assert.equal(runtime.updater.updater, true);
    resizeMap();
+
+   window.innerWidth = 800;
+   resizeMap();
+   assert.deepEqual(revealed, []);
+
+   openMarker = document.createElement('div');
+   window.innerWidth = 390;
+   resizeMap();
+   window.innerWidth = 844;
+   resizeMap();
+
+   const center = ['center', runtime.panzoom, openMarker, parent];
+   const placement = [center, center, ['reposition'], ['uncover', runtime.panzoom, openMarker, parent, tooltipPopup, mapInner]];
+   assert.deepEqual(revealed, [...placement, ...placement]);
+
+   resizeMap();
+   assert.deepEqual(revealed, [...placement, ...placement]);
+
+   const previousCount = repositionCount;
+   resizeMap();
+   assert.equal(repositionCount, previousCount + 1);
    const stage = mapInner.querySelector(`#${MapStageController.STAGE_ID}`);
    stage.dispatchEvent(new Event('panzoomzoom'));
    stage.dispatchEvent(new Event('panzoomreset'));

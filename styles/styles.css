@@ -1799,6 +1799,24 @@ nav ul li a[aria-current="page"]:hover {
    display: block;
 }
 
+@media (orientation: portrait) and (max-width: 42rem) and (max-height: 700px) {
+   #tooltip .tooltip-card:has(> .tooltip-image-frame) {
+      position: relative;
+      padding-left: 110px;
+      justify-content: center;
+      min-height: 102px;
+   }
+
+   #tooltip .tooltip-image-frame {
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 96px;
+      height: 90px;
+   }
+}
+
 /* ============================================================
    TOOLTIP ARROWS
 ============================================================ */
