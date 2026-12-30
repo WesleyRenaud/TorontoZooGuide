@@ -11,6 +11,11 @@ from api.app_string_provider import AppStringProvider
 import api.http_request_handler as server
 
 NOT_FOUND = 'Not Found'
+CLIENT_HOST = '127.0.0.1'
+CLIENT_PORT = 12345
+LOG_FORMAT = 'hello %s'
+LOG_VALUE = 'world'
+LOG_LINE = 'hello world'
 
 def Test_SendFile_TestExistingStaticPage_ExpectServesHtml() -> None:
    handler = FakeHandler( path='/map.html' )
@@ -158,3 +163,27 @@ def Test_DoPost_TestUnknownRoute_ExpectReturns404() -> None:
    server.HttpRequestHandler.do_POST( handler )
 
    assert handler.errors == [ HandlerError( 404, NOT_FOUND ) ]
+
+
+def Test_LogMessage_TestQuietEnv_ExpectNoStderr(
+      monkeypatch: pytest.MonkeyPatch,
+      capsys: pytest.CaptureFixture[ str ] ) -> None:
+   monkeypatch.setenv( server.HttpRequestHandler.QUIET_HTTP_LOG_ENV, '1' )
+   handler = server.HttpRequestHandler.__new__( server.HttpRequestHandler )
+   handler.client_address = ( CLIENT_HOST, CLIENT_PORT )
+
+   server.HttpRequestHandler.log_message( handler, LOG_FORMAT, LOG_VALUE )
+
+   assert capsys.readouterr().err == ''
+
+
+def Test_LogMessage_TestDefaultEnv_ExpectWritesStderr(
+      monkeypatch: pytest.MonkeyPatch,
+      capsys: pytest.CaptureFixture[ str ] ) -> None:
+   monkeypatch.delenv( server.HttpRequestHandler.QUIET_HTTP_LOG_ENV, raising=False )
+   handler = server.HttpRequestHandler.__new__( server.HttpRequestHandler )
+   handler.client_address = ( CLIENT_HOST, CLIENT_PORT )
+
+   server.HttpRequestHandler.log_message( handler, LOG_FORMAT, LOG_VALUE )
+
+   assert LOG_LINE in capsys.readouterr().err

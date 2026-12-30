@@ -136,10 +136,14 @@ export class AccessibilityServer {
 
       this.child = spawn('python3', ['-m', 'api', String(this.port)], {
          cwd: process.cwd(),
-         env: process.env,
+         env: {
+            ...process.env,
+            TZG_QUIET_HTTP_LOG: '1',
+         },
          stdio: ['ignore', 'pipe', 'pipe'],
       });
 
+      this.child.stdout.on('data', () => {});
       this.child.stderr.on('data', chunk => {
          this.stderr += String(chunk);
       });

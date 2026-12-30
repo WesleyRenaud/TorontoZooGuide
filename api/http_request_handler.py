@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from http.server import BaseHTTPRequestHandler
+import os
+from typing import Any
 from urllib.parse import unquote
 from urllib.parse import urlparse
 
@@ -13,6 +15,16 @@ from .static.static_page_routes import StaticPageRoutes
 
 
 class HttpRequestHandler( JsonHandlerMixin, StaticFileHandlerMixin, BaseHTTPRequestHandler ):
+   QUIET_HTTP_LOG_ENV = 'TZG_QUIET_HTTP_LOG'
+
+
+   def log_message( self, format: str, *args: Any ) -> None:
+      if os.environ.get( HttpRequestHandler.QUIET_HTTP_LOG_ENV ) == '1':
+         return
+
+      super().log_message( format, *args )
+
+
    def do_GET( self ) -> None:
       parsed = urlparse( self.path )
       path = unquote( parsed.path )
