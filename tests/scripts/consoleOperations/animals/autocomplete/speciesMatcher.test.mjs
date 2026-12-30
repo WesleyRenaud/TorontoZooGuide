@@ -56,3 +56,16 @@ test('Test_FilterSpeciesMatches_TestContainsOnly_ExpectMatches', () => {
 
    assert.deepEqual(matches, [SNOW_LEOPARD]);
 });
+
+
+test('Test_FilterSpeciesMatches_TestAccentedAndPlainQueries_ExpectMatches', () => {
+   const accented = 'Café Leopard';
+   const plain = 'Cafe Tiger';
+   const species = [accented, plain, SNOW_LEOPARD];
+
+   const plainMatches = SpeciesMatcher.filterSpeciesMatches(species, 'cafe');
+   const accentedMatches = SpeciesMatcher.filterSpeciesMatches(species, 'Café');
+
+   assert.deepEqual(plainMatches, [accented, plain]);
+   assert.deepEqual(accentedMatches, [accented, plain]);
+});

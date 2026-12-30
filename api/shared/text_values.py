@@ -1,12 +1,19 @@
 from __future__ import annotations
 
+import unicodedata
+
 
 class TextValues():
    @classmethod
    def normalize_for_matching(
          cls,
          value: str | None ) -> str:
-      return ( value or '' ).strip().lower()
+      decomposed = unicodedata.normalize( 'NFD', ( value or '' ).strip().lower() )
+      return ''.join(
+         char
+         for char in decomposed
+         if unicodedata.category( char ) != 'Mn'
+      )
 
 
    @classmethod
