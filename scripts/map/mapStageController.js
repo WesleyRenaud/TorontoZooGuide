@@ -197,7 +197,12 @@ export class MapStageController {
    }
 
    static syncPan(panzoom, rect) {
-      panzoom.setOptions({ startX: rect.left, startY: rect.top });
+      panzoom.setOptions({
+         startX: rect.left,
+         startY: rect.top,
+         disableXAxis: false,
+         disableYAxis: false,
+      });
 
       if (panzoom.getScale() === 1) {
          panzoom.pan(rect.left, rect.top, { animate: false });
@@ -206,6 +211,20 @@ export class MapStageController {
 
       const pan = panzoom.getPan();
       panzoom.pan(pan.x, pan.y, { animate: false });
+   }
+
+   static syncAxisLock(panzoom, mapInner) {
+      const fit = MapStageController.fit(mapInner);
+
+      if (!panzoom || !fit) {
+         return;
+      }
+
+      const atBaseScale = panzoom.getScale() === 1;
+      panzoom.setOptions({
+         disableXAxis: atBaseScale && fit.left === 0,
+         disableYAxis: atBaseScale && fit.top === 0,
+      });
    }
 
    static findStage(mapInner) {

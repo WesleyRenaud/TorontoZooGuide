@@ -69,6 +69,19 @@ function _withReferenceFrame(mapInner, run, { properties = {}, probe = null } = 
    return run();
 }
 
+function _lockPanzoom(scale) {
+   const optionUpdates = [];
+
+   return {
+      optionUpdates,
+      getScale: () => scale,
+      setOptions: (options) => {
+         optionUpdates.push(options);
+      },
+   };
+}
+
+
 installDomTestHooks({
    before: _mountZooMap,
 });
@@ -418,7 +431,7 @@ test('Test_SyncPan_TestScaleOne_ExpectCentered', () => {
    assert.equal(pans.at(Position.FIRST).x, rect.left);
    assert.equal(pans.at(Position.FIRST).y, rect.top);
    assert.equal(pans.at(Position.FIRST).options.animate, false);
-   assert.deepEqual(optionUpdates, [{ startX: rect.left, startY: rect.top }]);
+   assert.deepEqual(optionUpdates, [{ startX: rect.left, startY: rect.top, disableXAxis: false, disableYAxis: false }]);
 });
 
 
@@ -441,7 +454,7 @@ test('Test_SyncPan_TestZoomed_ExpectCurrentPan', () => {
 
    assert.equal(pans.at(Position.FIRST).x, currentPan.x);
    assert.equal(pans.at(Position.FIRST).y, currentPan.y);
-   assert.deepEqual(optionUpdates, [{ startX: rect.left, startY: rect.top }]);
+   assert.deepEqual(optionUpdates, [{ startX: rect.left, startY: rect.top, disableXAxis: false, disableYAxis: false }]);
 });
 
 
@@ -531,4 +544,45 @@ test('Test_Mount_TestOnFrame_ExpectRect', () => {
    assert.equal(frames.at(Position.FIRST).width, WIDE_CONTAINER_WIDTH + MapStageController.COVER_SLACK_PX);
    assert.equal(frames.at(Position.FIRST).height, height + MapStageController.COVER_SLACK_PX);
    assert.equal(frames.at(Position.FIRST).top, (WIDE_CONTAINER_HEIGHT - height) / 2);
+});
+
+
+test('Test_SyncAxisLock_TestBaseScaleFittedWidth_ExpectWidthLocked', () => {
+   const mapInner = _stageBox(document.createElement('div'));
+   const panzoom = _lockPanzoom(1);
+
+   MapStageController.syncAxisLock(panzoom, mapInner);
+
+   assert.deepEqual(panzoom.optionUpdates, [{ disableXAxis: true, disableYAxis: false }]);
+});
+
+
+test('Test_SyncAxisLock_TestBaseScaleOverflowingWidth_ExpectHeightLocked', () => {
+   const mapInner = _stageBox(document.createElement('div'));
+   mapInner.clientWidth = NARROW_CONTAINER_WIDTH;
+   mapInner.clientHeight = NARROW_CONTAINER_HEIGHT;
+   const panzoom = _lockPanzoom(1);
+
+   MapStageController.syncAxisLock(panzoom, mapInner);
+
+   assert.deepEqual(panzoom.optionUpdates, [{ disableXAxis: false, disableYAxis: true }]);
+});
+
+
+test('Test_SyncAxisLock_TestZoomed_ExpectAxesUnlocked', () => {
+   const mapInner = _stageBox(document.createElement('div'));
+   const panzoom = _lockPanzoom(2);
+
+   MapStageController.syncAxisLock(panzoom, mapInner);
+
+   assert.deepEqual(panzoom.optionUpdates, [{ disableXAxis: false, disableYAxis: false }]);
+});
+
+
+test('Test_SyncAxisLock_TestMissingInner_ExpectNoChange', () => {
+   const panzoom = _lockPanzoom(1);
+
+   MapStageController.syncAxisLock(panzoom, null);
+
+   assert.deepEqual(panzoom.optionUpdates, []);
 });

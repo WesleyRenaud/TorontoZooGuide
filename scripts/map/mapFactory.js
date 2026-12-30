@@ -34,6 +34,7 @@ export class MapFactory {
       let panzoom = null;
       const stage = MapStageController.mount(mapInner, (rect) => {
          MapStageController.syncPan(panzoom, rect);
+         MapStageController.syncAxisLock(panzoom, mapInner);
       });
       const fit = MapStageController.fit(mapInner);
       const panzoomOptions = {
@@ -50,6 +51,14 @@ export class MapFactory {
       if (fit) {
          MapStageController.syncPan(panzoom, fit);
       }
+
+      MapStageController.syncAxisLock(panzoom, mapInner);
+      stage.addEventListener('panzoomzoom', () => {
+         MapStageController.syncAxisLock(panzoom, mapInner);
+      });
+      stage.addEventListener('panzoomreset', () => {
+         MapStageController.syncAxisLock(panzoom, mapInner);
+      });
       const store = MapStore.createMapStore();
       const sources = MapDataSourceFactory.createDataSources(store);
       const hover = HoverFragment.createHoverTooltip(hoverTooltipEl);
