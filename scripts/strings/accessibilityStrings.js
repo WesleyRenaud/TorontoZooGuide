@@ -104,6 +104,7 @@ export class AccessibilityStrings {
          searchResultsDidNotAppear: '[{pageName}] expected search results to appear',
          singleSpeciesMarkerDidNotAppear: '[{pageName}] expected a single-species marker to appear',
          speciesDetailsDidNotOpen: '[{pageName}] expected species details to open',
+         speciesSearchPrefixDidNotAppear: '[{pageName}] expected a species search prefix to appear',
          serverExitedEarly: 'API server exited early with code {code}: {stderr}',
          serverNotReady: 'API server did not become ready at {url} within {timeout}ms.',
          suiteResult: '[a11y] {status} {suite} ({checks} checks, {elapsed}s)',
