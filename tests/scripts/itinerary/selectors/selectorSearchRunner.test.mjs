@@ -69,7 +69,7 @@ test('Test_CreateSelectorSearchRunner_TestStaleResponse_ExpectIgnored', async ()
 });
 
 
-test('Test_CreateSelectorSearchRunner_TestSearchFails_ExpectCleared', async () => {
+test('Test_CreateSelectorSearchRunner_TestSearchFails_ExpectRowsKept', async () => {
    const renderedRows = [];
    const runner = SelectorSearchRunner.createSelectorSearchRunner({
       searchEndpoint: '/search',
@@ -87,7 +87,7 @@ test('Test_CreateSelectorSearchRunner_TestSearchFails_ExpectCleared', async () =
 
    await runner.runCurrentQuery();
 
-   assert.deepEqual(renderedRows, [[]]);
+   assert.deepEqual(renderedRows, []);
 });
 
 

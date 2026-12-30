@@ -275,11 +275,6 @@ export class ScheduleItemModuleController {
             displaySearchResults(rows);
          }
          catch {
-            if (requestId !== latestSearchRequestId) {
-               return;
-            }
-
-            displaySearchResults([]);
          }
       }
 

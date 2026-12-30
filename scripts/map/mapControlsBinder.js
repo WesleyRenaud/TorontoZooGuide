@@ -1,4 +1,5 @@
 import { FlatpickrActivationBinder } from '../datePickers/flatpickrActivationBinder.js';
+import { MapTopBarVisitPresenter } from './mapTopBarVisitPresenter.js';
 import { PointerFocusMarker } from '../shared/pointerFocusMarker.js';
 import { Strings } from '../strings.js';
 import { VisitDateAdapter } from '../visitDates/visitDateAdapter.js';
@@ -248,5 +249,25 @@ export class MapControlsBinder {
          flatpickr: fp,
          refetch,
       };
+   }
+
+
+   static restoreShownVisit({
+      mapPreset,
+      mapDateInput,
+      mapDateField,
+      preset,
+      dateStr,
+      readout,
+   }) {
+      mapPreset.value = preset;
+
+      if (dateStr) {
+         mapDateInput.value = dateStr;
+      }
+
+      MapControlsBinder.syncDateInputVisibility(mapPreset, mapDateInput);
+      mapDateField[MapTopBarVisitPresenter.latestVisit] = null;
+      MapTopBarVisitPresenter.apply(mapDateField, readout);
    }
 }

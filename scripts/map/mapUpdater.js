@@ -31,6 +31,8 @@ export class MapUpdater {
       let lastPreset = null;
       let lastDateStr = null;
       let pendingOptions = null;
+      let layerLoadFailed = false;
+      let shownRequest = null;
 
       function rememberLastMapRequest(preset, dateStr) {
          lastPreset = preset;
@@ -157,7 +159,8 @@ export class MapUpdater {
 
          try {
             return await source.fetch(ctx);
-         } catch {
+         } catch (error) {
+            layerLoadFailed = true;
             return SourceHelper.setSourceRows(store, layer, getStoredLayerRows(layer));
          }
       }
@@ -212,13 +215,24 @@ export class MapUpdater {
       }
 
       async function updateMap(preset, dateStr, options = null) {
+         layerLoadFailed = false;
          rememberLastMapRequest(preset, dateStr);
 
          const resolvedOptions = resolvePendingUpdateOptions(options);
          const dateContext = await DateContext.buildMapDateContext(preset, dateStr);
          onDateContextChange?.(dateContext);
 
-         return run(dateContext, resolvedOptions);
+         await run(dateContext, resolvedOptions);
+
+         if (layerLoadFailed && shownRequest) {
+            rememberLastMapRequest(shownRequest.preset, shownRequest.dateStr);
+            onDateContextChange?.(shownRequest.dateContext);
+         }
+         else if (!layerLoadFailed) {
+            shownRequest = { preset, dateStr, dateContext };
+         }
+
+         return !layerLoadFailed;
       }
 
       function refetchWithCurrentControls(options) {

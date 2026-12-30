@@ -146,6 +146,9 @@ export class ItineraryPageBootstrap {
 
       try {
          await refreshPanel({ openBuilderWhenEmpty: true });
+      } catch (err) {
+         document.querySelector('.itinerary-empty').remove();
+         throw err;
       } finally {
          await mapReady;
       }

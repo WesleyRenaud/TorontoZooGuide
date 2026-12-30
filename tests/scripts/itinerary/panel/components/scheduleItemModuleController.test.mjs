@@ -729,7 +729,7 @@ test('Test_RunSearch_TestEmptyQuery_ExpectCleared', async () => {
 });
 
 
-test('Test_RunSearch_TestFailure_ExpectEmptyRows', async () => {
+test('Test_RunSearch_TestFailure_ExpectRowsKept', async () => {
    const refs = _createRefs({
       selection: ScheduleItemKind.ANIMAL.itemType,
       searchValue: 'tiger',
@@ -750,7 +750,7 @@ test('Test_RunSearch_TestFailure_ExpectEmptyRows', async () => {
 
    await controller.runSearch();
 
-   assert.deepEqual(renderedRows, [[]]);
+   assert.deepEqual(renderedRows, []);
 });
 
 

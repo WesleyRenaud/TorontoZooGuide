@@ -273,6 +273,8 @@ export function createDomNode(tagName = 'div', className = '', textContent = '')
       },
       focus() {},
       scrollIntoView() {},
+      showPopover() {},
+      hidePopover() {},
       blur() {},
    };
 

@@ -118,6 +118,7 @@
    /* ── Radius ── */
    --radius-md: 2.5px;
    --radius-lg: 3.25px;
+   --radius-xl: 12px;
 
    /* ── Shadows ── */
    --shadow-md: 0 1.5px 3.5px #0000002e;

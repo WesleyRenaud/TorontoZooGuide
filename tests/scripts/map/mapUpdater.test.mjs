@@ -20,6 +20,7 @@ import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidat
 const FETCHED_LION = 'Fetched Lion';
 const STORED_LION = 'Stored Lion';
 const STORED_PEAKS = 'Stored Peaks';
+const FAILED_TO_FETCH = 'Failed to fetch';
 
 function _createUpdaterDeps(overrides = {}) {
    const rendered = [];
@@ -460,4 +461,98 @@ test('Test_CreateMapUpdater_TestMissingSource_ExpectStoredRows', async () => {
    assert.deepEqual(deps.rendered.at(Position.LAST), [
       { species: STORED_LION, type: 'animal' },
    ]);
+});
+
+
+test('Test_UpdateMap_TestLayerFetchFailsAfterLoadedView_ExpectPreviousViewKept', async () => {
+   let offline = false;
+   const deps = _createUpdaterDeps({
+      sources: {
+         animal: {
+            fetch: async () => {
+               if (offline) {
+                  throw new TypeError(FAILED_TO_FETCH);
+               }
+
+               return [{ species: FETCHED_LION, type: 'animal' }];
+            },
+         },
+      },
+      getSelectedTypes: () => ['animal'],
+   });
+   const dateContexts = [];
+
+   const originalBuildDate = DateContext.buildMapDateContext;
+   const originalClosed = ClosedExhibitFragment.syncClosedExhibitOverlays;
+   const originalBuildLayer = LayerRequest.buildLayerRequest;
+   const originalClearPath = ItineraryPathFragment.clearItineraryPathOverlay;
+
+   DateContext.buildMapDateContext = async (preset, dateStr) => ({ preset, dateStr });
+   ClosedExhibitFragment.syncClosedExhibitOverlays = async () => [];
+   LayerRequest.buildLayerRequest = (options) => ({
+      ctx: options.dateCtx,
+      selectedTypes: options.selectedTypes,
+   });
+   ItineraryPathFragment.clearItineraryPathOverlay = () => {};
+
+   using cleanup = deferCleanup(() => {
+      DateContext.buildMapDateContext = originalBuildDate;
+      ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
+      LayerRequest.buildLayerRequest = originalBuildLayer;
+      ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
+   });
+
+   const updater = MapUpdater.createMapUpdater({
+      ...deps,
+      onDateContextChange: (ctx) => dateContexts.push(ctx),
+   });
+   const specificDay = Strings.map.presetIds.specificDay;
+   const summer = Strings.map.presetIds.summer;
+
+   assert.equal(await updater.updateMap(specificDay, VisitDateValidator.isoDateString(2026, 6, 15)), true);
+
+   offline = true;
+   assert.equal(await updater.updateMap(summer, VisitDateValidator.isoDateString(2026, 6, 15)), false);
+   assert.deepEqual(dateContexts.at(Position.LAST), { preset: specificDay, dateStr: VisitDateValidator.isoDateString(2026, 6, 15) });
+
+   await updater.refetchWithCurrentControls(null);
+   assert.deepEqual(dateContexts.at(3), { preset: specificDay, dateStr: VisitDateValidator.isoDateString(2026, 6, 15) });
+});
+
+
+test('Test_UpdateMap_TestLayerFetchFailsOnFirstLoad_ExpectFailure', async () => {
+   const deps = _createUpdaterDeps({
+      sources: {
+         animal: {
+            fetch: async () => {
+               throw new TypeError(FAILED_TO_FETCH);
+            },
+         },
+      },
+      getSelectedTypes: () => ['animal'],
+   });
+
+   const originalBuildDate = DateContext.buildMapDateContext;
+   const originalClosed = ClosedExhibitFragment.syncClosedExhibitOverlays;
+   const originalBuildLayer = LayerRequest.buildLayerRequest;
+   const originalClearPath = ItineraryPathFragment.clearItineraryPathOverlay;
+
+   DateContext.buildMapDateContext = async (preset, dateStr) => ({ preset, dateStr });
+   ClosedExhibitFragment.syncClosedExhibitOverlays = async () => [];
+   LayerRequest.buildLayerRequest = (options) => ({
+      ctx: options.dateCtx,
+      selectedTypes: options.selectedTypes,
+   });
+   ItineraryPathFragment.clearItineraryPathOverlay = () => {};
+
+   using cleanup = deferCleanup(() => {
+      DateContext.buildMapDateContext = originalBuildDate;
+      ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
+      LayerRequest.buildLayerRequest = originalBuildLayer;
+      ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
+   });
+
+   const updater = MapUpdater.createMapUpdater(deps);
+
+   assert.equal(await updater.updateMap(Strings.map.presetIds.specificDay, VisitDateValidator.isoDateString(2026, 6, 15)), false);
 });
