@@ -16,7 +16,9 @@ def _sample_picnic_site() -> PicnicSite:
 
 
 @pytest.fixture
-def stub_picnic_site_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubPicnicSiteCoordinator:
+def stub_picnic_site_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubPicnicSiteCoordinator:
    StubPicnicSiteCoordinator.instances = []
    stub = StubPicnicSiteCoordinator( picnic_sites=[ _sample_picnic_site() ] )
    patch_coordinator_with_stub( monkeypatch, PicnicSiteCoordinator, stub )

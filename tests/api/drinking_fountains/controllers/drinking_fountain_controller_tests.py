@@ -8,7 +8,6 @@ from api_test_support.post_handler import response_json
 from api_test_support.stub_drinking_fountain_coordinator import StubDrinkingFountainCoordinator
 import pytest
 
-from api import database_connection_provider as connection
 from api.drinking_fountains.coordinators.drinking_fountain_coordinator import DrinkingFountainCoordinator
 import api.http_request_handler as server
 from api.models.drinking_fountain import DrinkingFountain
@@ -36,13 +35,13 @@ def _sample_drinking_fountain() -> DrinkingFountain:
 
 
 @pytest.fixture
-def stub_drinking_fountain_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubDrinkingFountainCoordinator:
+def stub_drinking_fountain_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubDrinkingFountainCoordinator:
    StubDrinkingFountainCoordinator.instances = []
    StubDrinkingFountainCoordinator.default_success = True
    stub = StubDrinkingFountainCoordinator(
       drinking_fountains=[ _sample_drinking_fountain() ] )
-
-   monkeypatch.setattr( connection.DatabaseConnectionProvider, 'open', lambda db_path='animals.db': None )
 
    def stub_set_connection( conn: Types.Connection | None ) -> None:
       return None

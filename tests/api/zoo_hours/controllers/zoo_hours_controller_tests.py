@@ -30,7 +30,9 @@ def _sample_zoo_hours() -> ZooHours:
 
 
 @pytest.fixture
-def stub_zoo_hours_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubZooHoursCoordinator:
+def stub_zoo_hours_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubZooHoursCoordinator:
    StubZooHoursCoordinator.instances = []
    stub = StubZooHoursCoordinator( zoo_hours=_sample_zoo_hours() )
    patch_coordinator_with_stub( monkeypatch, ZooHoursCoordinator, stub )

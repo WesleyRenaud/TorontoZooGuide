@@ -11,7 +11,6 @@ from api_test_support.stub_transportation_coordinator import StubTransportationC
 from api_test_support.test_places import TestPlaces
 import pytest
 
-from api import database_connection_provider as connection
 import api.http_request_handler as server
 from api.models.active_transportation_route import ActiveTransportationRoute
 from api.models.transportation import Transportation
@@ -57,7 +56,9 @@ def _sample_route() -> ActiveTransportationRoute:
 
 
 @pytest.fixture
-def stub_transportation_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubTransportationCoordinator:
+def stub_transportation_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubTransportationCoordinator:
    StubTransportationCoordinator.instances = []
    StubTransportationCoordinator.default_success = True
    stub = StubTransportationCoordinator(
@@ -66,8 +67,6 @@ def stub_transportation_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubTr
       transportation_route=_sample_route(),
       transportation_station_names=[ STATION_NAME ],
       closed_transportation_station_names=[ STATION_NAME ] )
-
-   monkeypatch.setattr( connection.DatabaseConnectionProvider, 'open', lambda db_path='animals.db': None )
 
    def stub_set_connection( conn: Types.Connection | None ) -> None:
       return None

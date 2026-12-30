@@ -26,7 +26,9 @@ def _sample_pavilion() -> Pavilion:
 
 
 @pytest.fixture
-def stub_pavilion_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubPavilionCoordinator:
+def stub_pavilion_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubPavilionCoordinator:
    StubPavilionCoordinator.instances = []
    stub = StubPavilionCoordinator( pavilions=[ _sample_pavilion() ] )
    patch_coordinator_with_stub( monkeypatch, PavilionCoordinator, stub )

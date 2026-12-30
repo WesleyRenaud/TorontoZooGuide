@@ -37,6 +37,7 @@ export class LintStrings {
          pythonTestName: '{path}:{line}: {name} must match Test_[Method]_Test[Scenario]_Expect[Outcome] (parametrized tests may use Test_[Method] only)',
          jsTestName: '{path}:{line}: "{title}" must match Test_[Method]_Test[Scenario]_Expect[Outcome] (table-driven tests may use Test_[Method] only)',
          blankLinesBetweenTests: '{path}:{line}: expected 2 blank lines between tests, found {count}.',
+         realDatabaseInTests: 'Tests must not open the real database ({path}). Use a temporary database instead.',
          helperBeforeTests: '{path}:{line}: {kind} {name} must appear before all Test_ functions',
          repeatedFixtureLiteral: '{path}:{line}: {value} is repeated; define it once at the top of the file',
          handwrittenDisplayClock: '{path}:{line}: {value} is a display clock; build it with {helper}',

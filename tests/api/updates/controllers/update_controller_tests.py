@@ -10,7 +10,6 @@ from api_test_support.post_handler import response_json
 from api_test_support.stub_update_coordinator import StubUpdateCoordinator
 import pytest
 
-from api import database_connection_provider as connection
 import api.http_request_handler as server
 from api.models.update import Update
 import api.request_connection_provider as request_connection
@@ -47,14 +46,14 @@ def _sample_update() -> Update:
 
 
 @pytest.fixture
-def stub_update_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubUpdateCoordinator:
+def stub_update_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubUpdateCoordinator:
    StubUpdateCoordinator.instances = []
    StubUpdateCoordinator.default_success = True
    stub = StubUpdateCoordinator(
       updates=[ _sample_update() ],
       active_updates=[ _sample_update() ] )
-
-   monkeypatch.setattr( connection.DatabaseConnectionProvider, 'open', lambda db_path='animals.db': None )
 
    def stub_set_connection( conn: Types.Connection | None ) -> None:
       return None

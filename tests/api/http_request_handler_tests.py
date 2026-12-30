@@ -152,7 +152,8 @@ def Test_DoGet_TestUnknownRoute_ExpectReturns404() -> None:
    assert missing.errors == [ ( 404, NOT_FOUND ) ]
 
 
-def Test_DoPost_TestUnknownRoute_ExpectReturns404() -> None:
+def Test_DoPost_TestUnknownRoute_ExpectReturns404(
+      stub_database_connection: None ) -> None:
    handler = make_handler( '/unknown-post-route' )
 
    server.HttpRequestHandler.do_POST( handler )

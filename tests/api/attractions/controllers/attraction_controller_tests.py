@@ -11,7 +11,6 @@ from api_test_support.stub_attraction_coordinator import StubAttractionCoordinat
 from api_test_support.test_places import TestPlaces
 import pytest
 
-from api import database_connection_provider as connection
 from api.attractions.controllers.attraction_controller import AttractionController
 from api.attractions.coordinators.attraction_coordinator import AttractionCoordinator
 from api.attractions.scheduling.attraction_hours_schedule_time_bounds import AttractionHoursScheduleTimeBounds
@@ -128,7 +127,9 @@ def _hours_schedule_call() -> dict[ str, object ]:
 
 
 @pytest.fixture
-def stub_attraction_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubAttractionCoordinator:
+def stub_attraction_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubAttractionCoordinator:
    StubAttractionCoordinator.instances = []
    StubAttractionCoordinator.default_success = True
    StubAttractionCoordinator.missing_time_bounds = False
@@ -137,8 +138,6 @@ def stub_attraction_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubAttrac
       attraction_names=[ ATTRACTION_NAME, OTHER_ATTRACTION_NAME ],
       attractions=[ _sample_attraction() ],
       hours_time_bounds=_hours_time_bounds() )
-
-   monkeypatch.setattr( connection.DatabaseConnectionProvider, 'open', lambda db_path='animals.db': None )
 
    def stub_set_connection( conn: Types.Connection | None ) -> None:
       return None

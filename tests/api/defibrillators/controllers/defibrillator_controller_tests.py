@@ -16,7 +16,9 @@ def _sample_defibrillator() -> Defibrillator:
 
 
 @pytest.fixture
-def stub_defibrillator_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubDefibrillatorCoordinator:
+def stub_defibrillator_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubDefibrillatorCoordinator:
    StubDefibrillatorCoordinator.instances = []
    stub = StubDefibrillatorCoordinator( defibrillators=[ _sample_defibrillator() ] )
    patch_coordinator_with_stub( monkeypatch, DefibrillatorCoordinator, stub )

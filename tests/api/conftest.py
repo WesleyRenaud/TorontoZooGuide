@@ -11,6 +11,15 @@ from api.database_connection_provider import DatabaseConnectionProvider
 from api.request_connection_provider import RequestConnectionProvider
 from api.seed.seed_runner import SeedRunner
 
+
+@pytest.fixture
+def stub_database_connection( monkeypatch: pytest.MonkeyPatch ) -> None:
+   monkeypatch.setattr(
+      DatabaseConnectionProvider,
+      'open',
+      lambda db_path=DatabaseConnectionProvider.DEFAULT_PATH: None )
+
+
 @pytest.fixture
 def stub_request_connection( monkeypatch: pytest.MonkeyPatch ) -> None:
    monkeypatch.setattr(

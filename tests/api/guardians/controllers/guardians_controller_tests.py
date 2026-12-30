@@ -11,7 +11,6 @@ from api_test_support.stub_guardians_coordinator import StubGuardiansCoordinator
 from api_test_support.test_places import TestPlaces
 import pytest
 
-from api import database_connection_provider as connection
 from api.guardians.controllers.guardians_controller import GuardiansController
 from api.guardians.coordinators.guardians_coordinator import GuardiansCoordinator
 from api.guardians.domain.guardians_talk_option import GuardiansTalkOption
@@ -98,7 +97,9 @@ def _sample_occurrence() -> ScheduledOccurrence:
 
 
 @pytest.fixture
-def stub_guardians_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubGuardiansCoordinator:
+def stub_guardians_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubGuardiansCoordinator:
    StubGuardiansCoordinator.instances = []
    StubGuardiansCoordinator.default_success = True
    StubGuardiansCoordinator.default_failure = None
@@ -112,8 +113,6 @@ def stub_guardians_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubGuardia
       guardians_talk_names_at_location=[ GuardiansTalkOption( name=TALK_NAME ) ],
       guardians_talk_occurrences=[ _sample_occurrence() ],
       guardians_talk_schedule_times=[ TIME_10_00_AM, TIME_11_00_AM ] )
-
-   monkeypatch.setattr( connection.DatabaseConnectionProvider, 'open', lambda db_path='animals.db': None )
 
    def stub_set_connection( conn: Types.Connection | None ) -> None:
       return None

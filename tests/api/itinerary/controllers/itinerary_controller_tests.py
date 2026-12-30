@@ -11,7 +11,6 @@ from api_test_support.stub_itinerary_coordinator import StubItineraryCoordinator
 from api_test_support.test_places import TestPlaces
 import pytest
 
-from api import database_connection_provider as connection
 import api.http_request_handler as server
 from api.itinerary.attraction_schedule_item_key import AttractionScheduleItemKey
 from api.itinerary.conflicts.visit_window_overflow_keep_item import VisitWindowOverflowKeepItem
@@ -58,12 +57,12 @@ def _post_json( handler: server.HttpRequestHandler ) -> dict[ str, Any ]:
 
 
 @pytest.fixture
-def stub_itinerary_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubItineraryCoordinator:
+def stub_itinerary_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubItineraryCoordinator:
    StubItineraryCoordinator.instances = []
    StubItineraryCoordinator.default_success = True
    stub = StubItineraryCoordinator()
-
-   monkeypatch.setattr( connection.DatabaseConnectionProvider, 'open', lambda db_path='animals.db': None )
 
    def stub_set_connection( conn: Types.Connection | None ) -> None:
       return None
