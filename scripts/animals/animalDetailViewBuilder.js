@@ -1,5 +1,6 @@
 import { ValueNormalizer } from '../api/valueNormalizer.js';
 import { DetailImageBuilder } from '../assets/detailImageBuilder.js';
+import { PageNavigator } from '../shared/pageNavigator.js';
 import { Strings } from '../strings.js';
 
 export class AnimalDetailViewBuilder {
@@ -79,7 +80,7 @@ export class AnimalDetailViewBuilder {
          const url = new URL('map.html', window.location.href);
          url.searchParams.set('focus', species);
          url.searchParams.set('exhibit', exhibit);
-         window.location.href = url.toString();
+         PageNavigator.open(url.toString());
       });
 
       return button;

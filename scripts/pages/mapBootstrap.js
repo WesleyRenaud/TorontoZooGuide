@@ -6,6 +6,7 @@ import { MapFactory } from '../map/mapFactory.js';
 import { MapViewControls } from '../map/mapViewControls.js';
 import { TransportationRouteControlsController } from '../map/transportationRouteControlsController.js';
 import { MapPageBootstrap } from './mapPageBootstrap.js';
+import { PageNavigator } from '../shared/pageNavigator.js';
 import { PointerFocusMarker } from '../shared/pointerFocusMarker.js';
 import { ExploreFragment } from '../updates/exploreFragment.js';
 
@@ -34,6 +35,7 @@ export class MapBootstrap {
 
    static async initMapPage() {
       PointerFocusMarker.bindTextInputs();
+      PageNavigator.bind();
       MapBootstrap.paintPinKey();
       MapBootstrap.bindPinKeyVisibility();
 

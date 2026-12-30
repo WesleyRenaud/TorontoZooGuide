@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { AnimalDetailViewBuilder } from '../../../scripts/animals/animalDetailViewBuilder.js';
+import { ConnectionStatus } from '../../../scripts/shared/connectionStatus.js';
 import { AssetKeyNormalizer } from '../../../scripts/assets/assetKeyNormalizer.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { Strings } from '../../../scripts/strings.js';
@@ -13,6 +14,56 @@ const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 const AFRICAN_SAVANNA = 'African Savanna';
 
 installDomTestHooks();
+
+
+function _installNavigation({ reachable }) {
+   const hrefs = [];
+   const failures = [];
+   const originalLocation = window.location;
+   const originalFetch = globalThis.fetch;
+   const originalReportFailure = ConnectionStatus.reportFailure;
+
+   Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: {
+         get href() {
+            return 'https://example.test/animals.html';
+         },
+         set href(value) {
+            hrefs.push(value);
+         },
+      },
+   });
+   globalThis.fetch = () => (
+      reachable
+         ? Promise.resolve({ ok: true })
+         : Promise.reject(new TypeError('Failed to fetch'))
+   );
+   ConnectionStatus.reportFailure = () => {
+      failures.push(true);
+   };
+
+   const cleanup = deferCleanup(() => {
+      Object.defineProperty(window, 'location', {
+         configurable: true,
+         value: originalLocation,
+      });
+      globalThis.fetch = originalFetch;
+      ConnectionStatus.reportFailure = originalReportFailure;
+   });
+
+   return { cleanup, hrefs, failures };
+}
+
+
+async function _clickViewOnMap() {
+   const button = AnimalDetailViewBuilder.buildViewOnMapButton(
+      { species: AFRICAN_LION, exhibit: 'Savanna' },
+      AFRICAN_SAVANNA
+   );
+   button.listeners.click();
+   await new Promise((resolve) => setImmediate(resolve));
+}
 
 
 test('Test_BuildBackButton_TestClick_ExpectCallback', () => {
@@ -92,43 +143,30 @@ test('Test_BuildAnimalImage_TestAnimal_ExpectSrc', () => {
 });
 
 
-test('Test_BuildViewOnMapButton_TestClick_ExpectNavigation', () => {
-   const hrefs = [];
-   const species = AFRICAN_LION;
-   const exhibit = AFRICAN_SAVANNA;
-   const originalLocation = window.location;
-   Object.defineProperty(window, 'location', {
-      configurable: true,
-      value: {
-         get href() {
-            return 'https://example.test/animals.html';
-         },
-         set href(value) {
-            hrefs.push(value);
-         },
-      },
-   });
+test('Test_BuildViewOnMapButton_TestClick_ExpectNavigation', async () => {
+   const page = _installNavigation({ reachable: true });
+   using cleanup = page.cleanup;
 
-   using cleanup = deferCleanup(() => {
-      Object.defineProperty(window, 'location', {
-         configurable: true,
-         value: originalLocation,
-      });
-   });
-
-   const button = AnimalDetailViewBuilder.buildViewOnMapButton(
-      { species, exhibit: 'Savanna' },
-      exhibit
-   );
-   button.listeners.click();
-   const href = hrefs.at(Position.FIRST);
+   await _clickViewOnMap();
+   const href = page.hrefs.at(Position.FIRST);
 
    const query = new URL(href).searchParams;
 
-   assert.equal(hrefs.length, Position.SECOND);
+   assert.equal(page.hrefs.length, Position.SECOND);
    assert.match(href, /map\.html/);
-   assert.equal(query.get('focus'), species);
-   assert.equal(query.get('exhibit'), exhibit);
+   assert.equal(query.get('focus'), AFRICAN_LION);
+   assert.equal(query.get('exhibit'), AFRICAN_SAVANNA);
+});
+
+
+test('Test_BuildViewOnMapButton_TestServerUnreachable_ExpectStayAndToast', async () => {
+   const page = _installNavigation({ reachable: false });
+   using cleanup = page.cleanup;
+
+   await _clickViewOnMap();
+
+   assert.deepEqual(page.hrefs, []);
+   assert.equal(page.failures.length, 1);
 });
 
 
