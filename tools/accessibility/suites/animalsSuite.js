@@ -174,14 +174,20 @@ export class AnimalsSuite {
          results
       );
 
-      if (animalName) {
+      results.checks += 1;
+
+      if (!animalName) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.animalNameDidNotAppear, {
+               pageName: AnimalsSuite.PAGE_NAME,
+            })
+         );
+      } else {
          const focusedLabel = await page.evaluate(() => {
             const active = globalThis.document.activeElement;
 
             return active ? String(active.textContent).trim() : '';
          });
-
-         results.checks += 1;
 
          if (focusedLabel !== animalName) {
             const info = await KeyboardAuditor.getActiveElementInfo(page);
