@@ -19,7 +19,9 @@ def _sample_event_site() -> EventSite:
 
 
 @pytest.fixture
-def stub_event_site_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubEventSiteCoordinator:
+def stub_event_site_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubEventSiteCoordinator:
    StubEventSiteCoordinator.instances = []
    stub = StubEventSiteCoordinator( event_sites=[ _sample_event_site() ] )
    patch_coordinator_with_stub( monkeypatch, EventSiteCoordinator, stub )

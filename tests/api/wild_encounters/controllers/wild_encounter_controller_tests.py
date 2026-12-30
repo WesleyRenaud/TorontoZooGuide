@@ -11,7 +11,6 @@ from api_test_support.stub_wild_encounter_coordinator import StubWildEncounterCo
 from api_test_support.test_places import TestPlaces
 import pytest
 
-from api import database_connection_provider as connection
 import api.http_request_handler as server
 from api.models.scheduled_occurrence import ScheduledOccurrence
 from api.models.wild_encounter import WildEncounter
@@ -102,7 +101,9 @@ def _sample_occurrence() -> ScheduledOccurrence:
 
 
 @pytest.fixture
-def stub_wild_encounter_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubWildEncounterCoordinator:
+def stub_wild_encounter_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubWildEncounterCoordinator:
    StubWildEncounterCoordinator.instances = []
    StubWildEncounterCoordinator.default_success = True
    stub = StubWildEncounterCoordinator(
@@ -113,8 +114,6 @@ def stub_wild_encounter_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubWi
       wild_encounter_names=[ WILD_ENCOUNTER_NAME ],
       wild_encounter_occurrences=[ _sample_occurrence() ],
       wild_encounter_schedule_times=[ TIME_2_00_PM, TIME_3_30_PM ] )
-
-   monkeypatch.setattr( connection.DatabaseConnectionProvider, 'open', lambda db_path='animals.db': None )
 
    def stub_set_connection( conn: Types.Connection | None ) -> None:
       return None

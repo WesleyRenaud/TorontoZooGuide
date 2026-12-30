@@ -16,7 +16,9 @@ def _sample_emergency_intercom() -> EmergencyIntercom:
 
 
 @pytest.fixture
-def stub_emergency_intercom_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubEmergencyIntercomCoordinator:
+def stub_emergency_intercom_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubEmergencyIntercomCoordinator:
    StubEmergencyIntercomCoordinator.instances = []
    stub = StubEmergencyIntercomCoordinator(
       emergency_intercoms=[ _sample_emergency_intercom() ] )

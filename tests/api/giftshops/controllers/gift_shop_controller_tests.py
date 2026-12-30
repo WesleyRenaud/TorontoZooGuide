@@ -10,7 +10,6 @@ from api_test_support.stub_gift_shop_coordinator import StubGiftShopCoordinator
 from api_test_support.test_places import TestPlaces
 import pytest
 
-from api import database_connection_provider as connection
 from api.giftshops.controllers.gift_shop_controller import GiftShopController
 from api.giftshops.coordinators.gift_shop_coordinator import GiftShopCoordinator
 import api.http_request_handler as server
@@ -79,14 +78,14 @@ def _weekly_schedule_call() -> dict[ str, object ]:
 
 
 @pytest.fixture
-def stub_gift_shop_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubGiftShopCoordinator:
+def stub_gift_shop_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubGiftShopCoordinator:
    StubGiftShopCoordinator.instances = []
    StubGiftShopCoordinator.default_success = True
    stub = StubGiftShopCoordinator(
       gift_shop_names=[ GIFT_SHOP_NAME, OTHER_GIFT_SHOP_NAME ],
       gift_shops=[ _sample_gift_shop() ] )
-
-   monkeypatch.setattr( connection.DatabaseConnectionProvider, 'open', lambda db_path='animals.db': None )
 
    def stub_set_connection( conn: Types.Connection | None ) -> None:
       return None

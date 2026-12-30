@@ -10,7 +10,6 @@ from api_test_support.stub_exhibit_coordinator import StubExhibitCoordinator
 from api_test_support.test_places import TestPlaces
 import pytest
 
-from api import database_connection_provider as connection
 from api.exhibits.controllers.exhibit_controller import ExhibitController
 from api.exhibits.coordinators.exhibit_coordinator import ExhibitCoordinator
 import api.http_request_handler as server
@@ -35,7 +34,9 @@ CLOSURE_MESSAGE = 'Closed.'
 
 
 @pytest.fixture
-def stub_exhibit_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubExhibitCoordinator:
+def stub_exhibit_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubExhibitCoordinator:
    StubExhibitCoordinator.instances = []
    StubExhibitCoordinator.default_success = True
    stub = StubExhibitCoordinator(
@@ -44,8 +45,6 @@ def stub_exhibit_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubExhibitCo
       animal_names=[ ANIMAL_NAME, OTHER_ANIMAL_NAME ],
       exhibit_names=[ EXHIBIT_NAME, OTHER_EXHIBIT_NAME ],
       closed_exhibit_names=[ EXHIBIT_NAME ] )
-
-   monkeypatch.setattr( connection.DatabaseConnectionProvider, 'open', lambda db_path='animals.db': None )
 
    def stub_set_connection( conn: Types.Connection | None ) -> None:
       return None

@@ -9,7 +9,6 @@ from api_test_support.post_handler import response_json
 from api_test_support.stub_event_coordinator import StubEventCoordinator
 import pytest
 
-from api import database_connection_provider as connection
 from api.events.coordinators.event_coordinator import EventCoordinator
 import api.http_request_handler as server
 from api.models.event import Event
@@ -43,12 +42,12 @@ def _sample_event() -> Event:
 
 
 @pytest.fixture
-def stub_event_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubEventCoordinator:
+def stub_event_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubEventCoordinator:
    StubEventCoordinator.instances = []
    StubEventCoordinator.default_success = True
    stub = StubEventCoordinator( events=[ _sample_event() ] )
-
-   monkeypatch.setattr( connection.DatabaseConnectionProvider, 'open', lambda db_path='animals.db': None )
 
    def stub_set_connection( conn: Types.Connection | None ) -> None:
       return None

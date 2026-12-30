@@ -9,7 +9,6 @@ from api_test_support.post_handler import response_json
 from api_test_support.stub_restroom_coordinator import StubRestroomCoordinator
 import pytest
 
-from api import database_connection_provider as connection
 import api.http_request_handler as server
 from api.models.restroom import Restroom
 import api.request_connection_provider as request_connection
@@ -42,7 +41,9 @@ def _sample_restroom() -> Restroom:
 
 
 @pytest.fixture
-def stub_restroom_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubRestroomCoordinator:
+def stub_restroom_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubRestroomCoordinator:
    StubRestroomCoordinator.instances = []
    StubRestroomCoordinator.default_success = True
    stub = StubRestroomCoordinator(
@@ -50,8 +51,6 @@ def stub_restroom_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubRestroom
       closed_restroom_names=[ RESTROOM_NAME ],
       alert_restroom_names=[ OTHER_RESTROOM_NAME ],
       restrooms=[ _sample_restroom() ] )
-
-   monkeypatch.setattr( connection.DatabaseConnectionProvider, 'open', lambda db_path='animals.db': None )
 
    def stub_set_connection( conn: Types.Connection | None ) -> None:
       return None

@@ -63,13 +63,18 @@ export class JsStringCatalogUsage {
 
 
    static usageFiles() {
-      return this.PRODUCTION_DIRS
+      const productionFiles = this.PRODUCTION_DIRS
          .flatMap(dir => this.walkFiles(path.join(this.ROOT, dir)))
          .map(fullPath => this.toPosix(path.relative(this.ROOT, fullPath)))
          .filter(relativePath => (
             !this.CATALOG_FILES.includes(relativePath)
             && !relativePath.startsWith('shared/enums/')
          ))
+      const testConfigurationFiles = fs.globSync(['tests/conftest.py', 'tests/**/conftest.py'], {
+         cwd: this.ROOT,
+      }).map(file => this.toPosix(file));
+
+      return [...productionFiles, ...testConfigurationFiles]
          .map(relativePath => ({
             path: relativePath,
             text: fs.readFileSync(path.join(this.ROOT, relativePath), 'utf8'),

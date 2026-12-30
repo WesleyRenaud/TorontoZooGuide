@@ -19,7 +19,9 @@ def _sample_guest_service() -> GuestService:
 
 
 @pytest.fixture
-def stub_guest_service_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubGuestServiceCoordinator:
+def stub_guest_service_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubGuestServiceCoordinator:
    StubGuestServiceCoordinator.instances = []
    stub = StubGuestServiceCoordinator( guest_services=[ _sample_guest_service() ] )
    patch_coordinator_with_stub( monkeypatch, GuestServiceCoordinator, stub )

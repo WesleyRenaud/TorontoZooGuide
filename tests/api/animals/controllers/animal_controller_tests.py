@@ -11,7 +11,6 @@ from api_test_support.stub_animal_coordinator import StubAnimalCoordinator
 from api_test_support.test_places import TestPlaces
 import pytest
 
-from api import database_connection_provider as connection
 from api.animals.controllers.animal_controller import AnimalController
 from api.animals.coordinators.animal_coordinator import AnimalCoordinator
 from api.animals.domain.animal_viewing_scope import AnimalViewingScope
@@ -47,15 +46,15 @@ VIEWING_ALERT_MESSAGE = 'Hard to spot.'
 
 
 @pytest.fixture
-def stub_animal_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubAnimalCoordinator:
+def stub_animal_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubAnimalCoordinator:
    StubAnimalCoordinator.instances = []
    StubAnimalCoordinator.default_success = True
    stub = StubAnimalCoordinator(
       animal_name=ANIMAL_NAME,
       animal_exhibit=ANIMAL_EXHIBIT,
       species_names=[ ANIMAL_NAME, OTHER_ANIMAL_NAME ] )
-
-   monkeypatch.setattr( connection.DatabaseConnectionProvider, 'open', lambda db_path='animals.db': None )
 
    def stub_set_connection( conn: Types.Connection | None ) -> None:
       return None

@@ -95,7 +95,9 @@ def _sample_search_results() -> dict[ str, list ]:
 
 
 @pytest.fixture
-def stub_search_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubSearchCoordinator:
+def stub_search_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubSearchCoordinator:
    StubSearchCoordinator.instances = []
    stub = StubSearchCoordinator( results=_sample_search_results() )
    patch_coordinator_with_stub( monkeypatch, SearchCoordinator, stub )

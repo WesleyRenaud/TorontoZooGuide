@@ -10,7 +10,6 @@ from api_test_support.stub_restaurant_coordinator import StubRestaurantCoordinat
 from api_test_support.test_places import TestPlaces
 import pytest
 
-from api import database_connection_provider as connection
 import api.http_request_handler as server
 from api.models.restaurant import Restaurant
 import api.request_connection_provider as request_connection
@@ -80,14 +79,14 @@ def _weekly_schedule_call() -> dict[ str, object ]:
 
 
 @pytest.fixture
-def stub_restaurant_coordinator( monkeypatch: pytest.MonkeyPatch ) -> StubRestaurantCoordinator:
+def stub_restaurant_coordinator(
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> StubRestaurantCoordinator:
    StubRestaurantCoordinator.instances = []
    StubRestaurantCoordinator.default_success = True
    stub = StubRestaurantCoordinator(
       restaurant_names=[ RESTAURANT_NAME, OTHER_RESTAURANT_NAME ],
       restaurants=[ _sample_restaurant() ] )
-
-   monkeypatch.setattr( connection.DatabaseConnectionProvider, 'open', lambda db_path='animals.db': None )
 
    def stub_set_connection( conn: Types.Connection | None ) -> None:
       return None
