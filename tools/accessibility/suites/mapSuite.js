@@ -306,12 +306,14 @@ export class MapSuite {
    }
 
    static async waitForMarkersToBeReplaced(page) {
-      await page.waitForFunction(markerSelector => {
+      return page.waitForFunction(markerSelector => {
          const markers = Array.from(globalThis.document.querySelectorAll(markerSelector));
 
          return markers.length > 0
             && markers.every(marker => !marker.renderedBeforeOffDisplayRefresh);
-      }, MapSuite.MARKER_SELECTOR);
+      }, MapSuite.MARKER_SELECTOR, {
+         timeout: AccessibilityConfig.PAGE_TIMEOUT_MS,
+      }).then(() => true, () => false);
    }
 
    static async checkOffDisplayPopup(page, results) {
@@ -332,7 +334,16 @@ export class MapSuite {
       if (!(await offDisplayToggle.isChecked())) {
          await MapSuite.markCurrentMarkers(page);
          await offDisplayToggle.check();
-         await MapSuite.waitForMarkersToBeReplaced(page);
+         results.checks += 1;
+
+         if (!(await MapSuite.waitForMarkersToBeReplaced(page))) {
+            results.failures.push(
+               FormatString.formatString(AccessibilityStrings.accessibility.messages.markersDidNotRefresh, {
+                  pageName: MapSuite.PAGE_NAME,
+               })
+            );
+            return;
+         }
       }
 
       const offDisplayMarkerIdx = await page.evaluate(({ markerSelector, offDisplayIconToken }) => {
