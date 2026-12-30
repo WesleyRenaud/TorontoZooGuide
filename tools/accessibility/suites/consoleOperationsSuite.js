@@ -235,6 +235,17 @@ export class ConsoleOperationsSuite {
 
       const searchPrefix = await ConsoleOperationsSuite.getSpeciesSearchPrefix(baseUrl);
 
+      results.checks += 1;
+
+      if (!searchPrefix) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.speciesSearchPrefixDidNotAppear, {
+               pageName: ConsoleOperationsSuite.PAGE_NAME,
+            })
+         );
+         return;
+      }
+
       await combobox.click();
       await combobox.fill(searchPrefix);
       results.checks += 1;
