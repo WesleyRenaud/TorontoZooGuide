@@ -365,7 +365,12 @@ export class ItinerarySuite {
 
       const finishBtn = page.locator(ItinerarySuite.FINISH_BUTTON_SELECTOR).first();
 
-      if (await ItinerarySuite.becomesVisible(finishBtn)) {
+      if (!(await ItinerarySuite.becomesVisible(finishBtn))) {
+         ItinerarySuite.recordMissingControl(
+            results,
+            AccessibilityStrings.accessibility.controls.finishButton
+         );
+      } else {
          await finishBtn.click();
       }
 

@@ -40,6 +40,7 @@ export class AccessibilityStrings {
          dateInput: 'date input',
          dayPlannerViewButton: 'Day Planner View button',
          editItineraryButton: 'itinerary edit button',
+         finishButton: 'Finish button',
          guardiansTalkSectionToggle: 'Meet The Guardians section toggle',
          listViewButton: 'list view button',
          nextButton: 'Next button',
