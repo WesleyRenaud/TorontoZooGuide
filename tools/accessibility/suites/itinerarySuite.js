@@ -55,8 +55,6 @@ export class ItinerarySuite {
 
    static FIXTURE_ANIMAL_TYPE = 'animal';
 
-   static STEP_WAIT_MS = 5000;
-
    static async fetchLiveItinerary(baseUrl) {
       const response = await AccessibilityServer.fetch(`${baseUrl}/get-itinerary`, {
          method: 'POST',
@@ -256,7 +254,7 @@ export class ItinerarySuite {
    static becomesVisible(locator) {
       return locator.waitFor({
          state: 'visible',
-         timeout: ItinerarySuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).then(() => true, () => false);
    }
 
@@ -303,7 +301,7 @@ export class ItinerarySuite {
 
       await page.keyboard.press('Escape');
       await page.waitForSelector(`${ItinerarySuite.SPECIES_OVERLAY_SELECTOR}.hidden`, {
-         timeout: ItinerarySuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).catch(() => {});
    }
 
@@ -508,7 +506,7 @@ export class ItinerarySuite {
       );
       await page.keyboard.press('Enter');
       await page.waitForSelector(ItinerarySuite.SPECIES_NAME_SELECTOR, {
-         timeout: ItinerarySuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).catch(() => {});
 
       if (!await ItinerarySuite.isSpeciesOverlayOpen(page)) {
@@ -554,7 +552,7 @@ export class ItinerarySuite {
 
       await page.keyboard.press('Escape');
       await page.waitForSelector(`${ItinerarySuite.SPECIES_OVERLAY_SELECTOR}.hidden`, {
-         timeout: ItinerarySuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).catch(() => {});
       await KeyboardAuditor.assertFocusMatches(
          page,

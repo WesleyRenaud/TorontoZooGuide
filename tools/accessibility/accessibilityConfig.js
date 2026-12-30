@@ -21,6 +21,8 @@ export class AccessibilityConfig {
 
    static PAGE_TIMEOUT_MS = 30000;
 
+   static STEP_WAIT_MS = 5000;
+
    static WHITE = '#ffffff';
 
    static LIKELIHOOD_COLOR_SET = new Set(

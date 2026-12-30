@@ -42,6 +42,7 @@ export class AccessibilityStrings {
          editItineraryButton: 'itinerary edit button',
          finishButton: 'Finish button',
          guardiansTalkSectionToggle: 'Meet The Guardians section toggle',
+         listChoice: 'list choice',
          listViewButton: 'list view button',
          nextButton: 'Next button',
          offDisplayToggle: 'off-display toggle',
