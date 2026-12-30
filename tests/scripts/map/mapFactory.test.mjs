@@ -144,6 +144,9 @@ test('Test_CreateMapRuntime_TestWiredDeps_ExpectRuntimeParts', () => {
    assert.equal(runtime.focus.focus, true);
    assert.equal(runtime.updater.updater, true);
    resizeMap();
+   const stage = mapInner.querySelector(`#${MapStageController.STAGE_ID}`);
+   stage.dispatchEvent(new Event('panzoomzoom'));
+   stage.dispatchEvent(new Event('panzoomreset'));
    assert.equal(runtime.repositionTooltips(), repositioned);
    assert.deepEqual(labelInits, [checkbox]);
 });

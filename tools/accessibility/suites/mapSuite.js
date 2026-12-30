@@ -3,6 +3,7 @@ import { AccessibilityMotionDisabler } from '../accessibilityMotionDisabler.js';
 import { AccessibilityServer } from '../accessibilityServer.js';
 import { AxeAuditor } from '../axeAuditor.js';
 import { KeyboardAuditor } from '../keyboardAuditor.js';
+import { MapFitAuditor } from '../mapFitAuditor.js';
 import { ReflowAndZoomAuditor } from '../reflowAndZoomAuditor.js';
 import { MarkerTypeRendererFactory } from '../../../scripts/markers/markerTypeRendererFactory.js';
 import { AccessibilityStrings } from '../../../scripts/strings/accessibilityStrings.js';
@@ -533,6 +534,8 @@ export class MapSuite {
       } finally {
          await context.close();
       }
+
+      await MapFitAuditor.checkDefaultView(browser, baseUrl, results);
 
       return results;
    }

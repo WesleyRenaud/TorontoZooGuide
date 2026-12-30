@@ -85,6 +85,8 @@ export class AccessibilityStrings {
          focusNotInside: '{context}: expected focus inside "{selector}", but activeElement is <{tagName}#{id} class="{className}">',
          focusNotMatching: '{context}: expected focus to match "{selector}", but activeElement is <{tagName}#{id} class="{className}">',
          focusOnRoot: 'focus is on <{tagName}>',
+         mapMovedOnDrag: '[{pageName}] ({width}x{height}) dragging the map at the default view moved it by {x}px, {y}px',
+         mapStageDoesNotFit: '[{pageName}] ({width}x{height}) map stage {stageWidth}x{stageHeight}px does not fit its container {containerWidth}x{containerHeight}px',
          horizontalOverflow: '[{pageName}] ({stateName}) horizontal overflow: scrollWidth={scrollWidth}px > clientWidth={clientWidth}px',
          noActiveElement: 'no activeElement',
          noEphemeralPort: 'Could not allocate an ephemeral port.',
