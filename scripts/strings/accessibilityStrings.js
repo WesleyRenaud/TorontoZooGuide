@@ -68,6 +68,7 @@ export class AccessibilityStrings {
       },
       messages: {
          animalDetailsDidNotOpen: '[{pageName}] expected animal details to open',
+         animalNameDidNotAppear: '[{pageName}] expected an animal name to appear',
          arrowDownDidNotMoveFocus: '[{pageName}] ({stateName}) ArrowDown did not move focus to next operation button',
          autocompleteSuggestionsDidNotAppear: '[{pageName}] expected autocomplete suggestions to appear',
          axeNodeFailure: '[{pageName}] ({stateName}) axe {ruleId} on "{selector}": {detail}',
