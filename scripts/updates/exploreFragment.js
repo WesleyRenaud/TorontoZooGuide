@@ -144,22 +144,14 @@ export class ExploreFragment {
             return;
          }
 
-         try {
-            const [nextUpdates, nextEvents] = await Promise.all([
-               MapClient.getUpdates(datePayload),
-               MapClient.getEvents(datePayload),
-            ]);
-
-            renderItems({
-               nextUpdates,
-               nextEvents,
-            });
-         }
-         catch (err) {
-            listEl.replaceChildren();
-            ExploreUpdatesView.setExploreSectionVisibility(listEl, false);
-            ExploreUpdatesView.clearExploreNav(listEl);
-         }
+         const [nextUpdates, nextEvents] = await Promise.all([
+            MapClient.getUpdates(datePayload).catch(() => updates),
+            MapClient.getEvents(datePayload).catch(() => events),
+         ]);
+         renderItems({
+            nextUpdates,
+            nextEvents,
+         });
       }
 
       function bindTab(tab, otherTab) {
