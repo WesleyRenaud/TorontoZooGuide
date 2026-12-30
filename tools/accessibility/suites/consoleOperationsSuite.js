@@ -123,6 +123,13 @@ export class ConsoleOperationsSuite {
       }).then(() => true, () => false);
    }
 
+   static async waitForRestaurantOption(page) {
+      return page.locator(`${ConsoleOperationsSuite.RESTAURANT_SELECT_SELECTOR} option`).nth(1).waitFor({
+         state: 'attached',
+         timeout: ConsoleOperationsSuite.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
    static async checkOperationsMenuNavigation(page, results) {
       await KeyboardAuditor.assertRovingTabindex(
          page,
@@ -412,12 +419,28 @@ export class ConsoleOperationsSuite {
       }
 
       const restaurantSelect = page.locator(ConsoleOperationsSuite.RESTAURANT_SELECT_SELECTOR);
-      const options = await restaurantSelect.locator('option').all();
+      const restaurantOption = restaurantSelect.locator('option').nth(1);
 
-      if (options.length > 1) {
-         const val = await options[1].getAttribute('value');
+      results.checks += 1;
 
-         if (val) {
+      if (!(await ConsoleOperationsSuite.waitForRestaurantOption(page))) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.controlDidNotBecomeVisible, {
+               pageName: ConsoleOperationsSuite.PAGE_NAME,
+               controlName: AccessibilityStrings.accessibility.controls.restaurantOption,
+            })
+         );
+      } else {
+         const val = await restaurantOption.getAttribute('value');
+
+         if (!val) {
+            results.failures.push(
+               FormatString.formatString(AccessibilityStrings.accessibility.messages.controlDidNotBecomeVisible, {
+                  pageName: ConsoleOperationsSuite.PAGE_NAME,
+                  controlName: AccessibilityStrings.accessibility.controls.restaurantOption,
+               })
+            );
+         } else {
             await restaurantSelect.selectOption(val);
          }
       }
