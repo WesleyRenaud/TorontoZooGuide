@@ -48,11 +48,6 @@ export class SelectorSearchRunner {
             onRows(rows);
          }
          catch {
-            if (requestId !== latestSearchRequestId) {
-               return;
-            }
-
-            onRows([]);
          }
       }
 

@@ -31,6 +31,7 @@ export class CommonStrings {
       close: 'Close',
       closeSymbol: '×',
       genericFailed: 'Failed.',
+      couldNotReachServer: "Couldn't reach the server. Check your connection and try again.",
       headsUp: 'Heads up',
       itemButtonName: '{label} {name}',
       moreInfo: 'More Info',

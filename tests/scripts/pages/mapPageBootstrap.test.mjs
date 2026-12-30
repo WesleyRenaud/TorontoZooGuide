@@ -1,12 +1,74 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { MapControlsBinder } from '../../../scripts/map/mapControlsBinder.js';
 import { MapPageBootstrap } from '../../../scripts/pages/mapPageBootstrap.js';
+import { MapTopBarVisitPresenter } from '../../../scripts/map/mapTopBarVisitPresenter.js';
 import { ResultsStatus } from '../../../scripts/shared/resultsStatus.js';
+import { Strings } from '../../../scripts/strings.js';
+import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
+import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
 import { createDomNode } from '../helpers/domNodeMock.mjs';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
+
+
+const SPECIFIC_DAY = Strings.map.presetIds.specificDay;
+const SUMMER = Strings.map.presetIds.summer;
+const VISIT_DATE = VisitDateValidator.isoDateString(2026, 6, 15);
+const VISIT_READOUT = `Mon, Jun 15 · ${ZooClockTimeHelper.displayString(9, 30)} - ${ZooClockTimeHelper.displayString(16, 30)}`;
+
+
+function _setupControls() {
+   const mapPreset = createDomNode('select');
+   const mapDateInput = createDomNode('input');
+   const mapDateField = createDomNode('div', 'map-date-field');
+   const readout = createDomNode('span', 'map-date-readout-when');
+   mapDateInput.style = {};
+   mapDateField.style = {};
+   mapDateField.querySelector = (selector) => (
+      selector === '.map-date-readout-when' ? readout : (selector === 'input' ? null : createDomNode('span', 'map-date-readout'))
+   );
+   mapDateField.querySelectorAll = () => [];
+   mapPreset.value = SPECIFIC_DAY;
+   mapDateInput.value = VISIT_DATE;
+
+   const updates = [];
+   const originalInit = MapControlsBinder.initMapControls;
+   const originalRefresh = MapTopBarVisitPresenter.refresh;
+   let onUpdate = null;
+
+   MapControlsBinder.initMapControls = (options) => {
+      onUpdate = options.onUpdate;
+   };
+   MapTopBarVisitPresenter.refresh = async (_field, { preset }) => {
+      MapTopBarVisitPresenter.apply(
+         mapDateField,
+         preset === SPECIFIC_DAY ? VISIT_READOUT : ''
+      );
+   };
+
+   const cleanup = deferCleanup(() => {
+      MapControlsBinder.initMapControls = originalInit;
+      MapTopBarVisitPresenter.refresh = originalRefresh;
+   });
+
+   return {
+      cleanup,
+      mapPreset,
+      mapDateInput,
+      readout,
+      updates,
+      elements: {
+         mapPreset,
+         mapDateInput,
+         mapDateField,
+      },
+      onUpdate: (...args) => onUpdate(...args),
+   };
+}
 
 
 test('Test_ClearAnimalSearchResults_TestResultsAndStatus_ExpectCleared', () => {
@@ -27,4 +89,56 @@ test('Test_ClearAnimalSearchResults_TestResultsAndStatus_ExpectCleared', () => {
 
 test('Test_ClearAnimalSearchResults_TestMissingResults_ExpectNoOp', () => {
    MapPageBootstrap.clearAnimalSearchResults(null);
+});
+
+
+test('Test_InitMapPageControls_TestFailedSwitch_ExpectDropdownBackOnLoadedView', async () => {
+   const controls = _setupControls();
+   using cleanup = controls.cleanup;
+   let loaded = true;
+
+   MapPageBootstrap.initMapPageControls({
+      elements: controls.elements,
+      updater: {
+         updateMap: async (preset, dateStr) => {
+            controls.updates.push([preset, dateStr]);
+            return loaded;
+         },
+      },
+      getSearch: () => null,
+      earliestSelectableNoon: null,
+   });
+
+   console.log(SPECIFIC_DAY, typeof controls.onUpdate);
+   await controls.onUpdate(SPECIFIC_DAY, VISIT_DATE);
+   assert.equal(controls.readout.textContent, VISIT_READOUT);
+
+   loaded = false;
+   controls.mapPreset.value = SUMMER;
+   await controls.onUpdate(SUMMER, VISIT_DATE);
+
+   assert.equal(controls.mapPreset.value, SPECIFIC_DAY);
+   assert.equal(controls.mapDateInput.value, VISIT_DATE);
+   assert.equal(controls.mapDateInput.style.display, 'inline-block');
+   assert.equal(controls.readout.textContent, VISIT_READOUT);
+});
+
+
+test('Test_InitMapPageControls_TestFailedFirstLoad_ExpectControlsUnchanged', async () => {
+   const controls = _setupControls();
+   using cleanup = controls.cleanup;
+
+   MapPageBootstrap.initMapPageControls({
+      elements: controls.elements,
+      updater: {
+         updateMap: async () => false,
+      },
+      getSearch: () => null,
+      earliestSelectableNoon: null,
+   });
+
+   controls.mapPreset.value = SUMMER;
+   await controls.onUpdate(SUMMER, VISIT_DATE);
+
+   assert.equal(controls.mapPreset.value, SUMMER);
 });

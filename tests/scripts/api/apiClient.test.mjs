@@ -4,7 +4,12 @@ import { afterEach, test } from 'node:test';
 import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ApiClient } from '../../../scripts/api/apiClient.js';
 import { ApiClientHelper } from '../../../scripts/api/apiClientHelper.js';
+import { ConnectionStatus } from '../../../scripts/shared/connectionStatus.js';
+import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
+
+const INTERNAL_SERVER_ERROR = 'Internal Server Error';
+const FAILED_TO_FETCH = 'Failed to fetch';
 
 function _mockResponse({
    ok = true,
@@ -75,7 +80,7 @@ test('Test_PostJson_TestInvalidJson_ExpectThrows', async () => {
 test('Test_PostJson_TestHttpError_ExpectApiClientErrorMetadata', async () => {
    const url = '/set-itinerary';
    const status = 500;
-   const statusText = 'Internal Server Error';
+   const statusText = INTERNAL_SERVER_ERROR;
    const errorMessage = 'Could not save itinerary.';
    const payload = { error: errorMessage };
    globalThis.fetch = async () => _mockResponse({
@@ -99,4 +104,62 @@ test('Test_PostJson_TestHttpError_ExpectApiClientErrorMetadata', async () => {
          return true;
       }
    );
+});
+
+
+test('Test_PostJson_TestNetworkFailure_ExpectConnectionMessageShown', async () => {
+   const url = '/get-regions';
+   const shown = [];
+   const originalReportFailure = ConnectionStatus.reportFailure;
+   ConnectionStatus.reportFailure = () => { shown.push(true); };
+   globalThis.fetch = async () => {
+      throw new TypeError(FAILED_TO_FETCH);
+   };
+
+   using cleanup = deferCleanup(() => {
+      ConnectionStatus.reportFailure = originalReportFailure;
+   });
+
+   await assert.rejects(ApiClient.postJson(url), new TypeError(FAILED_TO_FETCH));
+
+   assert.equal(shown.length, 1);
+});
+
+
+test('Test_PostJson_TestSuccess_ExpectConnectionMessageHidden', async () => {
+   const url = '/get-regions';
+   const hidden = [];
+   const originalHide = ConnectionStatus.hide;
+   ConnectionStatus.hide = () => { hidden.push(true); };
+   globalThis.fetch = async () => _mockResponse({ text: '{}' });
+
+   using cleanup = deferCleanup(() => {
+      ConnectionStatus.hide = originalHide;
+   });
+
+   await ApiClient.postJson(url);
+
+   assert.equal(hidden.length, 1);
+});
+
+
+test('Test_PostJson_TestHttpError_ExpectConnectionMessageKept', async () => {
+   const url = '/get-regions';
+   const hidden = [];
+   const originalHide = ConnectionStatus.hide;
+   ConnectionStatus.hide = () => { hidden.push(true); };
+   globalThis.fetch = async () => _mockResponse({
+      ok: false,
+      status: 500,
+      statusText: INTERNAL_SERVER_ERROR,
+      text: '{}',
+   });
+
+   using cleanup = deferCleanup(() => {
+      ConnectionStatus.hide = originalHide;
+   });
+
+   await assert.rejects(ApiClient.postJson(url));
+
+   assert.equal(hidden.length, 0);
 });

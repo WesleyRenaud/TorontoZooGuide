@@ -137,6 +137,8 @@ export class MapPageBootstrap {
       getSearch,
       earliestSelectableNoon,
    } = {}) {
+      let shownVisit = null;
+
       MapControlsBinder.initMapControls({
          mapPreset: elements.mapPreset,
          mapDateInput: elements.mapDateInput,
@@ -147,14 +149,32 @@ export class MapPageBootstrap {
          includeClosedAttractionsCheckbox: elements.includeClosedAttractionsCheckbox,
          transportationRouteRadios: document.querySelectorAll('input[name="transportationRoute-zoomobile"]'),
          earliestSelectableNoon,
-         onUpdate: (preset, dateStr) => {
-            updater.updateMap(preset, dateStr, null);
+         onUpdate: async (preset, dateStr) => {
+            const field = elements.mapDateField;
+            const previous = shownVisit && {
+               ...shownVisit,
+               readout: field.querySelector('.map-date-readout-when').textContent,
+            };
+
+            const updated = updater.updateMap(preset, dateStr, null);
             getSearch()?.refresh?.();
-            void MapTopBarVisitPresenter.refresh(elements.mapDateField, {
+            void MapTopBarVisitPresenter.refresh(field, {
                preset,
                isoDate: dateStr,
                getZooHours: ItineraryService.getZooHours,
             });
+
+            if (await updated) {
+               shownVisit = { preset, dateStr };
+            }
+            else if (previous) {
+               MapControlsBinder.restoreShownVisit({
+                  mapPreset: elements.mapPreset,
+                  mapDateInput: elements.mapDateInput,
+                  mapDateField: field,
+                  ...previous,
+               });
+            }
          },
       });
    }
