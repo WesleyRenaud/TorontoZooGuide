@@ -46,6 +46,7 @@ export class AccessibilityStrings {
          offDisplayToggle: 'off-display toggle',
          regionChoice: 'region choice',
          removeScheduleRowButton: 'remove schedule row button',
+         restaurantOption: 'restaurant option',
          searchInput: 'search input',
          speciesCombobox: 'species combobox',
          timeInput: 'time input',
