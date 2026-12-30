@@ -25,6 +25,13 @@ export class ValueNormalizer {
       return ValueNormalizer.asString(value).trim();
    }
 
+   static normalizeForMatching(value) {
+      return ValueNormalizer.asTrimmedString(value)
+         .toLowerCase()
+         .normalize('NFD')
+         .replace(/\p{Mn}/gu, '');
+   }
+
    static asTrimmedStringList(values) {
       return ValueNormalizer.asArray(values)
          .map(ValueNormalizer.asTrimmedString)

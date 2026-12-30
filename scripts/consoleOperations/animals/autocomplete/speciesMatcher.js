@@ -2,7 +2,7 @@ import { ValueNormalizer } from '../../../api/valueNormalizer.js';
 
 export class SpeciesMatcher {
    static filterSpeciesMatches(speciesList, query, maxResults = 12) {
-      const normalizedQuery = ValueNormalizer.asTrimmedString(query).toLowerCase();
+      const normalizedQuery = ValueNormalizer.normalizeForMatching(query);
 
       if (!normalizedQuery) {
          return [];
@@ -12,11 +12,11 @@ export class SpeciesMatcher {
       const containsMatches = [];
 
       speciesList.forEach((species) => {
-         const lower = species.toLowerCase();
+         const normalizedSpecies = ValueNormalizer.normalizeForMatching(species);
 
-         if (lower.startsWith(normalizedQuery)) {
+         if (normalizedSpecies.startsWith(normalizedQuery)) {
             startsWithMatches.push(species);
-         } else if (lower.includes(normalizedQuery)) {
+         } else if (normalizedSpecies.includes(normalizedQuery)) {
             containsMatches.push(species);
          }
       });

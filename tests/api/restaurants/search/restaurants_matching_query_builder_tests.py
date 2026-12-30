@@ -21,3 +21,25 @@ def Test_Build_TestMatchingQuery_ExpectMatchingRestaurantOnly() -> None:
    matches = RestaurantsMatchingQueryBuilder.build( restaurants, query )
 
    assert [ restaurant.name for restaurant in matches ] == [ africa_restaurant.name ]
+
+
+def Test_Build_TestAccentedAndPlainQueries_ExpectMatchingRestaurants() -> None:
+   accented = Restaurant(
+      name=r'Café',
+      location=TestPlaces.exhibits.TUNDRA_TREK,
+      sub_location=None )
+   plain = Restaurant(
+      name=r'Cafe Terrace',
+      location=TestPlaces.exhibits.TUNDRA_TREK,
+      sub_location=None )
+   other = Restaurant(
+      name=r'Beavertails',
+      location=TestPlaces.exhibits.TUNDRA_TREK,
+      sub_location=None )
+   restaurants = [ accented, plain, other ]
+
+   plain_matches = RestaurantsMatchingQueryBuilder.build( restaurants, r'cafe' )
+   accented_matches = RestaurantsMatchingQueryBuilder.build( restaurants, r'Café' )
+
+   assert [ restaurant.name for restaurant in plain_matches ] == [ accented.name, plain.name ]
+   assert [ restaurant.name for restaurant in accented_matches ] == [ accented.name, plain.name ]
