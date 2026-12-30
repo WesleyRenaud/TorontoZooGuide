@@ -46,6 +46,13 @@ export class AnimalsSuite {
       return await page.locator(AnimalsSuite.DETAIL_NAME_SELECTOR).count() > 0;
    }
 
+   static becomesVisible(locator) {
+      return locator.waitFor({
+         state: 'visible',
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
    static async waitForListChange(page, previousText) {
       await page.waitForFunction(({ listSelector, previousText: previousListText }) => {
          const list = globalThis.document.querySelector(listSelector);
@@ -99,7 +106,14 @@ export class AnimalsSuite {
 
          const choice = page.locator(AnimalsSuite.LIST_CHOICE_SELECTOR).first();
 
-         if (await choice.count() === 0) {
+         if (!(await AnimalsSuite.becomesVisible(choice))) {
+            results.checks += 1;
+            results.failures.push(
+               FormatString.formatString(AccessibilityStrings.accessibility.messages.controlDidNotBecomeVisible, {
+                  pageName: AnimalsSuite.PAGE_NAME,
+                  controlName: AccessibilityStrings.accessibility.controls.listChoice,
+               })
+            );
             break;
          }
 

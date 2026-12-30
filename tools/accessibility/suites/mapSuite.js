@@ -32,8 +32,6 @@ export class MapSuite {
 
    static OPEN_CALENDAR_SELECTOR = '.flatpickr-calendar.open';
 
-   static STEP_WAIT_MS = 5000;
-
    static async openPage(browser, baseUrl) {
       const context = await browser.newContext({
          viewport: AccessibilityConfig.VIEWPORTS.DESKTOP,
@@ -74,7 +72,7 @@ export class MapSuite {
 
          return globalThis.getComputedStyle(tooltip).display !== 'none';
       }, MapSuite.TOOLTIP_SELECTOR, {
-         timeout: MapSuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).then(() => true, () => false);
    }
 
@@ -86,7 +84,7 @@ export class MapSuite {
 
    static async waitForDatePickerOpen(page) {
       return page.waitForSelector(MapSuite.OPEN_CALENDAR_SELECTOR, {
-         timeout: MapSuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).then(() => true, () => false);
    }
 
@@ -102,28 +100,28 @@ export class MapSuite {
 
          return !overlay.classList.contains('hidden') && style.display !== 'none';
       }, MapSuite.SPECIES_OVERLAY_SELECTOR, {
-         timeout: MapSuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).then(() => true, () => false);
    }
 
    static async waitForOffDisplayToggle(page) {
       return page.locator(MapSuite.OFF_DISPLAY_TOGGLE_SELECTOR).waitFor({
          state: 'visible',
-         timeout: MapSuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).then(() => true, () => false);
    }
 
    static async waitForDateInput(page) {
       return page.locator(MapSuite.DATE_INPUT_SELECTOR).waitFor({
          state: 'visible',
-         timeout: MapSuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).then(() => true, () => false);
    }
 
    static async waitForSearchInput(page) {
       return page.locator(MapSuite.SEARCH_INPUT_SELECTOR).waitFor({
          state: 'visible',
-         timeout: MapSuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).then(() => true, () => false);
    }
 

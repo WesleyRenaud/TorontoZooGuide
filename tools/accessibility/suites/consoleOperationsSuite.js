@@ -57,8 +57,6 @@ export class ConsoleOperationsSuite {
 
    static SEARCH_PREFIX_LENGTH = 2;
 
-   static STEP_WAIT_MS = 5000;
-
    static async openPage(browser, baseUrl) {
       const context = await browser.newContext({
          viewport: AccessibilityConfig.VIEWPORTS.DESKTOP,
@@ -85,41 +83,41 @@ export class ConsoleOperationsSuite {
 
    static async waitForCalendarOpen(page) {
       return page.waitForSelector(ConsoleOperationsSuite.OPEN_CALENDAR_SELECTOR, {
-         timeout: ConsoleOperationsSuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).then(() => true, () => false);
    }
 
    static async waitForAutocompleteSuggestions(page) {
       return page.waitForSelector(ConsoleOperationsSuite.AUTOCOMPLETE_ITEM_SELECTOR, {
-         timeout: ConsoleOperationsSuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).then(() => true, () => false);
    }
 
    static async waitForSpeciesCombobox(page) {
       return page.locator(ConsoleOperationsSuite.SPECIES_COMBOBOX_SELECTOR).first().waitFor({
          state: 'visible',
-         timeout: ConsoleOperationsSuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).then(() => true, () => false);
    }
 
    static async waitForTimeInput(page) {
       return page.locator(ConsoleOperationsSuite.TIME_INPUT_SELECTOR).first().waitFor({
          state: 'visible',
-         timeout: ConsoleOperationsSuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).then(() => true, () => false);
    }
 
    static async waitForAddScheduleRowButton(page) {
       return page.locator(ConsoleOperationsSuite.ADD_SCHEDULE_ROW_BUTTON_SELECTOR).first().waitFor({
          state: 'visible',
-         timeout: ConsoleOperationsSuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).then(() => true, () => false);
    }
 
    static async waitForRemoveScheduleRowButton(page) {
       return page.locator(ConsoleOperationsSuite.REMOVE_SCHEDULE_ROW_BUTTON_SELECTOR).last().waitFor({
          state: 'visible',
-         timeout: ConsoleOperationsSuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).then(() => true, () => false);
    }
 
