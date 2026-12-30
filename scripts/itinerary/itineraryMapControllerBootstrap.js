@@ -78,7 +78,6 @@ export class ItineraryMapControllerBootstrap {
 
       mapInner.querySelector(`#${MapStageController.STAGE_ID}`)
          .addEventListener('panzoomchange', repositionTooltips);
-      window.addEventListener('resize', repositionTooltips);
       window.addEventListener('tzg:itineraryUpdated', refreshMap);
 
       return refreshMap;

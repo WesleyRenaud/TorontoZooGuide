@@ -1,4 +1,5 @@
 import { AppConfig } from '../config/appConfig.js';
+import { FocusAnimator } from '../focus/focusAnimator.js';
 import { MapDataSourceFactory } from './mapDataSourceFactory.js';
 import { MapRuntimeFactory } from './mapRuntimeFactory.js';
 import { MapStageController } from './mapStageController.js';
@@ -34,6 +35,7 @@ export class MapFactory {
       let panzoom = null;
       const stage = MapStageController.mount(mapInner, (rect) => {
          MapStageController.syncPan(panzoom, rect);
+         resizeOpenPopup();
          MapStageController.syncAxisLock(panzoom, mapInner);
       });
       const fit = MapStageController.fit(mapInner);
@@ -111,6 +113,20 @@ export class MapFactory {
       });
 
       stage?.addEventListener?.('panzoomchange', repositionTooltips);
+
+      let previousWidth = window.innerWidth;
+
+      function resizeOpenPopup() {
+         const marker = tooltip.getOpenMarker();
+         const widthChanged = window.innerWidth !== previousWidth;
+         previousWidth = window.innerWidth;
+
+         if (marker && widthChanged) {
+            FocusAnimator.placeMarker({ panzoom, marker, viewportEl, tooltip, mapInner }, () => tooltip.reposition());
+         }
+
+         repositionTooltips();
+      }
 
       return {
          panzoom,

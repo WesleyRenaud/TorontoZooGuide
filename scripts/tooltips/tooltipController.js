@@ -396,6 +396,7 @@ export class TooltipController {
          toggle,
          jumpTo,
          getOpenItems,
+         getOpenMarker,
          reposition,
          tooltipEl,
       };

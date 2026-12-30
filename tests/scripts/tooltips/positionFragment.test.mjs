@@ -326,3 +326,16 @@ test('Test_PositionTooltip_TestZoomedPage_ExpectPopupAndPointerDividedByZoom', (
       }, { side: c.side, popup: c.popup, pointer: c.pointer });
    }
 });
+
+
+test('Test_PositionTooltip_TestControlsAboveNarrowMap_ExpectPopupBelowControls', () => {
+   const parent = { left: 0, top: 108, right: 375, bottom: 758, width: 375, height: 650 };
+   const mapInner = { left: 0, top: 274, right: 375, bottom: 758, width: 375, height: 484 };
+   const tooltipEl = _makeTooltip({ width: 318, height: 250, parent, mapInner });
+   const markerEl = _makeMarker({ left: 183, top: 465, right: 192, bottom: 473, width: 9, height: 8 });
+
+   PositionFragment.positionTooltip(tooltipEl, markerEl, tooltipEl.mapInner);
+
+   assert.equal(tooltipEl.style.top, '377px');
+   assert.equal(tooltipEl.dataset.pointer, 'top');
+});

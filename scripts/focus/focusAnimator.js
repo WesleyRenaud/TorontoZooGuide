@@ -18,14 +18,19 @@ export class FocusAnimator {
 
       panzoom.zoom(FocusAnimator.FOCUS_ZOOM_LEVEL, { animate: false });
 
+      FocusAnimator.placeMarker({ panzoom, marker, viewportEl, tooltip, mapInner }, () => {
+         tooltip.open(marker, items || marker.__items || [], { moveFocus: true, showNameLabel: true });
+         tooltip.jumpTo(matchFn);
+      });
+   }
+
+   static placeMarker({ panzoom, marker, viewportEl, tooltip, mapInner }, showTooltip) {
       requestAnimationFrame(() => {
          MapCenterHelper.centerMarkerWithContain(panzoom, marker, viewportEl);
 
          requestAnimationFrame(() => {
             MapCenterHelper.centerMarkerWithContain(panzoom, marker, viewportEl);
-
-            tooltip.open(marker, items || marker.__items || [], { moveFocus: true, showNameLabel: true });
-            tooltip.jumpTo(matchFn);
+            showTooltip();
             MapCenterHelper.uncoverMarker(panzoom, marker, viewportEl, tooltip.tooltipEl, mapInner);
          });
       });

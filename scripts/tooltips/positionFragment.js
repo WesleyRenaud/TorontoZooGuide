@@ -92,7 +92,7 @@ export class PositionFragment {
       let left = (rect.left + rect.width / 2) - parentRect.left - (tooltipRect.width / 2);
       let top = rect.top - parentRect.top - tooltipRect.height - gap;
 
-      const minTop = Math.max(padding, padding - parentRect.top);
+      const minTop = Math.max(padding, padding - parentRect.top, mapInner.getBoundingClientRect().top - parentRect.top + padding);
       if (top < minTop) {
          top = (rect.bottom - parentRect.top) + gap;
       }
