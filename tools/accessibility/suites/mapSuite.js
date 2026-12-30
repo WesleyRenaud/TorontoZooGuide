@@ -148,11 +148,27 @@ export class MapSuite {
 
       const pinsToTest = [];
 
-      if (pinHandles.singleIdx >= 0) {
+      results.checks += 1;
+
+      if (pinHandles.singleIdx < 0) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.singleSpeciesMarkerDidNotAppear, {
+               pageName: MapSuite.PAGE_NAME,
+            })
+         );
+      } else {
          pinsToTest.push({ label: AccessibilityStrings.accessibility.states.singleSpeciesPinPopup, index: pinHandles.singleIdx });
       }
 
-      if (pinHandles.multiIdx >= 0) {
+      results.checks += 1;
+
+      if (pinHandles.multiIdx < 0) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.multiSpeciesMarkerDidNotAppear, {
+               pageName: MapSuite.PAGE_NAME,
+            })
+         );
+      } else {
          pinsToTest.push({ label: AccessibilityStrings.accessibility.states.multiSpeciesPinPopup, index: pinHandles.multiIdx });
       }
 
@@ -332,7 +348,15 @@ export class MapSuite {
          offDisplayIconToken: MarkerTypeRendererFactory.OFF_DISPLAY_FOR_SEASON_VISUAL.iconToken,
       });
 
-      if (offDisplayMarkerIdx >= 0) {
+      results.checks += 1;
+
+      if (offDisplayMarkerIdx < 0) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.offDisplayMarkerDidNotAppear, {
+               pageName: MapSuite.PAGE_NAME,
+            })
+         );
+      } else {
          const marker = page.locator(MapSuite.MARKER_SELECTOR).nth(offDisplayMarkerIdx);
 
          await marker.focus();
