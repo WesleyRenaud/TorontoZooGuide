@@ -226,7 +226,6 @@ export class MapUpdater {
 
          if (layerLoadFailed && shownRequest) {
             rememberLastMapRequest(shownRequest.preset, shownRequest.dateStr);
-            onDateContextChange?.(shownRequest.dateContext);
          }
          else if (!layerLoadFailed) {
             shownRequest = { preset, dateStr, dateContext };

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { MapClient } from '../../../scripts/api/mapClient.js';
+import { Strings } from '../../../scripts/strings.js';
 import { ExploreEventView } from '../../../scripts/updates/exploreEventView.js';
 import { ExploreFragment } from '../../../scripts/updates/exploreFragment.js';
 import { ExploreUpdateView } from '../../../scripts/updates/exploreUpdateView.js';
@@ -207,8 +208,8 @@ test('Test_CreateExploreUpdates_TestEventsRefresh_ExpectParade', async () => {
 });
 
 
-test('Test_CreateExploreUpdates_TestFetchFailure_ExpectCleared', async () => {
-   const stubs = _installExploreStubs();
+test('Test_CreateExploreUpdates_TestFetchFailure_ExpectPreviousItemsKept', async () => {
+   const stubs = _installExploreStubs({ resolveActive: ExploreUpdatesHelper.resolveActiveTab });
 
    using cleanup = deferCleanup(() => {
       stubs.restore();
@@ -216,12 +217,27 @@ test('Test_CreateExploreUpdates_TestFetchFailure_ExpectCleared', async () => {
 
    const listEl = _createExploreList();
    const controller = ExploreFragment.createExploreUpdates({ listEl });
-   MapClient.getUpdates = async () => {
+   const dateContext = { preset: Strings.map.presetIds.summer };
+   await controller.refresh(dateContext);
+   stubs.eventsTabEl.click();
+
+   const previousText = Array.from(listEl.children, item => item.textContent);
+   assert.equal(previousText.length, 3);
+
+   const clearedNav = [];
+   ExploreUpdatesView.clearExploreNav = () => {
+      clearedNav.push(true);
+   };
+   const fail = async () => {
       throw new Error('fail');
    };
-   await controller.refresh({ preset: 'summer' });
+   MapClient.getUpdates = fail;
+   MapClient.getEvents = fail;
+   await controller.refresh(dateContext);
 
-   assert.equal(listEl.children.length, Position.FIRST);
+   assert.deepEqual(Array.from(listEl.children, item => item.textContent), previousText);
+   assert.deepEqual(stubs.visibility.at(Position.LAST), [listEl, true]);
+   assert.deepEqual(clearedNav, []);
 });
 
 

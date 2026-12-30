@@ -513,10 +513,15 @@ test('Test_UpdateMap_TestLayerFetchFailsAfterLoadedView_ExpectPreviousViewKept',
 
    offline = true;
    assert.equal(await updater.updateMap(summer, VisitDateValidator.isoDateString(2026, 6, 15)), false);
-   assert.deepEqual(dateContexts.at(Position.LAST), { preset: specificDay, dateStr: VisitDateValidator.isoDateString(2026, 6, 15) });
+   const previousDate = { preset: specificDay, dateStr: VisitDateValidator.isoDateString(2026, 6, 15) };
+   assert.deepEqual(dateContexts, [
+      previousDate,
+      { preset: summer, dateStr: VisitDateValidator.isoDateString(2026, 6, 15) },
+   ]);
 
    await updater.refetchWithCurrentControls(null);
-   assert.deepEqual(dateContexts.at(3), { preset: specificDay, dateStr: VisitDateValidator.isoDateString(2026, 6, 15) });
+   assert.deepEqual(dateContexts.at(Position.LAST), previousDate);
+   assert.equal(dateContexts.length, 3);
 });
 
 
