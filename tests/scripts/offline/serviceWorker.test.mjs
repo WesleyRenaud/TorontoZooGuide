@@ -7,6 +7,9 @@ import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 const ORIGIN = 'https://zoo.example';
 const MAP_URL = `${ORIGIN}/map.html`;
+const FOCUS_MAP_URL = `${ORIGIN}/map.html?focus=African%20Lion`;
+const VERSIONED_STYLE_URL = `${ORIGIN}/styles/styles.css?v=2`;
+const CACHED_PAGE = '<html>cached</html>';
 const STYLE_URL = `${ORIGIN}/styles/styles.css`;
 const SW_URL = `${ORIGIN}/service-worker.js`;
 const API_URL = `${ORIGIN}/api/get-map-data`;
@@ -273,4 +276,64 @@ test('Test_Bind_TestLifecycleFetchAndMessage_ExpectHandlesAllWorkerEvents', asyn
       },
    });
    assert.equal(otherMessageHandled, false);
+});
+
+
+test('Test_NetworkFirst_TestOfflinePageWithQuery_ExpectCachedPage', async () => {
+   const cached = _createResponse(CACHED_PAGE);
+   const cacheStorage = _createCacheStorage({
+      [ServiceWorker.CACHE_NAME]: { [MAP_URL]: cached, [STYLE_URL]: _createResponse(CSS_BODY) },
+   });
+   const worker = _createWorkerScope({
+      fetchFn: async () => {
+         throw new TypeError(FAILED_TO_FETCH);
+      },
+      cacheStorage,
+   });
+   ServiceWorker.bind(worker.scope);
+
+   let responded = null;
+   worker.listeners.get('fetch')({
+      request: { method: 'GET', mode: 'navigate', url: FOCUS_MAP_URL },
+      respondWith(promise) {
+         responded = promise;
+      },
+   });
+   assert.equal(await responded, cached);
+
+   let assetResponse = null;
+   worker.listeners.get('fetch')({
+      request: { method: 'GET', url: VERSIONED_STYLE_URL },
+      respondWith(promise) {
+         assetResponse = promise;
+      },
+   });
+   await assert.rejects(assetResponse);
+});
+
+
+test('Test_NetworkFirst_TestOnlinePagesWithDifferentQueries_ExpectSingleCachedPage', async () => {
+   const cacheStorage = _createCacheStorage();
+
+   for (const url of [MAP_URL, FOCUS_MAP_URL, VERSIONED_STYLE_URL]) {
+      await ServiceWorker.networkFirst({ method: 'GET', mode: 'navigate', url }, {
+         fetchFn: async () => _createResponse(CACHED_PAGE),
+         cacheStorage,
+      });
+   }
+
+   assert.deepEqual([...cacheStorage.stores.get(ServiceWorker.CACHE_NAME).keys()], [MAP_URL, VERSIONED_STYLE_URL]);
+});
+
+
+test('Test_WarmCache_TestFirstVisitWithQuery_ExpectPageCachedWithoutQuery', async () => {
+   const cacheStorage = _createCacheStorage();
+
+   await ServiceWorker.warmCache([FOCUS_MAP_URL, MAP_URL], {
+      fetchFn: async () => _createResponse(CACHED_PAGE),
+      cacheStorage,
+      origin: ORIGIN,
+   });
+
+   assert.deepEqual([...cacheStorage.stores.get(ServiceWorker.CACHE_NAME).keys()], [MAP_URL]);
 });

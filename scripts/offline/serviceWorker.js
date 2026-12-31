@@ -3,6 +3,7 @@ export class ServiceWorker {
    static SCRIPT_PATH = '/service-worker.js';
    static WARM_CACHE_MESSAGE = 'tzg-warm-cache';
    static GET_METHOD = 'GET';
+   static PAGE_EXTENSION = '.html';
 
    static isCacheableUrl(urlString, origin) {
       const url = new URL(urlString);
@@ -13,6 +14,17 @@ export class ServiceWorker {
    static shouldHandle(request, origin) {
       return request.method === ServiceWorker.GET_METHOD
          && ServiceWorker.isCacheableUrl(request.url, origin);
+   }
+
+   static cacheKey(urlString) {
+      const url = new URL(urlString);
+
+      if (url.pathname.endsWith(ServiceWorker.PAGE_EXTENSION)) {
+         url.search = '';
+         url.hash = '';
+      }
+
+      return url.href;
    }
 
    static async cleanOldCaches(cacheStorage = caches) {
@@ -27,18 +39,19 @@ export class ServiceWorker {
 
    static async networkFirst(request, { fetchFn = fetch, cacheStorage = caches } = {}) {
       const cache = await cacheStorage.open(ServiceWorker.CACHE_NAME);
+      const key = ServiceWorker.cacheKey(request.url);
 
       try {
          const response = await fetchFn(request.url, { cache: 'no-cache' });
 
          if (response.ok) {
-            await cache.put(request, response.clone());
+            await cache.put(key, response.clone());
          }
 
          return response;
       }
       catch (error) {
-         const cached = await cache.match(request);
+         const cached = await cache.match(key);
 
          if (cached) {
             return cached;
@@ -50,9 +63,13 @@ export class ServiceWorker {
 
    static async warmCache(urls, { fetchFn = fetch, cacheStorage = caches, origin = self.location.origin } = {}) {
       const cache = await cacheStorage.open(ServiceWorker.CACHE_NAME);
-      const cacheableUrls = urls.filter(url => ServiceWorker.isCacheableUrl(url, origin));
+      const cacheableUrls = new Set(
+         urls
+            .filter(url => ServiceWorker.isCacheableUrl(url, origin))
+            .map(url => ServiceWorker.cacheKey(url)),
+      );
 
-      await Promise.all(cacheableUrls.map(async (url) => {
+      await Promise.all([...cacheableUrls].map(async (url) => {
          if (await cache.match(url)) {
             return;
          }
