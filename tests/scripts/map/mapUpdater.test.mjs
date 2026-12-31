@@ -4,6 +4,7 @@ import test from 'node:test';
 import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { ConnectionStatus } from '../../../scripts/shared/connectionStatus.js';
 import { ClosedExhibitFragment } from '../../../scripts/map/closedExhibitFragment.js';
+import { ClosedExhibitOverlayHelper } from '../../../scripts/map/closedExhibitOverlayHelper.js';
 import { DateContext } from '../../../scripts/map/dateContext.js';
 import { FocusRequest } from '../../../scripts/map/focusRequest.js';
 import { ItineraryPathFragment } from '../../../scripts/map/itineraryPathFragment.js';
@@ -22,6 +23,8 @@ const FETCHED_LION = 'Fetched Lion';
 const STORED_LION = 'Stored Lion';
 const STORED_PEAKS = 'Stored Peaks';
 const FAILED_TO_FETCH = 'Failed to fetch';
+const CLOSED_AFRICAN_RAINFOREST = 'african-rainforest';
+const CLOSED_MALAYAN_WOODS = 'malayan-woods';
 
 function _createUpdaterDeps(overrides = {}) {
    const rendered = [];
@@ -66,6 +69,84 @@ function _createUpdaterDeps(overrides = {}) {
 }
 
 
+function _setupClosedExhibitUpdater() {
+   const state = {
+      closedExhibits: [CLOSED_AFRICAN_RAINFOREST],
+      closedExhibitsFail: false,
+      layersFail: false,
+   };
+   const overlays = [CLOSED_AFRICAN_RAINFOREST, CLOSED_MALAYAN_WOODS].map((key) => ({
+      id: ClosedExhibitOverlayHelper.getClosedExhibitOverlayId(key),
+      key,
+      style: { display: 'none' },
+   }));
+   const originalDocument = globalThis.document;
+   const originalBuildDate = DateContext.buildMapDateContext;
+   const originalBuildLayer = LayerRequest.buildLayerRequest;
+   const originalClearPath = ItineraryPathFragment.clearItineraryPathOverlay;
+
+   globalThis.document = {
+      querySelectorAll: (selector) => (
+         selector === ClosedExhibitOverlayHelper.CLOSED_EXHIBIT_OVERLAY_SELECTOR ? overlays : []
+      ),
+      getElementById: (id) => overlays.find((overlay) => overlay.id === id),
+   };
+   DateContext.buildMapDateContext = async (preset, dateStr) => ({ preset, dateStr });
+   LayerRequest.buildLayerRequest = (options) => ({
+      ctx: options.dateCtx,
+      selectedTypes: options.selectedTypes,
+   });
+   ItineraryPathFragment.clearItineraryPathOverlay = () => {};
+
+   const cleanup = () => {
+      globalThis.document = originalDocument;
+      DateContext.buildMapDateContext = originalBuildDate;
+      LayerRequest.buildLayerRequest = originalBuildLayer;
+      ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
+   };
+
+   const visible = () => overlays
+      .filter((overlay) => overlay.style.display !== 'none')
+      .map((overlay) => overlay.key);
+
+   const duringLayerFetch = [];
+   const updater = MapUpdater.createMapUpdater(_createUpdaterDeps({
+      sources: {
+         closedExhibit: {
+            fetch: async () => {
+               if (state.closedExhibitsFail) {
+                  throw new TypeError(FAILED_TO_FETCH);
+               }
+
+               return state.closedExhibits;
+            },
+         },
+         [ItemType.ANIMAL]: {
+            fetch: async () => {
+               duringLayerFetch.push(visible());
+
+               if (state.layersFail) {
+                  throw new TypeError(FAILED_TO_FETCH);
+               }
+
+               return [];
+            },
+         },
+      },
+      getTransportationRoute: () => Strings.map.presetIds.summer,
+      getSelectedTypes: () => [ItemType.ANIMAL],
+   }));
+
+   return {
+      state,
+      updater,
+      visible,
+      duringLayerFetch,
+      cleanup,
+   };
+}
+
+
 test('Test_BuildUniqueTypes_TestDuplicates_ExpectUnique', () => {
    const animal = ItemType.ANIMAL;
    const restaurant = ItemType.RESTAURANT;
@@ -93,7 +174,8 @@ test('Test_CreateMapUpdater_TestUpdateMapLayers_ExpectRenderAndFocus', async () 
    const routeHides = [];
 
    const originalBuildDate = DateContext.buildMapDateContext;
-   const originalClosed = ClosedExhibitFragment.syncClosedExhibitOverlays;
+   const originalClosed = ClosedExhibitFragment.fetchClosedExhibits;
+   const originalSetClosed = ClosedExhibitFragment.setClosedExhibitOverlaysVisible;
    const originalBuildLayer = LayerRequest.buildLayerRequest;
    const originalSchedule = FocusRequest.scheduleFocusRequest;
    const originalClearPath = ItineraryPathFragment.clearItineraryPathOverlay;
@@ -106,7 +188,7 @@ test('Test_CreateMapUpdater_TestUpdateMapLayers_ExpectRenderAndFocus', async () 
       day: 15,
       year: 2026,
    });
-   ClosedExhibitFragment.syncClosedExhibitOverlays = async (...args) => {
+   ClosedExhibitFragment.fetchClosedExhibits = async (...args) => {
       closedSyncs.push(args);
       return [];
    };
@@ -127,9 +209,12 @@ test('Test_CreateMapUpdater_TestUpdateMapLayers_ExpectRenderAndFocus', async () 
    ItineraryPathFragment.clearItineraryPathOverlay = () => { pathClears.push(true); };
    TransportationRouteFragment.hideTransportationRouteLayers = () => { routeHides.push(true); };
 
+   ClosedExhibitFragment.setClosedExhibitOverlaysVisible = () => {};
+
    using cleanup = deferCleanup(() => {
+      ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSetClosed;
       DateContext.buildMapDateContext = originalBuildDate;
-      ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
+      ClosedExhibitFragment.fetchClosedExhibits = originalClosed;
       LayerRequest.buildLayerRequest = originalBuildLayer;
       FocusRequest.scheduleFocusRequest = originalSchedule;
       ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
@@ -178,13 +263,14 @@ test('Test_CreateMapUpdater_TestTransportationRouteNone_ExpectRouteLayersHidden'
    const routeHides = [];
 
    const originalBuildDate = DateContext.buildMapDateContext;
-   const originalClosed = ClosedExhibitFragment.syncClosedExhibitOverlays;
+   const originalClosed = ClosedExhibitFragment.fetchClosedExhibits;
+   const originalSetClosed = ClosedExhibitFragment.setClosedExhibitOverlaysVisible;
    const originalBuildLayer = LayerRequest.buildLayerRequest;
    const originalHideRoute = TransportationRouteFragment.hideTransportationRouteLayers;
    const originalClearPath = ItineraryPathFragment.clearItineraryPathOverlay;
 
    DateContext.buildMapDateContext = async () => ({ month: 'JUL', day: 15, year: 2026 });
-   ClosedExhibitFragment.syncClosedExhibitOverlays = async () => [];
+   ClosedExhibitFragment.fetchClosedExhibits = async () => [];
    LayerRequest.buildLayerRequest = (options) => ({
       ctx: {
          month: 'JUL',
@@ -196,9 +282,12 @@ test('Test_CreateMapUpdater_TestTransportationRouteNone_ExpectRouteLayersHidden'
    ItineraryPathFragment.clearItineraryPathOverlay = () => {};
    TransportationRouteFragment.hideTransportationRouteLayers = () => { routeHides.push(true); };
 
+   ClosedExhibitFragment.setClosedExhibitOverlaysVisible = () => {};
+
    using cleanup = deferCleanup(() => {
+      ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSetClosed;
       DateContext.buildMapDateContext = originalBuildDate;
-      ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
+      ClosedExhibitFragment.fetchClosedExhibits = originalClosed;
       LayerRequest.buildLayerRequest = originalBuildLayer;
       TransportationRouteFragment.hideTransportationRouteLayers = originalHideRoute;
       ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
@@ -224,13 +313,14 @@ test('Test_CreateMapUpdater_TestEmptySelectedTypes_ExpectCleared', async () => {
    const pathClears = [];
 
    const originalBuildDate = DateContext.buildMapDateContext;
-   const originalClosed = ClosedExhibitFragment.syncClosedExhibitOverlays;
+   const originalClosed = ClosedExhibitFragment.fetchClosedExhibits;
+   const originalSetClosed = ClosedExhibitFragment.setClosedExhibitOverlaysVisible;
    const originalBuildLayer = LayerRequest.buildLayerRequest;
    const originalClearPath = ItineraryPathFragment.clearItineraryPathOverlay;
    const originalHideRoute = TransportationRouteFragment.hideTransportationRouteLayers;
 
    DateContext.buildMapDateContext = async () => ({ month: 'JUN', day: 1, year: 2026 });
-   ClosedExhibitFragment.syncClosedExhibitOverlays = async () => [];
+   ClosedExhibitFragment.fetchClosedExhibits = async () => [];
    LayerRequest.buildLayerRequest = () => ({
       ctx: {},
       selectedTypes: [],
@@ -238,9 +328,12 @@ test('Test_CreateMapUpdater_TestEmptySelectedTypes_ExpectCleared', async () => {
    ItineraryPathFragment.clearItineraryPathOverlay = () => { pathClears.push(true); };
    TransportationRouteFragment.hideTransportationRouteLayers = () => { routeHides.push(true); };
 
+   ClosedExhibitFragment.setClosedExhibitOverlaysVisible = () => {};
+
    using cleanup = deferCleanup(() => {
+      ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSetClosed;
       DateContext.buildMapDateContext = originalBuildDate;
-      ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
+      ClosedExhibitFragment.fetchClosedExhibits = originalClosed;
       LayerRequest.buildLayerRequest = originalBuildLayer;
       ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
       TransportationRouteFragment.hideTransportationRouteLayers = originalHideRoute;
@@ -351,7 +444,8 @@ test('Test_CreateMapUpdater_TestPendingAndFocusHelpers_ExpectDeferredAndDirect',
    const directFocus = [];
 
    const originalBuildDate = DateContext.buildMapDateContext;
-   const originalClosed = ClosedExhibitFragment.syncClosedExhibitOverlays;
+   const originalClosed = ClosedExhibitFragment.fetchClosedExhibits;
+   const originalSetClosed = ClosedExhibitFragment.setClosedExhibitOverlaysVisible;
    const originalBuildLayer = LayerRequest.buildLayerRequest;
    const originalNormalize = FocusRequest.normalizeSearchFocusRequest;
    const originalResolveDeep = FocusRequest.resolveDeepLinkFocus;
@@ -363,7 +457,7 @@ test('Test_CreateMapUpdater_TestPendingAndFocusHelpers_ExpectDeferredAndDirect',
       dateCalls.push([preset, dateStr]);
       return { month: 'JUN', day: 1, year: 2026 };
    };
-   ClosedExhibitFragment.syncClosedExhibitOverlays = async () => [];
+   ClosedExhibitFragment.fetchClosedExhibits = async () => [];
    LayerRequest.buildLayerRequest = () => ({
       ctx: {},
       selectedTypes: ['animal'],
@@ -374,9 +468,12 @@ test('Test_CreateMapUpdater_TestPendingAndFocusHelpers_ExpectDeferredAndDirect',
    FocusRequest.resolveDeepLinkFocus = (payload) => payload?.resolved || null;
    FocusRequest.scheduleFocusRequest = (...args) => directFocus.push(args);
 
+   ClosedExhibitFragment.setClosedExhibitOverlaysVisible = () => {};
+
    using cleanup = deferCleanup(() => {
+      ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSetClosed;
       DateContext.buildMapDateContext = originalBuildDate;
-      ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
+      ClosedExhibitFragment.fetchClosedExhibits = originalClosed;
       LayerRequest.buildLayerRequest = originalBuildLayer;
       FocusRequest.normalizeSearchFocusRequest = originalNormalize;
       FocusRequest.resolveDeepLinkFocus = originalResolveDeep;
@@ -438,21 +535,25 @@ test('Test_CreateMapUpdater_TestMissingSource_ExpectStoredRows', async () => {
    });
 
    const originalBuildDate = DateContext.buildMapDateContext;
-   const originalClosed = ClosedExhibitFragment.syncClosedExhibitOverlays;
+   const originalClosed = ClosedExhibitFragment.fetchClosedExhibits;
+   const originalSetClosed = ClosedExhibitFragment.setClosedExhibitOverlaysVisible;
    const originalBuildLayer = LayerRequest.buildLayerRequest;
    const originalClearPath = ItineraryPathFragment.clearItineraryPathOverlay;
 
    DateContext.buildMapDateContext = async () => ({ month: 'JUN', day: 1, year: 2026 });
-   ClosedExhibitFragment.syncClosedExhibitOverlays = async () => [];
+   ClosedExhibitFragment.fetchClosedExhibits = async () => [];
    LayerRequest.buildLayerRequest = () => ({
       ctx: {},
       selectedTypes: ['animal'],
    });
    ItineraryPathFragment.clearItineraryPathOverlay = () => {};
 
+   ClosedExhibitFragment.setClosedExhibitOverlaysVisible = () => {};
+
    using cleanup = deferCleanup(() => {
+      ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSetClosed;
       DateContext.buildMapDateContext = originalBuildDate;
-      ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
+      ClosedExhibitFragment.fetchClosedExhibits = originalClosed;
       LayerRequest.buildLayerRequest = originalBuildLayer;
       ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
    });
@@ -484,21 +585,25 @@ test('Test_UpdateMap_TestLayerFetchFailsAfterLoadedView_ExpectPreviousViewKept',
    const dateContexts = [];
 
    const originalBuildDate = DateContext.buildMapDateContext;
-   const originalClosed = ClosedExhibitFragment.syncClosedExhibitOverlays;
+   const originalClosed = ClosedExhibitFragment.fetchClosedExhibits;
+   const originalSetClosed = ClosedExhibitFragment.setClosedExhibitOverlaysVisible;
    const originalBuildLayer = LayerRequest.buildLayerRequest;
    const originalClearPath = ItineraryPathFragment.clearItineraryPathOverlay;
 
    DateContext.buildMapDateContext = async (preset, dateStr) => ({ preset, dateStr });
-   ClosedExhibitFragment.syncClosedExhibitOverlays = async () => [];
+   ClosedExhibitFragment.fetchClosedExhibits = async () => [];
    LayerRequest.buildLayerRequest = (options) => ({
       ctx: options.dateCtx,
       selectedTypes: options.selectedTypes,
    });
    ItineraryPathFragment.clearItineraryPathOverlay = () => {};
 
+   ClosedExhibitFragment.setClosedExhibitOverlaysVisible = () => {};
+
    using cleanup = deferCleanup(() => {
+      ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSetClosed;
       DateContext.buildMapDateContext = originalBuildDate;
-      ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
+      ClosedExhibitFragment.fetchClosedExhibits = originalClosed;
       LayerRequest.buildLayerRequest = originalBuildLayer;
       ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
    });
@@ -539,21 +644,25 @@ test('Test_UpdateMap_TestLayerFetchFailsOnFirstLoad_ExpectFailure', async () => 
    });
 
    const originalBuildDate = DateContext.buildMapDateContext;
-   const originalClosed = ClosedExhibitFragment.syncClosedExhibitOverlays;
+   const originalClosed = ClosedExhibitFragment.fetchClosedExhibits;
+   const originalSetClosed = ClosedExhibitFragment.setClosedExhibitOverlaysVisible;
    const originalBuildLayer = LayerRequest.buildLayerRequest;
    const originalClearPath = ItineraryPathFragment.clearItineraryPathOverlay;
 
    DateContext.buildMapDateContext = async (preset, dateStr) => ({ preset, dateStr });
-   ClosedExhibitFragment.syncClosedExhibitOverlays = async () => [];
+   ClosedExhibitFragment.fetchClosedExhibits = async () => [];
    LayerRequest.buildLayerRequest = (options) => ({
       ctx: options.dateCtx,
       selectedTypes: options.selectedTypes,
    });
    ItineraryPathFragment.clearItineraryPathOverlay = () => {};
 
+   ClosedExhibitFragment.setClosedExhibitOverlaysVisible = () => {};
+
    using cleanup = deferCleanup(() => {
+      ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSetClosed;
       DateContext.buildMapDateContext = originalBuildDate;
-      ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
+      ClosedExhibitFragment.fetchClosedExhibits = originalClosed;
       LayerRequest.buildLayerRequest = originalBuildLayer;
       ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
    });
@@ -583,13 +692,15 @@ test('Test_FocusFromDeepLink_TestFirstLoadFailsThenSucceeds_ExpectFocusAppliedOn
    const focusCalls = [];
 
    const originalBuildDate = DateContext.buildMapDateContext;
-   const originalClosed = ClosedExhibitFragment.syncClosedExhibitOverlays;
+   const originalClosed = ClosedExhibitFragment.fetchClosedExhibits;
+   const originalSetClosed = ClosedExhibitFragment.setClosedExhibitOverlaysVisible;
    const originalBuildLayer = LayerRequest.buildLayerRequest;
    const originalClearPath = ItineraryPathFragment.clearItineraryPathOverlay;
    const originalSchedule = FocusRequest.scheduleFocusRequest;
 
    DateContext.buildMapDateContext = async (preset, dateStr) => ({ preset, dateStr });
-   ClosedExhibitFragment.syncClosedExhibitOverlays = async () => [];
+   ClosedExhibitFragment.fetchClosedExhibits = async () => [];
+   ClosedExhibitFragment.setClosedExhibitOverlaysVisible = () => {};
    LayerRequest.buildLayerRequest = (options) => ({
       ctx: options.dateCtx,
       selectedTypes: options.selectedTypes,
@@ -599,7 +710,8 @@ test('Test_FocusFromDeepLink_TestFirstLoadFailsThenSucceeds_ExpectFocusAppliedOn
 
    using cleanup = deferCleanup(() => {
       DateContext.buildMapDateContext = originalBuildDate;
-      ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
+      ClosedExhibitFragment.fetchClosedExhibits = originalClosed;
+      ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSetClosed;
       LayerRequest.buildLayerRequest = originalBuildLayer;
       ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
       FocusRequest.scheduleFocusRequest = originalSchedule;
@@ -649,14 +761,16 @@ test('Test_UpdateMap_TestFirstLoadFailsThenSucceeds_ExpectToastHeldUntilSuccess'
    const calls = [];
 
    const originalBuildDate = DateContext.buildMapDateContext;
-   const originalClosed = ClosedExhibitFragment.syncClosedExhibitOverlays;
+   const originalClosed = ClosedExhibitFragment.fetchClosedExhibits;
+   const originalSetClosed = ClosedExhibitFragment.setClosedExhibitOverlaysVisible;
    const originalBuildLayer = LayerRequest.buildLayerRequest;
    const originalClearPath = ItineraryPathFragment.clearItineraryPathOverlay;
    const originalHold = ConnectionStatus.holdUntilSuccess;
    const originalRelease = ConnectionStatus.releaseAfterSuccess;
 
    DateContext.buildMapDateContext = async (preset, dateStr) => ({ preset, dateStr });
-   ClosedExhibitFragment.syncClosedExhibitOverlays = async () => [];
+   ClosedExhibitFragment.fetchClosedExhibits = async () => [];
+   ClosedExhibitFragment.setClosedExhibitOverlaysVisible = () => {};
    LayerRequest.buildLayerRequest = (options) => ({
       ctx: options.dateCtx,
       selectedTypes: options.selectedTypes,
@@ -667,7 +781,8 @@ test('Test_UpdateMap_TestFirstLoadFailsThenSucceeds_ExpectToastHeldUntilSuccess'
 
    using cleanup = deferCleanup(() => {
       DateContext.buildMapDateContext = originalBuildDate;
-      ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
+      ClosedExhibitFragment.fetchClosedExhibits = originalClosed;
+      ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSetClosed;
       LayerRequest.buildLayerRequest = originalBuildLayer;
       ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
       ConnectionStatus.holdUntilSuccess = originalHold;
@@ -688,4 +803,111 @@ test('Test_UpdateMap_TestFirstLoadFailsThenSucceeds_ExpectToastHeldUntilSuccess'
    offline = true;
    assert.equal(await updater.updateMap(Strings.map.presetIds.summer, visitDate), false);
    assert.deepEqual(calls, ['hold', 'release']);
+});
+
+
+test('Test_UpdateMap_TestOfflineSwitch_ExpectClosedExhibitOverlaysKept', async () => {
+   const setup = _setupClosedExhibitUpdater();
+   using cleanup = deferCleanup(setup.cleanup);
+
+   await setup.updater.updateMap(Strings.map.presetIds.winter, null);
+   assert.deepEqual(setup.visible(), [CLOSED_AFRICAN_RAINFOREST]);
+
+   setup.state.closedExhibitsFail = true;
+   setup.state.layersFail = true;
+
+   assert.equal(await setup.updater.updateMap(Strings.map.presetIds.summer, null), false);
+   assert.deepEqual(setup.visible(), [CLOSED_AFRICAN_RAINFOREST]);
+   assert.equal(
+      await setup.updater.updateMap(Strings.map.presetIds.specificDay, VisitDateValidator.isoDateString(2026, 6, 15)),
+      false
+   );
+   assert.deepEqual(setup.visible(), [CLOSED_AFRICAN_RAINFOREST]);
+});
+
+
+test('Test_UpdateMap_TestLayerFailsAfterClosedExhibitsLoad_ExpectClosedExhibitOverlaysKept', async () => {
+   const setup = _setupClosedExhibitUpdater();
+   using cleanup = deferCleanup(setup.cleanup);
+
+   await setup.updater.updateMap(Strings.map.presetIds.winter, null);
+
+   setup.state.closedExhibits = [CLOSED_MALAYAN_WOODS];
+   setup.state.layersFail = true;
+
+   assert.equal(await setup.updater.updateMap(Strings.map.presetIds.summer, null), false);
+   assert.deepEqual(setup.visible(), [CLOSED_AFRICAN_RAINFOREST]);
+   assert.deepEqual(setup.duringLayerFetch.at(Position.LAST), [CLOSED_AFRICAN_RAINFOREST]);
+});
+
+
+test('Test_UpdateMap_TestClosedExhibitsFail_ExpectPreviousMapAndOverlaysKept', async () => {
+   const setup = _setupClosedExhibitUpdater();
+   using cleanup = deferCleanup(setup.cleanup);
+
+   await setup.updater.updateMap(Strings.map.presetIds.winter, null);
+
+   setup.state.closedExhibitsFail = true;
+
+   assert.equal(await setup.updater.updateMap(Strings.map.presetIds.summer, null), false);
+   assert.deepEqual(setup.visible(), [CLOSED_AFRICAN_RAINFOREST]);
+});
+
+
+test('Test_UpdateMap_TestSuccessfulSwitch_ExpectClosedExhibitOverlaysReplaced', async () => {
+   const setup = _setupClosedExhibitUpdater();
+   using cleanup = deferCleanup(setup.cleanup);
+
+   await setup.updater.updateMap(Strings.map.presetIds.winter, null);
+   assert.deepEqual(setup.visible(), [CLOSED_AFRICAN_RAINFOREST]);
+
+   setup.state.closedExhibits = [CLOSED_MALAYAN_WOODS];
+   assert.equal(await setup.updater.updateMap(Strings.map.presetIds.summer, null), true);
+   assert.deepEqual(setup.visible(), [CLOSED_MALAYAN_WOODS]);
+
+   setup.state.closedExhibitsFail = true;
+   assert.equal(await setup.updater.updateMap(Strings.map.presetIds.winter, null), false);
+   assert.deepEqual(setup.visible(), [CLOSED_MALAYAN_WOODS]);
+
+   setup.state.closedExhibitsFail = false;
+   setup.state.closedExhibits = [];
+   assert.equal(await setup.updater.updateMap(Strings.map.presetIds.winter, null), true);
+   assert.deepEqual(setup.visible(), []);
+});
+
+
+test('Test_UpdateMap_TestFirstLoadClosedExhibitsFail_ExpectToastAndDeepLinkHeldUntilSuccess', async () => {
+   const setup = _setupClosedExhibitUpdater();
+   using cleanup = deferCleanup(setup.cleanup);
+   const toastCalls = [];
+   const focusCalls = [];
+   const originalHold = ConnectionStatus.holdUntilSuccess;
+   const originalRelease = ConnectionStatus.releaseAfterSuccess;
+   const originalSchedule = FocusRequest.scheduleFocusRequest;
+
+   ConnectionStatus.holdUntilSuccess = () => toastCalls.push('hold');
+   ConnectionStatus.releaseAfterSuccess = () => toastCalls.push('release');
+   FocusRequest.scheduleFocusRequest = (focus, request) => {
+      if (request) {
+         focusCalls.push(request.row.species);
+      }
+   };
+   using statusCleanup = deferCleanup(() => {
+      ConnectionStatus.holdUntilSuccess = originalHold;
+      ConnectionStatus.releaseAfterSuccess = originalRelease;
+      FocusRequest.scheduleFocusRequest = originalSchedule;
+   });
+
+   setup.state.closedExhibitsFail = true;
+   setup.updater.focusFromDeepLink({ species: FETCHED_LION });
+   assert.equal(await setup.updater.updateMap(Strings.map.presetIds.winter, null), false);
+   assert.deepEqual(toastCalls, ['hold']);
+   assert.deepEqual(setup.visible(), []);
+
+   setup.state.closedExhibitsFail = false;
+   focusCalls.length = 0;
+   assert.equal(await setup.updater.refetchWithCurrentControls(null), true);
+   assert.deepEqual(toastCalls, ['hold', 'release']);
+   assert.deepEqual(focusCalls, [FETCHED_LION]);
+   assert.deepEqual(setup.visible(), [CLOSED_AFRICAN_RAINFOREST]);
 });

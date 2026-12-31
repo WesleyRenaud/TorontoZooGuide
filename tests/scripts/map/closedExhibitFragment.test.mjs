@@ -3,7 +3,6 @@ import test from 'node:test';
 
 import { ClosedExhibitFragment } from '../../../scripts/map/closedExhibitFragment.js';
 import { ClosedExhibitOverlayHelper } from '../../../scripts/map/closedExhibitOverlayHelper.js';
-import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 
 const africanRainforest = 'african-rainforest';
@@ -44,70 +43,19 @@ test('Test_SetClosedExhibitOverlaysVisible_TestKeys_ExpectHideAndShow', () => {
 });
 
 
-test('Test_SyncClosedExhibitOverlays_TestMissingFetch_ExpectEmpty', async () => {
-   const visible = [];
-   const originalSet = ClosedExhibitFragment.setClosedExhibitOverlaysVisible;
-   const originalNormalize = ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys;
-   ClosedExhibitFragment.setClosedExhibitOverlaysVisible = (keys) => {
-      visible.push(keys);
-   };
-   ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys = (rows) => rows;
-
-   using cleanup = deferCleanup(() => {
-      ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSet;
-      ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys = originalNormalize;
-   });
-
-   const keys = await ClosedExhibitFragment.syncClosedExhibitOverlays({}, {});
+test('Test_FetchClosedExhibits_TestMissingFetch_ExpectEmpty', async () => {
+   const keys = await ClosedExhibitFragment.fetchClosedExhibits({}, {});
 
    assert.deepEqual(keys, []);
-   assert.deepEqual(visible.at(Position.LAST), []);
 });
 
 
-test('Test_SyncClosedExhibitOverlays_TestFetchKeys_ExpectReturned', async () => {
-   const visible = [];
-   const closedKeys = [africanRainforest];
-   const originalSet = ClosedExhibitFragment.setClosedExhibitOverlaysVisible;
-   const originalNormalize = ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys;
-   ClosedExhibitFragment.setClosedExhibitOverlaysVisible = (keys) => {
-      visible.push(keys);
-   };
-   ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys = (rows) => rows;
-
-   using cleanup = deferCleanup(() => {
-      ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSet;
-      ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys = originalNormalize;
-   });
-
-   const keys = await ClosedExhibitFragment.syncClosedExhibitOverlays({
+test('Test_FetchClosedExhibits_TestFetchKeys_ExpectReturned', async () => {
+   const keys = await ClosedExhibitFragment.fetchClosedExhibits({
       closedExhibit: {
-         fetch: async () => closedKeys,
+         fetch: async () => [africanRainforest, malayanWoods],
       },
    }, { day: 1 });
 
-   assert.deepEqual(keys, closedKeys);
-});
-
-
-test('Test_SyncClosedExhibitOverlays_TestFetchFailure_ExpectEmpty', async () => {
-   const originalSet = ClosedExhibitFragment.setClosedExhibitOverlaysVisible;
-   const originalNormalize = ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys;
-   ClosedExhibitFragment.setClosedExhibitOverlaysVisible = () => {};
-   ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys = (rows) => rows;
-
-   using cleanup = deferCleanup(() => {
-      ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSet;
-      ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys = originalNormalize;
-   });
-
-   const keys = await ClosedExhibitFragment.syncClosedExhibitOverlays({
-      closedExhibit: {
-         fetch: async () => {
-            throw new Error('fail');
-         },
-      },
-   }, {});
-
-   assert.deepEqual(keys, []);
+   assert.deepEqual(keys, [africanRainforest, malayanWoods]);
 });
