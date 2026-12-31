@@ -1157,3 +1157,109 @@ def Test_Main_TestPreviewWebsiteUnreachable_ExpectMessageAndExitCode2(
    assert captured.err == unreachable_body()
    assert opened == []
    assert not html_path.exists()
+
+
+def Test_Main_TestDeferEmail_ExpectReportWrittenWithoutSending(
+      tmp_path: Path,
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   report = (
+      f'Zoo Hours check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.\n\n'
+      + CheckReportParser.format_fixed_count( 1 )
+      + '\n\n'
+      + CheckReportParser.format_error_count( 0 )
+      + '\n'
+   )
+   output = tmp_path / 'daily-check.txt'
+   FakeSmtp.instances = []
+   monkeypatch.setattr( send_summary_module.smtplib, 'SMTP', FakeSmtp )
+   monkeypatch.setattr( send_summary, 'run_check', lambda: CheckRun( report, 0 ) )
+   monkeypatch.setattr(
+      sys,
+      'argv',
+      [ 'fix', '--defer-email', '--output', str( output ) ],
+   )
+
+   result = send_summary.main()
+
+   assert result == 0
+   assert output.read_text() == report
+   assert FakeSmtp.instances == []
+
+
+def Test_Main_TestFixesNotMerged_ExpectEmailSaysNotMerged(
+      tmp_path: Path,
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   report = (
+      f'Zoo Hours check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.\n\n'
+      + CheckReportParser.format_fixed_count( 22 )
+      + '\n\n'
+      + CheckReportParser.format_error_count( 0 )
+      + '\n'
+   )
+   output = _output_file( tmp_path, report )
+   FakeSmtp.instances = []
+   monkeypatch.setattr( send_summary_module.smtplib, 'SMTP', FakeSmtp )
+   monkeypatch.setenv( send_summary.PASSWORD_VARIABLE, 'app-password' )
+   monkeypatch.setattr(
+      sys,
+      'argv',
+      [
+         'fix',
+         '--output',
+         str( output ),
+         '--exit-code',
+         '0',
+         '--save-result',
+         'not-merged',
+      ],
+   )
+
+   result = send_summary.main()
+   sent = FakeSmtp.instances[ 0 ].sent
+   plain = sent.get_body( preferencelist=( 'plain', ) ).get_content()
+   html = sent.get_body( preferencelist=( 'html', ) ).get_content()
+   not_merged = CheckReport.text( 'checks.status.fixesNotMerged' )
+   matches = CheckReport.text( 'checks.status.websiteMatches' )
+
+   assert result == 0
+   assert not_merged in sent[ 'Subject' ]
+   assert not_merged in plain
+   assert not_merged in html
+   assert matches not in html
+
+
+def Test_Main_TestFixesMerged_ExpectWebsiteMatches(
+      tmp_path: Path,
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   report = (
+      f'Zoo Hours check for { DateValues.date_key_string( date( 2026, 11, 4 ) ) }.\n\n'
+      + CheckReportParser.format_fixed_count( 22 )
+      + '\n\n'
+      + CheckReportParser.format_error_count( 0 )
+      + '\n'
+   )
+   output = _output_file( tmp_path, report )
+   FakeSmtp.instances = []
+   monkeypatch.setattr( send_summary_module.smtplib, 'SMTP', FakeSmtp )
+   monkeypatch.setenv( send_summary.PASSWORD_VARIABLE, 'app-password' )
+   monkeypatch.setattr(
+      sys,
+      'argv',
+      [
+         'fix',
+         '--output',
+         str( output ),
+         '--exit-code',
+         '0',
+         '--save-result',
+         'merged',
+      ],
+   )
+
+   result = send_summary.main()
+   sent = FakeSmtp.instances[ 0 ].sent
+   html = sent.get_body( preferencelist=( 'html', ) ).get_content()
+
+   assert result == 0
+   assert CheckReport.text( 'checks.status.websiteMatches' ) in html
+   assert CheckReport.text( 'checks.status.fixesNotMerged' ) not in html

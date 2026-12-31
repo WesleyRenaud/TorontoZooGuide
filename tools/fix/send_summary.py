@@ -22,6 +22,9 @@ class SendSummary():
    SMTP_PORT = 587
    EMAIL_ADDRESS = 'wesleyrenaud736@gmail.com'
    PASSWORD_VARIABLE = 'CHECK_EMAIL_PASSWORD'
+   SAVE_UNCHANGED = 'unchanged'
+   SAVE_MERGED = 'merged'
+   SAVE_NOT_MERGED = 'not-merged'
 
 
    @classmethod
@@ -43,6 +46,16 @@ class SendSummary():
          '--exit-code',
          type=int,
          help=AppStringProvider.format( 'checks.email.exitCode' ),
+      )
+      parser.add_argument(
+         '--defer-email',
+         action='store_true',
+         help=AppStringProvider.format( 'checks.email.deferEmail' ),
+      )
+      parser.add_argument(
+         '--save-result',
+         choices=( cls.SAVE_UNCHANGED, cls.SAVE_MERGED, cls.SAVE_NOT_MERGED ),
+         help=AppStringProvider.format( 'checks.email.saveResult' ),
       )
       parser.add_argument(
          '--html',
@@ -73,6 +86,11 @@ class SendSummary():
    @classmethod
    def write_preview( cls, body: str, exit_code: int, path: Path ) -> None:
       path.write_text( CheckEmailRenderer.render_html( body, exit_code ) )
+
+
+   @classmethod
+   def fixes_not_merged( cls, save_result: str | None ) -> bool:
+      return save_result == cls.SAVE_NOT_MERGED
 
 
    @classmethod
@@ -126,14 +144,30 @@ class SendSummary():
 
 
    @classmethod
-   def send_summary( cls, body: str, exit_code: int, password: str ) -> None:
+   def send_summary(
+         cls,
+         body: str,
+         exit_code: int,
+         password: str,
+         save_result: str | None = None ) -> None:
+      fixes_not_merged = cls.fixes_not_merged( save_result )
+      subject = CheckReportParser.subject_for( body, exit_code )
+      plain = body
+
+      if fixes_not_merged:
+         subject = f'{ subject } { AppStringProvider.format( "checks.status.fixesNotMerged" ) }'
+         plain = (
+            f'{ body.rstrip() }\n\n'
+            f'{ AppStringProvider.format( "checks.status.fixesNotMerged" ) }\n'
+         )
+
       message = EmailMessage()
-      message[ AppStringProvider.format( 'checks.email.header.subject' ) ] = CheckReportParser.subject_for( body, exit_code )
+      message[ AppStringProvider.format( 'checks.email.header.subject' ) ] = subject
       message[ AppStringProvider.format( 'checks.email.header.from' ) ] = cls.EMAIL_ADDRESS
       message[ AppStringProvider.format( 'checks.email.header.to' ) ] = cls.EMAIL_ADDRESS
-      message.set_content( body )
+      message.set_content( plain )
       embedded = CheckEmailRenderer.embed_local_images(
-         CheckEmailRenderer.render_html( body, exit_code )
+         CheckEmailRenderer.render_html( body, exit_code, fixes_not_merged )
       )
       message.add_alternative(
          embedded.html,
@@ -193,11 +227,35 @@ class SendSummary():
 
 
    @classmethod
+   def run_and_record( cls, args: argparse.Namespace ) -> int:
+      if args.output is None:
+         print(
+            AppStringProvider.format( 'checks.email.output' ),
+            file=sys.stderr,
+         )
+         return CheckExitCode.COULD_NOT_FINISH
+
+      body, exit_code = cls.run_check()
+
+      if exit_code == CheckExitCode.COULD_NOT_FINISH:
+         print( body, end='', file=sys.stderr )
+         return exit_code
+
+      cls.crash_unless_finished( body, exit_code )
+      args.output.write_text( body )
+      print( cls.summary_line( body ) )
+      return exit_code
+
+
+   @classmethod
    def main( cls ) -> int:
       args = cls.parse_args()
 
       if args.preview:
          return cls.preview( args )
+
+      if args.defer_email:
+         return cls.run_and_record( args )
 
       if args.output is None and args.exit_code is None:
          return cls.run_and_send()
@@ -231,7 +289,12 @@ class SendSummary():
          return CheckExitCode.COULD_NOT_FINISH
 
       try:
-         cls.send_summary( cls.message_body( args.output.read_text() ), args.exit_code, password )
+         cls.send_summary(
+            cls.message_body( args.output.read_text() ),
+            args.exit_code,
+            password,
+            args.save_result,
+         )
       except OSError as error:
          print( error, file=sys.stderr )
          return CheckExitCode.COULD_NOT_FINISH
