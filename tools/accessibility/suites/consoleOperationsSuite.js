@@ -214,15 +214,30 @@ export class ConsoleOperationsSuite {
 
    static async openMenuPanel(page, buttonSelector, panelSelector) {
       await page.locator(buttonSelector).click();
-      await page.waitForSelector(`${panelSelector}.active`);
+
+      return page.waitForSelector(`${panelSelector}.active`, {
+         timeout: AccessibilityConfig.PAGE_TIMEOUT_MS,
+      }).then(() => true, () => false);
+   }
+
+   static recordMissingOperationsPanel(results) {
+      results.checks += 1;
+      results.failures.push(
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.operationsPanelDidNotOpen, {
+            pageName: ConsoleOperationsSuite.PAGE_NAME,
+         })
+      );
    }
 
    static async checkSpeciesAutocomplete(page, baseUrl, results) {
-      await ConsoleOperationsSuite.openMenuPanel(
+      if (!(await ConsoleOperationsSuite.openMenuPanel(
          page,
          ConsoleOperationsSuite.OFF_DISPLAY_MENU_BUTTON_SELECTOR,
          ConsoleOperationsSuite.OFF_DISPLAY_PANEL_SELECTOR
-      );
+      ))) {
+         ConsoleOperationsSuite.recordMissingOperationsPanel(results);
+         return;
+      }
 
       const combobox = page.locator(ConsoleOperationsSuite.SPECIES_COMBOBOX_SELECTOR).first();
 
@@ -322,11 +337,14 @@ export class ConsoleOperationsSuite {
    }
 
    static async checkRecurringRowsAndTimePicker(page, results) {
-      await ConsoleOperationsSuite.openMenuPanel(
+      if (!(await ConsoleOperationsSuite.openMenuPanel(
          page,
          ConsoleOperationsSuite.GUARDIANS_TALK_SCHEDULE_MENU_BUTTON_SELECTOR,
          ConsoleOperationsSuite.GUARDIANS_TALK_SCHEDULE_PANEL_SELECTOR
-      );
+      ))) {
+         ConsoleOperationsSuite.recordMissingOperationsPanel(results);
+         return;
+      }
 
       const addRowBtn = page.locator(ConsoleOperationsSuite.ADD_SCHEDULE_ROW_BUTTON_SELECTOR).first();
 
@@ -401,11 +419,14 @@ export class ConsoleOperationsSuite {
    }
 
    static async checkDatePickerAndOverlapDialog(page, results) {
-      await ConsoleOperationsSuite.openMenuPanel(
+      if (!(await ConsoleOperationsSuite.openMenuPanel(
          page,
          ConsoleOperationsSuite.RESTAURANT_OPENING_SCHEDULE_MENU_BUTTON_SELECTOR,
          ConsoleOperationsSuite.RESTAURANT_OPENING_SCHEDULE_PANEL_SELECTOR
-      );
+      ))) {
+         ConsoleOperationsSuite.recordMissingOperationsPanel(results);
+         return;
+      }
       await page.locator(ConsoleOperationsSuite.RESTAURANT_SELECT_SELECTOR).waitFor({ state: 'visible' });
       await AxeAuditor.audit(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.restaurantOpeningScheduleForm, results);
 
