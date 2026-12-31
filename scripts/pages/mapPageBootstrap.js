@@ -157,6 +157,7 @@ export class MapPageBootstrap {
                readout: field.querySelector('.map-date-readout-when').textContent,
             };
 
+            const transportationRoute = MapPageBootstrap.getSelectedTransportationRoute();
             const updated = updater.updateMap(preset, dateStr, null);
             getSearch()?.refresh?.();
             void MapTopBarVisitPresenter.refresh(field, {
@@ -166,7 +167,7 @@ export class MapPageBootstrap {
             });
 
             if (await updated) {
-               shownVisit = { preset, dateStr };
+               shownVisit = { preset, dateStr, transportationRoute };
             }
             else if (previous) {
                MapControlsBinder.restoreShownVisit({
@@ -174,6 +175,7 @@ export class MapPageBootstrap {
                   mapDateInput: elements.mapDateInput,
                   mapDateField: field,
                   fp: mapControls.flatpickr,
+                  transportationRouteRadios: document.querySelectorAll('input[name="transportationRoute-zoomobile"]'),
                   ...previous,
                });
             }

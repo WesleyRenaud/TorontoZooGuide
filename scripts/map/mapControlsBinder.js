@@ -257,11 +257,17 @@ export class MapControlsBinder {
       mapDateInput,
       mapDateField,
       fp,
+      transportationRouteRadios,
       preset,
       dateStr,
       readout,
+      transportationRoute,
    }) {
       mapPreset.value = preset;
+
+      transportationRouteRadios.forEach((radio) => {
+         radio.checked = radio.value === transportationRoute;
+      });
 
       if (dateStr) {
          mapDateInput.value = dateStr;
