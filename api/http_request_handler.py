@@ -16,6 +16,49 @@ from .static.static_page_routes import StaticPageRoutes
 
 class HttpRequestHandler( JsonHandlerMixin, StaticFileHandlerMixin, BaseHTTPRequestHandler ):
    QUIET_HTTP_LOG_ENV = 'TZG_QUIET_HTTP_LOG'
+   protocol_version = 'HTTP/1.1'
+   timeout = 5
+   _unread_body_bytes = 0
+
+
+   def handle_one_request( self ) -> None:
+      self._unread_body_bytes = 0
+
+      try:
+         super().handle_one_request()
+      finally:
+         self._drain_unread_body()
+
+
+   def parse_request( self ) -> bool:
+      if not super().parse_request():
+         return False
+
+      self._unread_body_bytes = self._content_length_header()
+      return True
+
+
+   def _content_length_header( self ) -> int:
+      raw_length = self.headers.get( 'Content-Length' )
+
+      if raw_length is None:
+         return 0
+
+      return int( raw_length )
+
+
+   def _drain_unread_body( self ) -> None:
+      if self._unread_body_bytes <= 0:
+         return
+
+      self.rfile.read( self._unread_body_bytes )
+      self._unread_body_bytes = 0
+
+
+   def _read_json_body( self ) -> dict[ str, Any ]:
+      data = super()._read_json_body()
+      self._unread_body_bytes = 0
+      return data
 
 
    def log_message( self, format: str, *args: Any ) -> None:

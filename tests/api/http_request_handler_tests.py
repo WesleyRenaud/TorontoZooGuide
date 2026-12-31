@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+import http.client
+from http.server import BaseHTTPRequestHandler
+from io import BytesIO
+import threading
+
 from api_test_support.fake_handler import FakeHandler
 from api_test_support.fake_handler import HandlerError
 from api_test_support.fake_handler import SentFile
@@ -9,6 +14,9 @@ import pytest
 
 from api.app_string_provider import AppStringProvider
 import api.http_request_handler as server
+from api.http_request_handler import HttpRequestHandler
+from api.routes.post_route_registry import PostRouteRegistry
+from api.threaded_http_server import ThreadedHttpServer
 
 NOT_FOUND = 'Not Found'
 CLIENT_HOST = '127.0.0.1'
@@ -16,6 +24,128 @@ CLIENT_PORT = 12345
 LOG_FORMAT = 'hello %s'
 LOG_VALUE = 'world'
 LOG_LINE = 'hello world'
+HTTP_1_1 = 'HTTP/1.1'
+KEEP_ALIVE_TIMEOUT_SECONDS = 5
+STRINGS_PATH = '/scripts/strings.js'
+UNREAD_POST_PATH = '/unread-post-body'
+EMPTY_JSON_BODY = '{}'
+JSON_CONTENT_TYPE = 'application/json'
+CONTENT_LENGTH_HEADER = 'Content-Length'
+OK_PAYLOAD = { 'ok': True }
+
+
+def write_ok_json( handler: HttpRequestHandler ) -> None:
+   handler._write_json( OK_PAYLOAD )
+
+
+def Test_ProtocolVersion_TestHandlerClass_ExpectHttp11KeepAlive() -> None:
+   assert HttpRequestHandler.protocol_version == HTTP_1_1
+   assert HttpRequestHandler.timeout == KEEP_ALIVE_TIMEOUT_SECONDS
+
+
+def Test_ServeForever_TestRepeatedGets_ExpectReusesConnection(
+      request: pytest.FixtureRequest,
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   monkeypatch.setenv( HttpRequestHandler.QUIET_HTTP_LOG_ENV, '1' )
+   httpd = ThreadedHttpServer( ( '127.0.0.1', 0 ), HttpRequestHandler )
+   request.addfinalizer( httpd.server_close )
+   thread = threading.Thread( target=httpd.serve_forever, daemon=True )
+   thread.start()
+   request.addfinalizer( httpd.shutdown )
+
+   port = httpd.server_address[ 1 ]
+   connection = http.client.HTTPConnection( '127.0.0.1', port, timeout=5 )
+   request.addfinalizer( connection.close )
+
+   connection.request( 'GET', STRINGS_PATH )
+   first = connection.getresponse()
+   first_body = first.read()
+   first_socket = connection.sock
+
+   connection.request( 'GET', STRINGS_PATH )
+   second = connection.getresponse()
+   second_body = second.read()
+
+   assert first.status == 200
+   assert first.version == 11
+   assert first.getheader( 'Content-Length' ) == str( len( first_body ) )
+   assert second.status == 200
+   assert second_body == first_body
+   assert connection.sock is first_socket
+
+
+def Test_ServeForever_TestUnreadPostBody_ExpectNextRequestSucceeds(
+      request: pytest.FixtureRequest,
+      monkeypatch: pytest.MonkeyPatch,
+      stub_database_connection: None ) -> None:
+   monkeypatch.setenv( HttpRequestHandler.QUIET_HTTP_LOG_ENV, '1' )
+   monkeypatch.setitem( PostRouteRegistry.ROUTES, UNREAD_POST_PATH, write_ok_json )
+   httpd = ThreadedHttpServer( ( '127.0.0.1', 0 ), HttpRequestHandler )
+   request.addfinalizer( httpd.server_close )
+   thread = threading.Thread( target=httpd.serve_forever, daemon=True )
+   thread.start()
+   request.addfinalizer( httpd.shutdown )
+
+   port = httpd.server_address[ 1 ]
+   connection = http.client.HTTPConnection( '127.0.0.1', port, timeout=5 )
+   request.addfinalizer( connection.close )
+
+   connection.request(
+      'POST',
+      UNREAD_POST_PATH,
+      body=EMPTY_JSON_BODY,
+      headers={ 'Content-type': JSON_CONTENT_TYPE } )
+   first = connection.getresponse()
+   first_body = first.read()
+   first_socket = connection.sock
+
+   connection.request( 'GET', STRINGS_PATH )
+   second = connection.getresponse()
+   second_body = second.read()
+
+   assert first.status == 200
+   assert first_body
+   assert second.status == 200
+   assert second_body
+   assert connection.sock is first_socket
+
+
+def Test_ParseRequest_TestSuperFails_ExpectFalse(
+      monkeypatch: pytest.MonkeyPatch ) -> None:
+   monkeypatch.setattr(
+      BaseHTTPRequestHandler,
+      'parse_request',
+      lambda self: False )
+   handler = HttpRequestHandler.__new__( HttpRequestHandler )
+
+   assert handler.parse_request() is False
+
+
+def Test_ContentLengthHeader_TestPresent_ExpectParsedLength() -> None:
+   handler = HttpRequestHandler.__new__( HttpRequestHandler )
+   handler.headers = { CONTENT_LENGTH_HEADER: '2' }
+
+   assert handler._content_length_header() == 2
+
+
+def Test_DrainUnreadBody_TestLeftoverBytes_ExpectConsumed() -> None:
+   handler = HttpRequestHandler.__new__( HttpRequestHandler )
+   handler.rfile = BytesIO( b'{}GET' )
+   handler._unread_body_bytes = 2
+
+   handler._drain_unread_body()
+
+   assert handler._unread_body_bytes == 0
+   assert handler.rfile.read() == b'GET'
+
+
+def Test_ReadJsonBody_TestUnreadBody_ExpectClearsUnreadCount() -> None:
+   handler = make_handler( body={ 'temp': True } )
+   handler._unread_body_bytes = int( handler.headers[ CONTENT_LENGTH_HEADER ] )
+
+   assert handler._read_json_body() == { 'temp': True }
+   assert handler._unread_body_bytes == 0
+
 
 def Test_SendFile_TestExistingStaticPage_ExpectServesHtml() -> None:
    handler = FakeHandler( path='/map.html' )

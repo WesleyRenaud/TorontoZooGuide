@@ -17,7 +17,9 @@ class JsonHandlerMixin():
          self: JsonRequestHandler,
          payload: Any,
          status: int = 200 ) -> None:
+      body = json.dumps( payload ).encode( 'utf-8' )
       self.send_response( status )
       self.send_header( 'Content-type', 'application/json' )
+      self.send_header( 'Content-Length', str( len( body ) ) )
       self.end_headers()
-      self.wfile.write( json.dumps( payload ).encode( 'utf-8' ) )
+      self.wfile.write( body )
