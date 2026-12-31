@@ -61,28 +61,32 @@ class CheckEmailRenderer():
          cls,
          exit_code: int,
          error_count: int | None,
-         fixed_count: int ) -> StatusCopy:
+         fixed_count: int,
+         fixes_not_merged: bool = False ) -> StatusCopy:
       if exit_code == CheckExitCode.COULD_NOT_FINISH or error_count is None:
          raise RuntimeError
 
-      if error_count == 0 and fixed_count == 0:
-         return StatusCopy(
-            headline_color=ColorTokens.color( ColorToken.BRAND_PRIMARY ),
-            headline=AppStringProvider.format( 'checks.status.noneDetected' ),
-            summary=AppStringProvider.format( 'checks.status.websiteMatches' ),
-         )
+      if fixes_not_merged:
+         summary = AppStringProvider.format( 'checks.status.fixesNotMerged' )
+         headline_color = ColorTokens.color( ColorToken.DANGER )
+      elif error_count == 0:
+         summary = AppStringProvider.format( 'checks.status.websiteMatches' )
+         headline_color = ColorTokens.color( ColorToken.BRAND_PRIMARY )
+      else:
+         summary = AppStringProvider.format( 'checks.status.differ' )
+         headline_color = ColorTokens.color( ColorToken.DANGER )
 
-      if error_count == 0:
-         return StatusCopy(
-            headline_color=ColorTokens.color( ColorToken.BRAND_PRIMARY ),
-            headline=CheckReportParser.format_detected( fixed_count, fixed_count ),
-            summary=AppStringProvider.format( 'checks.status.websiteMatches' ),
-         )
+      if error_count == 0 and fixed_count == 0:
+         headline = AppStringProvider.format( 'checks.status.noneDetected' )
+      elif error_count == 0:
+         headline = CheckReportParser.format_detected( fixed_count, fixed_count )
+      else:
+         headline = CheckReportParser.format_detected( error_count + fixed_count, fixed_count )
 
       return StatusCopy(
-         headline_color=ColorTokens.color( ColorToken.DANGER ),
-         headline=CheckReportParser.format_detected( error_count + fixed_count, fixed_count ),
-         summary=AppStringProvider.format( 'checks.status.differ' ),
+         headline_color=headline_color,
+         headline=headline,
+         summary=summary,
       )
 
 
@@ -585,10 +589,19 @@ class CheckEmailRenderer():
 
 
    @classmethod
-   def render_html( cls, body: str, exit_code: int ) -> str:
+   def render_html(
+         cls,
+         body: str,
+         exit_code: int,
+         fixes_not_merged: bool = False ) -> str:
       report = CheckReportParser.parse_report( body )
       day = report.sections[ 0 ].day
-      status = cls.status_copy( exit_code, report.error_count, report.fixed_count )
+      status = cls.status_copy(
+         exit_code,
+         report.error_count,
+         report.fixed_count,
+         fixes_not_merged,
+      )
       date_line = cls.markup( 'date_line', day=cls.text( DateValues.format_display_weekday( day ) ) )
       sections = cls.cards( report )
       content = (

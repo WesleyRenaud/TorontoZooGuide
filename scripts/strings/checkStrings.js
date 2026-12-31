@@ -50,6 +50,7 @@ export class CheckStrings {
       earlyAdmission: 'early admission ',
       email: {
          couldNotFindOutput: 'Could not find the check output.',
+         deferEmail: 'Run the check and write its output without sending the email.',
          description: 'Fix differences the Toronto Zoo website check can correct, then email the summary.',
          exitCode: 'Exit code from the check. Required with --output.',
          header: {
@@ -63,6 +64,7 @@ export class CheckStrings {
          outputAndExitCode: 'Pass --output and --exit-code, or use --preview.',
          password: 'Set the CHECK_EMAIL_PASSWORD secret to a Gmail app password.',
          preview: 'Write the email and open it locally. Does not send mail.',
+         saveResult: 'Whether the database fixes were merged: unchanged, merged, or not-merged.',
          subtype: 'html',
       },
       endedUpdate: 'Ended the update.',
@@ -146,6 +148,7 @@ export class CheckStrings {
          detectedFixed: ', {count} fixed',
          differ: 'These checks differ from the website.',
          noneDetected: 'No errors were detected',
+         fixesNotMerged: 'The database fixes were not merged.',
          websiteMatches: 'The website and the app match.',
       },
       subject: {
