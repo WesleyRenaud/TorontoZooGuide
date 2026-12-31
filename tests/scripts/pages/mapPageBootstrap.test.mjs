@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { ExploreFilter } from '../../../scripts/search/exploreFilter.js';
+import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { MapControlsBinder } from '../../../scripts/map/mapControlsBinder.js';
 import { MapPageBootstrap } from '../../../scripts/pages/mapPageBootstrap.js';
 import { MapTopBarVisitPresenter } from '../../../scripts/map/mapTopBarVisitPresenter.js';
@@ -20,6 +22,31 @@ const SPECIFIC_DAY = Strings.map.presetIds.specificDay;
 const SUMMER = Strings.map.presetIds.summer;
 const VISIT_DATE = VisitDateValidator.isoDateString(2026, 6, 15);
 const VISIT_READOUT = `Mon, Jun 15 · ${ZooClockTimeHelper.displayString(9, 30)} - ${ZooClockTimeHelper.displayString(16, 30)}`;
+
+
+function _createFilter() {
+   const multiSelect = createDomNode('div', 'multi-select');
+   const button = createDomNode('button', 'multi-select-button');
+   const dropdown = createDomNode('div', 'multi-select-dropdown');
+   const chipContainer = createDomNode('div', 'selected-values');
+   const options = [
+      { value: ItemType.ANIMAL, label: Strings.site.nav.animals },
+      { value: ItemType.RESTAURANT, label: Strings.map.filterTypes.restaurant },
+   ];
+   const checkboxes = options.map(({ value, label }) => {
+      const labelEl = createDomNode('label');
+      labelEl.appendChild(document.createTextNode(label));
+      const checkbox = createDomNode('input');
+      checkbox.type = 'checkbox';
+      checkbox.value = value;
+      checkbox.checked = value === ItemType.ANIMAL;
+      labelEl.appendChild(checkbox);
+      dropdown.appendChild(labelEl);
+      return checkbox;
+   });
+   multiSelect.append(button, dropdown, chipContainer);
+   return { multiSelect, chipContainer, checkboxes };
+}
 
 
 function _setupControls() {
@@ -61,6 +88,20 @@ function _setupControls() {
          : originalQueryAll.call(document, selector)
    );
 
+   const filter = _createFilter();
+   const originalGetElementById = document.getElementById;
+   document.getElementById = (id) => (
+      id === ExploreFilter.TYPE_FILTER_ID ? filter.multiSelect : originalGetElementById.call(document, id)
+   );
+   let pendingFilterUpdate = null;
+   filter.updateFilter = null;
+   filter.explore = MapPageBootstrap.initMapExploreFilter({
+      onChange: () => {
+         pendingFilterUpdate = filter.updateFilter();
+      },
+      animalSearchResultsEl: createDomNode('div'),
+   });
+
    const updates = [];
    const originalInit = MapControlsBinder.initMapControls;
    const originalRefresh = MapTopBarVisitPresenter.refresh;
@@ -83,6 +124,7 @@ function _setupControls() {
    };
 
    const cleanup = deferCleanup(() => {
+      document.getElementById = originalGetElementById;
       document.querySelectorAll = originalQueryAll;
       MapControlsBinder.initMapControls = originalInit;
       MapTopBarVisitPresenter.refresh = originalRefresh;
@@ -97,6 +139,8 @@ function _setupControls() {
       updates,
       dateSets,
       transportationRouteRadios,
+      filter,
+      pendingFilterUpdate: () => pendingFilterUpdate,
       elements: {
          mapPreset,
          mapDateInput,
@@ -135,6 +179,8 @@ test('Test_InitMapPageControls_TestFailedSwitch_ExpectDropdownBackOnLoadedView',
    let loaded = true;
 
    MapPageBootstrap.initMapPageControls({
+      syncPinKeyVisibility: () => {},
+      explore: controls.filter.explore,
       elements: controls.elements,
       updater: {
          updateMap: async (preset, dateStr) => {
@@ -167,6 +213,8 @@ test('Test_InitMapPageControls_TestFailedFirstLoad_ExpectControlsUnchanged', asy
    using cleanup = controls.cleanup;
 
    MapPageBootstrap.initMapPageControls({
+      syncPinKeyVisibility: () => {},
+      explore: controls.filter.explore,
       elements: controls.elements,
       updater: {
          updateMap: async () => false,
@@ -188,6 +236,8 @@ test('Test_InitMapPageControls_TestFailedRouteChoice_ExpectShownRouteChoiceResto
    let loaded = true;
 
    MapPageBootstrap.initMapPageControls({
+      syncPinKeyVisibility: () => {},
+      explore: controls.filter.explore,
       elements: controls.elements,
       updater: {
          updateMap: async () => loaded,
@@ -239,6 +289,8 @@ test('Test_InitMapPageControls_TestFailedDisplayToggles_ExpectEachShownCheckboxR
          let loaded = true;
 
          MapPageBootstrap.initMapPageControls({
+      syncPinKeyVisibility: () => {},
+            explore: controls.filter.explore,
             elements: controls.elements,
             updater: {
                updateMap: async () => loaded,
@@ -267,4 +319,116 @@ test('Test_InitMapPageControls_TestFailedDisplayToggles_ExpectEachShownCheckboxR
          assert.equal(checkbox.checked, true);
       });
    }
+});
+
+
+test('Test_InitMapPageControls_TestFailedFilters_ExpectShownFiltersAndChipsRestored', async () => {
+   const controls = _setupControls();
+   using cleanup = controls.cleanup;
+   const [animals, restaurants] = controls.filter.checkboxes;
+   let loaded = true;
+
+   controls.filter.updateFilter = MapPageBootstrap.initMapPageControls({
+      syncPinKeyVisibility: () => {},
+      explore: controls.filter.explore,
+      elements: controls.elements,
+      updater: {
+         updateMap: async () => loaded,
+         refetchWithCurrentControls: async () => loaded,
+      },
+      getSearch: () => null,
+      earliestSelectableNoon: null,
+   });
+
+   const toggle = async (checkbox) => {
+      checkbox.checked = !checkbox.checked;
+      checkbox.dispatchEvent({ type: 'change' });
+      await controls.pendingFilterUpdate();
+   };
+   const selected = () => controls.filter.checkboxes
+      .filter((checkbox) => checkbox.checked)
+      .map((checkbox) => checkbox.value);
+   const chips = () => controls.filter.chipContainer.children.map((chip) => chip.textContent);
+
+   await controls.onUpdate(SPECIFIC_DAY, VISIT_DATE);
+
+   loaded = false;
+   await toggle(restaurants);
+   assert.deepEqual(selected(), [ItemType.ANIMAL]);
+   assert.deepEqual(chips(), [Strings.site.nav.animals]);
+
+   await toggle(animals);
+   assert.deepEqual(selected(), [ItemType.ANIMAL]);
+   assert.deepEqual(chips(), [Strings.site.nav.animals]);
+
+   loaded = true;
+   await toggle(restaurants);
+   assert.deepEqual(selected(), [ItemType.ANIMAL, ItemType.RESTAURANT]);
+   assert.deepEqual(chips(), [Strings.site.nav.animals, Strings.map.filterTypes.restaurant]);
+
+   loaded = false;
+   await toggle(restaurants);
+   assert.deepEqual(selected(), [ItemType.ANIMAL, ItemType.RESTAURANT]);
+   assert.deepEqual(chips(), [Strings.site.nav.animals, Strings.map.filterTypes.restaurant]);
+
+   await toggle(animals);
+   assert.deepEqual(selected(), [ItemType.ANIMAL, ItemType.RESTAURANT]);
+
+   controls.mapPreset.value = SUMMER;
+   await controls.onUpdate(SUMMER, VISIT_DATE);
+   assert.deepEqual(selected(), [ItemType.ANIMAL, ItemType.RESTAURANT]);
+   assert.deepEqual(chips(), [Strings.site.nav.animals, Strings.map.filterTypes.restaurant]);
+});
+
+
+test('Test_InitMapPageControls_TestFailedAnimalUntick_ExpectKeyAndSearchResultsKept', async () => {
+   const controls = _setupControls();
+   using cleanup = controls.cleanup;
+   const [animals] = controls.filter.checkboxes;
+   const pinKey = createDomNode('aside', 'map-pin-key');
+   const resultsEl = createDomNode('div', 'animal-search-results');
+   resultsEl.appendChild(createDomNode('div', 'animal-result', 'African Lion'));
+   let loaded = true;
+   const syncPinKeyVisibility = () => {
+      pinKey.hidden = !animals.checked;
+   };
+
+   controls.filter.updateFilter = MapPageBootstrap.initMapPageControls({
+      syncPinKeyVisibility,
+      explore: controls.filter.explore,
+      elements: {
+         ...controls.elements,
+         animalSearchResultsEl: resultsEl,
+      },
+      updater: {
+         updateMap: async () => loaded,
+         refetchWithCurrentControls: async () => loaded,
+      },
+      getSearch: () => null,
+      earliestSelectableNoon: null,
+   });
+
+   const toggleAnimals = async () => {
+      animals.checked = !animals.checked;
+      animals.dispatchEvent({ type: 'change' });
+      await controls.pendingFilterUpdate();
+   };
+
+   await controls.onUpdate(SPECIFIC_DAY, VISIT_DATE);
+   syncPinKeyVisibility();
+   assert.equal(animals.checked, true);
+   assert.equal(pinKey.hidden, false);
+   assert.equal(resultsEl.children.length, 1);
+
+   loaded = false;
+   await toggleAnimals();
+   assert.equal(animals.checked, true);
+   assert.equal(pinKey.hidden, false);
+   assert.equal(resultsEl.children.length, 1);
+
+   loaded = true;
+   await toggleAnimals();
+   assert.equal(animals.checked, false);
+   assert.equal(pinKey.hidden, true);
+   assert.equal(resultsEl.children.length, 0);
 });

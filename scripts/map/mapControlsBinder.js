@@ -79,12 +79,11 @@ export class MapControlsBinder {
             return;
          }
 
-         onUpdate(Strings.map.presetIds.specificDay, dateStr);
-         return;
+         return onUpdate(Strings.map.presetIds.specificDay, dateStr);
       }
 
       const anchorIso = MapControlsBinder.getCurrentDateStr(mapDateInput, fp) || null;
-      onUpdate(preset, anchorIso);
+      return onUpdate(preset, anchorIso);
    }
 
    static bindChangeListeners(inputs, onChange) {
@@ -263,6 +262,7 @@ export class MapControlsBinder {
       readout,
       transportationRoute,
       displayToggles,
+      filterSelection,
    }) {
       mapPreset.value = preset;
 
@@ -273,6 +273,11 @@ export class MapControlsBinder {
       for (const { checkbox, checked } of displayToggles) {
          checkbox.checked = checked;
       }
+
+      for (const { checkbox, checked } of filterSelection.checkboxes) {
+         checkbox.checked = checked;
+      }
+      filterSelection.restoreChips();
 
       if (dateStr) {
          mapDateInput.value = dateStr;

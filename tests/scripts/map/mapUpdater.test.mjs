@@ -46,9 +46,9 @@ function _createUpdaterDeps(overrides = {}) {
             ]),
          },
          restaurant: {
-            fetch: async () => {
-               throw new Error('fetch failed');
-            },
+            fetch: async () => SourceHelper.setSourceRows(store, 'restaurant', [
+               { name: STORED_PEAKS, type: 'restaurant' },
+            ]),
          },
       },
       markers: {
@@ -321,7 +321,7 @@ test('Test_CreateMapUpdater_TestUpdateMapLayers_ExpectRenderAndFocus', async () 
    assert.equal(dateContexts.length, Position.SECOND);
    assert.equal(closedSyncs.length, 1);
    assert.ok(pathClears.length >= 1);
-   assert.equal(routeHides.length, 0);
+   assert.ok(routeHides.length >= 1);
    assert.deepEqual(deps.rendered.at(Position.LAST), [
       { species: FETCHED_LION, type: 'animal' },
       { name: STORED_PEAKS, type: 'restaurant' },
@@ -1039,4 +1039,85 @@ test('Test_UpdateMap_TestSuccessfulSwitch_ExpectZoomobileRouteReplaced', async (
    setup.state.route = 'summer';
    assert.equal(await setup.updater.updateMap(Strings.map.presetIds.summer, null), true);
    assert.equal(setup.visibleRoute(), 'summer');
+});
+
+
+test('Test_UpdateMap_TestFailedFilterChange_ExpectMarkersKept', async () => {
+   let selectedTypes = [ItemType.ANIMAL];
+   let offline = false;
+   const deps = _createUpdaterDeps({
+      sources: {
+         animal: {
+            fetch: async () => {
+               if (offline) {
+                  throw new TypeError(FAILED_TO_FETCH);
+               }
+
+               return SourceHelper.setSourceRows(deps.store, 'animal', [
+                  { species: FETCHED_LION, type: 'animal' },
+               ]);
+            },
+         },
+         restaurant: {
+            fetch: async () => {
+               if (offline) {
+                  throw new TypeError(FAILED_TO_FETCH);
+               }
+
+               return SourceHelper.setSourceRows(deps.store, 'restaurant', [
+                  { name: STORED_PEAKS, type: 'restaurant' },
+               ]);
+            },
+         },
+      },
+      getSelectedTypes: () => selectedTypes,
+   });
+
+   const originalBuildDate = DateContext.buildMapDateContext;
+   const originalClosed = ClosedExhibitFragment.fetchClosedExhibits;
+   const originalSetClosed = ClosedExhibitFragment.setClosedExhibitOverlaysVisible;
+   const originalBuildLayer = LayerRequest.buildLayerRequest;
+   const originalClearPath = ItineraryPathFragment.clearItineraryPathOverlay;
+   const originalHideRoute = TransportationRouteFragment.hideTransportationRouteLayers;
+
+   DateContext.buildMapDateContext = async () => ({ month: 'JUN', day: 15, year: 2026 });
+   ClosedExhibitFragment.fetchClosedExhibits = async () => {
+      if (offline) {
+         throw new TypeError(FAILED_TO_FETCH);
+      }
+
+      return [];
+   };
+   ClosedExhibitFragment.setClosedExhibitOverlaysVisible = () => {};
+   LayerRequest.buildLayerRequest = (options) => ({
+      ctx: { transportationRoute: 'none' },
+      selectedTypes: options.selectedTypes,
+   });
+   ItineraryPathFragment.clearItineraryPathOverlay = () => {};
+   TransportationRouteFragment.hideTransportationRouteLayers = () => {};
+
+   using cleanup = deferCleanup(() => {
+      DateContext.buildMapDateContext = originalBuildDate;
+      ClosedExhibitFragment.fetchClosedExhibits = originalClosed;
+      ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSetClosed;
+      LayerRequest.buildLayerRequest = originalBuildLayer;
+      ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
+      TransportationRouteFragment.hideTransportationRouteLayers = originalHideRoute;
+   });
+
+   const updater = MapUpdater.createMapUpdater(deps);
+   assert.equal(await updater.updateMap('today', null), true);
+   const shown = deps.rendered.at(Position.LAST);
+   assert.deepEqual(shown, [{ species: FETCHED_LION, type: 'animal' }]);
+
+   offline = true;
+   selectedTypes = [];
+   assert.equal(await updater.refetchWithCurrentControls(null), false);
+   assert.equal(deps.rendered.length, 1);
+   assert.deepEqual(deps.rendered.at(Position.LAST), shown);
+
+   selectedTypes = [ItemType.ANIMAL, ItemType.RESTAURANT];
+   assert.equal(await updater.refetchWithCurrentControls(null), false);
+   assert.equal(deps.rendered.length, 1);
+   assert.deepEqual(deps.rendered.at(Position.LAST), shown);
 });

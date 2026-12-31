@@ -200,19 +200,12 @@ export class ExploreFilterBinder {
 
    static bindCheckboxEvents({
       checkboxes,
-      getSelectedTypes,
-      onAnimalsUnchecked,
       onChange,
       onSelectionChanged,
    } = {}) {
       checkboxes.forEach((checkbox) => {
          checkbox.addEventListener('change', () => {
             onSelectionChanged?.();
-
-            if (!getSelectedTypes().includes(ItemType.ANIMAL)) {
-               onAnimalsUnchecked?.();
-            }
-
             onChange?.();
          });
       });

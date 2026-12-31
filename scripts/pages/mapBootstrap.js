@@ -25,17 +25,20 @@ export class MapBootstrap {
       const pinKey = document.querySelector('.map-pin-key');
       const animalsCheckbox = document.querySelector('input[value="animal"]');
 
-      if (!pinKey || !animalsCheckbox) return;
+      if (!pinKey || !animalsCheckbox) {
+         return () => {};
+      }
 
       const syncPinKeyVisibility = () => {
          pinKey.hidden = !animalsCheckbox.checked;
       };
 
       syncPinKeyVisibility();
-      animalsCheckbox.addEventListener('change', syncPinKeyVisibility);
+
+      return syncPinKeyVisibility;
    }
 
-   static async initMapRuntime(elements) {
+   static async initMapRuntime(elements, syncPinKeyVisibility) {
       const svgReady = LoadInlineZooMapLoader.loadInlineZooMap();
       const transportationReady = TransportationRouteControlsController.initTransportationRouteControls(
          elements.transportationRoutesEl,
@@ -79,10 +82,9 @@ export class MapBootstrap {
       const { updater } = runtime;
       const getSearch = () => search;
 
+      let updateFilter = null;
       explore = MapPageBootstrap.initMapExploreFilter({
-         updater,
-         getSearch,
-         animalSearchResultsEl: elements.animalSearchResultsEl,
+         onChange: () => updateFilter(),
       });
 
       search = MapPageBootstrap.initMapSearch({
@@ -91,10 +93,12 @@ export class MapBootstrap {
          updater,
       });
 
-      MapPageBootstrap.initMapPageControls({
+      updateFilter = MapPageBootstrap.initMapPageControls({
          elements,
          updater,
          getSearch,
+         explore,
+         syncPinKeyVisibility,
          earliestSelectableNoon: earliestVisitNoon,
       });
 
@@ -108,7 +112,7 @@ export class MapBootstrap {
       PageNavigator.bind();
       ServiceWorkerRegistration.register();
       MapBootstrap.paintPinKey();
-      MapBootstrap.bindPinKeyVisibility();
+      const syncPinKeyVisibility = MapBootstrap.bindPinKeyVisibility();
 
       ExploreMenuCollapse.bind();
 
@@ -116,6 +120,6 @@ export class MapBootstrap {
 
       if (!MapPageBootstrap.hasRequiredMapPageElements(elements)) return;
 
-      await OfflineRecovery.runWithRetry(() => MapBootstrap.initMapRuntime(elements));
+      await OfflineRecovery.runWithRetry(() => MapBootstrap.initMapRuntime(elements, syncPinKeyVisibility));
    }
 }

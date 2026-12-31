@@ -440,19 +440,16 @@ test('Test_BindDropdownEvents_TestButtonToggleClose_ExpectExpandedFalse', () => 
 test('Test_BindCheckboxEvents_TestChange_ExpectCallbacks', () => {
    const checkbox = _createCheckbox(ItemType.ANIMAL, { checked: true });
    const changes = [];
-   const unchecked = [];
    const selectionChanged = [];
 
    ExploreFilterBinder.bindCheckboxEvents({
       checkboxes: [checkbox],
       getSelectedTypes: () => [],
-      onAnimalsUnchecked: () => unchecked.push(true),
       onChange: () => changes.push(true),
       onSelectionChanged: () => selectionChanged.push(true),
    });
    checkbox.listeners.change();
 
    assert.deepEqual(selectionChanged, [true]);
-   assert.deepEqual(unchecked, [true]);
    assert.deepEqual(changes, [true]);
 });
