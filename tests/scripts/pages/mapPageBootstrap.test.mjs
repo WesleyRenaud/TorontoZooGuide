@@ -36,6 +36,20 @@ function _setupControls() {
    mapPreset.value = SPECIFIC_DAY;
    mapDateInput.value = VISIT_DATE;
 
+   const displayToggles = {};
+   for (const name of [
+      'includeOffDisplayCheckbox',
+      'includeClosedRestaurantsCheckbox',
+      'includeClosedRestroomsCheckbox',
+      'includeClosedGiftShopsCheckbox',
+      'includeClosedAttractionsCheckbox',
+   ]) {
+      const checkbox = createDomNode('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = false;
+      displayToggles[name] = checkbox;
+   }
+
    const transportationRouteRadios = ['none', 'current', 'summer', 'winter'].map((value) => ({
       value,
       checked: value === 'none',
@@ -87,6 +101,7 @@ function _setupControls() {
          mapPreset,
          mapDateInput,
          mapDateField,
+         ...displayToggles,
       },
       onUpdate: (...args) => onUpdate(...args),
    };
@@ -205,5 +220,51 @@ test('Test_InitMapPageControls_TestFailedRouteChoice_ExpectShownRouteChoiceResto
       loaded = false;
       await choose(failed);
       assert.deepEqual(selected(), [shown]);
+   }
+});
+
+
+test('Test_InitMapPageControls_TestFailedDisplayToggles_ExpectEachShownCheckboxRestored', async (t) => {
+   for (const [name, label] of [
+      ['includeOffDisplayCheckbox', 'OffDisplay'],
+      ['includeClosedRestaurantsCheckbox', 'ClosedRestaurants'],
+      ['includeClosedRestroomsCheckbox', 'ClosedRestrooms'],
+      ['includeClosedGiftShopsCheckbox', 'ClosedGiftShops'],
+      ['includeClosedAttractionsCheckbox', 'ClosedAttractions'],
+   ]) {
+      await t.test(label, async () => {
+         const controls = _setupControls();
+         using cleanup = controls.cleanup;
+         const checkbox = controls.elements[name];
+         let loaded = true;
+
+         MapPageBootstrap.initMapPageControls({
+            elements: controls.elements,
+            updater: {
+               updateMap: async () => loaded,
+            },
+            getSearch: () => null,
+            earliestSelectableNoon: null,
+         });
+
+         const toggle = async () => {
+            checkbox.checked = !checkbox.checked;
+            await controls.onUpdate(SPECIFIC_DAY, VISIT_DATE);
+         };
+
+         await controls.onUpdate(SPECIFIC_DAY, VISIT_DATE);
+
+         loaded = false;
+         await toggle();
+         assert.equal(checkbox.checked, false);
+
+         loaded = true;
+         await toggle();
+         assert.equal(checkbox.checked, true);
+
+         loaded = false;
+         await toggle();
+         assert.equal(checkbox.checked, true);
+      });
    }
 });

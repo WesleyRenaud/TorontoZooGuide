@@ -139,6 +139,13 @@ export class MapPageBootstrap {
       earliestSelectableNoon,
    } = {}) {
       let shownVisit = null;
+      const displayToggleCheckboxes = [
+         elements.includeOffDisplayCheckbox,
+         elements.includeClosedRestaurantsCheckbox,
+         elements.includeClosedRestroomsCheckbox,
+         elements.includeClosedGiftShopsCheckbox,
+         elements.includeClosedAttractionsCheckbox,
+      ];
 
       const mapControls = MapControlsBinder.initMapControls({
          mapPreset: elements.mapPreset,
@@ -158,6 +165,10 @@ export class MapPageBootstrap {
             };
 
             const transportationRoute = MapPageBootstrap.getSelectedTransportationRoute();
+            const displayToggles = displayToggleCheckboxes.map((checkbox) => ({
+               checkbox,
+               checked: checkbox.checked,
+            }));
             const updated = updater.updateMap(preset, dateStr, null);
             getSearch()?.refresh?.();
             void MapTopBarVisitPresenter.refresh(field, {
@@ -167,7 +178,7 @@ export class MapPageBootstrap {
             });
 
             if (await updated) {
-               shownVisit = { preset, dateStr, transportationRoute };
+               shownVisit = { preset, dateStr, transportationRoute, displayToggles };
             }
             else if (previous) {
                MapControlsBinder.restoreShownVisit({
