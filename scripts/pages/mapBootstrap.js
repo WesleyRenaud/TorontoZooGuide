@@ -6,6 +6,8 @@ import { MapFactory } from '../map/mapFactory.js';
 import { MapViewControls } from '../map/mapViewControls.js';
 import { TransportationRouteControlsController } from '../map/transportationRouteControlsController.js';
 import { MapPageBootstrap } from './mapPageBootstrap.js';
+import { OfflineRecovery } from '../offline/offlineRecovery.js';
+import { ServiceWorkerRegistration } from '../offline/serviceWorkerRegistration.js';
 import { PageNavigator } from '../shared/pageNavigator.js';
 import { PointerFocusMarker } from '../shared/pointerFocusMarker.js';
 import { ExploreFragment } from '../updates/exploreFragment.js';
@@ -33,18 +35,7 @@ export class MapBootstrap {
       animalsCheckbox.addEventListener('change', syncPinKeyVisibility);
    }
 
-   static async initMapPage() {
-      PointerFocusMarker.bindTextInputs();
-      PageNavigator.bind();
-      MapBootstrap.paintPinKey();
-      MapBootstrap.bindPinKeyVisibility();
-
-      ExploreMenuCollapse.bind();
-
-      const elements = MapPageBootstrap.getMapPageElements();
-
-      if (!MapPageBootstrap.hasRequiredMapPageElements(elements)) return;
-
+   static async initMapRuntime(elements) {
       const svgReady = LoadInlineZooMapLoader.loadInlineZooMap();
       const transportationReady = TransportationRouteControlsController.initTransportationRouteControls(
          elements.transportationRoutesEl,
@@ -99,5 +90,21 @@ export class MapBootstrap {
       MapPageBootstrap.initMapDeepLinkFocus(updater);
 
       MapPageBootstrap.triggerInitialMapUpdate(elements.mapPreset);
+   }
+
+   static async initMapPage() {
+      PointerFocusMarker.bindTextInputs();
+      PageNavigator.bind();
+      ServiceWorkerRegistration.register();
+      MapBootstrap.paintPinKey();
+      MapBootstrap.bindPinKeyVisibility();
+
+      ExploreMenuCollapse.bind();
+
+      const elements = MapPageBootstrap.getMapPageElements();
+
+      if (!MapPageBootstrap.hasRequiredMapPageElements(elements)) return;
+
+      await OfflineRecovery.runWithRetry(() => MapBootstrap.initMapRuntime(elements));
    }
 }

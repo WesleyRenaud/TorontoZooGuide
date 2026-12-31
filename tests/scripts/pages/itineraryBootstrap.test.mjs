@@ -8,6 +8,7 @@ import { WheelBlocker } from '../../../scripts/itinerary/wizard/wheelBlocker.js'
 import { SpeciesFragment } from '../../../scripts/overlays/speciesFragment.js';
 import { ItineraryBootstrap } from '../../../scripts/pages/itineraryBootstrap.js';
 import { ItineraryPageBootstrap } from '../../../scripts/pages/itineraryPageBootstrap.js';
+import { OfflineRecovery } from '../../../scripts/offline/offlineRecovery.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks({
@@ -73,4 +74,35 @@ test('Test_InitItineraryPage_TestMountPresent_ExpectEmptyLiveRegionInBody', (t) 
    assert.equal(liveRegion.textContent, '');
    assert.equal(liveRegion.getAttribute('role'), 'status');
    assert.equal(liveRegion.getAttribute('aria-live'), 'polite');
+});
+
+
+test('Test_InitItineraryPageContent_TestInitialRefreshFailsThenReconnects_ExpectRetries', async (t) => {
+   const originalInitMap = ItineraryPageBootstrap.initEmbeddedItineraryMap;
+   let attempts = 0;
+   let completed = false;
+
+   ItineraryPageBootstrap.initEmbeddedItineraryMap = async () => {};
+
+   t.after(() => {
+      ItineraryPageBootstrap.initEmbeddedItineraryMap = originalInitMap;
+      OfflineRecovery.retryPending();
+   });
+
+   const result = await ItineraryPageBootstrap.initItineraryPageContent(async () => {
+      attempts += 1;
+      if (attempts === 1) {
+         throw new TypeError('Failed to fetch');
+      }
+      completed = true;
+   });
+
+   assert.equal(attempts, 1);
+   assert.equal(completed, false);
+
+   OfflineRecovery.retryPending();
+   await Promise.resolve();
+
+   assert.equal(attempts, 2);
+   assert.equal(completed, true);
 });

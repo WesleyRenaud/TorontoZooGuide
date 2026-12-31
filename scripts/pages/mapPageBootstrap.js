@@ -4,6 +4,7 @@ import { DateContext } from '../map/dateContext.js';
 import { ExploreMenuCollapse } from '../map/exploreMenuCollapse.js';
 import { MapControlsBinder } from '../map/mapControlsBinder.js';
 import { MapTopBarVisitPresenter } from '../map/mapTopBarVisitPresenter.js';
+import { OfflineRecovery } from '../offline/offlineRecovery.js';
 import { ExploreFilter } from '../search/exploreFilter.js';
 import { SearchController } from '../search/searchController.js';
 import { ResultsStatus } from '../shared/resultsStatus.js';
@@ -174,6 +175,9 @@ export class MapPageBootstrap {
                   mapDateField: field,
                   ...previous,
                });
+            }
+            else {
+               OfflineRecovery.retryWhenOnline(() => MapPageBootstrap.triggerInitialMapUpdate(elements.mapPreset));
             }
          },
       });

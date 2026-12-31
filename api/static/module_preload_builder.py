@@ -42,7 +42,7 @@ class ModulePreloadBuilder():
          indent = ''
 
       links = '\n'.join(
-         f'{ indent }<link rel="modulepreload" href="{ url }">'
+         cls._preload_tag( indent, url )
          for url in urls
       )
 
@@ -87,18 +87,29 @@ class ModulePreloadBuilder():
 
          seen.add( file_path )
 
+         if not file_path.endswith( '.js' ):
+            continue
+
          with open( file_path, encoding='utf-8' ) as handle:
             source = handle.read()
 
          for match in cls.IMPORT_RE.finditer( source ):
             imported = os.path.normpath( os.path.join( os.path.dirname( file_path ), match.group( 1 ) ) )
 
-            if not imported.endswith( '.js' ):
+            if not os.path.splitext( imported )[ 1 ]:
                imported = f'{ imported }.js'
 
             pending.append( imported )
 
       return sorted( seen )
+
+
+   @classmethod
+   def _preload_tag( cls, indent: str, url: str ) -> str:
+      if url.endswith( '.json' ):
+         return f'{ indent }<link rel="preload" as="fetch" href="{ url }" crossorigin>'
+
+      return f'{ indent }<link rel="modulepreload" href="{ url }">'
 
 
    @classmethod

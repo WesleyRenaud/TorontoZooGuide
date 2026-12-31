@@ -4,6 +4,7 @@ import test from 'node:test';
 import { MapControlsBinder } from '../../../scripts/map/mapControlsBinder.js';
 import { MapPageBootstrap } from '../../../scripts/pages/mapPageBootstrap.js';
 import { MapTopBarVisitPresenter } from '../../../scripts/map/mapTopBarVisitPresenter.js';
+import { OfflineRecovery } from '../../../scripts/offline/offlineRecovery.js';
 import { ResultsStatus } from '../../../scripts/shared/resultsStatus.js';
 import { Strings } from '../../../scripts/strings.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
@@ -53,6 +54,7 @@ function _setupControls() {
    const cleanup = deferCleanup(() => {
       MapControlsBinder.initMapControls = originalInit;
       MapTopBarVisitPresenter.refresh = originalRefresh;
+      OfflineRecovery.retryPending();
    });
 
    return {

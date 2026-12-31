@@ -1,3 +1,5 @@
+import { ServiceWorkerRegistration } from '../offline/serviceWorkerRegistration.js';
+import { ConnectionStatus } from '../shared/connectionStatus.js';
 import { Strings } from '../strings.js';
 
 export class InlineZooMapLoader {
@@ -39,10 +41,12 @@ export class InlineZooMapLoader {
                   throw new Error(Strings.map.loadSvgFailed(response.status));
                }
 
+               ServiceWorkerRegistration.warmAsset(InlineZooMapLoader.ZOO_MAP_SVG_URL);
                return response.text();
             })
             .catch((error) => {
                InlineZooMapLoader.cachedSvgTextPromise = null;
+               ConnectionStatus.reportFailure();
                throw error;
             });
       }
