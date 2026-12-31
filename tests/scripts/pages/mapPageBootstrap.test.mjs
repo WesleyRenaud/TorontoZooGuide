@@ -36,6 +36,17 @@ function _setupControls() {
    mapPreset.value = SPECIFIC_DAY;
    mapDateInput.value = VISIT_DATE;
 
+   const transportationRouteRadios = ['none', 'current', 'summer', 'winter'].map((value) => ({
+      value,
+      checked: value === 'none',
+   }));
+   const originalQueryAll = document.querySelectorAll;
+   document.querySelectorAll = (selector) => (
+      selector === 'input[name="transportationRoute-zoomobile"]'
+         ? transportationRouteRadios
+         : originalQueryAll.call(document, selector)
+   );
+
    const updates = [];
    const originalInit = MapControlsBinder.initMapControls;
    const originalRefresh = MapTopBarVisitPresenter.refresh;
@@ -58,6 +69,7 @@ function _setupControls() {
    };
 
    const cleanup = deferCleanup(() => {
+      document.querySelectorAll = originalQueryAll;
       MapControlsBinder.initMapControls = originalInit;
       MapTopBarVisitPresenter.refresh = originalRefresh;
       OfflineRecovery.retryPending();
@@ -70,6 +82,7 @@ function _setupControls() {
       readout,
       updates,
       dateSets,
+      transportationRouteRadios,
       elements: {
          mapPreset,
          mapDateInput,
@@ -151,4 +164,46 @@ test('Test_InitMapPageControls_TestFailedFirstLoad_ExpectControlsUnchanged', asy
    await controls.onUpdate(SUMMER, VISIT_DATE);
 
    assert.equal(controls.mapPreset.value, SUMMER);
+});
+
+
+test('Test_InitMapPageControls_TestFailedRouteChoice_ExpectShownRouteChoiceRestored', async () => {
+   const controls = _setupControls();
+   using cleanup = controls.cleanup;
+   let loaded = true;
+
+   MapPageBootstrap.initMapPageControls({
+      elements: controls.elements,
+      updater: {
+         updateMap: async () => loaded,
+      },
+      getSearch: () => null,
+      earliestSelectableNoon: null,
+   });
+
+   const choose = async (choice) => {
+      controls.transportationRouteRadios.forEach((radio) => {
+         radio.checked = radio.value === choice;
+      });
+      await controls.onUpdate(SPECIFIC_DAY, VISIT_DATE);
+   };
+   const selected = () => controls.transportationRouteRadios
+      .filter((radio) => radio.checked)
+      .map((radio) => radio.value);
+
+   await controls.onUpdate(SPECIFIC_DAY, VISIT_DATE);
+
+   for (const [shown, failed] of [
+      ['current', 'none'],
+      ['none', 'current'],
+      ['summer', 'winter'],
+   ]) {
+      loaded = true;
+      await choose(shown);
+      assert.deepEqual(selected(), [shown]);
+
+      loaded = false;
+      await choose(failed);
+      assert.deepEqual(selected(), [shown]);
+   }
 });
