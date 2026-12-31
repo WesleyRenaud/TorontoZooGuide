@@ -5,6 +5,7 @@ export class ConnectionStatus {
    static announcement = null;
    static timer = null;
    static announcementTimer = null;
+   static heldUntilSuccess = false;
 
    static reportFailure() {
       if (!ConnectionStatus.element) {
@@ -42,11 +43,29 @@ export class ConnectionStatus {
       }, 100);
 
       clearTimeout(ConnectionStatus.timer);
-      ConnectionStatus.timer = setTimeout(ConnectionStatus.hide, 6000);
+
+      if (!ConnectionStatus.heldUntilSuccess) {
+         ConnectionStatus.timer = setTimeout(ConnectionStatus.hide, 6000);
+      }
+   }
+
+   static holdUntilSuccess() {
+      ConnectionStatus.heldUntilSuccess = true;
+
+      if (ConnectionStatus.element && !ConnectionStatus.element.matches(':popover-open')) {
+         ConnectionStatus.reportFailure();
+      }
+
+      clearTimeout(ConnectionStatus.timer);
+   }
+
+   static releaseAfterSuccess() {
+      ConnectionStatus.heldUntilSuccess = false;
+      ConnectionStatus.hide();
    }
 
    static hide() {
-      if (!ConnectionStatus.element) {
+      if (!ConnectionStatus.element || ConnectionStatus.heldUntilSuccess) {
          return;
       }
 

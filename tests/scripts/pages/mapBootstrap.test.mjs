@@ -1,16 +1,24 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { VisitDateResolver } from '../../../scripts/itinerary/visitDateResolver.js';
 import { LikelihoodColors } from '../../../scripts/likelihood/likelihoodColors.js';
 import { MapBootstrap } from '../../../scripts/pages/mapBootstrap.js';
 import { MapPageBootstrap } from '../../../scripts/pages/mapPageBootstrap.js';
 import { OfflineRecovery } from '../../../scripts/offline/offlineRecovery.js';
 import { ServiceWorkerRegistration } from '../../../scripts/offline/serviceWorkerRegistration.js';
+import { ExploreFragment } from '../../../scripts/updates/exploreFragment.js';
 import { PageNavigator } from '../../../scripts/shared/pageNavigator.js';
 import { PointerFocusMarker } from '../../../scripts/shared/pointerFocusMarker.js';
 import { ExploreMenuCollapse } from '../../../scripts/map/exploreMenuCollapse.js';
+import { LoadInlineZooMapLoader } from '../../../scripts/map/loadInlineZooMapLoader.js';
+import { MapFactory } from '../../../scripts/map/mapFactory.js';
+import { MapViewControls } from '../../../scripts/map/mapViewControls.js';
+import { TransportationRouteControlsController } from '../../../scripts/map/transportationRouteControlsController.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
+
+const FAILED_TO_FETCH = 'Failed to fetch';
 
 installDomTestHooks();
 
@@ -118,7 +126,7 @@ test('Test_InitMapPage_TestInitialLoadFailsThenReconnects_ExpectCompletesInit', 
    MapBootstrap.initMapRuntime = async () => {
       attempts += 1;
       if (attempts === 1) {
-         throw new TypeError('Failed to fetch');
+         throw new TypeError(FAILED_TO_FETCH);
       }
       initialized = true;
    };
@@ -144,4 +152,72 @@ test('Test_InitMapPage_TestInitialLoadFailsThenReconnects_ExpectCompletesInit', 
 
    assert.equal(attempts, 2);
    assert.equal(initialized, true);
+});
+
+
+test('Test_InitMapRuntime_TestTransportationRoutesFail_ExpectPageInitializedAndRoutesRetried', async (t) => {
+   const originalLoadSvg = LoadInlineZooMapLoader.loadInlineZooMap;
+   const originalInitRoutes = TransportationRouteControlsController.initTransportationRouteControls;
+   const originalEarliest = VisitDateResolver.resolveEarliestSelectableVisitDateNoon;
+   const originalCreateUpdates = ExploreFragment.createExploreUpdates;
+   const originalCreateRuntime = MapFactory.createMapRuntime;
+   const originalBindControls = MapViewControls.bind;
+   const originalInitFilter = MapPageBootstrap.initMapExploreFilter;
+   const originalInitSearch = MapPageBootstrap.initMapSearch;
+   const originalInitControls = MapPageBootstrap.initMapPageControls;
+   const originalInitDeepLink = MapPageBootstrap.initMapDeepLinkFocus;
+   const originalTrigger = MapPageBootstrap.triggerInitialMapUpdate;
+
+   const calls = [];
+   let routesOffline = true;
+   const originalWindow = globalThis.window;
+   globalThis.window = { location: { search: '' }, addEventListener() {}, removeEventListener() {} };
+
+   LoadInlineZooMapLoader.loadInlineZooMap = async () => {};
+   TransportationRouteControlsController.initTransportationRouteControls = async () => {
+      calls.push('routes');
+      if (routesOffline) {
+         throw new TypeError(FAILED_TO_FETCH);
+      }
+   };
+   VisitDateResolver.resolveEarliestSelectableVisitDateNoon = async () => null;
+   ExploreFragment.createExploreUpdates = () => ({});
+   MapFactory.createMapRuntime = () => {
+      calls.push('runtime');
+      return { updater: {}, panzoom: {} };
+   };
+   MapViewControls.bind = () => {};
+   MapPageBootstrap.initMapExploreFilter = () => ({ buildSearchIncludeFlags: () => ({}) });
+   MapPageBootstrap.initMapSearch = () => ({});
+   MapPageBootstrap.initMapPageControls = () => calls.push('controls');
+   MapPageBootstrap.initMapDeepLinkFocus = () => calls.push('deepLink');
+   MapPageBootstrap.triggerInitialMapUpdate = () => calls.push('initialUpdate');
+
+   t.after(() => {
+      LoadInlineZooMapLoader.loadInlineZooMap = originalLoadSvg;
+      TransportationRouteControlsController.initTransportationRouteControls = originalInitRoutes;
+      VisitDateResolver.resolveEarliestSelectableVisitDateNoon = originalEarliest;
+      ExploreFragment.createExploreUpdates = originalCreateUpdates;
+      MapFactory.createMapRuntime = originalCreateRuntime;
+      MapViewControls.bind = originalBindControls;
+      MapPageBootstrap.initMapExploreFilter = originalInitFilter;
+      MapPageBootstrap.initMapSearch = originalInitSearch;
+      MapPageBootstrap.initMapPageControls = originalInitControls;
+      MapPageBootstrap.initMapDeepLinkFocus = originalInitDeepLink;
+      MapPageBootstrap.triggerInitialMapUpdate = originalTrigger;
+      globalThis.window = originalWindow;
+      OfflineRecovery.retryPending();
+   });
+
+   await MapBootstrap.initMapRuntime({ transportationRoutesEl: {}, mapPreset: {} });
+
+   assert.deepEqual(calls, ['routes', 'runtime', 'controls', 'deepLink', 'initialUpdate']);
+
+   routesOffline = false;
+   OfflineRecovery.retryPending();
+   await Promise.resolve();
+   await Promise.resolve();
+
+   assert.deepEqual(calls.slice(-1), ['routes']);
+   assert.equal(calls.filter((call) => call === 'runtime').length, 1);
 });

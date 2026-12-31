@@ -183,3 +183,44 @@ test('Test_Hide_TestNoFailure_ExpectNoOp', () => {
 
    assert.equal(ConnectionStatus.element, null);
 });
+
+
+test('Test_HoldUntilSuccess_TestFailedFirstMapLoad_ExpectToastStaysUntilRelease', () => {
+   _installPage();
+
+   ConnectionStatus.reportFailure();
+   ConnectionStatus.holdUntilSuccess();
+   mock.timers.tick(6000);
+
+   assert.equal(ConnectionStatus.element.open, true);
+
+   ConnectionStatus.hide();
+   assert.equal(ConnectionStatus.element.open, true);
+
+   ConnectionStatus.reportFailure();
+   mock.timers.tick(6000);
+   assert.equal(ConnectionStatus.element.open, true);
+
+   ConnectionStatus.releaseAfterSuccess();
+   assert.equal(ConnectionStatus.element.open, false);
+
+   ConnectionStatus.reportFailure();
+   mock.timers.tick(6000);
+   assert.equal(ConnectionStatus.element.open, false);
+});
+
+
+test('Test_HoldUntilSuccess_TestToastAlreadyHidden_ExpectToastShownAgain', () => {
+   _installPage();
+
+   ConnectionStatus.reportFailure();
+   ConnectionStatus.hide();
+   assert.equal(ConnectionStatus.element.open, false);
+
+   ConnectionStatus.holdUntilSuccess();
+   mock.timers.tick(6000);
+   assert.equal(ConnectionStatus.element.open, true);
+
+   ConnectionStatus.releaseAfterSuccess();
+   assert.equal(ConnectionStatus.element.open, false);
+});

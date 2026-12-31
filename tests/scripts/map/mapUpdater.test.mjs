@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { TestPlaces } from '../helpers/testPlaces.mjs';
+import { ConnectionStatus } from '../../../scripts/shared/connectionStatus.js';
 import { ClosedExhibitFragment } from '../../../scripts/map/closedExhibitFragment.js';
 import { DateContext } from '../../../scripts/map/dateContext.js';
 import { FocusRequest } from '../../../scripts/map/focusRequest.js';
@@ -560,4 +561,131 @@ test('Test_UpdateMap_TestLayerFetchFailsOnFirstLoad_ExpectFailure', async () => 
    const updater = MapUpdater.createMapUpdater(deps);
 
    assert.equal(await updater.updateMap(Strings.map.presetIds.specificDay, VisitDateValidator.isoDateString(2026, 6, 15)), false);
+});
+
+
+test('Test_FocusFromDeepLink_TestFirstLoadFailsThenSucceeds_ExpectFocusAppliedOnSuccess', async () => {
+   let offline = true;
+   const deps = _createUpdaterDeps({
+      sources: {
+         animal: {
+            fetch: async () => {
+               if (offline) {
+                  throw new TypeError(FAILED_TO_FETCH);
+               }
+
+               return [{ species: FETCHED_LION, type: 'animal' }];
+            },
+         },
+      },
+      getSelectedTypes: () => ['animal'],
+   });
+   const focusCalls = [];
+
+   const originalBuildDate = DateContext.buildMapDateContext;
+   const originalClosed = ClosedExhibitFragment.syncClosedExhibitOverlays;
+   const originalBuildLayer = LayerRequest.buildLayerRequest;
+   const originalClearPath = ItineraryPathFragment.clearItineraryPathOverlay;
+   const originalSchedule = FocusRequest.scheduleFocusRequest;
+
+   DateContext.buildMapDateContext = async (preset, dateStr) => ({ preset, dateStr });
+   ClosedExhibitFragment.syncClosedExhibitOverlays = async () => [];
+   LayerRequest.buildLayerRequest = (options) => ({
+      ctx: options.dateCtx,
+      selectedTypes: options.selectedTypes,
+   });
+   ItineraryPathFragment.clearItineraryPathOverlay = () => {};
+   FocusRequest.scheduleFocusRequest = (focus, request) => focusCalls.push(request);
+
+   using cleanup = deferCleanup(() => {
+      DateContext.buildMapDateContext = originalBuildDate;
+      ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
+      LayerRequest.buildLayerRequest = originalBuildLayer;
+      ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
+      FocusRequest.scheduleFocusRequest = originalSchedule;
+   });
+
+   const updater = MapUpdater.createMapUpdater(deps);
+   const specificDay = Strings.map.presetIds.specificDay;
+   const visitDate = VisitDateValidator.isoDateString(2026, 6, 15);
+
+   updater.focusFromDeepLink({ species: FETCHED_LION });
+   assert.equal(await updater.updateMap(specificDay, visitDate), false);
+   const failedLoadFocusCalls = focusCalls.length;
+
+   offline = false;
+   assert.equal(await updater.updateMap(specificDay, visitDate), true);
+   assert.deepEqual(focusCalls.slice(failedLoadFocusCalls), [{
+      type: ItemType.ANIMAL,
+      row: {
+         type: ItemType.ANIMAL,
+         species: FETCHED_LION,
+         exhibit: null,
+      },
+   }]);
+
+   const loadedFocusCalls = focusCalls.length;
+   await updater.updateMap(specificDay, visitDate);
+   assert.deepEqual(focusCalls.slice(loadedFocusCalls).filter((request) => request), []);
+});
+
+
+test('Test_UpdateMap_TestFirstLoadFailsThenSucceeds_ExpectToastHeldUntilSuccess', async () => {
+   let offline = true;
+   const deps = _createUpdaterDeps({
+      sources: {
+         animal: {
+            fetch: async () => {
+               if (offline) {
+                  throw new TypeError(FAILED_TO_FETCH);
+               }
+
+               return [{ species: FETCHED_LION, type: 'animal' }];
+            },
+         },
+      },
+      getSelectedTypes: () => ['animal'],
+   });
+   const calls = [];
+
+   const originalBuildDate = DateContext.buildMapDateContext;
+   const originalClosed = ClosedExhibitFragment.syncClosedExhibitOverlays;
+   const originalBuildLayer = LayerRequest.buildLayerRequest;
+   const originalClearPath = ItineraryPathFragment.clearItineraryPathOverlay;
+   const originalHold = ConnectionStatus.holdUntilSuccess;
+   const originalRelease = ConnectionStatus.releaseAfterSuccess;
+
+   DateContext.buildMapDateContext = async (preset, dateStr) => ({ preset, dateStr });
+   ClosedExhibitFragment.syncClosedExhibitOverlays = async () => [];
+   LayerRequest.buildLayerRequest = (options) => ({
+      ctx: options.dateCtx,
+      selectedTypes: options.selectedTypes,
+   });
+   ItineraryPathFragment.clearItineraryPathOverlay = () => {};
+   ConnectionStatus.holdUntilSuccess = () => calls.push('hold');
+   ConnectionStatus.releaseAfterSuccess = () => calls.push('release');
+
+   using cleanup = deferCleanup(() => {
+      DateContext.buildMapDateContext = originalBuildDate;
+      ClosedExhibitFragment.syncClosedExhibitOverlays = originalClosed;
+      LayerRequest.buildLayerRequest = originalBuildLayer;
+      ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
+      ConnectionStatus.holdUntilSuccess = originalHold;
+      ConnectionStatus.releaseAfterSuccess = originalRelease;
+   });
+
+   const updater = MapUpdater.createMapUpdater(deps);
+   const specificDay = Strings.map.presetIds.specificDay;
+   const visitDate = VisitDateValidator.isoDateString(2026, 6, 15);
+
+   assert.equal(await updater.updateMap(specificDay, visitDate), false);
+   assert.deepEqual(calls, ['hold']);
+
+   offline = false;
+   assert.equal(await updater.updateMap(specificDay, visitDate), true);
+   assert.deepEqual(calls, ['hold', 'release']);
+
+   offline = true;
+   assert.equal(await updater.updateMap(Strings.map.presetIds.summer, visitDate), false);
+   assert.deepEqual(calls, ['hold', 'release']);
 });
