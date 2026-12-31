@@ -6,6 +6,7 @@ import { ItineraryPathModel } from '../itinerary/itineraryPathModel.js';
 import { ItineraryPathFragment } from './itineraryPathFragment.js';
 import { LayerRequest } from './layerRequest.js';
 import { ConnectionStatus } from '../shared/connectionStatus.js';
+import { ItemType } from '../shared/enums/itemType.js';
 import { SourceHelper } from './sourceHelper.js';
 import { TransportationRouteFragment } from './transportationRouteFragment.js';
 import { TransportationRouteSourceFactory } from './transportationRouteSourceFactory.js';
@@ -50,11 +51,6 @@ export class MapUpdater {
          markers.render([]);
          ItineraryPathFragment.clearItineraryPathOverlay();
          TransportationRouteFragment.hideTransportationRouteLayers();
-      }
-
-      function clearTransportationRouteSelection(storeRef) {
-         TransportationRouteFragment.hideTransportationRouteLayers();
-         TransportationRouteSourceFactory.clearTransportationRouteRows(storeRef);
       }
 
       function resolvePendingUpdateOptions(options) {
@@ -205,7 +201,7 @@ export class MapUpdater {
          ItineraryPathFragment.clearItineraryPathOverlay();
 
          if (ctx.transportationRoute === 'none') {
-            clearTransportationRouteSelection(store);
+            TransportationRouteSourceFactory.clearTransportationRouteRows(store);
          }
 
          const fetchedTypes = selectedTypes.length === 0
@@ -215,6 +211,13 @@ export class MapUpdater {
          if (!layerLoadFailed) {
             shownClosedExhibits = closedExhibits;
             ClosedExhibitFragment.setClosedExhibitOverlaysVisible(shownClosedExhibits);
+
+            if (ctx.transportationRoute === 'none') {
+               TransportationRouteFragment.hideTransportationRouteLayers();
+            }
+            else if (fetchedTypes.includes(ItemType.TRANSPORTATION_ROUTE)) {
+               TransportationRouteFragment.showTransportationRouteLayer(store.transportationRouteLayer);
+            }
          }
 
          if (selectedTypes.length === 0) {

@@ -16,6 +16,7 @@ import { SourceHelper } from '../../../scripts/map/sourceHelper.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { TransportationRouteFragment } from '../../../scripts/map/transportationRouteFragment.js';
+import { TransportationRouteProvider } from '../../../scripts/map/transportationRouteProvider.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 
@@ -147,6 +148,94 @@ function _setupClosedExhibitUpdater() {
 }
 
 
+function _setupRouteUpdater() {
+   const state = {
+      route: 'winter',
+      offline: false,
+      layersFail: false,
+   };
+   let visibleRoute = null;
+   const store = {
+      byType: {
+         [ItemType.ANIMAL]: [],
+         [ItemType.TRANSPORTATION_STATION]: [],
+         [ItemType.TRANSPORTATION_ROUTE]: [],
+      },
+   };
+   const originalBuildDate = DateContext.buildMapDateContext;
+   const originalBuildLayer = LayerRequest.buildLayerRequest;
+   const originalClearPath = ItineraryPathFragment.clearItineraryPathOverlay;
+   const originalHideRoute = TransportationRouteFragment.hideTransportationRouteLayers;
+   const originalShowRoute = TransportationRouteFragment.showTransportationRouteLayer;
+   const originalClosed = ClosedExhibitFragment.fetchClosedExhibits;
+   const originalSetClosed = ClosedExhibitFragment.setClosedExhibitOverlaysVisible;
+
+   DateContext.buildMapDateContext = async (preset, dateStr) => ({ preset, dateStr });
+   LayerRequest.buildLayerRequest = (options) => ({
+      ctx: {
+         ...options.dateCtx,
+         transportationRoute: options.transportationRoute,
+      },
+      selectedTypes: options.selectedTypes,
+   });
+   ItineraryPathFragment.clearItineraryPathOverlay = () => {};
+   ClosedExhibitFragment.fetchClosedExhibits = async () => [];
+   ClosedExhibitFragment.setClosedExhibitOverlaysVisible = () => {};
+   TransportationRouteFragment.hideTransportationRouteLayers = () => {
+      visibleRoute = null;
+   };
+   TransportationRouteFragment.showTransportationRouteLayer = (route) => {
+      visibleRoute = route;
+   };
+
+   const routeSource = TransportationRouteProvider.createTransportationRouteSource(store, {
+      fetchTransportationRoute: async () => {
+         if (state.offline) {
+            throw new TypeError(FAILED_TO_FETCH);
+         }
+
+         return {
+            route: state.route,
+            transportationStations: [],
+         };
+      },
+   });
+
+   const updater = MapUpdater.createMapUpdater(_createUpdaterDeps({
+      store,
+      sources: {
+         [ItemType.TRANSPORTATION_ROUTE]: routeSource,
+         [ItemType.ANIMAL]: {
+            fetch: async () => {
+               if (state.offline || state.layersFail) {
+                  throw new TypeError(FAILED_TO_FETCH);
+               }
+
+               return [];
+            },
+         },
+      },
+      getTransportationRoute: () => 'current',
+      getSelectedTypes: () => [ItemType.ANIMAL, ItemType.TRANSPORTATION_ROUTE],
+   }));
+
+   return {
+      state,
+      updater,
+      visibleRoute: () => visibleRoute,
+      cleanup: () => {
+         DateContext.buildMapDateContext = originalBuildDate;
+         LayerRequest.buildLayerRequest = originalBuildLayer;
+         ItineraryPathFragment.clearItineraryPathOverlay = originalClearPath;
+         TransportationRouteFragment.hideTransportationRouteLayers = originalHideRoute;
+         TransportationRouteFragment.showTransportationRouteLayer = originalShowRoute;
+         ClosedExhibitFragment.fetchClosedExhibits = originalClosed;
+         ClosedExhibitFragment.setClosedExhibitOverlaysVisible = originalSetClosed;
+      },
+   };
+}
+
+
 test('Test_BuildUniqueTypes_TestDuplicates_ExpectUnique', () => {
    const animal = ItemType.ANIMAL;
    const restaurant = ItemType.RESTAURANT;
@@ -232,7 +321,7 @@ test('Test_CreateMapUpdater_TestUpdateMapLayers_ExpectRenderAndFocus', async () 
    assert.equal(dateContexts.length, Position.SECOND);
    assert.equal(closedSyncs.length, 1);
    assert.ok(pathClears.length >= 1);
-   assert.ok(routeHides.length >= 1);
+   assert.equal(routeHides.length, 0);
    assert.deepEqual(deps.rendered.at(Position.LAST), [
       { species: FETCHED_LION, type: 'animal' },
       { name: STORED_PEAKS, type: 'restaurant' },
@@ -910,4 +999,44 @@ test('Test_UpdateMap_TestFirstLoadClosedExhibitsFail_ExpectToastAndDeepLinkHeldU
    assert.deepEqual(toastCalls, ['hold', 'release']);
    assert.deepEqual(focusCalls, [FETCHED_LION]);
    assert.deepEqual(setup.visible(), [CLOSED_AFRICAN_RAINFOREST]);
+});
+
+
+test('Test_UpdateMap_TestOfflinePresetSwitch_ExpectZoomobileRouteKept', async () => {
+   const setup = _setupRouteUpdater();
+   using cleanup = deferCleanup(setup.cleanup);
+
+   assert.equal(await setup.updater.updateMap(Strings.map.presetIds.specificDay, VisitDateValidator.isoDateString(2026, 12, 31)), true);
+   assert.equal(setup.visibleRoute(), 'winter');
+
+   setup.state.offline = true;
+   assert.equal(await setup.updater.updateMap(Strings.map.presetIds.summer, null), false);
+   assert.equal(setup.visibleRoute(), 'winter');
+});
+
+
+test('Test_UpdateMap_TestLayerFailsAfterRouteLoads_ExpectZoomobileRouteKept', async () => {
+   const setup = _setupRouteUpdater();
+   using cleanup = deferCleanup(setup.cleanup);
+
+   await setup.updater.updateMap(Strings.map.presetIds.specificDay, VisitDateValidator.isoDateString(2026, 12, 31));
+   assert.equal(setup.visibleRoute(), 'winter');
+
+   setup.state.route = 'summer';
+   setup.state.layersFail = true;
+   assert.equal(await setup.updater.updateMap(Strings.map.presetIds.summer, null), false);
+   assert.equal(setup.visibleRoute(), 'winter');
+});
+
+
+test('Test_UpdateMap_TestSuccessfulSwitch_ExpectZoomobileRouteReplaced', async () => {
+   const setup = _setupRouteUpdater();
+   using cleanup = deferCleanup(setup.cleanup);
+
+   await setup.updater.updateMap(Strings.map.presetIds.specificDay, VisitDateValidator.isoDateString(2026, 12, 31));
+   assert.equal(setup.visibleRoute(), 'winter');
+
+   setup.state.route = 'summer';
+   assert.equal(await setup.updater.updateMap(Strings.map.presetIds.summer, null), true);
+   assert.equal(setup.visibleRoute(), 'summer');
 });

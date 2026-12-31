@@ -7,15 +7,12 @@ export class TransportationRouteProvider {
       store,
       {
          fetchTransportationRoute,
-         hideRouteLayers,
-         showRouteLayer,
       } = {}
    ) {
       return TransportationRouteSourceFactory.createNoCacheSource(async (ctx) => {
-         hideRouteLayers?.();
-
          if (ctx.transportationRoute === 'none') {
             TransportationRouteSourceFactory.clearTransportationRouteRows(store);
+            store.transportationRouteLayer = null;
             return [];
          }
 
@@ -27,7 +24,7 @@ export class TransportationRouteProvider {
             transportationStationsToInclude: ctx.transportationStationsToInclude,
          }));
 
-         showRouteLayer?.(route);
+         store.transportationRouteLayer = route;
 
          const stations = TransportationRouteSourceFactory.normalizeTransportationStations(transportationStations);
          SourceHelper.setSourceRows(store, ItemType.TRANSPORTATION_STATION, stations);

@@ -5,7 +5,6 @@ import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { MapClient } from '../../../scripts/api/mapClient.js';
 import { MapDataSourceFactory } from '../../../scripts/map/mapDataSourceFactory.js';
 import { SourceHelper } from '../../../scripts/map/sourceHelper.js';
-import { TransportationRouteFragment } from '../../../scripts/map/transportationRouteFragment.js';
 import { TransportationRouteProvider } from '../../../scripts/map/transportationRouteProvider.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
@@ -260,14 +259,6 @@ test('Test_CreateDataSources_TestStore_ExpectAllKeysAndWiring', async () => {
    assert.equal(
       routeCalls.at(Position.FIRST).options.fetchTransportationRoute,
       MapClient.getTransportationRoute
-   );
-   assert.equal(
-      routeCalls.at(Position.FIRST).options.hideRouteLayers,
-      TransportationRouteFragment.hideTransportationRouteLayers
-   );
-   assert.equal(
-      routeCalls.at(Position.FIRST).options.showRouteLayer,
-      TransportationRouteFragment.showTransportationRouteLayer
    );
    assert.equal(
       staticCalls.find((call) => call.type === ItemType.PAVILION).fetchRows,

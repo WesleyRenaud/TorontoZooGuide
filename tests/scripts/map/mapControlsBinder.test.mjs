@@ -8,6 +8,7 @@ import { Strings } from '../../../scripts/strings.js';
 import { VisitDateAdapter } from '../../../scripts/visitDates/visitDateAdapter.js';
 import { VisitDateValidator } from '../../../scripts/visitDates/visitDateValidator.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
+import { createDomNode } from '../helpers/domNodeMock.mjs';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
@@ -840,4 +841,36 @@ test('Test_InitMapControls_TestDateKeydown_ExpectOpenKeysOpenPicker', () => {
    assert.equal(pointerOpenState, false);
    assert.equal(hiddenDateKey.prevented, false);
    assert.equal(opens.length, 4);
+});
+
+
+test('Test_RestoreShownVisit_TestFailedDate_ExpectPickerRestoredWithoutChange', () => {
+   const mapPreset = createDomNode('select');
+   const mapDateInput = createDomNode('input');
+   const mapDateField = createDomNode('div', 'map-date-field');
+   const readout = createDomNode('span', 'map-date-readout-when');
+   mapPreset.value = Strings.map.presetIds.summer;
+   mapDateInput.value = VisitDateValidator.isoDateString(2027, 1, 4);
+   mapDateInput.style = {};
+   mapDateField.querySelector = (selector) => (
+      selector === '.map-date-readout-when' ? readout : createDomNode('span', 'map-date-readout')
+   );
+   const calls = [];
+   const fp = {
+      setDate: (dateStr, triggerChange) => calls.push([dateStr, triggerChange]),
+   };
+   const shownDate = VisitDateValidator.isoDateString(2026, 12, 31);
+
+   MapControlsBinder.restoreShownVisit({
+      mapPreset,
+      mapDateInput,
+      mapDateField,
+      fp,
+      preset: Strings.map.presetIds.specificDay,
+      dateStr: shownDate,
+      readout: 'Thu, Dec 31',
+   });
+
+   assert.equal(mapDateInput.value, shownDate);
+   assert.deepEqual(calls, [[VisitDateValidator.parseLocalDate(shownDate), false]]);
 });

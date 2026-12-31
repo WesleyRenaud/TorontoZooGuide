@@ -21,7 +21,6 @@ function _createStore() {
 
 test('Test_CreateTransportationRouteSource_TestSelectedRoute_ExpectStationsStored', async () => {
    const store = _createStore();
-   const shownRoutes = [];
    const month = 'JUN';
    const day = 15;
    const transportationRoute = 'summer';
@@ -41,15 +40,13 @@ test('Test_CreateTransportationRouteSource_TestSelectedRoute_ExpectStationsStore
             transportationStations: [{ name: mainStationName }],
          };
       },
-      hideRouteLayers: () => {},
-      showRouteLayer: (route) => shownRoutes.push(route),
    });
    const rows = await source.fetch(payload);
 
    assert.deepEqual(rows, [stationRow]);
    assert.deepEqual(store.byType[ItemType.TRANSPORTATION_STATION], [stationRow]);
    assert.deepEqual(store.byType[ItemType.TRANSPORTATION_ROUTE], [stationRow]);
-   assert.deepEqual(shownRoutes, [transportationRoute]);
+   assert.equal(store.transportationRouteLayer, transportationRoute);
 });
 
 
@@ -62,8 +59,6 @@ test('Test_CreateTransportationRouteSource_TestNoRoute_ExpectStationsCleared', a
       fetchTransportationRoute: async () => {
          throw new Error('Route should not be fetched');
       },
-      hideRouteLayers: () => {},
-      showRouteLayer: () => {},
    });
    const rows = await source.fetch({ transportationRoute: 'none' });
 
