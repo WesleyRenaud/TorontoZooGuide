@@ -97,6 +97,7 @@ export class SearchQueryRunner {
             SearchResultsRenderer.renderSearchResults(resultsEl, SearchBuilder.flattenSearchRows(response), onFocusRow);
          } catch (error) {
             if (requestTracker.isCurrentRequest(requestId)) {
+               SearchQueryRunner.clearSearchResults(resultsEl);
                onError(error);
             }
          }
