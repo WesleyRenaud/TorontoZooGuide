@@ -76,6 +76,7 @@ export class LayerRequest {
          ctx: {
             month: dateCtx.month,
             day: dateCtx.day,
+            year: dateCtx.year,
             dayOfWeek: dateCtx.dayOfWeek ?? 1,
             temp: dateCtx.temp ?? null,
             includeOffDisplayAnimals,

@@ -212,6 +212,7 @@ test('Test_BuildLayerRequest_TestFocusedRow_ExpectIncludes', () => {
    const dateCtx = {
       month: 'JUN',
       day: 15,
+      year: 2026,
       dayOfWeek: 1,
       temp: 22,
    };
