@@ -12,23 +12,13 @@ export class ClosedExhibitFragment {
       });
    }
 
-   static async syncClosedExhibitOverlays(sources, ctx) {
+   static async fetchClosedExhibits(sources, ctx) {
       const src = sources.closedExhibit;
 
       if (!src?.fetch) {
-         ClosedExhibitFragment.setClosedExhibitOverlaysVisible([]);
          return [];
       }
 
-      try {
-         const rows = await src.fetch(ctx);
-         const closedExhibits = ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys(rows);
-
-         ClosedExhibitFragment.setClosedExhibitOverlaysVisible(closedExhibits);
-         return closedExhibits;
-      } catch {
-         ClosedExhibitFragment.setClosedExhibitOverlaysVisible([]);
-         return [];
-      }
+      return ClosedExhibitOverlayHelper.normalizeClosedExhibitKeys(await src.fetch(ctx));
    }
 }

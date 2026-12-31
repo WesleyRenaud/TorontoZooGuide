@@ -35,6 +35,7 @@ export class MapUpdater {
       let layerLoadFailed = false;
       let shownRequest = null;
       let deferredDeepLinkFocus = null;
+      let shownClosedExhibits = [];
 
       function rememberLastMapRequest(preset, dateStr) {
          lastPreset = preset;
@@ -196,11 +197,24 @@ export class MapUpdater {
             selectedTypes,
          } = buildRequestedLayers(dateCtx, options);
 
-         await ClosedExhibitFragment.syncClosedExhibitOverlays(sources, ctx);
+         const closedExhibits = await ClosedExhibitFragment.fetchClosedExhibits(sources, ctx)
+            .catch(() => {
+               layerLoadFailed = true;
+               return shownClosedExhibits;
+            });
          ItineraryPathFragment.clearItineraryPathOverlay();
 
          if (ctx.transportationRoute === 'none') {
             clearTransportationRouteSelection(store);
+         }
+
+         const fetchedTypes = selectedTypes.length === 0
+            ? []
+            : await fetchSelectedLayers(selectedTypes, ctx);
+
+         if (!layerLoadFailed) {
+            shownClosedExhibits = closedExhibits;
+            ClosedExhibitFragment.setClosedExhibitOverlaysVisible(shownClosedExhibits);
          }
 
          if (selectedTypes.length === 0) {
@@ -208,7 +222,6 @@ export class MapUpdater {
             return;
          }
 
-         const fetchedTypes = await fetchSelectedLayers(selectedTypes, ctx);
          markers.render(combineLayerRows(fetchedTypes));
          focusIfRequested(options);
       }
