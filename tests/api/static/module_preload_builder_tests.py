@@ -105,3 +105,18 @@ def Test_UrlsForEntry_TestChangedFile_ExpectRebuilds( tmp_path: Path ) -> None:
 
    assert first == second
    assert first is not second
+
+
+def Test_Inject_TestJsonImport_ExpectPreloadsAsFetch( tmp_path: Path ) -> None:
+   entry = tmp_path / 'entry.js'
+   data = tmp_path / 'data.json'
+   page = tmp_path / 'page.html'
+   entry.write_text( 'import data from "./data.json" with { type: "json" }\n', encoding='utf-8' )
+   data.write_text( '{ "ok": true }\n', encoding='utf-8' )
+   html = '<script type="module" src="./entry.js"></script>'
+   ModulePreloadBuilder.graphs.clear()
+
+   injected = ModulePreloadBuilder.inject( html, str( page ) )
+
+   assert 'rel="preload" as="fetch"' in injected
+   assert 'data.json' in injected

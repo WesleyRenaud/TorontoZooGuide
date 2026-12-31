@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { InlineZooMapLoader } from '../../../scripts/map/inlineZooMapLoader.js';
+import { ConnectionStatus } from '../../../scripts/shared/connectionStatus.js';
 import { Position } from '../../../scripts/shared/enums/position.js';
 import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
@@ -107,10 +108,15 @@ test('Test_MountInlineSvg_TestMount_ExpectInnerHtmlAndSvg', async () => {
 });
 
 
-test('Test_FetchZooMapSvgText_TestFailedResponse_ExpectClearsCacheAndThrows', async () => {
+test('Test_FetchZooMapSvgText_TestFailedResponse_ExpectClearsCacheReportsFailureAndThrows', async () => {
    const originalFetch = globalThis.fetch;
    const originalCache = InlineZooMapLoader.cachedSvgTextPromise;
+   const originalReportFailure = ConnectionStatus.reportFailure;
+   let failureCount = 0;
    InlineZooMapLoader.cachedSvgTextPromise = null;
+   ConnectionStatus.reportFailure = () => {
+      failureCount += 1;
+   };
    globalThis.fetch = async () => ({
       ok: false,
       status: 500,
@@ -120,9 +126,11 @@ test('Test_FetchZooMapSvgText_TestFailedResponse_ExpectClearsCacheAndThrows', as
    using cleanup = deferCleanup(() => {
       globalThis.fetch = originalFetch;
       InlineZooMapLoader.cachedSvgTextPromise = originalCache;
+      ConnectionStatus.reportFailure = originalReportFailure;
    });
 
    await assert.rejects(() => InlineZooMapLoader.fetchZooMapSvgText());
 
    assert.equal(InlineZooMapLoader.cachedSvgTextPromise, null);
+   assert.equal(failureCount, 1);
 });

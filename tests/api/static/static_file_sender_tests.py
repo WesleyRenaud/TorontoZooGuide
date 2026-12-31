@@ -11,6 +11,7 @@ from api_test_support.fake_handler import SentHeader
 
 from api.shared.enums.position import Position
 from api.static.static_file_sender import StaticFileSender
+from api.static.static_page_routes import StaticPageRoutes
 
 DOCTYPE_HTML_HTML_HTML = '<!DOCTYPE html><html></html>'
 
@@ -174,3 +175,26 @@ def Test_Send_TestUnknownFileType_ExpectOctetStream( tmp_path: Path ) -> None:
    assert handler.statuses == [ 200 ]
    assert SentHeader( 'Content-type', 'application/octet-stream' ) in handler.sent_headers
    assert handler.wfile.getvalue() == b'hello'
+
+
+def Test_CacheControl_TestServiceWorker_ExpectRevalidates() -> None:
+   cache_control = StaticFileSender.cache_control(
+      './scripts/offline/serviceWorker.js',
+      'application/javascript' )
+
+   assert cache_control == StaticFileSender.HTML_CACHE_CONTROL
+
+
+def Test_ServeServiceWorker_TestRoute_ExpectServesScript() -> None:
+   handler = FakeHandler()
+   handler._send_file = lambda filepath, content_type=None: StaticFileSender.send(
+      handler,
+      filepath,
+      content_type )
+
+   StaticPageRoutes.PAGE_ROUTES[ '/service-worker.js' ]( handler )
+
+   assert handler.statuses == [ 200 ]
+   assert SentHeader( 'Content-type', 'application/javascript' ) in handler.sent_headers
+   assert SentHeader( 'Cache-Control', StaticFileSender.HTML_CACHE_CONTROL ) in handler.sent_headers
+   assert b'export class ServiceWorker' in handler.wfile.getvalue()

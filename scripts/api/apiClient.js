@@ -1,4 +1,5 @@
 import { ApiClientHelper } from './apiClientHelper.js';
+import { OfflineRecovery } from '../offline/offlineRecovery.js';
 import { ConnectionStatus } from '../shared/connectionStatus.js';
 
 export class ApiClient {
@@ -20,6 +21,7 @@ export class ApiClient {
       }
 
       ConnectionStatus.hide();
+      OfflineRecovery.retryPending();
 
       return payload;
    }

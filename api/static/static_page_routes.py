@@ -15,6 +15,11 @@ class StaticPageRoutes():
 
 
    @staticmethod
+   def serve_service_worker( handler: StaticRequestHandler ) -> None:
+      handler._send_file( './scripts/offline/serviceWorker.js', 'application/javascript' )
+
+
+   @staticmethod
    def serve_project_path( handler: StaticRequestHandler ) -> None:
       handler._send_file( '.' + handler.path )
 
@@ -24,6 +29,7 @@ class StaticPageRoutes():
       '/animals.html': lambda handler: StaticPageRoutes.serve_page( handler, './pages/animals.html' ),
       '/itinerary.html': lambda handler: StaticPageRoutes.serve_page( handler, './pages/itinerary.html' ),
       '/console-operations.html': lambda handler: StaticPageRoutes.serve_page( handler, './pages/console-operations.html' ),
+      '/service-worker.js': lambda handler: StaticPageRoutes.serve_service_worker( handler ),
    }
 
    PREFIX_ROUTES: ClassVar[ dict[ str, GetRouteHandler ] ] = {

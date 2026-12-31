@@ -3,6 +3,12 @@ import test from 'node:test';
 
 import { LikelihoodColors } from '../../../scripts/likelihood/likelihoodColors.js';
 import { MapBootstrap } from '../../../scripts/pages/mapBootstrap.js';
+import { MapPageBootstrap } from '../../../scripts/pages/mapPageBootstrap.js';
+import { OfflineRecovery } from '../../../scripts/offline/offlineRecovery.js';
+import { ServiceWorkerRegistration } from '../../../scripts/offline/serviceWorkerRegistration.js';
+import { PageNavigator } from '../../../scripts/shared/pageNavigator.js';
+import { PointerFocusMarker } from '../../../scripts/shared/pointerFocusMarker.js';
+import { ExploreMenuCollapse } from '../../../scripts/map/exploreMenuCollapse.js';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 
@@ -88,4 +94,54 @@ test('Test_BindPinKeyVisibility_TestMissingAnimalsCheckbox_ExpectPinKeyShown', (
    MapBootstrap.bindPinKeyVisibility();
 
    assert.equal(pinKey.hidden, false);
+});
+
+
+test('Test_InitMapPage_TestInitialLoadFailsThenReconnects_ExpectCompletesInit', async (t) => {
+   const originalBindText = PointerFocusMarker.bindTextInputs;
+   const originalBindNav = PageNavigator.bind;
+   const originalRegister = ServiceWorkerRegistration.register;
+   const originalBindExplore = ExploreMenuCollapse.bind;
+   const originalGetElements = MapPageBootstrap.getMapPageElements;
+   const originalHasElements = MapPageBootstrap.hasRequiredMapPageElements;
+   const originalInitRuntime = MapBootstrap.initMapRuntime;
+
+   let attempts = 0;
+   let initialized = false;
+
+   PointerFocusMarker.bindTextInputs = () => {};
+   PageNavigator.bind = () => {};
+   ServiceWorkerRegistration.register = () => {};
+   ExploreMenuCollapse.bind = () => {};
+   MapPageBootstrap.getMapPageElements = () => ({ mapPreset: {} });
+   MapPageBootstrap.hasRequiredMapPageElements = () => true;
+   MapBootstrap.initMapRuntime = async () => {
+      attempts += 1;
+      if (attempts === 1) {
+         throw new TypeError('Failed to fetch');
+      }
+      initialized = true;
+   };
+
+   t.after(() => {
+      PointerFocusMarker.bindTextInputs = originalBindText;
+      PageNavigator.bind = originalBindNav;
+      ServiceWorkerRegistration.register = originalRegister;
+      ExploreMenuCollapse.bind = originalBindExplore;
+      MapPageBootstrap.getMapPageElements = originalGetElements;
+      MapPageBootstrap.hasRequiredMapPageElements = originalHasElements;
+      MapBootstrap.initMapRuntime = originalInitRuntime;
+      OfflineRecovery.retryPending();
+   });
+
+   await MapBootstrap.initMapPage();
+
+   assert.equal(attempts, 1);
+   assert.equal(initialized, false);
+
+   OfflineRecovery.retryPending();
+   await Promise.resolve();
+
+   assert.equal(attempts, 2);
+   assert.equal(initialized, true);
 });

@@ -8,6 +8,7 @@ import { ValidationFragment } from '../itinerary/wizard/validationFragment.js';
 import { WizardController } from '../itinerary/wizard/wizardController.js';
 import { WizardStepConfigs } from '../itinerary/wizard/wizardStepConfigs.js';
 import { LoadInlineZooMapLoader } from '../map/loadInlineZooMapLoader.js';
+import { OfflineRecovery } from '../offline/offlineRecovery.js';
 
 export class ItineraryPageBootstrap {
    static lastShownValidationSignature = null;
@@ -141,16 +142,23 @@ export class ItineraryPageBootstrap {
       }
    }
 
-   static async initItineraryPageContent(refreshPanel) {
+   static async loadItineraryPageContent(refreshPanel) {
       const mapReady = ItineraryPageBootstrap.initEmbeddedItineraryMap();
 
       try {
          await refreshPanel({ openBuilderWhenEmpty: true });
       } catch (err) {
-         document.querySelector('.itinerary-empty').remove();
+         const emptyEl = document.querySelector('.itinerary-empty');
+         if (emptyEl) {
+            emptyEl.remove();
+         }
          throw err;
       } finally {
          await mapReady;
       }
+   }
+
+   static async initItineraryPageContent(refreshPanel) {
+      return OfflineRecovery.runWithRetry(() => ItineraryPageBootstrap.loadItineraryPageContent(refreshPanel));
    }
 }

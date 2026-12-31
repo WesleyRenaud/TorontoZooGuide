@@ -84,7 +84,7 @@ class StaticFileSender():
 
    @classmethod
    def cache_control( cls, filepath: str, content_type: str ) -> str:
-      if content_type == 'text/html' or filepath.endswith( '.html' ):
+      if content_type == 'text/html' or filepath.endswith( '.html' ) or filepath.endswith( 'serviceWorker.js' ):
          return cls.HTML_CACHE_CONTROL
 
       return cls.STATIC_CACHE_CONTROL
