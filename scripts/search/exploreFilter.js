@@ -32,7 +32,6 @@ export class ExploreFilter {
 
    static initExploreTypeFilter({
       onChange,
-      onAnimalsUnchecked,
       multiSelect = document.getElementById(ExploreFilter.TYPE_FILTER_ID),
       getTransportationRoute = ExploreFilterBinder.getSelectedTransportationRoute,
    } = {}) {
@@ -64,14 +63,21 @@ export class ExploreFilter {
 
       ExploreFilterBinder.bindCheckboxEvents({
          checkboxes,
-         getSelectedTypes: state.getSelectedTypes,
-         onAnimalsUnchecked,
          onChange,
          onSelectionChanged: updateSelectedChips,
       });
 
       updateSelectedChips();
 
-      return state;
+      return {
+         ...state,
+         captureSelection: () => ({
+            checkboxes: checkboxes.map((checkbox) => ({
+               checkbox,
+               checked: checkbox.checked,
+            })),
+            restoreChips: updateSelectedChips,
+         }),
+      };
    }
 }

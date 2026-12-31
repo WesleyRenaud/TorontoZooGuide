@@ -220,6 +220,10 @@ export class MapUpdater {
             }
          }
 
+         if (layerLoadFailed) {
+            return;
+         }
+
          if (selectedTypes.length === 0) {
             clearRenderedMarkers();
             return;

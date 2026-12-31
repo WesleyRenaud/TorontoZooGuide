@@ -80,15 +80,15 @@ test('Test_BindPinKeyVisibility_TestAnimalsUnchecked_ExpectPinKeyHidden', () => 
 test('Test_BindPinKeyVisibility_TestAnimalsToggled_ExpectPinKeyFollowsCheckbox', () => {
    const { pinKey, animalsCheckbox } = _appendPinKeyFixture({ animalsChecked: true });
 
-   MapBootstrap.bindPinKeyVisibility();
+   const syncPinKeyVisibility = MapBootstrap.bindPinKeyVisibility();
 
    animalsCheckbox.checked = false;
-   animalsCheckbox.dispatchEvent({ type: 'change' });
+   syncPinKeyVisibility();
 
    assert.equal(pinKey.hidden, true);
 
    animalsCheckbox.checked = true;
-   animalsCheckbox.dispatchEvent({ type: 'change' });
+   syncPinKeyVisibility();
 
    assert.equal(pinKey.hidden, false);
 });

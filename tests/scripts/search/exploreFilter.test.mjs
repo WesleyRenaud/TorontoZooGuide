@@ -166,7 +166,6 @@ test('Test_InitExploreTypeFilter_TestRouteSelected_ExpectAnimalsAndRoute', () =>
 
 test('Test_InitExploreTypeFilter_TestUncheckAnimals_ExpectNoneChip', () => {
    const changeCalls = [];
-   const animalsUncheckedCalls = [];
    const { multiSelect, checkboxes, chipContainer } = _createExploreTypeFilterDom({
       selected: [ItemType.ANIMAL],
    });
@@ -176,9 +175,6 @@ test('Test_InitExploreTypeFilter_TestUncheckAnimals_ExpectNoneChip', () => {
       onChange: () => {
          changeCalls.push('changed');
       },
-      onAnimalsUnchecked: () => {
-         animalsUncheckedCalls.push('unchecked');
-      },
    });
 
    checkboxes.at(Position.FIRST).checked = false;
@@ -186,7 +182,6 @@ test('Test_InitExploreTypeFilter_TestUncheckAnimals_ExpectNoneChip', () => {
 
    assert.deepEqual(filter.getSelectedTypes(), [ItemType.TRANSPORTATION_ROUTE]);
    assert.deepEqual(changeCalls, ['changed']);
-   assert.deepEqual(animalsUncheckedCalls, ['unchecked']);
    assert.equal(chipContainer.children.at(Position.FIRST).className, 'filter-none');
    assert.equal(
       chipContainer.children.at(Position.FIRST).textContent,
