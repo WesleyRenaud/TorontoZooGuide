@@ -42,11 +42,22 @@ export class MapBootstrap {
       );
       const earliestVisitNoonReady = VisitDateResolver.resolveEarliestSelectableVisitDateNoon();
 
-      await Promise.all([
+      const [svgResult, transportationResult] = await Promise.allSettled([
          svgReady,
          transportationReady,
-         earliestVisitNoonReady,
       ]);
+
+      if (svgResult.status === 'rejected') {
+         throw svgResult.reason;
+      }
+
+      if (transportationResult.status === 'rejected') {
+         OfflineRecovery.retryWhenOnline(
+            () => TransportationRouteControlsController.initTransportationRouteControls(
+               elements.transportationRoutesEl,
+            ),
+         );
+      }
 
       const earliestVisitNoon = await earliestVisitNoonReady;
 

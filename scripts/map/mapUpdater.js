@@ -5,6 +5,7 @@ import { FocusRequest } from './focusRequest.js';
 import { ItineraryPathModel } from '../itinerary/itineraryPathModel.js';
 import { ItineraryPathFragment } from './itineraryPathFragment.js';
 import { LayerRequest } from './layerRequest.js';
+import { ConnectionStatus } from '../shared/connectionStatus.js';
 import { SourceHelper } from './sourceHelper.js';
 import { TransportationRouteFragment } from './transportationRouteFragment.js';
 import { TransportationRouteSourceFactory } from './transportationRouteSourceFactory.js';
@@ -33,6 +34,7 @@ export class MapUpdater {
       let pendingOptions = null;
       let layerLoadFailed = false;
       let shownRequest = null;
+      let deferredDeepLinkFocus = null;
 
       function rememberLastMapRequest(preset, dateStr) {
          lastPreset = preset;
@@ -55,16 +57,24 @@ export class MapUpdater {
       }
 
       function resolvePendingUpdateOptions(options) {
-         if (options) {
-            return options;
+         let resolvedOptions = options;
+
+         if (!resolvedOptions) {
+            resolvedOptions = pendingOptions;
+            pendingOptions = null;
          }
 
-         if (!pendingOptions) {
-            return null;
+         if (resolvedOptions?.deepLinkFocus) {
+            deferredDeepLinkFocus = resolvedOptions.focus;
          }
 
-         const resolvedOptions = pendingOptions;
-         pendingOptions = null;
+         if (deferredDeepLinkFocus && !resolvedOptions?.focus) {
+            return {
+               ...resolvedOptions,
+               focus: deferredDeepLinkFocus,
+            };
+         }
+
          return resolvedOptions;
       }
 
@@ -227,8 +237,13 @@ export class MapUpdater {
          if (layerLoadFailed && shownRequest) {
             rememberLastMapRequest(shownRequest.preset, shownRequest.dateStr);
          }
-         else if (!layerLoadFailed) {
+         else if (layerLoadFailed) {
+            ConnectionStatus.holdUntilSuccess();
+         }
+         else {
             shownRequest = { preset, dateStr, dateContext };
+            deferredDeepLinkFocus = null;
+            ConnectionStatus.releaseAfterSuccess();
          }
 
          return !layerLoadFailed;
@@ -265,7 +280,10 @@ export class MapUpdater {
             return null;
          }
 
-         return refetchWithCurrentControls({ focus: resolved.focusRequest });
+         return refetchWithCurrentControls({
+            focus: resolved.focusRequest,
+            deepLinkFocus: true,
+         });
       }
 
       return {
