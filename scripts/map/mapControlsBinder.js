@@ -256,6 +256,7 @@ export class MapControlsBinder {
       mapPreset,
       mapDateInput,
       mapDateField,
+      fp,
       preset,
       dateStr,
       readout,
@@ -264,6 +265,7 @@ export class MapControlsBinder {
 
       if (dateStr) {
          mapDateInput.value = dateStr;
+         fp.setDate(VisitDateValidator.parseLocalDate(dateStr), false);
       }
 
       MapControlsBinder.syncDateInputVisibility(mapPreset, mapDateInput);

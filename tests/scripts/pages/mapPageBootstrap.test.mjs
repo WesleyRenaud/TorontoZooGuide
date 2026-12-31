@@ -41,8 +41,14 @@ function _setupControls() {
    const originalRefresh = MapTopBarVisitPresenter.refresh;
    let onUpdate = null;
 
+   const dateSets = [];
    MapControlsBinder.initMapControls = (options) => {
       onUpdate = options.onUpdate;
+      return {
+         flatpickr: {
+            setDate: (dateStr, triggerChange) => dateSets.push([dateStr, triggerChange]),
+         },
+      };
    };
    MapTopBarVisitPresenter.refresh = async (_field, { preset }) => {
       MapTopBarVisitPresenter.apply(
@@ -63,6 +69,7 @@ function _setupControls() {
       mapDateInput,
       readout,
       updates,
+      dateSets,
       elements: {
          mapPreset,
          mapDateInput,
@@ -123,6 +130,7 @@ test('Test_InitMapPageControls_TestFailedSwitch_ExpectDropdownBackOnLoadedView',
    assert.equal(controls.mapDateInput.value, VISIT_DATE);
    assert.equal(controls.mapDateInput.style.display, 'inline-block');
    assert.equal(controls.readout.textContent, VISIT_READOUT);
+   assert.deepEqual(controls.dateSets, [[VisitDateValidator.parseLocalDate(VISIT_DATE), false]]);
 });
 
 

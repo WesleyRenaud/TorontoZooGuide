@@ -140,7 +140,7 @@ export class MapPageBootstrap {
    } = {}) {
       let shownVisit = null;
 
-      MapControlsBinder.initMapControls({
+      const mapControls = MapControlsBinder.initMapControls({
          mapPreset: elements.mapPreset,
          mapDateInput: elements.mapDateInput,
          includeOffDisplayCheckbox: elements.includeOffDisplayCheckbox,
@@ -173,6 +173,7 @@ export class MapPageBootstrap {
                   mapPreset: elements.mapPreset,
                   mapDateInput: elements.mapDateInput,
                   mapDateField: field,
+                  fp: mapControls.flatpickr,
                   ...previous,
                });
             }

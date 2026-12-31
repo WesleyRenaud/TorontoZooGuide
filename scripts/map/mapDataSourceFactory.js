@@ -1,7 +1,6 @@
 import { MapClient } from '../api/mapClient.js';
 import { ItemType } from '../shared/enums/itemType.js';
 import { SourceHelper } from './sourceHelper.js';
-import { TransportationRouteFragment } from './transportationRouteFragment.js';
 import { TransportationRouteProvider } from './transportationRouteProvider.js';
 
 export class MapDataSourceFactory {
@@ -108,8 +107,6 @@ export class MapDataSourceFactory {
 
          [ItemType.TRANSPORTATION_ROUTE]: TransportationRouteProvider.createTransportationRouteSource(store, {
             fetchTransportationRoute: MapClient.getTransportationRoute,
-            hideRouteLayers: TransportationRouteFragment.hideTransportationRouteLayers,
-            showRouteLayer: TransportationRouteFragment.showTransportationRouteLayer,
          }),
 
          [ItemType.GUARDIANS_TALK]: MapDataSourceFactory.createTypedDynamicApiSource(
