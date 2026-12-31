@@ -128,6 +128,12 @@ export class ConsoleOperationsSuite {
       }).then(() => true, () => false);
    }
 
+   static async waitForActivePanel(page) {
+      return page.waitForSelector(ConsoleOperationsSuite.ACTIVE_PANEL_SELECTOR, {
+         timeout: AccessibilityConfig.PAGE_TIMEOUT_MS,
+      }).then(() => true, () => false);
+   }
+
    static async checkOperationsMenuNavigation(page, results) {
       await KeyboardAuditor.assertRovingTabindex(
          page,
@@ -170,7 +176,18 @@ export class ConsoleOperationsSuite {
       }
 
       await page.keyboard.press('Enter');
-      await page.waitForSelector(ConsoleOperationsSuite.ACTIVE_PANEL_SELECTOR);
+
+      results.checks += 1;
+
+      if (!(await ConsoleOperationsSuite.waitForActivePanel(page))) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.operationsPanelDidNotOpen, {
+               pageName: ConsoleOperationsSuite.PAGE_NAME,
+            })
+         );
+         return;
+      }
+
       await KeyboardAuditor.assertFocusInside(
          page,
          ConsoleOperationsSuite.WORKSPACE_SELECTOR,
