@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import { CommonStrings } from '../scripts/strings/commonStrings.js';
 
 export class RunBuild {
    static SUMMARY_FILE = join(tmpdir(), 'tzg-coverage-summary.json');
@@ -156,7 +157,7 @@ export class RunBuild {
          return 1;
       }
 
-      console.log('Build complete!');
+      console.log(CommonStrings.common.buildComplete);
       return 0;
    }
 
