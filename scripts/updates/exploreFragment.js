@@ -79,9 +79,13 @@ export class ExploreFragment {
          nextUpdates = updates,
          nextEvents = events,
       } = {}) {
+         const nextActiveItems = activeTab === ExploreFragment.EXPLORE_TAB.EVENTS ? nextEvents : nextUpdates;
+
+         if (JSON.stringify(nextActiveItems) !== JSON.stringify(getActiveItems())) {
+            currentIndex = 0;
+         }
          updates = nextUpdates;
          events = nextEvents;
-         currentIndex = 0;
          activeTab = ExploreUpdatesHelper.resolveActiveTab(activeTab, updates, events);
          renderCurrentItem();
       }
@@ -145,9 +149,9 @@ export class ExploreFragment {
          }
 
          const [nextUpdates, nextEvents] = await Promise.all([
-            MapClient.getUpdates(datePayload).catch(() => updates),
-            MapClient.getEvents(datePayload).catch(() => events),
-         ]);
+            MapClient.getUpdates(datePayload),
+            MapClient.getEvents(datePayload),
+         ]).catch(() => [updates, events]);
          renderItems({
             nextUpdates,
             nextEvents,

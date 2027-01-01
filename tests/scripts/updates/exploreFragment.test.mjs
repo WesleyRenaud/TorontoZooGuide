@@ -14,6 +14,17 @@ import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 installDomTestHooks();
 
+const ORIGINAL_UPDATES = [{ title: 'Morning closure' }, { title: 'Afternoon closure' }];
+const ORIGINAL_EVENTS = [{ name: 'Morning show' }, { name: 'Afternoon show' }];
+const NEXT_UPDATES = [{ title: 'Evening closure' }];
+const NEXT_EVENTS = [{ name: 'Evening show' }];
+const OFFLINE_ERROR = 'offline';
+const VISIBLE_SUFFIX = ':true';
+const NEW_EVENT_VISIBLE = 'Evening show:true';
+const NEW_UPDATE_VISIBLE = 'Evening closure:true';
+const INACTIVE_MORNING_CLOSURE = 'Morning closure:false';
+const INACTIVE_MORNING_SHOW = 'Morning show:false';
+
 
 function _createExploreList() {
    const sectionEl = document.createElement('div');
@@ -85,8 +96,8 @@ function _installExploreStubs({
       el.textContent = `${event.name}:${active}`;
       return el;
    };
-   MapClient.getUpdates = async () => updates;
-   MapClient.getEvents = async () => events;
+   MapClient.getUpdates = async () => [...updates];
+   MapClient.getEvents = async () => [...events];
 
    return {
       visibility,
@@ -238,6 +249,149 @@ test('Test_CreateExploreUpdates_TestFetchFailure_ExpectPreviousItemsKept', async
    assert.deepEqual(Array.from(listEl.children, item => item.textContent), previousText);
    assert.deepEqual(stubs.visibility.at(Position.LAST), [listEl, true]);
    assert.deepEqual(clearedNav, []);
+});
+
+
+test('Test_CreateExploreUpdates_TestFailedRefresh_ExpectCurrentCardAndListsKept', async () => {
+   const failures = [
+      { updates: true, events: true },
+      { updates: true, events: false },
+      { updates: false, events: true },
+   ];
+
+   for (const tab of [ExploreFragment.EXPLORE_TAB.UPDATES, ExploreFragment.EXPLORE_TAB.EVENTS]) {
+      for (const failure of failures) {
+         const stubs = _installExploreStubs({
+            updates: ORIGINAL_UPDATES,
+            events: ORIGINAL_EVENTS,
+            resolveActive: ExploreUpdatesHelper.resolveActiveTab,
+         });
+
+         using cleanup = deferCleanup(() => {
+            stubs.restore();
+         });
+
+         const listEl = _createExploreList();
+         const controller = ExploreFragment.createExploreUpdates({ listEl });
+         const dateContext = { preset: Strings.map.presetIds.summer };
+         const cards = () => Array.from(listEl.children, item => item.textContent);
+         await controller.refresh(dateContext);
+         const eventTab = tab === ExploreFragment.EXPLORE_TAB.EVENTS;
+
+         if (eventTab) {
+            stubs.eventsTabEl.click();
+         }
+         stubs.navs.at(Position.LAST).onStep(1);
+
+         const previous = eventTab
+            ? [INACTIVE_MORNING_CLOSURE, 'Afternoon closure:false', INACTIVE_MORNING_SHOW, 'Afternoon show:true']
+            : [INACTIVE_MORNING_CLOSURE, 'Afternoon closure:true', INACTIVE_MORNING_SHOW, 'Afternoon show:false'];
+         assert.deepEqual(cards(), previous);
+
+         MapClient.getUpdates = async () => {
+            if (failure.updates) {
+               throw new Error(OFFLINE_ERROR);
+            }
+            return [...NEXT_UPDATES];
+         };
+         MapClient.getEvents = async () => {
+            if (failure.events) {
+               throw new Error(OFFLINE_ERROR);
+            }
+            return [...NEXT_EVENTS];
+         };
+         await controller.refresh({ preset: Strings.map.presetIds.winter });
+
+         assert.deepEqual(cards(), previous);
+         assert.equal(stubs.navs.at(Position.LAST).activeTab, tab);
+         assert.equal(stubs.navs.at(Position.LAST).activeIndex, 1);
+
+         stubs.navs.at(Position.LAST).onStep(1);
+         assert.equal(stubs.navs.at(Position.LAST).activeIndex, 0);
+         stubs.navs.at(Position.LAST).onStep(1);
+         assert.deepEqual(cards(), previous);
+
+         MapClient.getUpdates = async () => structuredClone(ORIGINAL_UPDATES);
+         MapClient.getEvents = async () => structuredClone(ORIGINAL_EVENTS);
+         await controller.refresh(dateContext);
+
+         assert.deepEqual(cards(), previous);
+         assert.equal(stubs.navs.at(Position.LAST).activeIndex, 1);
+
+         MapClient.getUpdates = async () => [...NEXT_UPDATES];
+         MapClient.getEvents = async () => [...NEXT_EVENTS];
+         await controller.refresh(dateContext);
+
+         assert.deepEqual(cards(), eventTab
+            ? ['Evening closure:false', NEW_EVENT_VISIBLE]
+            : [NEW_UPDATE_VISIBLE, 'Evening show:false']);
+      }
+   }
+});
+
+
+test('Test_CreateExploreUpdates_TestOnlineRefresh_ExpectPlaceKeptOnlyForUnchangedList', async () => {
+   for (const tab of [ExploreFragment.EXPLORE_TAB.UPDATES, ExploreFragment.EXPLORE_TAB.EVENTS]) {
+      const stubs = _installExploreStubs({
+         updates: structuredClone(ORIGINAL_UPDATES),
+         events: structuredClone(ORIGINAL_EVENTS),
+         resolveActive: ExploreUpdatesHelper.resolveActiveTab,
+      });
+      using cleanup = deferCleanup(() => {
+         stubs.restore();
+      });
+
+      const listEl = _createExploreList();
+      const controller = ExploreFragment.createExploreUpdates({ listEl });
+      const cards = () => Array.from(listEl.children, item => item.textContent);
+      const isEvents = tab === ExploreFragment.EXPLORE_TAB.EVENTS;
+      let nextUpdates = structuredClone(ORIGINAL_UPDATES);
+      let nextEvents = structuredClone(ORIGINAL_EVENTS);
+      MapClient.getUpdates = async () => structuredClone(nextUpdates);
+      MapClient.getEvents = async () => structuredClone(nextEvents);
+
+      await controller.refresh({ preset: Strings.map.presetIds.specificDay, month: 'JAN', day: 2, year: 2027 });
+      if (isEvents) {
+         stubs.eventsTabEl.click();
+      }
+      stubs.navs.at(Position.LAST).onStep(1);
+      const previous = cards();
+      assert.equal(stubs.navs.at(Position.LAST).activeIndex, 1);
+
+      await controller.refresh({ preset: Strings.map.presetIds.specificDay, month: 'JAN', day: 2, year: 2027 });
+      assert.deepEqual(cards(), previous);
+      assert.equal(stubs.navs.at(Position.LAST).activeIndex, 1);
+
+      await controller.refresh({ preset: Strings.map.presetIds.summer });
+      assert.deepEqual(cards(), previous);
+      assert.equal(stubs.navs.at(Position.LAST).activeIndex, 1);
+
+      if (isEvents) {
+         nextUpdates = [...structuredClone(ORIGINAL_UPDATES), ...structuredClone(NEXT_UPDATES)];
+      }
+      else {
+         nextEvents = [...structuredClone(ORIGINAL_EVENTS), ...structuredClone(NEXT_EVENTS)];
+      }
+      await controller.refresh({ preset: Strings.map.presetIds.summer });
+      assert.equal(stubs.navs.at(Position.LAST).activeTab, tab);
+      assert.equal(stubs.navs.at(Position.LAST).activeIndex, 1);
+
+      if (isEvents) {
+         nextEvents = [structuredClone(NEXT_EVENTS[0]), ...structuredClone(ORIGINAL_EVENTS)];
+      }
+      else {
+         nextUpdates = [structuredClone(NEXT_UPDATES[0]), ...structuredClone(ORIGINAL_UPDATES)];
+      }
+      await controller.refresh({ preset: Strings.map.presetIds.winter });
+
+      assert.equal(stubs.navs.at(Position.LAST).activeTab, tab);
+      assert.equal(stubs.navs.at(Position.LAST).activeIndex, 0);
+      assert.equal(stubs.navs.at(Position.LAST).itemCount, 3);
+      assert.deepEqual(
+         cards().filter(card => card.endsWith(VISIBLE_SUFFIX)),
+         [isEvents ? NEW_EVENT_VISIBLE : NEW_UPDATE_VISIBLE],
+      );
+   }
 });
 
 
