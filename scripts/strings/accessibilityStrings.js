@@ -100,6 +100,7 @@ export class AccessibilityStrings {
          mobileDateInputFocus: '[{pageName}] expected the mobile date input to show the same focus ring',
          mobileDateInputHidden: '[{pageName}] expected the mobile date input to be hidden for {preset}',
          mobileDateInputLabel: '[{pageName}] expected the mobile date input to have the visit date label',
+         searchResultHeightsDiffer: '[{pageName}] expected all search result cards to have the same height at {width}px, got {heights}',
          mobileDateInputOverlay: '[{pageName}] expected the native mobile date input to overlay the hours readout',
          markersDidNotRefresh: '[{pageName}] expected map markers to refresh',
          horizontalOverflow: '[{pageName}] ({stateName}) horizontal overflow: scrollWidth={scrollWidth}px > clientWidth={clientWidth}px',
