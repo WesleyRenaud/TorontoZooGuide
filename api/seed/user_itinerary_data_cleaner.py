@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from ..app_string_provider import AppStringProvider
 from ..database_connection_provider import DatabaseConnectionProvider
 from ..itinerary.data_access.clear_itinerary_provider import ClearItineraryProvider
 from ..itinerary.data_access.itinerary_walk_route_provider import ItineraryWalkRouteProvider
@@ -31,7 +32,7 @@ class UserItineraryDataCleaner():
          cursor.close()
          DatabaseConnectionProvider.close( conn )
 
-      print( 'User itinerary data cleared successfully.' )
+      print( AppStringProvider.format( 'common.userItineraryDataCleared' ) )
 
 
 if __name__ == '__main__':

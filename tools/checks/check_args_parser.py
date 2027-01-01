@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from api.app_string_provider import AppStringProvider
 from .paths import Paths
 
 
@@ -14,6 +15,6 @@ class CheckArgsParser():
          '--database',
          type=Path,
          default=Paths.DATABASE,
-         help='Path to animals.db. The file is opened read-only.',
+         help=AppStringProvider.format( 'checks.databaseHelp' ),
       )
       return parser.parse_args()

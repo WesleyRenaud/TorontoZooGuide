@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import { CommonStrings } from '../scripts/strings/commonStrings.js';
+import { FormatString } from '../scripts/strings/formatString.js';
 
 export class CleanBuildArtifacts {
    static ROOT_DIRECTORY = process.cwd();
@@ -17,7 +19,9 @@ export class CleanBuildArtifacts {
          force: true,
          recursive: true,
       });
-      console.log(`Removed ${path.relative(CleanBuildArtifacts.ROOT_DIRECTORY, directoryPath)}`);
+      console.log(FormatString.formatString(CommonStrings.common.removedDirectory, {
+         path: path.relative(CleanBuildArtifacts.ROOT_DIRECTORY, directoryPath),
+      }));
    }
 
    static cleanGeneratedDirectories(directoryPath) {

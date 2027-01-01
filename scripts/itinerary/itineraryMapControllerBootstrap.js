@@ -2,6 +2,7 @@ import { ItineraryMapController } from './itineraryMapController.js';
 import { ItineraryService } from './itineraryService.js';
 import { MapFactory } from '../map/mapFactory.js';
 import { MapStageController } from '../map/mapStageController.js';
+import { Strings } from '../strings.js';
 import { VisitDateValidator } from '../visitDates/visitDateValidator.js';
 
 export class ItineraryMapControllerBootstrap {
@@ -66,7 +67,7 @@ export class ItineraryMapControllerBootstrap {
          );
       }
       catch (err) {
-         console.error('Failed to load itinerary:', err);
+         console.error(Strings.itinerary.errors.failedToLoad, err);
          ItineraryMapController.clearItineraryMapDisplay(runtime);
       }
    }

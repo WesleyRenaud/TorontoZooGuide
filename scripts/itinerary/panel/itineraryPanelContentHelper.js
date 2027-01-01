@@ -89,7 +89,7 @@ export class ItineraryPanelContentHelper {
                   await applyRebuildResult(await bulkSchedule());
                }
                catch (err) {
-                  console.error('Failed to rebuild schedule:', err);
+                  console.error(Strings.itinerary.errors.failedToRebuildSchedule, err);
                   await queueActionFeedback({
                      variant: 'error',
                      message: err?.message || genericErrorMessage,
@@ -116,7 +116,7 @@ export class ItineraryPanelContentHelper {
                   });
                }
                catch (err) {
-                  console.error('Failed to unschedule all items:', err);
+                  console.error(Strings.itinerary.errors.failedToUnscheduleAll, err);
                   await queueActionFeedback({
                      variant: 'error',
                      message: err?.message || genericErrorMessage,

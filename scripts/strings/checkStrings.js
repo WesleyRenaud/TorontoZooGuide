@@ -34,6 +34,7 @@ export class CheckStrings {
          zoomobile: 'Zoomobile',
       },
       couldNotFindDatabase: 'Could not find the database.',
+      databaseHelp: 'Path to animals.db. The file is opened read-only.',
       couldNotWriteViewingAlert: 'Could not write the viewing alert',
       couldNotReadZooEventDates: 'Could not read the zoo event dates.',
       couldNotReadBookingCalendar: 'Could not read the booking calendar.',

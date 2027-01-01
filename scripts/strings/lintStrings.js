@@ -103,6 +103,7 @@ export class LintStrings {
          classOnlyExportCount: '{path}: expected exactly one export (the class), found {count}',
          classOnlyExportClassCount: '{path}: expected exactly one export class, found {count}',
          allChecksPassed: 'All checks passed!',
+         imageCatalogueApiReadFailed: 'Image catalogue API read failed.',
          sharedEnumDescription: 'Verify API/JS shared enums load from shared/enums JSON (values are not duplicated in generated copies).',
          sharedEnumEmptyObject: '{path}: expected a non-empty object',
          sharedEnumFailedHeader: 'Shared enum check failed:',
