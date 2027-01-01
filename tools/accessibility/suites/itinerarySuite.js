@@ -294,6 +294,21 @@ export class ItinerarySuite {
       return true;
    }
 
+   static async waitForSpeciesName(page) {
+      return page.waitForSelector(ItinerarySuite.SPECIES_NAME_SELECTOR, {
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
+   static recordSpeciesNameDidNotAppear(results) {
+      results.checks += 1;
+      results.failures.push(
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.speciesNameDidNotAppear, {
+            pageName: ItinerarySuite.PAGE_NAME,
+         })
+      );
+   }
+
    static async waitForSpeciesOverlayClosed(page) {
       return page.waitForFunction(overlaySelector => {
          const overlay = globalThis.document.querySelector(overlaySelector);
@@ -535,18 +550,13 @@ export class ItinerarySuite {
          results
       );
       await page.keyboard.press('Enter');
-      await page.waitForSelector(ItinerarySuite.SPECIES_NAME_SELECTOR, {
-         timeout: AccessibilityConfig.STEP_WAIT_MS,
-      }).catch(() => {});
 
-      if (!await ItinerarySuite.isSpeciesOverlayOpen(page)) {
-         results.failures.push(
-            FormatString.formatString(AccessibilityStrings.accessibility.messages.speciesDetailsDidNotOpen, {
-               pageName: ItinerarySuite.PAGE_NAME,
-            })
-         );
+      if (!(await ItinerarySuite.waitForSpeciesName(page))) {
+         ItinerarySuite.recordSpeciesNameDidNotAppear(results);
          return;
       }
+
+      results.checks += 1;
 
       await AxeAuditor.audit(
          page,
