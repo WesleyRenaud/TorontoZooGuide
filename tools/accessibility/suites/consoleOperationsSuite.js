@@ -121,6 +121,13 @@ export class ConsoleOperationsSuite {
       }).then(() => true, () => false);
    }
 
+   static async waitForRestaurantSelect(page) {
+      return page.locator(ConsoleOperationsSuite.RESTAURANT_SELECT_SELECTOR).waitFor({
+         state: 'visible',
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
    static async waitForRestaurantOption(page) {
       return page.locator(`${ConsoleOperationsSuite.RESTAURANT_SELECT_SELECTOR} option`).nth(1).waitFor({
          state: 'attached',
@@ -444,7 +451,18 @@ export class ConsoleOperationsSuite {
          ConsoleOperationsSuite.recordMissingOperationsPanel(results);
          return;
       }
-      await page.locator(ConsoleOperationsSuite.RESTAURANT_SELECT_SELECTOR).waitFor({ state: 'visible' });
+      results.checks += 1;
+
+      if (!(await ConsoleOperationsSuite.waitForRestaurantSelect(page))) {
+         results.failures.push(
+            FormatString.formatString(AccessibilityStrings.accessibility.messages.controlDidNotBecomeVisible, {
+               pageName: ConsoleOperationsSuite.PAGE_NAME,
+               controlName: AccessibilityStrings.accessibility.controls.restaurantSelect,
+            })
+         );
+         return;
+      }
+
       await AxeAuditor.audit(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.restaurantOpeningScheduleForm, results);
 
       const startDateInput = page.locator(ConsoleOperationsSuite.RESTAURANT_START_DATE_SELECTOR);
