@@ -28,6 +28,7 @@ export class CommonStrings {
 
    static common = {
       animalPosition: (index, total) => `${index} of ${total}`,
+      buildComplete: 'Build complete!',
       close: 'Close',
       closeSymbol: '×',
       genericFailed: 'Failed.',
