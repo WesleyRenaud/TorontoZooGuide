@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
+import { cssRuleBody } from '../helpers/cssRuleHelper.mjs';
 import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { SearchResultsRenderer } from '../../../scripts/search/searchResultsRenderer.js';
 import { ZooClockTimeHelper } from '../../../scripts/shared/zooClockTimeHelper.js';
@@ -14,6 +15,9 @@ import { NewTabLink } from '../../../scripts/shared/newTabLink.js';
 import { createDomNode, installDocument, installTestWindow, teardownDocument } from '../helpers/domMock.mjs';
 
 const CONSERVATION_CAROUSEL = TestPlaces.attractions.CONSERVATION_CAROUSEL;
+const SEARCH_CARD_SELECTOR = '.animal-search-results .animal-result';
+const SEARCH_THUMB_SELECTOR = '.animal-search-results .itin-animal-thumb';
+const SEARCH_THUMB_HEIGHT = '--explore-search-thumb-height';
 
 afterEach(() => {
    teardownDocument();
@@ -280,4 +284,14 @@ test('Test_RenderSearchResults_TestRowsAfterEmpty_ExpectNoResultsMessageRemoved'
 
    assert.equal(resultsEl.children.length, Position.SECOND);
    assert.equal(_findDescendant(resultsEl, 'animal-result-empty'), null);
+});
+
+
+test('Test_SearchResultStyles_TestCardWithoutPhoto_ExpectPhotoHeightAsMinHeight', () => {
+   const card = cssRuleBody(SEARCH_CARD_SELECTOR);
+   const thumb = cssRuleBody(SEARCH_THUMB_SELECTOR);
+
+   assert.ok(card.includes(`${SEARCH_THUMB_HEIGHT}:`));
+   assert.ok(card.includes(`min-height: var(${SEARCH_THUMB_HEIGHT});`));
+   assert.ok(thumb.includes(`height: var(${SEARCH_THUMB_HEIGHT});`));
 });

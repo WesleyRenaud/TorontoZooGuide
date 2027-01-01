@@ -339,3 +339,31 @@ test('Test_PositionTooltip_TestControlsAboveNarrowMap_ExpectPopupBelowControls',
    assert.equal(tooltipEl.style.top, '377px');
    assert.equal(tooltipEl.dataset.pointer, 'top');
 });
+
+
+test('Test_RevealTooltip_TestPopupBelowScreen_ExpectPageScrolledToPopup', () => {
+   const scrolls = [];
+   globalThis.window = {
+      innerHeight: 375,
+      scrollBy: (x, y) => scrolls.push([x, y]),
+   };
+   const tooltipEl = { getBoundingClientRect: () => ({ bottom: 483 }) };
+
+   PositionFragment.revealTooltip(tooltipEl);
+
+   assert.deepEqual(scrolls, [[0, 120]]);
+});
+
+
+test('Test_RevealTooltip_TestPopupWithinScreen_ExpectPageUnchanged', () => {
+   const scrolls = [];
+   globalThis.window = {
+      innerHeight: 375,
+      scrollBy: (x, y) => scrolls.push([x, y]),
+   };
+   const tooltipEl = { getBoundingClientRect: () => ({ bottom: 375 }) };
+
+   PositionFragment.revealTooltip(tooltipEl);
+
+   assert.deepEqual(scrolls, []);
+});

@@ -101,6 +101,11 @@ export class TooltipController {
             syncMarkerToIndex(index);
             banners.sync(getOpenItem(index));
             syncNotice();
+
+            if (!isOpening) {
+               repositionAndReveal();
+            }
+
             focusManager.recoverFocus();
          },
          onClose: () => close(),
@@ -354,7 +359,7 @@ export class TooltipController {
          isOpening = true;
          carousel.showFirst();
          isOpening = false;
-         PositionFragment.positionTooltip(tooltipEl, markerEl, mapInner);
+         repositionAndReveal();
 
          if (moveFocus) {
             focusManager.focusInitial({ pointer });
@@ -415,6 +420,14 @@ export class TooltipController {
          PositionFragment.positionTooltip(tooltipEl, marker, mapInner);
       }
 
+      function repositionAndReveal() {
+         reposition();
+
+         if (isTooltipVisible()) {
+            PositionFragment.revealTooltip(tooltipEl);
+         }
+      }
+
       tooltipEl?.addEventListener(RecoverableImage.VISIBILITY_CHANGE_EVENT, reposition);
 
       return {
@@ -426,6 +439,7 @@ export class TooltipController {
          getOpenItems,
          getOpenMarker,
          reposition,
+         repositionAndReveal,
          tooltipEl,
       };
    }

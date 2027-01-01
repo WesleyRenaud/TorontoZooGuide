@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { cssRuleBody } from '../helpers/cssRuleHelper.mjs';
+import { MapControlsBinder } from '../../../scripts/map/mapControlsBinder.js';
 import { MapTopBarVisitPresenter } from '../../../scripts/map/mapTopBarVisitPresenter.js';
 import { Strings } from '../../../scripts/strings.js';
 import { VisitDateFormatter } from '../../../scripts/visitDates/visitDateFormatter.js';
@@ -395,5 +397,32 @@ test('Test_Refresh_TestLoadingHours_ExpectDateOnlyUntilLoaded', async () => {
    assert.equal(
       root.querySelector('.map-date-readout-when').textContent,
       Strings.map.visitDateAndHours(_visitLabel(_TODAY_ISO), Strings.map.hoursUnavailable),
+   );
+});
+
+
+test('Test_DateFieldStyles_TestMobileInput_ExpectOverlayOnEveryFieldInput', () => {
+   const overlay = cssRuleBody('.home-page .map-date-field.has-readout > input');
+
+   assert.ok(overlay.includes('position: absolute;'));
+   assert.ok(overlay.includes('inset: 0;'));
+   assert.ok(overlay.includes('opacity: 0;'));
+});
+
+
+test('Test_DateFieldStyles_TestSeasonPreset_ExpectMobileInputHidden', () => {
+   const mapDate = document.createElement('input');
+
+   for (const preset of [Strings.map.presetIds.winter, Strings.map.presetIds.summer]) {
+      MapControlsBinder.syncDateInputVisibility({ value: preset }, mapDate);
+
+      assert.equal(mapDate.disabled, true);
+
+      MapControlsBinder.syncDateInputVisibility({ value: Strings.map.presetIds.specificDay }, mapDate);
+   }
+
+   assert.equal(
+      cssRuleBody('.home-page .map-date-field > input:disabled ~ input').trim(),
+      'display: none;'
    );
 });

@@ -122,7 +122,7 @@ export class MapFactory {
          previousWidth = window.innerWidth;
 
          if (marker && widthChanged) {
-            FocusAnimator.placeMarker({ panzoom, marker, viewportEl, tooltip, mapInner }, () => tooltip.reposition());
+            FocusAnimator.placeMarker({ panzoom, marker, viewportEl, tooltip, mapInner }, () => tooltip.repositionAndReveal());
          }
 
          repositionTooltips();

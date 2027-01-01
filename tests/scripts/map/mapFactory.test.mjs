@@ -19,6 +19,7 @@ import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 const MAP_WIDTH_PX = 4096;
 const MAP_HEIGHT_PX = 2665;
+const REPOSITIONED_AND_REVEALED = 'reposition and reveal';
 
 
 function _mountZooMap() {
@@ -72,6 +73,7 @@ test('Test_CreateMapRuntime_TestWiredDeps_ExpectRuntimeParts', ({ mock }) => {
    let resizeMap = null;
    let openMarker = null;
    const revealed = [];
+   const optionUpdates = [];
    let repositionCount = 0;
 
    window.innerWidth = 844;
@@ -96,7 +98,9 @@ test('Test_CreateMapRuntime_TestWiredDeps_ExpectRuntimeParts', ({ mock }) => {
          el,
          getScale: () => 1,
          pan() {},
-         setOptions() {},
+         setOptions(options) {
+            optionUpdates.push(options);
+         },
       };
    };
    MapStore.createMapStore = () => ({ store: true });
@@ -106,6 +110,7 @@ test('Test_CreateMapRuntime_TestWiredDeps_ExpectRuntimeParts', ({ mock }) => {
    const tooltipPopup = { id: 'tip' };
    MapRuntimeFactory.createMapTooltip = () => ({ tooltip: true, tooltipEl: tooltipPopup, getOpenMarker: () => openMarker,
       reposition: () => { revealed.push(['reposition']); },
+      repositionAndReveal: () => { revealed.push([REPOSITIONED_AND_REVEALED]); },
    });
    MapRuntimeFactory.initMapLabels = (labelsCheckbox) => {
       labelInits.push(labelsCheckbox);
@@ -174,7 +179,7 @@ test('Test_CreateMapRuntime_TestWiredDeps_ExpectRuntimeParts', ({ mock }) => {
    resizeMap();
 
    const center = ['center', runtime.panzoom, openMarker, parent];
-   const placement = [center, center, ['reposition'], ['uncover', runtime.panzoom, openMarker, parent, tooltipPopup, mapInner]];
+   const placement = [center, center, [REPOSITIONED_AND_REVEALED], ['uncover', runtime.panzoom, openMarker, parent, tooltipPopup, mapInner]];
    assert.deepEqual(revealed, [...placement, ...placement]);
 
    resizeMap();
@@ -184,8 +189,14 @@ test('Test_CreateMapRuntime_TestWiredDeps_ExpectRuntimeParts', ({ mock }) => {
    resizeMap();
    assert.equal(repositionCount, previousCount + 1);
    const stage = mapInner.querySelector(`#${MapStageController.STAGE_ID}`);
+   const axisLock = { disableXAxis: true, disableYAxis: false };
+   assert.deepEqual(optionUpdates.at(-1), axisLock);
+   optionUpdates.length = 0;
    stage.dispatchEvent(new Event('panzoomzoom'));
+   assert.deepEqual(optionUpdates, [axisLock]);
+   optionUpdates.length = 0;
    stage.dispatchEvent(new Event('panzoomreset'));
+   assert.deepEqual(optionUpdates, [axisLock]);
    assert.equal(runtime.repositionTooltips(), repositioned);
    assert.deepEqual(labelInits, [checkbox]);
 });
