@@ -131,7 +131,7 @@ export class ConsoleOperationsSuite {
    static async waitForRestaurantOption(page) {
       return page.locator(`${ConsoleOperationsSuite.RESTAURANT_SELECT_SELECTOR} option`).nth(1).waitFor({
          state: 'attached',
-         timeout: ConsoleOperationsSuite.STEP_WAIT_MS,
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
       }).then(() => true, () => false);
    }
 
