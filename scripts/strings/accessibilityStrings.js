@@ -94,6 +94,7 @@ export class AccessibilityStrings {
          mapMarkerDidNotAppear: '[{pageName}] ({width}x{height}) expected a map marker to appear',
          mapMovedOnDrag: '[{pageName}] ({width}x{height}) dragging the map at the default view moved it by {x}px, {y}px',
          mapStageDoesNotFit: '[{pageName}] ({width}x{height}) map stage {stageWidth}x{stageHeight}px does not fit its container {containerWidth}x{containerHeight}px',
+         markerDidNotAppear: '[{pageName}] expected a map marker to appear',
          markersDidNotRefresh: '[{pageName}] expected map markers to refresh',
          horizontalOverflow: '[{pageName}] ({stateName}) horizontal overflow: scrollWidth={scrollWidth}px > clientWidth={clientWidth}px',
          multiSpeciesMarkerDidNotAppear: '[{pageName}] expected a multi-species marker to appear',

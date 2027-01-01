@@ -43,9 +43,27 @@ export class MapSuite {
       page.setDefaultTimeout(AccessibilityConfig.PAGE_TIMEOUT_MS);
       await AccessibilityServer.installWriteGuard(page);
       await page.goto(`${baseUrl}/map.html`, { waitUntil: 'load' });
-      await page.waitForSelector(MapSuite.MARKER_SELECTOR, { timeout: 15000 });
 
-      return { context, page };
+      return {
+         context,
+         page,
+         markerAttached: await MapSuite.waitForMarker(page),
+      };
+   }
+
+   static async waitForMarker(page) {
+      return page.waitForSelector(MapSuite.MARKER_SELECTOR, {
+         timeout: AccessibilityConfig.PAGE_TIMEOUT_MS,
+      }).then(() => true, () => false);
+   }
+
+   static recordMissingMarker(results) {
+      results.checks += 1;
+      results.failures.push(
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.markerDidNotAppear, {
+            pageName: MapSuite.PAGE_NAME,
+         })
+      );
    }
 
    static async isTooltipOpen(page) {
@@ -548,22 +566,26 @@ export class MapSuite {
          checks: 0,
          failures: [],
       };
-      const { context, page } = await MapSuite.openPage(browser, baseUrl);
+      const { context, page, markerAttached } = await MapSuite.openPage(browser, baseUrl);
 
       try {
-         await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultLoad, results);
-         await MapSuite.checkPinPopupFlows(page, results);
-         await MapSuite.checkOffDisplayPopup(page, results);
-         await MapSuite.checkSpeciesModal(page, results);
-         await MapSuite.checkDatePickerAndSearch(page, results);
+         if (!markerAttached) {
+            MapSuite.recordMissingMarker(results);
+         } else {
+            await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultLoad, results);
+            await MapSuite.checkPinPopupFlows(page, results);
+            await MapSuite.checkOffDisplayPopup(page, results);
+            await MapSuite.checkSpeciesModal(page, results);
+            await MapSuite.checkDatePickerAndSearch(page, results);
 
-         await ReflowAndZoomAuditor.checkMobileReflow(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
-         await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.mobile320, results);
+            await ReflowAndZoomAuditor.checkMobileReflow(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
+            await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.mobile320, results);
 
-         await ReflowAndZoomAuditor.checkZoom200(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
-         await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.zoom200, results);
+            await ReflowAndZoomAuditor.checkZoom200(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
+            await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.zoom200, results);
 
-         await ReflowAndZoomAuditor.restoreDesktopViewport(page);
+            await ReflowAndZoomAuditor.restoreDesktopViewport(page);
+         }
       } finally {
          await context.close();
       }
