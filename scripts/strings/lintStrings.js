@@ -103,6 +103,16 @@ export class LintStrings {
          classOnlyExportCount: '{path}: expected exactly one export (the class), found {count}',
          classOnlyExportClassCount: '{path}: expected exactly one export class, found {count}',
          allChecksPassed: 'All checks passed!',
+         sharedEnumDescription: 'Verify API/JS shared enums load from shared/enums JSON (values are not duplicated in generated copies).',
+         sharedEnumEmptyObject: '{path}: expected a non-empty object',
+         sharedEnumFailedHeader: 'Shared enum check failed:',
+         sharedEnumMissingExportClass: '{relative}: missing export class {javascriptClass}',
+         sharedEnumMissingJavascriptFile: 'missing {relative}',
+         sharedEnumMissingJsonImport: '{relative}: must import shared/enums/{json} with type json',
+         sharedEnumMissingPythonClass: '{pythonModule}: missing {pythonClass}',
+         sharedEnumMustObjectAssign: '{relative}: must Object.assign shared JSON values onto the class (or freeze-assign each member onto it)',
+         sharedEnumPythonMismatch: '{pythonModule}: {pythonClass} does not match shared/enums/{json}',
+         sharedEnumViolation: '  {violation}',
       },
    };
 }
