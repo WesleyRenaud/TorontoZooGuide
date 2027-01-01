@@ -102,6 +102,7 @@ export class AccessibilityStrings {
          mobileDateInputLabel: '[{pageName}] expected the mobile date input to have the visit date label',
          searchResultHeightsDiffer: '[{pageName}] expected all search result cards to have the same height at {width}px, got {heights}',
          mobileDateInputOverlay: '[{pageName}] expected the native mobile date input to overlay the hours readout',
+         mobileDateReadoutDidNotAppear: '[{pageName}] expected the mobile date readout to appear',
          markersDidNotRefresh: '[{pageName}] expected map markers to refresh',
          horizontalOverflow: '[{pageName}] ({stateName}) horizontal overflow: scrollWidth={scrollWidth}px > clientWidth={clientWidth}px',
          multiSpeciesMarkerDidNotAppear: '[{pageName}] expected a multi-species marker to appear',

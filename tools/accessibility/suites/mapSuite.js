@@ -146,6 +146,21 @@ export class MapSuite {
       }).then(() => true, () => false);
    }
 
+   static async waitForMobileDateReadout(page) {
+      return page.locator('.map-date-field.has-readout').waitFor({
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
+   static recordMissingMobileDateReadout(results) {
+      results.checks += 1;
+      results.failures.push(
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.mobileDateReadoutDidNotAppear, {
+            pageName: MapSuite.PAGE_NAME,
+         })
+      );
+   }
+
    static async checkPinPopupFlows(page, results) {
       const pinHandles = await page.evaluate(markerSelector => {
          const markers = Array.from(globalThis.document.querySelectorAll(markerSelector));
@@ -588,7 +603,11 @@ export class MapSuite {
          page.setDefaultTimeout(AccessibilityConfig.STEP_WAIT_MS);
          await AccessibilityServer.installWriteGuard(page);
          await page.goto(baseUrl + '/' + MapSuite.PAGE_NAME, { waitUntil: 'load' });
-         await page.locator('.map-date-field.has-readout').waitFor();
+
+         if (!(await MapSuite.waitForMobileDateReadout(page))) {
+            MapSuite.recordMissingMobileDateReadout(results);
+            return;
+         }
 
          const input = page.locator('#mapDateField .flatpickr-mobile');
          const native = await input.count() > 0 && await input.getAttribute('type') === 'date';
