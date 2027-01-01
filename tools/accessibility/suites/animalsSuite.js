@@ -36,13 +36,31 @@ export class AnimalsSuite {
 
       page.setDefaultTimeout(AccessibilityConfig.PAGE_TIMEOUT_MS);
       await AccessibilityServer.installWriteGuard(page);
-      await page.goto(`${baseUrl}/animals.html`, { waitUntil: 'load' });
+
+      const pageLoaded = await AnimalsSuite.waitForPageLoad(page, `${baseUrl}/${AnimalsSuite.PAGE_NAME}`);
 
       return {
          context,
          page,
-         listReady: await AnimalsSuite.waitForListReady(page),
+         pageLoaded,
+         listReady: pageLoaded ? await AnimalsSuite.waitForListReady(page) : false,
       };
+   }
+
+   static async waitForPageLoad(page, url) {
+      return page.goto(url, {
+         waitUntil: 'load',
+         timeout: AccessibilityConfig.PAGE_TIMEOUT_MS,
+      }).then(() => true, () => false);
+   }
+
+   static recordPageDidNotLoad(results) {
+      results.checks += 1;
+      results.failures.push(
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.pageDidNotLoad, {
+            pageName: AnimalsSuite.PAGE_NAME,
+         })
+      );
    }
 
    static async waitForListReady(page) {
@@ -272,10 +290,12 @@ export class AnimalsSuite {
          checks: 0,
          failures: [],
       };
-      const { context, page, listReady } = await AnimalsSuite.openPage(browser, baseUrl);
+      const { context, page, pageLoaded, listReady } = await AnimalsSuite.openPage(browser, baseUrl);
 
       try {
-         if (!listReady) {
+         if (!pageLoaded) {
+            AnimalsSuite.recordPageDidNotLoad(results);
+         } else if (!listReady) {
             AnimalsSuite.recordMissingList(results);
          } else {
             await AxeAuditor.audit(page, AnimalsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultLoad, results);
