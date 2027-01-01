@@ -306,3 +306,27 @@ test('Test_CreateHoverTooltip_TestRepositionWithDetachedMarker_ExpectHidden', ()
 
    assert.equal(_hoverTooltipEl.style.display, 'none');
 });
+
+
+test('Test_CreateHoverTooltip_TestDetachedHoveredMarkerWithSelection_ExpectSelectedLabel', () => {
+   _hover.select(AFRICAN_LION, _markerAt(_MARKER_TOP));
+   const other = { ..._markerAt(_MARKER_TOP), isConnected: true };
+   _hover.show(RED_PANDA, other);
+   other.isConnected = false;
+
+   _hover.reposition();
+
+   assert.equal(_hoverTooltipEl.textContent, AFRICAN_LION);
+   assert.equal(_hoverTooltipEl.style.display, 'block');
+});
+
+
+test('Test_CreateHoverTooltip_TestLeaveHiddenHoveredMarkerWithSelection_ExpectSelectedLabel', () => {
+   _hover.select(AFRICAN_LION, _markerAt(_MARKER_TOP));
+   _hover.show('', _markerAt(_MARKER_TOP));
+
+   _hover.leave(_POINTER_OUTSIDE);
+
+   assert.equal(_hoverTooltipEl.textContent, AFRICAN_LION);
+   assert.equal(_hoverTooltipEl.style.display, 'block');
+});

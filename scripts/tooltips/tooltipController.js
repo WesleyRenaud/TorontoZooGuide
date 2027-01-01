@@ -28,6 +28,8 @@ export class TooltipController {
       let isOpening = false;
       let labelMarker = null;
       let labelHover = null;
+      let hoveredMarker = null;
+      let pointerMovedSinceSelection = false;
 
       function createEmptyOpenState() {
          return {
@@ -237,25 +239,39 @@ export class TooltipController {
       }
 
       function addMarkerHoverHandlers(markerEl, hover) {
-         markerEl.addEventListener('mouseenter', () => {
+         function showHoverLabel() {
             if (isTooltipVisible()) {
                return;
             }
 
-            if (labelMarker !== markerEl) {
-               releaseMarkerLabel();
-            }
-
+            hoveredMarker = markerEl;
             hover.show(markerEl.dataset.hover || '', markerEl);
-         });
-         markerEl.addEventListener('mousemove', () => {
-            hover.move();
-         });
-         markerEl.addEventListener('mouseleave', (event) => {
-            if (labelMarker === markerEl) {
+         }
+
+         markerEl.addEventListener('mouseenter', () => {
+            if (labelMarker && !pointerMovedSinceSelection && labelMarker !== markerEl) {
                return;
             }
 
+            showHoverLabel();
+         });
+         markerEl.addEventListener('mousemove', () => {
+            if (labelMarker && !pointerMovedSinceSelection) {
+               pointerMovedSinceSelection = true;
+
+               if (labelMarker !== markerEl) {
+                  showHoverLabel();
+               }
+            }
+
+            hover.move();
+         });
+         markerEl.addEventListener('mouseleave', (event) => {
+            if (labelMarker === markerEl || (labelMarker && hoveredMarker !== markerEl)) {
+               return;
+            }
+
+            hoveredMarker = null;
             hover.leave(event);
          });
       }
@@ -267,11 +283,19 @@ export class TooltipController {
          addMarkerHoverHandlers(markerEl, hover);
       }
 
+      function markPointerMoved() {
+         pointerMovedSinceSelection = true;
+         document.removeEventListener('mousemove', markPointerMoved);
+      }
+
       function showMarkerLabel(markerEl, hover) {
-         hover.show(markerEl.dataset.hover, markerEl);
+         hover.select(markerEl.dataset.hover, markerEl);
          labelMarker = markerEl;
          labelHover = hover;
+         hoveredMarker = null;
+         pointerMovedSinceSelection = false;
          document.addEventListener('click', hideMarkerLabel);
+         document.addEventListener('mousemove', markPointerMoved);
       }
 
       function releaseMarkerLabel() {
@@ -282,6 +306,7 @@ export class TooltipController {
          labelMarker = null;
          labelHover = null;
          document.removeEventListener('click', hideMarkerLabel);
+         document.removeEventListener('mousemove', markPointerMoved);
       }
 
       function hideMarkerLabel() {
