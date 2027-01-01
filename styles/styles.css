@@ -29,7 +29,7 @@ html, body {
    whose inset box-shadow would otherwise hide the outer ring. */
 html :focus-visible,
 html [aria-current="page"]:focus-visible,
-.map-date-field.has-readout:has(> #mapDate:focus-visible),
+.map-date-field.has-readout:has(> input:focus-visible),
 .flatpickr-calendar .flatpickr-am-pm:focus-visible,
 .itin-add-btn.is-added:focus-visible,
 .itin-save-issue-select-btn.is-added:focus-visible,
@@ -52,7 +52,7 @@ html [data-pointer-opened] :focus-visible {
 
 /* The date readout draws its keyboard ring on the wrapper, so a pointer click
    on the date input has to clear that ring too. */
-.map-date-field.has-readout:has(> #mapDate[data-pointer-opened]:focus-visible) {
+.map-date-field.has-readout:has(> input[data-pointer-opened]:focus-visible) {
    outline: none;
    box-shadow: none;
 }
@@ -1099,7 +1099,7 @@ body > .console-operations-page {
    border: 0.25px solid var(--color-border-neutral);
 }
 
-.home-page .map-controls input#mapDate {
+.home-page .map-controls .map-date-field > input {
    font-family: var(--font-family-base);
    font-size: 1.5em;
    padding: 2.5px 3.75px;
@@ -1115,13 +1115,17 @@ body > .console-operations-page {
    display: inline-flex;
 }
 
+.home-page .map-date-field > input:disabled ~ input {
+   display: none;
+}
+
 .home-page .map-date-field.has-readout {
    border: 0.25px solid var(--color-border-neutral);
    border-radius: 2.5px;
    background: var(--color-white);
 }
 
-.home-page .map-date-field.has-readout input#mapDate {
+.home-page .map-date-field.has-readout > input {
    position: absolute;
    inset: 0;
    width: 100%;

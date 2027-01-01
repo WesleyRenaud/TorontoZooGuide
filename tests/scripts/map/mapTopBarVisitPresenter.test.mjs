@@ -84,6 +84,24 @@ function _deps({ hoursByDate = {} } = {}) {
 }
 
 
+test('Test_Apply_TestMobileInput_ExpectLabelOnBothInputs', () => {
+   const root = _root();
+   const mobile = document.createElement('input');
+   mobile.type = 'date';
+   mobile.className = 'flatpickr-mobile';
+   root.appendChild(mobile);
+
+   MapTopBarVisitPresenter.apply(root, _visitLabel(_TODAY_ISO, _hours()));
+
+   assert.equal(root.querySelector('#mapDate').getAttribute('aria-labelledby'), _labelledBy());
+   assert.equal(mobile.getAttribute('aria-labelledby'), _labelledBy());
+
+   MapTopBarVisitPresenter.apply(root, null);
+
+   assert.equal(mobile.hasAttribute('aria-labelledby'), false);
+});
+
+
 test('Test_BuildReadout_TestOpenDay_ExpectDateAndHours', () => {
    const hours = _hours();
 

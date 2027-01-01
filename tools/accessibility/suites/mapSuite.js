@@ -4,8 +4,10 @@ import { AccessibilityServer } from '../accessibilityServer.js';
 import { AxeAuditor } from '../axeAuditor.js';
 import { KeyboardAuditor } from '../keyboardAuditor.js';
 import { MapFitAuditor } from '../mapFitAuditor.js';
+import { devices } from 'playwright';
 import { ReflowAndZoomAuditor } from '../reflowAndZoomAuditor.js';
 import { MarkerTypeRendererFactory } from '../../../scripts/markers/markerTypeRendererFactory.js';
+import { Strings } from '../../../scripts/strings.js';
 import { AccessibilityStrings } from '../../../scripts/strings/accessibilityStrings.js';
 import { FormatString } from '../../../scripts/strings/formatString.js';
 
@@ -560,6 +562,100 @@ export class MapSuite {
       return markerLabel.slice(0, MapSuite.SEARCH_PREFIX_LENGTH);
    }
 
+   static async checkMobileDateInput(browser, baseUrl, results) {
+      const context = await browser.newContext({
+         viewport: AccessibilityConfig.VIEWPORTS.MOBILE_320,
+         isMobile: true,
+         hasTouch: true,
+         userAgent: devices['iPhone 13'].userAgent,
+      });
+      const messages = AccessibilityStrings.accessibility.messages;
+      const check = (passed, message, values = {}) => {
+         results.checks += 1;
+
+         if (!passed) {
+            results.failures.push(FormatString.formatString(message, {
+               pageName: MapSuite.PAGE_NAME,
+               ...values,
+            }));
+         }
+      };
+
+      try {
+         await AccessibilityMotionDisabler.disableMotion(context);
+         const page = await context.newPage();
+         page.setDefaultTimeout(AccessibilityConfig.STEP_WAIT_MS);
+         await AccessibilityServer.installWriteGuard(page);
+         await page.goto(baseUrl + '/' + MapSuite.PAGE_NAME, { waitUntil: 'load' });
+         await page.locator('.map-date-field.has-readout').waitFor();
+
+         const input = page.locator('#mapDateField .flatpickr-mobile');
+         const native = await input.count() > 0 && await input.getAttribute('type') === 'date';
+
+         const overlay = await page.evaluate(() => {
+            const field = globalThis.document.getElementById('mapDateField');
+            const mobile = field.querySelector('.flatpickr-mobile');
+            const readout = field.querySelector('.map-date-readout');
+
+            if (!mobile) {
+               return { covered: false, labelled: false };
+            }
+
+            const a = mobile.getBoundingClientRect();
+            const b = readout.getBoundingClientRect();
+            const style = globalThis.getComputedStyle(mobile);
+            const hit = globalThis.document.elementFromPoint(
+               b.left + b.width / 2,
+               b.top + b.height / 2
+            );
+
+            return {
+               covered: style.position === 'absolute'
+                  && Number(style.opacity) === 0
+                  && a.left === b.left
+                  && a.top === b.top
+                  && a.right === b.right
+                  && a.bottom === b.bottom
+                  && hit === mobile,
+               labelled: mobile.getAttribute('aria-labelledby') === 'mapDateLabel mapDateReadoutWhen',
+            };
+         });
+
+         check(native && overlay.covered, messages.mobileDateInputOverlay);
+
+         if (!native) {
+            return;
+         }
+
+         check(overlay.labelled, messages.mobileDateInputLabel);
+
+         await page.keyboard.press('Shift');
+         await input.focus();
+         const focused = await page.locator('#mapDateField').evaluate(field => (
+            globalThis.getComputedStyle(field).outlineStyle !== 'none'
+         ));
+
+         await input.blur();
+         await input.tap();
+         const pointerSuppressed = await page.locator('#mapDateField').evaluate(field => (
+            globalThis.getComputedStyle(field).outlineStyle === 'none'
+         ));
+         check(focused && pointerSuppressed, messages.mobileDateInputFocus);
+         await input.blur();
+
+         for (const preset of [Strings.map.presetIds.winter, Strings.map.presetIds.summer]) {
+            await page.selectOption('#mapPreset', preset);
+            await page.waitForFunction(() => globalThis.document.getElementById('mapDate').disabled);
+            check(!(await input.isVisible()), messages.mobileDateInputHidden, { preset });
+         }
+
+         await page.selectOption('#mapPreset', Strings.map.presetIds.specificDay);
+         await input.waitFor({ state: 'visible' });
+      } finally {
+         await context.close();
+      }
+   }
+
    static async run(browser, baseUrl) {
       const results = {
          suite: MapSuite.PAGE_NAME,
@@ -591,6 +687,7 @@ export class MapSuite {
       }
 
       await MapFitAuditor.checkDefaultView(browser, baseUrl, results);
+      await MapSuite.checkMobileDateInput(browser, baseUrl, results);
 
       return results;
    }
