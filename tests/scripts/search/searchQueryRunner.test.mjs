@@ -17,6 +17,43 @@ const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
 installDomTestHooks();
 
 
+const TIGER_QUERY = 'tiger';
+const LION_QUERY = 'lion';
+const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
+const FAILED_TO_FETCH = 'Failed to fetch';
+
+
+function _createSearchWithFailureControl() {
+   const state = { fails: false, pending: null };
+   SearchClient.searchZoo = async (request) => {
+      if (state.pending) {
+         return state.pending;
+      }
+
+      if (state.fails) {
+         throw new TypeError(FAILED_TO_FETCH);
+      }
+
+      const species = request.query === TIGER_QUERY ? AMUR_TIGER : AFRICAN_LION;
+      return SearchClient.normalizeSearchResponse({ animals: [{ species, name: species }] });
+   };
+
+   const inputEl = document.createElement('input');
+   const resultsEl = document.createElement('div');
+   const runSearch = SearchQueryRunner.createSearchRunner({
+      inputEl,
+      resultsEl,
+      getIncludeFlags: () => ({}),
+      getContext: async () => ({}),
+      onFocusRow: () => {},
+      allowEmptyQuery: false,
+      onError: SearchQueryRunner.logSearchError,
+   });
+
+   return { state, inputEl, resultsEl, runSearch };
+}
+
+
 test('Test_CreateNoopSearch_TestRefresh_ExpectNoop', () => {
    const noop = SearchQueryRunner.createNoopSearch();
 
@@ -281,7 +318,7 @@ test('Test_CreateSearchRunner_TestStaleSuccess_ExpectSkipRender', async () => {
    const renders = [];
    const lionQuery = 'lion';
    const tigerQuery = 'tiger';
-   const tiger = { species: 'Amur Tiger' };
+   const tiger = { species: AMUR_TIGER };
    let resolveFirstSearch;
    const lionResult = new Promise((resolve) => {
       resolveFirstSearch = resolve;
@@ -341,4 +378,105 @@ test('Test_ClearSearchResults_TestStatus_ExpectStatusCleared', () => {
 
    assert.equal(resultsEl.children.length, Position.FIRST);
    assert.equal(statusEl.textContent, '');
+});
+
+
+test('Test_CreateSearchRunner_TestFailedSearch_ExpectInputKeptAndResultsCleared', async () => {
+   const originalSearch = SearchClient.searchZoo;
+   const originalWarn = console.warn;
+   const warnings = [];
+   console.warn = (...args) => warnings.push(args);
+
+   using cleanup = deferCleanup(() => {
+      SearchClient.searchZoo = originalSearch;
+      console.warn = originalWarn;
+   });
+
+   const { state, inputEl, resultsEl, runSearch } = _createSearchWithFailureControl();
+   const bodyEl = document.createElement('div');
+   const statusEl = document.createElement('div');
+   statusEl.className = 'results-status';
+   bodyEl.append(resultsEl, statusEl);
+
+   inputEl.value = TIGER_QUERY;
+   await runSearch();
+   assert.ok(resultsEl.textContent.includes(AMUR_TIGER));
+   assert.notEqual(statusEl.textContent, '');
+
+   state.fails = true;
+   inputEl.value = LION_QUERY;
+   await runSearch();
+
+   assert.equal(inputEl.value, LION_QUERY);
+   assert.equal(resultsEl.children.length, Position.FIRST);
+   assert.equal(resultsEl.textContent, '');
+   assert.equal(statusEl.textContent, '');
+   assert.equal(warnings.length, Position.SECOND);
+
+   state.fails = false;
+   await runSearch();
+
+   assert.equal(inputEl.value, LION_QUERY);
+   assert.ok(resultsEl.textContent.includes(AFRICAN_LION));
+   assert.equal(resultsEl.textContent.includes(AMUR_TIGER), false);
+});
+
+
+test('Test_CreateSearchRunner_TestFirstSearchFailure_ExpectInputKeptWithoutResultsMessage', async () => {
+   const originalSearch = SearchClient.searchZoo;
+   const originalWarn = console.warn;
+   console.warn = () => {};
+
+   using cleanup = deferCleanup(() => {
+      SearchClient.searchZoo = originalSearch;
+      console.warn = originalWarn;
+   });
+
+   const { state, inputEl, resultsEl, runSearch } = _createSearchWithFailureControl();
+   const bodyEl = document.createElement('div');
+   const statusEl = document.createElement('div');
+   statusEl.className = 'results-status';
+   bodyEl.append(resultsEl, statusEl);
+
+   state.fails = true;
+   inputEl.value = LION_QUERY;
+   await runSearch();
+
+   assert.equal(inputEl.value, LION_QUERY);
+   assert.equal(bodyEl.textContent, '');
+   assert.equal(resultsEl.children.length, Position.FIRST);
+});
+
+
+test('Test_CreateSearchRunner_TestStaleSearchFailure_ExpectNewerResultsKept', async () => {
+   const originalSearch = SearchClient.searchZoo;
+   const originalWarn = console.warn;
+   const warnings = [];
+   console.warn = (...args) => warnings.push(args);
+
+   using cleanup = deferCleanup(() => {
+      SearchClient.searchZoo = originalSearch;
+      console.warn = originalWarn;
+   });
+
+   const { state, inputEl, resultsEl, runSearch } = _createSearchWithFailureControl();
+   const pending = Promise.withResolvers();
+   state.pending = pending.promise;
+   inputEl.value = 'li';
+   const staleRun = runSearch();
+   await Promise.resolve();
+   await Promise.resolve();
+
+   state.pending = null;
+   inputEl.value = LION_QUERY;
+   await runSearch();
+   const newerResults = resultsEl.innerHTML;
+   assert.ok(resultsEl.textContent.includes(AFRICAN_LION));
+
+   pending.reject(new TypeError(FAILED_TO_FETCH));
+   await staleRun;
+
+   assert.equal(inputEl.value, LION_QUERY);
+   assert.equal(resultsEl.innerHTML, newerResults);
+   assert.equal(warnings.length, Position.FIRST);
 });
