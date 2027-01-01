@@ -1,5 +1,6 @@
 import { SearchClient } from '../api/searchClient.js';
 import { ValueNormalizer } from '../api/valueNormalizer.js';
+import { OfflineRecovery } from '../offline/offlineRecovery.js';
 import { SearchBuilder } from './searchBuilder.js';
 import { SearchResultsRenderer } from './searchResultsRenderer.js';
 import { ResultsStatus } from '../shared/resultsStatus.js';
@@ -99,6 +100,11 @@ export class SearchQueryRunner {
             if (requestTracker.isCurrentRequest(requestId)) {
                SearchQueryRunner.clearSearchResults(resultsEl);
                onError(error);
+               OfflineRecovery.retryWhenOnline(async () => {
+                  if (requestTracker.isCurrentRequest(requestId)) {
+                     await runSearch();
+                  }
+               });
             }
          }
       };
