@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import { CommonStrings } from '../scripts/strings/commonStrings.js';
+import { FormatString } from '../scripts/strings/formatString.js';
 
 export class RunBuild {
    static SUMMARY_FILE = join(tmpdir(), 'tzg-coverage-summary.json');
@@ -105,10 +106,13 @@ export class RunBuild {
    }
 
    static printCoverageSummary(summary) {
-      console.log('\nCoverage summary:');
+      console.log(CommonStrings.common.coverageSummary);
 
       for (const { label, coverage } of summary) {
-         console.log(`${ label }: ${ coverage?.display ?? 'unavailable' }`);
+         console.log(FormatString.formatString(CommonStrings.common.coverageLine, {
+            label,
+            display: coverage?.display ?? CommonStrings.common.coverageUnavailable,
+         }));
       }
    }
 
@@ -153,7 +157,9 @@ export class RunBuild {
       }
 
       if (RunBuild.coverageFailed(summary)) {
-         console.error(`\nCoverage threshold failed. Minimum required: ${ RunBuild.MINIMUM_COVERAGE_PERCENT }%.`);
+         console.error(FormatString.formatString(CommonStrings.common.coverageThresholdFailed, {
+            percent: RunBuild.MINIMUM_COVERAGE_PERCENT,
+         }));
          return 1;
       }
 

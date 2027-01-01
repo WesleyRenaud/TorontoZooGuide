@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from ..app_string_provider import AppStringProvider
 from ..database_connection_provider import DatabaseConnectionProvider
 from ..itinerary.data_access.itinerary_status_provider import ItineraryStatusProvider
 from ..types import Types
@@ -25,14 +26,13 @@ class UserItineraryConfigCleaner():
          DatabaseConnectionProvider.close( conn )
 
       if suppressed_before:
-         print(
-            "Cleared Don't show this again for: "
-            + ', '.join( suppressed_before )
-            + '.' )
+         print( AppStringProvider.format(
+            'common.userItinerarySuppressionsCleared',
+            values=', '.join( suppressed_before ) ) )
       else:
-         print( "No Don't show this again suppressions were enabled." )
+         print( AppStringProvider.format( 'common.userItinerarySuppressionsNone' ) )
 
-      print( 'User itinerary config cleared successfully.' )
+      print( AppStringProvider.format( 'common.userItineraryConfigCleared' ) )
 
 
 if __name__ == '__main__':

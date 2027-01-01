@@ -1,3 +1,5 @@
+import { Strings } from '../strings.js';
+
 export class FlatpickrAdapter {
    static initFlatpickr(inputEl, options = {}) {
       if (!inputEl) return null;
@@ -6,7 +8,7 @@ export class FlatpickrAdapter {
          const fpFn = window.flatpickr;
 
          if (typeof fpFn !== 'function') {
-            console.warn('[flatpickr] window.flatpickr not available');
+            console.warn(Strings.common.flatpickrUnavailable);
             return null;
          }
 
@@ -18,7 +20,7 @@ export class FlatpickrAdapter {
          });
       }
       catch (err) {
-         console.error('[flatpickr] init failed', err);
+         console.error(Strings.common.flatpickrInitFailed, err);
          return null;
       }
    }

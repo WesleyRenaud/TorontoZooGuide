@@ -9,6 +9,7 @@ import { WizardController } from '../itinerary/wizard/wizardController.js';
 import { WizardStepConfigs } from '../itinerary/wizard/wizardStepConfigs.js';
 import { LoadInlineZooMapLoader } from '../map/loadInlineZooMapLoader.js';
 import { OfflineRecovery } from '../offline/offlineRecovery.js';
+import { Strings } from '../strings.js';
 
 export class ItineraryPageBootstrap {
    static lastShownValidationSignature = null;
@@ -138,7 +139,7 @@ export class ItineraryPageBootstrap {
          await LoadInlineZooMapLoader.loadInlineZooMap();
          ItineraryMapController.initItineraryMap();
       } catch (err) {
-         console.warn('ItineraryMapController.initItineraryMap() failed:', err);
+         console.warn(Strings.itinerary.errors.mapInitFailed, err);
       }
    }
 

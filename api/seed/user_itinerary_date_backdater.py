@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date
 from datetime import timedelta
 
+from ..app_string_provider import AppStringProvider
 from ..database_connection_provider import DatabaseConnectionProvider
 from ..types import Types
 
@@ -36,10 +37,12 @@ class UserItineraryDateBackdater():
          DatabaseConnectionProvider.close( conn )
 
       if backdated_to is None:
-         print( 'No itinerary date row to backdate. Save an itinerary first.' )
+         print( AppStringProvider.format( 'common.userItineraryDateMissing' ) )
          return
 
-      print( f'Itinerary date backdated to { backdated_to }.' )
+      print( AppStringProvider.format(
+         'common.userItineraryDateBackdated',
+         date=backdated_to ) )
 
 
 if __name__ == '__main__':

@@ -9,6 +9,7 @@ import { IconUrlProvider } from '../../scripts/assets/iconUrlProvider.js';
 import { LikelihoodColors } from '../../scripts/likelihood/likelihoodColors.js';
 import { MarkerTypeRendererFactory } from '../../scripts/markers/markerTypeRendererFactory.js';
 import { MarkerVisualHelper } from '../../scripts/markers/markerVisualHelper.js';
+import { LintStrings } from '../../scripts/strings/lintStrings.js';
 
 
 export class JsImageUsage {
@@ -84,7 +85,7 @@ export class JsImageUsage {
       });
 
       if (result.status !== 0) {
-         throw new Error(result.stderr || 'Image catalogue API read failed.');
+         throw new Error(result.stderr || LintStrings.lint.messages.imageCatalogueApiReadFailed);
       }
 
       return JSON.parse(result.stdout);

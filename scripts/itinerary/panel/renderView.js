@@ -3,6 +3,7 @@ import { ItineraryPanelContentView } from './itineraryPanelContentView.js';
 import { ItineraryPanelFocus } from './itineraryPanelFocus.js';
 import { ItineraryService } from '../itineraryService.js';
 import { ItineraryShape } from '../itineraryShape.js';
+import { Strings } from '../../strings.js';
 import { VisitDateResolver } from '../visitDateResolver.js';
 
 export class RenderView {
@@ -19,7 +20,7 @@ export class RenderView {
          clearDraftStorage();
       }
       catch (err) {
-         console.error('Failed to clear itinerary:', err);
+         console.error(Strings.itinerary.errors.failedToClear, err);
       }
    }
 

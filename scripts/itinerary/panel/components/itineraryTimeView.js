@@ -122,7 +122,7 @@ export class ItineraryTimeView {
                return;
             }
 
-            console.error('Failed to update itinerary time:', error);
+            console.error(Strings.itinerary.errors.failedToUpdateTime, error);
             rejectInvalidTime(nextValue);
          }
          finally {

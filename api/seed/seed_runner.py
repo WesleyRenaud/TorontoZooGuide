@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from ..app_string_provider import AppStringProvider
 from .migrations.migration_runner import MigrationRunner
 from .schema_creator import SchemaCreator
 from .static_data_seeder import StaticDataSeeder
@@ -54,7 +55,7 @@ class SeedRunner():
       finally:
          conn.close()
 
-      print( 'Database schema and seed data applied successfully.' )
+      print( AppStringProvider.format( 'common.databaseSchemaAndSeedApplied' ) )
 
 
 if __name__ == '__main__':

@@ -8,6 +8,7 @@ import { LayerRequest } from './layerRequest.js';
 import { ConnectionStatus } from '../shared/connectionStatus.js';
 import { ItemType } from '../shared/enums/itemType.js';
 import { SourceHelper } from './sourceHelper.js';
+import { Strings } from '../strings.js';
 import { TransportationRouteFragment } from './transportationRouteFragment.js';
 import { TransportationRouteSourceFactory } from './transportationRouteSourceFactory.js';
 
@@ -147,7 +148,7 @@ export class MapUpdater {
             focusIfRequested(options);
             return true;
          } catch (err) {
-            console.warn('Failed to render itinerary layers:', err);
+            console.warn(Strings.itinerary.errors.failedToRenderLayers, err);
             clearRenderedMarkers();
             return true;
          }
