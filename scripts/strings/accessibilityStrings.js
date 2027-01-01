@@ -107,6 +107,7 @@ export class AccessibilityStrings {
          noEphemeralPort: 'Could not allocate an ephemeral port.',
          noVisibleOutline: '<{tagName}#{id}> has no visible outline or box-shadow',
          offDisplayMarkerDidNotAppear: '[{pageName}] expected an off-display marker to appear',
+         operationsMenuDidNotAppear: '[{pageName}] expected the operations menu to appear',
          operationsPanelDidNotOpen: '[{pageName}] expected the operations panel to open',
          overlapDialogDidNotOpen: '[{pageName}] ({stateName}) expected overlap dialog to open on Save',
          pinPopupDidNotOpen: '[{pageName}] ({stateName}) expected pin pop-up to open',
