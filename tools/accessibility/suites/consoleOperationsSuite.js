@@ -76,9 +76,27 @@ export class ConsoleOperationsSuite {
          }),
       });
       await page.goto(`${baseUrl}/console-operations.html`, { waitUntil: 'load' });
-      await page.waitForSelector(ConsoleOperationsSuite.MENU_BUTTON_SELECTOR, { timeout: 15000 });
 
-      return { context, page };
+      return {
+         context,
+         page,
+         menuReady: await ConsoleOperationsSuite.waitForMenuReady(page),
+      };
+   }
+
+   static async waitForMenuReady(page) {
+      return page.waitForSelector(ConsoleOperationsSuite.MENU_BUTTON_SELECTOR, {
+         timeout: AccessibilityConfig.PAGE_TIMEOUT_MS,
+      }).then(() => true, () => false);
+   }
+
+   static recordMissingMenu(results) {
+      results.checks += 1;
+      results.failures.push(
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.operationsMenuDidNotAppear, {
+            pageName: ConsoleOperationsSuite.PAGE_NAME,
+         })
+      );
    }
 
    static async waitForCalendarOpen(page) {
@@ -588,22 +606,26 @@ export class ConsoleOperationsSuite {
          checks: 0,
          failures: [],
       };
-      const { context, page } = await ConsoleOperationsSuite.openPage(browser, baseUrl);
+      const { context, page, menuReady } = await ConsoleOperationsSuite.openPage(browser, baseUrl);
 
       try {
-         await AxeAuditor.audit(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultLoad, results);
-         await ConsoleOperationsSuite.checkOperationsMenuNavigation(page, results);
-         await ConsoleOperationsSuite.checkSpeciesAutocomplete(page, baseUrl, results);
-         await ConsoleOperationsSuite.checkRecurringRowsAndTimePicker(page, results);
-         await ConsoleOperationsSuite.checkDatePickerAndOverlapDialog(page, results);
+         if (!menuReady) {
+            ConsoleOperationsSuite.recordMissingMenu(results);
+         } else {
+            await AxeAuditor.audit(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultLoad, results);
+            await ConsoleOperationsSuite.checkOperationsMenuNavigation(page, results);
+            await ConsoleOperationsSuite.checkSpeciesAutocomplete(page, baseUrl, results);
+            await ConsoleOperationsSuite.checkRecurringRowsAndTimePicker(page, results);
+            await ConsoleOperationsSuite.checkDatePickerAndOverlapDialog(page, results);
 
-         await ReflowAndZoomAuditor.checkMobileReflow(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
-         await AxeAuditor.audit(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.mobile320, results);
+            await ReflowAndZoomAuditor.checkMobileReflow(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
+            await AxeAuditor.audit(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.mobile320, results);
 
-         await ReflowAndZoomAuditor.checkZoom200(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
-         await AxeAuditor.audit(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.zoom200, results);
+            await ReflowAndZoomAuditor.checkZoom200(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
+            await AxeAuditor.audit(page, ConsoleOperationsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.zoom200, results);
 
-         await ReflowAndZoomAuditor.restoreDesktopViewport(page);
+            await ReflowAndZoomAuditor.restoreDesktopViewport(page);
+         }
       } finally {
          await context.close();
       }
