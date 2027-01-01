@@ -90,6 +90,7 @@ export class AccessibilityStrings {
          focusNotInside: '{context}: expected focus inside "{selector}", but activeElement is <{tagName}#{id} class="{className}">',
          focusNotMatching: '{context}: expected focus to match "{selector}", but activeElement is <{tagName}#{id} class="{className}">',
          focusOnRoot: 'focus is on <{tagName}>',
+         listDidNotAppear: '[{pageName}] expected the animal list to appear',
          listDidNotChange: '[{pageName}] expected the animal list to change',
          mapMarkerDidNotAppear: '[{pageName}] ({width}x{height}) expected a map marker to appear',
          mapMovedOnDrag: '[{pageName}] ({width}x{height}) dragging the map at the default view moved it by {x}px, {y}px',

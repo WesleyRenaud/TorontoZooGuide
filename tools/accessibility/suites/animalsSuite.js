@@ -37,9 +37,27 @@ export class AnimalsSuite {
       page.setDefaultTimeout(AccessibilityConfig.PAGE_TIMEOUT_MS);
       await AccessibilityServer.installWriteGuard(page);
       await page.goto(`${baseUrl}/animals.html`, { waitUntil: 'load' });
-      await page.waitForSelector(AnimalsSuite.LIST_READY_SELECTOR, { timeout: 15000 });
 
-      return { context, page };
+      return {
+         context,
+         page,
+         listReady: await AnimalsSuite.waitForListReady(page),
+      };
+   }
+
+   static async waitForListReady(page) {
+      return page.waitForSelector(AnimalsSuite.LIST_READY_SELECTOR, {
+         timeout: AccessibilityConfig.PAGE_TIMEOUT_MS,
+      }).then(() => true, () => false);
+   }
+
+   static recordMissingList(results) {
+      results.checks += 1;
+      results.failures.push(
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.listDidNotAppear, {
+            pageName: AnimalsSuite.PAGE_NAME,
+         })
+      );
    }
 
    static async isDetailVisible(page) {
@@ -254,19 +272,23 @@ export class AnimalsSuite {
          checks: 0,
          failures: [],
       };
-      const { context, page } = await AnimalsSuite.openPage(browser, baseUrl);
+      const { context, page, listReady } = await AnimalsSuite.openPage(browser, baseUrl);
 
       try {
-         await AxeAuditor.audit(page, AnimalsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultLoad, results);
-         await AnimalsSuite.checkAnimalDetail(page, results);
+         if (!listReady) {
+            AnimalsSuite.recordMissingList(results);
+         } else {
+            await AxeAuditor.audit(page, AnimalsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultLoad, results);
+            await AnimalsSuite.checkAnimalDetail(page, results);
 
-         await ReflowAndZoomAuditor.checkMobileReflow(page, AnimalsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
-         await AxeAuditor.audit(page, AnimalsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.mobile320, results);
+            await ReflowAndZoomAuditor.checkMobileReflow(page, AnimalsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
+            await AxeAuditor.audit(page, AnimalsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.mobile320, results);
 
-         await ReflowAndZoomAuditor.checkZoom200(page, AnimalsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
-         await AxeAuditor.audit(page, AnimalsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.zoom200, results);
+            await ReflowAndZoomAuditor.checkZoom200(page, AnimalsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
+            await AxeAuditor.audit(page, AnimalsSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.zoom200, results);
 
-         await ReflowAndZoomAuditor.restoreDesktopViewport(page);
+            await ReflowAndZoomAuditor.restoreDesktopViewport(page);
+         }
       } finally {
          await context.close();
       }
