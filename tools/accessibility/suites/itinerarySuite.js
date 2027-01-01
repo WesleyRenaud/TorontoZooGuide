@@ -294,19 +294,49 @@ export class ItinerarySuite {
       return true;
    }
 
-   static async closeSpeciesOverlayIfOpen(page) {
+   static async waitForSpeciesOverlayClosed(page) {
+      return page.waitForFunction(overlaySelector => {
+         const overlay = globalThis.document.querySelector(overlaySelector);
+
+         if (!overlay) {
+            return true;
+         }
+
+         const style = globalThis.getComputedStyle(overlay);
+
+         return overlay.classList.contains('hidden') || style.display === 'none';
+      }, ItinerarySuite.SPECIES_OVERLAY_SELECTOR, {
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
+   static recordSpeciesDetailsDidNotClose(results) {
+      results.checks += 1;
+      results.failures.push(
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.speciesDetailsDidNotClose, {
+            pageName: ItinerarySuite.PAGE_NAME,
+         })
+      );
+   }
+
+   static async closeSpeciesOverlayIfOpen(page, results) {
       if (!await ItinerarySuite.isSpeciesOverlayOpen(page)) {
-         return;
+         return true;
       }
 
       await page.keyboard.press('Escape');
-      await page.waitForSelector(`${ItinerarySuite.SPECIES_OVERLAY_SELECTOR}.hidden`, {
-         timeout: AccessibilityConfig.STEP_WAIT_MS,
-      }).catch(() => {});
+
+      if (!(await ItinerarySuite.waitForSpeciesOverlayClosed(page))) {
+         ItinerarySuite.recordSpeciesDetailsDidNotClose(results);
+         return false;
+      }
+
+      results.checks += 1;
+      return true;
    }
 
    static async checkBuilderAndConflicts(page, results) {
-      await ItinerarySuite.closeSpeciesOverlayIfOpen(page);
+      await ItinerarySuite.closeSpeciesOverlayIfOpen(page, results);
 
       const editButton = page.locator(ItinerarySuite.EDIT_BUTTON_SELECTOR).first();
 
@@ -551,9 +581,13 @@ export class ItinerarySuite {
       );
 
       await page.keyboard.press('Escape');
-      await page.waitForSelector(`${ItinerarySuite.SPECIES_OVERLAY_SELECTOR}.hidden`, {
-         timeout: AccessibilityConfig.STEP_WAIT_MS,
-      }).catch(() => {});
+
+      if (!(await ItinerarySuite.waitForSpeciesOverlayClosed(page))) {
+         ItinerarySuite.recordSpeciesDetailsDidNotClose(results);
+      } else {
+         results.checks += 1;
+      }
+
       await KeyboardAuditor.assertFocusMatches(
          page,
          ItinerarySuite.SPECIES_LINK_SELECTOR,
