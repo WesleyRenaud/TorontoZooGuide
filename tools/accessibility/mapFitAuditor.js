@@ -120,6 +120,24 @@ export class MapFitAuditor {
       }
    }
 
+   static async waitForMarker(page) {
+      return page.waitForSelector(MapFitAuditor.SELECTORS.marker, {
+         state: 'attached',
+         timeout: AccessibilityConfig.PAGE_TIMEOUT_MS,
+      }).then(() => true, () => false);
+   }
+
+   static recordMissingMarker(results, viewport) {
+      results.checks += 1;
+      results.failures.push(
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.mapMarkerDidNotAppear, {
+            pageName: MapFitAuditor.PAGE_NAME,
+            width: viewport.width,
+            height: viewport.height,
+         })
+      );
+   }
+
    static async checkDefaultView(browser, baseUrl, results) {
       for (const viewport of Object.values(AccessibilityConfig.MAP_FIT_VIEWPORTS)) {
          const context = await browser.newContext({
@@ -134,7 +152,12 @@ export class MapFitAuditor {
             page.setDefaultTimeout(AccessibilityConfig.PAGE_TIMEOUT_MS);
             await AccessibilityServer.installWriteGuard(page);
             await page.goto(`${baseUrl}/${MapFitAuditor.PAGE_NAME}`, { waitUntil: 'load' });
-            await page.waitForSelector(MapFitAuditor.SELECTORS.marker, { state: 'attached' });
+
+            if (!(await MapFitAuditor.waitForMarker(page))) {
+               MapFitAuditor.recordMissingMarker(results, viewport);
+               continue;
+            }
+
             await MapFitAuditor.checkViewport(page, viewport, results);
          } finally {
             await context.close();

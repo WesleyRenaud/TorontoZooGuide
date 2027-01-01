@@ -91,6 +91,7 @@ export class AccessibilityStrings {
          focusNotMatching: '{context}: expected focus to match "{selector}", but activeElement is <{tagName}#{id} class="{className}">',
          focusOnRoot: 'focus is on <{tagName}>',
          listDidNotChange: '[{pageName}] expected the animal list to change',
+         mapMarkerDidNotAppear: '[{pageName}] ({width}x{height}) expected a map marker to appear',
          mapMovedOnDrag: '[{pageName}] ({width}x{height}) dragging the map at the default view moved it by {x}px, {y}px',
          mapStageDoesNotFit: '[{pageName}] ({width}x{height}) map stage {stageWidth}x{stageHeight}px does not fit its container {containerWidth}x{containerHeight}px',
          markersDidNotRefresh: '[{pageName}] expected map markers to refresh',
