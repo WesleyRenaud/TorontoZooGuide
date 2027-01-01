@@ -107,6 +107,7 @@ export class AccessibilityStrings {
          operationsMenuDidNotAppear: '[{pageName}] expected the operations menu to appear',
          operationsPanelDidNotOpen: '[{pageName}] expected the operations panel to open',
          overlapDialogDidNotOpen: '[{pageName}] ({stateName}) expected overlap dialog to open on Save',
+         pageDidNotLoad: '[{pageName}] expected the page to load',
          pinPopupDidNotOpen: '[{pageName}] ({stateName}) expected pin pop-up to open',
          rovingTabindex: '{context}: expected roving tabindex on "{selector}" (1 item with tabindex="0", rest "-1"), got total={total}, tab0={tabZero}, tab-1={tabMinusOne}',
          scheduleConflictsNoticeDidNotOpen: '[{pageName}] ({stateName}) expected Schedule Conflicts notice to open on Finish',

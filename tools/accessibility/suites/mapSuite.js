@@ -42,13 +42,31 @@ export class MapSuite {
 
       page.setDefaultTimeout(AccessibilityConfig.PAGE_TIMEOUT_MS);
       await AccessibilityServer.installWriteGuard(page);
-      await page.goto(`${baseUrl}/map.html`, { waitUntil: 'load' });
+
+      const pageLoaded = await MapSuite.waitForPageLoad(page, `${baseUrl}/${MapSuite.PAGE_NAME}`);
 
       return {
          context,
          page,
-         markerAttached: await MapSuite.waitForMarker(page),
+         pageLoaded,
+         markerAttached: pageLoaded ? await MapSuite.waitForMarker(page) : false,
       };
+   }
+
+   static async waitForPageLoad(page, url) {
+      return page.goto(url, {
+         waitUntil: 'load',
+         timeout: AccessibilityConfig.PAGE_TIMEOUT_MS,
+      }).then(() => true, () => false);
+   }
+
+   static recordPageDidNotLoad(results) {
+      results.checks += 1;
+      results.failures.push(
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.pageDidNotLoad, {
+            pageName: MapSuite.PAGE_NAME,
+         })
+      );
    }
 
    static async waitForMarker(page) {
@@ -641,10 +659,12 @@ export class MapSuite {
          checks: 0,
          failures: [],
       };
-      const { context, page, markerAttached } = await MapSuite.openPage(browser, baseUrl);
+      const { context, page, pageLoaded, markerAttached } = await MapSuite.openPage(browser, baseUrl);
 
       try {
-         if (!markerAttached) {
+         if (!pageLoaded) {
+            MapSuite.recordPageDidNotLoad(results);
+         } else if (!markerAttached) {
             MapSuite.recordMissingMarker(results);
          } else {
             await AxeAuditor.audit(page, MapSuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultLoad, results);
