@@ -54,7 +54,7 @@ export class AnimalsSuite {
    }
 
    static async waitForListChange(page, previousText) {
-      await page.waitForFunction(({ listSelector, previousText: previousListText }) => {
+      return page.waitForFunction(({ listSelector, previousText: previousListText }) => {
          const list = globalThis.document.querySelector(listSelector);
 
          return Boolean(
@@ -65,7 +65,18 @@ export class AnimalsSuite {
       }, {
          listSelector: AnimalsSuite.LIST_SELECTOR,
          previousText,
-      });
+      }, {
+         timeout: AccessibilityConfig.STEP_WAIT_MS,
+      }).then(() => true, () => false);
+   }
+
+   static recordListDidNotChange(results) {
+      results.checks += 1;
+      results.failures.push(
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.listDidNotChange, {
+            pageName: AnimalsSuite.PAGE_NAME,
+         })
+      );
    }
 
    static async activateFirstChoice(page) {
@@ -74,10 +85,10 @@ export class AnimalsSuite {
 
       await choice.focus();
       await page.keyboard.press('Enter');
-      await AnimalsSuite.waitForListChange(page, previousText);
+      return await AnimalsSuite.waitForListChange(page, previousText);
    }
 
-   static async returnToRegions(page) {
+   static async returnToRegions(page, results) {
       while (await page.locator(AnimalsSuite.DETAIL_BACK_SELECTOR).count() > 0
          || await page.locator(AnimalsSuite.LIST_BACK_SELECTOR).count() > 0) {
          const previousText = await page.locator(AnimalsSuite.LIST_SELECTOR).innerText();
@@ -92,7 +103,10 @@ export class AnimalsSuite {
             await page.keyboard.press('Enter');
          }
 
-         await AnimalsSuite.waitForListChange(page, previousText);
+         if (!(await AnimalsSuite.waitForListChange(page, previousText))) {
+            AnimalsSuite.recordListDidNotChange(results);
+            return;
+         }
       }
    }
 
@@ -133,7 +147,10 @@ export class AnimalsSuite {
             );
          }
 
-         await AnimalsSuite.activateFirstChoice(page);
+         if (!(await AnimalsSuite.activateFirstChoice(page))) {
+            AnimalsSuite.recordListDidNotChange(results);
+            break;
+         }
       }
 
       results.checks += 1;
@@ -144,7 +161,7 @@ export class AnimalsSuite {
                pageName: AnimalsSuite.PAGE_NAME,
             })
          );
-         await AnimalsSuite.returnToRegions(page);
+         await AnimalsSuite.returnToRegions(page, results);
          return;
       }
 
@@ -176,7 +193,13 @@ export class AnimalsSuite {
 
       await page.locator(AnimalsSuite.DETAIL_BACK_SELECTOR).focus();
       await page.keyboard.press('Enter');
-      await AnimalsSuite.waitForListChange(page, previousText);
+
+      if (!(await AnimalsSuite.waitForListChange(page, previousText))) {
+         AnimalsSuite.recordListDidNotChange(results);
+         await AnimalsSuite.returnToRegions(page, results);
+         return;
+      }
+
       await KeyboardAuditor.assertFocusInside(
          page,
          AnimalsSuite.LIST_SELECTOR,
@@ -222,7 +245,7 @@ export class AnimalsSuite {
          }
       }
 
-      await AnimalsSuite.returnToRegions(page);
+      await AnimalsSuite.returnToRegions(page, results);
    }
 
    static async run(browser, baseUrl) {
