@@ -107,6 +107,7 @@ export class AccessibilityStrings {
          scheduleConflictsNoticeDidNotOpen: '[{pageName}] ({stateName}) expected Schedule Conflicts notice to open on Finish',
          searchResultsDidNotAppear: '[{pageName}] expected search results to appear',
          singleSpeciesMarkerDidNotAppear: '[{pageName}] expected a single-species marker to appear',
+         speciesDetailsDidNotClose: '[{pageName}] expected species details to close',
          speciesDetailsDidNotOpen: '[{pageName}] expected species details to open',
          speciesSearchPrefixDidNotAppear: '[{pageName}] expected a species search prefix to appear',
          serverExitedEarly: 'API server exited early with code {code}: {stderr}',
