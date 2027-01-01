@@ -7,6 +7,7 @@ import { MapFitAuditor } from '../mapFitAuditor.js';
 import { devices } from 'playwright';
 import { ReflowAndZoomAuditor } from '../reflowAndZoomAuditor.js';
 import { MarkerTypeRendererFactory } from '../../../scripts/markers/markerTypeRendererFactory.js';
+import { ScheduleItemKind } from '../../../scripts/shared/enums/scheduleItemKind.js';
 import { Strings } from '../../../scripts/strings.js';
 import { AccessibilityStrings } from '../../../scripts/strings/accessibilityStrings.js';
 import { FormatString } from '../../../scripts/strings/formatString.js';
@@ -656,6 +657,84 @@ export class MapSuite {
       }
    }
 
+   static async checkSearchResultHeights(browser, baseUrl, results) {
+      const context = await browser.newContext({
+         viewport: AccessibilityConfig.VIEWPORTS.DESKTOP,
+         serviceWorkers: 'block',
+      });
+
+      try {
+         await AccessibilityMotionDisabler.disableMotion(context);
+         const page = await context.newPage();
+         page.setDefaultTimeout(AccessibilityConfig.PAGE_TIMEOUT_MS);
+         await AccessibilityServer.installWriteGuard(page, {
+            '/search': async () => ({
+               status: 200,
+               body: {
+                  [ScheduleItemKind.ANIMAL.itemType]: [
+                     { species: 'Fixture Lion', exhibit: 'Fixture Savanna' },
+                     { species: 'Fixture Animal', exhibit: '' },
+                  ],
+                  restrooms: [{ title: 'Fixture Restroom' }],
+               },
+            }),
+         });
+         await page.route('**/fixture-savanna/fixture-lion.png', route => route.fulfill({
+            contentType: 'image/svg+xml',
+            body: '<svg xmlns="http://www.w3.org/2000/svg" width="45" height="35"/>',
+         }));
+         await page.goto(baseUrl + '/' + MapSuite.PAGE_NAME, { waitUntil: 'load' });
+         await MapSuite.waitForMarker(page);
+         await page.locator(MapSuite.SEARCH_INPUT_SELECTOR).fill('Fixture');
+         await page.waitForFunction(selector => (
+            globalThis.document.querySelectorAll(selector).length === 3
+         ), MapSuite.SEARCH_RESULT_ROW_SELECTOR);
+
+         for (const viewport of [AccessibilityConfig.VIEWPORTS.DESKTOP, AccessibilityConfig.VIEWPORTS.MOBILE_320]) {
+            await page.setViewportSize(viewport);
+
+            if (!(await page.locator(MapSuite.SEARCH_INPUT_SELECTOR).isVisible())) {
+               await page.locator('#exploreMenuToggle').click();
+            }
+
+            const measured = await page.evaluate(async selector => {
+               await globalThis.document.fonts.ready;
+               const rows = Array.from(globalThis.document.querySelectorAll(selector));
+               const images = rows.flatMap(row => Array.from(row.querySelectorAll('img')));
+               await Promise.all(images.map(image => {
+                  image.loading = 'eager';
+                  return image.decode();
+               }));
+
+               return {
+                  loadedPhotos: images.filter(image => image.naturalWidth > 0).length,
+                  heights: rows.map(row => row.getBoundingClientRect().height / row.currentCSSZoom),
+               };
+            }, MapSuite.SEARCH_RESULT_ROW_SELECTOR);
+
+            results.checks += 1;
+            const photoHeight = measured.heights[0];
+
+            if (
+               measured.heights.length !== 3
+               || measured.loadedPhotos !== 1
+               || measured.heights.some(height => height <= 0 || Math.abs(height - photoHeight) > 0.5)
+            ) {
+               results.failures.push(FormatString.formatString(
+                  AccessibilityStrings.accessibility.messages.searchResultHeightsDiffer,
+                  {
+                     pageName: MapSuite.PAGE_NAME,
+                     width: viewport.width,
+                     heights: measured.heights.join(', '),
+                  }
+               ));
+            }
+         }
+      } finally {
+         await context.close();
+      }
+   }
+
    static async run(browser, baseUrl) {
       const results = {
          suite: MapSuite.PAGE_NAME,
@@ -688,6 +767,7 @@ export class MapSuite {
 
       await MapFitAuditor.checkDefaultView(browser, baseUrl, results);
       await MapSuite.checkMobileDateInput(browser, baseUrl, results);
+      await MapSuite.checkSearchResultHeights(browser, baseUrl, results);
 
       return results;
    }

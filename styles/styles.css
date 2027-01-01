@@ -889,6 +889,8 @@ body > .console-operations-page {
 }
 
 .animal-search-results .animal-result {
+   --explore-search-thumb-height: 35px;
+   min-height: var(--explore-search-thumb-height);
    background-color: var(--color-brand-accent);
    border-radius: 2.75px;
    padding: 4.25px;
@@ -928,7 +930,7 @@ body > .console-operations-page {
 
 .animal-search-results .itin-animal-thumb {
    width: 45px;
-   height: 35px;
+   height: var(--explore-search-thumb-height);
    border-radius: 4.5px;
    overflow: hidden;
    flex: 0 0 auto;
