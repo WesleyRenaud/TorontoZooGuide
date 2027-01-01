@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate } from 'node:timers/promises';
 
 import { TestPlaces } from '../helpers/testPlaces.mjs';
 import { SearchClient } from '../../../scripts/api/searchClient.js';
+import { OfflineRecovery } from '../../../scripts/offline/offlineRecovery.js';
 import { SearchBuilder } from '../../../scripts/search/searchBuilder.js';
 import { SearchQueryRunner } from '../../../scripts/search/searchQueryRunner.js';
 import { ResultsStatus } from '../../../scripts/shared/resultsStatus.js';
@@ -21,6 +23,7 @@ const TIGER_QUERY = 'tiger';
 const LION_QUERY = 'lion';
 const AMUR_TIGER = TestPlaces.animals.AMUR_TIGER;
 const FAILED_TO_FETCH = 'Failed to fetch';
+const ONLINE = 'online';
 
 
 function _createSearchWithFailureControl() {
@@ -51,6 +54,69 @@ function _createSearchWithFailureControl() {
    });
 
    return { state, inputEl, resultsEl, runSearch };
+}
+
+
+function _createReconnectSearch() {
+   const originalSearch = SearchClient.searchZoo;
+   const state = {
+      fails: false,
+      pending: null,
+      includeAnimals: true,
+      requests: [],
+   };
+   const listeners = new Map();
+
+   window.addEventListener = (type, handler) => {
+      listeners.set(type, handler);
+   };
+   window.removeEventListener = (type) => {
+      listeners.delete(type);
+   };
+
+   OfflineRecovery.pendingTasks.clear();
+
+   const cleanup = deferCleanup(() => {
+      SearchClient.searchZoo = originalSearch;
+      OfflineRecovery.pendingTasks.clear();
+   });
+
+   SearchClient.searchZoo = async (request) => {
+      state.requests.push(request);
+
+      if (state.pending) {
+         return state.pending;
+      }
+
+      if (state.fails) {
+         throw new TypeError(FAILED_TO_FETCH);
+      }
+
+      const species = request.query === TIGER_QUERY ? AMUR_TIGER : AFRICAN_LION;
+      const animals = request.includeAnimals ? [{ species, name: species }] : [];
+
+      return SearchClient.normalizeSearchResponse({ animals });
+   };
+
+   const inputEl = document.createElement('input');
+   const resultsEl = document.createElement('div');
+   const errors = [];
+   const runSearch = SearchQueryRunner.createSearchRunner({
+      inputEl,
+      resultsEl,
+      getIncludeFlags: () => ({ includeAnimals: state.includeAnimals }),
+      getContext: async () => ({}),
+      onFocusRow: () => {},
+      allowEmptyQuery: false,
+      onError: (error) => errors.push(error),
+   });
+
+   const reconnect = () => {
+      state.fails = false;
+      listeners.get(ONLINE)?.();
+   };
+
+   return { state, inputEl, resultsEl, errors, runSearch, reconnect, cleanup };
 }
 
 
@@ -479,4 +545,182 @@ test('Test_CreateSearchRunner_TestStaleSearchFailure_ExpectNewerResultsKept', as
    assert.equal(inputEl.value, LION_QUERY);
    assert.equal(resultsEl.innerHTML, newerResults);
    assert.equal(warnings.length, Position.FIRST);
+});
+
+
+test('Test_CreateSearchRunner_TestReconnectAfterFailedSearch_ExpectCurrentResultsRendered', async () => {
+   const search = _createReconnectSearch();
+   using cleanup = search.cleanup;
+   const { state, inputEl, resultsEl, errors, runSearch, reconnect } = search;
+
+   inputEl.value = LION_QUERY;
+   await runSearch();
+   assert.ok(resultsEl.textContent.includes(AFRICAN_LION));
+
+   state.fails = true;
+   inputEl.value = TIGER_QUERY;
+   await runSearch();
+
+   assert.equal(inputEl.value, TIGER_QUERY);
+   assert.equal(resultsEl.children.length, Position.FIRST);
+   assert.equal(errors.length, Position.SECOND);
+
+   reconnect();
+   await setImmediate();
+
+   assert.equal(inputEl.value, TIGER_QUERY);
+   assert.ok(resultsEl.textContent.includes(AMUR_TIGER));
+   assert.equal(resultsEl.textContent.includes(AFRICAN_LION), false);
+   assert.deepEqual(state.requests.map((request) => request.query), [LION_QUERY, TIGER_QUERY, TIGER_QUERY]);
+});
+
+
+test('Test_CreateSearchRunner_TestReconnectAfterRepeatedFailuresAndFilterChange_ExpectOnlyCurrentSearch', async () => {
+   const search = _createReconnectSearch();
+   using cleanup = search.cleanup;
+   const { state, inputEl, resultsEl, errors, runSearch, reconnect } = search;
+
+   state.fails = true;
+   inputEl.value = LION_QUERY;
+   await runSearch();
+   inputEl.value = TIGER_QUERY;
+   await runSearch();
+
+   state.requests.length = 0;
+   state.includeAnimals = false;
+   reconnect();
+   await setImmediate();
+
+   assert.deepEqual(state.requests, [{ query: TIGER_QUERY, includeAnimals: false }]);
+   assert.equal(resultsEl.textContent.includes(AFRICAN_LION), false);
+   assert.equal(resultsEl.textContent.includes(AMUR_TIGER), false);
+   assert.equal(errors.length, Position.THIRD);
+});
+
+
+test('Test_CreateSearchRunner_TestInputChangedBeforeDebounceAndReconnect_ExpectCurrentInputSearched', async () => {
+   const search = _createReconnectSearch();
+   using cleanup = search.cleanup;
+   const { state, inputEl, resultsEl, runSearch, reconnect } = search;
+
+   state.fails = true;
+   inputEl.value = LION_QUERY;
+   await runSearch();
+
+   inputEl.value = TIGER_QUERY;
+   state.requests.length = 0;
+   reconnect();
+   await setImmediate();
+
+   assert.deepEqual(state.requests, [{ query: TIGER_QUERY, includeAnimals: true }]);
+   assert.ok(resultsEl.textContent.includes(AMUR_TIGER));
+});
+
+
+test('Test_CreateSearchRunner_TestInputClearedBeforeReconnect_ExpectNoResults', async () => {
+   const search = _createReconnectSearch();
+   using cleanup = search.cleanup;
+   const { state, inputEl, resultsEl, runSearch, reconnect } = search;
+
+   state.fails = true;
+   inputEl.value = LION_QUERY;
+   await runSearch();
+
+   inputEl.value = '';
+   await runSearch();
+   state.requests.length = 0;
+   reconnect();
+   await setImmediate();
+
+   assert.deepEqual(state.requests, []);
+   assert.equal(resultsEl.children.length, Position.FIRST);
+   assert.equal(resultsEl.textContent, '');
+
+   state.fails = true;
+   inputEl.value = TIGER_QUERY;
+   await runSearch();
+   inputEl.value = '';
+   state.requests.length = 0;
+   reconnect();
+   await setImmediate();
+
+   assert.deepEqual(state.requests, []);
+   assert.equal(resultsEl.children.length, Position.FIRST);
+   assert.equal(resultsEl.textContent, '');
+});
+
+
+test('Test_CreateSearchRunner_TestNewerSearchSucceededBeforeReconnect_ExpectNoDuplicateSearch', async () => {
+   const search = _createReconnectSearch();
+   using cleanup = search.cleanup;
+   const { state, inputEl, resultsEl, runSearch, reconnect } = search;
+
+   state.fails = true;
+   inputEl.value = LION_QUERY;
+   await runSearch();
+
+   state.fails = false;
+   inputEl.value = TIGER_QUERY;
+   await runSearch();
+   state.requests.length = 0;
+
+   reconnect();
+   await setImmediate();
+
+   assert.deepEqual(state.requests, []);
+   assert.ok(resultsEl.textContent.includes(AMUR_TIGER));
+});
+
+
+test('Test_CreateSearchRunner_TestStaleReconnectResult_ExpectNewerResultsKept', async () => {
+   const search = _createReconnectSearch();
+   using cleanup = search.cleanup;
+   const { state, inputEl, resultsEl, runSearch, reconnect } = search;
+
+   state.fails = true;
+   inputEl.value = LION_QUERY;
+   await runSearch();
+
+   const pending = Promise.withResolvers();
+   state.pending = pending.promise;
+   reconnect();
+   await setImmediate();
+   assert.equal(state.requests.length, Position.THIRD);
+
+   state.pending = null;
+   inputEl.value = TIGER_QUERY;
+   await runSearch();
+   pending.resolve(SearchClient.normalizeSearchResponse({
+      animals: [{ species: AFRICAN_LION, name: AFRICAN_LION }],
+   }));
+   await setImmediate();
+
+   assert.ok(resultsEl.textContent.includes(AMUR_TIGER));
+   assert.equal(resultsEl.textContent.includes(AFRICAN_LION), false);
+});
+
+
+test('Test_CreateSearchRunner_TestReconnectSearchFailsAgain_ExpectRetryOnFollowingReconnect', async () => {
+   const search = _createReconnectSearch();
+   using cleanup = search.cleanup;
+   const { state, inputEl, resultsEl, runSearch, reconnect } = search;
+
+   state.fails = true;
+   inputEl.value = TIGER_QUERY;
+   await runSearch();
+
+   const pending = Promise.withResolvers();
+   state.pending = pending.promise;
+   reconnect();
+   await setImmediate();
+   state.pending = null;
+   pending.reject(new TypeError(FAILED_TO_FETCH));
+   await setImmediate();
+
+   assert.equal(resultsEl.children.length, Position.FIRST);
+
+   reconnect();
+   await setImmediate();
+
+   assert.ok(resultsEl.textContent.includes(AMUR_TIGER));
 });
