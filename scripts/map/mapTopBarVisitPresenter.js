@@ -60,23 +60,19 @@ export class MapTopBarVisitPresenter {
    }
 
    static labelInput(root, when) {
-      const input = root.querySelector('input');
+      for (const input of root.querySelectorAll('input')) {
+         input.removeAttribute('aria-label');
 
-      if (!input) {
-         return;
+         if (when) {
+            input.setAttribute(
+               'aria-labelledby',
+               `${MapTopBarVisitPresenter.LABEL_ID} ${MapTopBarVisitPresenter.READOUT_WHEN_ID}`
+            );
+         }
+         else {
+            input.removeAttribute('aria-labelledby');
+         }
       }
-
-      input.removeAttribute('aria-label');
-
-      if (when) {
-         input.setAttribute(
-            'aria-labelledby',
-            `${MapTopBarVisitPresenter.LABEL_ID} ${MapTopBarVisitPresenter.READOUT_WHEN_ID}`
-         );
-         return;
-      }
-
-      input.removeAttribute('aria-labelledby');
    }
 
    static async loadHours(getZooHours, isoDate) {
