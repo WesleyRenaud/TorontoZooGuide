@@ -1,3 +1,5 @@
+import { RecoverableImage } from '../../assets/recoverableImage.js';
+
 export class TooltipCardElementBuilder {
    static applyDataset(element, dataset = {}) {
       Object.entries(dataset).forEach(([key, value]) => {
@@ -27,16 +29,9 @@ export class TooltipCardElementBuilder {
       frame.className = 'tooltip-image-frame';
 
       const image = document.createElement('img');
-      image.src = src;
       image.alt = alt;
       image.className = 'tooltip-image';
-
-      if (fallbackSrc) {
-         image.addEventListener('error', function handleError() {
-            image.removeEventListener('error', handleError);
-            image.src = fallbackSrc;
-         });
-      }
+      RecoverableImage.bind(image, src, frame, fallbackSrc);
 
       frame.appendChild(image);
 
