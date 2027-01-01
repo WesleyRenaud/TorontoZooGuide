@@ -200,10 +200,33 @@ export class ItinerarySuite {
 
       await AccessibilityServer.installWriteGuard(page, customRoutes);
       await page.goto(`${baseUrl}/itinerary.html`, { waitUntil: 'load' });
-      await page.waitForSelector(ItinerarySuite.FLOW_SELECTOR, { timeout: 15000 });
-      await page.waitForTimeout(300);
 
-      return { context, page };
+      const flowReady = await ItinerarySuite.waitForFlowReady(page);
+
+      if (flowReady) {
+         await page.waitForTimeout(300);
+      }
+
+      return {
+         context,
+         page,
+         flowReady,
+      };
+   }
+
+   static async waitForFlowReady(page) {
+      return page.waitForSelector(ItinerarySuite.FLOW_SELECTOR, {
+         timeout: AccessibilityConfig.PAGE_TIMEOUT_MS,
+      }).then(() => true, () => false);
+   }
+
+   static recordMissingFlow(results) {
+      results.checks += 1;
+      results.failures.push(
+         FormatString.formatString(AccessibilityStrings.accessibility.messages.itineraryFlowDidNotAppear, {
+            pageName: ItinerarySuite.PAGE_NAME,
+         })
+      );
    }
 
    static async checkListAndDayPlannerViews(page, results) {
@@ -616,20 +639,24 @@ export class ItinerarySuite {
          checks: 0,
          failures: [],
       };
-      const { context, page } = await ItinerarySuite.openPage(browser, baseUrl);
+      const { context, page, flowReady } = await ItinerarySuite.openPage(browser, baseUrl);
 
       try {
-         await ItinerarySuite.checkListAndDayPlannerViews(page, results);
-         await ItinerarySuite.checkSpeciesModal(page, results);
-         await ItinerarySuite.checkBuilderAndConflicts(page, results);
+         if (!flowReady) {
+            ItinerarySuite.recordMissingFlow(results);
+         } else {
+            await ItinerarySuite.checkListAndDayPlannerViews(page, results);
+            await ItinerarySuite.checkSpeciesModal(page, results);
+            await ItinerarySuite.checkBuilderAndConflicts(page, results);
 
-         await ReflowAndZoomAuditor.checkMobileReflow(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
-         await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.mobile320, results);
+            await ReflowAndZoomAuditor.checkMobileReflow(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
+            await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.mobile320, results);
 
-         await ReflowAndZoomAuditor.checkZoom200(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
-         await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.zoom200, results);
+            await ReflowAndZoomAuditor.checkZoom200(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.defaultState, results);
+            await AxeAuditor.audit(page, ItinerarySuite.PAGE_NAME, AccessibilityStrings.accessibility.states.zoom200, results);
 
-         await ReflowAndZoomAuditor.restoreDesktopViewport(page);
+            await ReflowAndZoomAuditor.restoreDesktopViewport(page);
+         }
       } finally {
          await context.close();
       }

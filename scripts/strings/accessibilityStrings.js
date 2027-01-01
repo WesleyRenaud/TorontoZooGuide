@@ -90,6 +90,7 @@ export class AccessibilityStrings {
          focusNotInside: '{context}: expected focus inside "{selector}", but activeElement is <{tagName}#{id} class="{className}">',
          focusNotMatching: '{context}: expected focus to match "{selector}", but activeElement is <{tagName}#{id} class="{className}">',
          focusOnRoot: 'focus is on <{tagName}>',
+         itineraryFlowDidNotAppear: '[{pageName}] expected the itinerary flow to appear',
          listDidNotAppear: '[{pageName}] expected the animal list to appear',
          listDidNotChange: '[{pageName}] expected the animal list to change',
          mapMarkerDidNotAppear: '[{pageName}] ({width}x{height}) expected a map marker to appear',
