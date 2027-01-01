@@ -7,6 +7,9 @@ import { BannerSynchronizer } from '../../../scripts/tooltips/bannerSynchronizer
 import { CarouselView } from '../../../scripts/tooltips/carouselView.js';
 import { GlobalListener } from '../../../scripts/tooltips/globalListener.js';
 import { PositionFragment } from '../../../scripts/tooltips/positionFragment.js';
+import { RecoverableImage } from '../../../scripts/assets/recoverableImage.js';
+import { OfflineRecovery } from '../../../scripts/offline/offlineRecovery.js';
+import { TooltipCardElementBuilder } from '../../../scripts/tooltips/renderers/tooltipCardElementBuilder.js';
 import { TooltipController } from '../../../scripts/tooltips/tooltipController.js';
 import { TooltipRenderer } from '../../../scripts/tooltips/tooltipRenderer.js';
 import { ItemType } from '../../../scripts/shared/enums/itemType.js';
@@ -16,6 +19,7 @@ import { deferCleanup } from '../helpers/deferCleanup.mjs';
 import { installDomTestHooks } from '../helpers/domTestSetup.mjs';
 
 const AFRICAN_LION = TestPlaces.animals.AFRICAN_LION;
+const ACTUAL_POSITION_TOOLTIP = PositionFragment.positionTooltip;
 const CLOSED_TODAY = 'Closed today';
 const PEAKS_CAFE = 'Peaks Cafe';
 const RESTROOM_CLOSED = 'Restroom closed';
@@ -1147,4 +1151,78 @@ test('Test_CreateTooltipController_TestClose_ExpectPointerHidden', () => {
 
    assert.equal(tooltipEl.style.display, 'none');
    assert.equal(tooltipEl.dataset.pointer, undefined);
+});
+
+
+test('Test_CreateTooltipController_TestImageHiddenAndRestored_ExpectPopupAnchoredToMarker', () => {
+   const stubs = _stubTooltipDeps();
+   PositionFragment.positionTooltip = ACTUAL_POSITION_TOOLTIP;
+
+   const parent = document.createElement('div');
+   const tooltipEl = document.createElement('div');
+   const markerEl = document.createElement('div');
+   const frame = TooltipCardElementBuilder.createTooltipImageFrame({
+      src: 'lion.jpg',
+      alt: AFRICAN_LION,
+   });
+   const image = frame.querySelector('img');
+   parent.appendChild(tooltipEl);
+   tooltipEl.appendChild(frame);
+
+   using cleanup = deferCleanup(() => {
+      OfflineRecovery.pendingTasks.clear();
+      stubs.restore();
+   });
+
+   window.innerHeight = 1000;
+   parent.getBoundingClientRect = () => ({ left: 0, top: 0, right: 1000, bottom: 1000, width: 1000, height: 1000 });
+   markerEl.getBoundingClientRect = () => ({ left: 490, top: 600, right: 510, bottom: 620, width: 20, height: 20 });
+   tooltipEl.offsetParent = parent;
+   tooltipEl.style.left = '0px';
+   tooltipEl.style.top = '0px';
+   tooltipEl.after = (element) => {
+      tooltipEl.nextElementSibling = element;
+   };
+   tooltipEl.getBoundingClientRect = () => {
+      const width = 300;
+      const height = frame.style.display === 'none' ? 100 : 250;
+      const left = Number.parseFloat(tooltipEl.style.left);
+      const top = Number.parseFloat(tooltipEl.style.top);
+      return { left, top, right: left + width, bottom: top + height, width, height };
+   };
+   frame.dispatchEvent = (event) => {
+      assert.equal(event.bubbles, true);
+      tooltipEl.dispatchEvent(event);
+   };
+
+   const api = TooltipController.createTooltipController({
+      tooltipEl,
+      mapInner: parent,
+   });
+   api.open(markerEl, [{ type: ItemType.ANIMAL, species: AFRICAN_LION }]);
+
+   const onlineTop = tooltipEl.style.top;
+   assert.equal(tooltipEl.getBoundingClientRect().bottom + PositionFragment.GAP, markerEl.getBoundingClientRect().top);
+
+   let layoutChanges = 0;
+   tooltipEl.addEventListener(RecoverableImage.VISIBILITY_CHANGE_EVENT, () => {
+      layoutChanges += 1;
+   });
+   image.dispatchEvent(new Event('load'));
+   assert.equal(layoutChanges, 0);
+   assert.equal(tooltipEl.style.top, onlineTop);
+
+   image.dispatchEvent(new Event('error'));
+   assert.equal(frame.style.display, 'none');
+   assert.equal(tooltipEl.getBoundingClientRect().height, 100);
+   assert.equal(tooltipEl.getBoundingClientRect().bottom + PositionFragment.GAP, markerEl.getBoundingClientRect().top);
+   assert.equal(Number.parseFloat(tooltipEl.nextElementSibling.style.top), tooltipEl.getBoundingClientRect().bottom);
+
+   OfflineRecovery.retryPending();
+   image.dispatchEvent(new Event('load'));
+   assert.equal(frame.style.display, '');
+   assert.equal(tooltipEl.style.top, onlineTop);
+   assert.equal(tooltipEl.getBoundingClientRect().bottom + PositionFragment.GAP, markerEl.getBoundingClientRect().top);
+
+   api.close();
 });

@@ -1,3 +1,4 @@
+import { RecoverableImage } from '../assets/recoverableImage.js';
 import { BannerSynchronizer } from './bannerSynchronizer.js';
 import { CarouselView } from './carouselView.js';
 import { GlobalListener } from './globalListener.js';
@@ -388,6 +389,8 @@ export class TooltipController {
 
          PositionFragment.positionTooltip(tooltipEl, marker, mapInner);
       }
+
+      tooltipEl?.addEventListener(RecoverableImage.VISIBILITY_CHANGE_EVENT, reposition);
 
       return {
          attachToMarker,
