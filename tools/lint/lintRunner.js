@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import { LintStrings } from '../../scripts/strings/lintStrings.js';
 
 export class LintRunner {
    static MAP_COMMAND = ['node', 'tools/lint/mapSvgIntegrity.js'];
@@ -113,7 +114,7 @@ export class LintRunner {
       });
 
       if (!failed && process.argv.includes('--js')) {
-         console.log('All checks passed!');
+         console.log(LintStrings.lint.messages.allChecksPassed);
       }
 
       return failed ? 1 : 0;

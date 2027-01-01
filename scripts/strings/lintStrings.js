@@ -102,6 +102,7 @@ export class LintStrings {
          classOnlyBinding: '{path}:{line}: module-level binding/declaration is not allowed; use class statics',
          classOnlyExportCount: '{path}: expected exactly one export (the class), found {count}',
          classOnlyExportClassCount: '{path}: expected exactly one export class, found {count}',
+         allChecksPassed: 'All checks passed!',
          sharedEnumDescription: 'Verify API/JS shared enums load from shared/enums JSON (values are not duplicated in generated copies).',
          sharedEnumEmptyObject: '{path}: expected a non-empty object',
          sharedEnumFailedHeader: 'Shared enum check failed:',
