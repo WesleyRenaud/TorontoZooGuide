@@ -3,6 +3,7 @@ import { HoverTooltipPositioner } from './hoverTooltipPositioner.js';
 export class HoverFragment {
    static createHoverTooltip(hoverTooltipEl) {
       let anchorEl = null;
+      let selectedLabel = null;
       let watchingPointer = false;
 
       function place() {
@@ -10,7 +11,7 @@ export class HoverFragment {
          if (!HoverTooltipPositioner.isTooltipVisible(hoverTooltipEl)) return;
 
          if (anchorEl.isConnected === false) {
-            hide();
+            endHover();
             return;
          }
 
@@ -35,11 +36,26 @@ export class HoverFragment {
          if (anchorEl) place();
       }
 
+      function select(text, markerEl) {
+         selectedLabel = { text, markerEl };
+         show(text, markerEl);
+      }
+
       function hide() {
          if (!hoverTooltipEl) return;
+         selectedLabel = null;
          hoverTooltipEl.style.display = 'none';
          anchorEl = null;
          stopWatchingPointer();
+      }
+
+      function endHover() {
+         if (selectedLabel && anchorEl !== selectedLabel.markerEl) {
+            show(selectedLabel.text, selectedLabel.markerEl);
+            return;
+         }
+
+         hide();
       }
 
       function isBetween(value, first, second) {
@@ -63,7 +79,7 @@ export class HoverFragment {
             return;
          }
 
-         hide();
+         endHover();
       }
 
       function stopWatchingPointer() {
@@ -74,12 +90,12 @@ export class HoverFragment {
 
       function leave(event) {
          if (!anchorEl || !HoverTooltipPositioner.isTooltipVisible(hoverTooltipEl)) {
-            hide();
+            endHover();
             return;
          }
 
          if (!isOverMarkerOrLabel(event.clientX, event.clientY)) {
-            hide();
+            endHover();
             return;
          }
 
@@ -104,6 +120,6 @@ export class HoverFragment {
 
       document.addEventListener('keydown', handleKeydown);
 
-      return { show, hide, move, reposition, leave };
+      return { show, select, hide, move, reposition, leave };
    }
 }

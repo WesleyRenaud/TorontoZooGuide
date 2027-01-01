@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { TestPlaces } from '../helpers/testPlaces.mjs';
+import { HoverFragment } from '../../../scripts/markers/hoverFragment.js';
 import { MarkerHelper } from '../../../scripts/markers/markerHelper.js';
 import { BannerSynchronizer } from '../../../scripts/tooltips/bannerSynchronizer.js';
 import { CarouselView } from '../../../scripts/tooltips/carouselView.js';
@@ -149,6 +150,7 @@ function _createHoverRecorder() {
       shows: [],
       hides: 0,
       show(text, markerEl) { this.shows.push([text, markerEl]); },
+      select(text, markerEl) { this.show(text, markerEl); },
       move() {},
       hide() { this.hides += 1; },
    };
@@ -162,6 +164,84 @@ function _trackFocus(element) {
       document.activeElement = element;
    };
    return element;
+}
+
+
+const DISPLAY_NONE = 'none';
+const LABEL_BLOCK = 'block';
+const EVENT_MOUSE_MOVE = 'mousemove';
+const AWAY = { clientX: 200, clientY: 200 };
+const IN_GAP = { clientX: 50, clientY: 66 };
+
+function _setupSelectedLabel() {
+   const stubs = _stubTooltipDeps({ renderResult: false });
+   const listeners = new Map();
+   const originalAdd = document.addEventListener;
+   const originalRemove = document.removeEventListener;
+
+   document.addEventListener = (type, handler) => {
+      if (!listeners.has(type)) {
+         listeners.set(type, new Set());
+      }
+
+      listeners.get(type).add(handler);
+   };
+   document.removeEventListener = (type, handler) => {
+      listeners.get(type)?.delete(handler);
+   };
+   document.documentElement = document.createElement('div');
+   window.innerWidth = 500;
+   window.innerHeight = 400;
+
+   const label = document.createElement('div');
+   label.style.display = DISPLAY_NONE;
+   label.getBoundingClientRect = () => ({ left: 20, right: 80, top: 42, bottom: 62, width: 60, height: 20 });
+   const hover = HoverFragment.createHoverTooltip(label);
+   const api = TooltipController.createTooltipController({
+      tooltipEl: document.createElement('div'),
+      hover,
+   });
+
+   function marker(text) {
+      const element = document.createElement('div');
+      element.dataset.hover = text;
+      element.getBoundingClientRect = () => ({ left: 40, right: 60, top: 70, bottom: 82, width: 20, height: 12 });
+      return element;
+   }
+
+   const selected = marker(ENTRANCE_RESTROOM);
+   const other = marker(AFRICAN_LION);
+   const restroom = [{ type: ItemType.RESTROOM }];
+   api.attachToMarker(selected, restroom, hover);
+   api.attachToMarker(other, [{ type: ItemType.ANIMAL, species: AFRICAN_LION }], hover);
+   api.open(selected, restroom, { showNameLabel: true });
+
+   function dispatchDocument(type, event = {}) {
+      for (const handler of [...(listeners.get(type) || [])]) {
+         handler(event);
+      }
+   }
+
+   return {
+      label,
+      selected,
+      other,
+      api,
+      dispatchDocument,
+      move(element) {
+         element.listeners.mouseenter({});
+         dispatchDocument(EVENT_MOUSE_MOVE, AWAY);
+         element.listeners.mousemove({});
+      },
+      visibleLabel() {
+         return label.style.display === LABEL_BLOCK ? label.textContent : null;
+      },
+      restore() {
+         document.addEventListener = originalAdd;
+         document.removeEventListener = originalRemove;
+         stubs.restore();
+      },
+   };
 }
 
 
@@ -1225,4 +1305,108 @@ test('Test_CreateTooltipController_TestImageHiddenAndRestored_ExpectPopupAnchore
    assert.equal(tooltipEl.getBoundingClientRect().bottom + PositionFragment.GAP, markerEl.getBoundingClientRect().top);
 
    api.close();
+});
+
+
+test('Test_CreateTooltipController_TestStationaryPointerAfterSelection_ExpectSelectedLabel', () => {
+   const setup = _setupSelectedLabel();
+   using cleanup = deferCleanup(setup.restore);
+
+   setup.other.listeners.mouseenter({});
+
+   assert.equal(setup.visibleLabel(), ENTRANCE_RESTROOM);
+
+   setup.other.listeners.mouseleave(AWAY);
+
+   assert.equal(setup.visibleLabel(), ENTRANCE_RESTROOM);
+});
+
+
+test('Test_CreateTooltipController_TestFirstPointerMoveOverOtherMarker_ExpectHoveredLabel', () => {
+   const setup = _setupSelectedLabel();
+   using cleanup = deferCleanup(setup.restore);
+
+   setup.other.listeners.mouseenter({});
+   setup.other.listeners.mousemove({});
+
+   assert.equal(setup.visibleLabel(), AFRICAN_LION);
+});
+
+
+test('Test_CreateTooltipController_TestHoverOtherMarkerAfterSelection_ExpectSelectedLabelRestored', () => {
+   const setup = _setupSelectedLabel();
+   using cleanup = deferCleanup(setup.restore);
+
+   setup.other.listeners.mouseenter({});
+   setup.other.listeners.mousemove({});
+   setup.dispatchDocument(EVENT_MOUSE_MOVE);
+   assert.equal(setup.visibleLabel(), AFRICAN_LION);
+
+   setup.other.listeners.mouseleave(AWAY);
+
+   assert.equal(setup.visibleLabel(), ENTRANCE_RESTROOM);
+});
+
+
+test('Test_CreateTooltipController_TestLeaveHoveredLabelAfterSelection_ExpectSelectedLabelRestored', () => {
+   const setup = _setupSelectedLabel();
+   using cleanup = deferCleanup(setup.restore);
+
+   setup.dispatchDocument(EVENT_MOUSE_MOVE);
+   setup.move(setup.other);
+   assert.equal(setup.visibleLabel(), AFRICAN_LION);
+
+   setup.other.listeners.mouseleave(IN_GAP);
+   assert.equal(setup.visibleLabel(), AFRICAN_LION);
+
+   setup.dispatchDocument('pointermove', IN_GAP);
+   assert.equal(setup.visibleLabel(), AFRICAN_LION);
+
+   setup.dispatchDocument('pointermove', AWAY);
+   assert.equal(setup.visibleLabel(), ENTRANCE_RESTROOM);
+});
+
+
+test('Test_CreateTooltipController_TestMoveOverSelectedMarkerAfterSelection_ExpectSelectedLabel', () => {
+   const setup = _setupSelectedLabel();
+   using cleanup = deferCleanup(setup.restore);
+
+   setup.selected.listeners.mousemove({});
+   setup.selected.listeners.mouseleave(AWAY);
+
+   assert.equal(setup.visibleLabel(), ENTRANCE_RESTROOM);
+
+   setup.move(setup.other);
+   assert.equal(setup.visibleLabel(), AFRICAN_LION);
+});
+
+
+test('Test_CreateTooltipController_TestDismissSelectedLabelAfterHover_ExpectHidden', () => {
+   const setup = _setupSelectedLabel();
+   using cleanup = deferCleanup(setup.restore);
+
+   setup.dispatchDocument(EVENT_MOUSE_MOVE);
+   setup.move(setup.other);
+   setup.dispatchDocument('keydown', { key: 'Escape' });
+   setup.other.listeners.mouseleave(AWAY);
+
+   assert.equal(setup.visibleLabel(), null);
+
+   setup.move(setup.other);
+   assert.equal(setup.visibleLabel(), AFRICAN_LION);
+   setup.other.listeners.mouseleave(AWAY);
+   assert.equal(setup.visibleLabel(), null);
+});
+
+
+test('Test_CreateTooltipController_TestOutsideClickDuringHover_ExpectNoRestoredLabel', () => {
+   const setup = _setupSelectedLabel();
+   using cleanup = deferCleanup(setup.restore);
+
+   setup.dispatchDocument(EVENT_MOUSE_MOVE);
+   setup.move(setup.other);
+   setup.dispatchDocument('click');
+   setup.other.listeners.mouseleave(AWAY);
+
+   assert.equal(setup.visibleLabel(), null);
 });
