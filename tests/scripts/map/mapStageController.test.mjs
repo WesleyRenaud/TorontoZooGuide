@@ -586,3 +586,16 @@ test('Test_SyncAxisLock_TestMissingInner_ExpectNoChange', () => {
 
    assert.deepEqual(panzoom.optionUpdates, []);
 });
+
+
+test('Test_Fit_TestMapAspectContainer_ExpectStageMatchesContainer', () => {
+   const fit = MapStageController.fit({
+      clientWidth: MAP_WIDTH_PX,
+      clientHeight: MAP_HEIGHT_PX,
+   });
+
+   assert.equal(fit.left, Position.FIRST);
+   assert.equal(fit.top, Position.FIRST);
+   assert.equal(fit.width, MAP_WIDTH_PX + MapStageController.COVER_SLACK_PX);
+   assert.equal(fit.height, MAP_HEIGHT_PX + MapStageController.COVER_SLACK_PX);
+});

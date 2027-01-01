@@ -1410,3 +1410,76 @@ test('Test_CreateTooltipController_TestOutsideClickDuringHover_ExpectNoRestoredL
 
    assert.equal(setup.visibleLabel(), null);
 });
+
+
+test('Test_CreateTooltipController_TestOpenAndChangeSpeciesBelowScreen_ExpectPageRevealsPopup', () => {
+   const stubs = _stubTooltipDeps();
+   const tooltipEl = document.createElement('div');
+   const scrolls = [];
+   let bottom = 300;
+
+   using cleanup = deferCleanup(() => {
+      stubs.restore();
+   });
+
+   window.innerHeight = 375;
+   window.scrollBy = (x, y) => scrolls.push([x, y]);
+   tooltipEl.getBoundingClientRect = () => ({ left: 0, top: bottom - 250, right: 318, bottom, width: 318, height: 250 });
+
+   const api = _createApi(tooltipEl);
+   const markerEl = document.createElement('div');
+   const items = [
+      { type: ItemType.ANIMAL, species: AFRICAN_LION },
+      { type: ItemType.RESTAURANT, name: PEAKS_CAFE },
+   ];
+
+   bottom = 483;
+   api.open(markerEl, items);
+
+   assert.deepEqual(scrolls, [[0, 120]]);
+   assert.equal(stubs.positions.length, 1);
+
+   api.close();
+   scrolls.length = 0;
+   bottom = 300;
+   api.open(markerEl, items);
+
+   assert.deepEqual(scrolls, []);
+
+   stubs.positions.length = 0;
+   bottom = 387;
+   stubs.getOnIndexChange()(Position.SECOND);
+
+   assert.deepEqual(stubs.positions, [[tooltipEl, markerEl]]);
+   assert.deepEqual(scrolls, [[0, 24]]);
+});
+
+
+test('Test_CreateTooltipController_TestRepositionAndReveal_ExpectOnlyOpenPopupRevealed', () => {
+   const stubs = _stubTooltipDeps();
+   const tooltipEl = document.createElement('div');
+   const scrolls = [];
+
+   using cleanup = deferCleanup(() => {
+      stubs.restore();
+   });
+
+   window.innerHeight = 375;
+   window.scrollBy = (x, y) => scrolls.push([x, y]);
+   let bottom = 300;
+   tooltipEl.getBoundingClientRect = () => ({ left: 0, top: bottom - 250, right: 318, bottom, width: 318, height: 250 });
+
+   const api = _createApi(tooltipEl);
+   api.open(document.createElement('div'), [{ type: ItemType.ANIMAL, species: AFRICAN_LION }]);
+
+   bottom = 507;
+   api.reposition();
+   assert.deepEqual(scrolls, []);
+
+   api.repositionAndReveal();
+   assert.deepEqual(scrolls, [[0, 144]]);
+
+   api.close();
+   api.repositionAndReveal();
+   assert.deepEqual(scrolls, [[0, 144]]);
+});

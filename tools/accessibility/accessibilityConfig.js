@@ -7,11 +7,6 @@ export class AccessibilityConfig {
       ZOOM_200: Object.freeze({ width: 640, height: 450 }),
    });
 
-   static MAP_FIT_VIEWPORTS = Object.freeze({
-      DESIGN: Object.freeze({ width: 1512, height: 809 }),
-      LARGE: Object.freeze({ width: 1920, height: 1080 }),
-   });
-
    static WCAG_TAGS = Object.freeze([
       'wcag2a',
       'wcag2aa',

@@ -81,6 +81,14 @@ export class PositionFragment {
       pointerEl.style.top = `${pointerTop / zoom}px`;
    }
 
+   static revealTooltip(tooltipEl) {
+      const { bottom } = tooltipEl.getBoundingClientRect();
+
+      if (bottom > window.innerHeight) {
+         window.scrollBy(0, bottom - window.innerHeight + PositionFragment.PADDING);
+      }
+   }
+
    static positionTooltip(tooltipEl, markerEl, mapInner) {
       const rect = markerEl.getBoundingClientRect();
       const tooltipRect = tooltipEl.getBoundingClientRect();

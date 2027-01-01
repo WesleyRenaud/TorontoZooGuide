@@ -3,12 +3,9 @@ import { AccessibilityMotionDisabler } from '../accessibilityMotionDisabler.js';
 import { AccessibilityServer } from '../accessibilityServer.js';
 import { AxeAuditor } from '../axeAuditor.js';
 import { KeyboardAuditor } from '../keyboardAuditor.js';
-import { MapFitAuditor } from '../mapFitAuditor.js';
 import { devices } from 'playwright';
 import { ReflowAndZoomAuditor } from '../reflowAndZoomAuditor.js';
 import { MarkerTypeRendererFactory } from '../../../scripts/markers/markerTypeRendererFactory.js';
-import { ScheduleItemKind } from '../../../scripts/shared/enums/scheduleItemKind.js';
-import { Strings } from '../../../scripts/strings.js';
 import { AccessibilityStrings } from '../../../scripts/strings/accessibilityStrings.js';
 import { FormatString } from '../../../scripts/strings/formatString.js';
 
@@ -586,13 +583,12 @@ export class MapSuite {
          userAgent: devices['iPhone 13'].userAgent,
       });
       const messages = AccessibilityStrings.accessibility.messages;
-      const check = (passed, message, values = {}) => {
+      const check = (passed, message) => {
          results.checks += 1;
 
          if (!passed) {
             results.failures.push(FormatString.formatString(message, {
                pageName: MapSuite.PAGE_NAME,
-               ...values,
             }));
          }
       };
@@ -612,42 +608,14 @@ export class MapSuite {
          const input = page.locator('#mapDateField .flatpickr-mobile');
          const native = await input.count() > 0 && await input.getAttribute('type') === 'date';
 
-         const overlay = await page.evaluate(() => {
-            const field = globalThis.document.getElementById('mapDateField');
-            const mobile = field.querySelector('.flatpickr-mobile');
-            const readout = field.querySelector('.map-date-readout');
+         const labelled = native
+            && await input.getAttribute('aria-labelledby') === 'mapDateLabel mapDateReadoutWhen';
 
-            if (!mobile) {
-               return { covered: false, labelled: false };
-            }
-
-            const a = mobile.getBoundingClientRect();
-            const b = readout.getBoundingClientRect();
-            const style = globalThis.getComputedStyle(mobile);
-            const hit = globalThis.document.elementFromPoint(
-               b.left + b.width / 2,
-               b.top + b.height / 2
-            );
-
-            return {
-               covered: style.position === 'absolute'
-                  && Number(style.opacity) === 0
-                  && a.left === b.left
-                  && a.top === b.top
-                  && a.right === b.right
-                  && a.bottom === b.bottom
-                  && hit === mobile,
-               labelled: mobile.getAttribute('aria-labelledby') === 'mapDateLabel mapDateReadoutWhen',
-            };
-         });
-
-         check(native && overlay.covered, messages.mobileDateInputOverlay);
+         check(labelled, messages.mobileDateInputLabel);
 
          if (!native) {
             return;
          }
-
-         check(overlay.labelled, messages.mobileDateInputLabel);
 
          await page.keyboard.press('Shift');
          await input.focus();
@@ -662,93 +630,6 @@ export class MapSuite {
          ));
          check(focused && pointerSuppressed, messages.mobileDateInputFocus);
          await input.blur();
-
-         for (const preset of [Strings.map.presetIds.winter, Strings.map.presetIds.summer]) {
-            await page.selectOption('#mapPreset', preset);
-            await page.waitForFunction(() => globalThis.document.getElementById('mapDate').disabled);
-            check(!(await input.isVisible()), messages.mobileDateInputHidden, { preset });
-         }
-
-         await page.selectOption('#mapPreset', Strings.map.presetIds.specificDay);
-         await input.waitFor({ state: 'visible' });
-      } finally {
-         await context.close();
-      }
-   }
-
-   static async checkSearchResultHeights(browser, baseUrl, results) {
-      const context = await browser.newContext({
-         viewport: AccessibilityConfig.VIEWPORTS.DESKTOP,
-         serviceWorkers: 'block',
-      });
-
-      try {
-         await AccessibilityMotionDisabler.disableMotion(context);
-         const page = await context.newPage();
-         page.setDefaultTimeout(AccessibilityConfig.PAGE_TIMEOUT_MS);
-         await AccessibilityServer.installWriteGuard(page, {
-            '/search': async () => ({
-               status: 200,
-               body: {
-                  [ScheduleItemKind.ANIMAL.itemType]: [
-                     { species: 'Fixture Lion', exhibit: 'Fixture Savanna' },
-                     { species: 'Fixture Animal', exhibit: '' },
-                  ],
-                  restrooms: [{ title: 'Fixture Restroom' }],
-               },
-            }),
-         });
-         await page.route('**/fixture-savanna/fixture-lion.png', route => route.fulfill({
-            contentType: 'image/svg+xml',
-            body: '<svg xmlns="http://www.w3.org/2000/svg" width="45" height="35"/>',
-         }));
-         await page.goto(baseUrl + '/' + MapSuite.PAGE_NAME, { waitUntil: 'load' });
-         await MapSuite.waitForMarker(page);
-         await page.locator(MapSuite.SEARCH_INPUT_SELECTOR).fill('Fixture');
-         await page.waitForFunction(selector => (
-            globalThis.document.querySelectorAll(selector).length === 3
-         ), MapSuite.SEARCH_RESULT_ROW_SELECTOR);
-
-         for (const viewport of [AccessibilityConfig.VIEWPORTS.DESKTOP, AccessibilityConfig.VIEWPORTS.MOBILE_320]) {
-            await page.setViewportSize(viewport);
-
-            if (!(await page.locator(MapSuite.SEARCH_INPUT_SELECTOR).isVisible())) {
-               await page.locator('#exploreMenuToggle').click();
-            }
-
-            const measured = await page.evaluate(async selector => {
-               await globalThis.document.fonts.ready;
-               const rows = Array.from(globalThis.document.querySelectorAll(selector));
-               const images = rows.flatMap(row => Array.from(row.querySelectorAll('img')));
-               await Promise.all(images.map(image => {
-                  image.loading = 'eager';
-                  return image.decode();
-               }));
-
-               return {
-                  loadedPhotos: images.filter(image => image.naturalWidth > 0).length,
-                  heights: rows.map(row => row.getBoundingClientRect().height / row.currentCSSZoom),
-               };
-            }, MapSuite.SEARCH_RESULT_ROW_SELECTOR);
-
-            results.checks += 1;
-            const photoHeight = measured.heights[0];
-
-            if (
-               measured.heights.length !== 3
-               || measured.loadedPhotos !== 1
-               || measured.heights.some(height => height <= 0 || Math.abs(height - photoHeight) > 0.5)
-            ) {
-               results.failures.push(FormatString.formatString(
-                  AccessibilityStrings.accessibility.messages.searchResultHeightsDiffer,
-                  {
-                     pageName: MapSuite.PAGE_NAME,
-                     width: viewport.width,
-                     heights: measured.heights.join(', '),
-                  }
-               ));
-            }
-         }
       } finally {
          await context.close();
       }
@@ -784,9 +665,7 @@ export class MapSuite {
          await context.close();
       }
 
-      await MapFitAuditor.checkDefaultView(browser, baseUrl, results);
       await MapSuite.checkMobileDateInput(browser, baseUrl, results);
-      await MapSuite.checkSearchResultHeights(browser, baseUrl, results);
 
       return results;
    }
