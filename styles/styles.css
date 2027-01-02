@@ -3011,7 +3011,8 @@ html.animals-page body {
 }
 
 .itinerary-day-schedule-item-btn:disabled,
-.itinerary-day-schedule-item-btn.is-busy {
+.itinerary-day-schedule-item-btn.is-busy,
+.animal-result-map-btn.is-busy {
    cursor: wait;
    opacity: 0.82;
    transform: none;

@@ -61,6 +61,7 @@ export class CommonStrings {
       userItinerarySuppressionsCleared: 'Cleared Don\'t show this again for: {values}.',
       userItinerarySuppressionsNone: 'No Don\'t show this again suppressions were enabled.',
       viewOnMap: 'View on Map',
+      loading: 'Loading…',
    };
 
    static entityLabels = {
