@@ -1,4 +1,5 @@
 import { GuardiansTalkLinkedAnimalOpener } from '../guardians/guardiansTalkLinkedAnimalOpener.js';
+import { ScheduleItemView } from '../itinerary/panel/components/scheduleItemView.js';
 import { AnimalSelectorModel } from '../itinerary/selectors/animalSelector/animalSelectorModel.js';
 import { AttractionSelectorModel } from '../itinerary/selectors/attractionSelector/attractionSelectorModel.js';
 import { ResultRenderer } from '../itinerary/selectors/base/resultRenderer.js';
@@ -124,14 +125,33 @@ export class SearchResultRowBuilder {
       button.type = 'button';
       button.className = 'animal-result-map-btn';
       button.textContent = Strings.common.viewOnMap;
+      const title = SearchResultRowBuilder.getRowTitle(row);
       button.setAttribute(
          'aria-label',
-         ItemButtonName.fromLabel(Strings.common.viewOnMap, SearchResultRowBuilder.getRowTitle(row))
+         ItemButtonName.fromLabel(Strings.common.viewOnMap, title)
       );
 
-      button.addEventListener('click', (event) => {
+      button.addEventListener('click', async (event) => {
          event.stopPropagation();
-         onFocusRow?.(row);
+
+         const pending = onFocusRow?.(row);
+
+         if (pending) {
+            button.setAttribute(
+               'aria-label',
+               ItemButtonName.fromLabel(Strings.common.loading, title)
+            );
+
+            try {
+               await ScheduleItemView.runScheduleItemButtonAction(button, () => pending, Strings.common.loading);
+            }
+            finally {
+               button.setAttribute(
+                  'aria-label',
+                  ItemButtonName.fromLabel(Strings.common.viewOnMap, title)
+               );
+            }
+         }
       });
 
       return button;

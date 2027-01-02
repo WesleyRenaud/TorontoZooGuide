@@ -286,6 +286,10 @@ export class MapUpdater {
             return;
          }
 
+         if (focus.focus(focusRequest)) {
+            return null;
+         }
+
          return refetchWithCurrentControls({ focus: focusRequest });
       }
 

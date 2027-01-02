@@ -100,11 +100,12 @@ test('Test_CreateFocusController_TestCoordinates_ExpectCoordMarker', () => {
 
    const controller = _createController();
 
-   controller.focus({
+   const focused = controller.focus({
       row: { x_coord: xCoord, y_coord: yCoord, species },
       type: 'animal',
    });
 
+   assert.equal(focused, true);
    assert.equal(focuses.at(Position.FIRST).marker.id, coordMarkerId);
 });
 

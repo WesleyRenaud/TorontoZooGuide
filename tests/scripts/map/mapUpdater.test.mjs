@@ -528,7 +528,11 @@ test('Test_CreateMapUpdater_TestItineraryFailure_ExpectCleared', async () => {
 
 
 test('Test_CreateMapUpdater_TestPendingAndFocusHelpers_ExpectDeferredAndDirect', async () => {
-   const deps = _createUpdaterDeps();
+   const deps = _createUpdaterDeps({
+      focus: {
+         focus: () => false,
+      },
+   });
    const dateCalls = [];
    const directFocus = [];
 
@@ -592,7 +596,7 @@ test('Test_CreateMapUpdater_TestPendingAndFocusHelpers_ExpectDeferredAndDirect',
 
    const searchResult = updater.focusFromSearchRow({
       ok: true,
-      focus: { type: 'animal', row: { species: 'Lion' } },
+      focus: { type: 'animal', row: { species: TestPlaces.animals.AMUR_TIGER } },
    });
    assert.ok(searchResult);
    await searchResult;

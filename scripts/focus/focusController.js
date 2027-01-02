@@ -1,5 +1,6 @@
 import { FocusAnimator } from './focusAnimator.js';
 import { FocusTargetFinder } from './focusTargetFinder.js';
+import { ItemType } from '../shared/enums/itemType.js';
 
 export class FocusController {
    static createFocusController({
@@ -26,7 +27,7 @@ export class FocusController {
 
       function focusResolvedTarget(target, matchFn, viewportEl) {
          if (!target?.marker || !viewportEl) {
-            return;
+            return false;
          }
 
          FocusAnimator.focusMarker({
@@ -38,9 +39,11 @@ export class FocusController {
             matchFn,
             items: target.items,
          });
+
+         return true;
       }
 
-      function resolveTargetByCoordinates(x, y) {
+      function resolveTargetByCoordinates(x, y, typeKey, matchFn) {
          const marker = FocusTargetFinder.findMarkerByCoordinates({
             x,
             y,
@@ -51,10 +54,22 @@ export class FocusController {
             return null;
          }
 
-         return {
-            marker,
-            items: marker.__items || [],
-         };
+         for (const item of marker.__items) {
+            if (item.type !== typeKey) {
+               continue;
+            }
+
+            if (typeKey === ItemType.ANIMAL && !matchFn(item)) {
+               continue;
+            }
+
+            return {
+               marker,
+               items: marker.__items,
+            };
+         }
+
+         return null;
       }
 
       function resolveTargetByScan(typeKey, matchFn, viewportEl) {
@@ -77,7 +92,7 @@ export class FocusController {
          const y = row.y_coord ?? null;
 
          if (x != null && y != null) {
-            return resolveTargetByCoordinates(x, y);
+            return resolveTargetByCoordinates(x, y, typeKey, matchFn);
          }
 
          return resolveTargetByScan(typeKey, matchFn, viewportEl);
@@ -85,23 +100,23 @@ export class FocusController {
 
       function focus({ row, type }) {
          if (!row) {
-            return;
+            return false;
          }
 
          const viewportEl = getViewport();
 
          if (!viewportEl) {
-            return;
+            return false;
          }
 
          const { typeKey, matchFn } = FocusTargetFinder.createFocusMatch(row, type);
          const target = resolveFocusTarget(row, typeKey, matchFn, viewportEl);
 
          if (!target) {
-            return;
+            return false;
          }
 
-         focusResolvedTarget(target, matchFn, viewportEl);
+         return focusResolvedTarget(target, matchFn, viewportEl);
       }
 
       return { focus };
